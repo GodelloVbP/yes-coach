@@ -56,8 +56,13 @@
   const call = async (body) => {
     const s = sb();
     const { data } = await s.auth.getSession();
-    const token = data && data.session && data.session.access_token;
+    let token = data && data.session && data.session.access_token;
     if (!token) return null;
+    // the function sends the alert with this token, so it has to last past the end of the rest
+    if (body.action === 'schedule' && (Number(data.session.expires_at) || 0) * 1000 - Date.now() < (body.seconds + 120) * 1000) {
+      const r = await s.auth.refreshSession().catch(() => null);
+      token = (r && r.data && r.data.session && r.data.session.access_token) || token;
+    }
     const r = await fetch(cfg.supabaseUrl + '/functions/v1/rest-push', { method: 'POST', keepalive: true, headers: { authorization: 'Bearer ' + token, apikey: cfg.supabaseAnonKey, 'content-type': 'application/json' }, body: JSON.stringify(body) });
     return r.ok ? r.json() : null;
   };

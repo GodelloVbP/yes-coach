@@ -7,6 +7,9 @@
 // answers at once and keeps waiting in the background (in hops, because an Edge Function can only run so long), then sends an empty
 // push (no payload, so nothing about the workout travels through the push service) to the devices the person allowed.
 // Every database call carries the person's own token, so row-level security (push.sql) keeps people apart. No admin key is used.
+// That token has to last until the alert is sent: the app refreshes it first when it would not, and a token that ends too soon is
+// refused. The hops are signed by this function, so a hop can not be started from outside, and only addresses of the known push
+// services are sent to.
 
 declare const Deno: any;
 declare const EdgeRuntime: any;
@@ -16,6 +19,11 @@ type Hooks = { sleep: (ms: number) => Promise<void>; waitUntil: (p: Promise<unkn
 type Json = any;
 
 const MAX_SECONDS = 900;
+// the push services browsers use; a saved device with any other address is never sent to
+const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /^android\.googleapis\.com$/, /^updates\.push\.services\.mozilla\.com$/, /^[a-z0-9-]+\.push\.apple\.com$/, /^[a-z0-9-]+\.notify\.windows\.com$/];
+export const pushHostOk = (endpoint: string): boolean => {
+  try { const u = new URL(endpoint); return u.protocol === 'https:' && !u.port && PUSH_HOSTS.some((r) => r.test(u.hostname)); } catch (e) { return false; }
+};
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type, apikey, x-client-info', 'access-control-allow-methods': 'POST, OPTIONS' };
 const reply = (body: Json, status = 200) => new Response(body == null ? null : JSON.stringify(body), { status, headers: { ...CORS, ...(body == null ? {} : { 'content-type': 'application/json' }) } });
 
@@ -48,6 +56,12 @@ export const createHandler = (env: Env, f: typeof fetch = fetch, hooks: Partial<
     }
     return signKey;
   };
+  // the signature on a hop, so only this function can start the next one
+  let hopKey: Promise<CryptoKey> | null = null;
+  const hopSig = async (id: string, until: number): Promise<string> => {
+    hopKey = hopKey || crypto.subtle.importKey('raw', enc.encode('rest-push hop ' + env.vapidPrivate), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    return b64u(new Uint8Array(await crypto.subtle.sign('HMAC', await hopKey, enc.encode(id + '.' + until))));
+  };
   // the proof for the push service that this server is allowed to send (RFC 8292)
   const vapid = async (endpoint: string): Promise<string> => {
     const head = b64u(JSON.stringify({ typ: 'JWT', alg: 'ES256' }));
@@ -75,6 +89,7 @@ export const createHandler = (env: Env, f: typeof fetch = fetch, hooks: Partial<
     const subs: Json[] = (await q('push_subs?select=endpoint')) || [];
     let sent = 0, gone = 0;
     for (const s of subs) {
+      if (!pushHostOk(String(s.endpoint || ''))) continue;
       try {
         const r = await f(s.endpoint, { method: 'POST', headers: { authorization: await vapid(s.endpoint), ttl: '300', urgency: 'high' } });
         if (r.status === 404 || r.status === 410) { gone += 1; await q('push_subs?endpoint=eq.' + encodeURIComponent(s.endpoint), { method: 'DELETE' }); } else if (r.ok) sent += 1;
@@ -91,11 +106,12 @@ export const createHandler = (env: Env, f: typeof fetch = fetch, hooks: Partial<
     const alive = ((await q('rest_alerts?select=id&id=eq.' + encodeURIComponent(id))) || []).length > 0;
     if (!alive) return; // cancelled, or replaced by a newer rest
     if (left > 500) {
-      await f(selfUrl, { method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' }, body: JSON.stringify({ action: 'continue', id, until }) });
+      await f(selfUrl, { method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' }, body: JSON.stringify({ action: 'continue', id, until, sig: await hopSig(id, until) }) });
       return;
     }
-    await q('rest_alerts?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
-    await sendAll(token);
+    // only the hop that removes the alert sends it, so it is never sent twice
+    const gone = (await q('rest_alerts?id=eq.' + encodeURIComponent(id), { method: 'DELETE', headers: { prefer: 'return=representation' } })) || [];
+    if (gone.length) await sendAll(token);
   };
 
   return async (req: Request): Promise<Response> => {
@@ -116,6 +132,9 @@ export const createHandler = (env: Env, f: typeof fetch = fetch, hooks: Partial<
         if (!subs.length) return reply({ scheduled: false, reason: 'no_devices' });
         await q('rest_alerts?id=not.is.null', { method: 'DELETE' }); // a new rest replaces the one before it
         const until = h.now() + Math.round(seconds * 1000);
+        // the token is used again when the alert is sent: it has to last until then
+        const exp = Number((claimsOf(token) || {}).exp) * 1000;
+        if (!(exp > until + 30000)) return reply({ scheduled: false, reason: 'token_short' });
         const rows = await q('rest_alerts', { method: 'POST', headers: { prefer: 'return=representation' }, body: JSON.stringify({ fire_at: new Date(until).toISOString() }) });
         const id = rows && rows[0] && rows[0].id;
         if (!id) throw new Error('no id');
@@ -125,7 +144,7 @@ export const createHandler = (env: Env, f: typeof fetch = fetch, hooks: Partial<
       if (a.action === 'continue') {
         const id = String(a.id || '');
         const until = Number(a.until);
-        if (!id || !Number.isFinite(until)) return reply({ error: 'Bad request.' }, 400);
+        if (!id || !Number.isFinite(until) || until > h.now() + MAX_SECONDS * 1000 || String(a.sig || '') !== (await hopSig(id, until))) return reply({ error: 'Bad request.' }, 400);
         h.waitUntil(wake(token, id, until, selfUrl).catch(() => {}));
         return reply({ ok: true }, 202);
       }

@@ -13,8 +13,13 @@ create table if not exists public.push_subs (
   auth text not null default '',
   created_at timestamptz not null default now(),
   primary key (user_id, endpoint),
-  constraint push_subs_endpoint_len check (char_length(endpoint) <= 1000)
+  constraint push_subs_endpoint_len check (char_length(endpoint) <= 1000),
+  constraint push_subs_endpoint_host check (endpoint ~ '^https://(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)/')
 );
+-- for a table made before the check was there (a device saved with any other address is removed first)
+delete from public.push_subs where endpoint !~ '^https://(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)/';
+alter table public.push_subs drop constraint if exists push_subs_endpoint_host;
+alter table public.push_subs add constraint push_subs_endpoint_host check (endpoint ~ '^https://(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)/');
 create table if not exists public.rest_alerts (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,

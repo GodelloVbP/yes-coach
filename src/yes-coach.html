@@ -1937,11 +1937,11 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   [$('#mark'), $('#mark2')].forEach((m) => m.addEventListener('click', () => { setView('home'); window.scrollTo({ top: 0 }); }));
   // ---- Home: the logo, how many people use Yes Coach!, and what changed lately (newest first)
   const CHANGELOG = [
-    ['12 Nov 2026', "Claude and your plan", ["Send to Claude now tells Claude what to read, how to judge each exercise and how the weight moves, instead of one sentence.", "In Settings, Connected AI apps, choose Propose (the default: Claude suggests the next weights and waits for your yes) or Change it (Claude changes them itself and tells you)."]],
-    ['11 Nov 2026', "Food search that understands English", ["Searching Food by an English word finds the Dutch food: bread, cheese, cola, fries, granola.", "Ask Claude to log a meal: it finds the right food more often, tells raw from cooked and counts drinks in ml."]],
     ['13 Nov 2026', "Your own foods folds away", ["On Food, Your own foods is folded by default, with the number of foods in its heading. Tap the heading to open it."]],
     ['13 Nov 2026', "Logging, clearer", ["Settings, Logging is split into While you log and Barbell, with a line under each option on what it does. Strava has its own section.", "Adding an exercise during a workout clears the search, and the list alternates colours so exercises are easier to tell apart."]],
     ['13 Nov 2026', "Messages no longer cover the page", ["A message at the top, with or without Undo, is now part of the top bar on a phone too: the page moves down instead of going under it.", "Each message has an X to close it."]],
+    ['12 Nov 2026', "Claude and your plan", ["Send to Claude now tells Claude what to read, how to judge each exercise and how the weight moves, instead of one sentence.", "In Settings, Connected AI apps, choose Propose (the default: Claude suggests the next weights and waits for your yes) or Change it (Claude changes them itself and tells you)."]],
+    ['11 Nov 2026', "Food search that understands English", ["Searching Food by an English word finds the Dutch food: bread, cheese, cola, fries, granola.", "Ask Claude to log a meal: it finds the right food more often, tells raw from cooked and counts drinks in ml."]],
     ['11 Nov 2026', "The rolling order runs over your whole log", ["In a rolling week, the next workout is the one you trained longest ago. A new round no longer starts from the top of your list, so Legs on Sunday is not followed by Legs on Monday.", "Put a workout on another day, or add one on a rest day, and the days after it follow on from it. The same workout is kept off the two days before.", "Moves you made earlier this week in a rolling plan are cleared once. Make them again if you still need them."]],
     ['10 Nov 2026', "Warm-ups you can take away, weights that find their own step", ["Remove warm-ups takes the warm-up sets away and leaves your working sets. Any set that is not ticked can go on its own: tap its number, then Remove this set.", "The second exercise for a body part gets two warm-up sets instead of four.", "The weight step follows your log: the smallest jump between weights you have used. Barbell lifts go up by two of your smallest plate. A step you set yourself still wins.", "Each set shows how much more or less it is than last time.", "A connected AI can move a weight one step up or down without asking which weights your gym has."]],
     ['9 Nov 2026', "An alert when rest is over", ["With Alert me when rest is over in Settings, your phone shows a notification when the rest timer ends, also when you are in another app.", "On an iPhone, add Yes Coach! to your home screen first and open it from there."]],
@@ -5603,6 +5603,9 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     fill($('#fd-sug'), false);
   };
   const fdDayWord = (d) => (d === today() ? 'Today, ' : d === addDays(today(), -1) ? 'Yesterday, ' : '') + fmtLong(parse(d));
+  // always a merge: the day may hold entries this phone has not heard of yet (another phone, the connector); only a day that
+  // is not there at all is made new
+  const addEntries = (date, add) => foodRef(date).update({ entries: add }).catch(() => foodRef(date).set({ date, entries: add }));
   const addFood = async (e, date = S.fday, opts = {}) => {
     const id = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     const entry = { name: e.name, kcal: e.kcal, p: e.p == null ? null : e.p, c: e.c == null ? null : e.c, f: e.f == null ? null : e.f, at: Date.now() };
@@ -5611,13 +5614,11 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (e.quick) entry.quick = true;
     if (e.rough) entry.rough = true;
     if (Array.isArray(e.items) && e.items.length) entry.items = e.items;
-    const had = !!S.food[date];
     S.food[date] = Object.assign({ date }, S.food[date] || {});
     S.food[date].entries = Object.assign({}, S.food[date].entries || {}, { [id]: entry });
     renderFood();
     try {
-      if (had) await foodRef(date).update({ entries: { [id]: entry } });
-      else await foodRef(date).set({ date, entries: { [id]: entry } });
+      await addEntries(date, { [id]: entry });
     } catch (err) { showToast('Not saved. Check your connection.', null); }
     // only a food picked to fill in a one-tap entry replaces it; a meal, an undo or another one-tap note does not
     return id;
@@ -5823,13 +5824,11 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       c.at = base + i;
       add['e' + (base + i).toString(36) + Math.random().toString(36).slice(2, 5)] = c;
     });
-    const had = !!S.food[date];
     S.food[date] = Object.assign({ date }, S.food[date] || {});
     S.food[date].entries = Object.assign({}, S.food[date].entries || {}, add);
     renderFood();
     try {
-      if (had) await foodRef(date).update({ entries: add });
-      else await foodRef(date).set({ date, entries: add });
+      await addEntries(date, add);
     } catch (err) { showToast('Not saved. Check your connection.', null); return; }
     showToast('Copied yesterday’s food.', () => dropEntries(Object.keys(add), date));
   };
@@ -9291,8 +9290,18 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   // back from Strava: the address says how it went
   const stravaReturn = () => {
     let r = null, why = '';
-    try { const u = new URL(location.href); r = u.searchParams.get('strava'); why = (u.searchParams.get('why') || '').replace(/[^a-zA-Z0-9_ .-]/g, '').slice(0, 40); if (r) { u.searchParams.delete('strava'); u.searchParams.delete('why'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); } } catch (e) { r = null; }
+    let back = null;
+    try { const u = new URL(location.href); r = u.searchParams.get('strava'); why = (u.searchParams.get('why') || '').replace(/[^a-zA-Z0-9_ .-]/g, '').slice(0, 40); if (r) { back = { code: u.searchParams.get('code') || '', state: u.searchParams.get('state') || '', scope: u.searchParams.get('scope') || '' }; ['strava', 'why', 'code', 'state', 'scope'].forEach((k) => u.searchParams.delete(k)); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); } } catch (e) { r = null; }
     if (!r) return;
+    // the code comes back to the app, which links it with its own sign-in (strava.js)
+    if (r === 'finish') {
+      if (!window.YC_STRAVA || !window.YC_STRAVA.finish) return;
+      window.YC_STRAVA.finish(back).then((res) => { stravaSaid(res.ok ? 'ok' : res.reason, String(res.why || '').replace(/[^a-zA-Z0-9_ .-]/g, '').slice(0, 40)); if (res.ok) paintStrava(); });
+      return;
+    }
+    stravaSaid(r, why);
+  };
+  const stravaSaid = (r, why) => {
     setTimeout(() => showToast(r === 'ok' ? 'Connected to Strava.' : r === 'denied' ? 'Strava was not connected.' : r === 'scope' ? 'Strava was not connected. Allow Yes Coach! to add activities.' : why ? 'Could not connect Strava (' + why + '). Try again.' : 'Could not connect Strava. Try again.', null), 600);
   };
   // rest alerts in Settings: only where the browser can do it and the owner has set it up

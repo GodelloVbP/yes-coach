@@ -225,7 +225,8 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   r = await call('tok.anna.x', 'set_schedule', { mode: 'rotation', weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], day_ids: ['day-1', 'day-2', 'day-3'], sessions_per_week: 4 });
   ok(!r.err && r.json.schedule.sessions_per_week === 4 && /4 times a week, spread over those days/.test(r.json.schedule.note) && rowA('yc').data.schedule.per_week === 4, 'sessions a week is saved and read back: ' + r.text.slice(0, 200));
   r = await call('tok.anna.x', 'set_schedule', { mode: 'rotation', weekdays: ['Mon', 'Wed', 'Fri'], day_ids: ['day-1', 'day-2', 'day-3'] });
-  ok(!r.err && r.json.schedule.sessions_per_week === undefined && rowA('yc').data.schedule.per_week === undefined, 'without it every weekday given is used');
+  ok(rowA('yc').data.settings.tz === 'Europe/Amsterdam' && rowA('yc').data.schedule.week == null, 'the schedule is merged into the root, the old fixed week gone');
+  ok(!r.err && r.json.schedule.sessions_per_week === undefined && rowA('yc').data.schedule.per_week == null, 'without it every weekday given is used (null: gone, in the merge)');
   ok((await call('tok.anna.x', 'set_schedule', { mode: 'rotation', weekdays: [], day_ids: ['day-1'] })).err, 'rotation needs weekdays');
   ok((await call('tok.anna.x', 'set_schedule', { mode: 'fixed', week: {} })).err, 'fixed needs a day');
   ok((await call('tok.anna.x', 'set_schedule', { mode: 'weird' })).err, 'bad mode');
@@ -605,6 +606,7 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
 
   // removing: forgotten foods and removed meals go away, and a forgotten food can come back
   ok((await call(T, 'remove_saved', {})).err && (await call(T, 'remove_saved', { food: pb.food, meal: 'usual-lunch' })).err, 'exactly one of food or meal');
+  ok((await call(T, 'remove_saved', {})).text === 'Give a food or a meal.' && (await call(T, 'remove_saved', { food: pb.food, meal: 'usual-lunch' })).text === 'Give either a food or a meal, not both.', 'and says which was wrong');
   ok((await call(T, 'remove_saved', { food: 'nevo:123456' })).err && (await call(T, 'remove_saved', { meal: 'nope' })).err && (await call(T, 'remove_saved', { meal: 'constructor' })).err, 'unknown ones are refused');
   r = await call(T, 'remove_saved', { food: pb.food });
   ok(!r.err && r.json.removed.food === pb.food && (await first('pb'))?.yours !== true, 'a forgotten food is no longer "yours"');
@@ -933,6 +935,14 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   const r = await h2(new Request(PUB, { method: 'POST', headers: { authorization: 'Bearer tok.anna.x' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_plan', arguments: {} } }) }));
   const j = await r.json();
   ok(r.status === 200 && j.result.isError && /database said no/.test(j.result.content[0].text), 'db failure -> tool error');
+}
+
+// ---- calls in one batch run one after another: two add_sets for one day both keep their sets
+{
+  const batch = [80, 82.5].map((load) => ({ jsonrpc: '2.0', id: ++id, method: 'tools/call', params: { name: 'add_sets', arguments: { date: '2026-10-29', exercises: [{ exercise: 'bench', sets: [{ reps: 5, load }] }] } } }));
+  const j = await (await post('tok.anna.x', batch)).json();
+  const sets = rowA('yc/sessions/2026-10-29').data.sets;
+  ok(j.length === 2 && !j.some((x) => x.result.isError) && Object.keys(sets).filter((k) => k.startsWith('bench_')).length === 2 && Object.values(sets).filter((x) => x.ex === 'bench').map((x) => x.load).sort().join() === '80,82.5', 'both sets of the batch are kept: ' + JSON.stringify(Object.keys(sets)));
 }
 
 console.log(n + ' checks passed');

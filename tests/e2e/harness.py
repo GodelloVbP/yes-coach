@@ -76,7 +76,10 @@ class Backend:
             self.strava_calls.append(call)
             act = call.get('action')
             if act == 'status': return ok({'connected': self.strava_connected})
-            if act == 'start': return ok({'url': 'https://www.strava.com/oauth/authorize?client_id=4242&scope=activity%3Awrite'})
+            if act == 'start': return ok({'url': 'https://www.strava.com/oauth/authorize?client_id=4242&scope=activity%3Awrite', 'nonce': 'n0nce'})
+            if act == 'finish':  # like the function: only the browser that started it, with the code Strava gave
+                if call.get('nonce') != 'n0nce': return ok({'error': 'error', 'why': 'started elsewhere'}, 403)
+                self.strava_connected = True; return ok({'connected': True})
             if act == 'disconnect': self.strava_connected = False; return ok({'connected': False})
             if act == 'post':
                 if self.strava_post == 'reconnect': return ok({'error': 'reconnect'}, 409)

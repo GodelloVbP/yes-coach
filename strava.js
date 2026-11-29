@@ -10,6 +10,7 @@
   const enabled = () => !!cfg.strava && (who === '*' || (!!who && only.indexOf(who) >= 0));
   if (cfg.strava && only.length) { const hear = () => { if (sb()) sb().auth.onAuthStateChange((ev, session) => learn(session)); else setTimeout(hear, 100); }; hear(); }
   let known = { v: null, at: 0 };
+  const NONCE = 'yc-strava-nonce';
   const call = async (body) => {
     const { data } = await sb().auth.getSession();
     const token = data && data.session && data.session.access_token;
@@ -23,7 +24,23 @@
     // what was last heard: true, false, or null when not asked yet
     cached: () => known.v,
     status: async () => { if (known.v !== null && Date.now() - known.at < 60000) return known.v; try { const r = await call({ action: 'status' }); setKnown(!!(r.json && r.json.connected)); } catch (e) { /* keep what was known */ } return known.v === true; },
-    connect: async () => { try { const r = await call({ action: 'start' }); if (r.json && r.json.url) { window.location.href = r.json.url; return true; } } catch (e) { /* below */ } return false; },
+    // the one-time value from "start" stays in this browser; "finish" has to bring it back, so a connection someone else
+    // started can not be finished here
+    connect: async () => { try { const r = await call({ action: 'start' }); if (r.json && r.json.url) { try { localStorage.setItem(NONCE, r.json.nonce || ''); } catch (e) { /* finish says so */ } window.location.href = r.json.url; return true; } } catch (e) { /* below */ } return false; },
+    // back from Strava with a code: {ok} or {ok: false, reason: 'scope' | 'error', why}
+    finish: async (p) => {
+      let nonce = '';
+      try { nonce = localStorage.getItem(NONCE) || ''; localStorage.removeItem(NONCE); } catch (e) { nonce = ''; }
+      if (!nonce) return { ok: false, reason: 'error', why: 'started elsewhere' };
+      for (let i = 0; i < 100 && !sb(); i++) await new Promise((res) => setTimeout(res, 100));
+      if (!sb()) return { ok: false, reason: 'error', why: '' };
+      try {
+        const r = await call({ action: 'finish', code: p.code, state: p.state, scope: p.scope, nonce });
+        if (r.json && r.json.connected) { setKnown(true); return { ok: true }; }
+        if (r.status === 401) return { ok: false, reason: 'error', why: 'sign in first' };
+        return { ok: false, reason: r.json && r.json.error === 'scope' ? 'scope' : 'error', why: (r.json && r.json.why) || '' };
+      } catch (e) { return { ok: false, reason: 'error', why: '' }; }
+    },
     disconnect: async () => { try { await call({ action: 'disconnect' }); setKnown(false); return true; } catch (e) { return false; } },
     // {ok, id, url} or {ok: false, reason: 'reconnect' | 'busy' | 'error'}
     post: async (p) => {

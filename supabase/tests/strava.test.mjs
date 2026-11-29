@@ -64,6 +64,12 @@ const post = async (token, body) => {
 const cb = (params) => handler(new Request('https://fn.example/strava/callback?' + new URLSearchParams(params).toString()));
 let n = 0; const ok = (c, m) => { n += 1; assert.ok(c, m); };
 const stateOf = async () => new URL((await post(TOK.anna, { action: 'start' })).json.url).searchParams.get('state');
+// the whole way: start, Strava sends the person to the callback, the callback sends them to the app, the app finishes
+const connect = async (tok = TOK.anna, code = 'good-code', scope = 'read,activity:write') => {
+  const s0 = (await post(tok, { action: 'start' })).json;
+  const back = new URL((await cb({ code, state: new URL(s0.url).searchParams.get('state'), scope })).headers.get('location'));
+  return post(tok, { action: 'finish', code: back.searchParams.get('code'), state: back.searchParams.get('state'), scope: back.searchParams.get('scope'), nonce: s0.nonce });
+};
 const GOOD = { name: 'Legs', start: '2026-11-09T08:30:00', seconds: 3300, description: 'Leg extension: 25 kg × 10\nSquat: 65 kg × 8' };
 
 // ---- who may ask
@@ -76,18 +82,33 @@ ok((await post(TOK.anna, { action: 'nope' })).status === 400, 'unknown action');
 
 // ---- connecting
 ok((await post(TOK.anna, { action: 'status' })).json.connected === false, 'not connected at first');
-const start = (await post(TOK.anna, { action: 'start' })).json.url;
+const started = (await post(TOK.anna, { action: 'start' })).json;
+const start = started.url;
 const su = new URL(start);
+ok(typeof started.nonce === 'string' && started.nonce.length >= 20 && !start.includes(started.nonce), 'a one-time value for the browser, not in the address');
 ok(su.origin + su.pathname === 'https://www.strava.com/oauth/authorize' && su.searchParams.get('client_id') === '4242' && su.searchParams.get('scope') === 'activity:write' && su.searchParams.get('response_type') === 'code' && su.searchParams.get('redirect_uri') === 'https://fn.example/strava/callback', 'the authorize address asks only for activity:write: ' + start);
 ok(!start.includes('shh-secret') && !start.includes(SERVICE), 'no secret in the address');
 
 let r = await cb({ code: 'good-code', state: su.searchParams.get('state'), scope: 'read,activity:write' });
-ok(r.status === 302 && r.headers.get('location') === 'https://app.example/?strava=ok#settings', 'back to the app, connected: ' + r.headers.get('location'));
+const loc = new URL(r.headers.get('location'));
+ok(r.status === 302 && loc.origin + loc.pathname === 'https://app.example/' && loc.hash === '#settings' && loc.searchParams.get('strava') === 'finish' && loc.searchParams.get('code') === 'good-code' && loc.searchParams.get('state') === su.searchParams.get('state'), 'back to the app with the code: ' + r.headers.get('location'));
+ok(rows.length === 0 && strava.calls.length === 0, 'the callback alone links nothing');
+const fin = { action: 'finish', code: 'good-code', state: su.searchParams.get('state'), scope: 'read,activity:write' };
+// someone else started it (a link sent round): it does not land in their account, nor in the account of whoever opens it
+r = await post(TOK.ben, { ...fin, nonce: started.nonce });
+ok(r.status === 403 && rows.length === 0, 'finished by another account: refused');
+r = await post(TOK.anna, { ...fin, nonce: 'made-up' });
+ok(r.status === 403 && rows.length === 0, 'without the one-time value of this browser: refused');
+r = await post(TOK.anna, fin);
+ok(r.status === 403 && rows.length === 0, 'with no one-time value: refused');
+ok(strava.calls.length === 0, 'and the code was not used for any of them');
+r = await post(TOK.anna, { ...fin, nonce: started.nonce });
+ok(r.status === 200 && r.json.connected === true, 'finished in her own browser: connected: ' + r.text);
 ok(rows.length === 1 && rows[0].user_id === 'u-anna' && rows[0].access_token === 'AT1' && rows[0].athlete_id === 777, 'tokens kept for her');
 ok(mockLog.every((m) => m.tok === SERVICE), 'only the service key touched the table');
 ok(strava.calls[0].body.code === 'good-code' && strava.calls[0].body.grant_type === 'authorization_code', 'the code was swapped with the secret');
 ok((await post(TOK.anna, { action: 'status' })).json.connected === true && (await post(TOK.ben, { action: 'status' })).json.connected === false, 'status is hers only');
-const everything = JSON.stringify([(await post(TOK.anna, { action: 'status' })).text, start]);
+const everything = JSON.stringify([(await post(TOK.anna, { action: 'status' })).text, start, r.text, loc.href]);
 ok(!/AT1|RT1|shh-secret|service-key/.test(everything), 'no token or secret in anything the browser sees');
 
 // ---- a bad way back
@@ -102,18 +123,19 @@ clock += 11 * 60 * 1000;
 ok((await cb({ code: 'good-code', state: st2, scope: 'activity:write' })).headers.get('location').includes('strava=error'), 'an old state is refused');
 ok(JSON.stringify(rows) === rowsBefore, 'none of that changed what is kept');
 clock -= 11 * 60 * 1000;
-ok((await cb({ code: 'bad-code', state: await stateOf(), scope: 'activity:write' })).headers.get('location').includes('strava=error'), 'Strava refusing the code is an error');
+ok((await connect(TOK.anna, 'bad-code')).status === 502, 'Strava refusing the code is an error');
 
 // ---- an error says why, in a few safe words
-const whyOf = (r) => new URL(r.headers.get('location')).searchParams.get('why');
-ok(whyOf(await cb({ code: 'bad-code', state: await stateOf(), scope: 'activity:write' })) === 'Strava 400', 'Strava refusing the code: ' + whyOf(await cb({ code: 'bad-code', state: await stateOf(), scope: 'activity:write' })));
+const whyOf = (r) => (r.headers ? new URL(r.headers.get('location')).searchParams.get('why') : r.json && r.json.why);
+r = await connect(TOK.anna, 'bad-code');
+ok(whyOf(r) === 'Strava 400', 'Strava refusing the code: ' + whyOf(r));
 strava.tokenReply = () => new Response(JSON.stringify({ message: 'Bad Request', errors: [{ resource: 'Application', field: 'client_secret', code: 'invalid' }] }), { status: 400, headers: { 'content-type': 'application/json' } });
-r = await cb({ code: 'good-code', state: await stateOf(), scope: 'activity:write' });
-ok(whyOf(r) === 'Strava 400 client_secret invalid' && !r.headers.get('location').includes('shh-secret'), 'a wrong secret says which field: ' + whyOf(r));
+r = await connect();
+ok(whyOf(r) === 'Strava 400 client_secret invalid' && !r.text.includes('shh-secret'), 'a wrong secret says which field: ' + whyOf(r));
 strava.tokenReply = null;
 dbStatus = 404;
-r = await cb({ code: 'good-code', state: await stateOf(), scope: 'activity:write' });
-ok(r.headers.get('location').includes('strava=error') && whyOf(r) === 'database 404', 'a missing table says database: ' + whyOf(r));
+r = await connect();
+ok(r.status === 502 && whyOf(r) === 'database 404', 'a missing table says database: ' + r.text);
 dbStatus = 0;
 ok(whyOf(await cb({ code: 'good-code', scope: 'activity:write' })) === 'state expired or invalid', 'no state says so');
 
@@ -142,11 +164,11 @@ rows[0].expires_at = new Date(clock - 1000).toISOString(); strava.tokenReply = (
 r = await post(TOK.anna, { action: 'post', ...GOOD });
 ok(r.status === 409 && r.json.error === 'reconnect' && rows.length === 0, 'a refresh Strava refuses drops the link and asks to reconnect');
 strava.tokenReply = null;
-await cb({ code: 'good-code', state: await stateOf(), scope: 'activity:write' });
+await connect();
 strava.activityStatus = 401;
 r = await post(TOK.anna, { action: 'post', ...GOOD });
 ok(r.status === 409 && rows.length === 0, 'a 401 from Strava drops the link');
-await cb({ code: 'good-code', state: await stateOf(), scope: 'activity:write' });
+await connect();
 strava.activityStatus = 429;
 r = await post(TOK.anna, { action: 'post', ...GOOD });
 ok(r.status === 429 && r.json.error === 'busy' && rows.length === 1, 'busy keeps the link');

@@ -10,9 +10,11 @@ const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
 const jwk = privateKey.export({ format: 'jwk' });
 const pubBytes = Buffer.concat([Buffer.from([4]), Buffer.from(jwk.x, 'base64url'), Buffer.from(jwk.y, 'base64url')]);
 const VAPID_PUBLIC = b64u(pubBytes);
-const jwt = (uid, extra = {}) => ['x', b64u(JSON.stringify({ sub: uid, role: 'authenticated', ...extra })), 'sig'].join('.').replace(/^x/, b64u('{"alg":"ES256"}'));
-const TOK = { anna: jwt('u-anna'), ben: jwt('u-ben'), app: jwt('u-anna', { client_id: 'c-claude' }) };
+const jwt = (uid, extra = {}) => ['x', b64u(JSON.stringify({ sub: uid, role: 'authenticated', exp: 1_000_000_000 + 3600, ...extra })), 'sig'].join('.').replace(/^x/, b64u('{"alg":"ES256"}'));
+const TOK = { anna: jwt('u-anna'), ben: jwt('u-ben'), app: jwt('u-anna', { client_id: 'c-claude' }), annaShort: jwt('u-anna', { exp: 1_000_000_000 + 60 }) };
 const USERS = Object.fromEntries(Object.entries(TOK).map(([k, v]) => [v, k === 'ben' ? 'u-ben' : 'u-anna']));
+// devices are saved with a real push service address; the fetch the handler is given sends those to the fake push service
+const FCM = 'https://fcm.googleapis.com/fcm/send';
 
 const subs = []; // {user_id, endpoint}
 let alerts = []; // {id, user_id, fire_at}
@@ -44,7 +46,7 @@ const mock = http.createServer((req, res) => {
     if (t === 'rest_alerts') {
       if (req.method === 'GET') { const id = eq('id'); return send(200, mine(alerts).filter((a) => !id || a.id === id).map((a) => ({ id: a.id }))); }
       if (req.method === 'POST') { const row = { id: 'a' + nextId++, user_id: uid, ...JSON.parse(buf) }; alerts.push(row); return send(201, [row]); }
-      if (req.method === 'DELETE') { const id = eq('id'); alerts = alerts.filter((a) => !(a.user_id === uid && (id === null || a.id === id))); return send(204); }
+      if (req.method === 'DELETE') { const id = eq('id'); const gone = alerts.filter((a) => a.user_id === uid && (id === null || a.id === id)); alerts = alerts.filter((a) => !gone.includes(a)); return /return=representation/.test(req.headers.prefer || '') ? send(200, gone) : send(204); }
     }
     send(404, {});
   });
@@ -56,10 +58,11 @@ const base = 'http://127.0.0.1:' + mock.address().port;
 let clock = 1_000_000_000_000;
 const slept = [];
 const pending = [];
+const hopLog = []; // the hops the function sent itself
 const gates = []; // a sleep lasts until the test lets time pass
 const hooks = { now: () => clock, sleep: (ms) => new Promise((res) => gates.push(() => { slept.push(ms); clock += ms; res(); })), waitUntil: (p) => pending.push(p), hopMs: 100000 };
 const handler = createHandler({ url: base, anonKey: 'anon', vapidPublic: VAPID_PUBLIC, vapidPrivate: jwk.d, vapidSubject: 'mailto:owner@example.com', publicUrl: 'https://fn.example/rest-push' },
-  (u, i) => (String(u).startsWith('https://fn.example/rest-push') ? handler(new Request(u, i)) : fetch(u, i)), hooks);
+  (u, i) => (String(u).startsWith('https://fn.example/rest-push') ? (hopLog.push(JSON.parse(i.body)), handler(new Request(u, i))) : String(u).startsWith(FCM) ? fetch(pushBase + String(u).slice(FCM.length), i) : fetch(u, i)), hooks);
 const call = async (token, body, method = 'POST') => {
   const r = await handler(new Request('https://fn.example/rest-push', { method, headers: { ...(token ? { authorization: 'Bearer ' + token } : {}), 'content-type': 'application/json' }, body: method === 'POST' ? JSON.stringify(body) : undefined }));
   return { status: r.status, json: await r.json().catch(() => null) };
@@ -83,7 +86,7 @@ let r = await call(TOK.anna, { action: 'schedule', seconds: 60 });
 ok(r.status === 200 && r.json.scheduled === false && r.json.reason === 'no_devices' && alerts.length === 0 && pending.length === 0, 'no device: nothing is scheduled');
 
 // ---- a rest that ends while the app is away
-subs.push({ user_id: 'u-anna', endpoint: pushBase + '/phone' }, { user_id: 'u-anna', endpoint: pushBase + '/gone-laptop' }, { user_id: 'u-ben', endpoint: pushBase + '/bens' });
+subs.push({ user_id: 'u-anna', endpoint: FCM + '/phone' }, { user_id: 'u-anna', endpoint: FCM + '/gone-laptop' }, { user_id: 'u-ben', endpoint: FCM + '/bens' });
 ok((await call(TOK.anna, { action: 'schedule', seconds: 0 })).status === 400 && (await call(TOK.anna, { action: 'schedule', seconds: 5000 })).status === 400 && (await call(TOK.anna, { action: 'schedule', seconds: 'x' })).status === 400, 'seconds are checked');
 r = await call(TOK.anna, { action: 'schedule', seconds: 90 });
 ok(r.status === 200 && r.json.scheduled === true && r.json.id && alerts.length === 1 && alerts[0].user_id === 'u-anna', 'scheduled: one pending alert for her');
@@ -101,13 +104,13 @@ const p = pushLog[0];
 const m = /^vapid t=([\w-]+)\.([\w-]+)\.([\w-]+), k=([\w-]+)$/.exec(p.headers.authorization || '');
 ok(m && m[4] === VAPID_PUBLIC, 'vapid header with the public key');
 const claims = JSON.parse(Buffer.from(m[2], 'base64url').toString());
-ok(claims.aud === pushBase && claims.sub === 'mailto:owner@example.com' && claims.exp > clock / 1000 && claims.exp - clock / 1000 <= 24 * 3600, 'claims: audience, subject, under 24 h: ' + JSON.stringify(claims));
+ok(claims.aud === 'https://fcm.googleapis.com' && claims.sub === 'mailto:owner@example.com' && claims.exp > clock / 1000 && claims.exp - clock / 1000 <= 24 * 3600, 'claims: audience, subject, under 24 h: ' + JSON.stringify(claims));
 const pubKey = await webcrypto.subtle.importKey('raw', pubBytes, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
 ok(await webcrypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pubKey, Buffer.from(m[3], 'base64url'), Buffer.from(m[1] + '.' + m[2])), 'the signature verifies with the public key');
 ok(p.headers.ttl === '300' && p.headers.urgency === 'high', 'ttl and urgency');
 
 // ---- cancelled before it is due
-reset(); subs.push({ user_id: 'u-anna', endpoint: pushBase + '/phone' });
+reset(); subs.push({ user_id: 'u-anna', endpoint: FCM + '/phone' });
 r = await call(TOK.anna, { action: 'schedule', seconds: 60 });
 const id = r.json.id;
 ok((await call(TOK.ben, { action: 'cancel', id })).json.cancelled === true && alerts.length === 1, 'another person cannot cancel it (the row is not theirs)');
@@ -116,7 +119,7 @@ await settle();
 ok(pushLog.length === 0, 'a cancelled alert sends nothing');
 
 // ---- a new rest replaces the one before
-reset(); subs.push({ user_id: 'u-anna', endpoint: pushBase + '/phone' });
+reset(); subs.push({ user_id: 'u-anna', endpoint: FCM + '/phone' });
 const first = (await call(TOK.anna, { action: 'schedule', seconds: 60 })).json.id;
 const second = (await call(TOK.anna, { action: 'schedule', seconds: 30 })).json.id;
 ok(alerts.length === 1 && alerts[0].id === second && first !== second, 'one pending alert per person');
@@ -124,18 +127,43 @@ await settle();
 ok(pushLog.length === 1, 'only the newer rest sends: ' + pushLog.length);
 
 // ---- a long rest is waited out in hops
-reset(); subs.push({ user_id: 'u-anna', endpoint: pushBase + '/phone' });
+reset(); subs.push({ user_id: 'u-anna', endpoint: FCM + '/phone' });
 r = await call(TOK.anna, { action: 'schedule', seconds: 250 });
 await settle();
 ok(slept.join() === '100000,100000,50000' && pushLog.length === 1 && alerts.length === 0, 'three hops, one push, at the end: ' + slept + ' / ' + pushLog.length);
 // cancelled between hops
-reset(); subs.push({ user_id: 'u-anna', endpoint: pushBase + '/phone' });
+reset(); subs.push({ user_id: 'u-anna', endpoint: FCM + '/phone' });
 r = await call(TOK.anna, { action: 'schedule', seconds: 250 });
 await tick(); gates.shift()(); await tick(); await tick(); alerts = []; await settle();
 ok(pushLog.length === 0, 'cancelling during a long rest stops the next hop');
 
+// ---- a hop can only come from the function itself, and only within the longest rest
+reset(); subs.push({ user_id: 'u-anna', endpoint: FCM + '/phone' }); hopLog.length = 0;
+r = await call(TOK.anna, { action: 'schedule', seconds: 250 });
+await tick(); gates.shift()(); await tick(); await tick();
+const hop = hopLog[0];
+ok(hop && hop.action === 'continue' && typeof hop.sig === 'string', 'the function signs its hop: ' + JSON.stringify(hop));
+ok((await call(TOK.anna, { action: 'continue', id: hop.id, until: hop.until })).status === 400, 'a hop without the signature is refused');
+ok((await call(TOK.anna, { ...hop, until: hop.until + 1 })).status === 400, 'a hop with another end is refused');
+ok((await call(TOK.anna, { ...hop, sig: hop.sig.replace(/^./, (c) => (c === 'A' ? 'B' : 'A')) })).status === 400, 'a made-up signature is refused');
+await settle();
+ok(pushLog.length === 1, 'the real hops still send it once: ' + pushLog.length);
+// the same hop sent again after the alert went: nothing is sent twice
+await call(TOK.anna, hop); await settle();
+ok(pushLog.length === 1, 'a hop sent again sends nothing more');
+
+// ---- the token has to last until the alert is sent
+reset(); subs.push({ user_id: 'u-anna', endpoint: FCM + '/phone' });
+r = await call(TOK.annaShort, { action: 'schedule', seconds: 90 });
+ok(r.status === 200 && r.json.scheduled === false && r.json.reason === 'token_short' && alerts.length === 0, 'a token that ends before the rest: not scheduled, so the app refreshes it');
+
+// ---- only the push services are sent to
+reset(); subs.push({ user_id: 'u-anna', endpoint: 'http://internal-host/admin' }, { user_id: 'u-anna', endpoint: 'https://fcm.googleapis.com.evil.example/x' }, { user_id: 'u-anna', endpoint: FCM + '/phone' });
+await call(TOK.anna, { action: 'schedule', seconds: 10 }); await settle();
+ok(pushLog.length === 1 && pushLog[0].url === '/phone', 'any other saved address is never sent to: ' + JSON.stringify(pushLog.map((x) => x.url)));
+
 // ---- a failing push service does not break anything
-reset(); subs.push({ user_id: 'u-anna', endpoint: pushBase + '/phone' }); pushStatus = 500;
+reset(); subs.push({ user_id: 'u-anna', endpoint: FCM + '/phone' }); pushStatus = 500;
 await call(TOK.anna, { action: 'schedule', seconds: 10 }); await settle();
 ok(subs.length === 1 && alerts.length === 0, 'a 500 from the push service keeps the device');
 ok((await call(TOK.anna, { action: 'nope' })).status === 400, 'unknown action');

@@ -676,7 +676,7 @@ const TOOLS: Tool[] = [
         training_days: byOrder(days).map((id) => ({ id, name: days[id].name, kind: days[id].kind || 'Other', exercises: (days[id].items || []).length, in_week: week.has(id) })),
         recent_sessions: recent.map((r) => { const s = sessionOut(r.path, r.data, ex, days, true); return { date: s.date, label: s.label, day: s.day, exercises: s.exercises.length, sets: s.exercises.reduce((n: number, e: Json) => n + e.sets.length, 0) }; }),
         notes_waiting: notes.filter((n) => (n.data.status || 'new') === 'new' && !n.data.reply).length,
-        today: today(),
+        today: localToday(root) || today(),
       };
     },
   },
@@ -797,7 +797,7 @@ const TOOLS: Tool[] = [
           const to = round2(Math.max(0, last + Math.round((asked - last) / step.inc) * step.inc));
           if (to !== asked) { weights.push({ exercise_id: exId, asked_kg: asked, target_kg: String(to), last_load: last, weight_step: step.inc, weight_step_from: step.from, note: 'Moved to the nearest weight the person can load.' }); target = String(to); }
         }
-        return { ex: exId, order: k + 1, sets: int(it.sets, 1, 8, 3), reps: str(it.reps, 20, '10'), target, target_at: today(), rest_s: int(it.rest_s, 0, 600, 90), note: it.note ? str(it.note, 140) : null, group: it.superset ? str(it.superset, 8) : '' } as Json;
+        return { ex: exId, order: k + 1, sets: int(it.sets, 1, 8, 3), reps: str(it.reps, 20, '10'), target, target_at: localToday(root) || today(), rest_s: int(it.rest_s, 0, 600, 90), note: it.note ? str(it.note, 140) : null, group: it.superset ? str(it.superset, 8) : '' } as Json;
       });
       // a superset is two or more exercises next to each other; a lone label is dropped, and a label reused further down becomes its own group
       const used = new Set<string>();
@@ -849,7 +849,11 @@ const TOOLS: Tool[] = [
         sc = { enabled: true, mode: 'fixed', week };
       } else fail('mode must be "rotation" or "fixed".');
       const before = root && root.schedule && root.schedule.enabled ? root.schedule : null;
-      await db.put('yc', { ...(root || { app: 'yes-coach', schema: 1, created_at: Date.now() }), schedule: sc, ...(before ? { schedule_before: before } : {}) });
+      // merged into the root, so a setting the app saves meanwhile stays; the schedule itself is replaced whole (null clears a key)
+      // (a key the stored one has and the new one has not is set to null, which the merge takes as "gone")
+      const whole = (o: Json, old: Json) => ({ ...Object.fromEntries(Object.keys(old && typeof old === 'object' ? old : {}).map((k) => [k, null])), ...o });
+      await db.ensure('yc', { app: 'yes-coach', schema: 1, created_at: Date.now() });
+      await db.patch('yc', { schedule: whole(sc, root && root.schedule), ...(before ? { schedule_before: whole(before, root && root.schedule_before) } : {}) });
       return { saved: true, schedule: readSchedule({ schedule: sc }, days) };
     },
   },
@@ -864,7 +868,7 @@ const TOOLS: Tool[] = [
       if (!note) fail('Unknown note_id. Call get_notes.');
       const reply = str(a.reply, 1500);
       if (!reply) fail('Write a reply.');
-      await db.put(path, { ...note, reply, status: 'seen' });
+      await db.patch(path, { reply, status: 'seen' });
       return { saved: true };
     },
   },
@@ -878,7 +882,7 @@ const TOOLS: Tool[] = [
     }, ['exercises']),
     description: 'Add done sets to the log, for one exercise or a whole workout at once, to a session that is there or to a new one for that date. Exercises are found by id or by name, so the exercise list is not needed to log; a name that fits none or several comes back with the closest ones and nothing is saved. Each set gets a set_id. A set cannot be edited afterwards: to correct one, remove it and add the right one.',
     run: async (db, a) => {
-      const [root, ex, days] = await Promise.all([a.date ? Promise.resolve(null) : db.get('yc'), loadExercises(db), loadDays(db)]);
+      const [root, ex, days] = await Promise.all([db.get('yc'), loadExercises(db), loadDays(db)]);
       const date: string = a.date || localToday(root) || fail(NO_TZ);
       if (!realDate(date)) fail(DATE_ERR);
       if (date > new Date(Date.now() + 864e5).toISOString().slice(0, 10)) fail('Sets can only be added for today or earlier.');
@@ -923,7 +927,7 @@ const TOOLS: Tool[] = [
       if (!(await db.get(path))) {
         const t = dayId ? days[dayId] : null;
         const now = Date.now();
-        await db.ensure(path, { date, source: 'connector', template: dayId || null, split: t ? ({ Pull: 'Back', Push: 'Chest', Legs: 'Legs' } as Json)[t.kind] || t.name : 'Other', label: t ? t.name : 'workout', note: null, started_at: now, updated_at: now, ...(date < today() ? { finished_at: now } : {}), sets: {} });
+        await db.ensure(path, { date, source: 'connector', template: dayId || null, split: t ? ({ Pull: 'Back', Push: 'Chest', Legs: 'Legs' } as Json)[t.kind] || t.name : 'Other', label: t ? t.name : 'workout', note: null, started_at: now, updated_at: now, ...(date < (localToday(root) || today()) ? { finished_at: now } : {}), sets: {} });
       }
       const doc = (await db.get(path)) || {};
       const sets: Json = { ...(doc.sets || {}) };
@@ -1274,7 +1278,8 @@ const TOOLS: Tool[] = [
     }),
     description: 'Forget one remembered food (its words and portion sizes) or remove one saved meal, for when the person asks. Entries already in the food log stay as they are.',
     run: async (db, a) => {
-      if (!!a.food === !!a.meal) fail('Give either a food or a meal, not both.');
+      if (!a.food && !a.meal) fail('Give a food or a meal.');
+      if (a.food && a.meal) fail('Give either a food or a meal, not both.');
       if (a.food) {
         const key = str(a.food, 40);
         const hit = toMine(myId(key), await db.get('yc/myfoods/' + myId(key)));
@@ -1377,7 +1382,9 @@ export const createHandler = (env: Env, f: typeof fetch = fetch) => {
     const db = database(env, token, userId, f);
     if (Array.isArray(body) && body.length > 20) return reply(rpcErr(null, -32600, 'Too many requests in one batch'), 400);
     if (Array.isArray(body)) {
-      const out = (await Promise.all(body.map((m) => rpc(db, m, userId)))).filter((x) => x !== null);
+      // one after another: two calls that write the same day would otherwise read it at the same time and pick the same keys
+      const out: Json[] = [];
+      for (const m of body) { const r = await rpc(db, m, userId); if (r !== null) out.push(r); }
       return out.length ? reply(out) : reply(null, 202);
     }
     const out = await rpc(db, body, userId);

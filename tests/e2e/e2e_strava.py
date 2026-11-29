@@ -63,6 +63,25 @@ try:
             check('Connect goes to Strava, asking for activity:write', until(lambda: page.url.startswith('https://www.strava.com/oauth/authorize') and 'activity%3Awrite' in page.url), page.url)
         errs = session(pw, be, ALICE, s2, width=390); check('no page errors (connect)', not errs, errs)
 
+        # ---- 2b. Strava sends the person back with a code: the app finishes it with its own sign-in and the one-time value
+        be = Backend(); seed(be, finished=None)
+        def s2b(page):
+            with_strava(page); page.goto(BASE); page.wait_for_selector('#today-card .t-head', timeout=8000)
+            page.evaluate("localStorage.setItem('yc-strava-nonce', 'n0nce')")
+            page.goto(BASE + '?strava=finish&code=abc&state=st.sig&scope=read,activity:write#settings'); page.wait_for_selector('#v-settings', state='visible', timeout=8000)
+            check('finish is sent with the code, state and one-time value', until(lambda: any(c.get('action') == 'finish' and c.get('code') == 'abc' and c.get('state') == 'st.sig' and c.get('nonce') == 'n0nce' for c in be.strava_calls)), be.strava_calls)
+            check('and it says connected', until(lambda: 'Connected to Strava.' in page.text_content('body')), '')
+            check('the code is gone from the address', 'code=' not in page.url and 'state=' not in page.url and 'strava=' not in page.url, page.url)
+            check('the one-time value is used up', page.evaluate("localStorage.getItem('yc-strava-nonce')") is None)
+        errs = session(pw, be, ALICE, s2b, width=390); check('no page errors (finish)', not errs, errs)
+
+        # a connection started in another browser (a link someone sent) is not finished here
+        be = Backend(); seed(be, finished=None)
+        def s2c(page):
+            with_strava(page); page.goto(BASE + '?strava=finish&code=abc&state=st.sig&scope=read,activity:write#settings'); page.wait_for_selector('#v-settings', state='visible', timeout=8000)
+            check('not started here: not connected, and it says why', until(lambda: 'started elsewhere' in page.text_content('body')) and not be.strava_connected and not any(c.get('action') == 'finish' for c in be.strava_calls), be.strava_calls)
+        errs = session(pw, be, ALICE, s2c, width=390); check('no page errors (started elsewhere)', not errs, errs)
+
         # ---- 3. back from Strava
         be = Backend(); seed(be, finished=None); be.strava_connected = True
         def s3(page):

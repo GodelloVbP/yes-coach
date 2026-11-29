@@ -3,9 +3,12 @@
 //   supabase functions deploy strava --project-ref <project> --no-verify-jwt
 // Secrets: STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET (from strava.com/settings/api). SUPABASE_SERVICE_ROLE_KEY is there already.
 //
-// Sign-in with Strava is the usual OAuth redirect: the app asks this function for the address ("start"), the person agrees on Strava,
-// Strava sends them back here ("callback") with a code, the function swaps it for tokens and keeps them in strava_links (strava.sql),
-// then sends the person back to the app. The tokens never go to the browser. The service key is used only for that table, and only
+// Sign-in with Strava is the usual OAuth redirect: the app asks this function for the address ("start") and keeps the one-time
+// value that comes with it, the person agrees on Strava, Strava sends them back here ("callback") with a code, and this sends them
+// on to the app with that code. The app then hands the code back ("finish") with its sign-in and the one-time value, and only then
+// is the code swapped for tokens and kept in strava_links (strava.sql). So a Strava account is only ever linked to the Yes Coach!
+// account in the browser that started the connection: a link someone else started and sent round can not attach your Strava to
+// their account. The tokens never go to the browser. The service key is used only for that table, and only
 // after the person's own sign-in token has been checked.
 //
 // A workout is posted as a Strava activity of the type Weight Training, with the exercises and sets in the description.
@@ -33,18 +36,20 @@ const str = (v: Json, max: number): string => (v == null ? '' : String(v).trim()
 export const createHandler = (env: Env, f: typeof fetch = fetch, now: () => number = () => Date.now()) => {
   let hmacKey: Promise<CryptoKey> | null = null;
   const key = () => (hmacKey = hmacKey || crypto.subtle.importKey('raw', enc.encode(env.clientSecret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']));
-  // the state that travels through Strava and back: who started it and until when, signed so it can not be made up
-  const sign = async (uid: string): Promise<string> => {
-    const body = b64u(JSON.stringify({ u: uid, e: now() + 10 * 60 * 1000 }));
+  // the state that travels through Strava and back: who started it, until when and the hash of the one-time value the app keeps,
+  // signed so it can not be made up
+  const sha = async (v: string): Promise<string> => b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(v))));
+  const sign = async (uid: string, nonce: string): Promise<string> => {
+    const body = b64u(JSON.stringify({ u: uid, e: now() + 10 * 60 * 1000, n: await sha(nonce) }));
     return body + '.' + b64u(new Uint8Array(await crypto.subtle.sign('HMAC', await key(), enc.encode(body))));
   };
-  const unsign = async (state: string): Promise<string | null> => {
+  const unsign = async (state: string): Promise<{ u: string; n: string } | null> => {
     const [body, sig] = state.split('.');
     if (!body || !sig) return null;
     let good = false;
     try { good = await crypto.subtle.verify('HMAC', await key(), fromB64u(sig), enc.encode(body)); } catch (e) { return null; }
     if (!good) return null;
-    try { const d = JSON.parse(new TextDecoder().decode(fromB64u(body))); return d && d.e > now() && typeof d.u === 'string' ? d.u : null; } catch (e) { return null; }
+    try { const d = JSON.parse(new TextDecoder().decode(fromB64u(body))); return d && d.e > now() && typeof d.u === 'string' && typeof d.n === 'string' ? { u: d.u, n: d.n } : null; } catch (e) { return null; }
   };
   const who = async (token: string): Promise<string | null> => {
     const c = claimsOf(token);
@@ -85,21 +90,16 @@ export const createHandler = (env: Env, f: typeof fetch = fetch, now: () => numb
   return async (req: Request): Promise<Response> => {
     if (req.method === 'OPTIONS') return reply(null, 204);
     const url = new URL(req.url);
-    // Strava sends the person back here
+    // Strava sends the person back here; nothing is linked yet, the app finishes it with its own sign-in (action "finish")
     if (req.method === 'GET' && url.pathname.endsWith('/callback')) {
       if (url.searchParams.get('error')) return back('denied');
-      const uid = await unsign(url.searchParams.get('state') || '');
+      const state = url.searchParams.get('state') || '';
       const code = url.searchParams.get('code') || '';
-      if (!uid || !code) return back('error', !code ? 'no code' : 'state expired or invalid');
+      if (!code || !(await unsign(state))) return back('error', !code ? 'no code' : 'state expired or invalid');
       // the person has to have agreed to what the app asks for
       const granted = url.searchParams.get('scope') || '';
       if (!granted.split(',').includes(SCOPE)) return back('scope');
-      try {
-        const t = await token({ grant_type: 'authorization_code', code });
-        if (!t.ok || !t.json || !t.json.access_token) return back('error', stravaWhy(t));
-        try { await saveLink(uid, t.json, granted); } catch (e) { return back('error', String((e as Error).message || 'database')); }
-        return back('ok');
-      } catch (e) { return back('error', 'no answer from Strava'); }
+      return new Response(null, { status: 302, headers: { location: env.appUrl + '?' + new URLSearchParams({ strava: 'finish', code, state, scope: granted }).toString() + '#settings', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
     }
     if (req.method !== 'POST') return reply({ error: 'POST only' }, 405);
     const bearer = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
@@ -110,8 +110,23 @@ export const createHandler = (env: Env, f: typeof fetch = fetch, now: () => numb
     try {
       if (a.action === 'status') return reply({ connected: !!(await getLink(uid)) });
       if (a.action === 'start') {
-        const q = new URLSearchParams({ client_id: env.clientId, redirect_uri: env.publicUrl + '/callback', response_type: 'code', approval_prompt: 'auto', scope: SCOPE, state: await sign(uid) });
-        return reply({ url: STRAVA + '/oauth/authorize?' + q.toString() });
+        const nonce = b64u(crypto.getRandomValues(new Uint8Array(24)));
+        const q = new URLSearchParams({ client_id: env.clientId, redirect_uri: env.publicUrl + '/callback', response_type: 'code', approval_prompt: 'auto', scope: SCOPE, state: await sign(uid, nonce) });
+        return reply({ url: STRAVA + '/oauth/authorize?' + q.toString(), nonce });
+      }
+      // back from Strava: link it only for the account, and the browser, that started it
+      if (a.action === 'finish') {
+        const st = await unsign(str(a.state, 2000));
+        const code = str(a.code, 200);
+        const granted = str(a.scope, 200);
+        if (!st || !code) return reply({ error: 'error', why: 'state expired or invalid' }, 400);
+        if (st.u !== uid || !a.nonce || (await sha(str(a.nonce, 200))) !== st.n) return reply({ error: 'error', why: 'started elsewhere' }, 403);
+        if (!granted.split(',').includes(SCOPE)) return reply({ error: 'scope' }, 400);
+        const t = await token({ grant_type: 'authorization_code', code }).catch(() => null);
+        if (!t) return reply({ error: 'error', why: 'no answer from Strava' }, 502);
+        if (!t.ok || !t.json || !t.json.access_token) return reply({ error: 'error', why: stravaWhy(t).replace(/[^a-zA-Z0-9_ .-]/g, '').slice(0, 40) }, 502);
+        try { await saveLink(uid, t.json, granted); } catch (e) { return reply({ error: 'error', why: String((e as Error).message || 'database').slice(0, 40) }, 502); }
+        return reply({ connected: true });
       }
       if (a.action === 'disconnect') {
         const l = await getLink(uid);

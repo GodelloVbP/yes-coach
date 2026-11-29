@@ -7071,9 +7071,9 @@
  },
  "On Food, Your own foods is folded by default, with the number of foods in its heading. Tap the heading to open it.": {
   "nl": "Bij Eten is Je eigen eten standaard ingeklapt, met het aantal in de kop. Tik op de kop om het te openen.",
-  "es": "En Comida, Tus propios alimentos está plegado por defecto, con el número de alimentos en el título. Toca el título para abrirlo.",
-  "de": "Unter Ernährung ist Deine eigenen Lebensmittel standardmäßig eingeklappt, mit der Anzahl in der Überschrift. Tippe auf die Überschrift, um es zu öffnen.",
-  "fr": "Dans Alimentation, Tes propres aliments est replié par défaut, avec le nombre d'aliments dans le titre. Touche le titre pour l'ouvrir.",
-  "it": "In Cibo, I tuoi alimenti è chiuso di default, con il numero di alimenti nel titolo. Tocca il titolo per aprirlo."
+  "es": "En Comida, Tus propios alimentos están plegados por defecto, con el número de alimentos en el título. Toca el título para abrirlos.",
+  "de": "Unter Ernährung sind Deine eigenen Lebensmittel standardmäßig eingeklappt, mit der Anzahl in der Überschrift. Tippe auf die Überschrift, um sie zu öffnen.",
+  "fr": "Dans Alimentation, Tes propres aliments sont repliés par défaut, avec le nombre d'aliments dans le titre. Touche le titre pour les ouvrir.",
+  "it": "In Cibo, I tuoi alimenti sono chiusi di default, con il numero di alimenti nel titolo. Tocca il titolo per aprirli."
  }
 }
