@@ -7,7 +7,9 @@ import { createHandler } from '../functions/mcp/index.ts';
 
 const USERS = { 'tok.anna.x': 'u-anna', 'tok.ben.x': 'u-ben' };
 const rows = []; // {user_id, path, data, updated_at}
-const seed = (u, path, data) => rows.push({ user_id: u, path, data, updated_at: 'x' });
+let stamp = 0; // every write gets a new updated_at, like now() in the database
+const nextStamp = () => '2026-01-01T00:00:00.' + String(++stamp).padStart(6, '0') + '+00:00';
+const seed = (u, path, data) => rows.push({ user_id: u, path, data, updated_at: nextStamp() });
 let authCalls = 0;
 
 const deepMerge = (a, b) => (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b) ? Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, k in a && k in b ? deepMerge(a[k], b[k]) : k in b ? b[k] : a[k]])) : b);
@@ -29,7 +31,7 @@ const mock = http.createServer((req, res) => {
       const { p_path, p_patch } = JSON.parse(buf);
       const row = rows.find((r) => r.user_id === uid && r.path === p_path);
       if (!row) return send(404, { code: 'P0002', message: 'not found' });
-      row.data = deepMerge(row.data, p_patch);
+      row.data = deepMerge(row.data, p_patch); row.updated_at = nextStamp();
       return send(200, row.data);
     }
     if (url.pathname !== '/rest/v1/docs') return send(404, {});
@@ -44,15 +46,22 @@ const mock = http.createServer((req, res) => {
       }
       out.sort((a, b) => (a.path < b.path ? -1 : 1) * (url.searchParams.get('order') === 'path.desc' ? -1 : 1));
       if (url.searchParams.get('limit')) out = out.slice(0, +url.searchParams.get('limit'));
-      return send(200, out.map((r) => ({ path: r.path, data: r.data })));
+      return send(200, out.map((r) => (/updated_at/.test(url.searchParams.get('select') || '') ? { data: r.data, updated_at: r.updated_at } : { path: r.path, data: r.data })));
     }
     if (req.method === 'POST') {
       const b = JSON.parse(buf);
       if (b.user_id !== uid) return send(403, { message: 'rls' }); // with check (user_id = auth.uid())
       const i = rows.findIndex((r) => r.user_id === uid && r.path === b.path);
       if (i >= 0 && /ignore-duplicates/.test(req.headers.prefer || '')) return send(201, null); // on conflict do nothing
-      if (i >= 0) rows[i] = b; else rows.push(b);
+      if (i >= 0) rows[i] = { ...b, updated_at: nextStamp() }; else rows.push({ ...b, updated_at: nextStamp() });
       return send(201, null);
+    }
+    if (req.method === 'PATCH') { // update ... where path = and updated_at = (a write only if nothing wrote it since)
+      const path = (url.searchParams.get('path') || '').replace(/^eq\./, ''), at = (url.searchParams.get('updated_at') || '').replace(/^eq\./, '');
+      const row = rows.find((r) => r.user_id === uid && r.path === path && r.updated_at === at);
+      if (!row) return send(200, []);
+      Object.assign(row, JSON.parse(buf), { updated_at: nextStamp() });
+      return send(200, [row]);
     }
     send(405, {});
   }, (url.searchParams.get('path') || '').includes('yc/food/') ? 15 : 0));
@@ -942,6 +951,10 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   const batch = [80, 82.5].map((load) => ({ jsonrpc: '2.0', id: ++id, method: 'tools/call', params: { name: 'add_sets', arguments: { date: '2026-10-29', exercises: [{ exercise: 'bench', sets: [{ reps: 5, load }] }] } } }));
   const j = await (await post('tok.anna.x', batch)).json();
   const sets = rowA('yc/sessions/2026-10-29').data.sets;
+  // and two separate calls at the same moment (parallel tool calls)
+  const both = await Promise.all([90, 92.5].map((load) => call('tok.anna.x', 'add_sets', { date: '2026-10-29', exercises: [{ exercise: 'bench', sets: [{ reps: 5, load }] }] })));
+  const sets2 = rowA('yc/sessions/2026-10-29').data.sets;
+  ok(both.every((x) => !x.err) && Object.values(sets2).filter((x) => x.ex === 'bench').map((x) => x.load).sort().join() === '80,82.5,90,92.5' && new Set(both.flatMap((x) => x.json.set_ids)).size === 2, 'two calls at once both keep their sets: ' + JSON.stringify(Object.keys(sets2)));
   ok(j.length === 2 && !j.some((x) => x.result.isError) && Object.keys(sets).filter((k) => k.startsWith('bench_')).length === 2 && Object.values(sets).filter((x) => x.ex === 'bench').map((x) => x.load).sort().join() === '80,82.5', 'both sets of the batch are kept: ' + JSON.stringify(Object.keys(sets)));
 }
 

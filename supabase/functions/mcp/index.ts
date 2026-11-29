@@ -79,6 +79,16 @@ const database = (env: Env, token: string, userId: string, f: typeof fetch) => {
     // merge a patch into an existing document in one step (the app's yc_update), so a write from the app or a parallel call
     // at the same moment is not lost; returns the document as it is after the merge
     patch: async (path: string, patch: Json): Promise<Json> => call('rpc/yc_update', { method: 'POST', body: JSON.stringify({ p_path: path, p_patch: patch }) }),
+    // a document with the time it was last written, for swap
+    getRow: async (path: string): Promise<{ data: Json; updated_at: string } | null> => {
+      const rows = await call('docs?' + new URLSearchParams({ select: 'data,updated_at', path: 'eq.' + path, limit: '1' }).toString());
+      return rows.length ? rows[0] : null;
+    },
+    // replace a document only if nothing wrote it since it was read (its updated_at is still the same); false when something did
+    swap: async (path: string, data: Json, updatedAt: string): Promise<boolean> => {
+      const rows = await call('docs?' + new URLSearchParams({ path: 'eq.' + path, updated_at: 'eq.' + updatedAt }).toString(), { method: 'PATCH', headers: { prefer: 'return=representation' }, body: JSON.stringify({ data, updated_at: new Date().toISOString() }) });
+      return Array.isArray(rows) && rows.length > 0;
+    },
     // create a document only if it is not there yet; an existing one is left exactly as it is
     ensure: async (path: string, data: Json): Promise<void> => {
       await call('docs?on_conflict=user_id,path', { method: 'POST', headers: { prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ user_id: userId, path, data, updated_at: new Date().toISOString() }) });
@@ -929,23 +939,34 @@ const TOOLS: Tool[] = [
         const now = Date.now();
         await db.ensure(path, { date, source: 'connector', template: dayId || null, split: t ? ({ Pull: 'Back', Push: 'Chest', Legs: 'Legs' } as Json)[t.kind] || t.name : 'Other', label: t ? t.name : 'workout', note: null, started_at: now, updated_at: now, ...(date < (localToday(root) || today()) ? { finished_at: now } : {}), sets: {} });
       }
-      const doc = (await db.get(path)) || {};
-      const sets: Json = { ...(doc.sets || {}) };
-      const now = Date.now();
-      const patch: Json = {};
-      const added: string[] = [];
-      groups.forEach(({ exId, e, unit, made }: Json) => {
-        // the next free row for this exercise counts removed rows too, so a new set never lands on an old key
-        let n = Object.entries(sets).reduce((m, [k, st]: [string, Json]) => (st && st.ex === exId ? Math.max(m, Number(k.slice(exId.length + 1)) || 0, st.n || 0) : m), 0);
-        let order = Object.values(sets).reduce((m: number, st: Json) => (st && st.ex === exId ? Math.max(m, st.order || 0) : m), 0) || Math.max(9999, ...Object.values(sets).map((st: Json) => (st && st.order) || 0)) + 100;
-        made.forEach((m: Json) => {
-          n += 1; order += 1;
-          const key = exId + '_' + n;
-          patch[key] = sets[key] = { ex: exId, n, order, ...m, done: true, at: now, ticked_at: now, unit: unit === 'kg' ? 'kg:' + (e.load_basis === 'per_side' ? 'per_side' : 'total') : unit, via: 'connector' };
-          added.push(key);
+      // the set numbers are worked out from the session as it is, and written only if nobody wrote it meanwhile (another
+      // call at the same moment, the app); otherwise it is read again and the numbers worked out again
+      let after: Json = null;
+      let added: string[] = [];
+      for (let attempt = 0; attempt < 6 && !after; attempt++) {
+        const row = await db.getRow(path);
+        if (!row) fail('The session could not be read. Try again.');
+        const doc = row.data || {};
+        const sets: Json = { ...(doc.sets || {}) };
+        const now = Date.now();
+        const patch: Json = {};
+        added = [];
+        groups.forEach(({ exId, e, unit, made }: Json) => {
+          // the next free row for this exercise counts removed rows too, so a new set never lands on an old key
+          let n = Object.entries(sets).reduce((m: number, [k, st]: [string, Json]) => (st && st.ex === exId ? Math.max(m, Number(k.slice(exId.length + 1)) || 0, st.n || 0) : m), 0);
+          let order = Object.values(sets as Record<string, Json>).reduce<number>((m, st) => (st && st.ex === exId ? Math.max(m, st.order || 0) : m), 0) || Math.max(9999, ...Object.values(sets).map((st: Json) => (st && st.order) || 0)) + 100;
+          made.forEach((m: Json) => {
+            n += 1; order += 1;
+            const key = exId + '_' + n;
+            patch[key] = sets[key] = { ex: exId, n, order, ...m, done: true, at: now, ticked_at: now, unit: unit === 'kg' ? 'kg:' + (e.load_basis === 'per_side' ? 'per_side' : 'total') : unit, via: 'connector' };
+            added.push(key);
+          });
         });
-      });
-      const after = await db.patch(path, { updated_at: now, sets: patch });
+        const next = { ...doc, updated_at: now, sets: { ...(doc.sets || {}), ...patch } };
+        if (await db.swap(path, next, row.updated_at)) after = next;
+        else await new Promise((res) => setTimeout(res, 20 + Math.random() * 80));
+      }
+      if (!after) fail('The session is busy being changed. Try again.');
       const out = sessionOut(path, after, ex, days);
       const ids = new Set(groups.map((g: Json) => g.exId));
       return { added: added.length, set_ids: added, session: { ...out, exercises: out.exercises.filter((x: Json) => ids.has(x.exercise_id)) } };
