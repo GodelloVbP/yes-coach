@@ -21,6 +21,8 @@ try:
             page.goto(BASE); page.wait_for_selector('text=Start Push day', timeout=8000)
             page.click('text=Start Push day'); page.wait_for_selector('#f-bench_1-load', state='visible'); page.wait_for_timeout(400)
             page.fill('#f-bench_1-load', '60'); page.fill('#f-bench_1-reps', '8'); page.fill('#f-bench_2-load', '60'); page.fill('#f-bench_2-reps', '8'); page.fill('#f-bench_3-load', '60'); page.fill('#f-bench_3-reps', '8')
+            # the first tick takes the + Warm-up button away (the button row can lose a line); measure after that, so the page keeps its height
+            tickjs(page, 'bench_1'); page.wait_for_selector('#restbar', state='visible'); page.click('#rest-skip'); page.wait_for_timeout(400)
             m = maxy(page); y = m - 60
             check('the page can scroll', m > 150, m)
             page.evaluate('scrollTo(0, %d)' % y); page.wait_for_timeout(300)

@@ -86,9 +86,13 @@ try:
         be = Backend(); seed(be)
         def s3(page):
             open_day(page)
-            finish(page)
-            page.wait_for_timeout(800)
-            check('nothing logged: no finish screen', page.locator('.fin').count() == 0)
+            page.wait_for_timeout(900); page.locator('button.skew:visible', has_text=re.compile(r'^\s*Finish', re.I)).first.click()
+            page.wait_for_selector('#finish-delete'); page.wait_for_timeout(500)
+            check('nothing logged: no finish screen, the question says nothing to save', page.locator('.fin').count() == 0 and 'Nothing to save' in page.inner_text('.fin-ask') and page.locator('#finish-go').count() == 0)
+            page.click('.fin-ask .confirm-keep'); page.wait_for_timeout(300)
+            check('Keep going closes it and the workout stays open', page.locator('.fin-ask').count() == 0 and page.locator('#f-bench_1-load').is_visible())
+            page.locator('button.skew:visible', has_text=re.compile(r'^\s*Finish', re.I)).first.click(); page.click('#finish-delete'); page.wait_for_selector('#btn-start', timeout=8000)
+            check('Delete workout leaves the empty day', page.locator('#session:visible').count() == 0)
         errs = session(pw, be, ALICE, s3, width=390); check('no page errors (empty)', not errs, errs)
 
         # ---- 4. desktop

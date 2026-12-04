@@ -51,6 +51,7 @@ try:
         be.docs.append({'path': 'yc', 'data': {'app': 'yes-coach', 'schema': 1, 'intro_seen': True}})
         be.docs.append({'path': 'yc/exercises/bench', 'data': {'name': 'Bench press', 'group': 'Chest', 'category': 'strength', 'unit': 'kg', 'better': 'higher'}})
         be.docs.append({'path': 'yc/templates/push', 'data': {'name': 'Push day', 'order': 1, 'weekday': 'Mon', 'kind': 'Push', 'focus': 'Chest', 'items': [{'ex': 'bench', 'order': 1, 'sets': 3, 'reps': 8, 'target': '', 'target_at': datetime.date.today().isoformat(), 'rest_s': 90, 'note': None}]}})
+        be.docs.append({'path': 'yc/sessions/' + datetime.datetime.utcnow().date().isoformat(), 'data': {'date': datetime.datetime.utcnow().date().isoformat(), 'template': 'push', 'sets': {'bench_1': {'ex': 'bench', 'n': 1, 'order': 1, 'kind': 'work', 'reps': 8, 'load': 50, 'done': True, 'at': 1}}}})  # one ticked set, so finishing has something to save
         def s7c(page):
             page.wait_for_selector('#tab-train', state='attached')
             page.evaluate("localStorage.setItem('yc-active', JSON.stringify({date: new Date().toISOString().slice(0, 10), tpl: 'push'}))"); page.reload(); page.wait_for_selector('#resume-btn', state='visible'); page.click('#resume-btn'); page.wait_for_selector('#session', state='visible')

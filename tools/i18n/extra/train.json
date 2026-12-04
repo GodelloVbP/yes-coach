@@ -1,0 +1,135 @@
+{
+ "{0} set logged.": {
+  "nl": "{0} set gelogd.",
+  "es": "{0} serie registrada.",
+  "de": "{0} Satz eingetragen.",
+  "fr": "{0} série enregistrée.",
+  "it": "{0} serie registrata."
+ },
+ "{0} sets logged.": {
+  "nl": "{0} sets gelogd.",
+  "es": "{0} series registradas.",
+  "de": "{0} Sätze eingetragen.",
+  "fr": "{0} séries enregistrées.",
+  "it": "{0} serie registrate."
+ },
+ "Next: {0}, {1}": {
+  "nl": "Volgende: {0}, {1}",
+  "es": "Siguiente: {0}, {1}",
+  "de": "Als Nächstes: {0}, {1}",
+  "fr": "Ensuite : {0}, {1}",
+  "it": "Prossimo: {0}, {1}"
+ },
+ "Last done {0}": {
+  "nl": "Laatst gedaan op {0}",
+  "es": "Última vez: {0}",
+  "de": "Zuletzt am {0}",
+  "fr": "Dernière fois : {0}",
+  "it": "Ultima volta: {0}"
+ },
+ "Chest/shoulder and back on {0} {1} and {2} {3}, back to back. Leave a rest day between if you can. Move a day below, or change your week in Plan.": {
+  "nl": "Borst/schouder en rug op {0} {1} en {2} {3}, direct achter elkaar. Plan zo mogelijk een rustdag ertussen. Verplaats hieronder een dag, of pas je week aan in Plan.",
+  "es": "Pecho/hombro y espalda el {0} {1} y el {2} {3}, seguidos. Deja un día de descanso entre ambos si puedes. Mueve un día aquí abajo, o cambia tu semana en Plan.",
+  "de": "Brust/Schulter und Rücken am {0} {1} und {2} {3}, direkt hintereinander. Plane wenn möglich einen Ruhetag dazwischen ein. Verschiebe unten einen Tag oder ändere deine Woche unter Plan.",
+  "fr": "Pectoraux/épaules et dos le {0} {1} et le {2} {3}, à la suite. Laisse un jour de repos entre les deux si tu peux. Déplace un jour ci-dessous, ou change ta semaine dans Plan.",
+  "it": "Petto/spalle e schiena il {0} {1} e il {2} {3}, uno dopo l'altro. Lascia un giorno di riposo in mezzo, se puoi. Sposta un giorno qui sotto, o cambia la settimana in Piano."
+ },
+ "Two {0} days in a row on {1} {2} and {3} {4}. Leave a rest day between if you can. Move a day below, or change your week in Plan.": {
+  "nl": "Twee {0}-dagen achter elkaar op {1} {2} en {3} {4}. Plan zo mogelijk een rustdag ertussen. Verplaats hieronder een dag, of pas je week aan in Plan.",
+  "es": "Dos días de {0} seguidos el {1} {2} y el {3} {4}. Deja un día de descanso entre ellos si puedes. Mueve un día aquí abajo, o cambia tu semana en Plan.",
+  "de": "Zwei {0}-Tage hintereinander am {1} {2} und {3} {4}. Plane wenn möglich einen Ruhetag dazwischen ein. Verschiebe unten einen Tag oder ändere deine Woche unter Plan.",
+  "fr": "Deux jours {0} de suite, le {1} {2} et le {3} {4}. Laisse un jour de repos entre les deux si tu peux. Déplace un jour ci-dessous, ou change ta semaine dans Plan.",
+  "it": "Due giorni di {0} di fila il {1} {2} e il {3} {4}. Lascia un giorno di riposo in mezzo, se puoi. Sposta un giorno qui sotto, o cambia la settimana in Piano."
+ },
+ "{0} of {1} sets": {
+  "nl": "{0} van {1} sets",
+  "es": "{0} de {1} series",
+  "de": "{0} von {1} Sätzen",
+  "fr": "{0} séries sur {1}",
+  "it": "{0} serie su {1}"
+ },
+ "Not saved yet. Kept on this phone, saved when the signal is back.": {
+  "nl": "Nog niet opgeslagen. Staat op deze telefoon en wordt opgeslagen zodra je weer bereik hebt.",
+  "es": "Aún sin guardar. Se queda en este teléfono y se guardará cuando vuelva la señal.",
+  "de": "Noch nicht gespeichert. Bleibt auf diesem Handy und wird gespeichert, sobald du wieder Empfang hast.",
+  "fr": "Pas encore enregistré. Gardé sur ce téléphone, enregistré dès que le réseau revient.",
+  "it": "Non ancora salvato. Resta su questo telefono e si salva quando torna il segnale."
+ },
+ "Working set": {
+  "nl": "Werkset",
+  "es": "Serie efectiva",
+  "de": "Arbeitssatz",
+  "fr": "Série de travail",
+  "it": "Serie di lavoro"
+ },
+ "Exercise": {
+  "nl": "Oefening",
+  "es": "Ejercicio",
+  "de": "Übung",
+  "fr": "Exercice",
+  "it": "Esercizio"
+ },
+ "Nothing to save": {
+  "nl": "Niets om op te slaan",
+  "es": "Nada que guardar",
+  "de": "Nichts zu speichern",
+  "fr": "Rien à enregistrer",
+  "it": "Niente da salvare"
+ },
+ "Nothing to save. No set is ticked in this workout.": {
+  "nl": "Niets om op te slaan. Er is geen set afgevinkt in deze training.",
+  "es": "Nada que guardar. No hay ninguna serie marcada en este entrenamiento.",
+  "de": "Nichts zu speichern. In diesem Training ist kein Satz abgehakt.",
+  "fr": "Rien à enregistrer. Aucune série n'est cochée dans cette séance.",
+  "it": "Niente da salvare. In questo allenamento nessuna serie è spuntata."
+ },
+ "Turn suggestion off": {
+  "nl": "Suggestie uit",
+  "es": "Quitar sugerencia",
+  "de": "Vorschlag aus",
+  "fr": "Sans suggestion",
+  "it": "Senza suggerimento"
+ },
+ "Turn suggestion on": {
+  "nl": "Suggestie aan",
+  "es": "Usar sugerencia",
+  "de": "Vorschlag an",
+  "fr": "Avec suggestion",
+  "it": "Usa il suggerimento"
+ },
+ "Minus 15 seconds": {
+  "nl": "15 seconden minder",
+  "es": "15 segundos menos",
+  "de": "15 Sekunden weniger",
+  "fr": "15 secondes en moins",
+  "it": "15 secondi in meno"
+ },
+ "Lower set {0} by {1}": {
+  "nl": "Gewicht van set {0} met {1} verlagen",
+  "es": "Bajar {1} el peso de la serie {0}",
+  "de": "Gewicht von Satz {0} um {1} senken",
+  "fr": "Baisser la charge de la série {0} de {1}",
+  "it": "Abbassa di {1} il peso della serie {0}"
+ },
+ "Raise set {0} by {1}": {
+  "nl": "Gewicht van set {0} met {1} verhogen",
+  "es": "Subir {1} el peso de la serie {0}",
+  "de": "Gewicht von Satz {0} um {1} erhöhen",
+  "fr": "Augmenter la charge de la série {0} de {1}",
+  "it": "Alza di {1} il peso della serie {0}"
+ },
+ "Repeat this workout": {
+  "nl": "Deze training herhalen",
+  "es": "Repetir este entrenamiento",
+  "de": "Dieses Training wiederholen",
+  "fr": "Refaire cette séance",
+  "it": "Ripeti questo allenamento"
+ },
+ "Skip rest": {
+  "nl": "Rust overslaan",
+  "es": "Saltar descanso",
+  "de": "Pause überspringen",
+  "fr": "Passer le repos",
+  "it": "Salta il recupero"
+ }
+}
