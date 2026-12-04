@@ -1,0 +1,16 @@
+{
+ "Not matched: {0}": {
+  "nl": "Niet gevonden: {0}",
+  "es": "Sin coincidencia: {0}",
+  "de": "Nicht gefunden: {0}",
+  "fr": "Non trouvé : {0}",
+  "it": "Non trovato: {0}"
+ },
+ "Plant versions of milk and yoghurt are not in the tables.": {
+  "nl": "Plantaardige melk en yoghurt staan niet in de tabellen.",
+  "es": "La leche y el yogur vegetales no están en las tablas.",
+  "de": "Pflanzliche Milch und pflanzlicher Joghurt sind nicht in den Tabellen.",
+  "fr": "Les laits et yaourts végétaux ne figurent pas dans les tables.",
+  "it": "Latte e yogurt vegetali non sono nelle tabelle."
+ }
+}

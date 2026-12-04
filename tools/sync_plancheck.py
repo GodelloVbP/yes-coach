@@ -1,10 +1,10 @@
-"""Copy plancheck.js and progression.js into the connector (supabase/functions/mcp/index.ts), each between its own markers.
+"""Copy plancheck.js, progression.js and foodsearch.js into the connector (supabase/functions/mcp/index.ts), each between its own markers.
 The Edge Function is pasted into Supabase as one file and cannot import from the site, so it carries these copies.
 build.py runs this; tests/plancheck.test.mjs fails when a copy differs."""
 import pathlib
 HERE = pathlib.Path(__file__).resolve().parent.parent
 # (file, constant in index.ts, marker name)
-COPIES = [('plancheck.js', 'PLANCHECK', 'PLANCHECK'), ('progression.js', 'PROGRESSION', 'PROGRESSION')]
+COPIES = [('plancheck.js', 'PLANCHECK', 'PLANCHECK'), ('progression.js', 'PROGRESSION', 'PROGRESSION'), ('foodsearch.js', 'FOODSEARCH', 'FOODSEARCH')]
 
 def markers(file, const, name):
     return ('// %s BEGIN: a copy of %s made by tools/sync_plancheck.py. Edit %s, then run python3 build.py.\n' % (name, file, file),

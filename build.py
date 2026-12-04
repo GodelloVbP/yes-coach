@@ -69,7 +69,7 @@ out = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
 out = once(out, '<div class="stick" id="stick">', auth + '<div class="stick" id="stick">')
 # The scripts run one after another in this order, but they are all asked for at once (preload) instead of each one
 # starting when the one before it is done (the preloads sit with the scripts, not in the head, so they do not slow the first paint). d3 is not here: the app loads it the first time a chart is drawn.
-SCRIPTS = ['config.js', 'vendor/supabase.js', 'captcha.js', 'plates.js', 'progression.js', 'plancheck.js', 'starter.js', 'share.js', 'web.js', 'tickets.js', 'push.js', 'strava.js']
+SCRIPTS = ['config.js', 'vendor/supabase.js', 'captcha.js', 'plates.js', 'progression.js', 'plancheck.js', 'foodsearch.js', 'starter.js', 'share.js', 'web.js', 'tickets.js', 'push.js', 'strava.js']
 out = once(out, '<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>',
            '\n'.join('<link rel="preload" as="script" href="%s?v=@V@">' % f for f in SCRIPTS) + '\n' + '\n'.join('<script src="%s?v=@V@"></script>' % f for f in SCRIPTS))
 # no third party at runtime: the fonts come from this site (the claude.ai version keeps using Google Fonts)

@@ -151,4 +151,5 @@ execFileSync('python3', [new URL('../tools/sync_plancheck.py', import.meta.url).
 const fn = readFileSync(new URL('../supabase/functions/mcp/index.ts', import.meta.url), 'utf8');
 ok(fn.includes(readFileSync(new URL('../plancheck.js', import.meta.url), 'utf8')), 'the connector carries plancheck.js unchanged (run python3 build.py)');
 ok(fn.includes(readFileSync(new URL('../progression.js', import.meta.url), 'utf8')), 'the connector carries progression.js unchanged (run python3 build.py)');
+ok(fn.includes(readFileSync(new URL('../foodsearch.js', import.meta.url), 'utf8')), 'the connector carries foodsearch.js unchanged (run python3 build.py)');
 console.log(n + ' plan check tests passed');
