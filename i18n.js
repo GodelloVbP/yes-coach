@@ -5,12 +5,20 @@
   'use strict';
   const LANGS = [['nl', 'Nederlands', 'Dutch'], ['en', 'English', 'English'], ['es', 'Español', 'Spanish'], ['de', 'Deutsch', 'German'], ['fr', 'Français', 'French'], ['it', 'Italiano', 'Italian']];
   const KEY = 'yc-lang';
-  const EX_KEY = 'yc-lang-ex'; // '1': translate the names of exercises too
+  const EX_KEY = 'yc-lang-ex'; // '1': translate the names of exercises; '0': keep them English; not set: the language's default
+  const EX_DEFAULT = { de: 1, fr: 1, es: 1, it: 1 }; // Dutch gyms use the English names, so nl is not here
   const store = {
     get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } },
     set(v) { try { localStorage.setItem(KEY, v); } catch (e) { /* private mode: the choice lasts until the page closes */ } },
   };
-  const exercisesOn = () => { try { return localStorage.getItem(EX_KEY) === '1'; } catch (e) { return false; } };
+  // the person's own choice (on or off) always wins; when none was made the language decides
+  const exercisesOn = () => {
+    let v = null;
+    try { v = localStorage.getItem(EX_KEY); } catch (e) { /* private mode: the default */ }
+    if (v === '1') return true;
+    if (v === '0') return false;
+    return !!EX_DEFAULT[lang];
+  };
   // small inline flags (emoji flags do not show on Windows)
   const NS = 'http://www.w3.org/2000/svg';
   const FLAGS = {
@@ -275,7 +283,7 @@
     const v = ((document.querySelector('meta[name="yc-build"]') || {}).content || '').replace(/\D/g, '');
     fetch('i18n/' + lang + '.json' + (v ? '?v=' + v : '')).then((r) => (r.ok ? r.json() : {})).then((d) => {
       d = d || {};
-      // exercise names stay in English unless asked for: most people know an exercise by its English name
+      // exercise names: translated by default in de, fr, es, it; English in nl; the person's own choice wins
       if (!exercisesOn() && Array.isArray(d.__names)) d.__names.forEach((n) => { delete d[n]; });
       build(d);
       // translate what is already on the page now; the rest follows when the page is complete
