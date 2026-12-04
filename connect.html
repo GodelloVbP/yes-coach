@@ -37,7 +37,7 @@ table { border-collapse: collapse; width: 100%; } td, th { border-top: 1px solid
 <tr><td>Get training plan</td><td>Every training day with exercises, sets, reps, starting load, rest and notes.</td></tr>
 <tr><td>List exercises</td><td>Your exercises and how each is counted (kg, machine pin, bodyweight, assisted, minutes).</td></tr>
 <tr><td>Get logged sessions</td><td>Your logged sets per session, newest first, optionally between two dates.</td></tr>
-<tr><td>Add sets to the log</td><td>Adds done sets of one exercise to a day, for when something was not logged or was logged under the wrong exercise. Sets cannot be edited afterwards.</td></tr>
+<tr><td>Add sets to the log</td><td>Adds done sets to a day, for one exercise or a whole workout you tell it, for when something was not logged or was logged under the wrong exercise. Sets cannot be edited afterwards.</td></tr>
 <tr><td>Remove sets from the log</td><td>Takes sets out of a day's log, by set or all sets of one exercise. They leave your history and Progress.</td></tr>
 <tr><td>Get exercise history</td><td>How one exercise went over time: best working set per session.</td></tr>
 <tr><td>Get notes</td><td>Notes you wrote during sessions.</td></tr>
@@ -55,11 +55,12 @@ table { border-collapse: collapse; width: 100%; } td, th { border-top: 1px solid
 <tr><td>Remove saved food or meal</td><td>Forgets a remembered food or removes a saved meal, when you ask. Entries already in your food log stay.</td></tr>
 <tr><td>Remove food entry</td><td>Removes one entry from your food log, when you ask or when Claude logged it by mistake.</td></tr>
 </table>
-<p>Claude asks you before it changes anything.</p>
+<p>Claude usually asks you before it changes anything, depending on your Claude settings.</p>
 
 <h2>What it can not do</h2>
-<ul><li>Change or delete anything you logged in a session.</li>
-<li>Delete your plan, exercises or account, or touch your feedback tickets. Food entries are the one thing it can remove, one at a time. The database refuses these for connected apps, whatever the app tries.</li></ul>
+<ul><li>Edit a set you logged, or delete a whole session. It can remove a set and add the right one.</li>
+<li>Delete your plan, exercises or account, or touch your feedback tickets: the connector has no tool for that. Food entries and sets are what it can remove, one at a time. The database also blocks deleting rows for connected apps.</li>
+<li>Be read only. What you allow is everything listed on the sign-in page, including replacing the exercises in a training day.</li></ul>
 
 <h2>Disconnect</h2>
 <p>In Yes Coach!: Settings, Connected AI apps, Disconnect. The app loses access straight away. You can also remove the connector in Claude.</p>

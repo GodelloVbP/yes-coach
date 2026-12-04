@@ -1,0 +1,37 @@
+{
+  "read your plan, exercises, logged sessions, progress and notes, your food log, your own foods and saved meals, and your About you details (age, weight and so on)": {
+    "nl": "je plan, oefeningen, gelogde trainingen, voortgang, notities, eetlogboek, eigen producten, opgeslagen maaltijden en je gegevens bij Over jou (leeftijd, gewicht enzovoort) lezen",
+    "es": "leer tu plan, ejercicios, sesiones registradas, progreso, notas, registro de comida, tus propios alimentos y comidas guardadas, y tus datos de Sobre ti (edad, peso y demás)",
+    "de": "deinen Plan, deine Übungen, eingetragene Einheiten, deinen Fortschritt, deine Notizen, dein Ernährungslog, deine eigenen Lebensmittel und gespeicherten Mahlzeiten sowie deine Angaben unter Über dich (Alter, Gewicht usw.) lesen",
+    "fr": "lire ton programme, tes exercices, tes séances enregistrées, tes progrès, tes notes, ton journal alimentaire, tes propres aliments et repas enregistrés, et tes infos À propos de toi (âge, poids, etc.)",
+    "it": "leggere il tuo piano, gli esercizi, le sessioni registrate, i progressi, le note, il registro del cibo, i tuoi alimenti e pasti salvati, e i tuoi dati in Su di te (età, peso e così via)"
+  },
+  "replace the exercises in a training day, change your weekly schedule, add exercises, answer your notes, log meals and remove food entries, and remember your foods, portion sizes and saved meals": {
+    "nl": "de oefeningen van een trainingsdag vervangen, je weekschema wijzigen, oefeningen toevoegen, je notities beantwoorden, maaltijden loggen en items uit je eetlogboek weghalen, en je producten, portiegroottes en opgeslagen maaltijden onthouden",
+    "es": "sustituir los ejercicios de un día de entrenamiento, cambiar tu horario semanal, añadir ejercicios, responder a tus notas, registrar comidas y quitar entradas de comida, y recordar tus alimentos, tamaños de porción y comidas guardadas",
+    "de": "die Übungen eines Trainingstags ersetzen, deinen Wochenplan ändern, Übungen hinzufügen, auf deine Notizen antworten, Mahlzeiten eintragen und Einträge aus dem Ernährungslog entfernen sowie deine Lebensmittel, Portionsgrößen und gespeicherten Mahlzeiten merken",
+    "fr": "remplacer les exercices d'un jour d'entraînement, modifier ton planning de la semaine, ajouter des exercices, répondre à tes notes, enregistrer des repas et retirer des entrées alimentaires, et mémoriser tes aliments, tailles de portion et repas enregistrés",
+    "it": "sostituire gli esercizi di un giorno di allenamento, cambiare la tua settimana, aggiungere esercizi, rispondere alle tue note, registrare pasti e rimuovere voci del cibo, e ricordare i tuoi alimenti, le dimensioni delle porzioni e i pasti salvati"
+  },
+  "add sets to your log and remove sets from it": {
+    "nl": "sets aan je logboek toevoegen en eruit weghalen",
+    "es": "añadir series a tu registro y quitarlas de él",
+    "de": "Sätze zu deinem Log hinzufügen und daraus entfernen",
+    "fr": "ajouter des séries à ton journal et les en retirer",
+    "it": "aggiungere serie al tuo registro e rimuoverle"
+  },
+  "edit a logged set, or delete a whole session": {
+    "nl": "een gelogde set aanpassen of een hele training verwijderen",
+    "es": "editar una serie registrada o eliminar una sesión entera",
+    "de": "einen eingetragenen Satz bearbeiten oder eine ganze Einheit löschen",
+    "fr": "modifier une série enregistrée ou supprimer une séance entière",
+    "it": "modificare una serie registrata o eliminare un'intera sessione"
+  },
+  "delete your plan, exercises or account: it has no tool for that, and the database blocks deleting rows for connected apps": {
+    "nl": "je plan, oefeningen of account verwijderen: daar heeft de koppeling geen functie voor, en de database laat gekoppelde apps geen gegevens verwijderen",
+    "es": "eliminar tu plan, tus ejercicios o tu cuenta: no tiene ninguna herramienta para eso, y la base de datos impide eliminar filas a las apps conectadas",
+    "de": "deinen Plan, deine Übungen oder dein Konto löschen: Dafür hat die Verbindung kein Werkzeug, und die Datenbank blockiert das Löschen von Zeilen für verbundene Apps",
+    "fr": "supprimer ton programme, tes exercices ou ton compte : elle n'a pas d'outil pour ça, et la base de données empêche de supprimer des lignes pour les apps connectées",
+    "it": "eliminare il tuo piano, i tuoi esercizi o il tuo account: non ha strumenti per farlo, e il database impedisce di eliminare righe alle app collegate"
+  }
+}
