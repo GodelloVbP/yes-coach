@@ -287,8 +287,8 @@ const PLANCHECK: any = (() => { const module: any = { exports: {} };
     shoulder_skip: '{0} is hard on the shoulders.',
     freq: 'Trained less than twice a week: {0}. Twice works better.',
     attendance: 'You train about {0} times a week and the plan is set for {1}, so each day comes round less often than planned. Fewer, fuller days fit better.',
-    vol_low: '{0}: {1} hard sets a week, the range for you is {2} to {3}.',
-    vol_low_time: '{0}: {1} hard sets a week, below {2} to {3}, but your sessions are full.',
+    vol_low: '{0} {1} sets a week, range {2} to {3}.',
+    vol_low_time: '{0} {1} sets a week, range {2} to {3}, but your sessions are full.',
     vol_high: '{0}: {1} hard sets a week, above {2}. More sets add less from here.',
     session_muscle: '{0}: {1} hard sets for {2} in one session, more than 10.',
     pull_push: 'More pressing ({0} sets) than pulling ({1} sets) a week.',
@@ -338,7 +338,7 @@ const PLANCHECK: any = (() => { const module: any = { exports: {} };
         var rest = it.rest_s == null ? 90 : Number(it.rest_s) || 0;
         var nextSame = it.group && items[i + 1] && items[i + 1].group === it.group;
         var warm = it.kind === 'warmup';
-        if (x.unknown && !warm) add('error', 'unknown', [it.ex]);
+        if (x.unknown && !warm) add('error', 'unknown', [it.ex, d.name]);
         // time: the work, the rest (once per round in a superset), ramp-up sets for the first heavy lift of a muscle, a minute to change over
         if (warm || x.role === 'cardio') sec += (rp.minutes ? rp.minutes * 60 : 60) * Math.max(1, sets);
         else {
@@ -394,7 +394,7 @@ const PLANCHECK: any = (() => { const module: any = { exports: {} };
     MAJOR.concat(SMALL).forEach(function (m) {
       var b = MAJOR.indexOf(m) >= 0 ? bands.major : bands.small;
       var s = r1(weekly[m].sets);
-      if (s < b[0]) add(full ? 'info' : 'warn', full ? 'vol_low_time' : 'vol_low', [MUSCLE_NAME[m], s, b[0], b[1]]);
+      if (s < b[0]) add('warn', full ? 'vol_low_time' : 'vol_low', [MUSCLE_NAME[m], s, b[0], b[1]]);
       else if (s > b[1] * 1.25 && m !== 'glutes') add('info', 'vol_high', [MUSCLE_NAME[m], s, b[1]]); // more keeps helping a little; recovery, not growth, is the limit // glutes get counted in full from every squat and hinge
     });
     if (pushSets > pullSets * 1.1 + 1) add('warn', 'pull_push', [r1(pushSets), r1(pullSets)]);

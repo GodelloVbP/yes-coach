@@ -9,7 +9,11 @@ window.YC_CONFIG = {
   vapidPublicKey: 'BENmNEVipXAXFW4j4FK_MGZZUoidxwnY9nn4NMnz9JRJMIj9-3kUdZ-qZGTUeqpaxbvrTWBa99Nc-6BG7Y7IWps', // rest alerts: the public key from `node tools/vapid.mjs` (the private one lives in Supabase). Empty keeps the feature hidden.
   strava: true, // Strava connection: needs strava.sql, the strava function and its secrets (all in place); false hides it for everyone
   stravaOnly: ['stijesiebelink@gmail.com', 'johanna.mesz@gmail.com'], // a new Strava app lets one athlete connect until Strava reviews it, so only these accounts see it. Empty list: everyone.
-  planCheckOnly: ['stijesiebelink@gmail.com'], // new and being tuned: the plan check on the Plan page, the effort tap after the last set and the easier-week card. Only these accounts see them. Empty list: everyone.
-  calendarFeed: true, // the calendar link on Train: needs calendar.sql and the calendar function (README, Calendar link). While it is new it shows to the planCheckOnly accounts; add calendarFeedOnly: [] to show it to everyone.
+  // Each new feature has its own list of accounts that see it; an empty list is everyone. Open one by emptying its list.
+  planCheckOnly: ['stijesiebelink@gmail.com'], // the plan check card and Fix my plan on the Plan page (once their messages and undo are sound, empty it)
+  easyWeekOnly: ['stijesiebelink@gmail.com'], // the easier-week card on Train
+  effortOnly: [], // the "How did the last set feel?" tap after the last set: open to everyone
+  calendarFeedOnly: [], // the calendar link on Train: open to everyone
+  calendarFeed: true, // the calendar link on Train: needs calendar.sql and the calendar function (README, Calendar link); false hides it for everyone
   contactEmail: 'stijesiebelink@gmail.com', // shown on the privacy page
 };
