@@ -286,7 +286,7 @@
     if (mode === 'up' && !(res.data && res.data.session)) {
       mode = 'in'; paint();
       sentTo = em;
-      say('We sent a confirmation link to ' + em + '. Open it, then sign in here.', false, true);
+      say('A confirmation link was sent to ' + em + '. Open it, then sign in here.', false, true);
       $('#au-resend').hidden = false;
       return;
     }

@@ -2368,7 +2368,7 @@
  "Change today's workout now has Custom workout. It starts blank, for whatever you do today.": {
   "nl": "Pas de training van vandaag aan heeft nu Eigen training. Die begint leeg, voor wat je vandaag ook doet.",
   "es": "Cambiar el entrenamiento de hoy ahora incluye Entrenamiento libre. Empieza en blanco, para lo que hagas hoy.",
-  "de": "Heutiges Workout ändern hat jetzt Freies Training. Es startet leer, für alles, was du heute machst.",
+  "de": "Heutiges Training ändern hat jetzt Freies Training. Es startet leer, für alles, was du heute machst.",
   "fr": "Modifier l’entraînement du jour propose maintenant Séance libre. Elle démarre vide, pour ce que tu fais aujourd’hui.",
   "it": "Modifica l'allenamento di oggi ora ha Allenamento libero. Parte vuoto, per qualsiasi cosa fai oggi."
  },
@@ -3394,13 +3394,6 @@
   "fr": "Renvoyer l’e-mail",
   "it": "Invia di nuovo l’email"
  },
- "We sent a confirmation link to {0}. Open it, then sign in here.": {
-  "nl": "We hebben een bevestigingslink gestuurd naar {0}. Open die en log daarna hier in.",
-  "es": "Hemos enviado un enlace de confirmación a {0}. Ábrelo y luego inicia sesión aquí.",
-  "de": "Wir haben einen Bestätigungslink an {0} geschickt. Öffne ihn und melde dich dann hier an.",
-  "fr": "Nous avons envoyé un lien de confirmation à {0}. Ouvre-le, puis connecte-toi ici.",
-  "it": "Abbiamo inviato un link di conferma a {0}. Aprilo, poi accedi qui."
- },
  "Sent again to {0}. Check your spam folder too.": {
   "nl": "Opnieuw gestuurd naar {0}. Kijk ook in je spammap.",
   "es": "Enviado de nuevo a {0}. Revisa también la carpeta de spam.",
@@ -3884,13 +3877,6 @@
   "fr": "Envoyés avec : ton prénom, l’e-mail avec lequel tu te connectes, la version de l’appli et ton appareil. Jamais tes données d’entraînement.",
   "it": "Inviati con il messaggio: il tuo nome, l’email con cui accedi, la versione dell’app e il tuo dispositivo. Mai i tuoi dati di allenamento."
  },
- "We have a question": {
-  "nl": "We hebben een vraag",
-  "es": "Tenemos una pregunta",
-  "de": "Wir haben eine Frage",
-  "fr": "Nous avons une question",
-  "it": "Abbiamo una domanda"
- },
  "Your messages": {
   "nl": "Je berichten",
   "es": "Tus mensajes",
@@ -3971,7 +3957,7 @@
  "A free, ad-free workout tracker. Your account keeps your log and plan on all your devices.": {
   "nl": "Een gratis, reclamevrije workouttracker. Met je account staan je logboek en plan op al je apparaten.",
   "es": "Un registro de entrenamientos gratis y sin anuncios. Tu cuenta mantiene tu registro y tu plan en todos tus dispositivos.",
-  "de": "Ein kostenloser Workout-Tracker ohne Werbung. Dein Konto hält deine Einträge und deinen Plan auf allen deinen Geräten bereit.",
+  "de": "Ein kostenloser Trainingstracker ohne Werbung. Dein Konto hält deine Einträge und deinen Plan auf allen deinen Geräten bereit.",
   "fr": "Un tracker d’entraînement gratuit et sans pub. Ton compte garde ton journal et ton programme sur tous tes appareils.",
   "it": "Un tracker di allenamento gratuito e senza pubblicità. Il tuo account conserva registro e piano su tutti i tuoi dispositivi."
  },
@@ -5563,13 +5549,6 @@
   "de": "Willst du zählen? Schalte Kalorien unter Einstellungen, Ernährung ein. Trage Kalorien, Eiweiß, Kohlenhydrate und Fett ein, erhalte ein Tagesziel passend zu deinem Ziel und sieh Durchschnitte über 1 bis 12 Monate.",
   "fr": "Tu veux compter ? Active les calories dans Réglages, Alimentation. Enregistre calories, protéines, glucides et lipides, reçois un objectif quotidien d’après ton objectif et vois les moyennes sur 1 à 12 mois.",
   "it": "Vuoi contare? Attiva le calorie in Impostazioni, Cibo. Registra calorie, proteine, carboidrati e grassi, ottieni un obiettivo giornaliero in base al tuo obiettivo e vedi le medie su 1-12 mesi."
- },
- "We decided not to go ahead with your {0} \"{1}\".": {
-  "nl": "We hebben besloten je {0} \"{1}\" niet op te pakken.",
-  "es": "Hemos decidido no seguir adelante con tu {0} \"{1}\".",
-  "de": "Deine Meldung ({0}) \"{1}\": Wir haben uns entschieden, sie nicht umzusetzen.",
-  "fr": "Nous avons décidé de ne pas donner suite à ton envoi ({0}) \"{1}\".",
-  "it": "Abbiamo deciso di non procedere con il tuo {0} \"{1}\"."
  },
  "Weights, technique, how it felt.": {
   "nl": "Gewichten, techniek, hoe het voelde.",
@@ -9666,13 +9645,6 @@
   "fr": "Plus pour {0}",
   "it": "Altro per {0}"
  },
- "Send us something": {
-  "nl": "Stuur ons iets",
-  "es": "Envíanos algo",
-  "de": "Schick uns etwas",
-  "fr": "Écris-nous",
-  "it": "Scrivici qualcosa"
- },
  "P {0} g": {
   "nl": "E {0} g",
   "es": "P {0} g",
@@ -10134,13 +10106,6 @@
   "de": "Wenn du deinen Plan zu einem Kalender hinzufügst: eine lange zufällige Link-Adresse und der Text deiner geplanten Trainings für die nächsten 8 Wochen, den die gewählte Kalender-App über diesen Link liest. Jeder, der den Link hat, kann deine geplanten Trainings sehen. Unter Training, Zum Kalender hinzufügen, Mehr erzeugst du einen neuen Link oder beendest das Teilen.",
   "fr": "Si tu ajoutes ton plan à un calendrier : une longue adresse de lien aléatoire et le texte de tes séances prévues pour les 8 prochaines semaines, que l’appli de calendrier de ton choix lit via ce lien. Toute personne qui a le lien peut voir tes séances prévues. Dans Entraînement, Ajouter au calendrier, Plus, tu crées un nouveau lien ou tu arrêtes le partage.",
   "it": "Se aggiungi il tuo piano a un calendario: un lungo indirizzo di collegamento casuale e il testo dei tuoi allenamenti previsti per le prossime 8 settimane, che l’app di calendario scelta legge tramite quel collegamento. Chiunque abbia il collegamento può vedere i tuoi allenamenti previsti. In Allenamento, Aggiungi al calendario, Altro crei un nuovo collegamento o smetti di condividere."
- },
- "What you send through the Feedback tab: your message, your first name, our replies, and with each ticket the email you sign in with, the app version, your browser and device type, your screen size and your language. Never your training data.": {
-  "nl": "Wat je via het tabblad Feedback verstuurt: je bericht, je voornaam, onze antwoorden en bij elk bericht het e-mailadres waarmee je inlogt, de appversie, je browser en type apparaat, je schermgrootte en je taal. Nooit je trainingsgegevens.",
-  "es": "Lo que envías desde la pestaña Comentarios: tu mensaje, tu nombre, nuestras respuestas y, con cada mensaje, el correo con el que inicias sesión, la versión de la app, tu navegador y tipo de dispositivo, el tamaño de pantalla y tu idioma. Nunca tus datos de entrenamiento.",
-  "de": "Was du über den Tab Feedback sendest: deine Nachricht, dein Vorname, unsere Antworten und zu jeder Nachricht die E-Mail-Adresse, mit der du dich anmeldest, die App-Version, dein Browser und Gerätetyp, deine Bildschirmgröße und deine Sprache. Niemals deine Trainingsdaten.",
-  "fr": "Ce que tu envoies via l’onglet Retours : ton message, ton prénom, nos réponses et, avec chaque message, l’e-mail avec lequel tu te connectes, la version de l’appli, ton navigateur et ton type d’appareil, la taille de ton écran et ta langue. Jamais tes données d’entraînement.",
-  "it": "Quello che invii dalla scheda Feedback: il tuo messaggio, il tuo nome, le nostre risposte e, con ogni messaggio, l’e-mail con cui accedi, la versione dell’app, il browser e il tipo di dispositivo, la dimensione dello schermo e la lingua. Mai i tuoi dati di allenamento."
  },
  "Where and who can see it": {
   "nl": "Waar het staat en wie het kan zien",
