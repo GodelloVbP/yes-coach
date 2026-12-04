@@ -61,7 +61,7 @@ try:
             card.locator('.ex-x').click(); page.wait_for_selector('.ex:not(.off) .ex-rm:not([hidden])')
             card.locator('.ex-rm button:has-text("Replace")').click(); page.wait_for_selector('.ex:not(.off) .ex-replace-pk .pk-search')
             card.locator('.ex-replace-pk .pk-search').fill('squat'); page.wait_for_timeout(500)
-            check('your own exercises that are already in today are not offered', card.locator('.ex-replace-pk .pk-item:has-text("From your log")').count() == 0, card.locator('.ex-replace-pk .pk-item').all_inner_texts()[:3])
+            check('your own exercises that are already in today are not offered', card.locator('.ex-replace-pk .pk-item[data-own]').count() == 0, card.locator('.ex-replace-pk .pk-item').all_inner_texts()[:3])
             card.locator('.ex-replace-pk .pk-item').filter(has=page.locator('.pk-name', has_text=re.compile(r'^Squat$'))).first.locator('.pk-go').click()
             check('an exercise that is already in today is refused in plain words', until(lambda: 'already in today' in page.inner_text('#toast-text')), page.inner_text('#toast-text'))
             check('and nothing changed', [n[:3] for n in names(page)] == ['ben', 'row', 'squ', 'cur'], names(page))

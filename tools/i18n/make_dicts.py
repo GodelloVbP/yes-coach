@@ -2,6 +2,8 @@ import json, os, pathlib, re
 HERE = pathlib.Path(__file__).resolve().parent
 ui = json.load(open(str(HERE / 'ui_in.json'))); lib = json.load(open(str(HERE / 'lib_in.json')))
 extra = json.load(open(str(HERE / 'extra.json')))
+# one file per topic in extra/ (merged after extra.json, so a topic can refine an entry)
+for f in sorted((HERE / 'extra').glob('*.json')): extra.update(json.load(open(str(f))))
 out_dir = str(HERE.parent.parent / 'i18n')
 # The names of the library's exercises travel in each dictionary as __names, so the app can leave them in English
 # (most people know an exercise by its English name) unless the person switches Translate exercise names on.
