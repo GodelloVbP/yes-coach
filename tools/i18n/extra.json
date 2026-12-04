@@ -414,10 +414,10 @@
  },
  "core": {
   "nl": "romp",
-  "es": "abdomen",
+  "es": "core",
   "de": "Rumpf",
   "fr": "gainage",
-  "it": "addome"
+  "it": "core"
  },
  "{0}, {1} sets in {2} sessions": {
   "nl": "{0}, {1} sets in {2} trainingen",
@@ -8713,5 +8713,2259 @@
   "de": "Abgeschlossene Anfragen klappen ein",
   "fr": "Les demandes terminées se replient",
   "it": "Le richieste concluse si ripiegano"
+ },
+ "Your unsent sets stay yours": {
+  "nl": "Je niet verstuurde sets blijven van jou",
+  "de": "Nicht gesendete Sätze bleiben deine",
+  "fr": "Tes séries non envoyées restent à toi",
+  "es": "Tus series sin enviar siguen siendo tuyas",
+  "it": "Le tue serie non inviate restano tue"
+ },
+ "Sets that are not sent yet belong to the account that logged them. Signing in as someone else on the same phone never sends them to that account.": {
+  "nl": "Sets die nog niet verstuurd zijn horen bij het account dat ze logde. Log je op dezelfde telefoon in als iemand anders, dan gaan ze nooit naar dat account.",
+  "de": "Noch nicht gesendete Sätze gehören zu dem Konto, das sie eingetragen hat. Meldet sich auf demselben Handy jemand anderes an, landen sie nie in dessen Konto.",
+  "fr": "Les séries pas encore envoyées appartiennent au compte qui les a enregistrées. Si quelqu'un d'autre se connecte sur le même téléphone, elles ne vont jamais sur son compte.",
+  "es": "Las series que aún no se enviaron pertenecen a la cuenta que las registró. Si otra persona inicia sesión en el mismo móvil, nunca llegan a su cuenta.",
+  "it": "Le serie non ancora inviate appartengono all'account che le ha registrate. Se un'altra persona accede dallo stesso telefono, non finiscono mai nel suo account."
+ },
+ "Sign out warns when sets are not saved yet. If you get signed out, a bar says so, and Sign in brings you back without losing them.": {
+  "nl": "Uitloggen waarschuwt als er sets nog niet zijn opgeslagen. Word je uitgelogd, dan zegt een balk dat, en Inloggen brengt je terug zonder dat je ze kwijtraakt.",
+  "de": "Abmelden warnt, wenn Sätze noch nicht gespeichert sind. Wirst du abgemeldet, sagt dir das eine Leiste, und Anmelden bringt dich zurück, ohne dass sie verloren gehen.",
+  "fr": "Se déconnecter te prévient si des séries ne sont pas encore enregistrées. Si tu es déconnecté, une barre te le dit, et Se connecter te ramène sans les perdre.",
+  "es": "Cerrar sesión avisa si hay series sin guardar. Si se cierra tu sesión, una barra te lo dice e Iniciar sesión te devuelve sin perderlas.",
+  "it": "Esci ti avvisa se ci sono serie non ancora salvate. Se vieni disconnesso, una barra te lo dice e Accedi ti riporta indietro senza perderle."
+ },
+ "Sign-in no longer hangs on a bad connection, and a wrong password offers Forgot password?": {
+  "nl": "Inloggen blijft niet meer hangen bij een slechte verbinding, en na een verkeerd wachtwoord zie je Wachtwoord vergeten?",
+  "de": "Die Anmeldung hängt bei schlechter Verbindung nicht mehr, und nach einem falschen Passwort erscheint Passwort vergessen?",
+  "fr": "La connexion ne bloque plus sur un mauvais réseau, et après un mauvais mot de passe tu vois Mot de passe oublié ?",
+  "es": "Iniciar sesión ya no se queda colgado con mala conexión, y tras una contraseña incorrecta aparece ¿Olvidaste tu contraseña?",
+  "it": "L'accesso non si blocca più con una connessione debole, e dopo una password sbagliata compare Password dimenticata?"
+ },
+ "Faster on a long log": {
+  "nl": "Sneller met een lang logboek",
+  "de": "Schneller bei langem Verlauf",
+  "fr": "Plus rapide avec un long historique",
+  "es": "Más rápido con un historial largo",
+  "it": "Più veloce con un lungo storico"
+ },
+ "Ticking a set, opening Progress and opening Settings take much less time.": {
+  "nl": "Een set afvinken, Voortgang openen en Instellingen openen gaan veel sneller.",
+  "de": "Einen Satz abhaken, Fortschritt öffnen und Einstellungen öffnen geht viel schneller.",
+  "fr": "Cocher une série, ouvrir Progrès et ouvrir Réglages prend beaucoup moins de temps.",
+  "es": "Marcar una serie, abrir Progreso y abrir Ajustes lleva mucho menos tiempo.",
+  "it": "Spuntare una serie, aprire Progressi e aprire Impostazioni richiede molto meno tempo."
+ },
+ "Food loads its tables before you search. If they do not load, Try again asks once more.": {
+  "nl": "Eten laadt de tabellen al voordat je zoekt. Lukt dat niet, dan probeert Opnieuw proberen het nog een keer.",
+  "de": "Ernährung lädt die Tabellen schon vor der Suche. Klappt das nicht, versucht Erneut versuchen es noch einmal.",
+  "fr": "Alimentation charge ses tables avant ta recherche. Si elles ne se chargent pas, Réessayer relance le chargement.",
+  "es": "Comida carga sus tablas antes de que busques. Si no cargan, Reintentar lo vuelve a intentar.",
+  "it": "Cibo carica le tabelle prima che tu cerchi. Se non si caricano, Riprova ci prova ancora."
+ },
+ "Workouts, tidied": {
+  "nl": "Trainingen, opgeruimd",
+  "de": "Training, aufgeräumt",
+  "fr": "Séances, en plus clair",
+  "es": "Entrenamientos, más ordenados",
+  "it": "Allenamenti, più ordinati"
+ },
+ "Warm-up sets no longer count in your totals, and the rest after one is at most 45 seconds.": {
+  "nl": "Warming-upsets tellen niet meer mee in je totalen, en de rust erna duurt hooguit 45 seconden.",
+  "de": "Aufwärmsätze zählen nicht mehr in deinen Summen, und die Pause danach dauert höchstens 45 Sekunden.",
+  "fr": "Les séries d'échauffement ne comptent plus dans tes totaux, et le repos après dure 45 secondes au plus.",
+  "es": "Las series de calentamiento ya no cuentan en tus totales y el descanso después dura como mucho 45 segundos.",
+  "it": "Le serie di riscaldamento non contano più nei totali, e il recupero dopo dura al massimo 45 secondi."
+ },
+ "− and + under each exercise move the weight by its step. The rest timer has −15 s.": {
+  "nl": "− en + onder elke oefening veranderen het gewicht met de stap van die oefening. De rusttimer heeft −15 s.",
+  "de": "− und + unter jeder Übung ändern das Gewicht um ihren Schritt. Der Pausentimer hat −15 s.",
+  "fr": "− et + sous chaque exercice changent la charge de son pas. Le minuteur de repos a −15 s.",
+  "es": "− y + debajo de cada ejercicio cambian el peso según su incremento. El temporizador de descanso tiene −15 s.",
+  "it": "− e + sotto ogni esercizio cambiano il peso del suo passo. Il timer di recupero ha −15 s."
+ },
+ "Finish with nothing ticked says Nothing to save. The finish screen shows your exercises and time, and says when sets are not saved yet.": {
+  "nl": "Afronden zonder afgevinkte sets zegt Niets om op te slaan. Het eindscherm toont je oefeningen en tijd, en zegt het als sets nog niet zijn opgeslagen.",
+  "de": "Abschließen ohne abgehakten Satz sagt Nichts zu speichern. Der Abschlussbildschirm zeigt deine Übungen und die Zeit und sagt, wenn Sätze noch nicht gespeichert sind.",
+  "fr": "Terminer sans rien cocher affiche Rien à enregistrer. L'écran de fin montre tes exercices et la durée, et dit quand des séries ne sont pas encore enregistrées.",
+  "es": "Terminar sin nada marcado dice Nada que guardar. La pantalla final muestra tus ejercicios y el tiempo, y avisa si hay series sin guardar.",
+  "it": "Concludere senza nulla spuntato dice Niente da salvare. La schermata finale mostra esercizi e tempo, e dice quando ci sono serie non ancora salvate."
+ },
+ "Repeat this workout: open a past day in your week and start it again today.": {
+  "nl": "Deze training herhalen: open een eerdere dag in je week en begin hem vandaag opnieuw.",
+  "de": "Dieses Training wiederholen: Öffne einen vergangenen Tag in deiner Woche und starte ihn heute noch einmal.",
+  "fr": "Refaire cette séance : ouvre un jour passé de ta semaine et relance-le aujourd'hui.",
+  "es": "Repetir este entrenamiento: abre un día pasado de tu semana y empiézalo otra vez hoy.",
+  "it": "Ripeti questo allenamento: apri un giorno passato della tua settimana e rifallo oggi."
+ },
+ "Plan and Exercises": {
+  "nl": "Plan en Oefeningen",
+  "de": "Plan und Übungen",
+  "fr": "Programme et Exercices",
+  "es": "Plan y Ejercicios",
+  "it": "Piano ed Esercizi"
+ },
+ "Each day has one … menu: move it, take it out of your week with Undo, or change it to another workout.": {
+  "nl": "Elke dag heeft één …-menu: verplaatsen, uit je week halen met Ongedaan maken, of veranderen in een andere training.",
+  "de": "Jeder Tag hat ein …-Menü: verschieben, mit Rückgängig aus der Woche nehmen oder in ein anderes Training ändern.",
+  "fr": "Chaque jour a un seul menu … : le déplacer, le retirer de ta semaine avec Annuler, ou le changer en une autre séance.",
+  "es": "Cada día tiene un menú …: moverlo, quitarlo de tu semana con Deshacer o cambiarlo por otro entrenamiento.",
+  "it": "Ogni giorno ha un solo menu …: spostarlo, toglierlo dalla settimana con Annulla o cambiarlo in un altro allenamento."
+ },
+ "Your first plan shows one line per day, with Start training always in reach.": {
+  "nl": "Je eerste plan toont één regel per dag, met Training starten altijd binnen bereik.",
+  "de": "Dein erster Plan zeigt eine Zeile pro Tag, und Training starten ist immer in Reichweite.",
+  "fr": "Ton premier programme montre une ligne par jour, avec Commencer l'entraînement toujours à portée.",
+  "es": "Tu primer plan muestra una línea por día, con Empezar a entrenar siempre a mano.",
+  "it": "Il tuo primo piano mostra una riga per giorno, con Inizia l'allenamento sempre a portata."
+ },
+ "Exercises shows 40 at a time and the body parts in one row. The shoulder flag shows only if you wrote a shoulder note.": {
+  "nl": "Oefeningen toont er 40 tegelijk en de lichaamsdelen op één rij. De schoudermarkering staat er alleen als je een schoudernotitie schreef.",
+  "de": "Übungen zeigt 40 auf einmal und die Körperteile in einer Reihe. Der Schulterhinweis erscheint nur, wenn du eine Schulternotiz geschrieben hast.",
+  "fr": "Exercices en montre 40 à la fois et les parties du corps sur une ligne. L'alerte épaule n'apparaît que si tu as écrit une note sur l'épaule.",
+  "es": "Ejercicios muestra 40 a la vez y las partes del cuerpo en una fila. El aviso de hombro solo sale si escribiste una nota sobre el hombro.",
+  "it": "Esercizi ne mostra 40 alla volta e le parti del corpo su una riga. L'avviso spalla compare solo se hai scritto una nota sulla spalla."
+ },
+ "How did the last set feel? and the calendar link are now there for everyone.": {
+  "nl": "Hoe voelde de laatste set? en de agendalink zijn er nu voor iedereen.",
+  "de": "Wie hat sich der letzte Satz angefühlt? und der Kalenderlink sind jetzt für alle da.",
+  "fr": "Comment s'est passée la dernière série ? et le lien de calendrier sont maintenant là pour tout le monde.",
+  "es": "¿Cómo fue la última serie? y el enlace de calendario ya están para todos.",
+  "it": "Com'è andata l'ultima serie? e il link del calendario ora ci sono per tutti."
+ },
+ "Food finds what you say": {
+  "nl": "Eten vindt wat je zegt",
+  "de": "Ernährung findet, was du sagst",
+  "fr": "Alimentation trouve ce que tu dis",
+  "es": "Comida encuentra lo que dices",
+  "it": "Cibo trova quello che dici"
+ },
+ "Type “a large cookie” or “half a bag of crisps” and the food comes up with that amount.": {
+  "nl": "Typ de hoeveelheid erbij, zoals “200 g kipfilet” of in het Engels “a large cookie”, en het eten verschijnt met die hoeveelheid.",
+  "de": "Tippe die Menge mit ein, etwa auf Englisch “200 g chicken breast” oder “a large cookie”, und das Lebensmittel erscheint mit dieser Menge.",
+  "fr": "Tape la quantité avec l'aliment, en anglais par exemple “200 g chicken breast” ou “a large cookie”, et il apparaît avec cette quantité.",
+  "es": "Escribe la cantidad con el alimento, en inglés por ejemplo “200 g chicken breast” o “a large cookie”, y aparece con esa cantidad.",
+  "it": "Scrivi la quantità insieme all'alimento, in inglese per esempio “200 g chicken breast” o “a large cookie”, e compare con quella quantità."
+ },
+ "The plain or raw food comes first, so cucumber and potato are what you expect.": {
+  "nl": "Het gewone of rauwe product komt eerst, dus komkommer en aardappel zijn wat je verwacht.",
+  "de": "Das einfache oder rohe Lebensmittel kommt zuerst, also sind Gurke und Kartoffel das, was du erwartest.",
+  "fr": "L'aliment nature ou cru vient en premier : concombre et pomme de terre donnent ce que tu attends.",
+  "es": "El alimento normal o crudo sale primero, así que pepino y patata son lo que esperas.",
+  "it": "L'alimento semplice o crudo viene per primo, così cetriolo e patata sono quello che ti aspetti."
+ },
+ "Default portions make sense and portion names are in your language. Tap the empty search box for your six most used foods. On another day, Copy to today.": {
+  "nl": "Standaardporties kloppen en de namen van porties staan in jouw taal. Tik op het lege zoekveld voor je zes meest gebruikte producten. Op een andere dag: Kopieer naar vandaag.",
+  "de": "Standardportionen sind sinnvoll und Portionsnamen in deiner Sprache. Tippe ins leere Suchfeld für deine sechs meistgenutzten Lebensmittel. An einem anderen Tag: Auf heute kopieren.",
+  "fr": "Les portions par défaut sont sensées et leurs noms sont dans ta langue. Touche la recherche vide pour tes six aliments les plus utilisés. Un autre jour : Copier à aujourd'hui.",
+  "es": "Las porciones por defecto tienen sentido y sus nombres están en tu idioma. Toca el buscador vacío para ver tus seis alimentos más usados. En otro día: Copiar a hoy.",
+  "it": "Le porzioni predefinite hanno senso e i loro nomi sono nella tua lingua. Tocca la ricerca vuota per i tuoi sei alimenti più usati. In un altro giorno: Copia a oggi."
+ },
+ "Progress, shorter": {
+  "nl": "Voortgang, korter",
+  "de": "Fortschritt, kürzer",
+  "fr": "Progrès, plus court",
+  "es": "Progreso, más corto",
+  "it": "Progressi, più corti"
+ },
+ "Before your first workout there is one message instead of empty blocks. Body parts sit in one row and the period you chose is remembered.": {
+  "nl": "Voor je eerste training staat er één bericht in plaats van lege blokken. Lichaamsdelen staan op één rij en de periode die je koos wordt onthouden.",
+  "de": "Vor deinem ersten Training steht eine Nachricht statt leerer Blöcke. Die Körperteile stehen in einer Reihe, und der gewählte Zeitraum bleibt gespeichert.",
+  "fr": "Avant ta première séance, un seul message remplace les blocs vides. Les parties du corps tiennent sur une ligne et la période choisie est gardée.",
+  "es": "Antes de tu primer entrenamiento hay un mensaje en lugar de bloques vacíos. Las partes del cuerpo van en una fila y se recuerda el periodo que elegiste.",
+  "it": "Prima del tuo primo allenamento c'è un messaggio invece di blocchi vuoti. Le parti del corpo stanno su una riga e il periodo scelto viene ricordato."
+ },
+ "New: hard sets per muscle per week, next to the range that fits you.": {
+  "nl": "Nieuw: zware sets per spier per week, naast het bereik dat bij jou past.",
+  "de": "Neu: harte Sätze pro Muskel und Woche, neben dem Bereich, der zu dir passt.",
+  "fr": "Nouveau : séries difficiles par muscle et par semaine, à côté de la fourchette qui te convient.",
+  "es": "Nuevo: series duras por músculo y semana, junto al rango que te conviene.",
+  "it": "Novità: serie impegnative per muscolo a settimana, accanto all'intervallo adatto a te."
+ },
+ "Claude can change one day of your plan without rewriting it, and every plan change it makes can be undone.": {
+  "nl": "Claude kan één dag van je plan aanpassen zonder het hele plan te herschrijven, en elke planwijziging van Claude kan ongedaan worden gemaakt.",
+  "de": "Claude kann einen Tag deines Plans ändern, ohne alles neu zu schreiben, und jede Planänderung von Claude lässt sich rückgängig machen.",
+  "fr": "Claude peut modifier un jour de ton programme sans tout réécrire, et chaque changement qu'il fait peut être annulé.",
+  "es": "Claude puede cambiar un día de tu plan sin reescribirlo, y cada cambio que hace en el plan se puede deshacer.",
+  "it": "Claude può modificare un giorno del tuo piano senza riscriverlo, e ogni modifica che fa al piano si può annullare."
+ },
+ "Claude knows which workout is next and follows the app's rules for the next weight.": {
+  "nl": "Claude weet welke training de volgende is en volgt de regels van de app voor het volgende gewicht.",
+  "de": "Claude weiß, welches Training als Nächstes kommt, und folgt den Regeln der App für das nächste Gewicht.",
+  "fr": "Claude sait quelle séance vient ensuite et suit les règles de l'app pour la prochaine charge.",
+  "es": "Claude sabe qué entrenamiento toca después y sigue las reglas de la app para el siguiente peso.",
+  "it": "Claude sa qual è il prossimo allenamento e segue le regole dell'app per il prossimo peso."
+ },
+ "With Claude connected, changing your plan with your AI opens Claude straight away: no copy and paste.": {
+  "nl": "Met Claude gekoppeld opent je plan aanpassen met je AI meteen Claude: niets kopiëren en plakken.",
+  "de": "Mit verbundenem Claude öffnet das Ändern deines Plans mit deiner KI direkt Claude: kein Kopieren und Einfügen.",
+  "fr": "Avec Claude connecté, modifier ton programme avec ton IA ouvre Claude directement : pas de copier-coller.",
+  "es": "Con Claude conectado, cambiar tu plan con tu IA abre Claude directamente: sin copiar y pegar.",
+  "it": "Con Claude collegato, modificare il piano con la tua IA apre subito Claude: niente copia e incolla."
+ },
+ "read your plan, exercises, logged sessions, progress and notes, your food log, your own foods and saved meals, and your About you details (age, weight and so on)": {
+  "nl": "je plan, oefeningen, gelogde trainingen, voortgang, notities, eetlogboek, eigen producten, opgeslagen maaltijden en je gegevens bij Over jou (leeftijd, gewicht enzovoort) lezen",
+  "es": "leer tu plan, ejercicios, sesiones registradas, progreso, notas, registro de comida, tus propios alimentos y comidas guardadas, y tus datos de Sobre ti (edad, peso y demás)",
+  "de": "deinen Plan, deine Übungen, eingetragene Einheiten, deinen Fortschritt, deine Notizen, dein Ernährungslog, deine eigenen Lebensmittel und gespeicherten Mahlzeiten sowie deine Angaben unter Über dich (Alter, Gewicht usw.) lesen",
+  "fr": "lire ton programme, tes exercices, tes séances enregistrées, tes progrès, tes notes, ton journal alimentaire, tes propres aliments et repas enregistrés, et tes infos À propos de toi (âge, poids, etc.)",
+  "it": "leggere il tuo piano, gli esercizi, le sessioni registrate, i progressi, le note, il registro del cibo, i tuoi alimenti e pasti salvati, e i tuoi dati in Su di te (età, peso e così via)"
+ },
+ "replace the exercises in a training day, change your weekly schedule, add exercises, answer your notes, log meals and remove food entries, and remember your foods, portion sizes and saved meals": {
+  "nl": "de oefeningen van een trainingsdag vervangen, je weekschema wijzigen, oefeningen toevoegen, je notities beantwoorden, maaltijden loggen en items uit je eetlogboek weghalen, en je producten, portiegroottes en opgeslagen maaltijden onthouden",
+  "es": "sustituir los ejercicios de un día de entrenamiento, cambiar tu horario semanal, añadir ejercicios, responder a tus notas, registrar comidas y quitar entradas de comida, y recordar tus alimentos, tamaños de porción y comidas guardadas",
+  "de": "die Übungen eines Trainingstags ersetzen, deinen Wochenplan ändern, Übungen hinzufügen, auf deine Notizen antworten, Mahlzeiten eintragen und Einträge aus dem Ernährungslog entfernen sowie deine Lebensmittel, Portionsgrößen und gespeicherten Mahlzeiten merken",
+  "fr": "remplacer les exercices d'un jour d'entraînement, modifier ton planning de la semaine, ajouter des exercices, répondre à tes notes, enregistrer des repas et retirer des entrées alimentaires, et mémoriser tes aliments, tailles de portion et repas enregistrés",
+  "it": "sostituire gli esercizi di un giorno di allenamento, cambiare la tua settimana, aggiungere esercizi, rispondere alle tue note, registrare pasti e rimuovere voci del cibo, e ricordare i tuoi alimenti, le dimensioni delle porzioni e i pasti salvati"
+ },
+ "add sets to your log and remove sets from it": {
+  "nl": "sets aan je logboek toevoegen en eruit weghalen",
+  "es": "añadir series a tu registro y quitarlas de él",
+  "de": "Sätze zu deinem Log hinzufügen und daraus entfernen",
+  "fr": "ajouter des séries à ton journal et les en retirer",
+  "it": "aggiungere serie al tuo registro e rimuoverle"
+ },
+ "edit a logged set, or delete a whole session": {
+  "nl": "een gelogde set aanpassen of een hele training verwijderen",
+  "es": "editar una serie registrada o eliminar una sesión entera",
+  "de": "einen eingetragenen Satz bearbeiten oder eine ganze Einheit löschen",
+  "fr": "modifier une série enregistrée ou supprimer une séance entière",
+  "it": "modificare una serie registrata o eliminare un'intera sessione"
+ },
+ "delete your plan, exercises or account: it has no tool for that, and the database blocks deleting rows for connected apps": {
+  "nl": "je plan, oefeningen of account verwijderen: daar heeft de koppeling geen functie voor, en de database laat gekoppelde apps geen gegevens verwijderen",
+  "es": "eliminar tu plan, tus ejercicios o tu cuenta: no tiene ninguna herramienta para eso, y la base de datos impide eliminar filas a las apps conectadas",
+  "de": "deinen Plan, deine Übungen oder dein Konto löschen: Dafür hat die Verbindung kein Werkzeug, und die Datenbank blockiert das Löschen von Zeilen für verbundene Apps",
+  "fr": "supprimer ton programme, tes exercices ou ton compte : elle n'a pas d'outil pour ça, et la base de données empêche de supprimer des lignes pour les apps connectées",
+  "it": "eliminare il tuo piano, i tuoi esercizi o il tuo account: non ha strumenti per farlo, e il database impedisce di eliminare righe alle app collegate"
+ },
+ "Loading foods…": {
+  "nl": "Voedingsmiddelen laden…",
+  "es": "Cargando alimentos…",
+  "de": "Lebensmittel werden geladen…",
+  "fr": "Chargement des aliments…",
+  "it": "Caricamento degli alimenti…"
+ },
+ "Could not load the food list.": {
+  "nl": "De lijst met voedingsmiddelen kon niet worden geladen.",
+  "es": "No se pudo cargar la lista de alimentos.",
+  "de": "Die Lebensmittelliste konnte nicht geladen werden.",
+  "fr": "Impossible de charger la liste des aliments.",
+  "it": "Impossibile caricare l'elenco degli alimenti."
+ },
+ "No food found for “{0}”": {
+  "nl": "Geen voedingsmiddel gevonden voor “{0}”",
+  "es": "No se encontró ningún alimento para “{0}”",
+  "de": "Kein Lebensmittel gefunden für „{0}“",
+  "fr": "Aucun aliment trouvé pour « {0} »",
+  "it": "Nessun alimento trovato per “{0}”"
+ },
+ "Estimate": {
+  "nl": "Schatting",
+  "es": "Estimación",
+  "de": "Schätzung",
+  "fr": "Estimation",
+  "it": "Stima"
+ },
+ "More sizes": {
+  "nl": "Meer maten",
+  "es": "Más tamaños",
+  "de": "Weitere Größen",
+  "fr": "Autres tailles",
+  "it": "Altre porzioni"
+ },
+ "for": {
+  "nl": "voor",
+  "es": "para",
+  "de": "für",
+  "fr": "pour",
+  "it": "per"
+ },
+ "piece": {
+  "nl": "stuk",
+  "es": "pieza",
+  "de": "Stück",
+  "fr": "pièce",
+  "it": "pezzo"
+ },
+ "small piece": {
+  "nl": "klein stuk",
+  "es": "pieza pequeña",
+  "de": "kleines Stück",
+  "fr": "petite pièce",
+  "it": "pezzo piccolo"
+ },
+ "medium piece": {
+  "nl": "middelgroot stuk",
+  "es": "pieza mediana",
+  "de": "mittleres Stück",
+  "fr": "pièce moyenne",
+  "it": "pezzo medio"
+ },
+ "large piece": {
+  "nl": "groot stuk",
+  "es": "pieza grande",
+  "de": "großes Stück",
+  "fr": "grande pièce",
+  "it": "pezzo grande"
+ },
+ "slice": {
+  "nl": "snee",
+  "es": "rebanada",
+  "de": "Scheibe",
+  "fr": "tranche",
+  "it": "fetta"
+ },
+ "small slice": {
+  "nl": "kleine snee",
+  "es": "rebanada pequeña",
+  "de": "kleine Scheibe",
+  "fr": "petite tranche",
+  "it": "fetta piccola"
+ },
+ "medium slice": {
+  "nl": "middelgrote snee",
+  "es": "rebanada mediana",
+  "de": "mittlere Scheibe",
+  "fr": "tranche moyenne",
+  "it": "fetta media"
+ },
+ "large slice": {
+  "nl": "grote snee",
+  "es": "rebanada grande",
+  "de": "große Scheibe",
+  "fr": "grande tranche",
+  "it": "fetta grande"
+ },
+ "tablespoon": {
+  "nl": "eetlepel",
+  "es": "cucharada",
+  "de": "Esslöffel",
+  "fr": "cuillère à soupe",
+  "it": "cucchiaio"
+ },
+ "teaspoon": {
+  "nl": "theelepel",
+  "es": "cucharadita",
+  "de": "Teelöffel",
+  "fr": "cuillère à café",
+  "it": "cucchiaino"
+ },
+ "dessert spoon": {
+  "nl": "dessertlepel",
+  "es": "cucharada de postre",
+  "de": "Dessertlöffel",
+  "fr": "cuillère à dessert",
+  "it": "cucchiaio da dessert"
+ },
+ "serving spoon": {
+  "nl": "opscheplepel",
+  "es": "cucharón",
+  "de": "Servierlöffel",
+  "fr": "cuillère de service",
+  "it": "cucchiaio da portata"
+ },
+ "ladle": {
+  "nl": "sauslepel",
+  "es": "cucharón de salsa",
+  "de": "Saucenlöffel",
+  "fr": "cuillère à sauce",
+  "it": "mestolino"
+ },
+ "cup": {
+  "nl": "kopje",
+  "es": "taza",
+  "de": "Tasse",
+  "fr": "tasse",
+  "it": "tazzina"
+ },
+ "mug": {
+  "nl": "beker",
+  "es": "tazón",
+  "de": "Becher",
+  "fr": "mug",
+  "it": "tazza"
+ },
+ "glass": {
+  "nl": "glas",
+  "es": "vaso",
+  "de": "Glas",
+  "fr": "verre",
+  "it": "bicchiere"
+ },
+ "tall glass": {
+  "nl": "longdrinkglas",
+  "es": "vaso alto",
+  "de": "hohes Glas",
+  "fr": "grand verre",
+  "it": "bicchiere alto"
+ },
+ "wine glass": {
+  "nl": "wijnglas",
+  "es": "copa de vino",
+  "de": "Weinglas",
+  "fr": "verre à vin",
+  "it": "calice di vino"
+ },
+ "beer glass": {
+  "nl": "bierglas",
+  "es": "vaso de cerveza",
+  "de": "Bierglas",
+  "fr": "verre à bière",
+  "it": "bicchiere da birra"
+ },
+ "handful": {
+  "nl": "handje",
+  "es": "puñado",
+  "de": "Handvoll",
+  "fr": "poignée",
+  "it": "manciata"
+ },
+ "small handful": {
+  "nl": "kinderhandje",
+  "es": "puñado pequeño",
+  "de": "kleine Handvoll",
+  "fr": "petite poignée",
+  "it": "piccola manciata"
+ },
+ "portion": {
+  "nl": "portie",
+  "es": "porción",
+  "de": "Portion",
+  "fr": "portion",
+  "it": "porzione"
+ },
+ "small bowl": {
+  "nl": "schaaltje",
+  "es": "cuenco pequeño",
+  "de": "Schälchen",
+  "fr": "petit bol",
+  "it": "ciotolina"
+ },
+ "soup bowl": {
+  "nl": "soepbord",
+  "es": "plato de sopa",
+  "de": "Suppenteller",
+  "fr": "assiette à soupe",
+  "it": "piatto fondo"
+ },
+ "bag": {
+  "nl": "zakje",
+  "es": "bolsa",
+  "de": "Beutel",
+  "fr": "sachet",
+  "it": "sacchetto"
+ },
+ "small bag": {
+  "nl": "uitdeelzakje",
+  "es": "bolsita",
+  "de": "kleine Tüte",
+  "fr": "petit sachet",
+  "it": "sacchettino"
+ },
+ "family bag": {
+  "nl": "familiezak",
+  "es": "bolsa familiar",
+  "de": "Familienpackung",
+  "fr": "sachet familial",
+  "it": "confezione famiglia"
+ },
+ "bar": {
+  "nl": "reep",
+  "es": "barrita",
+  "de": "Riegel",
+  "fr": "barre",
+  "it": "barretta"
+ },
+ "roll": {
+  "nl": "broodje",
+  "es": "panecillo",
+  "de": "Brötchen",
+  "fr": "petit pain",
+  "it": "panino"
+ },
+ "can": {
+  "nl": "blikje",
+  "es": "lata",
+  "de": "Dose",
+  "fr": "canette",
+  "it": "lattina"
+ },
+ "bottle": {
+  "nl": "flesje",
+  "es": "botella",
+  "de": "Flasche",
+  "fr": "bouteille",
+  "it": "bottiglia"
+ },
+ "wedge": {
+  "nl": "punt",
+  "es": "porción triangular",
+  "de": "Stück (Spitze)",
+  "fr": "part",
+  "it": "spicchio"
+ },
+ "sip": {
+  "nl": "slok",
+  "es": "sorbo",
+  "de": "Schluck",
+  "fr": "gorgée",
+  "it": "sorso"
+ },
+ "cube": {
+  "nl": "blokje",
+  "es": "cubito",
+  "de": "Würfel",
+  "fr": "cube",
+  "it": "cubetto"
+ },
+ "pack": {
+  "nl": "pakje",
+  "es": "paquete",
+  "de": "Packung",
+  "fr": "paquet",
+  "it": "confezione"
+ },
+ "single pack": {
+  "nl": "portieverpakking",
+  "es": "envase individual",
+  "de": "Einzelpackung",
+  "fr": "portion individuelle",
+  "it": "monoporzione"
+ },
+ "rusk": {
+  "nl": "beschuit",
+  "es": "tostada holandesa",
+  "de": "Zwieback",
+  "fr": "biscotte",
+  "it": "fetta biscottata"
+ },
+ "cracker": {
+  "nl": "cracker",
+  "es": "cracker",
+  "de": "Cracker",
+  "fr": "cracker",
+  "it": "cracker"
+ },
+ "whole": {
+  "nl": "heel",
+  "es": "entero",
+  "de": "ganz",
+  "fr": "entier",
+  "it": "intero"
+ },
+ "Enter protein per 100 g, from 0 to 100.": {
+  "nl": "Vul eiwit per 100 g in, van 0 tot 100.",
+  "es": "Introduce proteína por 100 g, de 0 a 100.",
+  "de": "Gib Eiweiß pro 100 g ein, von 0 bis 100.",
+  "fr": "Saisis les protéines pour 100 g, de 0 à 100.",
+  "it": "Inserisci proteine per 100 g, da 0 a 100."
+ },
+ "Enter protein per 100 ml, from 0 to 100.": {
+  "nl": "Vul eiwit per 100 ml in, van 0 tot 100.",
+  "es": "Introduce proteína por 100 ml, de 0 a 100.",
+  "de": "Gib Eiweiß pro 100 ml ein, von 0 bis 100.",
+  "fr": "Saisis les protéines pour 100 ml, de 0 à 100.",
+  "it": "Inserisci proteine per 100 ml, da 0 a 100."
+ },
+ "Enter carbs per 100 g, from 0 to 100.": {
+  "nl": "Vul koolhydraten per 100 g in, van 0 tot 100.",
+  "es": "Introduce hidratos por 100 g, de 0 a 100.",
+  "de": "Gib Kohlenhydrate pro 100 g ein, von 0 bis 100.",
+  "fr": "Saisis les glucides pour 100 g, de 0 à 100.",
+  "it": "Inserisci carboidrati per 100 g, da 0 a 100."
+ },
+ "Enter carbs per 100 ml, from 0 to 100.": {
+  "nl": "Vul koolhydraten per 100 ml in, van 0 tot 100.",
+  "es": "Introduce hidratos por 100 ml, de 0 a 100.",
+  "de": "Gib Kohlenhydrate pro 100 ml ein, von 0 bis 100.",
+  "fr": "Saisis les glucides pour 100 ml, de 0 à 100.",
+  "it": "Inserisci carboidrati per 100 ml, da 0 a 100."
+ },
+ "Enter fat per 100 g, from 0 to 100.": {
+  "nl": "Vul vet per 100 g in, van 0 tot 100.",
+  "es": "Introduce grasa por 100 g, de 0 a 100.",
+  "de": "Gib Fett pro 100 g ein, von 0 bis 100.",
+  "fr": "Saisis les lipides pour 100 g, de 0 à 100.",
+  "it": "Inserisci grassi per 100 g, da 0 a 100."
+ },
+ "Enter fat per 100 ml, from 0 to 100.": {
+  "nl": "Vul vet per 100 ml in, van 0 tot 100.",
+  "es": "Introduce grasa por 100 ml, de 0 a 100.",
+  "de": "Gib Fett pro 100 ml ein, von 0 bis 100.",
+  "fr": "Saisis les lipides pour 100 ml, de 0 à 100.",
+  "it": "Inserisci grassi per 100 ml, da 0 a 100."
+ },
+ "Saved. How much?": {
+  "nl": "Opgeslagen. Hoeveel?",
+  "es": "Guardado. ¿Cuánto?",
+  "de": "Gespeichert. Wie viel?",
+  "fr": "Enregistré. Combien ?",
+  "it": "Salvato. Quanto?"
+ },
+ "Updated. How much?": {
+  "nl": "Bijgewerkt. Hoeveel?",
+  "es": "Actualizado. ¿Cuánto?",
+  "de": "Aktualisiert. Wie viel?",
+  "fr": "Mis à jour. Combien ?",
+  "it": "Aggiornato. Quanto?"
+ },
+ "of {0}": {
+  "nl": "van {0}",
+  "es": "de {0}",
+  "de": "von {0}",
+  "fr": "sur {0}",
+  "it": "su {0}"
+ },
+ "Copy to today": {
+  "nl": "Kopieer naar vandaag",
+  "es": "Copiar a hoy",
+  "de": "Auf heute kopieren",
+  "fr": "Copier à aujourd'hui",
+  "it": "Copia a oggi"
+ },
+ "Copy {0} to today": {
+  "nl": "Kopieer {0} naar vandaag",
+  "es": "Copiar {0} a hoy",
+  "de": "{0} auf heute kopieren",
+  "fr": "Copier {0} à aujourd'hui",
+  "it": "Copia {0} a oggi"
+ },
+ "Copied to today.": {
+  "nl": "Naar vandaag gekopieerd.",
+  "es": "Copiado a hoy.",
+  "de": "Auf heute kopiert.",
+  "fr": "Copié à aujourd'hui.",
+  "it": "Copiato a oggi."
+ },
+ "in {0}": {
+  "nl": "in {0}",
+  "es": "en {0}",
+  "de": "in {0}",
+  "fr": "sur {0}",
+  "it": "in {0}"
+ },
+ "all time": {
+  "nl": "ooit",
+  "es": "en total",
+  "de": "insgesamt",
+  "fr": "au total",
+  "it": "in totale"
+ },
+ "Best set in this period": {
+  "nl": "Beste set in deze periode",
+  "es": "Mejor serie de este periodo",
+  "de": "Bester Satz in diesem Zeitraum",
+  "fr": "Meilleure série de cette période",
+  "it": "Miglior serie di questo periodo"
+ },
+ "Trend options": {
+  "nl": "Trendopties",
+  "es": "Opciones de tendencia",
+  "de": "Trend-Optionen",
+  "fr": "Options de tendance",
+  "it": "Opzioni di tendenza"
+ },
+ "Hard sets a week, from your log. A helping muscle counts half.": {
+  "nl": "Zware sets per week, uit je log. Een helpende spier telt voor de helft.",
+  "es": "Series duras por semana, de tu registro. Un músculo que ayuda cuenta como media.",
+  "de": "Harte Sätze pro Woche, aus deinem Protokoll. Ein helfender Muskel zählt zur Hälfte.",
+  "fr": "Séries difficiles par semaine, d’après ton journal. Un muscle qui aide compte pour moitié.",
+  "it": "Serie impegnative a settimana, dal tuo registro. Un muscolo di supporto conta per metà."
+ },
+ "Back initial": {
+  "nl": "R",
+  "es": "E",
+  "de": "R",
+  "fr": "D",
+  "it": "Sc"
+ },
+ "Chest initial": {
+  "nl": "Bo",
+  "es": "Pe",
+  "de": "Br",
+  "fr": "P",
+  "it": "P"
+ },
+ "Shoulders initial": {
+  "nl": "S",
+  "es": "H",
+  "de": "S",
+  "fr": "É",
+  "it": "Sp"
+ },
+ "Arms initial": {
+  "nl": "A",
+  "es": "B",
+  "de": "A",
+  "fr": "B",
+  "it": "B"
+ },
+ "Legs initial": {
+  "nl": "Be",
+  "es": "Pi",
+  "de": "Be",
+  "fr": "J",
+  "it": "G"
+ },
+ "Core initial": {
+  "nl": "Ro",
+  "es": "Co",
+  "de": "Ru",
+  "fr": "G",
+  "it": "Co"
+ },
+ "Other initial": {
+  "nl": "O",
+  "es": "O",
+  "de": "So",
+  "fr": "A",
+  "it": "A"
+ },
+ "Not matched: {0}": {
+  "nl": "Niet gevonden: {0}",
+  "es": "Sin coincidencia: {0}",
+  "de": "Nicht gefunden: {0}",
+  "fr": "Non trouvé : {0}",
+  "it": "Non trovato: {0}"
+ },
+ "Plant versions of milk and yoghurt are not in the tables.": {
+  "nl": "Plantaardige melk en yoghurt staan niet in de tabellen.",
+  "es": "La leche y el yogur vegetales no están en las tablas.",
+  "de": "Pflanzliche Milch und pflanzlicher Joghurt sind nicht in den Tabellen.",
+  "fr": "Les laits et yaourts végétaux ne figurent pas dans les tables.",
+  "it": "Latte e yogurt vegetali non sono nelle tabelle."
+ },
+ "Done: {0}": {
+  "nl": "Klaar: {0}",
+  "es": "Hecho: {0}",
+  "de": "Fertig: {0}",
+  "fr": "Fait : {0}",
+  "it": "Fatto: {0}"
+ },
+ "Planned: {0}": {
+  "nl": "Gepland: {0}",
+  "es": "Previsto: {0}",
+  "de": "Geplant: {0}",
+  "fr": "Prévu : {0}",
+  "it": "Previsto: {0}"
+ },
+ "In progress: {0}": {
+  "nl": "Bezig: {0}",
+  "es": "En curso: {0}",
+  "de": "Läuft: {0}",
+  "fr": "En cours : {0}",
+  "it": "In corso: {0}"
+ },
+ "workout": {
+  "nl": "training",
+  "es": "entrenamiento",
+  "de": "Training",
+  "fr": "séance",
+  "it": "allenamento"
+ },
+ "New personal record.": {
+  "nl": "Nieuw persoonlijk record.",
+  "es": "Nuevo récord personal.",
+  "de": "Neuer persönlicher Rekord.",
+  "fr": "Nouveau record personnel.",
+  "it": "Nuovo record personale."
+ },
+ "Best set {0}.": {
+  "nl": "Beste set {0}.",
+  "es": "Mejor serie {0}.",
+  "de": "Bester Satz {0}.",
+  "fr": "Meilleure série {0}.",
+  "it": "Miglior serie {0}."
+ },
+ "Trend: better, {0} over {1} workouts.": {
+  "nl": "Trend: beter, {0} over {1} trainingen.",
+  "es": "Tendencia: mejor, {0} en {1} entrenamientos.",
+  "de": "Trend: besser, {0} über {1} Trainings.",
+  "fr": "Tendance : en hausse, {0} sur {1} séances.",
+  "it": "Tendenza: meglio, {0} in {1} allenamenti."
+ },
+ "Trend: worse, {0} over {1} workouts.": {
+  "nl": "Trend: slechter, {0} over {1} trainingen.",
+  "es": "Tendencia: peor, {0} en {1} entrenamientos.",
+  "de": "Trend: schlechter, {0} über {1} Trainings.",
+  "fr": "Tendance : en baisse, {0} sur {1} séances.",
+  "it": "Tendenza: peggio, {0} in {1} allenamenti."
+ },
+ "Trend: unchanged over {1} workouts.": {
+  "nl": "Trend: gelijk gebleven over {1} trainingen.",
+  "es": "Tendencia: sin cambios en {1} entrenamientos.",
+  "de": "Trend: unverändert über {1} Trainings.",
+  "fr": "Tendance : stable sur {1} séances.",
+  "it": "Tendenza: invariata in {1} allenamenti."
+ },
+ "One workout in this period.": {
+  "nl": "Eén training in deze periode.",
+  "es": "Un entrenamiento en este periodo.",
+  "de": "Ein Training in diesem Zeitraum.",
+  "fr": "Une séance sur cette période.",
+  "it": "Un allenamento in questo periodo."
+ },
+ "On {0}: {1}": {
+  "nl": "Op {0}: {1}",
+  "es": "El {0}: {1}",
+  "de": "Am {0}: {1}",
+  "fr": "Le {0} : {1}",
+  "it": "Il {0}: {1}"
+ },
+ "On {0}: {1} kcal": {
+  "nl": "Op {0}: {1} kcal",
+  "es": "El {0}: {1} kcal",
+  "de": "Am {0}: {1} kcal",
+  "fr": "Le {0} : {1} kcal",
+  "it": "Il {0}: {1} kcal"
+ },
+ "On {0}: {1} g protein": {
+  "nl": "Op {0}: {1} g eiwit",
+  "es": "El {0}: {1} g de proteína",
+  "de": "Am {0}: {1} g Eiweiß",
+  "fr": "Le {0} : {1} g de protéines",
+  "it": "Il {0}: {1} g di proteine"
+ },
+ "Week of {0}: {1} kcal": {
+  "nl": "Week van {0}: {1} kcal",
+  "es": "Semana del {0}: {1} kcal",
+  "de": "Woche ab {0}: {1} kcal",
+  "fr": "Semaine du {0} : {1} kcal",
+  "it": "Settimana del {0}: {1} kcal"
+ },
+ "Week of {0}: {1} g protein": {
+  "nl": "Week van {0}: {1} g eiwit",
+  "es": "Semana del {0}: {1} g de proteína",
+  "de": "Woche ab {0}: {1} g Eiweiß",
+  "fr": "Semaine du {0} : {1} g de protéines",
+  "it": "Settimana del {0}: {1} g di proteine"
+ },
+ "Week of {0}: {1} in {2}": {
+  "nl": "Week van {0}: {1} in {2}",
+  "es": "Semana del {0}: {1} en {2}",
+  "de": "Woche ab {0}: {1} in {2}",
+  "fr": "Semaine du {0} : {1} en {2}",
+  "it": "Settimana del {0}: {1} in {2}"
+ },
+ "Week of {0}, so far: {1} in {2}": {
+  "nl": "Week van {0}, tot nu toe: {1} in {2}",
+  "es": "Semana del {0}, hasta ahora: {1} en {2}",
+  "de": "Woche ab {0}, bisher: {1} in {2}",
+  "fr": "Semaine du {0}, jusqu’ici : {1} en {2}",
+  "it": "Settimana del {0}, finora: {1} in {2}"
+ },
+ "Month of {0}: {1} in {2}": {
+  "nl": "Maand {0}: {1} in {2}",
+  "es": "Mes de {0}: {1} en {2}",
+  "de": "Monat {0}: {1} in {2}",
+  "fr": "Mois de {0} : {1} en {2}",
+  "it": "Mese di {0}: {1} in {2}"
+ },
+ "Month of {0}, so far: {1} in {2}": {
+  "nl": "Maand {0}, tot nu toe: {1} in {2}",
+  "es": "Mes de {0}, hasta ahora: {1} en {2}",
+  "de": "Monat {0}, bisher: {1} in {2}",
+  "fr": "Mois de {0}, jusqu’ici : {1} en {2}",
+  "it": "Mese di {0}, finora: {1} in {2}"
+ },
+ "{0} day with {1} training in {2}.": {
+  "nl": "{0} dag met {1}training in {2}.",
+  "es": "{0} día con entrenamiento de {1} en {2}.",
+  "de": "{0} Tag mit {1}training in {2}.",
+  "fr": "{0} jour avec entraînement {1} sur {2}.",
+  "it": "{0} giorno con allenamento {1} in {2}."
+ },
+ "{0} days with {1} training in {2}.": {
+  "nl": "{0} dagen met {1}training in {2}.",
+  "es": "{0} días con entrenamiento de {1} en {2}.",
+  "de": "{0} Tage mit {1}training in {2}.",
+  "fr": "{0} jours avec entraînement {1} sur {2}.",
+  "it": "{0} giorni con allenamento {1} in {2}."
+ },
+ "{0} working set for {1}": {
+  "nl": "{0} werkset voor {1}",
+  "es": "{0} serie efectiva de {1}",
+  "de": "{0} Arbeitssatz für {1}",
+  "fr": "{0} série de travail pour {1}",
+  "it": "{0} serie di lavoro per {1}"
+ },
+ "{0} working sets for {1}": {
+  "nl": "{0} worksets voor {1}",
+  "es": "{0} series efectivas de {1}",
+  "de": "{0} Arbeitssätze für {1}",
+  "fr": "{0} séries de travail pour {1}",
+  "it": "{0} serie di lavoro per {1}"
+ },
+ "arms": {
+  "nl": "armen",
+  "es": "brazos",
+  "de": "Arme",
+  "fr": "bras",
+  "it": "braccia"
+ },
+ "legs": {
+  "nl": "benen",
+  "es": "piernas",
+  "de": "Beine",
+  "fr": "jambes",
+  "it": "gambe"
+ },
+ "other": {
+  "nl": "overig",
+  "es": "otros",
+  "de": "Sonstiges",
+  "fr": "autre",
+  "it": "altro"
+ },
+ "past month": {
+  "nl": "afgelopen maand",
+  "es": "último mes",
+  "de": "letzter Monat",
+  "fr": "dernier mois",
+  "it": "ultimo mese"
+ },
+ "past 3 months": {
+  "nl": "afgelopen 3 maanden",
+  "es": "últimos 3 meses",
+  "de": "letzte 3 Monate",
+  "fr": "3 derniers mois",
+  "it": "ultimi 3 mesi"
+ },
+ "past 6 months": {
+  "nl": "afgelopen 6 maanden",
+  "es": "últimos 6 meses",
+  "de": "letzte 6 Monate",
+  "fr": "6 derniers mois",
+  "it": "ultimi 6 mesi"
+ },
+ "past 12 months": {
+  "nl": "afgelopen 12 maanden",
+  "es": "últimos 12 meses",
+  "de": "letzte 12 Monate",
+  "fr": "12 derniers mois",
+  "it": "ultimi 12 mesi"
+ },
+ "all history": {
+  "nl": "hele geschiedenis",
+  "es": "todo el historial",
+  "de": "gesamter Verlauf",
+  "fr": "tout l’historique",
+  "it": "tutta la cronologia"
+ },
+ "Edit day, {0}": {
+  "nl": "Dag aanpassen, {0}",
+  "es": "Editar día, {0}",
+  "de": "Tag bearbeiten, {0}",
+  "fr": "Modifier le jour, {0}",
+  "it": "Modifica giorno, {0}"
+ },
+ "Edit, {0}": {
+  "nl": "Aanpassen, {0}",
+  "es": "Editar, {0}",
+  "de": "Bearbeiten, {0}",
+  "fr": "Modifier, {0}",
+  "it": "Modifica, {0}"
+ },
+ "More for {0}": {
+  "nl": "Meer voor {0}",
+  "es": "Más para {0}",
+  "de": "Mehr für {0}",
+  "fr": "Plus pour {0}",
+  "it": "Altro per {0}"
+ },
+ "Send us something": {
+  "nl": "Stuur ons iets",
+  "es": "Envíanos algo",
+  "de": "Schick uns etwas",
+  "fr": "Écris-nous",
+  "it": "Scrivici qualcosa"
+ },
+ "P {0} g": {
+  "nl": "E {0} g",
+  "es": "P {0} g",
+  "de": "E {0} g",
+  "fr": "P {0} g",
+  "it": "P {0} g"
+ },
+ "C {0} g": {
+  "nl": "K {0} g",
+  "es": "C {0} g",
+  "de": "K {0} g",
+  "fr": "G {0} g",
+  "it": "C {0} g"
+ },
+ "F {0} g": {
+  "nl": "V {0} g",
+  "es": "G {0} g",
+  "de": "F {0} g",
+  "fr": "L {0} g",
+  "it": "G {0} g"
+ },
+ "Working sets per week": {
+  "nl": "Worksets per week",
+  "es": "Series efectivas por semana",
+  "de": "Arbeitssätze pro Woche",
+  "fr": "Séries de travail par semaine",
+  "it": "Serie di lavoro a settimana"
+ },
+ "Working sets per month": {
+  "nl": "Worksets per maand",
+  "es": "Series efectivas por mes",
+  "de": "Arbeitssätze pro Monat",
+  "fr": "Séries de travail par mois",
+  "it": "Serie di lavoro al mese"
+ },
+ "Calories per day": {
+  "nl": "Calorieën per dag",
+  "es": "Calorías por día",
+  "de": "Kalorien pro Tag",
+  "fr": "Calories par jour",
+  "it": "Calorie al giorno"
+ },
+ "Calories per week": {
+  "nl": "Calorieën per week",
+  "es": "Calorías por semana",
+  "de": "Kalorien pro Woche",
+  "fr": "Calories par semaine",
+  "it": "Calorie a settimana"
+ },
+ "Protein per day": {
+  "nl": "Eiwit per dag",
+  "es": "Proteína por día",
+  "de": "Eiweiß pro Tag",
+  "fr": "Protéines par jour",
+  "it": "Proteine al giorno"
+ },
+ "Protein per week": {
+  "nl": "Eiwit per week",
+  "es": "Proteína por semana",
+  "de": "Eiweiß pro Woche",
+  "fr": "Protéines par semaine",
+  "it": "Proteine a settimana"
+ },
+ "years": {
+  "nl": "jaar",
+  "es": "años",
+  "de": "Jahre",
+  "fr": "ans",
+  "it": "anni"
+ },
+ "Replaces {0}": {
+  "nl": "Vervangt {0}",
+  "es": "Sustituye a {0}",
+  "de": "Ersetzt {0}",
+  "fr": "Remplace {0}",
+  "it": "Sostituisce {0}"
+ },
+ "Notifications are blocked for this app. Allow them in your device settings, then switch this on.": {
+  "nl": "Meldingen staan uit voor deze app. Sta ze toe in de instellingen van je apparaat en zet dit daarna aan.",
+  "es": "Las notificaciones están bloqueadas para esta app. Permítelas en los ajustes de tu dispositivo y luego activa esto.",
+  "de": "Benachrichtigungen sind für diese App blockiert. Erlaube sie in den Einstellungen deines Geräts und schalte das dann ein.",
+  "fr": "Les notifications sont bloquées pour cette appli. Autorise-les dans les réglages de ton appareil, puis active cette option.",
+  "it": "Le notifiche sono bloccate per questa app. Consentile nelle impostazioni del dispositivo, poi attiva questa opzione."
+ },
+ "Remove from today": {
+  "nl": "Van vandaag verwijderen",
+  "es": "Quitar de hoy",
+  "de": "Von heute entfernen",
+  "fr": "Retirer d’aujourd’hui",
+  "it": "Rimuovi da oggi"
+ },
+ "Yes Coach! connector for Claude": {
+  "nl": "Yes Coach! koppeling voor Claude",
+  "es": "Conector de Yes Coach! para Claude",
+  "de": "Yes-Coach!-Anbindung für Claude",
+  "fr": "Connecteur Yes Coach! pour Claude",
+  "it": "Connettore Yes Coach! per Claude"
+ },
+ "Connect your own Claude to your Yes Coach! account. Claude can read your plan, your logged sessions and your notes, change your plan, and log what you eat, so you can ask \"what is my training plan today?\", \"make Thursday lighter on the shoulder\" or say \"2 slices of bread with egg, cheese and mustard\" and see it in the app straight away.": {
+  "nl": "Koppel je eigen Claude aan je Yes Coach!-account. Claude kan je plan, je gelogde trainingen en je notities lezen, je plan aanpassen en loggen wat je eet, zodat je kunt vragen \"wat is mijn trainingsplan vandaag?\", \"maak donderdag lichter voor de schouder\" of kunt zeggen \"2 sneetjes brood met ei, kaas en mosterd\" en het meteen in de app ziet.",
+  "es": "Conecta tu propio Claude a tu cuenta de Yes Coach!. Claude puede leer tu plan, tus entrenamientos registrados y tus notas, cambiar tu plan y registrar lo que comes, así que puedes preguntar \"¿cuál es mi plan de entrenamiento de hoy?\", \"haz el jueves más ligero para el hombro\" o decir \"2 rebanadas de pan con huevo, queso y mostaza\" y verlo en la app al instante.",
+  "de": "Verbinde dein eigenes Claude mit deinem Yes-Coach!-Konto. Claude kann deinen Plan, deine eingetragenen Trainings und deine Notizen lesen, deinen Plan ändern und eintragen, was du isst, sodass du fragen kannst \"Wie sieht mein Trainingsplan heute aus?\", \"Mach den Donnerstag leichter für die Schulter\" oder sagen kannst \"2 Scheiben Brot mit Ei, Käse und Senf\" und es sofort in der App siehst.",
+  "fr": "Connecte ton propre Claude à ton compte Yes Coach!. Claude peut lire ton plan, tes séances enregistrées et tes notes, modifier ton plan et enregistrer ce que tu manges, pour que tu puisses demander \"quel est mon programme d’entraînement aujourd’hui ?\", \"allège jeudi pour l’épaule\" ou dire \"2 tranches de pain avec œuf, fromage et moutarde\" et le voir tout de suite dans l’appli.",
+  "it": "Collega il tuo Claude al tuo account Yes Coach!. Claude può leggere il tuo piano, gli allenamenti registrati e le note, cambiare il piano e registrare ciò che mangi, così puoi chiedere \"qual è il mio piano di allenamento di oggi?\", \"rendi giovedì più leggero per la spalla\" o dire \"2 fette di pane con uovo, formaggio e senape\" e vederlo subito nell’app."
+ },
+ "What you need": {
+  "nl": "Wat je nodig hebt",
+  "es": "Lo que necesitas",
+  "de": "Was du brauchst",
+  "fr": "Ce qu’il te faut",
+  "it": "Cosa ti serve"
+ },
+ "A Yes Coach! account (<a href=\"./\">create one</a>, free).": {
+  "nl": "Een Yes Coach!-account (<a href=\"./\">maak er een</a>, gratis).",
+  "es": "Una cuenta de Yes Coach! (<a href=\"./\">crea una</a>, es gratis).",
+  "de": "Ein Yes-Coach!-Konto (<a href=\"./\">lege eins an</a>, kostenlos).",
+  "fr": "Un compte Yes Coach! (<a href=\"./\">crées-en un</a>, c’est gratuit).",
+  "it": "Un account Yes Coach! (<a href=\"./\">creane uno</a>, è gratis)."
+ },
+ "A Claude account. Free, Pro and Max add the connector themselves (Free allows one custom connector). On Team and Enterprise, an Owner adds it once for the organization and each member then connects with their own Yes Coach! login.": {
+  "nl": "Een Claude-account. Free, Pro en Max voegen de koppeling zelf toe (Free staat één eigen koppeling toe). Bij Team en Enterprise voegt een Owner hem één keer toe voor de organisatie en koppelt elk lid daarna met zijn eigen Yes Coach!-login.",
+  "es": "Una cuenta de Claude. Free, Pro y Max añaden el conector ellos mismos (Free permite un conector personalizado). En Team y Enterprise, un Owner lo añade una vez para la organización y después cada miembro se conecta con su propio acceso a Yes Coach!.",
+  "de": "Ein Claude-Konto. Free, Pro und Max fügen die Anbindung selbst hinzu (Free erlaubt eine eigene Anbindung). Bei Team und Enterprise fügt ein Owner sie einmal für die Organisation hinzu, und jedes Mitglied verbindet sich danach mit seinem eigenen Yes-Coach!-Login.",
+  "fr": "Un compte Claude. Free, Pro et Max ajoutent le connecteur eux-mêmes (Free autorise un connecteur personnalisé). Sur Team et Enterprise, un Owner l’ajoute une fois pour l’organisation, puis chaque membre se connecte avec son propre identifiant Yes Coach!.",
+  "it": "Un account Claude. Free, Pro e Max aggiungono il connettore da soli (Free consente un connettore personalizzato). Su Team ed Enterprise un Owner lo aggiunge una volta per l’organizzazione e poi ogni membro si collega con il proprio accesso a Yes Coach!."
+ },
+ "Connect": {
+  "nl": "Koppelen",
+  "es": "Conectar",
+  "de": "Verbinden",
+  "fr": "Connecter",
+  "it": "Collegare"
+ },
+ "In Claude, open <b>Customize</b>, then <b>Connectors</b>, then <b>Add custom connector</b>.": {
+  "nl": "Open in Claude <b>Customize</b>, dan <b>Connectors</b>, dan <b>Add custom connector</b>.",
+  "es": "En Claude, abre <b>Customize</b>, luego <b>Connectors</b> y después <b>Add custom connector</b>.",
+  "de": "Öffne in Claude <b>Customize</b>, dann <b>Connectors</b>, dann <b>Add custom connector</b>.",
+  "fr": "Dans Claude, ouvre <b>Customize</b>, puis <b>Connectors</b>, puis <b>Add custom connector</b>.",
+  "it": "In Claude apri <b>Customize</b>, poi <b>Connectors</b>, poi <b>Add custom connector</b>."
+ },
+ "Name: <code>Yes Coach!</code>. Server URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. If asked how Claude identifies itself, choose <b>Register automatically</b>.": {
+  "nl": "Naam: <code>Yes Coach!</code>. Server-URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Als wordt gevraagd hoe Claude zich bekendmaakt, kies <b>Register automatically</b>.",
+  "es": "Nombre: <code>Yes Coach!</code>. URL del servidor: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Si te pregunta cómo se identifica Claude, elige <b>Register automatically</b>.",
+  "de": "Name: <code>Yes Coach!</code>. Server-URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Wenn gefragt wird, wie sich Claude ausweist, wähle <b>Register automatically</b>.",
+  "fr": "Nom : <code>Yes Coach!</code>. URL du serveur : <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Si on te demande comment Claude s’identifie, choisis <b>Register automatically</b>.",
+  "it": "Nome: <code>Yes Coach!</code>. URL del server: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Se ti chiede come si identifica Claude, scegli <b>Register automatically</b>."
+ },
+ "Click <b>Add</b>, then <b>Connect</b>. A Yes Coach! page opens. Sign in with your Yes Coach! email and password.": {
+  "nl": "Klik op <b>Add</b> en dan op <b>Connect</b>. Er opent een Yes Coach!-pagina. Log in met je Yes Coach!-e-mailadres en wachtwoord.",
+  "es": "Pulsa <b>Add</b> y luego <b>Connect</b>. Se abre una página de Yes Coach!. Inicia sesión con tu correo y contraseña de Yes Coach!.",
+  "de": "Klicke auf <b>Add</b>, dann auf <b>Connect</b>. Eine Yes-Coach!-Seite öffnet sich. Melde dich mit deiner Yes-Coach!-E-Mail-Adresse und deinem Passwort an.",
+  "fr": "Clique sur <b>Add</b>, puis sur <b>Connect</b>. Une page Yes Coach! s’ouvre. Connecte-toi avec ton e-mail et ton mot de passe Yes Coach!.",
+  "it": "Clicca su <b>Add</b>, poi su <b>Connect</b>. Si apre una pagina di Yes Coach!. Accedi con la tua e-mail e password di Yes Coach!."
+ },
+ "Read what the app may do, then click <b>Allow</b>.": {
+  "nl": "Lees wat de app mag doen en klik dan op <b>Allow</b>.",
+  "es": "Lee lo que puede hacer la app y pulsa <b>Allow</b>.",
+  "de": "Lies, was die App darf, und klicke dann auf <b>Allow</b>.",
+  "fr": "Lis ce que l’appli peut faire, puis clique sur <b>Allow</b>.",
+  "it": "Leggi cosa può fare l’app, poi clicca su <b>Allow</b>."
+ },
+ "Ask Claude: \"What is in my Yes Coach! plan?\"": {
+  "nl": "Vraag Claude: \"Wat staat er in mijn Yes Coach!-plan?\"",
+  "es": "Pregunta a Claude: \"¿Qué hay en mi plan de Yes Coach!?\"",
+  "de": "Frage Claude: \"Was steht in meinem Yes-Coach!-Plan?\"",
+  "fr": "Demande à Claude : \"Que contient mon plan Yes Coach! ?\"",
+  "it": "Chiedi a Claude: \"Cosa c’è nel mio piano di Yes Coach!?\""
+ },
+ "In Claude Code: <code>claude mcp add --transport http yes-coach https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>": {
+  "nl": "In Claude Code: <code>claude mcp add --transport http yes-coach https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>",
+  "es": "En Claude Code: <code>claude mcp add --transport http yes-coach https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>",
+  "de": "In Claude Code: <code>claude mcp add --transport http yes-coach https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>",
+  "fr": "Dans Claude Code : <code>claude mcp add --transport http yes-coach https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>",
+  "it": "In Claude Code: <code>claude mcp add --transport http yes-coach https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>"
+ },
+ "What Claude can do": {
+  "nl": "Wat Claude kan doen",
+  "es": "Lo que Claude puede hacer",
+  "de": "Was Claude kann",
+  "fr": "Ce que Claude peut faire",
+  "it": "Cosa può fare Claude"
+ },
+ "Tool": {
+  "nl": "Tool",
+  "es": "Herramienta",
+  "de": "Tool",
+  "fr": "Outil",
+  "it": "Strumento"
+ },
+ "What it does": {
+  "nl": "Wat het doet",
+  "es": "Qué hace",
+  "de": "Was es tut",
+  "fr": "Ce qu’il fait",
+  "it": "Cosa fa"
+ },
+ "Your profile, weekly schedule, training days and when each was last trained, the day the app offers next, last sessions, notes waiting.": {
+  "nl": "Je profiel, weekschema, trainingsdagen en wanneer elke dag voor het laatst is getraind, de dag die de app als volgende voorstelt, laatste trainingen, wachtende notities.",
+  "es": "Tu perfil, calendario semanal, días de entrenamiento y cuándo se entrenó cada uno por última vez, el día que la app propone a continuación, últimos entrenamientos, notas pendientes.",
+  "de": "Dein Profil, Wochenplan, Trainingstage und wann jeder zuletzt trainiert wurde, der Tag, den die App als Nächstes vorschlägt, letzte Trainings, wartende Notizen.",
+  "fr": "Ton profil, ton programme de la semaine, tes jours d’entraînement et la dernière fois que chacun a été fait, le jour que l’appli propose ensuite, les dernières séances, les notes en attente.",
+  "it": "Il tuo profilo, il programma settimanale, i giorni di allenamento e quando ciascuno è stato fatto l’ultima volta, il giorno che l’app propone dopo, gli ultimi allenamenti, le note in attesa."
+ },
+ "Every training day with exercises, sets, reps, starting load, rest and notes.": {
+  "nl": "Elke trainingsdag met oefeningen, sets, herhalingen, startgewicht, rust en notities.",
+  "es": "Cada día de entrenamiento con ejercicios, series, repeticiones, carga inicial, descanso y notas.",
+  "de": "Jeder Trainingstag mit Übungen, Sätzen, Wiederholungen, Startgewicht, Pause und Notizen.",
+  "fr": "Chaque jour d’entraînement avec exercices, séries, répétitions, charge de départ, repos et notes.",
+  "it": "Ogni giorno di allenamento con esercizi, serie, ripetizioni, carico iniziale, recupero e note."
+ },
+ "Your exercises and how each is counted (kg, machine pin, bodyweight, assisted, minutes).": {
+  "nl": "Je oefeningen en hoe elk wordt geteld (kg, machinepin, lichaamsgewicht, met hulp, minuten).",
+  "es": "Tus ejercicios y cómo se cuenta cada uno (kg, clavija de máquina, peso corporal, asistido, minutos).",
+  "de": "Deine Übungen und wie jede gezählt wird (kg, Maschinenstift, Körpergewicht, mit Hilfe, Minuten).",
+  "fr": "Tes exercices et la façon dont chacun est compté (kg, broche de machine, poids du corps, assisté, minutes).",
+  "it": "I tuoi esercizi e come viene contato ciascuno (kg, perno della macchina, peso corporeo, assistito, minuti)."
+ },
+ "Your logged sets per session, newest first, optionally between two dates.": {
+  "nl": "Je gelogde sets per training, de nieuwste eerst, eventueel tussen twee datums.",
+  "es": "Tus series registradas por entrenamiento, las más recientes primero, opcionalmente entre dos fechas.",
+  "de": "Deine eingetragenen Sätze pro Training, die neuesten zuerst, wahlweise zwischen zwei Daten.",
+  "fr": "Tes séries enregistrées par séance, les plus récentes d’abord, éventuellement entre deux dates.",
+  "it": "Le tue serie registrate per allenamento, le più recenti per prime, facoltativamente tra due date."
+ },
+ "Adds done sets to a day, for one exercise or a whole workout you tell it, for when something was not logged or was logged under the wrong exercise. Sets cannot be edited afterwards.": {
+  "nl": "Voegt gedane sets toe aan een dag, voor één oefening of een hele training die je opgeeft, voor als iets niet is gelogd of onder de verkeerde oefening staat. Sets kunnen daarna niet worden bewerkt.",
+  "es": "Añade series hechas a un día, para un ejercicio o un entrenamiento entero que le indiques, para cuando algo no se registró o se registró en el ejercicio equivocado. Las series no se pueden editar después.",
+  "de": "Trägt erledigte Sätze an einem Tag ein, für eine Übung oder ein ganzes Training, das du nennst, falls etwas nicht eingetragen oder unter der falschen Übung eingetragen wurde. Sätze lassen sich danach nicht bearbeiten.",
+  "fr": "Ajoute des séries faites à un jour, pour un exercice ou une séance entière que tu lui donnes, quand quelque chose n’a pas été enregistré ou l’a été sous le mauvais exercice. Les séries ne peuvent pas être modifiées ensuite.",
+  "it": "Aggiunge serie fatte a un giorno, per un esercizio o per un intero allenamento che gli indichi, quando qualcosa non è stato registrato o è stato registrato sotto l’esercizio sbagliato. Le serie non si possono modificare dopo."
+ },
+ "Takes sets out of a day's log, by set or all sets of one exercise. They leave your history and Progress.": {
+  "nl": "Haalt sets uit het logboek van een dag, per set of alle sets van één oefening. Ze verdwijnen uit je geschiedenis en Voortgang.",
+  "es": "Quita series del registro de un día, por serie o todas las de un ejercicio. Desaparecen de tu historial y de Progreso.",
+  "de": "Nimmt Sätze aus dem Protokoll eines Tages, einzeln oder alle Sätze einer Übung. Sie verschwinden aus deinem Verlauf und aus Fortschritt.",
+  "fr": "Retire des séries du journal d’un jour, une par une ou toutes celles d’un exercice. Elles disparaissent de ton historique et de Progrès.",
+  "it": "Toglie serie dal registro di un giorno, una per una o tutte quelle di un esercizio. Escono dalla cronologia e da Progressi."
+ },
+ "How one exercise went over time: best working set per session.": {
+  "nl": "Hoe één oefening zich ontwikkelde: de beste werkset per training.",
+  "es": "Cómo fue un ejercicio con el tiempo: la mejor serie efectiva por entrenamiento.",
+  "de": "Wie eine Übung sich über die Zeit entwickelt hat: der beste Arbeitssatz pro Training.",
+  "fr": "Comment un exercice a évolué dans le temps : la meilleure série de travail par séance.",
+  "it": "Come è andato un esercizio nel tempo: la migliore serie di lavoro per allenamento."
+ },
+ "Notes you wrote during sessions.": {
+  "nl": "Notities die je tijdens trainingen schreef.",
+  "es": "Notas que escribiste durante los entrenamientos.",
+  "de": "Notizen, die du während der Trainings geschrieben hast.",
+  "fr": "Les notes que tu as écrites pendant les séances.",
+  "it": "Le note che hai scritto durante gli allenamenti."
+ },
+ "Adds an exercise that is not in your list yet.": {
+  "nl": "Voegt een oefening toe die nog niet in je lijst staat.",
+  "es": "Añade un ejercicio que aún no está en tu lista.",
+  "de": "Fügt eine Übung hinzu, die noch nicht in deiner Liste steht.",
+  "fr": "Ajoute un exercice qui n’est pas encore dans ta liste.",
+  "it": "Aggiunge un esercizio che non è ancora nel tuo elenco."
+ },
+ "Creates a training day or replaces the exercise list of an existing one.": {
+  "nl": "Maakt een trainingsdag of vervangt de oefenlijst van een bestaande.",
+  "es": "Crea un día de entrenamiento o sustituye la lista de ejercicios de uno existente.",
+  "de": "Legt einen Trainingstag an oder ersetzt die Übungsliste eines vorhandenen.",
+  "fr": "Crée un jour d’entraînement ou remplace la liste d’exercices d’un jour existant.",
+  "it": "Crea un giorno di allenamento o sostituisce l’elenco di esercizi di uno esistente."
+ },
+ "Changes one day without sending it whole: rename it, add, remove, replace or change an exercise. The rest of the day stays. The answer holds the day as it was, so the change can be undone.": {
+  "nl": "Past één dag aan zonder hem helemaal te sturen: hernoemen, een oefening toevoegen, verwijderen, vervangen of aanpassen. De rest van de dag blijft. Het antwoord bevat de dag zoals hij was, zodat de wijziging ongedaan kan worden gemaakt.",
+  "es": "Cambia un día sin enviarlo entero: renombrarlo, añadir, quitar, sustituir o cambiar un ejercicio. El resto del día se queda. La respuesta contiene el día tal como estaba, para poder deshacer el cambio.",
+  "de": "Ändert einen Tag, ohne ihn ganz zu senden: umbenennen, eine Übung hinzufügen, entfernen, ersetzen oder ändern. Der Rest des Tages bleibt. Die Antwort enthält den Tag, wie er war, sodass die Änderung rückgängig gemacht werden kann.",
+  "fr": "Modifie un jour sans le renvoyer en entier : le renommer, ajouter, retirer, remplacer ou modifier un exercice. Le reste du jour reste en place. La réponse contient le jour tel qu’il était, pour pouvoir annuler le changement.",
+  "it": "Modifica un giorno senza inviarlo per intero: rinominarlo, aggiungere, togliere, sostituire o cambiare un esercizio. Il resto del giorno resta. La risposta contiene il giorno com’era, così la modifica si può annullare."
+ },
+ "Chooses which days are in the week and when. The app keeps your previous schedule so you can undo it, and Claude gets it back too.": {
+  "nl": "Kiest welke dagen in de week zitten en wanneer. De app bewaart je vorige schema zodat je het ongedaan kunt maken, en Claude krijgt het ook terug.",
+  "es": "Elige qué días forman la semana y cuándo. La app guarda tu calendario anterior para que puedas deshacerlo, y Claude también lo recupera.",
+  "de": "Legt fest, welche Tage zur Woche gehören und wann. Die App behält deinen vorherigen Plan, damit du ihn rückgängig machen kannst, und Claude bekommt ihn ebenfalls zurück.",
+  "fr": "Choisit quels jours font partie de la semaine et quand. L’appli garde ton programme précédent pour que tu puisses annuler, et Claude le récupère aussi.",
+  "it": "Sceglie quali giorni fanno parte della settimana e quando. L’app conserva il programma precedente per poterlo annullare, e anche Claude lo riottiene."
+ },
+ "Writes a reply under one of your notes.": {
+  "nl": "Schrijft een antwoord onder een van je notities.",
+  "es": "Escribe una respuesta bajo una de tus notas.",
+  "de": "Schreibt eine Antwort unter eine deiner Notizen.",
+  "fr": "Écrit une réponse sous l’une de tes notes.",
+  "it": "Scrive una risposta sotto una delle tue note."
+ },
+ "Finds foods in the Dutch (NEVO) and international (USDA) tables the app uses, with nutrients per 100 g and the portions each comes in, such as a slice or a piece.": {
+  "nl": "Zoekt voedingsmiddelen in de Nederlandse (NEVO) en internationale (USDA) tabellen die de app gebruikt, met voedingswaarden per 100 g en de porties waarin elk komt, zoals een plak of een stuk.",
+  "es": "Busca alimentos en las tablas neerlandesa (NEVO) e internacional (USDA) que usa la app, con nutrientes por 100 g y las raciones en que viene cada uno, como una rebanada o una pieza.",
+  "de": "Sucht Lebensmittel in den niederländischen (NEVO) und internationalen (USDA) Tabellen, die die App nutzt, mit Nährwerten pro 100 g und den Portionen, in denen jedes vorkommt, etwa eine Scheibe oder ein Stück.",
+  "fr": "Cherche des aliments dans les tables néerlandaise (NEVO) et internationale (USDA) qu’utilise l’appli, avec les nutriments pour 100 g et les portions dans lesquelles chacun se présente, comme une tranche ou une pièce.",
+  "it": "Cerca alimenti nelle tabelle olandese (NEVO) e internazionale (USDA) che l’app usa, con i nutrienti per 100 g e le porzioni in cui si presenta ciascuno, come una fetta o un pezzo."
+ },
+ "What you ate on one day, the day's totals and your daily targets. Entries you noted with \"I ate something\" show up as still to fill in, so you can ask Claude what you forgot.": {
+  "nl": "Wat je op één dag at, de totalen van die dag en je dagdoelen. Regels die je noteerde met \"Ik heb iets gegeten\" staan er als nog in te vullen, zodat je Claude kunt vragen wat je vergat.",
+  "es": "Lo que comiste en un día, los totales del día y tus objetivos diarios. Las entradas que anotaste con \"He comido algo\" aparecen como pendientes de completar, así que puedes preguntar a Claude qué olvidaste.",
+  "de": "Was du an einem Tag gegessen hast, die Summen des Tages und deine Tagesziele. Einträge, die du mit \"Ich habe etwas gegessen\" notiert hast, erscheinen als noch auszufüllen, sodass du Claude fragen kannst, was du vergessen hast.",
+  "fr": "Ce que tu as mangé un jour, les totaux du jour et tes objectifs quotidiens. Les entrées notées avec \"J’ai mangé quelque chose\" apparaissent comme encore à compléter, pour que tu puisses demander à Claude ce que tu as oublié.",
+  "it": "Cosa hai mangiato in un giorno, i totali del giorno e i tuoi obiettivi giornalieri. Le voci annotate con \"Ho mangiato qualcosa\" risultano ancora da completare, così puoi chiedere a Claude cosa hai dimenticato."
+ },
+ "Saves meals to your food log. Claude picks the foods and amounts; the app reads calories, protein, carbs and fat from its own tables, so Claude does not make the numbers up. A meal with several foods is one entry with its items inside. Foods you log are remembered, so the next \"kaas\" finds your cheese first.": {
+  "nl": "Slaat maaltijden op in je eetlogboek. Claude kiest de producten en hoeveelheden; de app leest calorieën, eiwit, koolhydraten en vet uit zijn eigen tabellen, dus Claude verzint de cijfers niet. Een maaltijd met meerdere producten is één regel met de onderdelen erin. Producten die je logt worden onthouden, dus de volgende \"kaas\" vindt eerst jouw kaas.",
+  "es": "Guarda comidas en tu registro de comidas. Claude elige los alimentos y las cantidades; la app lee calorías, proteínas, hidratos y grasas de sus propias tablas, así que Claude no se inventa los números. Una comida con varios alimentos es una entrada con sus elementos dentro. Los alimentos que registras se recuerdan, así que la próxima vez \"kaas\" encuentra primero tu queso.",
+  "de": "Speichert Mahlzeiten in deinem Ernährungsprotokoll. Claude wählt die Lebensmittel und Mengen; die App liest Kalorien, Eiweiß, Kohlenhydrate und Fett aus ihren eigenen Tabellen, Claude erfindet die Zahlen also nicht. Eine Mahlzeit mit mehreren Lebensmitteln ist ein Eintrag mit seinen Bestandteilen. Lebensmittel, die du einträgst, werden gemerkt, sodass das nächste \"kaas\" zuerst deinen Käse findet.",
+  "fr": "Enregistre des repas dans ton journal alimentaire. Claude choisit les aliments et les quantités ; l’appli lit calories, protéines, glucides et lipides dans ses propres tables, Claude n’invente donc pas les chiffres. Un repas avec plusieurs aliments est une entrée avec ses éléments à l’intérieur. Les aliments que tu enregistres sont mémorisés, donc le prochain \"kaas\" trouve d’abord ton fromage.",
+  "it": "Salva pasti nel tuo diario alimentare. Claude sceglie gli alimenti e le quantità; l’app legge calorie, proteine, carboidrati e grassi dalle proprie tabelle, quindi Claude non inventa i numeri. Un pasto con più alimenti è una voce con i suoi elementi dentro. Gli alimenti che registri vengono ricordati, così il prossimo \"kaas\" trova prima il tuo formaggio."
+ },
+ "The foods you logged before, most used first, with the words you use for them and your own portion sizes, plus the meals you saved.": {
+  "nl": "De producten die je eerder logde, de meest gebruikte eerst, met de woorden die je ervoor gebruikt en je eigen portiegroottes, plus de maaltijden die je bewaarde.",
+  "es": "Los alimentos que registraste antes, los más usados primero, con las palabras que usas para ellos y tus propios tamaños de ración, y las comidas que guardaste.",
+  "de": "Die Lebensmittel, die du früher eingetragen hast, die meistgenutzten zuerst, mit den Wörtern, die du dafür benutzt, und deinen eigenen Portionsgrößen, plus die Mahlzeiten, die du gespeichert hast.",
+  "fr": "Les aliments que tu as déjà enregistrés, les plus utilisés d’abord, avec les mots que tu emploies pour eux et tes propres tailles de portion, plus les repas que tu as sauvegardés.",
+  "it": "Gli alimenti che hai registrato prima, i più usati per primi, con le parole che usi per chiamarli e le tue dimensioni di porzione, più i pasti che hai salvato."
+ },
+ "Saves a food that is not in the tables, such as something home-made or a branded product, with the calories, protein, carbs and fat per 100 g or 100 ml from its package. Claude asks you for those numbers; it does not guess them. The food then comes first in searches and can be logged by grams or portion. You can also create one yourself in the app, under Food.": {
+  "nl": "Slaat een product op dat niet in de tabellen staat, zoals iets zelfgemaakts of een merkproduct, met de calorieën, eiwit, koolhydraten en vet per 100 g of 100 ml van de verpakking. Claude vraagt je om die cijfers; hij gokt ze niet. Het product komt dan als eerste in zoekresultaten en kan op gram of portie worden gelogd. Je kunt er ook zelf een maken in de app, onder Eten.",
+  "es": "Guarda un alimento que no está en las tablas, como algo casero o un producto de marca, con las calorías, proteínas, hidratos y grasas por 100 g o 100 ml del envase. Claude te pide esos números; no los adivina. El alimento sale entonces el primero en las búsquedas y se puede registrar por gramos o ración. También puedes crear uno tú mismo en la app, en Comida.",
+  "de": "Speichert ein Lebensmittel, das nicht in den Tabellen steht, etwa Selbstgemachtes oder ein Markenprodukt, mit Kalorien, Eiweiß, Kohlenhydraten und Fett pro 100 g oder 100 ml von der Verpackung. Claude fragt dich nach diesen Zahlen; es rät sie nicht. Das Lebensmittel steht dann bei Suchen zuerst und lässt sich nach Gramm oder Portion eintragen. Du kannst auch selbst eines in der App anlegen, unter Ernährung.",
+  "fr": "Enregistre un aliment absent des tables, comme un plat maison ou un produit de marque, avec les calories, protéines, glucides et lipides pour 100 g ou 100 ml indiqués sur l’emballage. Claude te demande ces chiffres ; il ne les devine pas. L’aliment apparaît alors en premier dans les recherches et peut être enregistré au gramme ou à la portion. Tu peux aussi en créer un toi-même dans l’appli, sous Alimentation.",
+  "it": "Salva un alimento che non è nelle tabelle, come qualcosa di fatto in casa o un prodotto di marca, con calorie, proteine, carboidrati e grassi per 100 g o 100 ml riportati sulla confezione. Claude ti chiede quei numeri; non li indovina. L’alimento compare poi per primo nelle ricerche e può essere registrato a grammi o a porzione. Puoi anche crearne uno tu nell’app, sotto Cibo."
+ },
+ "Remembers which food you mean by a word, and your own portion sizes (your slice of bread is 40 g, for example). Claude uses them the next time.": {
+  "nl": "Onthoudt welk product je met een woord bedoelt, en je eigen portiegroottes (jouw boterham is bijvoorbeeld 40 g). Claude gebruikt ze de volgende keer.",
+  "es": "Recuerda a qué alimento te refieres con una palabra y tus propios tamaños de ración (tu rebanada de pan son 40 g, por ejemplo). Claude los usa la próxima vez.",
+  "de": "Merkt sich, welches Lebensmittel du mit einem Wort meinst, und deine eigenen Portionsgrößen (deine Scheibe Brot sind zum Beispiel 40 g). Claude nutzt sie beim nächsten Mal.",
+  "fr": "Mémorise quel aliment tu veux dire par un mot, et tes propres tailles de portion (ta tranche de pain fait 40 g, par exemple). Claude s’en sert la fois suivante.",
+  "it": "Ricorda a quale alimento ti riferisci con una parola e le tue dimensioni di porzione (la tua fetta di pane è di 40 g, ad esempio). Claude le usa la volta dopo."
+ },
+ "Saves a meal you eat often, from what you tell Claude or from something you already logged, so you can log it again with one tap or by name.": {
+  "nl": "Slaat een maaltijd op die je vaak eet, uit wat je Claude vertelt of uit iets wat je al logde, zodat je hem met één tik of op naam opnieuw kunt loggen.",
+  "es": "Guarda una comida que haces a menudo, a partir de lo que le dices a Claude o de algo que ya registraste, para registrarla otra vez con un toque o por nombre.",
+  "de": "Speichert eine Mahlzeit, die du oft isst, aus dem, was du Claude sagst, oder aus etwas, das du schon eingetragen hast, sodass du sie mit einem Tipp oder per Namen wieder eintragen kannst.",
+  "fr": "Sauvegarde un repas que tu manges souvent, d’après ce que tu dis à Claude ou ce que tu as déjà enregistré, pour le réenregistrer d’un toucher ou par son nom.",
+  "it": "Salva un pasto che mangi spesso, da ciò che dici a Claude o da qualcosa che hai già registrato, così puoi registrarlo di nuovo con un tocco o per nome."
+ },
+ "Forgets a remembered food or removes a saved meal, when you ask. Entries already in your food log stay.": {
+  "nl": "Vergeet een onthouden product of verwijdert een opgeslagen maaltijd, als je erom vraagt. Regels die al in je eetlogboek staan blijven.",
+  "es": "Olvida un alimento recordado o elimina una comida guardada, cuando se lo pides. Las entradas que ya están en tu registro de comidas se quedan.",
+  "de": "Vergisst ein gemerktes Lebensmittel oder entfernt eine gespeicherte Mahlzeit, wenn du darum bittest. Einträge, die schon in deinem Ernährungsprotokoll stehen, bleiben.",
+  "fr": "Oublie un aliment mémorisé ou supprime un repas sauvegardé, quand tu le demandes. Les entrées déjà dans ton journal alimentaire restent.",
+  "it": "Dimentica un alimento ricordato o elimina un pasto salvato, quando glielo chiedi. Le voci già nel diario alimentare restano."
+ },
+ "Removes one entry from your food log, when you ask or when Claude logged it by mistake.": {
+  "nl": "Verwijdert één regel uit je eetlogboek, als je erom vraagt of als Claude hem per ongeluk logde.",
+  "es": "Quita una entrada de tu registro de comidas, cuando se lo pides o cuando Claude la registró por error.",
+  "de": "Entfernt einen Eintrag aus deinem Ernährungsprotokoll, wenn du darum bittest oder wenn Claude ihn versehentlich eingetragen hat.",
+  "fr": "Retire une entrée de ton journal alimentaire, quand tu le demandes ou quand Claude l’a enregistrée par erreur.",
+  "it": "Toglie una voce dal diario alimentare, quando glielo chiedi o quando Claude l’ha registrata per errore."
+ },
+ "Claude usually asks you before it changes anything, depending on your Claude settings.": {
+  "nl": "Claude vraagt je meestal eerst voordat hij iets verandert, afhankelijk van je Claude-instellingen.",
+  "es": "Claude suele preguntarte antes de cambiar algo, según tus ajustes de Claude.",
+  "de": "Claude fragt dich meistens, bevor es etwas ändert, je nach deinen Claude-Einstellungen.",
+  "fr": "Claude te demande généralement avant de changer quoi que ce soit, selon tes réglages Claude.",
+  "it": "Claude di solito ti chiede prima di cambiare qualcosa, a seconda delle tue impostazioni di Claude."
+ },
+ "What it can not do": {
+  "nl": "Wat het niet kan",
+  "es": "Lo que no puede hacer",
+  "de": "Was es nicht kann",
+  "fr": "Ce qu’il ne peut pas faire",
+  "it": "Cosa non può fare"
+ },
+ "Edit a set you logged, or delete a whole session. It can remove a set and add the right one.": {
+  "nl": "Een gelogde set bewerken of een hele training verwijderen. Het kan wel een set verwijderen en de juiste toevoegen.",
+  "es": "Editar una serie registrada o borrar un entrenamiento entero. Sí puede quitar una serie y añadir la correcta.",
+  "de": "Einen eingetragenen Satz bearbeiten oder ein ganzes Training löschen. Es kann einen Satz entfernen und den richtigen hinzufügen.",
+  "fr": "Modifier une série enregistrée ou supprimer une séance entière. Il peut retirer une série et ajouter la bonne.",
+  "it": "Modificare una serie registrata o eliminare un intero allenamento. Può togliere una serie e aggiungere quella giusta."
+ },
+ "Delete your plan, exercises or account, or touch your feedback tickets: the connector has no tool for that. Food entries and sets are what it can remove, one at a time. The database also blocks deleting rows for connected apps.": {
+  "nl": "Je plan, oefeningen of account verwijderen, of aan je feedbackberichten komen: daar heeft de koppeling geen tool voor. Eetregels en sets kan hij verwijderen, één voor één. De database blokkeert ook het verwijderen van rijen voor gekoppelde apps.",
+  "es": "Borrar tu plan, ejercicios o cuenta, ni tocar tus mensajes de comentarios: el conector no tiene herramienta para eso. Lo que puede quitar son entradas de comida y series, de una en una. La base de datos también bloquea el borrado de filas para las apps conectadas.",
+  "de": "Deinen Plan, deine Übungen oder dein Konto löschen oder an deine Feedback-Nachrichten kommen: dafür hat die Anbindung kein Tool. Ernährungseinträge und Sätze kann es entfernen, einzeln. Die Datenbank blockiert außerdem das Löschen von Zeilen für verbundene Apps.",
+  "fr": "Supprimer ton plan, tes exercices ou ton compte, ni toucher à tes messages de retours : le connecteur n’a pas d’outil pour ça. Il peut retirer des entrées alimentaires et des séries, une par une. La base de données bloque aussi la suppression de lignes pour les applis connectées.",
+  "it": "Eliminare il tuo piano, gli esercizi o l’account, né toccare i tuoi messaggi di feedback: il connettore non ha uno strumento per questo. Può togliere voci del diario alimentare e serie, una alla volta. Il database blocca anche l’eliminazione di righe per le app collegate."
+ },
+ "Be read only. What you allow is everything listed on the sign-in page, including replacing the exercises in a training day.": {
+  "nl": "Alleen lezen zijn. Wat je toestaat is alles wat op de inlogpagina staat, ook het vervangen van de oefeningen in een trainingsdag.",
+  "es": "Ser de solo lectura. Lo que permites es todo lo que aparece en la página de inicio de sesión, incluido sustituir los ejercicios de un día de entrenamiento.",
+  "de": "Nur lesen. Was du erlaubst, ist alles, was auf der Anmeldeseite steht, auch das Ersetzen der Übungen eines Trainingstags.",
+  "fr": "Être en lecture seule. Ce que tu autorises, c’est tout ce qui figure sur la page de connexion, y compris le remplacement des exercices d’un jour d’entraînement.",
+  "it": "Essere in sola lettura. Ciò che consenti è tutto quello che c’è nella pagina di accesso, compresa la sostituzione degli esercizi in un giorno di allenamento."
+ },
+ "Disconnect": {
+  "nl": "Loskoppelen",
+  "es": "Desconectar",
+  "de": "Trennen",
+  "fr": "Déconnecter",
+  "it": "Scollegare"
+ },
+ "In Yes Coach!: Settings, Connected AI apps, Disconnect. The app loses access straight away. You can also remove the connector in Claude.": {
+  "nl": "In Yes Coach!: Instellingen, Gekoppelde AI-apps, Loskoppelen. De app verliest meteen toegang. Je kunt de koppeling ook in Claude verwijderen.",
+  "es": "En Yes Coach!: Ajustes, Apps de IA conectadas, Desconectar. La app pierde el acceso al instante. También puedes quitar el conector en Claude.",
+  "de": "In Yes Coach!: Einstellungen, Verbundene KI-Apps, Trennen. Die App verliert sofort den Zugriff. Du kannst die Anbindung auch in Claude entfernen.",
+  "fr": "Dans Yes Coach! : Réglages, Applis d’IA connectées, Déconnecter. L’appli perd l’accès immédiatement. Tu peux aussi retirer le connecteur dans Claude.",
+  "it": "In Yes Coach!: Impostazioni, App AI collegate, Scollega. L’app perde subito l’accesso. Puoi anche rimuovere il connettore in Claude."
+ },
+ "What Claude reads is sent to Claude and handled under Anthropic's terms. Yes Coach! stores nothing extra for the connector. See the <a href=\"privacy.html\">privacy page</a>.": {
+  "nl": "Wat Claude leest, wordt naar Claude gestuurd en valt onder de voorwaarden van Anthropic. Yes Coach! bewaart niets extra voor de koppeling. Zie de <a href=\"privacy.html\">privacypagina</a>.",
+  "es": "Lo que Claude lee se envía a Claude y se trata según las condiciones de Anthropic. Yes Coach! no guarda nada extra para el conector. Mira la <a href=\"privacy.html\">página de privacidad</a>.",
+  "de": "Was Claude liest, wird an Claude gesendet und nach den Bedingungen von Anthropic behandelt. Yes Coach! speichert für die Anbindung nichts zusätzlich. Siehe die <a href=\"privacy.html\">Datenschutzseite</a>.",
+  "fr": "Ce que Claude lit est envoyé à Claude et traité selon les conditions d’Anthropic. Yes Coach! ne stocke rien de plus pour le connecteur. Voir la <a href=\"privacy.html\">page de confidentialité</a>.",
+  "it": "Ciò che Claude legge viene inviato a Claude e trattato secondo le condizioni di Anthropic. Yes Coach! non conserva nulla in più per il connettore. Vedi la <a href=\"privacy.html\">pagina sulla privacy</a>."
+ },
+ "Something not working? Write to <span id=\"contact\"></span>, or use the Feedback tab in the app.": {
+  "nl": "Werkt iets niet? Schrijf naar <span id=\"contact\"></span>, of gebruik het tabblad Feedback in de app.",
+  "es": "¿Algo no funciona? Escribe a <span id=\"contact\"></span>, o usa la pestaña Comentarios de la app.",
+  "de": "Etwas funktioniert nicht? Schreib an <span id=\"contact\"></span> oder nutze den Tab Feedback in der App.",
+  "fr": "Quelque chose ne marche pas ? Écris à <span id=\"contact\"></span>, ou utilise l’onglet Retours dans l’appli.",
+  "it": "Qualcosa non funziona? Scrivi a <span id=\"contact\"></span> oppure usa la scheda Feedback nell’app."
+ },
+ "Yes Coach! is a free workout tracker with no ads and no tracking. This page says what it stores and why.": {
+  "nl": "Yes Coach! is een gratis trainingsapp zonder advertenties en zonder tracking. Op deze pagina staat wat de app opslaat en waarom.",
+  "es": "Yes Coach! es un registro de entrenamientos gratuito, sin anuncios y sin seguimiento. Esta página explica qué guarda y por qué.",
+  "de": "Yes Coach! ist ein kostenloser Trainingstracker ohne Werbung und ohne Tracking. Diese Seite sagt, was gespeichert wird und warum.",
+  "fr": "Yes Coach! est un suivi d’entraînement gratuit, sans publicité et sans pistage. Cette page dit ce qui est enregistré et pourquoi.",
+  "it": "Yes Coach! è un tracker di allenamento gratuito, senza pubblicità e senza tracciamento. Questa pagina spiega cosa conserva e perché."
+ },
+ "What is stored": {
+  "nl": "Wat wordt opgeslagen",
+  "es": "Qué se guarda",
+  "de": "Was gespeichert wird",
+  "fr": "Ce qui est enregistré",
+  "it": "Cosa viene conservato"
+ },
+ "Your email address and a password (stored hashed), to sign you in.": {
+  "nl": "Je e-mailadres en een wachtwoord (opgeslagen als hash), om je in te loggen.",
+  "es": "Tu correo electrónico y una contraseña (guardada cifrada), para iniciar sesión.",
+  "de": "Deine E-Mail-Adresse und ein Passwort (gehasht gespeichert), damit du dich anmelden kannst.",
+  "fr": "Ton adresse e-mail et un mot de passe (enregistré sous forme hachée), pour te connecter.",
+  "it": "Il tuo indirizzo e-mail e una password (conservata in forma di hash), per farti accedere."
+ },
+ "What you enter: your training log, plan, schedule, notes, food log, your own foods and saved meals, and the details you give in About you (such as age, weight and notes about your body).": {
+  "nl": "Wat je zelf invult: je trainingslogboek, plan, schema, notities, eetlogboek, je eigen producten en opgeslagen maaltijden, en wat je bij Over jou invult (zoals leeftijd, gewicht en notities over je lichaam).",
+  "es": "Lo que tú introduces: tu registro de entrenamientos, plan, calendario, notas, registro de comidas, tus propios alimentos y comidas guardadas, y los datos que das en Sobre ti (como edad, peso y notas sobre tu cuerpo).",
+  "de": "Was du eingibst: dein Trainingsprotokoll, Plan, Wochenplan, Notizen, Ernährungsprotokoll, deine eigenen Lebensmittel und gespeicherten Mahlzeiten sowie die Angaben bei Über dich (etwa Alter, Gewicht und Notizen zu deinem Körper).",
+  "fr": "Ce que tu saisis : ton journal d’entraînement, ton plan, ton programme, tes notes, ton journal alimentaire, tes propres aliments et repas enregistrés, et les infos que tu donnes dans À propos de toi (comme l’âge, le poids et des notes sur ton corps).",
+  "it": "Quello che inserisci: il registro degli allenamenti, il piano, il programma, le note, il diario alimentare, i tuoi alimenti e i pasti salvati e i dati che indichi in Su di te (come età, peso e note sul tuo corpo)."
+ },
+ "Your device's time zone (such as Europe/Amsterdam), so a connected AI logs food on your own day.": {
+  "nl": "De tijdzone van je apparaat (zoals Europe/Amsterdam), zodat een gekoppelde AI eten op jouw dag logt.",
+  "es": "La zona horaria de tu dispositivo (por ejemplo Europe/Madrid), para que una IA conectada registre la comida en tu propio día.",
+  "de": "Die Zeitzone deines Geräts (zum Beispiel Europe/Berlin), damit eine verbundene KI Essen an deinem eigenen Tag einträgt.",
+  "fr": "Le fuseau horaire de ton appareil (par exemple Europe/Paris), pour qu’une IA connectée enregistre les repas le bon jour pour toi.",
+  "it": "Il fuso orario del tuo dispositivo (ad esempio Europe/Rome), così un’IA collegata registra il cibo nel tuo giorno."
+ },
+ "If you connect Strava: the sign-in tokens Strava gives Yes Coach! for your account, kept where only the server function can read them, and for each workout you post, a note that it was posted.": {
+  "nl": "Als je Strava koppelt: de inlogtokens die Strava aan Yes Coach! geeft voor jouw account, bewaard op een plek die alleen de serverfunctie kan lezen, en per geplaatste training een aantekening dat hij is geplaatst.",
+  "es": "Si conectas Strava: los tokens de acceso que Strava da a Yes Coach! para tu cuenta, guardados donde solo puede leerlos la función del servidor, y por cada entrenamiento que publicas, una nota de que se publicó.",
+  "de": "Wenn du Strava verbindest: die Anmelde-Token, die Strava Yes Coach! für dein Konto gibt, aufbewahrt an einem Ort, den nur die Serverfunktion lesen kann, und zu jedem geposteten Training ein Vermerk, dass es gepostet wurde.",
+  "fr": "Si tu connectes Strava : les jetons de connexion que Strava donne à Yes Coach! pour ton compte, conservés à un endroit que seule la fonction serveur peut lire, et pour chaque séance publiée, une note indiquant qu’elle l’a été.",
+  "it": "Se colleghi Strava: i token di accesso che Strava dà a Yes Coach! per il tuo account, conservati dove solo la funzione del server può leggerli, e per ogni allenamento pubblicato una nota che è stato pubblicato."
+ },
+ "If you switch on the rest alert: the notification address your browser's push service gave this device, its keys, and for as long as a rest runs, the time the alert is due.": {
+  "nl": "Als je de rustmelding aanzet: het meldingsadres dat de pushdienst van je browser aan dit apparaat gaf, de bijbehorende sleutels en, zolang een rust loopt, het tijdstip waarop de melding klaarstaat.",
+  "es": "Si activas el aviso de descanso: la dirección de notificación que el servicio push de tu navegador dio a este dispositivo, sus claves y, mientras dure un descanso, la hora a la que toca el aviso.",
+  "de": "Wenn du die Pausenerinnerung einschaltest: die Benachrichtigungsadresse, die der Push-Dienst deines Browsers diesem Gerät gegeben hat, deren Schlüssel und, solange eine Pause läuft, die Uhrzeit, zu der die Erinnerung fällig ist.",
+  "fr": "Si tu actives l’alerte de repos : l’adresse de notification que le service push de ton navigateur a donnée à cet appareil, ses clés et, tant qu’un repos est en cours, l’heure à laquelle l’alerte est due.",
+  "it": "Se attivi l’avviso di recupero: l’indirizzo di notifica che il servizio push del tuo browser ha dato a questo dispositivo, le sue chiavi e, finché un recupero è in corso, l’ora in cui l’avviso è dovuto."
+ },
+ "If you add your plan to a calendar: a long random link address and the text of your planned workouts for the next 8 weeks, which the calendar app you chose reads through that link. Anyone who has the link can see your planned workouts. Train, Add to calendar, More makes a new link or stops sharing.": {
+  "nl": "Als je je plan aan een agenda toevoegt: een lang willekeurig linkadres en de tekst van je geplande trainingen voor de komende 8 weken, die de agenda-app van je keuze via die link leest. Iedereen met de link kan je geplande trainingen zien. Bij Train, Aan agenda toevoegen, Meer maak je een nieuwe link of stop je met delen.",
+  "es": "Si añades tu plan a un calendario: una dirección de enlace larga y aleatoria y el texto de tus entrenamientos previstos de las próximas 8 semanas, que la aplicación de calendario que elijas lee a través de ese enlace. Cualquiera que tenga el enlace puede ver tus entrenamientos previstos. En Entrenar, Añadir al calendario, Más creas un enlace nuevo o dejas de compartir.",
+  "de": "Wenn du deinen Plan zu einem Kalender hinzufügst: eine lange zufällige Link-Adresse und der Text deiner geplanten Trainings für die nächsten 8 Wochen, den die gewählte Kalender-App über diesen Link liest. Jeder, der den Link hat, kann deine geplanten Trainings sehen. Unter Training, Zum Kalender hinzufügen, Mehr erzeugst du einen neuen Link oder beendest das Teilen.",
+  "fr": "Si tu ajoutes ton plan à un calendrier : une longue adresse de lien aléatoire et le texte de tes séances prévues pour les 8 prochaines semaines, que l’appli de calendrier de ton choix lit via ce lien. Toute personne qui a le lien peut voir tes séances prévues. Dans Entraînement, Ajouter au calendrier, Plus, tu crées un nouveau lien ou tu arrêtes le partage.",
+  "it": "Se aggiungi il tuo piano a un calendario: un lungo indirizzo di collegamento casuale e il testo dei tuoi allenamenti previsti per le prossime 8 settimane, che l’app di calendario scelta legge tramite quel collegamento. Chiunque abbia il collegamento può vedere i tuoi allenamenti previsti. In Allenamento, Aggiungi al calendario, Altro crei un nuovo collegamento o smetti di condividere."
+ },
+ "What you send through the Feedback tab: your message, your first name, our replies, and with each ticket the email you sign in with, the app version, your browser and device type, your screen size and your language. Never your training data.": {
+  "nl": "Wat je via het tabblad Feedback verstuurt: je bericht, je voornaam, onze antwoorden en bij elk bericht het e-mailadres waarmee je inlogt, de appversie, je browser en type apparaat, je schermgrootte en je taal. Nooit je trainingsgegevens.",
+  "es": "Lo que envías desde la pestaña Comentarios: tu mensaje, tu nombre, nuestras respuestas y, con cada mensaje, el correo con el que inicias sesión, la versión de la app, tu navegador y tipo de dispositivo, el tamaño de pantalla y tu idioma. Nunca tus datos de entrenamiento.",
+  "de": "Was du über den Tab Feedback sendest: deine Nachricht, dein Vorname, unsere Antworten und zu jeder Nachricht die E-Mail-Adresse, mit der du dich anmeldest, die App-Version, dein Browser und Gerätetyp, deine Bildschirmgröße und deine Sprache. Niemals deine Trainingsdaten.",
+  "fr": "Ce que tu envoies via l’onglet Retours : ton message, ton prénom, nos réponses et, avec chaque message, l’e-mail avec lequel tu te connectes, la version de l’appli, ton navigateur et ton type d’appareil, la taille de ton écran et ta langue. Jamais tes données d’entraînement.",
+  "it": "Quello che invii dalla scheda Feedback: il tuo messaggio, il tuo nome, le nostre risposte e, con ogni messaggio, l’e-mail con cui accedi, la versione dell’app, il browser e il tipo di dispositivo, la dimensione dello schermo e la lingua. Mai i tuoi dati di allenamento."
+ },
+ "Where and who can see it": {
+  "nl": "Waar het staat en wie het kan zien",
+  "es": "Dónde se guarda y quién puede verlo",
+  "de": "Wo es liegt und wer es sehen kann",
+  "fr": "Où c’est stocké et qui peut le voir",
+  "it": "Dove sono e chi può vederli"
+ },
+ "Your data is stored with Supabase, the database service that runs Yes Coach!. Each account can only read its own data; this is enforced by the database itself. The person who runs Yes Coach! can read the tickets you send, including the first name and sign-in email saved with them so we know who we are talking to, and nothing else you enter. Your data is not sold, shared or used for advertising, and there are no analytics or third-party trackers.": {
+  "nl": "Je gegevens staan bij Supabase, de databasedienst waarop Yes Coach! draait. Elk account kan alleen zijn eigen gegevens lezen; de database dwingt dat zelf af. Degene die Yes Coach! beheert kan de berichten lezen die je stuurt, inclusief de voornaam en het inlogadres die erbij worden bewaard zodat we weten met wie we praten, en verder niets van wat je invoert. Je gegevens worden niet verkocht, gedeeld of voor reclame gebruikt, en er zijn geen analysetools of trackers van derden.",
+  "es": "Tus datos se guardan en Supabase, el servicio de base de datos en el que funciona Yes Coach!. Cada cuenta solo puede leer sus propios datos; lo garantiza la propia base de datos. Quien gestiona Yes Coach! puede leer los mensajes que envías, incluidos el nombre y el correo de inicio de sesión que se guardan con ellos para saber con quién hablamos, y nada más de lo que introduces. Tus datos no se venden, no se comparten ni se usan para publicidad, y no hay analíticas ni rastreadores de terceros.",
+  "de": "Deine Daten liegen bei Supabase, dem Datenbankdienst, auf dem Yes Coach! läuft. Jedes Konto kann nur seine eigenen Daten lesen; das erzwingt die Datenbank selbst. Die Person, die Yes Coach! betreibt, kann die Nachrichten lesen, die du sendest, einschließlich des Vornamens und der Anmelde-E-Mail, die dazu gespeichert werden, damit wir wissen, mit wem wir sprechen, und sonst nichts von dem, was du eingibst. Deine Daten werden nicht verkauft, weitergegeben oder für Werbung genutzt, und es gibt keine Analysen oder Tracker von Dritten.",
+  "fr": "Tes données sont stockées chez Supabase, le service de base de données sur lequel tourne Yes Coach!. Chaque compte ne peut lire que ses propres données ; c’est la base de données elle-même qui l’impose. La personne qui gère Yes Coach! peut lire les messages que tu envoies, y compris le prénom et l’e-mail de connexion enregistrés avec eux pour savoir à qui nous parlons, et rien d’autre de ce que tu saisis. Tes données ne sont ni vendues, ni partagées, ni utilisées pour la publicité, et il n’y a aucun outil d’analyse ni traceur tiers.",
+  "it": "I tuoi dati sono conservati presso Supabase, il servizio di database su cui funziona Yes Coach!. Ogni account può leggere solo i propri dati; lo garantisce il database stesso. Chi gestisce Yes Coach! può leggere i messaggi che invii, compresi il nome e l’e-mail di accesso salvati insieme per sapere con chi parliamo, e nient’altro di ciò che inserisci. I tuoi dati non sono venduti, condivisi né usati per la pubblicità, e non ci sono analisi o tracker di terze parti."
+ },
+ "If you connect Strava, the workouts you post (their name, time and the exercises and sets in the description) are sent to Strava and handled under Strava's own privacy terms. Yes Coach! asks only for permission to add activities, not to read yours. You can disconnect in Settings, Strava, and in Strava under Settings, My Apps.": {
+  "nl": "Als je Strava koppelt, gaan de trainingen die je plaatst (naam, tijd en de oefeningen en sets in de beschrijving) naar Strava en vallen ze onder de eigen privacyvoorwaarden van Strava. Yes Coach! vraagt alleen toestemming om activiteiten toe te voegen, niet om de jouwe te lezen. Je kunt loskoppelen bij Instellingen, Strava, en in Strava onder Instellingen, Mijn apps.",
+  "es": "Si conectas Strava, los entrenamientos que publicas (su nombre, hora y los ejercicios y series en la descripción) se envían a Strava y se rigen por las condiciones de privacidad de Strava. Yes Coach! solo pide permiso para añadir actividades, no para leer las tuyas. Puedes desconectar en Ajustes, Strava, y en Strava en Ajustes, Mis aplicaciones.",
+  "de": "Wenn du Strava verbindest, werden die Trainings, die du postest (Name, Zeit sowie die Übungen und Sätze in der Beschreibung), an Strava gesendet und unterliegen den Datenschutzbedingungen von Strava. Yes Coach! bittet nur um die Erlaubnis, Aktivitäten hinzuzufügen, nicht, deine zu lesen. Du kannst unter Einstellungen, Strava trennen und in Strava unter Einstellungen, Meine Apps.",
+  "fr": "Si tu connectes Strava, les séances que tu publies (leur nom, l’heure et les exercices et séries dans la description) sont envoyées à Strava et relèvent des conditions de confidentialité de Strava. Yes Coach! demande seulement l’autorisation d’ajouter des activités, pas de lire les tiennes. Tu peux te déconnecter dans Réglages, Strava, et dans Strava sous Réglages, Mes applications.",
+  "it": "Se colleghi Strava, gli allenamenti che pubblichi (nome, ora ed esercizi e serie nella descrizione) vengono inviati a Strava e seguono le condizioni sulla privacy di Strava. Yes Coach! chiede solo il permesso di aggiungere attività, non di leggere le tue. Puoi scollegare in Impostazioni, Strava, e in Strava sotto Impostazioni, Le mie app."
+ },
+ "If you switch on the rest alert, the push service of your phone's maker or browser (such as Apple, Google or Mozilla) delivers the notification. It receives an empty message and the address of your device, nothing about your workout.": {
+  "nl": "Als je de rustmelding aanzet, bezorgt de pushdienst van de maker van je telefoon of browser (zoals Apple, Google of Mozilla) de melding. Die krijgt een leeg bericht en het adres van je apparaat, niets over je training.",
+  "es": "Si activas el aviso de descanso, el servicio push del fabricante de tu teléfono o de tu navegador (como Apple, Google o Mozilla) entrega la notificación. Recibe un mensaje vacío y la dirección de tu dispositivo, nada sobre tu entrenamiento.",
+  "de": "Wenn du die Pausenerinnerung einschaltest, liefert der Push-Dienst des Herstellers deines Handys oder Browsers (etwa Apple, Google oder Mozilla) die Benachrichtigung aus. Er erhält eine leere Nachricht und die Adresse deines Geräts, nichts über dein Training.",
+  "fr": "Si tu actives l’alerte de repos, le service push du fabricant de ton téléphone ou de ton navigateur (comme Apple, Google ou Mozilla) remet la notification. Il reçoit un message vide et l’adresse de ton appareil, rien sur ton entraînement.",
+  "it": "Se attivi l’avviso di recupero, il servizio push del produttore del tuo telefono o browser (come Apple, Google o Mozilla) consegna la notifica. Riceve un messaggio vuoto e l’indirizzo del tuo dispositivo, nulla sul tuo allenamento."
+ },
+ "Fonts and charts are served from the same site, and there are no analytics, trackers or ads. The one other website involved is Cloudflare Turnstile, a bot check that loads only on the sign-in screen (and the screen where you approve a connection), before you are signed in. Cloudflare sees your IP address and browser details when it runs; once you are signed in, it is not loaded. Pages carry a content security policy that only allows the app's own code, its connection to the Supabase database and, on those two screens, Turnstile.": {
+  "nl": "Lettertypen en grafieken komen van dezelfde site en er zijn geen analysetools, trackers of advertenties. De enige andere website die meedoet is Cloudflare Turnstile, een botcontrole die alleen op het inlogscherm laadt (en op het scherm waar je een koppeling goedkeurt), voordat je bent ingelogd. Cloudflare ziet je IP-adres en browsergegevens als de controle draait; zodra je bent ingelogd wordt hij niet geladen. Pagina’s hebben een contentbeveiligingsbeleid dat alleen de eigen code van de app, de verbinding met de Supabase-database en, op die twee schermen, Turnstile toestaat.",
+  "es": "Las fuentes y los gráficos se sirven desde el mismo sitio y no hay analíticas, rastreadores ni anuncios. El único otro sitio web implicado es Cloudflare Turnstile, una comprobación contra bots que se carga solo en la pantalla de inicio de sesión (y en la pantalla donde apruebas una conexión), antes de que hayas iniciado sesión. Cloudflare ve tu dirección IP y datos del navegador cuando se ejecuta; una vez iniciada la sesión, no se carga. Las páginas llevan una política de seguridad de contenido que solo permite el código propio de la app, su conexión con la base de datos de Supabase y, en esas dos pantallas, Turnstile.",
+  "de": "Schriften und Diagramme kommen von derselben Seite, und es gibt keine Analysen, Tracker oder Werbung. Die einzige andere beteiligte Website ist Cloudflare Turnstile, eine Bot-Prüfung, die nur auf dem Anmeldebildschirm (und dem Bildschirm, auf dem du eine Verbindung bestätigst) lädt, bevor du angemeldet bist. Cloudflare sieht deine IP-Adresse und Browserdaten, wenn sie läuft; sobald du angemeldet bist, wird sie nicht geladen. Die Seiten tragen eine Content Security Policy, die nur den eigenen Code der App, ihre Verbindung zur Supabase-Datenbank und auf diesen beiden Bildschirmen Turnstile erlaubt.",
+  "fr": "Les polices et les graphiques viennent du même site, et il n’y a ni analyse, ni traceur, ni publicité. Le seul autre site impliqué est Cloudflare Turnstile, une vérification anti-robots qui ne se charge que sur l’écran de connexion (et l’écran où tu approuves une connexion), avant que tu sois connecté. Cloudflare voit ton adresse IP et des informations sur ton navigateur quand elle s’exécute ; une fois connecté, elle n’est pas chargée. Les pages portent une politique de sécurité du contenu qui n’autorise que le code propre de l’appli, sa connexion à la base de données Supabase et, sur ces deux écrans, Turnstile.",
+  "it": "Font e grafici sono serviti dallo stesso sito e non ci sono analisi, tracker o pubblicità. L’unico altro sito coinvolto è Cloudflare Turnstile, un controllo anti-bot che si carica solo nella schermata di accesso (e in quella in cui approvi un collegamento), prima che tu abbia effettuato l’accesso. Cloudflare vede il tuo indirizzo IP e i dati del browser quando funziona; dopo l’accesso non viene caricato. Le pagine hanno una content security policy che consente solo il codice dell’app, il suo collegamento al database Supabase e, in quelle due schermate, Turnstile."
+ },
+ "AI": {
+  "nl": "AI",
+  "es": "IA",
+  "de": "KI",
+  "fr": "IA",
+  "it": "IA"
+ },
+ "Yes Coach! never sends your data to an AI service by itself. When you ask an AI for a plan or a review, the app prepares the text and you paste it into an AI chat of your choice yourself.": {
+  "nl": "Yes Coach! stuurt je gegevens nooit uit zichzelf naar een AI-dienst. Als je een AI om een plan of een terugblik vraagt, maakt de app de tekst klaar en plak je die zelf in een AI-chat naar keuze.",
+  "es": "Yes Coach! nunca envía tus datos a un servicio de IA por sí mismo. Cuando pides a una IA un plan o una revisión, la app prepara el texto y lo pegas tú mismo en el chat de IA que elijas.",
+  "de": "Yes Coach! sendet deine Daten nie von sich aus an einen KI-Dienst. Wenn du eine KI um einen Plan oder eine Auswertung bittest, bereitet die App den Text vor, und du fügst ihn selbst in einen KI-Chat deiner Wahl ein.",
+  "fr": "Yes Coach! n’envoie jamais tes données à un service d’IA de lui-même. Quand tu demandes un plan ou un bilan à une IA, l’appli prépare le texte et tu le colles toi-même dans la discussion d’IA de ton choix.",
+  "it": "Yes Coach! non invia mai i tuoi dati a un servizio di IA da solo. Quando chiedi a un’IA un piano o una revisione, l’app prepara il testo e lo incolli tu stesso in una chat di IA a tua scelta."
+ },
+ "You can also connect your own AI app, such as Claude, to your account. You do that yourself and it asks you first on a screen that says what it can do. A connected app can read your plan, log, notes and the details in About you, and can change your training days, weekly schedule and exercises, answer your notes, log meals and remove food entries, add sets to your log and remove sets from it, and remember your foods, portion sizes and saved meals. It can not edit a set you logged, delete a whole session or anything else, read tickets or delete your account; the database enforces this. What it reads is then handled by that AI under its own privacy terms, not ours. You can disconnect it any time in Settings, Connected AI apps, and it loses access straight away.": {
+  "nl": "Je kunt ook je eigen AI-app, zoals Claude, aan je account koppelen. Dat doe je zelf en de app vraagt het je eerst op een scherm dat zegt wat hij mag. Een gekoppelde app kan je plan, logboek, notities en de gegevens bij Over jou lezen, en kan je trainingsdagen, weekschema en oefeningen aanpassen, je notities beantwoorden, maaltijden loggen en eetregels verwijderen, sets aan je logboek toevoegen en eruit verwijderen, en je producten, portiegroottes en opgeslagen maaltijden onthouden. Hij kan geen gelogde set bewerken, geen hele training verwijderen of iets anders doen, geen berichten lezen en je account niet verwijderen; de database dwingt dit af. Wat hij leest, wordt daarna door die AI verwerkt onder zijn eigen privacyvoorwaarden, niet de onze. Je kunt hem op elk moment loskoppelen bij Instellingen, Gekoppelde AI-apps, en hij verliest meteen toegang.",
+  "es": "También puedes conectar tu propia app de IA, como Claude, a tu cuenta. Lo haces tú y te pregunta antes en una pantalla que dice lo que puede hacer. Una app conectada puede leer tu plan, registro, notas y los datos de Sobre ti, y puede cambiar tus días de entrenamiento, calendario semanal y ejercicios, responder a tus notas, registrar comidas y quitar entradas de comida, añadir series a tu registro y quitarlas, y recordar tus alimentos, tamaños de ración y comidas guardadas. No puede editar una serie registrada, borrar un entrenamiento entero ni nada más, leer mensajes ni eliminar tu cuenta; lo garantiza la base de datos. Lo que lee lo trata después esa IA con sus propias condiciones de privacidad, no las nuestras. Puedes desconectarla en cualquier momento en Ajustes, Apps de IA conectadas, y pierde el acceso al instante.",
+  "de": "Du kannst auch deine eigene KI-App, etwa Claude, mit deinem Konto verbinden. Das machst du selbst, und sie fragt dich vorher auf einem Bildschirm, der sagt, was sie darf. Eine verbundene App kann deinen Plan, dein Protokoll, deine Notizen und die Angaben bei Über dich lesen und kann deine Trainingstage, deinen Wochenplan und deine Übungen ändern, deine Notizen beantworten, Mahlzeiten eintragen und Ernährungseinträge entfernen, Sätze in dein Protokoll eintragen und daraus entfernen sowie sich deine Lebensmittel, Portionsgrößen und gespeicherten Mahlzeiten merken. Sie kann keinen eingetragenen Satz bearbeiten, kein ganzes Training löschen oder sonst etwas tun, keine Nachrichten lesen und dein Konto nicht löschen; die Datenbank erzwingt das. Was sie liest, wird danach von dieser KI nach ihren eigenen Datenschutzbedingungen behandelt, nicht nach unseren. Du kannst sie jederzeit unter Einstellungen, Verbundene KI-Apps trennen, und sie verliert sofort den Zugriff.",
+  "fr": "Tu peux aussi connecter ta propre appli d’IA, comme Claude, à ton compte. C’est toi qui le fais, et elle te demande d’abord sur un écran qui dit ce qu’elle peut faire. Une appli connectée peut lire ton plan, ton journal, tes notes et les infos de À propos de toi, et peut modifier tes jours d’entraînement, ton programme de la semaine et tes exercices, répondre à tes notes, enregistrer des repas et retirer des entrées alimentaires, ajouter des séries à ton journal et en retirer, et mémoriser tes aliments, tailles de portion et repas enregistrés. Elle ne peut pas modifier une série enregistrée, supprimer une séance entière ni rien d’autre, lire des messages ou supprimer ton compte ; la base de données l’impose. Ce qu’elle lit est ensuite traité par cette IA selon ses propres conditions de confidentialité, pas les nôtres. Tu peux la déconnecter à tout moment dans Réglages, Applis d’IA connectées, et elle perd l’accès immédiatement.",
+  "it": "Puoi anche collegare al tuo account una tua app di IA, come Claude. Lo fai tu e ti chiede prima, in una schermata che dice cosa può fare. Un’app collegata può leggere il tuo piano, il registro, le note e i dati in Su di te, e può cambiare i tuoi giorni di allenamento, il programma settimanale e gli esercizi, rispondere alle tue note, registrare pasti e rimuovere voci del diario alimentare, aggiungere serie al registro e rimuoverle, e ricordare i tuoi alimenti, le dimensioni delle porzioni e i pasti salvati. Non può modificare una serie registrata, eliminare un intero allenamento o altro, leggere messaggi né eliminare il tuo account; lo garantisce il database. Ciò che legge viene poi trattato da quell’IA con le sue condizioni sulla privacy, non le nostre. Puoi scollegarla in qualsiasi momento in Impostazioni, App AI collegate, e perde subito l’accesso."
+ },
+ "Deleting your data": {
+  "nl": "Je gegevens verwijderen",
+  "es": "Eliminar tus datos",
+  "de": "Deine Daten löschen",
+  "fr": "Supprimer tes données",
+  "it": "Eliminare i tuoi dati"
+ },
+ "Settings, Delete my account removes your account and all your data for good, including the tickets you sent. You can download a full backup first.": {
+  "nl": "Instellingen, Mijn account verwijderen haalt je account en al je gegevens voorgoed weg, ook de berichten die je stuurde. Je kunt eerst een volledige back-up downloaden.",
+  "es": "Ajustes, Eliminar mi cuenta borra para siempre tu cuenta y todos tus datos, incluidos los mensajes que enviaste. Antes puedes descargar una copia de seguridad completa.",
+  "de": "Einstellungen, Mein Konto löschen entfernt dein Konto und alle deine Daten endgültig, auch die Nachrichten, die du gesendet hast. Vorher kannst du ein vollständiges Backup herunterladen.",
+  "fr": "Réglages, Supprimer mon compte supprime définitivement ton compte et toutes tes données, y compris les messages que tu as envoyés. Tu peux d’abord télécharger une sauvegarde complète.",
+  "it": "Impostazioni, Elimina il mio account rimuove per sempre il tuo account e tutti i tuoi dati, compresi i messaggi che hai inviato. Prima puoi scaricare un backup completo."
+ },
+ "Contact": {
+  "nl": "Contact",
+  "es": "Contacto",
+  "de": "Kontakt",
+  "fr": "Contact",
+  "it": "Contatto"
+ },
+ "Questions or requests: <span id=\"contact\"></span>.": {
+  "nl": "Vragen of verzoeken: <span id=\"contact\"></span>.",
+  "es": "Preguntas o solicitudes: <span id=\"contact\"></span>.",
+  "de": "Fragen oder Anliegen: <span id=\"contact\"></span>.",
+  "fr": "Questions ou demandes : <span id=\"contact\"></span>.",
+  "it": "Domande o richieste: <span id=\"contact\"></span>."
+ },
+ "Yes Coach! privacy": {
+  "nl": "Yes Coach! privacy",
+  "es": "Yes Coach! privacidad",
+  "de": "Yes Coach! Datenschutz",
+  "fr": "Yes Coach! confidentialité",
+  "it": "Yes Coach! privacy"
+ },
+ "Plan check: nothing to fix": {
+  "nl": "Schemacheck: niets te verbeteren",
+  "es": "Revisión del plan: nada que corregir",
+  "de": "Plan-Check: nichts zu korrigieren",
+  "fr": "Vérification du plan : rien à corriger",
+  "it": "Controllo del piano: niente da correggere"
+ },
+ "Plan check: 1 thing to fix": {
+  "nl": "Schemacheck: 1 ding te verbeteren",
+  "es": "Revisión del plan: 1 cosa que corregir",
+  "de": "Plan-Check: 1 Sache zu korrigieren",
+  "fr": "Vérification du plan : 1 chose à corriger",
+  "it": "Controllo del piano: 1 cosa da correggere"
+ },
+ "Plan check: {0} things to fix": {
+  "nl": "Schemacheck: {0} dingen te verbeteren",
+  "es": "Revisión del plan: {0} cosas que corregir",
+  "de": "Plan-Check: {0} Dinge zu korrigieren",
+  "fr": "Vérification du plan : {0} choses à corriger",
+  "it": "Controllo del piano: {0} cose da correggere"
+ },
+ "Plan check: 1 suggestion": {
+  "nl": "Schemacheck: 1 suggestie",
+  "es": "Revisión del plan: 1 sugerencia",
+  "de": "Plan-Check: 1 Vorschlag",
+  "fr": "Vérification du plan : 1 suggestion",
+  "it": "Controllo del piano: 1 suggerimento"
+ },
+ "Plan check: {0} suggestions": {
+  "nl": "Schemacheck: {0} suggesties",
+  "es": "Revisión del plan: {0} sugerencias",
+  "de": "Plan-Check: {0} Vorschläge",
+  "fr": "Vérification du plan : {0} suggestions",
+  "it": "Controllo del piano: {0} suggerimenti"
+ },
+ "Nothing is broken. Some suggestions:": {
+  "nl": "Er is niets stuk. Enkele suggesties:",
+  "es": "Nada está mal. Algunas sugerencias:",
+  "de": "Nichts ist kaputt. Ein paar Vorschläge:",
+  "fr": "Rien n'est cassé. Quelques suggestions :",
+  "it": "Niente è rotto. Qualche suggerimento:"
+ },
+ "{0} {1} sets a week, range {2} to {3}.": {
+  "nl": "{0} {1} sets per week, bereik {2} tot {3}.",
+  "es": "{0} {1} series a la semana, rango de {2} a {3}.",
+  "de": "{0} {1} Sätze pro Woche, Bereich {2} bis {3}.",
+  "fr": "{0} {1} séries par semaine, plage de {2} à {3}.",
+  "it": "{0} {1} serie a settimana, intervallo da {2} a {3}."
+ },
+ "{0} {1} sets a week, range {2} to {3}, but your sessions are full.": {
+  "nl": "{0} {1} sets per week, bereik {2} tot {3}, maar je trainingen zijn vol.",
+  "es": "{0} {1} series a la semana, rango de {2} a {3}, pero tus sesiones están llenas.",
+  "de": "{0} {1} Sätze pro Woche, Bereich {2} bis {3}, aber deine Einheiten sind voll.",
+  "fr": "{0} {1} séries par semaine, plage de {2} à {3}, mais tes séances sont pleines.",
+  "it": "{0} {1} serie a settimana, intervallo da {2} a {3}, ma le tue sessioni sono piene."
+ },
+ "In {0}: an exercise that was deleted.": {
+  "nl": "In {0}: een oefening die is verwijderd.",
+  "es": "En {0}: un ejercicio que se eliminó.",
+  "de": "In {0}: eine Übung, die gelöscht wurde.",
+  "fr": "Dans {0} : un exercice qui a été supprimé.",
+  "it": "In {0}: un esercizio che è stato eliminato."
+ },
+ "Workouts of about {0} minutes.": {
+  "nl": "Trainingen van ongeveer {0} minuten.",
+  "es": "Entrenamientos de unos {0} minutos.",
+  "de": "Trainings von etwa {0} Minuten.",
+  "fr": "Séances d'environ {0} minutes.",
+  "it": "Allenamenti di circa {0} minuti."
+ },
+ "Change": {
+  "nl": "Aanpassen",
+  "es": "Cambiar",
+  "de": "Ändern",
+  "fr": "Modifier",
+  "it": "Cambia"
+ },
+ "Your plan will be 3 days a week at the gym. You can change that after.": {
+  "nl": "Je schema wordt 3 dagen per week in de sportschool. Dat kun je daarna aanpassen.",
+  "es": "Tu plan será de 3 días a la semana en el gimnasio. Puedes cambiarlo después.",
+  "de": "Dein Plan wird 3 Tage pro Woche im Fitnessstudio. Das kannst du danach ändern.",
+  "fr": "Ton programme sera de 3 jours par semaine en salle. Tu pourras le modifier ensuite.",
+  "it": "Il tuo piano sarà di 3 giorni a settimana in palestra. Potrai cambiarlo dopo."
+ },
+ "You can bring back the old week from Plan.": {
+  "nl": "Je kunt de oude week terugzetten via Plan.",
+  "es": "Puedes recuperar la semana anterior desde Plan.",
+  "de": "Die alte Woche kannst du über Plan zurückholen.",
+  "fr": "Tu peux retrouver l'ancienne semaine depuis Programme.",
+  "it": "Puoi ripristinare la vecchia settimana da Piano."
+ },
+ "Your logged workouts stay as they are. You can bring back the old week from Plan.": {
+  "nl": "Je gelogde trainingen blijven zoals ze zijn. Je kunt de oude week terugzetten via Plan.",
+  "es": "Tus entrenamientos registrados se quedan como están. Puedes recuperar la semana anterior desde Plan.",
+  "de": "Deine eingetragenen Trainings bleiben, wie sie sind. Die alte Woche kannst du über Plan zurückholen.",
+  "fr": "Tes séances enregistrées restent telles quelles. Tu peux retrouver l'ancienne semaine depuis Programme.",
+  "it": "Gli allenamenti registrati restano come sono. Puoi ripristinare la vecchia settimana da Piano."
+ },
+ "On {0}. Change this in Plan.": {
+  "nl": "Op {0}. Wijzig dit in Plan.",
+  "es": "El {0}. Cámbialo en Plan.",
+  "de": "Am {0}. Ändere das unter Plan.",
+  "fr": "Le {0}. Modifie cela dans Programme.",
+  "it": "Il {0}. Cambialo in Piano."
+ },
+ "‹ Plan": {
+  "nl": "‹ Plan",
+  "es": "‹ Plan",
+  "de": "‹ Plan",
+  "fr": "‹ Programme",
+  "it": "‹ Piano"
+ },
+ "Move up": {
+  "nl": "Omhoog",
+  "es": "Subir",
+  "de": "Nach oben",
+  "fr": "Monter",
+  "it": "Sposta su"
+ },
+ "Move down": {
+  "nl": "Omlaag",
+  "es": "Bajar",
+  "de": "Nach unten",
+  "fr": "Descendre",
+  "it": "Sposta giù"
+ },
+ "Remove {0} from your week": {
+  "nl": "{0} uit je week halen",
+  "es": "Quitar {0} de tu semana",
+  "de": "{0} aus deiner Woche entfernen",
+  "fr": "Retirer {0} de ta semaine",
+  "it": "Rimuovi {0} dalla tua settimana"
+ },
+ "{0} is out of your week. It stays under Not in your week.": {
+  "nl": "{0} staat niet meer in je week. Je vindt het onder Niet in je week.",
+  "es": "{0} ya no está en tu semana. Sigue en No está en tu semana.",
+  "de": "{0} ist nicht mehr in deiner Woche. Es bleibt unter Nicht in deiner Woche.",
+  "fr": "{0} n'est plus dans ta semaine. Il reste sous Pas dans ta semaine.",
+  "it": "{0} non è più nella tua settimana. Resta sotto Non nella tua settimana."
+ },
+ "Remove {0} from {1}": {
+  "nl": "{0} uit {1} halen",
+  "es": "Quitar {0} de {1}",
+  "de": "{0} aus {1} entfernen",
+  "fr": "Retirer {0} de {1}",
+  "it": "Rimuovi {0} da {1}"
+ },
+ "{0} is out of {1}.": {
+  "nl": "{0} staat niet meer in {1}.",
+  "es": "{0} ya no está en {1}.",
+  "de": "{0} ist nicht mehr in {1}.",
+  "fr": "{0} n'est plus dans {1}.",
+  "it": "{0} non è più in {1}."
+ },
+ "App suggests": {
+  "nl": "App stelt voor",
+  "es": "La app sugiere",
+  "de": "App schlägt vor",
+  "fr": "L'appli propose",
+  "it": "L'app suggerisce"
+ },
+ "Replace {0} with…": {
+  "nl": "{0} vervangen door…",
+  "es": "Sustituir {0} por…",
+  "de": "{0} ersetzen durch…",
+  "fr": "Remplacer {0} par…",
+  "it": "Sostituisci {0} con…"
+ },
+ "Use": {
+  "nl": "Gebruik",
+  "es": "Usar",
+  "de": "Nehmen",
+  "fr": "Utiliser",
+  "it": "Usa"
+ },
+ "Target cleared for {0}.": {
+  "nl": "Doel gewist voor {0}.",
+  "es": "Objetivo borrado para {0}.",
+  "de": "Ziel für {0} gelöscht.",
+  "fr": "Objectif effacé pour {0}.",
+  "it": "Obiettivo cancellato per {0}."
+ },
+ "Add to a training day": {
+  "nl": "Aan een trainingsdag toevoegen",
+  "es": "Añadir a un día de entrenamiento",
+  "de": "Zu einem Trainingstag hinzufügen",
+  "fr": "Ajouter à un jour d'entraînement",
+  "it": "Aggiungi a un giorno di allenamento"
+ },
+ "Show more ({0} left)": {
+  "nl": "Toon meer ({0} over)",
+  "es": "Mostrar más (quedan {0})",
+  "de": "Mehr anzeigen (noch {0})",
+  "fr": "Afficher plus ({0} restants)",
+  "it": "Mostra altro (ne restano {0})"
+ },
+ "Choose a body part": {
+  "nl": "Kies een lichaamsdeel",
+  "es": "Elige una parte del cuerpo",
+  "de": "Körperpartie wählen",
+  "fr": "Choisis une partie du corps",
+  "it": "Scegli una parte del corpo"
+ },
+ "Choose a body part.": {
+  "nl": "Kies een lichaamsdeel.",
+  "es": "Elige una parte del cuerpo.",
+  "de": "Wähle eine Körperpartie.",
+  "fr": "Choisis une partie du corps.",
+  "it": "Scegli una parte del corpo."
+ },
+ "For example: Cable Y-raise": {
+  "nl": "Bijvoorbeeld: Cable Y-raise",
+  "es": "Por ejemplo: Cable Y-raise",
+  "de": "Zum Beispiel: Cable Y-raise",
+  "fr": "Par exemple : Cable Y-raise",
+  "it": "Per esempio: Cable Y-raise"
+ },
+ "For example: 2.5": {
+  "nl": "Bijvoorbeeld: 2.5",
+  "es": "Por ejemplo: 2.5",
+  "de": "Zum Beispiel: 2.5",
+  "fr": "Par exemple : 2.5",
+  "it": "Per esempio: 2.5"
+ },
+ "Free, with no limits: rest timer, plates, progression, unlimited plans and history. Weights are in kg.": {
+  "nl": "Gratis en zonder limieten: rusttimer, schijven, progressie, onbeperkte schema's en geschiedenis. Gewichten zijn in kg.",
+  "es": "Gratis y sin límites: temporizador de descanso, discos, progresión, planes e historial ilimitados. Los pesos son en kg.",
+  "de": "Kostenlos und ohne Limits: Pausentimer, Scheiben, Steigerung, unbegrenzte Pläne und Verlauf. Gewichte sind in kg.",
+  "fr": "Gratuit et sans limites : minuteur de repos, disques, progression, programmes et historique illimités. Les charges sont en kg.",
+  "it": "Gratis e senza limiti: timer di recupero, dischi, progressione, piani e cronologia illimitati. I pesi sono in kg."
+ },
+ "How it works": {
+  "nl": "Hoe het werkt",
+  "es": "Cómo funciona",
+  "de": "So funktioniert es",
+  "fr": "Comment ça marche",
+  "it": "Come funziona"
+ },
+ "Not now hides this for 2 weeks.": {
+  "nl": "Niet nu verbergt dit 2 weken.",
+  "es": "Ahora no lo oculta durante 2 semanas.",
+  "de": "Nicht jetzt blendet das für 2 Wochen aus.",
+  "fr": "Pas maintenant le masque pendant 2 semaines.",
+  "it": "Non ora lo nasconde per 2 settimane."
+ },
+ "Copy the request.": {
+  "nl": "Kopieer het verzoek.",
+  "es": "Copia la petición.",
+  "de": "Kopiere die Anfrage.",
+  "fr": "Copie la demande.",
+  "it": "Copia la richiesta."
+ },
+ "Open your AI app, start a new chat and paste it. Wait for the full answer.": {
+  "nl": "Open je AI-app, start een nieuwe chat en plak het verzoek. Wacht tot het antwoord klaar is.",
+  "es": "Abre tu app de IA, empieza un chat nuevo y pégala. Espera a que la respuesta esté completa.",
+  "de": "Öffne deine KI-App, starte einen neuen Chat und füge die Anfrage ein. Warte, bis die Antwort fertig ist.",
+  "fr": "Ouvre ton appli d’IA, lance une nouvelle discussion et colle la demande. Attends la réponse complète.",
+  "it": "Apri la tua app di AI, avvia una nuova chat e incolla la richiesta. Aspetta la risposta completa."
+ },
+ "Copy the whole answer, come back here and paste it below.": {
+  "nl": "Kopieer het hele antwoord, kom terug en plak het hieronder.",
+  "es": "Copia la respuesta entera, vuelve aquí y pégala abajo.",
+  "de": "Kopiere die ganze Antwort, komm zurück und füge sie unten ein.",
+  "fr": "Copie toute la réponse, reviens ici et colle-la ci-dessous.",
+  "it": "Copia tutta la risposta, torna qui e incollala qui sotto."
+ },
+ "Copy the request": {
+  "nl": "Kopieer het verzoek",
+  "es": "Copiar la petición",
+  "de": "Anfrage kopieren",
+  "fr": "Copier la demande",
+  "it": "Copia la richiesta"
+ },
+ "{0} kB": {
+  "nl": "{0} kB",
+  "es": "{0} kB",
+  "de": "{0} kB",
+  "fr": "{0} kB",
+  "it": "{0} kB"
+ },
+ "Use this answer": {
+  "nl": "Gebruik dit antwoord",
+  "es": "Usar esta respuesta",
+  "de": "Diese Antwort verwenden",
+  "fr": "Utiliser cette réponse",
+  "it": "Usa questa risposta"
+ },
+ "Copy this sentence": {
+  "nl": "Kopieer deze zin",
+  "es": "Copiar esta frase",
+  "de": "Diesen Satz kopieren",
+  "fr": "Copier cette phrase",
+  "it": "Copia questa frase"
+ },
+ "Select the sentence and copy it": {
+  "nl": "Selecteer de zin en kopieer hem",
+  "es": "Selecciona la frase y cópiala",
+  "de": "Markiere den Satz und kopiere ihn",
+  "fr": "Sélectionne la phrase et copie-la",
+  "it": "Seleziona la frase e copiala"
+ },
+ "Tell your AI:": {
+  "nl": "Zeg tegen je AI:",
+  "es": "Dile a tu IA:",
+  "de": "Sag deiner KI:",
+  "fr": "Dis à ton IA :",
+  "it": "Di’ alla tua AI:"
+ },
+ "That answer has no plan. If your AI asked a question, answer it first.": {
+  "nl": "In dit antwoord staat geen plan. Stelde je AI een vraag? Beantwoord die eerst.",
+  "es": "Esa respuesta no tiene ningún plan. Si tu IA te hizo una pregunta, contéstala primero.",
+  "de": "In dieser Antwort steht kein Plan. Hat deine KI eine Frage gestellt, beantworte sie zuerst.",
+  "fr": "Cette réponse ne contient pas de programme. Si ton IA a posé une question, réponds-y d’abord.",
+  "it": "Questa risposta non contiene un piano. Se la tua AI ha fatto una domanda, rispondi prima a quella."
+ },
+ "Now send the plan as JSON only, in the shape my request asked for.": {
+  "nl": "Stuur het plan nu alleen als JSON, in de vorm die mijn verzoek vroeg.",
+  "es": "Ahora envía el plan solo como JSON, con la forma que pedía mi petición.",
+  "de": "Schick den Plan jetzt nur als JSON, in der Form, die meine Anfrage verlangt hat.",
+  "fr": "Envoie maintenant le programme en JSON uniquement, dans la forme demandée par ma demande.",
+  "it": "Ora invia il piano solo come JSON, nella forma richiesta dalla mia richiesta."
+ },
+ "The answer stops in the middle.": {
+  "nl": "Het antwoord stopt halverwege.",
+  "es": "La respuesta se corta a la mitad.",
+  "de": "Die Antwort bricht mittendrin ab.",
+  "fr": "La réponse s’arrête au milieu.",
+  "it": "La risposta si interrompe a metà."
+ },
+ "Continue: send the whole JSON again, from the start.": {
+  "nl": "Ga verder: stuur de hele JSON opnieuw, vanaf het begin.",
+  "es": "Continúa: envía el JSON entero otra vez, desde el principio.",
+  "de": "Mach weiter: Schick das ganze JSON noch einmal, von Anfang an.",
+  "fr": "Continue : renvoie tout le JSON, depuis le début.",
+  "it": "Continua: invia di nuovo tutto il JSON, dall’inizio."
+ },
+ "There is more than one plan in this answer. Paste only the one you want.": {
+  "nl": "In dit antwoord staat meer dan één plan. Plak alleen het plan dat je wilt.",
+  "es": "Hay más de un plan en esta respuesta. Pega solo el que quieras.",
+  "de": "In dieser Antwort stehen mehrere Pläne. Füge nur den ein, den du willst.",
+  "fr": "Cette réponse contient plus d’un programme. Colle seulement celui que tu veux.",
+  "it": "In questa risposta c’è più di un piano. Incolla solo quello che vuoi."
+ },
+ "Send only one plan, as JSON only.": {
+  "nl": "Stuur maar één plan, alleen als JSON.",
+  "es": "Envía un solo plan, solo como JSON.",
+  "de": "Schick nur einen Plan, nur als JSON.",
+  "fr": "Envoie un seul programme, en JSON uniquement.",
+  "it": "Invia un solo piano, solo come JSON."
+ },
+ "Yes Coach could not read the plan in this answer.": {
+  "nl": "Yes Coach kan het plan in dit antwoord niet lezen.",
+  "es": "Yes Coach no ha podido leer el plan de esta respuesta.",
+  "de": "Yes Coach kann den Plan in dieser Antwort nicht lesen.",
+  "fr": "Yes Coach n’a pas pu lire le programme dans cette réponse.",
+  "it": "Yes Coach non riesce a leggere il piano in questa risposta."
+ },
+ "Send the plan again as valid JSON only: no comments and no trailing commas.": {
+  "nl": "Stuur het plan opnieuw als geldige JSON, zonder opmerkingen en zonder komma’s aan het eind.",
+  "es": "Envía el plan otra vez solo como JSON válido: sin comentarios y sin comas finales.",
+  "de": "Schick den Plan noch einmal als gültiges JSON, ohne Kommentare und ohne Komma am Ende.",
+  "fr": "Renvoie le programme en JSON valide uniquement : sans commentaires et sans virgules en trop.",
+  "it": "Invia di nuovo il piano solo come JSON valido: senza commenti e senza virgole finali."
+ },
+ "The plan has no exercise Yes Coach knows.": {
+  "nl": "Het plan bevat geen oefening die Yes Coach kent.",
+  "es": "El plan no tiene ningún ejercicio que Yes Coach conozca.",
+  "de": "Der Plan enthält keine Übung, die Yes Coach kennt.",
+  "fr": "Le programme ne contient aucun exercice connu de Yes Coach.",
+  "it": "Il piano non contiene nessun esercizio che Yes Coach conosca."
+ },
+ "Use only the exercise ids from my list, and send the whole plan again as JSON.": {
+  "nl": "Gebruik alleen de oefening-id’s uit mijn lijst en stuur het hele plan opnieuw als JSON.",
+  "es": "Usa solo los id de ejercicio de mi lista y envía el plan entero otra vez como JSON.",
+  "de": "Nimm nur die Übungs-IDs aus meiner Liste und schick den ganzen Plan noch einmal als JSON.",
+  "fr": "Utilise seulement les identifiants d’exercice de ma liste et renvoie tout le programme en JSON.",
+  "it": "Usa solo gli id degli esercizi della mia lista e invia di nuovo tutto il piano come JSON."
+ },
+ "The answer dropped {0} of your {1} days.": {
+  "nl": "Het antwoord liet {0} van je {1} dagen weg.",
+  "es": "La respuesta quitó {0} de tus {1} días.",
+  "de": "Die Antwort hat {0} deiner {1} Tage weggelassen.",
+  "fr": "La réponse a supprimé {0} de tes {1} jours.",
+  "it": "La risposta ha tolto {0} dei tuoi {1} giorni."
+ },
+ "Ask again": {
+  "nl": "Vraag opnieuw",
+  "es": "Preguntar otra vez",
+  "de": "Nochmal fragen",
+  "fr": "Redemander",
+  "it": "Chiedi di nuovo"
+ },
+ "Not recognised and left out: {0}.": {
+  "nl": "Niet herkend en weggelaten: {0}.",
+  "es": "No reconocido y omitido: {0}.",
+  "de": "Nicht erkannt und weggelassen: {0}.",
+  "fr": "Non reconnu et laissé de côté : {0}.",
+  "it": "Non riconosciuto e lasciato fuori: {0}."
+ },
+ "{0}: {1} is about {2} kg.": {
+  "nl": "{0}: {1} is ongeveer {2} kg.",
+  "es": "{0}: {1} son unos {2} kg.",
+  "de": "{0}: {1} sind etwa {2} kg.",
+  "fr": "{0} : {1} font environ {2} kg.",
+  "it": "{0}: {1} sono circa {2} kg."
+ },
+ "{0}: the weight \"{1}\" is not a number in kg, so it is left empty.": {
+  "nl": "{0}: het gewicht \"{1}\" is geen getal in kg en blijft dus leeg.",
+  "es": "{0}: el peso \"{1}\" no es un número en kg, así que se deja vacío.",
+  "de": "{0}: Das Gewicht \"{1}\" ist keine Zahl in kg und bleibt deshalb leer.",
+  "fr": "{0} : la charge \"{1}\" n’est pas un nombre en kg, elle reste donc vide.",
+  "it": "{0}: il peso \"{1}\" non è un numero in kg, quindi resta vuoto."
+ },
+ "The answer gave no training days, so your current ones stay.": {
+  "nl": "Het antwoord gaf geen trainingsdagen, dus je huidige blijven.",
+  "es": "La respuesta no daba días de entrenamiento, así que se quedan los actuales.",
+  "de": "Die Antwort nannte keine Trainingstage, deshalb bleiben deine aktuellen.",
+  "fr": "La réponse n’indiquait aucun jour d’entraînement, tes jours actuels restent donc.",
+  "it": "La risposta non indicava giorni di allenamento, quindi restano quelli attuali."
+ },
+ "The answer gave no training days, so Yes Coach chose them.": {
+  "nl": "Het antwoord gaf geen trainingsdagen, dus Yes Coach heeft ze gekozen.",
+  "es": "La respuesta no daba días de entrenamiento, así que los ha elegido Yes Coach.",
+  "de": "Die Antwort nannte keine Trainingstage, deshalb hat Yes Coach sie gewählt.",
+  "fr": "La réponse n’indiquait aucun jour d’entraînement, c’est donc Yes Coach qui les a choisis.",
+  "it": "La risposta non indicava giorni di allenamento, quindi li ha scelti Yes Coach."
+ },
+ "Claude answered, but not with a plan Yes Coach can use. Try again.": {
+  "nl": "Claude antwoordde, maar niet met een plan dat Yes Coach kan gebruiken. Probeer opnieuw.",
+  "es": "Claude respondió, pero no con un plan que Yes Coach pueda usar. Inténtalo de nuevo.",
+  "de": "Claude hat geantwortet, aber nicht mit einem Plan, den Yes Coach nutzen kann. Versuch es noch einmal.",
+  "fr": "Claude a répondu, mais pas avec un programme que Yes Coach peut utiliser. Réessaie.",
+  "it": "Claude ha risposto, ma non con un piano che Yes Coach possa usare. Riprova."
+ },
+ "Claude answered, but not in the shape Yes Coach needs. Try again.": {
+  "nl": "Claude antwoordde, maar niet in de vorm die Yes Coach nodig heeft. Probeer opnieuw.",
+  "es": "Claude respondió, pero no con la forma que Yes Coach necesita. Inténtalo de nuevo.",
+  "de": "Claude hat geantwortet, aber nicht in der Form, die Yes Coach braucht. Versuch es noch einmal.",
+  "fr": "Claude a répondu, mais pas dans la forme dont Yes Coach a besoin. Réessaie.",
+  "it": "Claude ha risposto, ma non nella forma di cui Yes Coach ha bisogno. Riprova."
+ },
+ "Claude did not answer. Try again.": {
+  "nl": "Claude antwoordde niet. Probeer opnieuw.",
+  "es": "Claude no respondió. Inténtalo de nuevo.",
+  "de": "Claude hat nicht geantwortet. Versuch es noch einmal.",
+  "fr": "Claude n’a pas répondu. Réessaie.",
+  "it": "Claude non ha risposto. Riprova."
+ },
+ "It failed twice. Copy and paste works with any AI chat.": {
+  "nl": "Het is twee keer mislukt. Kopiëren en plakken werkt met elke AI-chat.",
+  "es": "Ha fallado dos veces. Copiar y pegar funciona con cualquier chat de IA.",
+  "de": "Es ist zweimal fehlgeschlagen. Kopieren und Einfügen klappt mit jedem KI-Chat.",
+  "fr": "Ça a échoué deux fois. Le copier-coller marche avec n’importe quelle IA.",
+  "it": "È fallito due volte. Copia e incolla funziona con qualsiasi chat di AI."
+ },
+ "Your AI gets your plan, what the check found and your notes about your body. Add a note of your own if you like.": {
+  "nl": "Je AI krijgt je plan, wat de check vond en je notities over je lichaam. Voeg als je wilt een eigen opmerking toe.",
+  "es": "Tu IA recibe tu plan, lo que encontró la revisión y tus notas sobre tu cuerpo. Añade una nota tuya si quieres.",
+  "de": "Deine KI bekommt deinen Plan, was der Check gefunden hat und deine Notizen zu deinem Körper. Schreib gern noch eine eigene Notiz dazu.",
+  "fr": "Ton IA reçoit ton programme, ce que la vérification a trouvé et tes notes sur ton corps. Ajoute une note de ta part si tu veux.",
+  "it": "La tua AI riceve il tuo piano, ciò che ha trovato il controllo e le tue note sul corpo. Aggiungi una tua nota se vuoi."
+ },
+ "Claude gets your plan, what the check found and your notes about your body. Add a note of your own if you like.": {
+  "nl": "Claude krijgt je plan, wat de check vond en je notities over je lichaam. Voeg als je wilt een eigen opmerking toe.",
+  "es": "Claude recibe tu plan, lo que encontró la revisión y tus notas sobre tu cuerpo. Añade una nota tuya si quieres.",
+  "de": "Claude bekommt deinen Plan, was der Check gefunden hat und deine Notizen zu deinem Körper. Schreib gern noch eine eigene Notiz dazu.",
+  "fr": "Claude reçoit ton programme, ce que la vérification a trouvé et tes notes sur ton corps. Ajoute une note de ta part si tu veux.",
+  "it": "Claude riceve il tuo piano, ciò che ha trovato il controllo e le tue note sul corpo. Aggiungi una tua nota se vuoi."
+ },
+ "Your AI sees your plan, your progress over the last 3 months and your notes about your body. Say what to change, or leave it empty for a check-up.": {
+  "nl": "Je AI ziet je plan, je voortgang van de afgelopen 3 maanden en je notities over je lichaam. Zeg wat er anders moet, of laat het leeg voor een check-up.",
+  "es": "Tu IA ve tu plan, tu progreso de los últimos 3 meses y tus notas sobre tu cuerpo. Di qué quieres cambiar, o déjalo vacío para una revisión general.",
+  "de": "Deine KI sieht deinen Plan, deinen Fortschritt der letzten 3 Monate und deine Notizen zu deinem Körper. Sag, was du ändern willst, oder lass das Feld leer für einen Check-up.",
+  "fr": "Ton IA voit ton programme, tes progrès des 3 derniers mois et tes notes sur ton corps. Dis ce qu’il faut changer, ou laisse vide pour un bilan.",
+  "it": "La tua AI vede il tuo piano, i tuoi progressi degli ultimi 3 mesi e le tue note sul corpo. Scrivi cosa cambiare, o lascia vuoto per un controllo generale."
+ },
+ "Your own note (optional). For example: no dips, my shoulder hurts.": {
+  "nl": "Je eigen opmerking (optioneel). Bijvoorbeeld: geen dips, mijn schouder doet pijn.",
+  "es": "Tu propia nota (opcional). Por ejemplo: sin fondos, me duele el hombro.",
+  "de": "Deine eigene Notiz (optional). Zum Beispiel: keine Dips, meine Schulter tut weh.",
+  "fr": "Ta propre note (facultatif). Par exemple : pas de dips, mon épaule me fait mal.",
+  "it": "La tua nota (facoltativa). Per esempio: niente dip, mi fa male la spalla."
+ },
+ "Your own note": {
+  "nl": "Je eigen opmerking",
+  "es": "Tu propia nota",
+  "de": "Deine eigene Notiz",
+  "fr": "Ta propre note",
+  "it": "La tua nota"
+ },
+ "Ask Claude": {
+  "nl": "Vraag Claude",
+  "es": "Preguntar a Claude",
+  "de": "Claude fragen",
+  "fr": "Demander à Claude",
+  "it": "Chiedi a Claude"
+ },
+ "{0} set logged.": {
+  "nl": "{0} set gelogd.",
+  "es": "{0} serie registrada.",
+  "de": "{0} Satz eingetragen.",
+  "fr": "{0} série enregistrée.",
+  "it": "{0} serie registrata."
+ },
+ "{0} sets logged.": {
+  "nl": "{0} sets gelogd.",
+  "es": "{0} series registradas.",
+  "de": "{0} Sätze eingetragen.",
+  "fr": "{0} séries enregistrées.",
+  "it": "{0} serie registrate."
+ },
+ "Next: {0}, {1}": {
+  "nl": "Volgende: {0}, {1}",
+  "es": "Siguiente: {0}, {1}",
+  "de": "Als Nächstes: {0}, {1}",
+  "fr": "Ensuite : {0}, {1}",
+  "it": "Prossimo: {0}, {1}"
+ },
+ "Last done {0}": {
+  "nl": "Laatst gedaan op {0}",
+  "es": "Última vez: {0}",
+  "de": "Zuletzt am {0}",
+  "fr": "Dernière fois : {0}",
+  "it": "Ultima volta: {0}"
+ },
+ "Chest/shoulder and back on {0} {1} and {2} {3}, back to back. Leave a rest day between if you can. Move a day below, or change your week in Plan.": {
+  "nl": "Borst/schouder en rug op {0} {1} en {2} {3}, direct achter elkaar. Plan zo mogelijk een rustdag ertussen. Verplaats hieronder een dag, of pas je week aan in Plan.",
+  "es": "Pecho/hombro y espalda el {0} {1} y el {2} {3}, seguidos. Deja un día de descanso entre ambos si puedes. Mueve un día aquí abajo, o cambia tu semana en Plan.",
+  "de": "Brust/Schulter und Rücken am {0} {1} und {2} {3}, direkt hintereinander. Plane wenn möglich einen Ruhetag dazwischen ein. Verschiebe unten einen Tag oder ändere deine Woche unter Plan.",
+  "fr": "Pectoraux/épaules et dos le {0} {1} et le {2} {3}, à la suite. Laisse un jour de repos entre les deux si tu peux. Déplace un jour ci-dessous, ou change ta semaine dans Plan.",
+  "it": "Petto/spalle e schiena il {0} {1} e il {2} {3}, uno dopo l'altro. Lascia un giorno di riposo in mezzo, se puoi. Sposta un giorno qui sotto, o cambia la settimana in Piano."
+ },
+ "Two {0} days in a row on {1} {2} and {3} {4}. Leave a rest day between if you can. Move a day below, or change your week in Plan.": {
+  "nl": "Twee {0}-dagen achter elkaar op {1} {2} en {3} {4}. Plan zo mogelijk een rustdag ertussen. Verplaats hieronder een dag, of pas je week aan in Plan.",
+  "es": "Dos días de {0} seguidos el {1} {2} y el {3} {4}. Deja un día de descanso entre ellos si puedes. Mueve un día aquí abajo, o cambia tu semana en Plan.",
+  "de": "Zwei {0}-Tage hintereinander am {1} {2} und {3} {4}. Plane wenn möglich einen Ruhetag dazwischen ein. Verschiebe unten einen Tag oder ändere deine Woche unter Plan.",
+  "fr": "Deux jours {0} de suite, le {1} {2} et le {3} {4}. Laisse un jour de repos entre les deux si tu peux. Déplace un jour ci-dessous, ou change ta semaine dans Plan.",
+  "it": "Due giorni di {0} di fila il {1} {2} e il {3} {4}. Lascia un giorno di riposo in mezzo, se puoi. Sposta un giorno qui sotto, o cambia la settimana in Piano."
+ },
+ "{0} of {1} sets": {
+  "nl": "{0} van {1} sets",
+  "es": "{0} de {1} series",
+  "de": "{0} von {1} Sätzen",
+  "fr": "{0} séries sur {1}",
+  "it": "{0} serie su {1}"
+ },
+ "Not saved yet. Kept on this phone, saved when the signal is back.": {
+  "nl": "Nog niet opgeslagen. Staat op deze telefoon en wordt opgeslagen zodra je weer bereik hebt.",
+  "es": "Aún sin guardar. Se queda en este teléfono y se guardará cuando vuelva la señal.",
+  "de": "Noch nicht gespeichert. Bleibt auf diesem Handy und wird gespeichert, sobald du wieder Empfang hast.",
+  "fr": "Pas encore enregistré. Gardé sur ce téléphone, enregistré dès que le réseau revient.",
+  "it": "Non ancora salvato. Resta su questo telefono e si salva quando torna il segnale."
+ },
+ "Working set": {
+  "nl": "Werkset",
+  "es": "Serie efectiva",
+  "de": "Arbeitssatz",
+  "fr": "Série de travail",
+  "it": "Serie di lavoro"
+ },
+ "Exercise": {
+  "nl": "Oefening",
+  "es": "Ejercicio",
+  "de": "Übung",
+  "fr": "Exercice",
+  "it": "Esercizio"
+ },
+ "Nothing to save": {
+  "nl": "Niets om op te slaan",
+  "es": "Nada que guardar",
+  "de": "Nichts zu speichern",
+  "fr": "Rien à enregistrer",
+  "it": "Niente da salvare"
+ },
+ "Nothing to save. No set is ticked in this workout.": {
+  "nl": "Niets om op te slaan. Er is geen set afgevinkt in deze training.",
+  "es": "Nada que guardar. No hay ninguna serie marcada en este entrenamiento.",
+  "de": "Nichts zu speichern. In diesem Training ist kein Satz abgehakt.",
+  "fr": "Rien à enregistrer. Aucune série n'est cochée dans cette séance.",
+  "it": "Niente da salvare. In questo allenamento nessuna serie è spuntata."
+ },
+ "Turn suggestion off": {
+  "nl": "Suggestie uit",
+  "es": "Quitar sugerencia",
+  "de": "Vorschlag aus",
+  "fr": "Sans suggestion",
+  "it": "Senza suggerimento"
+ },
+ "Turn suggestion on": {
+  "nl": "Suggestie aan",
+  "es": "Usar sugerencia",
+  "de": "Vorschlag an",
+  "fr": "Avec suggestion",
+  "it": "Usa il suggerimento"
+ },
+ "Minus 15 seconds": {
+  "nl": "15 seconden minder",
+  "es": "15 segundos menos",
+  "de": "15 Sekunden weniger",
+  "fr": "15 secondes en moins",
+  "it": "15 secondi in meno"
+ },
+ "Lower set {0} by {1}": {
+  "nl": "Gewicht van set {0} met {1} verlagen",
+  "es": "Bajar {1} el peso de la serie {0}",
+  "de": "Gewicht von Satz {0} um {1} senken",
+  "fr": "Baisser la charge de la série {0} de {1}",
+  "it": "Abbassa di {1} il peso della serie {0}"
+ },
+ "Raise set {0} by {1}": {
+  "nl": "Gewicht van set {0} met {1} verhogen",
+  "es": "Subir {1} el peso de la serie {0}",
+  "de": "Gewicht von Satz {0} um {1} erhöhen",
+  "fr": "Augmenter la charge de la série {0} de {1}",
+  "it": "Alza di {1} il peso della serie {0}"
+ },
+ "Repeat this workout": {
+  "nl": "Deze training herhalen",
+  "es": "Repetir este entrenamiento",
+  "de": "Dieses Training wiederholen",
+  "fr": "Refaire cette séance",
+  "it": "Ripeti questo allenamento"
+ },
+ "Skip rest": {
+  "nl": "Rust overslaan",
+  "es": "Saltar descanso",
+  "de": "Pause überspringen",
+  "fr": "Passer le repos",
+  "it": "Salta il recupero"
+ },
+ "Account": {
+  "nl": "Account",
+  "es": "Cuenta",
+  "de": "Konto",
+  "fr": "Compte",
+  "it": "Account"
+ },
+ "Sign out": {
+  "nl": "Uitloggen",
+  "es": "Cerrar sesión",
+  "de": "Abmelden",
+  "fr": "Se déconnecter",
+  "it": "Esci"
+ },
+ "Sign out anyway": {
+  "nl": "Toch uitloggen",
+  "es": "Cerrar sesión igualmente",
+  "de": "Trotzdem abmelden",
+  "fr": "Me déconnecter quand même",
+  "it": "Esci comunque"
+ },
+ "Stay signed in": {
+  "nl": "Ingelogd blijven",
+  "es": "Seguir con la sesión",
+  "de": "Angemeldet bleiben",
+  "fr": "Rester connecté",
+  "it": "Resta connesso"
+ },
+ "1 set is not saved yet. Sign out anyway? It stays on this phone and is sent when you sign in again.": {
+  "nl": "1 set is nog niet opgeslagen. Toch uitloggen? De set blijft op deze telefoon en wordt verstuurd zodra je weer inlogt.",
+  "es": "1 serie aún no está guardada. ¿Cerrar sesión igualmente? Se queda en este teléfono y se envía cuando vuelvas a iniciar sesión.",
+  "de": "1 Satz ist noch nicht gespeichert. Trotzdem abmelden? Er bleibt auf diesem Handy und wird gesendet, sobald du dich wieder anmeldest.",
+  "fr": "1 série n’est pas encore enregistrée. Te déconnecter quand même ? Elle reste sur ce téléphone et sera envoyée quand tu te reconnecteras.",
+  "it": "1 serie non è ancora salvata. Uscire comunque? Resta su questo telefono e viene inviata quando accedi di nuovo."
+ },
+ "{0} sets are not saved yet. Sign out anyway? They stay on this phone and are sent when you sign in again.": {
+  "nl": "{0} sets zijn nog niet opgeslagen. Toch uitloggen? De sets blijven op deze telefoon en worden verstuurd zodra je weer inlogt.",
+  "es": "{0} series aún no están guardadas. ¿Cerrar sesión igualmente? Se quedan en este teléfono y se envían cuando vuelvas a iniciar sesión.",
+  "de": "{0} Sätze sind noch nicht gespeichert. Trotzdem abmelden? Sie bleiben auf diesem Handy und werden gesendet, sobald du dich wieder anmeldest.",
+  "fr": "{0} séries ne sont pas encore enregistrées. Te déconnecter quand même ? Elles restent sur ce téléphone et seront envoyées quand tu te reconnecteras.",
+  "it": "{0} serie non sono ancora salvate. Uscire comunque? Restano su questo telefono e vengono inviate quando accedi di nuovo."
+ },
+ "You were signed out. Sign in to save 1 set": {
+  "nl": "Je bent uitgelogd. Log in om 1 set op te slaan",
+  "es": "Se cerró tu sesión. Inicia sesión para guardar 1 serie",
+  "de": "Du wurdest abgemeldet. Melde dich an, um 1 Satz zu speichern",
+  "fr": "Tu as été déconnecté. Connecte-toi pour enregistrer 1 série",
+  "it": "Sei stato disconnesso. Accedi per salvare 1 serie"
+ },
+ "You were signed out. Sign in to save {0} sets": {
+  "nl": "Je bent uitgelogd. Log in om {0} sets op te slaan",
+  "es": "Se cerró tu sesión. Inicia sesión para guardar {0} series",
+  "de": "Du wurdest abgemeldet. Melde dich an, um {0} Sätze zu speichern",
+  "fr": "Tu as été déconnecté. Connecte-toi pour enregistrer {0} séries",
+  "it": "Sei stato disconnesso. Accedi per salvare {0} serie"
+ },
+ "Delete everything": {
+  "nl": "Alles verwijderen",
+  "es": "Eliminar todo",
+  "de": "Alles löschen",
+  "fr": "Tout supprimer",
+  "it": "Elimina tutto"
+ },
+ "Keep my account": {
+  "nl": "Account houden",
+  "es": "Conservar mi cuenta",
+  "de": "Konto behalten",
+  "fr": "Garder mon compte",
+  "it": "Tieni il mio account"
+ },
+ "Go to Full backup": {
+  "nl": "Naar Volledige back-up",
+  "es": "Ir a Copia de seguridad completa",
+  "de": "Zum Vollständigen Backup",
+  "fr": "Aller à Sauvegarde complète",
+  "it": "Vai a Backup completo"
+ },
+ "Taking long. Check your connection and try again.": {
+  "nl": "Dit duurt lang. Controleer je verbinding en probeer het opnieuw.",
+  "es": "Tarda demasiado. Revisa tu conexión e inténtalo de nuevo.",
+  "de": "Das dauert zu lange. Prüfe deine Verbindung und versuche es erneut.",
+  "fr": "Ça prend du temps. Vérifie ta connexion et réessaie.",
+  "it": "Ci vuole troppo. Controlla la connessione e riprova."
+ },
+ "That did not work. Try again in a moment.": {
+  "nl": "Dat is niet gelukt. Probeer het zo opnieuw.",
+  "es": "No ha funcionado. Inténtalo de nuevo en un momento.",
+  "de": "Das hat nicht geklappt. Versuche es gleich noch einmal.",
+  "fr": "Ça n’a pas marché. Réessaie dans un instant.",
+  "it": "Non ha funzionato. Riprova tra un momento."
  }
 }

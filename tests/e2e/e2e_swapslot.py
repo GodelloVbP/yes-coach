@@ -56,7 +56,7 @@ try:
         be = Backend(); seed(be)
         def s4(page):
             plan(page)
-            page.click('button[aria-label="Edit Upper"]'); page.wait_for_selector('#ed-delete', timeout=5000)
+            page.click('button[aria-label="Edit day, Upper"]'); page.wait_for_selector('#ed-delete', timeout=5000)
             page.click('#ed-delete'); page.wait_for_selector('#ed-delete.pop'); page.click('#ed-delete')
             check('deleting a workout takes it out of the order', until(lambda: sched(be)['rotation'] == ['legs', 'legs']), sched(be))
         errs = session(pw, be, ALICE, s4, width=390); check('no page errors (delete)', not errs, errs)

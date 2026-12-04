@@ -109,7 +109,7 @@ try:
             start(page)
             heads = page.evaluate("[...document.querySelector('.set-head').querySelectorAll('span')].map((s) => s.textContent).filter(Boolean)")
             check('German: Satz, Zuletzt, Wdh., kg', heads == ['Satz', 'Zuletzt', 'Wdh.', 'kg'], heads)
-            check('German: the step reads Schritt', page.inner_text('.ex-sug-step').strip().lower().startswith('schritt 2.5'), page.inner_text('.ex-sug-step'))
+            check('German: the step reads Schritt', page.inner_text('.ex-sug-step').strip().lower().startswith('schritt 2,5'), page.inner_text('.ex-sug-step'))
             page.locator('.fchip').nth(1).click(); page.wait_for_timeout(300)
             check('German: the add-note link is translated', 'Notiz für Pull-up' in page.inner_text('#stick-add-pullup'), page.inner_text('#stick-add-pullup'))
         errs = session(pw, be, ALICE, s7, width=390, lang='de'); check('no page errors (German)', not errs, errs)
