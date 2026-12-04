@@ -172,11 +172,11 @@ try:
             check('and every number says what it is per', 'Calories (kcal) per 100 ml' in page.text_content('label:has(#fd-kcal)') and 'Protein (g) per 100 ml' in page.text_content('label:has(#fd-p)'), page.text_content('label:has(#fd-kcal)'))
             page.fill('#fd-kcal', '46'); page.fill('#fd-p', '60'); page.fill('#fd-c', '40'); page.fill('#fd-f', '30'); page.click('#fd-add')
             check('numbers that cannot be right are refused', 'cannot be more than 100' in page.inner_text('#fd-msg'), page.inner_text('#fd-msg'))
-            page.fill('#fd-p', ''); page.click('#fd-add')
-            check('a missing number is refused', 'protein' in page.inner_text('#fd-msg'), page.inner_text('#fd-msg'))
+            page.fill('#fd-p', 'abc'); page.click('#fd-add')
+            check('a number that is not a number is refused, naming the nutrient', 'protein' in page.inner_text('#fd-msg'), page.inner_text('#fd-msg'))
             page.fill('#fd-p', '1'); page.fill('#fd-c', '6.7'); page.fill('#fd-f', '1.5'); page.click('#fd-add')
             check('saved, and on to how much', until(lambda: doc(be, 'yc/myfoods/own-oat-drink') is not None and page.is_visible('#fd-g')), doc(be, 'yc/myfoods/own-oat-drink'))
-            check('the card says it is saved and what to do next', 'Saved' in page.text_content('#fd-card-title') and 'Cancel' in page.text_content('#fd-card-title'), page.text_content('#fd-card-title'))
+            check('the card says it is saved and what to do next', 'Saved' in page.text_content('#fd-card-title') and 'How much' in page.text_content('#fd-card-title'), page.text_content('#fd-card-title'))
             check('it is listed under Your own foods', until(lambda: 'Oat drink' in page.inner_text('#fd-own-list')) and 'per 100 ml' in page.inner_text('#fd-own-list'), page.inner_text('#fd-own-list'))
             d = doc(be, 'yc/myfoods/own-oat-drink')
             check('stored per 100 ml with its key', d['food'] == 'own:oat-drink' and d['own'] == {'kcal': 46, 'p': 1, 'c': 6.7, 'f': 1.5, 'u': 'ml'} and d['name'] == 'Oat drink', d)
@@ -188,7 +188,7 @@ try:
             e = entry() or {}
             check('as an own food, in ml', e.get('src') == 'own' and e.get('ref') == 'oat-drink' and e.get('g') == 250 and e.get('u') == 'ml' and e.get('kcal') == 115 and e.get('p') == 2.5 and e.get('c') == 16.8 and e.get('f') == 3.8, e)
             # found again by search, first, marked yours
-            page.fill('#fd-name', 'oat'); until(lambda: page.locator('#fd-hits .fd-hit').count() > 0)
+            page.fill('#fd-name', 'oat'); until(lambda: page.locator('#fd-hits .fd-save').count() > 0)  # the foods you use show on an empty box first
             first = page.locator('#fd-hits .fd-hit').first
             check('search lists it first, as yours', 'Oat drink' in first.inner_text() and 'Yours' in first.inner_text(), first.inner_text())
             check('a broken saved food is skipped', 'Broken thing' not in page.inner_text('#fd-hits'))
@@ -204,7 +204,7 @@ try:
             page.click('#fd-own-list .fd-own-row >> text=Log it')
             check('Log it in the list opens the amount', until(lambda: page.is_visible('#fd-g')) and 'Oat drink' in page.text_content('#fd-card-title'))
             page.click('#fd-cancel'); page.wait_for_timeout(300)
-            page.fill('#fd-name', 'oat'); until(lambda: page.locator('#fd-hits .fd-hit').count() > 0)
+            page.fill('#fd-name', 'oat'); until(lambda: page.locator('#fd-hits .fd-save').count() > 0)  # the foods you use show on an empty box first
             page.locator('#fd-hits .fd-hit').first.click(); page.wait_for_selector('#fd-g', state='visible')
             # edit the numbers
             page.click('text=Edit this food')
