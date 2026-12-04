@@ -834,10 +834,6 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
 {
   const T = 'tok.anna.x';
   const sessionRow = (path) => rows.find((x) => x.user_id === A && x.path === path);
-  // a set's key is the row number with a random tail (two calls at once must not pick the same one): compare the part before it
-  const rowKey = (k) => k.replace(/_[a-z0-9]{5}$/, '');
-  const keysOf = (path) => Object.keys(sessionRow(path).data.sets).map(rowKey).join();
-  const setAt = (path, key) => Object.entries(sessionRow(path).data.sets).find(([k]) => rowKey(k) === key)?.[1];
   const list = (await call(T, 'get_sessions', { from: '2026-10-01', to: '2026-10-01', detail: true })).json[0];
   ok(list.session_id === '2026-10-01' && list.exercises[0].sets.map((st) => st.set_id).sort().join() === 'a,b,w', 'reads carry session_id and set_id: ' + JSON.stringify(list).slice(0, 200));
   const idOfRep = (reps) => list.exercises[0].sets.find((st) => st.reps === reps).set_id;
@@ -865,19 +861,19 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
 
   // adding
   r = await call(T, 'add_sets', { date: '2026-10-01', exercise_id: 'bench', sets: [{ reps: 5, load: 70 }] });
-  ok(!r.err && r.json.set_ids.map(rowKey).join() === 'bench_4', 'a new set takes the next row, never a removed one: ' + r.text.slice(0, 200));
-  const added = setAt('yc/sessions/2026-10-01', 'bench_4');
+  ok(!r.err && r.json.set_ids.join() === 'bench_4', 'a new set takes the next row, never a removed one: ' + r.text.slice(0, 200));
+  const added = sessionRow('yc/sessions/2026-10-01').data.sets.bench_4;
   ok(added.ex === 'bench' && added.n === 4 && added.done === true && added.kind === 'work' && added.load === 70 && added.reps === 5 && added.unit === 'kg:total' && added.via === 'connector' && added.order > sessionRow('yc/sessions/2026-10-01').data.sets.z.order, 'stored like a ticked set: ' + JSON.stringify(added));
   ok(sessionRow('yc/sessions/2026-10-01').data.sets.a.reps === 8 && sessionRow('yc/sessions/2026-10-01').data.sets.z.done === false, 'the other sets are as they were');
 
   r = await call(T, 'add_sets', { date: '2026-10-20', exercise_id: 'row', day_id: 'day-2', sets: [{ reps: 10, load: 40 }, { reps: 10, load: 40 }, { reps: 8, load: 42.5, rir: 2, note: 'knee on the bench' }] });
   const made = sessionRow('yc/sessions/2026-10-20');
-  ok(!r.err && made && made.data.template === 'day-2' && made.data.label === 'Pull' && made.data.split === 'Back' && made.data.finished_at && keysOf('yc/sessions/2026-10-20') === 'row_1,row_2,row_3', 'a date without a session gets one from the training day, complete because it is in the past: ' + r.text.slice(0, 200));
+  ok(!r.err && made && made.data.template === 'day-2' && made.data.label === 'Pull' && made.data.split === 'Back' && made.data.finished_at && Object.keys(made.data.sets).join() === 'row_1,row_2,row_3', 'a date without a session gets one from the training day, complete because it is in the past: ' + r.text.slice(0, 200));
   ok(r.json.session.exercises.length === 1 && r.json.session.exercises[0].sets === '10@40, 10@40, 8@42.5 rir2 "knee on the bench"', 'the reply shows the sets, one line: ' + r.json.session.exercises[0].sets);
   r = await call(T, 'add_sets', { date: '2026-10-20', exercise_id: 'row', sets: [{ reps: 6, load: 45 }] });
-  ok(!r.err && r.json.set_ids.map(rowKey).join() === 'row_4' && Object.keys(sessionRow('yc/sessions/2026-10-20').data.sets).length === 4, 'adding again continues the numbering');
+  ok(!r.err && r.json.set_ids.join() === 'row_4' && Object.keys(sessionRow('yc/sessions/2026-10-20').data.sets).length === 4, 'adding again continues the numbering');
   r = await call(T, 'add_sets', { date: '2026-10-08', session_id: '2026-10-08~day-1', exercise_id: 'pullup', sets: [{ reps: 7 }] });
-  ok(!r.err && setAt('yc/sessions/2026-10-08~day-1', 'pullup_2') && !sessionRow('yc/sessions/2026-10-08'), 'a second session on a date is addressed by its session_id');
+  ok(!r.err && sessionRow('yc/sessions/2026-10-08~day-1').data.sets.pullup_2 && !sessionRow('yc/sessions/2026-10-08'), 'a second session on a date is addressed by its session_id');
 
   // the user's case: curls logged as rows, taken out and logged as curls
   await call(T, 'create_exercise', { name: 'Curl' });
@@ -900,7 +896,7 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   await bad({ sets: [{ reps: 5.3 }] }, /whole or half number/, 'reps in thirds');
   await bad({ sets: [{ reps: 0 }] }, /reps has to be/, 'no reps');
   r = await call(T, 'add_sets', { date: '2026-10-27', exercise_id: 'bench', sets: [{ reps: 8.5, load: 60 }, { reps: 7.5, load: 60 }] });
-  ok(!r.err && r.json.session.exercises[0].sets === '8.5@60, 7.5@60' && setAt('yc/sessions/2026-10-27', 'bench_1').reps === 8.5, 'half reps are taken as 8.5 and 7.5: ' + r.text.slice(0, 200));
+  ok(!r.err && r.json.session.exercises[0].sets === '8.5@60, 7.5@60' && sessionRow('yc/sessions/2026-10-27').data.sets.bench_1.reps === 8.5, 'half reps are taken as 8.5 and 7.5: ' + r.text.slice(0, 200));
   await bad({ sets: [{ reps: 5, load: -3 }] }, /load/, 'negative load');
   await bad({ sets: [{ reps: 5, rir: 11 }] }, /rir/, 'rir out of range');
   await bad({ day_id: 'nope', date: '2026-10-25', sets: [{ reps: 5 }] }, /Unknown day id/, 'unknown day');
@@ -910,9 +906,9 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   r = await call(T, 'add_sets', { date: '2026-10-22', exercise_id: 'plank', sets: [{ reps: 5 }] });
   ok(r.err && /minutes/.test(r.text), 'an exercise counted in minutes needs minutes');
   r = await call(T, 'add_sets', { date: '2026-10-22', exercise_id: 'plank', sets: [{ minutes: 2.5 }] });
-  ok(!r.err && setAt('yc/sessions/2026-10-22', 'plank_1').minutes === 2.5, 'and takes them');
+  ok(!r.err && sessionRow('yc/sessions/2026-10-22').data.sets.plank_1.minutes === 2.5, 'and takes them');
   r = await call(T, 'add_sets', { date: '2026-10-23', exercise_id: 'bench', sets: [{ reps: 8, load: 50, type: 'warmup' }, { reps: 8, load: 60, type: 'bogus' }] });
-  ok(!r.err && setAt('yc/sessions/2026-10-23', 'bench_1').kind === 'warmup' && setAt('yc/sessions/2026-10-23', 'bench_2').kind === 'work', 'set types are kept, an unknown one becomes work');
+  ok(!r.err && sessionRow('yc/sessions/2026-10-23').data.sets.bench_1.kind === 'warmup' && sessionRow('yc/sessions/2026-10-23').data.sets.bench_2.kind === 'work', 'set types are kept, an unknown one becomes work');
 
   // a whole dictated workout in one call, by the names the person says
   await call(T, 'create_exercise', { name: 'Incline bench press' });
@@ -922,18 +918,18 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
     { exercise: 'pull-up', sets: [{ reps: 7 }] },
     { exercise: 'row', sets: [{ reps: 8, load: 50 }] }] });
   const d24 = sessionRow('yc/sessions/2026-10-24');
-  ok(!r.err && r.json.added === 5 && r.json.set_ids.map(rowKey).join() === 'row_1,row_2,incline-bench-press_1,pullup_1,row_3' && Object.keys(d24.data.sets).length === 5, 'several exercises go in with one call and one write: ' + (r.text || '').slice(0, 200));
+  ok(!r.err && r.json.added === 5 && r.json.set_ids.join() === 'row_1,row_2,incline-bench-press_1,pullup_1,row_3' && Object.keys(d24.data.sets).length === 5, 'several exercises go in with one call and one write: ' + (r.text || '').slice(0, 200));
   ok(r.json.session.exercises.find((x) => x.exercise_id === 'row').sets === '10@50, 9@50, 8@50' && r.json.session.exercises.find((x) => x.exercise_id === 'pullup').sets === '7', 'the reply is one short line per exercise: ' + JSON.stringify(r.json.session.exercises));
-  ok(r.text.length < 480, 'and it is small: ' + r.text.length + ' characters');
+  ok(r.text.length < 420, 'and it is small: ' + r.text.length + ' characters');
   let before24 = JSON.stringify(d24.data);
   r = await call(T, 'add_sets', { date: '2026-10-24', exercises: [{ exercise: 'row', sets: [{ reps: 8, load: 50 }] }, { exercise: 'press', sets: [{ reps: 8, load: 60 }] }] });
   ok(r.err && /Several exercises fit "press"/.test(r.text) && /incline-bench-press \(Incline bench press\)/.test(r.text) && JSON.stringify(sessionRow('yc/sessions/2026-10-24').data) === before24, 'a name that fits two is asked back with both, and nothing of the call is saved: ' + r.text.slice(0, 200));
   r = await call(T, 'add_sets', { date: '2026-10-24', exercises: [{ exercise: 'Bench press', sets: [{ reps: 8, load: 60 }] }] });
-  ok(!r.err && r.json.set_ids.map(rowKey).join() === 'bench_1', 'the full name is exact, so it is taken');
+  ok(!r.err && r.json.set_ids.join() === 'bench_1', 'the full name is exact, so it is taken');
   r = await call(T, 'add_sets', { date: '2026-10-24', exercises: [{ exercise: 'inclined benchpress', sets: [{ reps: 8, load: 60 }] }] });
   ok(r.err && /No exercise is called/.test(r.text) && /Closest: .*incline-bench-press/.test(r.text), 'a near miss comes back with the closest ones: ' + r.text.slice(0, 200));
   r = await call(T, 'add_sets', { date: '2026-10-24', exercises: [{ exercise: 'row', sets: [{ reps: 8, load: 50 }] }, { exercise: 'pull-up', sets: [{ load: 5 }] }] });
-  ok(r.err && /Pull-up, set 1: reps are needed/.test(r.text) && keysOf('yc/sessions/2026-10-24').includes('row_3') && !keysOf('yc/sessions/2026-10-24').includes('row_4'), 'a wrong set in the second exercise refuses the first one too: ' + r.text.slice(0, 120));
+  ok(r.err && /Pull-up, set 1: reps are needed/.test(r.text) && JSON.stringify(sessionRow('yc/sessions/2026-10-24').data).includes('"row_3"') && !JSON.stringify(sessionRow('yc/sessions/2026-10-24').data).includes('"row_4"'), 'a wrong set in the second exercise refuses the first one too: ' + r.text.slice(0, 120));
   r = await call(T, 'add_sets', { exercise: 'row', sets: [{ reps: 8, load: 50 }] });
   const todayNl = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date());
   ok(!r.err && r.json.session.date === todayNl && sessionRow('yc/sessions/' + todayNl), 'without a date it is today where the person lives');
@@ -1053,7 +1049,7 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
 
   // C-01: two calls at once for one exercise keep both sets
   const [p1, p2] = await Promise.all([call(T, 'add_sets', { date: '2026-11-02', exercise_id: 'squat', sets: [{ reps: 5, load: 100 }] }), call(T, 'add_sets', { date: '2026-11-02', exercise_id: 'squat', sets: [{ reps: 6, load: 100 }] })]);
-  ok(!p1.err && !p2.err && setCount('yc/sessions/2026-11-02', 'squat') === 2 && p1.json.set_ids[0] !== p2.json.set_ids[0] && sets('yc/sessions/2026-11-02').map(([, st]) => st.reps).sort().join() === '5,6', 'two add_sets at once for one exercise keep both sets: ' + JSON.stringify(sets('yc/sessions/2026-11-02')));
+  ok(!p1.err && !p2.err && setCount('yc/sessions/2026-11-02', 'squat') === 2 && [p1.json.set_ids[0], p2.json.set_ids[0]].sort().join() === 'squat_1,squat_2' && sets('yc/sessions/2026-11-02').map(([, st]) => st.reps).sort().join() === '5,6', 'two add_sets at once for one exercise keep both sets: ' + JSON.stringify(sets('yc/sessions/2026-11-02')));
   const batch = await post(T, [1, 2, 3].map((k) => ({ jsonrpc: '2.0', id: 100 + k, method: 'tools/call', params: { name: 'add_sets', arguments: { date: '2026-11-03', exercise_id: 'squat', sets: [{ reps: k, load: 80 }] } } })));
   await batch.json();
   ok(setCount('yc/sessions/2026-11-03', 'squat') === 3, 'and so do three in one batch');

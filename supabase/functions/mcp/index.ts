@@ -1441,23 +1441,42 @@ const TOOLS: Tool[] = [
         await db.ensure(path, { date, source: 'connector', template: dayId || null, split: t ? ({ Pull: 'Back', Push: 'Chest', Legs: 'Legs' } as Json)[t.kind] || t.name : 'Other', label: t ? t.name : 'workout', note: null, started_at: now, updated_at: now, ...(date < todayOf(root) ? { finished_at: now } : {}), sets: {} });
         doc = await db.get(path);
       }
-      const sets: Json = { ...((doc && doc.sets) || {}) };
       const now = Date.now();
-      const patch: Json = {};
-      const added: string[] = [];
-      groups.forEach(({ exId, e, unit, made }: Json) => {
-        // the next free row for this exercise counts removed rows too, so a new set never lands on an old key
-        let n = Object.entries(sets).reduce((m, [k, st]: [string, Json]) => (st && st.ex === exId ? Math.max(m, parseInt(k.slice(exId.length + 1), 10) || 0, st.n || 0) : m), 0);
-        let order = Object.values(sets).reduce((m: number, st: Json) => (st && st.ex === exId ? Math.max(m, st.order || 0) : m), 0) || Math.max(9999, ...Object.values(sets).map((st: Json) => (st && st.order) || 0)) + 100;
-        made.forEach((m: Json) => {
-          n += 1; order += 1;
-          // the row number comes from the read, so two calls at once can pick the same one: the key carries a random tail, and neither set is lost
-          const key = exId + '_' + n + '_' + (Math.random().toString(36) + '00000').slice(2, 7);
-          patch[key] = sets[key] = { ex: exId, n, order, ...m, done: true, at: now, ticked_at: now, unit: unit === 'kg' ? 'kg:' + (e.load_basis === 'per_side' ? 'per_side' : 'total') : unit, via: 'connector', ...(rid ? { request_id: rid } : {}) };
-          added.push(key);
+      // Row keys stay exId_n, which the app reads. The number comes from a read, so two calls at once can pick the same one and one
+      // merge overwrites the other. Each set carries this call's token; after writing, the session is read back (a moment later, so
+      // a write that lands just after ours is seen) and every set whose key now holds someone else's set is written again under the
+      // next free number, up to 3 rounds.
+      const token = Math.random().toString(36).slice(2, 10) + now.toString(36);
+      type Todo = { exId: string; e: Json; unit: string; m: Json; key?: string };
+      const todo: Todo[] = groups.flatMap(({ exId, e, unit, made }: Json) => made.map((m: Json) => ({ exId, e, unit, m })));
+      let current: Json = (doc && doc.sets) || {};
+      let after: Json = doc || {};
+      let pending: Todo[] = todo;
+      for (let round = 0; round < 3 && pending.length; round += 1) {
+        if (round) current = ((await db.get(path)) || {}).sets || {};
+        const sets: Json = { ...current };
+        const patch: Json = {};
+        const nOf: Record<string, number> = {}, orderOf: Record<string, number> = {};
+        pending.forEach((t) => {
+          // the next free row for this exercise counts removed rows too, so a new set never lands on an old key
+          if (nOf[t.exId] === undefined) {
+            nOf[t.exId] = Object.entries(sets).reduce((m, [k, st]: [string, Json]) => (st && st.ex === t.exId ? Math.max(m, parseInt(k.slice(t.exId.length + 1), 10) || 0, st.n || 0) : m), 0);
+            orderOf[t.exId] = Object.values(sets).reduce((m: number, st: Json) => (st && st.ex === t.exId ? Math.max(m, st.order || 0) : m), 0) || Math.max(9999, ...Object.values(sets).map((st: Json) => (st && st.order) || 0)) + 100;
+          }
+          nOf[t.exId] += 1; orderOf[t.exId] += 1;
+          t.key = t.exId + '_' + nOf[t.exId];
+          patch[t.key] = { ex: t.exId, n: nOf[t.exId], order: orderOf[t.exId], ...t.m, done: true, at: now, ticked_at: now, unit: t.unit === 'kg' ? 'kg:' + (t.e.load_basis === 'per_side' ? 'per_side' : 'total') : t.unit, via: 'connector', wr: token, ...(rid ? { request_id: rid } : {}) };
         });
-      });
-      const after = await db.patch(path, { updated_at: now, sets: patch });
+        await db.patch(path, { updated_at: now, sets: patch });
+        await new Promise((r) => setTimeout(r, 120));
+        after = (await db.get(path)) || {};
+        pending = pending.filter((t) => !after.sets || !after.sets[t.key as string] || after.sets[t.key as string].wr !== token);
+      }
+      if (pending.length) {
+        const say = (t: Todo) => t.e.name + ' ' + (t.m.reps ?? t.m.minutes) + (t.m.load != null ? '@' + t.m.load : '');
+        fail('Some sets were not saved because another change to this session kept getting in the way: ' + pending.map(say).join(', ') + '. ' + (todo.length > pending.length ? 'The other sets of this call were saved. ' : 'None of this call was saved. ') + 'Send the sets above again.');
+      }
+      const added = todo.map((t) => t.key as string);
       const out = sessionOut(path, after, ex, days);
       const ids = new Set(groups.map((g: Json) => g.exId));
       return { added: added.length, set_ids: added, session: { ...out, exercises: out.exercises.filter((x: Json) => ids.has(x.exercise_id)) } };
