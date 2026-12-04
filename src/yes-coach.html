@@ -9251,7 +9251,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const nearEnd = comes && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8;
     bar.hidden = false;
     document.body.classList.add('resting');
-    if (nearEnd) window.scrollTo({ top: document.documentElement.scrollHeight });
+    // once more on the next frame: the cards repaint once per round (after this), and the page can grow then
+    if (nearEnd) { window.scrollTo({ top: document.documentElement.scrollHeight }); requestAnimationFrame(() => window.scrollTo({ top: document.documentElement.scrollHeight })); }
     fitPickers(); // an open exercise list takes the room above the bar, also when the bar comes up after the list was opened
     bar.classList.toggle('over', rem <= 0);
     $('#rest-lab').textContent = rem > 0 ? 'Rest · ' + REST.label : 'Rest over · ' + REST.label;

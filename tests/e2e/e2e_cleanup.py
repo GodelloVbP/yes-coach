@@ -48,7 +48,7 @@ try:
             until(lambda: page.is_visible('#wz-start'))
             t = page.inner_text('#wiz')
             check('preview, German: first workout and training days', 'Erstes Training:' in t and 'Trainingstage:' in t, t[:300])
-            check('preview, German: missed workouts line', 'Verpasste Trainings rücken auf deinen nächsten Trainingstag.' in t)
+            check('preview, German: no missed workouts line (moved out of the preview)', 'Verpasste Trainings' not in t)
         errs = session(pw, be, ALICE, s2, width=390, lang='de'); check('no page errors (preview)', not errs, errs)
 
         # ---- 3. Food, nothing set up yet, on a phone
