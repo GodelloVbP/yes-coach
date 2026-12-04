@@ -10065,13 +10065,6 @@
   "fr": "Déconnecter",
   "it": "Scollegare"
  },
- "In Yes Coach!: Settings, Connected AI apps, Disconnect. The app loses access straight away. You can also remove the connector in Claude.": {
-  "nl": "In Yes Coach!: Instellingen, Gekoppelde AI-apps, Loskoppelen. De app verliest meteen toegang. Je kunt de koppeling ook in Claude verwijderen.",
-  "es": "En Yes Coach!: Ajustes, Apps de IA conectadas, Desconectar. La app pierde el acceso al instante. También puedes quitar el conector en Claude.",
-  "de": "In Yes Coach!: Einstellungen, Verbundene KI-Apps, Trennen. Die App verliert sofort den Zugriff. Du kannst die Anbindung auch in Claude entfernen.",
-  "fr": "Dans Yes Coach! : Réglages, Applis d’IA connectées, Déconnecter. L’appli perd l’accès immédiatement. Tu peux aussi retirer le connecteur dans Claude.",
-  "it": "In Yes Coach!: Impostazioni, App AI collegate, Scollega. L’app perde subito l’accesso. Puoi anche rimuovere il connettore in Claude."
- },
  "What Claude reads is sent to Claude and handled under Anthropic's terms. Yes Coach! stores nothing extra for the connector. See the <a href=\"privacy.html\">privacy page</a>.": {
   "nl": "Wat Claude leest, wordt naar Claude gestuurd en valt onder de voorwaarden van Anthropic. Yes Coach! bewaart niets extra voor de koppeling. Zie de <a href=\"privacy.html\">privacypagina</a>.",
   "es": "Lo que Claude lee se envía a Claude y se trata según las condiciones de Anthropic. Yes Coach! no guarda nada extra para el conector. Mira la <a href=\"privacy.html\">página de privacidad</a>.",
@@ -11107,5 +11100,12 @@
   "fr": "Un seul bouton + Note par exercice, pour cette séance ou chaque séance. Les répétitions, le jour suivant et les suggestions de plan sont traduits en phrases entières, et la barre d’état de l’iPhone suit ton thème.",
   "es": "Un solo botón + Nota por ejercicio, para este entrenamiento o para todos. Las repeticiones, el día siguiente y las sugerencias del plan se traducen como frases enteras, y la barra de estado del iPhone sigue tu tema.",
   "it": "Un solo pulsante + Nota per esercizio, per questo allenamento o per tutti. Ripetizioni, giorno successivo e suggerimenti del piano sono tradotti come frasi intere, e la barra di stato dell’iPhone segue il tuo tema."
+ },
+ "In Yes Coach!: More, Connected AI apps, Disconnect. The app loses access straight away. You can also remove the connector in Claude.": {
+  "nl": "In Yes Coach!: Meer, Gekoppelde AI-apps, Loskoppelen. De app verliest meteen toegang. Je kunt de koppeling ook in Claude verwijderen.",
+  "es": "En Yes Coach!: Más, Apps de IA conectadas, Desconectar. La app pierde el acceso al instante. También puedes quitar el conector en Claude.",
+  "de": "In Yes Coach!: Mehr, Verbundene KI-Apps, Trennen. Die App verliert sofort den Zugriff. Du kannst die Anbindung auch in Claude entfernen.",
+  "fr": "Dans Yes Coach! : Plus, Applis d’IA connectées, Déconnecter. L’appli perd l’accès immédiatement. Tu peux aussi retirer le connecteur dans Claude.",
+  "it": "In Yes Coach!: Altro, App AI collegate, Scollega. L’app perde subito l’accesso. Puoi anche rimuovere il connettore in Claude."
  }
 }
