@@ -1336,33 +1336,12 @@
   "fr": "Saisir une série : la charge de la dernière fois, la charge suivante proposée et la raison",
   "it": "Registrare una serie: il peso dell’ultima volta, il prossimo peso suggerito e il motivo"
  },
- "The week as seven blocks, with today's training day ready to start": {
-  "nl": "De week als zeven blokken, met de training van vandaag klaar om te starten",
-  "es": "La semana en siete bloques, con el entrenamiento de hoy listo para empezar",
-  "de": "Die Woche als sieben Blöcke, mit dem heutigen Training startbereit",
-  "fr": "La semaine en sept blocs, avec l’entraînement du jour prêt à démarrer",
-  "it": "La settimana in sette blocchi, con l’allenamento di oggi pronto a partire"
- },
- "The finish screen: time, working sets, volume and new personal records": {
-  "nl": "Het eindscherm: tijd, werksets, volume en nieuwe persoonlijke records",
-  "es": "La pantalla final: tiempo, series efectivas, volumen y nuevos récords personales",
-  "de": "Der Abschlussbildschirm: Zeit, Arbeitssätze, Volumen und neue persönliche Rekorde",
-  "fr": "L’écran de fin : durée, séries de travail, volume et nouveaux records personnels",
-  "it": "La schermata finale: tempo, serie di lavoro, volume e nuovi record personali"
- },
  "Log a set. Last time and the next weight are right there.": {
   "nl": "Log een set. De vorige keer en het volgende gewicht staan er direct bij.",
   "es": "Registra una serie. La última vez y el siguiente peso están ahí mismo.",
   "de": "Trag einen Satz ein. Letztes Mal und nächstes Gewicht stehen direkt dabei.",
   "fr": "Note une série. La dernière fois et la charge suivante sont juste là.",
   "it": "Registra una serie. L’ultima volta e il prossimo peso sono lì."
- },
- "Your week at a glance.": {
-  "nl": "Je week in één oogopslag.",
-  "es": "Tu semana de un vistazo.",
-  "de": "Deine Woche auf einen Blick.",
-  "fr": "Ta semaine en un coup d’œil.",
-  "it": "La tua settimana a colpo d’occhio."
  },
  "Finish a day: time, volume and new records.": {
   "nl": "Rond een dag af: tijd, volume en nieuwe records.",
@@ -4647,13 +4626,6 @@
   "fr": "Enregistre tes séries avec un minuteur de repos, planifie ta semaine par glisser-déposer, ajoute des notes et exporte pour une analyse par IA.",
   "it": "Registra le serie con un timer di recupero, pianifica la settimana trascinando, aggiungi note ed esporta per una revisione AI."
  },
- "Logging a set, with last time's weight and the suggested next weight": {
-  "nl": "Een set loggen, met het gewicht van de vorige keer en het voorgestelde volgende gewicht",
-  "es": "Registrar una serie, con el peso de la última vez y el siguiente peso sugerido",
-  "de": "Einen Satz eintragen, mit dem Gewicht vom letzten Mal und dem vorgeschlagenen nächsten Gewicht",
-  "fr": "Saisie d’une série, avec la charge de la dernière fois et la charge suivante proposée",
-  "it": "Registrare una serie, con il peso dell’ultima volta e il prossimo peso suggerito"
- },
  "Looking ahead to {0} {1}. Nothing is saved until you tick a set.": {
   "nl": "Vooruitkijken naar {0} {1}. Er wordt niets opgeslagen totdat je een set afvinkt.",
   "es": "Vista previa del {0} {1}. No se guarda nada hasta que marques una serie.",
@@ -5955,13 +5927,6 @@
   "de": "Gib das Gesamtgewicht ein.",
   "fr": "Saisis le poids total.",
   "it": "Inserisci il peso totale."
- },
- "Finish a workout": {
-  "nl": "Rond een training af",
-  "es": "Termina un entrenamiento",
-  "de": "Ein Training abschließen",
-  "fr": "Termine une séance",
-  "it": "Concludi un allenamento"
  },
  "Finish workout": {
   "nl": "Training afronden",
@@ -11107,5 +11072,33 @@
   "de": "In Yes Coach!: Mehr, Verbundene KI-Apps, Trennen. Die App verliert sofort den Zugriff. Du kannst die Anbindung auch in Claude entfernen.",
   "fr": "Dans Yes Coach! : Plus, Applis d’IA connectées, Déconnecter. L’appli perd l’accès immédiatement. Tu peux aussi retirer le connecteur dans Claude.",
   "it": "In Yes Coach!: Altro, App AI collegate, Scollega. L’app perde subito l’accesso. Puoi anche rimuovere il connettore in Claude."
+ },
+ "Logging a set in the middle of a workout, with last time's weight and the suggested next weight": {
+  "nl": "Een set loggen midden in een training, met het gewicht van vorige keer en het voorgestelde volgende gewicht",
+  "es": "Registrar una serie en mitad del entrenamiento, con el peso de la última vez y el siguiente peso sugerido",
+  "de": "Einen Satz mitten im Training eintragen, mit dem Gewicht vom letzten Mal und dem vorgeschlagenen nächsten Gewicht",
+  "fr": "Enregistrer une série en pleine séance, avec la charge de la dernière fois et la charge suivante suggérée",
+  "it": "Registrare una serie a metà allenamento, con il peso dell’ultima volta e il peso successivo suggerito"
+ },
+ "The Progress screen: a chart of the bench press going up over three months, with the best lifts listed above it": {
+  "nl": "Het scherm Voortgang: een grafiek van de bankdruk die in drie maanden omhoog gaat, met de beste lifts erboven",
+  "es": "La pantalla Progreso: un gráfico del press de banca subiendo durante tres meses, con los mejores levantamientos arriba",
+  "de": "Der Bildschirm Fortschritt: ein Diagramm des Bankdrückens, das über drei Monate steigt, mit den besten Übungen darüber",
+  "fr": "L’écran Progrès : une courbe du développé couché qui monte sur trois mois, avec les meilleurs exercices au-dessus",
+  "it": "La schermata Progressi: un grafico della panca piana che sale in tre mesi, con gli esercizi migliori sopra"
+ },
+ "The Food screen: today's calories and protein, with the meals eaten so far": {
+  "nl": "Het scherm Eten: de calorieën en eiwitten van vandaag, met de maaltijden tot nu toe",
+  "es": "La pantalla Comida: las calorías y proteínas de hoy, con las comidas de hasta ahora",
+  "de": "Der Bildschirm Essen: die heutigen Kalorien und das heutige Eiweiß, mit den bisherigen Mahlzeiten",
+  "fr": "L’écran Repas : les calories et les protéines du jour, avec les repas déjà pris",
+  "it": "La schermata Cibo: le calorie e le proteine di oggi, con i pasti consumati finora"
+ },
+ "Track your food": {
+  "nl": "Houd je eten bij",
+  "es": "Anota lo que comes",
+  "de": "Halte dein Essen fest",
+  "fr": "Note ce que tu manges",
+  "it": "Tieni traccia di ciò che mangi"
  }
 }
