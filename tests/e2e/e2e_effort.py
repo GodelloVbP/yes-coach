@@ -29,7 +29,7 @@ def only(page, who):
         t = r.fetch().text()
         for k in ('easyWeekOnly', 'effortOnly'): t = re.sub(k + r": \[[^\]]*\]", '%s: [%s]' % (k, who), t, count=1)
         r.fulfill(status=200, content_type='application/javascript', body=t)
-    page.route('**/config.js', cfg)
+    page.route('**/config.js*', cfg)
 
 def open_day(page):
     page.goto(BASE); page.wait_for_selector('text=Start Push day', timeout=8000)

@@ -20,7 +20,7 @@ def only(page, who):
     def cfg(r):
         t = re.sub(r"planCheckOnly: \[[^\]]*\]", 'planCheckOnly: [%s]' % who, r.fetch().text(), count=1)
         r.fulfill(status=200, content_type='application/javascript', body=t)
-    page.route('**/config.js', cfg)
+    page.route('**/config.js*', cfg)
     page.goto(BASE); page.wait_for_selector('#today-card', timeout=8000)
 
 def to_plan(page):

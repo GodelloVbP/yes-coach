@@ -27,7 +27,7 @@ def with_strava(page, on=True, only="'alice@example.com'"):
         t = re.sub(r"strava: (true|false)", 'strava: %s' % ('true' if on else 'false'), r.fetch().text(), count=1)
         t = re.sub(r"stravaOnly: \[[^\]]*\]", 'stravaOnly: [%s]' % only, t, count=1)
         r.fulfill(status=200, content_type='application/javascript', body=t)
-    page.route('**/config.js', cfg)
+    page.route('**/config.js*', cfg)
 
 def open_row(page):
     page.click('#tab-settings'); page.wait_for_selector('#v-settings .set-tog', state='visible')
