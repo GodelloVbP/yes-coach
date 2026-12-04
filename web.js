@@ -5,7 +5,20 @@
   const cfg = window.YC_CONFIG || {};
   window.YC_WEB = true;
   const $ = (s) => document.querySelector(s);
-  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  // The link in the confirmation and reset emails comes back here as #access_token=... (implicit flow: it works on any device, because the link
+  // itself carries the session; PKCE would need the browser that signed up) or, when it is used up or expired, as #error=...&error_description=...
+  // Supabase signs the person in from the first and clears the address bar; the second it leaves in place, so it is read and removed here.
+  let linkError = false;
+  let recoveryLink = false; // the reset link: the new-password form must be up before anything else signs the person in
+  try {
+    const q = new URLSearchParams(location.hash.replace(/^#/, '') + '&' + location.search.replace(/^\?/, ''));
+    recoveryLink = q.get('type') === 'recovery' && !!q.get('access_token');
+    if (q.get('error') || q.get('error_description') || q.get('error_code')) {
+      linkError = true;
+      history.replaceState(null, '', location.pathname);
+    }
+  } catch (e) { /* no address bar to read: nothing to do */ }
+  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { flowType: 'implicit', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   // visible text goes through the same dictionary as the rest of the app; {0}, {1} are filled in first so a whole sentence is looked up
   const t = (s, ...a) => {
     let o = String(s);
@@ -162,7 +175,7 @@
   };
 
   // ------------------------------------------------------------------ sign-in screen
-  let mode = 'in'; // in | up | reset | newpass
+  let mode = recoveryLink ? 'newpass' : 'in'; // in | up | reset | newpass
   const COPY = {
     in: { h: 'Sign in', go: 'Sign in', alt: 'New here? Create an account' },
     up: { h: 'Create your account', go: 'Create account', alt: 'Have an account? Sign in' },
@@ -220,6 +233,11 @@
   });
   $('#au-resend').addEventListener('click', async () => {
     const b = $('#au-resend');
+    const typed = $('#au-email').value.trim();
+    if (!sentTo || (typed && typed !== sentTo)) {
+      if (!/^\S+@\S+\.\S+$/.test(typed)) { say('Enter your email address.', true); $('#au-email').focus(); return; }
+      sentTo = typed;
+    }
     b.disabled = true;
     say('One moment…');
     let res;
@@ -286,7 +304,7 @@
     if (mode === 'up' && !(res.data && res.data.session)) {
       mode = 'in'; paint();
       sentTo = em;
-      say('A confirmation link was sent to ' + em + '. Open it, then sign in here.', false, true);
+      say('A confirmation link was sent to ' + em + '. Open it and you are signed in.', false, true);
       $('#au-resend').hidden = false;
       return;
     }
@@ -408,6 +426,13 @@
   });
   sb.auth.getSession().then(({ data }) => {
     if (data && data.session && mode !== 'newpass') start(data.session.user);
-    else if (!started) { $('#auth').hidden = false; paint(); }
+    else if (!started) {
+      $('#auth').hidden = false; paint();
+      if (linkError) { // an email link that was used already (mail scanners open links too) or has expired
+        mode = 'in'; paint(); openAuth();
+        say('That link no longer works. It may have been used already, so try signing in. Otherwise send the email again, or use Forgot password.', true);
+        $('#au-resend').hidden = false;
+      }
+    }
   });
 })();
