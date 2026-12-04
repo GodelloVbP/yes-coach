@@ -631,6 +631,8 @@
     await window.claude.use('db'); // resolves once the user is signed in
     if (document.readyState === 'loading') await new Promise((r) => document.addEventListener('DOMContentLoaded', r));
     style();
+    // not before the first paint: the admin check and the ticket list are no reason to hold up the start
+    await new Promise((r) => (window.requestIdleCallback ? window.requestIdleCallback(r, { timeout: 2000 }) : setTimeout(r, 300)));
     let owner = false;
     try { owner = (await run(db().rpc('is_admin'))) === true; } catch (e) { /* the database part is not installed yet */ }
     const wrap = h('div', 'tk-wrap in');

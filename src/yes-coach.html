@@ -4098,15 +4098,22 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
 
   // the box grows with what is typed; when the column is too narrow for it (a 5-character weight on a small phone) the number
   // gets a smaller size instead of losing its last digit
-  const setWidth = (inp) => {
-    const len = Math.max(String(inp.value || inp.placeholder || '').length, 1);
-    inp.style.width = (len + 0.5) + 'ch';
-    inp.style.fontSize = '';
+  // all writes first, then the reads, so a row costs one layout and not one per input
+  const setWidths = (inps) => {
+    inps.forEach((inp) => {
+      const len = Math.max(String(inp.value || inp.placeholder || '').length, 1);
+      inp.style.width = (len + 0.5) + 'ch';
+      inp.style.fontSize = '';
+    });
+    let todo = inps;
     for (const size of ['1.625rem', '1.375rem']) {
-      if (!inp.clientWidth || inp.scrollWidth <= inp.clientWidth + 1) break;
-      inp.style.fontSize = size;
+      const over = todo.filter((inp) => inp.clientWidth && inp.scrollWidth > inp.clientWidth + 1);
+      over.forEach((inp) => { inp.style.fontSize = size; });
+      todo = over;
+      if (!todo.length) break;
     }
   };
+  const setWidth = (inp) => setWidths([inp]);
 
   // one header for the columns of an exercise, so a row does not repeat "reps" and "kg"
   const buildSetHead = (item, unit, ex) => {
@@ -4649,8 +4656,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       if (f === 'load') inp.placeholder = !on && v.word ? v.word : '';
       if (f === 'reps') inp.placeholder = refs.needReps ? 'reps?' : v.max && !on ? 'max' : '';
       if (inp.dataset.clr !== undefined) inp.placeholder = inp.dataset.clr;
-      setWidth(inp);
     });
+    setWidths(Object.values(refs.flds));
     if (refs.runX) {
       const wh = whereNow(refs);
       refs.runX.btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.w === wh)));
@@ -5334,13 +5341,16 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   // kg and pin: highest estimated one-rep max (Epley, reps capped at 15); bodyweight: most reps; assistance: least assistance, then most reps.
   const comparable = (e, s, st) => !(e.trend_since && s.date < e.trend_since) && (st.unit ? st.unit === unitKey(e) : !(e.unit_since && s.date < e.unit_since));
   const perfLabel = (st, e) => (e.unit === 'bw' || st.load == null ? num(st.reps) + ' reps' : num(st.load) + ' ' + unitWord(e) + ' × ' + num(st.reps));
-  const bestSeries = (exId) => {
-    const e = S.exercises[exId] || {};
-    const unit = e.unit || 'kg';
-    // one point per date, even when two workouts share it
+  // one point per date, even when two workouts share it; progressRows builds this once for all its exercises
+  const mergedDays = () => {
     const byDate = {};
     sessionsSorted().forEach((s) => { const b = byDate[s.date] || (byDate[s.date] = { date: s.date, sets: {} }); Object.entries(s.sets || {}).forEach(([k, v]) => { b.sets[k + '@' + (s.template || '')] = v; }); });
-    return Object.values(byDate).sort((a, b) => (a.date < b.date ? -1 : 1)).map((s) => {
+    return Object.values(byDate).sort((a, b) => (a.date < b.date ? -1 : 1));
+  };
+  const bestSeries = (exId, days) => {
+    const e = S.exercises[exId] || {};
+    const unit = e.unit || 'kg';
+    return (days || mergedDays()).map((s) => {
       const sets = workSets(s, exId).filter((st) => st.reps != null);
       if (!sets.length) return null;
       let best = null;
@@ -5390,17 +5400,18 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const ids = new Set();
     Object.values(S.sessions).forEach((s) => Object.values(s.sets || {}).forEach((st) => { if (st && isDone(st)) ids.add(st.ex); }));
     const rows = [];
+    const days = mergedDays();
     ids.forEach((id) => {
       const e = S.exercises[id];
       if (!e || e.unit === 'min' || (e.category && e.category !== 'strength')) return;
-      const series = bestSeries(id).filter((p) => p.date >= from);
+      const all = bestSeries(id, days);
+      const series = all.filter((p) => p.date >= from);
       if (!series.length) return;
       const pf = perfOf(e.unit);
       const first = series[0];
       const latest = series[series.length - 1];
       const tr = trendOf(series, pf);
       // a record: the latest session beat everything before it, in this exercise and measure
-      const all = bestSeries(id);
       const before = all.filter((p) => p.date < latest.date).map((p) => pf.val(p)).filter((v) => v != null);
       const lv = pf.val(latest);
       const pr = lv != null && before.length > 0 && (pf.lower ? lv < Math.min(...before) : lv > Math.max(...before));
@@ -7478,13 +7489,22 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const esc = (v) => { if (v === null || v === undefined) return ''; const s = String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     return cols.join(',') + '\n' + rows.map((r) => cols.map((c) => esc(r[c])).join(',')).join('\n') + '\n';
   };
-  const paintExport = (again) => {
+  // the text is large on a long log: build it once things have settled (several snapshots in a row build once), or at once for Copy and Download
+  let exTimer = 0;
+  const buildExportNow = (again) => {
+    clearTimeout(exTimer);
+    exTimer = 0;
     const out = $('#ex-out');
     const text = buildExportText();
-    if (again !== true) connInfo().then(() => paintExport(true)).catch(() => {}); // the line for a connected person needs to know it first
+    if (again !== true) connInfo().then(() => { if (S.view === 'settings') buildExportNow(true); }).catch(() => {}); // the line for a connected person needs to know it first
     if (out.value !== text) out.value = text;
     $('#ex-size').textContent = text.split('\n').length + ' lines, ' + Math.max(1, Math.round(text.length / 1000)) + ' kB';
+  };
+  const paintExport = (now) => {
     if (document.activeElement !== $('#ex-ctx')) $('#ex-ctx').value = exportCtx;
+    if (now === true) { buildExportNow(); return; }
+    clearTimeout(exTimer);
+    exTimer = setTimeout(() => { exTimer = 0; if (S.view === 'settings') buildExportNow(); }, 300);
   };
   // copy text; when the browser blocks the clipboard, put the text in `ta` and select it so it can be copied by hand
   const copyText = async (text, ta) => {
@@ -7511,8 +7531,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     ctxTimer = setTimeout(() => { if (S.rootRef && S.root) saveRoot({ export_ctx: exportCtx }).catch(() => flash($('#ex-state'), 'Your notes were not saved. Keep typing to retry.')); }, 800);
     paintExport();
   });
-  $('#ex-copy').addEventListener('click', async () => { paintExport(); flash($('#ex-state'), (await copyText($('#ex-out').value, $('#ex-out'))) ? COPIED : COPY_BLOCKED); });
-  $('#ex-dl').addEventListener('click', async () => { paintExport(); flash($('#ex-state'), await download(exportName('md'), $('#ex-out').value)); });
+  $('#ex-copy').addEventListener('click', async () => { paintExport(true); flash($('#ex-state'), (await copyText($('#ex-out').value, $('#ex-out'))) ? COPIED : COPY_BLOCKED); });
+  $('#ex-dl').addEventListener('click', async () => { paintExport(true); flash($('#ex-state'), await download(exportName('md'), $('#ex-out').value)); });
   $('#ex-csv').addEventListener('click', async () => flash($('#ex-state'), await download(exportName('csv'), buildCsv())));
   $('#ex-json').addEventListener('click', () => {
     const strip = (m) => { const o = {}; Object.keys(m).forEach((k) => { const d = Object.assign({}, m[k]); delete d._local; o[k] = d; }); return o; };
@@ -10928,6 +10948,11 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   const syncTz = () => {
     if (tzDone || !S.root || !S.rootRef) return;
     tzDone = true;
+    // the write is not needed for the first paint: do it when the page is idle (it only writes when something differs)
+    if (window.requestIdleCallback) window.requestIdleCallback(syncTzNow, { timeout: 3000 }); else setTimeout(syncTzNow, 500);
+  };
+  const syncTzNow = () => {
+    if (!S.root || !S.rootRef) return;
     let tz = '';
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { tz = ''; }
     const st = S.root.settings || {};
@@ -10937,7 +10962,14 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (sd && Number(profile().days_per_week) !== sd) patch.profile = Object.assign({}, profile(), { days_per_week: sd });
     if (JSON.stringify(patch.settings) !== JSON.stringify(st) || patch.schedule || patch.profile) saveRoot(patch).catch(() => {});
   };
+  // the snapshots of one round arrive one after the other: paint once, after the last of them
+  let refreshQueued = false;
   const refresh = () => {
+    if (refreshQueued) return;
+    refreshQueued = true;
+    Promise.resolve().then(() => { refreshQueued = false; refreshNow(); });
+  };
+  const refreshNow = () => {
     S.ready = Object.values(S.loaded).every(Boolean);
     if (!S.ready) return;
     if (!resumed) { resumed = true; resumeQueue(); }
