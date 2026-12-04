@@ -46,10 +46,13 @@ def today_run(page):
     check("the AI's plan is checked: no press, row or hinge is shown", 'Plan check' in ck and 'No hinge' in ck and '+' in ck, ck)
     check('a single number of reps on a weighted lift becomes a range', 'Squat · 3 × 6 to 10' in page.text_content('#wiz'), page.text_content('#wiz')[:600])
     check('one tap sends the findings back to the AI', page.is_visible('#wz-fix'))
+    n0 = page.locator('#wiz .wz-check li').count()
+    page.click('#wiz .wz-more-li button'); page.wait_for_timeout(200)
+    check('+N more is a working control: it shows the rest', page.locator('#wiz .wz-check li').count() > n0, (n0, page.locator('#wiz .wz-check li').count()))
     ch = page.get_by_role('radiogroup', name='First workout')
     check('preview: First workout, Today picked', ch.get_by_role('radio', name='Today').get_attribute('aria-checked') == 'true')
     note = page.text_content('#wiz')
-    check('preview: says Full A today, then the other days', 'First workout: Full A, Sat 7 Nov.' in note and 'Training days: Sat, Mon, Wed.' in note and 'Missed workouts move to your next training day.' in note, note[:400])
+    check('preview: says Full A today, then the other days', 'First workout: Full A, Sat 7 Nov.' in note and 'Training days: Sat, Mon, Wed.' in note and 'Missed workouts move' not in note, note[:400])
     page.click('#wz-start')
     check('saved: Train opens on Full A today', until(lambda: page.is_visible('#btn-start') and 'Full A' in page.text_content('#btn-start')))
     check('saved: no rest day on day one', 'Rest day' not in page.text_content('#today-card'))
@@ -64,7 +67,7 @@ def today_run(page):
     page.click('#wk-next'); page.wait_for_timeout(300)
     mon = page.get_attribute('#wk-rows .wk-blk[data-date="2026-11-09"]', 'aria-label') or ''
     wed = page.get_attribute('#wk-rows .wk-blk[data-date="2026-11-11"]', 'aria-label') or ''
-    check('next week: Full B on Mon, Full C on Wed', 'Full B planned' in mon and 'Full C planned' in wed, mon + ' / ' + wed)
+    check('next week: Full B on Mon, Full C on Wed', 'Planned: Full B' in mon and 'Planned: Full C' in wed, mon + ' / ' + wed)
 session(pw, be, ALICE, today_run, width=390, clock=SAT)
 
 # ---- start tomorrow
@@ -95,7 +98,8 @@ def request_run(page):
     lines = [l for l in req.split('\n') if l.startswith('l') and ' | ' in l]
     check('request: still lists exercises', len(lines) > 30, len(lines))
     check('request: no barbell bench press at home', not any(l.startswith('l04 |') for l in lines))
-    check('request: no machine-only exercises at home', not any(l.split(' | ')[3] in ('Machine', 'Cable stack', 'Leg press') for l in lines))
+    check('request: short lines, id | name | group', all(len(l.split(' | ')) in (3, 4) for l in lines), lines[:3])
+    check('request: no machine-only exercises at home', not any(l.split(' | ')[1].lower().startswith(('leg press', 'lat pulldown', 'seated cable row')) for l in lines))
     check('request: dumbbell work stays', any('Dumbbell' in l for l in lines))
     check('request: much smaller than the full list', len(lines) < 200, len(lines))
     check('request: answer in Dutch', 'in Dutch' in req)
@@ -149,6 +153,7 @@ session(pw, be, ALICE, local_run, width=390, clock=SAT)
 be = Backend()
 def home4_run(page):
     to_preview(page, ai=False, picks=(2, 1))   # 4 days, at home
+    page.get_by_role('button', name='Workout length').click()  # the length is behind Change
     page.get_by_role('radiogroup', name='Workout length').get_by_role('radio', name='45 min').click(); page.wait_for_timeout(200)
     txt = page.text_content('#wiz')
     check('local: 4 days is upper and lower body', all(x in txt for x in ('Upper A', 'Lower A', 'Upper B', 'Lower B')), txt[:300])
@@ -213,7 +218,7 @@ def setup_run(page):
     page.locator('#wiz .wz-opt').nth(3).click()  # 5 days: the tap moves on
     check('setup: a tap answers and moves on', until(lambda: 'Where' in page.text_content('#wz-qh')))
     check('setup: Gym picked by default', 'Gym' in page.locator('#wiz .wz-opt[aria-checked=true]').text_content())
-    page.get_by_role('button', name='Back').click()
+    page.get_by_role('button', name='Back', exact=True).click()
     check('setup: Back keeps the answer', until(lambda: page.locator('#wiz .wz-opt[aria-checked=true]').text_content() == '5'))
     page.click('#wz-go'); page.click('#wz-go')
     check('setup: A while picked by default', until(lambda: 'How long' in page.text_content('#wz-qh')) and 'A while' in page.locator('#wiz .wz-opt[aria-checked=true]').text_content())
@@ -240,7 +245,7 @@ def resume_run(page):
     page.reload()
     if until(lambda: page.is_visible('#hm-train'), 3): page.click('#hm-train')
     check('reload: back on the second question', until(lambda: page.is_visible('#wz-qh') and 'Where' in page.text_content('#wz-qh')))
-    page.get_by_role('button', name='Back').click()
+    page.get_by_role('button', name='Back', exact=True).click()
     check('reload: the first answer kept', until(lambda: page.locator('#wiz .wz-opt[aria-checked=true]').text_content() == '4'))
     page.click('#wz-go'); page.click('#wz-go'); page.click('#wz-go')
     until(lambda: page.is_visible('#wz-start'))
@@ -249,7 +254,7 @@ def resume_run(page):
     page.reload()
     if until(lambda: page.is_visible('#hm-train'), 3): page.click('#hm-train')
     check('reload: back on the paste step, so the AI answer can still be pasted', until(lambda: page.is_visible('#wz-answer')))
-    page.get_by_role('button', name='Back').click()
+    page.get_by_role('button', name='Back', exact=True).click()
     check('reload: the plan is still there', until(lambda: page.is_visible('#wz-start')) and 'Upper A' in page.text_content('#wiz'))
     page.click('#wz-start'); until(lambda: page.is_visible('#btn-start'))
     check('saved: the draft is gone', page.evaluate("localStorage.getItem('yc-wiz-draft')") is None)

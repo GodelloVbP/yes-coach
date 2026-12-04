@@ -6,8 +6,15 @@
   window.YC_WEB = true;
   const $ = (s) => document.querySelector(s);
   const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  // visible text goes through the same dictionary as the rest of the app; {0}, {1} are filled in first so a whole sentence is looked up
+  const t = (s, ...a) => {
+    let o = String(s);
+    a.forEach((v, i) => { o = o.split('{' + i + '}').join(v); });
+    return (window.YC_I18N && window.YC_I18N.t && window.YC_I18N.t(o)) || o;
+  };
   let uid = null;
   let email = '';
+  let lost = false; // the session ended (signed out elsewhere, or the token could not be renewed) while this page was open
   let resolveSignedIn;
   const signedIn = new Promise((r) => { resolveSignedIn = r; });
 
@@ -26,6 +33,12 @@
   };
   // the app addresses data as data/users/<id>/yc/...; the table stores it as yc/... per user
   const strip = (p) => p.replace(/^data\/users\/[^/]+\//, '');
+  // a subscriber hears about a write only when its own document, or a document directly inside its collection, was touched
+  const touches = (l, p) => {
+    if (l.kind === 'doc') return l.path === p;
+    const pre = l.path + '/';
+    return p.startsWith(pre) && !p.slice(pre.length).includes('/');
+  };
   const fire = (l) => {
     if (l.kind === 'doc') { const d = cache.get(l.path); l.cb({ exists: d !== undefined, data: () => clone(d) }); return; }
     const pre = l.path + '/';
@@ -34,18 +47,38 @@
     l.cb({ docs });
   };
   let queued = false;
-  const notify = () => { if (queued) return; queued = true; setTimeout(() => { queued = false; subs.forEach(fire); }, 0); };
+  let changed = new Set(); // paths written since the last round; null means anything may have changed
+  const notify = (p) => {
+    if (p === undefined) changed = null; else if (changed) changed.add(p);
+    if (queued) return;
+    queued = true;
+    setTimeout(() => {
+      queued = false;
+      const paths = changed;
+      changed = new Set();
+      subs.forEach((l) => { if (!paths || [...paths].some((p) => touches(l, p))) fire(l); });
+    }, 0);
+  };
   // network trouble reads as code 'unavailable', which the app retries quietly
   const asError = (e) => {
     const err = new Error((e && e.message) || 'Something went wrong');
     const net = !navigator.onLine || (e && (e.name === 'TypeError' || /fetch|network|load failed/i.test(e.message || '')));
-    err.code = net ? 'unavailable' : e && e.code === 'P0002' ? 'not-found' : (e && e.code) || 'error';
+    err.code = net ? 'unavailable' : e && e.code === 'P0002' ? 'not-found' : e && (e.status === 401 || /jwt/i.test(e.message || '')) ? 'auth' : (e && e.code) || 'error';
     return err;
   };
+  // a rejected token: try to renew it once; if that fails too, say so (the app keeps unsent sets and shows Sign in)
+  const authLost = () => { if (lost || !started) return; lost = true; window.dispatchEvent(new Event('yc-auth')); };
+  let renewing = null;
+  const renew = () => renewing || (renewing = sb.auth.refreshSession().then((r) => !r.error && !!(r.data && r.data.session), () => false).finally(() => { renewing = null; }));
   const call = async (q) => {
-    let res;
-    try { res = await q; } catch (e) { throw asError(e); }
-    if (res.error) throw asError(res.error);
+    // a query is lazy: re-running it after a renewed token sends it again with the new token
+    const once = async () => { let res; try { res = await q; } catch (e) { return { error: e }; } return res; };
+    let res = await once();
+    if (res.error && asError(res.error).code === 'auth') {
+      if (await renew()) res = await once(); else authLost();
+    }
+    if (res.error) { const e = asError(res.error); if (e.code === 'auth') authLost(); throw e; }
+    if (lost) { lost = false; window.dispatchEvent(new Event('yc-auth')); } // the token works again
     return res.data;
   };
   const resync = async () => {
@@ -55,9 +88,12 @@
       rows.push(...page);
       if (page.length < 1000) break;
     }
+    // tell only the subscribers whose documents differ from what we held
+    const old = new Map(cache);
     cache.clear();
     rows.forEach((r) => cache.set(r.path, r.data));
-    notify();
+    old.forEach((d, p) => { if (!cache.has(p)) notify(p); });
+    cache.forEach((d, p) => { if (!old.has(p) || JSON.stringify(old.get(p)) !== JSON.stringify(d)) notify(p); });
   };
   const listen = (kind, path, cb, onErr) => { const l = { kind, path, cb, onErr }; subs.add(l); setTimeout(() => fire(l), 0); return () => subs.delete(l); };
   const docRef = (full) => {
@@ -70,16 +106,16 @@
       },
       set: async (d) => {
         cache.set(p, clone(d));
-        notify();
+        notify(p);
         try { await call(sb.from('docs').upsert({ user_id: uid, path: p, data: d, updated_at: new Date().toISOString() }, { onConflict: 'user_id,path' })); } catch (e) { resync().catch(() => {}); throw e; }
       },
       update: async (patch) => {
-        if (cache.has(p)) { cache.set(p, merge(clone(cache.get(p)), clone(patch))); notify(); }
+        if (cache.has(p)) { cache.set(p, merge(clone(cache.get(p)), clone(patch))); notify(p); }
         try { const d = await call(sb.rpc('yc_update', { p_path: p, p_patch: patch })); cache.set(p, d); } catch (e) { resync().catch(() => {}); throw e; }
       },
       delete: async () => {
         cache.delete(p);
-        notify();
+        notify(p);
         try { await call(sb.from('docs').delete().eq('path', p)); } catch (e) { resync().catch(() => {}); throw e; }
       },
       onSnapshot: (cb, onErr) => listen('doc', p, cb, onErr),
@@ -91,7 +127,7 @@
     sb.channel('docs-' + uid)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'docs', filter: 'user_id=eq.' + uid }, (ev) => {
         if (ev.eventType === 'DELETE') { if (ev.old && ev.old.path) cache.delete(ev.old.path); } else if (ev.new && ev.new.path) cache.set(ev.new.path, ev.new.data);
-        notify();
+        notify(ev.eventType === 'DELETE' ? ev.old && ev.old.path : ev.new && ev.new.path);
       })
       .subscribe();
     // catch up after the phone slept or lost signal
@@ -133,13 +169,19 @@
     reset: { h: 'Reset your password', go: 'Send reset link', alt: 'Back to sign in' },
     newpass: { h: 'Choose a new password', go: 'Save password', alt: '' },
   };
-  const say = (msg, bad, good) => { const m = $('#au-msg'); m.textContent = msg || ''; m.classList.toggle('bad', !!bad); m.classList.toggle('good', !!good); };
+  const say = (msg, bad, good, extra) => {
+    const m = $('#au-msg');
+    m.textContent = msg ? t(msg) : '';
+    m.classList.toggle('bad', !!bad);
+    m.classList.toggle('good', !!good);
+    if (extra) m.append(' ', extra);
+  };
   let sentTo = ''; // the address a confirmation email went to, for Send the email again
   const paint = () => {
     const c = COPY[mode];
-    $('#au-h').textContent = c.h;
-    $('#au-go span').textContent = c.go;
-    $('#au-alt').textContent = c.alt;
+    $('#au-h').textContent = t(c.h);
+    $('#au-go span').textContent = t(c.go);
+    $('#au-alt').textContent = t(c.alt);
     $('#au-alt').hidden = !c.alt;
     $('#au-email-f').hidden = mode === 'newpass';
     $('#au-pass-f').hidden = mode === 'reset';
@@ -151,7 +193,7 @@
     // a new mode starts with the password hidden again
     $('#au-pass').type = 'password';
     $('#au-show').setAttribute('aria-pressed', 'false');
-    $('#au-show').textContent = 'Show password';
+    $('#au-show').textContent = t('Show password');
     say('');
   };
   // signed out, people see Home first; the sign-in form opens from its buttons
@@ -163,14 +205,18 @@
   };
   $('#hm-login').addEventListener('click', () => { mode = 'in'; paint(); openAuth(); $('#au-email').focus(); });
   $('#hm-signup').addEventListener('click', () => { mode = 'up'; paint(); openAuth(); $('#au-email').focus(); });
-  $('#au-back').addEventListener('click', () => { document.body.classList.remove('authing'); window.scrollTo({ top: 0 }); });
+  $('#au-back').addEventListener('click', () => {
+    if (started) { document.body.classList.remove('signed-out', 'authing'); $('#auth').hidden = true; } // back to the app, the waiting sets and the bar
+    else document.body.classList.remove('authing');
+    window.scrollTo({ top: 0 });
+  });
   $('#au-alt').addEventListener('click', () => { mode = mode === 'in' ? 'up' : 'in'; paint(); });
   $('#au-forgot').addEventListener('click', () => { mode = 'reset'; paint(); });
   $('#au-show').addEventListener('click', () => {
     const on = $('#au-pass').type === 'password';
     $('#au-pass').type = on ? 'text' : 'password';
     $('#au-show').setAttribute('aria-pressed', String(on));
-    $('#au-show').textContent = on ? 'Hide password' : 'Show password';
+    $('#au-show').textContent = t(on ? 'Hide password' : 'Show password');
   });
   $('#au-resend').addEventListener('click', async () => {
     const b = $('#au-resend');
@@ -207,17 +253,33 @@
         return;
       }
     }
+    // a request that never answers must not lock the form
+    let timer;
+    const stuck = new Promise((r) => { timer = setTimeout(() => r({ error: { message: 'timeout' } }), window.YC_AUTH_TIMEOUT || 18000); });
     try {
-      if (mode === 'in') res = await sb.auth.signInWithPassword({ email: em, password: pw, options: { captchaToken } });
-      else if (mode === 'up') res = await sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: cfg.appUrl, captchaToken } });
-      else if (mode === 'reset') res = await sb.auth.resetPasswordForEmail(em, { redirectTo: cfg.appUrl, captchaToken });
-      else res = await sb.auth.updateUser({ password: pw });
+      let req;
+      if (mode === 'in') req = sb.auth.signInWithPassword({ email: em, password: pw, options: { captchaToken } });
+      else if (mode === 'up') req = sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: cfg.appUrl, captchaToken } });
+      else if (mode === 'reset') req = sb.auth.resetPasswordForEmail(em, { redirectTo: cfg.appUrl, captchaToken });
+      else req = sb.auth.updateUser({ password: pw });
+      res = await Promise.race([req, stuck]);
     } catch (e) { res = { error: e }; }
+    clearTimeout(timer);
     if (mode !== 'newpass') YC_CAPTCHA.spent();
     go.disabled = false;
     if (res.error) {
       const m = res.error.message || '';
-      say(/invalid login/i.test(m) ? 'Email or password is wrong.' : /already registered/i.test(m) ? 'That email already has an account. Sign in instead.' : /captcha/i.test(m) ? 'The human check failed. Try again.' : /rate limit/i.test(m) ? 'Too many tries. Wait a few minutes and try again.' : !navigator.onLine ? 'No connection. Try again when you are online.' : m, true);
+      const wrong = /invalid login/i.test(m);
+      let extra = null;
+      if (wrong) { // the way out sits next to the message, not two rows lower
+        extra = document.createElement('button');
+        extra.type = 'button';
+        extra.className = 'textbtn';
+        extra.id = 'au-msg-forgot';
+        extra.textContent = t('Forgot password?');
+        extra.addEventListener('click', () => { mode = 'reset'; paint(); });
+      }
+      say(wrong ? 'Email or password is wrong.' : m === 'timeout' ? 'Taking long. Check your connection and try again.' : /already registered/i.test(m) ? 'That email already has an account. Sign in instead.' : /captcha/i.test(m) ? 'The human check failed. Try again.' : /rate limit/i.test(m) ? 'Too many tries. Wait a few minutes and try again.' : !navigator.onLine ? 'No connection. Try again when you are online.' : 'That did not work. Try again in a moment.', true, false, extra);
       return;
     }
     if (mode === 'reset') { say('If that email has an account, a reset link is on its way.'); return; }
@@ -238,24 +300,71 @@
     const sec = document.createElement('section');
     sec.id = 'acct';
     sec.setAttribute('aria-labelledby', 'h-acct');
-    sec.innerHTML = '<h2 id="h-acct">Account</h2><p class="note" id="acct-who"></p>'
-      + '<div class="ex-acts"><button class="skew" type="button" id="acct-out"><span>Sign out</span></button>'
-      + '<button class="skew danger" type="button" id="acct-del"><span>Delete my account</span></button></div>'
-      + '<p class="note" id="acct-msg" aria-live="polite"></p><p class="note"><a class="link" href="privacy.html">Privacy</a></p>';
+    sec.innerHTML = '<h2 id="h-acct"></h2><p class="note" id="acct-who"></p>'
+      + '<div class="ex-acts"><button class="skew" type="button" id="acct-out"><span></span></button>'
+      + '<button class="skew danger" type="button" id="acct-del"><span></span></button></div>'
+      + '<div id="acct-ask"></div><p class="note" id="acct-msg" aria-live="polite"></p><p class="note"><a class="link" href="privacy.html"></a></p>';
     wrap.prepend(sec);
-    $('#acct-who').textContent = 'Signed in as ' + email + '. Your data is the same on all your devices.';
-    $('#acct-out').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
-    let armed = 0;
-    $('#acct-del').addEventListener('click', async () => {
-      if (!armed) {
-        armed = setTimeout(() => { armed = 0; $('#acct-del span').textContent = 'Delete my account'; $('#acct-msg').textContent = ''; }, 6000);
-        $('#acct-del span').textContent = 'Tap again to delete everything';
-        $('#acct-msg').textContent = 'This deletes your account, log, plan and notes for good. Make a Full backup first to keep a copy.';
-        return;
-      }
-      clearTimeout(armed);
-      $('#acct-msg').textContent = 'Deleting…';
-      try { await call(sb.rpc('delete_me')); await sb.auth.signOut(); location.reload(); } catch (e) { $('#acct-msg').textContent = 'Account not deleted: ' + e.message; }
+    $('#h-acct').textContent = t('Account');
+    $('#acct-out span').textContent = t('Sign out');
+    $('#acct-del span').textContent = t('Delete my account');
+    sec.querySelector('a.link').textContent = t('Privacy');
+    $('#acct-who').textContent = t('Signed in as {0}. Your data is the same on all your devices.', email);
+    // a question under the buttons, in the app's own confirm panel
+    const ask = (opts) => {
+      const box = $('#acct-ask');
+      const make = window.YC_CONFIRM;
+      make(opts, box);
+      box.className = 'confirm';
+      box.scrollIntoView({ block: 'nearest' });
+      return box;
+    };
+    const close = () => { const box = $('#acct-ask'); box.replaceChildren(); box.className = ''; box.removeAttribute('role'); };
+    const signOut = async () => { await sb.auth.signOut(); location.reload(); };
+    $('#acct-out').addEventListener('click', () => {
+      const n = window.YC_PENDING ? window.YC_PENDING() : 0;
+      if (!n) { signOut(); return; }
+      // unsent sets stay on this phone under this account and are sent when it signs in again
+      ask({
+        label: t('Sign out'),
+        text: n === 1 ? t('1 set is not saved yet. Sign out anyway? It stays on this phone and is sent when you sign in again.') : t('{0} sets are not saved yet. Sign out anyway? They stay on this phone and are sent when you sign in again.', n),
+        yes: t('Sign out anyway'), keep: t('Stay signed in'), onYes: signOut, onKeep: close, yesId: 'acct-out-yes',
+      });
+    });
+    let busy = false;
+    $('#acct-del').addEventListener('click', () => {
+      if (busy || $('#acct-ask').firstChild) return; // a second tap on the same spot does nothing
+      $('#acct-msg').textContent = '';
+      const box = ask({
+        label: t('Delete my account'),
+        text: t('This deletes your account, log, plan and notes for good. Make a Full backup first to keep a copy.'),
+        yes: t('Delete everything'), keep: t('Keep my account'), danger: true, yesId: 'acct-del-yes', onKeep: close,
+        onYes: async () => {
+          if (busy || box.go.disabled) return;
+          busy = true;
+          box.go.disabled = true;
+          $('#acct-msg').textContent = t('Deleting…');
+          try { await call(sb.rpc('delete_me')); await sb.auth.signOut(); location.reload(); } catch (e) { busy = false; box.go.disabled = false; $('#acct-msg').textContent = t('Account not deleted: {0}', e.message); }
+        },
+      });
+      // a short lock: a double-tap cannot reach Delete everything
+      box.go.disabled = true;
+      setTimeout(() => { if (!busy) box.go.disabled = false; }, 2000);
+      const bk = document.createElement('button');
+      bk.type = 'button';
+      bk.className = 'textbtn';
+      bk.id = 'acct-backup';
+      bk.textContent = t('Go to Full backup');
+      bk.addEventListener('click', () => {
+        const b = $('#ex-json');
+        if (!b) return;
+        const sec = b.closest('section');
+        const tog = sec && sec.querySelector('.set-tog'); // its section may be folded
+        if (tog && tog.getAttribute('aria-expanded') === 'false') tog.click();
+        b.scrollIntoView({ block: 'center' });
+        b.focus();
+      });
+      box.insertBefore(bk, box.lastChild);
     });
   };
 
@@ -273,8 +382,28 @@
     accountSection();
     resolveSignedIn();
   };
+  const openSignIn = () => { mode = 'in'; paint(); document.body.classList.add('signed-out'); openAuth(); $('#au-email').focus(); };
+  window.YC_LOST = () => lost;
+  window.YC_SIGN_IN = openSignIn; // the Sign in button of the "You were signed out" bar: the form opens, the queue stays
   sb.auth.onAuthStateChange((event, session) => {
     if (event === 'PASSWORD_RECOVERY') { mode = 'newpass'; paint(); $('#auth').hidden = false; document.body.classList.add('signed-out'); openAuth(); return; }
+    if (event === 'SIGNED_OUT') {
+      if (!started) return;
+      // signed out in another tab, or the token could not be renewed: unsent sets stay; with none, go back to the start
+      if (window.YC_PENDING && window.YC_PENDING()) authLost(); else location.reload();
+      return;
+    }
+    if (session && started) {
+      if (session.user.id !== uid) { location.reload(); return; } // another account: its own data, this one's sets stay untouched on the phone
+      if (lost) { // the same person is back: the form closes and the waiting sets go out (the app retries on 'online')
+        lost = false;
+        document.body.classList.remove('signed-out', 'authing');
+        $('#auth').hidden = true;
+        window.dispatchEvent(new Event('yc-auth'));
+        window.dispatchEvent(new Event('online'));
+      }
+      return;
+    }
     if (session && mode !== 'newpass') start(session.user);
   });
   sb.auth.getSession().then(({ data }) => {

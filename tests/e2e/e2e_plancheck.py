@@ -20,7 +20,7 @@ def only(page, who):
     def cfg(r):
         t = re.sub(r"planCheckOnly: \[[^\]]*\]", 'planCheckOnly: [%s]' % who, r.fetch().text(), count=1)
         r.fulfill(status=200, content_type='application/javascript', body=t)
-    page.route('**/config.js', cfg)
+    page.route('**/config.js*', cfg)
     page.goto(BASE); page.wait_for_selector('#today-card', timeout=8000)
 
 def to_plan(page):
@@ -60,8 +60,9 @@ try:
             check('chest: 4 sets a week (twice round 2 days in 2 sessions), shown low', chest.locator('b').inner_text() == '4' and 'low' in (chest.get_attribute('class') or ''), chest.inner_text())
             check('Fix my plan is there', page.locator('#pc-fix').count() == 1)
             page.click('#pc-fix'); page.wait_for_selector('#wz-adjust', timeout=5000)
-            ask = page.locator('#wz-adjust').input_value()
-            check('the adjust screen has the findings as the request', ask.startswith('Fix what the app') and 'hinge' in ask, ask)
+            found = page.locator('#wz-findings')
+            check('the adjust screen lists the findings read-only, errors first, at most 3', found.count() == 1 and 1 <= found.locator('li').count() <= 3 and 'hinge' in found.inner_text() and 'bad' in (found.locator('li').first.get_attribute('class') or ''), found.inner_text() if found.count() else '')
+            check('and the box is the person\'s own note, empty', page.locator('#wz-adjust').input_value() == '')
         errs = session(pw, be, ALICE, s2, width=390); check('no page errors (shown)', not errs, errs)
 
         # 3. a sound plan: no Fix my plan button

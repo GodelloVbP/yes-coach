@@ -36,7 +36,7 @@ try:
             page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000); page.click('#btn-start'); page.wait_for_selector('#f-bench_1-load', state='visible'); page.wait_for_timeout(400)
             page.locator('.ex-how summary').first.click()
             page.locator('.ex-plates').first.click(); page.wait_for_timeout(200)
-            page.get_by_role('button', name='Note about Barbell bench press').click(); page.wait_for_timeout(200)
+            page.get_by_role('button', name='Note about Barbell bench press').click(); page.get_by_role('button', name='Note about Barbell bench press, this workout only').click(); page.wait_for_timeout(200)  # one note button, then which note
             page.locator('.ex:visible .nt-in-ex .nt-text').first.fill('felt heavy')
             page.fill('#f-bench_2-reps', '9')
             before = page.evaluate(STATE)

@@ -68,7 +68,7 @@ The app is written in English and translated on screen by `i18n.js`, by exact st
 
 ## The connector (AI access)
 
-- Tool descriptions are plain statements. The connector test rejects directives (always, never, must, should, call this) and any mention of another tool by name.
+- Tool descriptions are plain statements. The connector test rejects directives (always, never, must, should, call this). A tool name is allowed as a fact ("remove_sets takes these ids", "previous can be sent back to save_training_day"). Keep tools/list plus the server instructions small (the test caps them): every chat carries them, so say a thing once, in the place it belongs.
 - Foods and plans written by an AI go through database policies in `connector.sql`. Changing which paths a connected app may write means changing that file too.
 - Merging a pull request only updates the website (GitHub Pages). The connector is a separate Supabase Edge Function. After changing `supabase/functions/mcp/index.ts`, it has to be deployed by the owner:
 

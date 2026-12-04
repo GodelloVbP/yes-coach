@@ -48,7 +48,7 @@ def make(pw, reject_captcha=False, block_cf=False, no_key=False, signed_in=False
         route.abort() if block_cf else route.fulfill(status=200, content_type='application/javascript', body=STUB)
     ctx.route('https://challenges.cloudflare.com/**', cf)
     if no_key:
-        ctx.route(BASE + 'config.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=re.sub(r"\s*turnstileKey:[^\n]*\n", "\n", open(ROOT + '/config.js').read())))
+        ctx.route(BASE + 'config.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=re.sub(r"\s*turnstileKey:[^\n]*\n", "\n", open(ROOT + '/config.js').read())))
     pg = ctx.new_page()
     pg.on('pageerror', lambda e: log['errors'].append(str(e)))
     pg.on('console', lambda m: log['errors'].append('CSP: ' + m.text) if 'Content Security Policy' in m.text else None)

@@ -104,7 +104,7 @@ try:
             page.click('#sb-back'); page.wait_for_selector('#pickday', state='visible')
             check('the Today card offers to continue it', page.is_visible('#btn-continue') and 'First' in page.text_content('#btn-continue'))
             blk = page.locator('#wk-rows .wk-blk.is-today')
-            check('it shows in the week as in progress', '…' in blk.inner_text() and 'in progress' in blk.get_attribute('aria-label'), blk.get_attribute('aria-label'))
+            check('it shows in the week as in progress', '…' in blk.inner_text() and 'In progress' in blk.get_attribute('aria-label'), blk.get_attribute('aria-label'))
             check('and in the month', '…' in page.inner_text('#mo-grid .mo-blk.is-today'))
             check('the day sheet has Continue and Delete workout', page.locator('#wk-sheet .wk-open:has-text("Continue")').count() == 1 and page.locator('#wk-sheet .wk-del').count() == 1)
             page.click('#wk-sheet .wk-open:has-text("Continue")'); page.wait_for_selector('#sb-day', state='visible')
@@ -172,11 +172,11 @@ try:
             check('and every number says what it is per', 'Calories (kcal) per 100 ml' in page.text_content('label:has(#fd-kcal)') and 'Protein (g) per 100 ml' in page.text_content('label:has(#fd-p)'), page.text_content('label:has(#fd-kcal)'))
             page.fill('#fd-kcal', '46'); page.fill('#fd-p', '60'); page.fill('#fd-c', '40'); page.fill('#fd-f', '30'); page.click('#fd-add')
             check('numbers that cannot be right are refused', 'cannot be more than 100' in page.inner_text('#fd-msg'), page.inner_text('#fd-msg'))
-            page.fill('#fd-p', ''); page.click('#fd-add')
-            check('a missing number is refused', 'protein' in page.inner_text('#fd-msg'), page.inner_text('#fd-msg'))
+            page.fill('#fd-p', 'abc'); page.click('#fd-add')
+            check('a number that is not a number is refused, naming the nutrient', 'protein' in page.inner_text('#fd-msg'), page.inner_text('#fd-msg'))
             page.fill('#fd-p', '1'); page.fill('#fd-c', '6.7'); page.fill('#fd-f', '1.5'); page.click('#fd-add')
             check('saved, and on to how much', until(lambda: doc(be, 'yc/myfoods/own-oat-drink') is not None and page.is_visible('#fd-g')), doc(be, 'yc/myfoods/own-oat-drink'))
-            check('the card says it is saved and what to do next', 'Saved' in page.text_content('#fd-card-title') and 'Cancel' in page.text_content('#fd-card-title'), page.text_content('#fd-card-title'))
+            check('the card says it is saved and what to do next', 'Saved' in page.text_content('#fd-card-title') and 'How much' in page.text_content('#fd-card-title'), page.text_content('#fd-card-title'))
             check('it is listed under Your own foods', until(lambda: 'Oat drink' in page.inner_text('#fd-own-list')) and 'per 100 ml' in page.inner_text('#fd-own-list'), page.inner_text('#fd-own-list'))
             d = doc(be, 'yc/myfoods/own-oat-drink')
             check('stored per 100 ml with its key', d['food'] == 'own:oat-drink' and d['own'] == {'kcal': 46, 'p': 1, 'c': 6.7, 'f': 1.5, 'u': 'ml'} and d['name'] == 'Oat drink', d)
@@ -188,7 +188,7 @@ try:
             e = entry() or {}
             check('as an own food, in ml', e.get('src') == 'own' and e.get('ref') == 'oat-drink' and e.get('g') == 250 and e.get('u') == 'ml' and e.get('kcal') == 115 and e.get('p') == 2.5 and e.get('c') == 16.8 and e.get('f') == 3.8, e)
             # found again by search, first, marked yours
-            page.fill('#fd-name', 'oat'); until(lambda: page.locator('#fd-hits .fd-hit').count() > 0)
+            page.fill('#fd-name', 'oat'); until(lambda: page.locator('#fd-hits .fd-save').count() > 0)  # the foods you use show on an empty box first
             first = page.locator('#fd-hits .fd-hit').first
             check('search lists it first, as yours', 'Oat drink' in first.inner_text() and 'Yours' in first.inner_text(), first.inner_text())
             check('a broken saved food is skipped', 'Broken thing' not in page.inner_text('#fd-hits'))
@@ -204,7 +204,7 @@ try:
             page.click('#fd-own-list .fd-own-row >> text=Log it')
             check('Log it in the list opens the amount', until(lambda: page.is_visible('#fd-g')) and 'Oat drink' in page.text_content('#fd-card-title'))
             page.click('#fd-cancel'); page.wait_for_timeout(300)
-            page.fill('#fd-name', 'oat'); until(lambda: page.locator('#fd-hits .fd-hit').count() > 0)
+            page.fill('#fd-name', 'oat'); until(lambda: page.locator('#fd-hits .fd-save').count() > 0)  # the foods you use show on an empty box first
             page.locator('#fd-hits .fd-hit').first.click(); page.wait_for_selector('#fd-g', state='visible')
             # edit the numbers
             page.click('text=Edit this food')
@@ -283,8 +283,8 @@ try:
             check('all seven days ticked, 4 sessions a week from the set-up: next week has 4 training days, not 7', planned_next(1) == 4, planned_next(1))
             check('and the week after that too', planned_next(2) == 4, planned_next(2))
             page.click('#wk-next'); names = [page.get_attribute('#wk-rows .wk-blk >> nth=%d' % i, 'aria-label') for i in range(7)]; page.click('#wk-prev')
-            used = [n for n in names if 'planned' in n]
-            check('the days used are spread out, not a block of four in a row', all(not ('planned' in names[i] and 'planned' in names[i + 1] and 'planned' in names[i + 2]) for i in range(5)), names)
+            used = [n for n in names if 'Planned' in n]
+            check('the days used are spread out, not a block of four in a row', all(not ('Planned' in names[i] and 'Planned' in names[i + 1] and 'Planned' in names[i + 2]) for i in range(5)), names)
             check('the four days are used in order', len(set(n.split(', ')[-1] for n in used)) == 4, used)
             page.click('.mainnav [data-view="plan"]'); page.wait_for_selector('.pw-set', timeout=5000)
             check('Plan says Days you can train and has Workouts a week', 'Days you can train' in page.text_content('.pw-set') and 'Workouts a week' in page.text_content('.pw-set'))

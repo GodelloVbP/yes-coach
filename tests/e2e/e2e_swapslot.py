@@ -26,6 +26,7 @@ try:
         def s1(page):
             plan(page)
             check('Legs, Upper, Legs: nothing to spread', page.locator('#pw-repeat').count() == 0)
+            page.click('.pw-card >> nth=0 >> .pw-more-btn')  # the change-to select is in the card's menu
             page.select_option('select[aria-label="Change number 1 in your order to another day"]', 'upper')
             check('the first place is now Upper', until(lambda: sched(be)['rotation'] == ['upper', 'upper', 'legs']), sched(be))
             check('3 a week and the days are kept', sched(be)['per_week'] == 3 and sched(be)['days'] == ['Mon', 'Wed', 'Fri'])
@@ -55,7 +56,7 @@ try:
         be = Backend(); seed(be)
         def s4(page):
             plan(page)
-            page.click('button[aria-label="Edit Upper"]'); page.wait_for_selector('#ed-delete', timeout=5000)
+            page.click('button[aria-label="Edit day, Upper"]'); page.wait_for_selector('#ed-delete', timeout=5000)
             page.click('#ed-delete'); page.wait_for_selector('#ed-delete.pop'); page.click('#ed-delete')
             check('deleting a workout takes it out of the order', until(lambda: sched(be)['rotation'] == ['legs', 'legs']), sched(be))
         errs = session(pw, be, ALICE, s4, width=390); check('no page errors (delete)', not errs, errs)
@@ -72,7 +73,7 @@ try:
             plan(page)
             note = page.inner_text('#pw-repeat')
             check('Dutch: the note is translated', 'twee keer achter elkaar' in note and 'Spreid ze' in note, note)
-            check('Dutch: the change select is translated', 'Wijzig naar' in page.locator('.pw-board select').first.inner_text(), page.locator('.pw-board select').first.inner_text())
+            check('Dutch: the change select is translated', 'Wijzig naar' in page.locator('.pw-board select').first.inner_text(), page.locator('.pw-board select').first.inner_text())  # in the menu, hidden: its text is still there
         errs = session(pw, be, ALICE, s5, width=390, lang='nl'); check('no page errors (nl)', not errs, errs)
 finally:
     server.terminate()

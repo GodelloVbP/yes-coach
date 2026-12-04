@@ -27,8 +27,7 @@ try:
             check('Add to calendar is outlined, not the main button', 'pop' not in page.get_attribute('#btn-cal', 'class'))
             check('today keeps the one coral action', 'pop' in page.get_attribute('#btn-start', 'class'))
             page.click('#wk-rows .wk-blk.is-today')
-            check('the day sheet still starts the day', page.locator('#wk-sheet .wk-start').count() == 1)
-            check('the sheet button is outlined', 'pop' not in page.get_attribute('#wk-sheet .wk-start', 'class'))
+            check('the day sheet does not start today again: Start is on the card above', page.locator('#wk-sheet .wk-start').count() == 0 and page.locator('#btn-start').count() == 1)
             check('Move to and Remove session are still there', page.locator('#wk-sheet .wk-mv').count() == 1 and page.locator('#wk-sheet .wk-remove').count() == 1)
         errs = session(pw, be, ALICE, s1, width=390); check('no page errors (train)', not errs, errs)
 
@@ -49,7 +48,7 @@ try:
             until(lambda: page.is_visible('#wz-start'))
             t = page.inner_text('#wiz')
             check('preview, German: first workout and training days', 'Erstes Training:' in t and 'Trainingstage:' in t, t[:300])
-            check('preview, German: missed workouts line', 'Verpasste Trainings rücken auf deinen nächsten Trainingstag.' in t)
+            check('preview, German: no missed workouts line (moved out of the preview)', 'Verpasste Trainings' not in t)
         errs = session(pw, be, ALICE, s2, width=390, lang='de'); check('no page errors (preview)', not errs, errs)
 
         # ---- 3. Food, nothing set up yet, on a phone

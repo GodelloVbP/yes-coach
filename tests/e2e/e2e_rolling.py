@@ -88,7 +88,7 @@ try:
             lab = page.get_attribute('.wk-blk[data-date="2026-11-09"]', 'aria-label') or ''
             check('Monday is a rest day', lab.endswith('rest'), lab)
             lab = page.get_attribute('.wk-blk[data-date="2026-11-12"]', 'aria-label') or ''
-            check('Thursday after the moved Legs is Push', 'Push planned' in lab, lab)
+            check('Thursday after the moved Legs is Push', 'Planned: Push' in lab, lab)
         errs = session(pw, be, ALICE, s6, width=390, clock=SUN); check('no page errors (moved)', not errs, errs)
 
         # 7. Legs put on a rest day ahead (Saturday with a friend): the days after it follow on from it
@@ -99,7 +99,7 @@ try:
             page.click('#wk-next') if page.locator('#wk-next').count() else None
             page.wait_for_timeout(300)
             labs = page.evaluate("Object.fromEntries([...document.querySelectorAll('.wk-blk')].map((b) => [b.dataset.date, b.getAttribute('aria-label')]))")
-            check('Saturday is Legs', 'Legs planned' in labs.get('2026-11-14', ''), labs)
+            check('Saturday is Legs', 'Planned: Legs' in labs.get('2026-11-14', ''), labs)
             check('no Legs on Thursday or Friday', 'Legs' not in labs.get('2026-11-12', '') and 'Legs' not in labs.get('2026-11-13', ''), labs)
             check('Sunday after it is not Legs', 'Legs' not in labs.get('2026-11-15', ''), labs)
         errs = session(pw, be, ALICE, s7, width=390, clock=SUN); check('no page errors (added)', not errs, errs)

@@ -36,7 +36,7 @@ try:
     with sync_playwright() as pw:
         be = Backend(); seed(be)
         def s1(page):
-            page.route('**/config.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=re.sub(r"planCheckOnly: \[[^\]]*\]", "planCheckOnly: ['alice@example.com']", r.fetch().text(), count=1)))
+            page.route('**/config.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=re.sub(r"planCheckOnly: \[[^\]]*\]", "planCheckOnly: ['alice@example.com']", r.fetch().text(), count=1)))
             page.goto(BASE); page.wait_for_selector('#today-card', timeout=8000)
             page.click('#tab-plan'); page.wait_for_selector('#plan-check', timeout=8000)
             card = page.locator('#plan-check').inner_text()

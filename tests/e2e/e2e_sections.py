@@ -44,12 +44,13 @@ try:
             check('no food at all: one note, nothing else', r['take'] == 'Log food to see your trends.' and not (r['range'] or r['sum'] or r['metric'] or r['note'] or r['chart']), r)
             check('and no blank chart-sized region', r['height'] < 120, r)
             add_food(page)
-            check('after logging food the chart is back', until(lambda: page.evaluate(TRENDS)['chart']), page.evaluate(TRENDS))
+            check('after logging food the summary is back', until(lambda: page.evaluate(TRENDS)['sum']), page.evaluate(TRENDS))
             r = page.evaluate(TRENDS)
-            check('with its period control, summary and note, and no leftover message', r['range'] and r['sum'] and r['note'] and r['take'] == '', r)
+            check('one day makes no chart yet: the period control and summary stay, no note, no leftover message', r['range'] and r['sum'] and not (r['chart'] or r['note'] or r['metric']) and r['take'] == '', r)
+            check('and the summary says 1 of 30 days logged', '1 of 30' in page.inner_text('#fd-sum').replace('\n', ' ') and 'days logged' in page.inner_text('#fd-sum'), page.inner_text('#fd-sum'))
         errs = session(pw, be, ALICE, f1, width=390); check('no page errors (food, empty)', not errs, errs)
 
-        be = Backend(); seed(be, history=False); food_on(be, 150, kcal=200, p=10, c=20, f=5)
+        be = Backend(); seed(be, history=False); [food_on(be, n, kcal=200, p=10, c=20, f=5) for n in (150, 151, 152)]
         def f2(page):
             page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])', timeout=8000); page.wait_for_timeout(400)
             r = page.evaluate(TRENDS)
@@ -61,7 +62,7 @@ try:
             check('and back to the short period hides it again, without stale pieces', r['take'] == 'No food logged in this period.' and not (r['sum'] or r['chart'] or r['note']), r)
         errs = session(pw, be, ALICE, f2, width=390); check('no page errors (food, other period)', not errs, errs)
 
-        be = Backend(); seed(be, history=False); food_on(be, 2, p=20)
+        be = Backend(); seed(be, history=False); [food_on(be, n, p=20) for n in (2, 3, 4)]
         def f3(page):
             page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])', timeout=8000); page.wait_for_timeout(400)
             r = page.evaluate(TRENDS)
@@ -83,7 +84,7 @@ try:
             check('training days note, without the orange border line', 'training day' in page.inner_text('#days-note') and 'orange' not in page.inner_text('#days-note') and page.inner_text('#days-note').endswith('.'), page.inner_text('#days-note'))
             check('the legend is still there', page.locator('#days-legend').count() == 1 and page.inner_text('#days-legend').strip() != '', page.inner_text('#days-legend'))
             w = page.inner_text('#weekly-note')
-            check('volume note names the unit once, and says how to see workouts', w.startswith('Working sets by body part, ') and ('Workouts per ' in w or 'Tap a bar for workouts.' in w) and len(w.split('. ')) <= 2, w)
+            check('volume note names the unit once, and says how to see workouts', w.startswith('Working sets by body part, ') and 'Workouts per ' not in w and len(w.split('. ')) <= 2, w)
         errs = session(pw, be, ALICE, p1, width=390); check('no page errors (progress)', not errs, errs)
         def p2(page):
             page.click('#tab-progress'); page.wait_for_selector('#plist .prow', timeout=8000); page.wait_for_timeout(500)

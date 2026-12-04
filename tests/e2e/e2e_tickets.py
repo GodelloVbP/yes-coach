@@ -34,7 +34,7 @@ try:
         be = Backend()
         def s1(page):
             open_feedback(page)
-            check('tab selected', page.get_attribute('#tab-feedback', 'aria-selected') == 'true' and not page.is_visible('#v-settings'))
+            check('tab selected', page.get_attribute('#tab-feedback', 'aria-current') == 'page' and not page.is_visible('#v-settings'))
             heads = page.eval_on_selector_all('#v-feedback h2', 'e => e.map(x => x.textContent)')
             check('one visible heading, nothing to show yet below it', [x for x in heads if x] == ['Send us something', 'We have a question', 'Your messages'] and page.is_visible('#tk') and not page.is_visible('#tk-ask') and not page.is_visible('#tk-mine'), heads)
             check('one short line of why, no wall of text', len(page.inner_text('#tk .tk-lead').split()) <= 25 and 'one person' in page.inner_text('#tk .tk-lead'), page.inner_text('#tk .tk-lead'))

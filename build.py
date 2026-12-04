@@ -3,8 +3,9 @@ the Supabase layer and the install metadata. The artifact keeps running from the
 import re, pathlib, datetime, hashlib, base64
 HERE = pathlib.Path(__file__).parent
 build = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%MZ')  # sent along with every ticket
+ver = re.sub(r'\D', '', build)  # ?v= on every local script, style, table and dictionary: a new release is new addresses, so old and new files never mix
 src = (HERE / 'src' / 'yes-coach.html').read_text()
-brand = re.search(r'<h1 class="brand">.*?</h1>', src, re.S).group(0)
+brand = re.search(r'<div class="brand">.*?</div>', src, re.S).group(0).replace('<div class="brand">', '<h1 class="brand">').replace('</div>', '</h1>')  # the sign-in page is its own page: the logo is its h1
 # the exercise library as a file of its own, for the connector's plan check (it cannot read the page)
 import json, sys
 _lib = json.loads(re.search(r'const LIB = (\[.*?\]);\n', src).group(1))
@@ -12,13 +13,19 @@ _lib = json.loads(re.search(r'const LIB = (\[.*?\]);\n', src).group(1))
 sys.path.insert(0, str(HERE / 'tools'))
 import sync_plancheck
 sync_plancheck.sync()
+# the Dutch foods' names in other languages (tools/food_i18n/<lang>.json, checked by tools/food_i18n/check.py): one small file per language, loaded only in that language
+for _f in sorted((HERE / 'tools' / 'food_i18n').glob('??.json')):
+    _names = json.loads(_f.read_text())
+    (HERE / ('foods-names-%s.json' % _f.stem)).write_text(json.dumps({'v': 1, 'lang': _f.stem, 'names': {k: [v[0].strip(), v[1].strip()] for k, v in _names.items()}}, separators=(',', ':'), ensure_ascii=False))
 
 head = '''<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png?v=3">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=3">
+<meta name="theme-color" content="#10142b" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#26358f">
-<script>try{var t=JSON.parse(localStorage.getItem('yc-theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="i18n.js"></script>
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>try{var t=JSON.parse(localStorage.getItem('yc-theme')),d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').content=d?'black':'default';if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.content=t==='dark'?'#10142b':'#26358f';m.removeAttribute('media')})}}catch(e){}</script>
+<script src="i18n.js?v=@V@"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Yes Coach">
 <meta name="description" content="A free, ad-free workout tracker: log sets, plan your week, track your progress and what you eat.">
@@ -66,12 +73,16 @@ out = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
        + base_style + '\n<title>Yes Coach!</title>\n<meta name="yc-build" content="' + build + '">\n' + head + '</head><body class="signed-out">' + src[skel.end():])
 out = once(out, '<div class="stick" id="stick">', auth + '<div class="stick" id="stick">')
+# The scripts run one after another in this order, but they are all asked for at once (preload) instead of each one
+# starting when the one before it is done (the preloads sit with the scripts, not in the head, so they do not slow the first paint). d3 is not here: the app loads it the first time a chart is drawn.
+SCRIPTS = ['config.js', 'vendor/supabase.js', 'captcha.js', 'plates.js', 'progression.js', 'plancheck.js', 'foodsearch.js', 'starter.js', 'share.js', 'web.js', 'tickets.js', 'push.js', 'strava.js']
 out = once(out, '<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>',
-           '<script src="config.js"></script>\n<script src="vendor/supabase.js"></script>\n<script src="captcha.js"></script>\n<script src="plates.js"></script>\n<script src="progression.js"></script>\n<script src="plancheck.js"></script>\n<script src="starter.js"></script>\n<script src="share.js"></script>\n<script src="web.js"></script>\n<script src="tickets.js"></script>\n<script src="push.js"></script>\n<script src="strava.js"></script>\n<script src="vendor/d3.min.js"></script>')
+           '\n'.join('<link rel="preload" as="script" href="%s?v=@V@">' % f for f in SCRIPTS) + '\n' + '\n'.join('<script src="%s?v=@V@"></script>' % f for f in SCRIPTS))
 # no third party at runtime: the fonts come from this site (the claude.ai version keeps using Google Fonts)
 out, n = re.subn(r'<link rel="preconnect" href="https://fonts\.g[a-z]+\.com"[^>]*>\s*|<link rel="stylesheet" href="https://fonts\.googleapis\.com/[^"]+">\s*', '', out)
 assert n == 3, n
-out = once(out, '<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="stylesheet" href="fonts/fonts.css">')
+out = once(out, '<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="stylesheet" href="fonts/fonts.css?v=@V@">')
+out = out.replace('@V@', ver)
 
 # ---- hardening: Content Security Policy (script hashes are computed here, so only this code can run) and a frame guard
 cfg = (HERE / 'config.js').read_text()
@@ -82,7 +93,7 @@ def harden(html, connect, cap=False):
     html = re.sub(r'<!--sec-->.*?<!--/sec-->', '', html, flags=re.S)
     scripts = [m.group(1) for m in re.finditer(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', html + GUARD, re.S)]
     hashes = ' '.join("'sha256-%s'" % base64.b64encode(hashlib.sha256(t.encode()).digest()).decode() for t in scripts)
-    policy = "default-src 'none'; script-src 'self' %s%s; frame-src%s; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src %s; base-uri 'none'; object-src 'none'; form-action 'self'" % (hashes, CF, CF or " 'none'", "'self' " + SB + " " + SB.replace('https://', 'wss://') + CF if connect else "'none'")
+    policy = "default-src 'none'; script-src 'self' %s%s; frame-src%s; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src %s; base-uri 'none'; object-src 'none'; form-action 'self'" % (hashes, CF, CF or " 'none'", "'self' " + SB + " " + SB.replace('https://', 'wss://') + CF if connect else "'self'")
     block = '<!--sec--><meta http-equiv="Content-Security-Policy" content="%s">%s<!--/sec-->' % (policy, GUARD)
     return once(html, '<meta charset="utf-8">', '<meta charset="utf-8">' + block)
 out = harden(out, True, True)

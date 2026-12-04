@@ -15,7 +15,8 @@ with sync_playwright() as pw:
     br, pg, log = make(pw); pg.goto(BASE); pg.wait_for_selector('#hm-login', state='visible'); pg.wait_for_timeout(600)
     ok(pg.is_visible('#hm-chip') and pg.is_visible('#hm-logo svg'), 'header: logo and language chip')
     ok(pg.locator('.hm-h span').count() == 3, 'hero: a three-line headline')
-    ok(pg.locator('.hm-tag').count() == 1 and pg.is_visible('.hm-tag'), 'hero: one subline')
+    ok(pg.locator('.hm-tag:not(.hm-free)').count() == 1 and pg.is_visible('.hm-tag'), 'hero: one subline')
+    ok(pg.is_visible('.hm-free') and 'kg' in pg.inner_text('.hm-free'), 'hero: what is free, and that weights are in kg')
     ok(pg.evaluate("document.querySelector('#hm-login').getBoundingClientRect().height") >= 64, 'hero: Sign in is at least 64px tall')
     ok(pg.is_visible('#hm-signup') and 'create an account' in pg.inner_text('#hm-signup').lower(), 'hero: Create an account')
     ok(pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), 'phone: no sideways page scroll')
@@ -45,7 +46,7 @@ with sync_playwright() as pw:
 
     # ---- the threshold is read from config.js
     br, pg, log = make(pw, users=7)
-    pg.route(BASE + 'config.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=open(ROOT + '/config.js').read().replace('userCounterMin: 100', 'userCounterMin: 5')))
+    pg.route(BASE + 'config.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=open(ROOT + '/config.js').read().replace('userCounterMin: 100', 'userCounterMin: 5')))
     pg.goto(BASE); pg.wait_for_selector('#hm-login', state='visible')
     until(pg, "document.querySelector('#hm-users').hidden === false")
     ok('7' in pg.inner_text('#hm-users'), 'counter shows once the count reaches the config threshold')

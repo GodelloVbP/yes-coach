@@ -26,8 +26,10 @@ def stored(be, key):
 
 def only(page, who):
     def cfg(r):
-        r.fulfill(status=200, content_type='application/javascript', body=re.sub(r"planCheckOnly: \[[^\]]*\]", 'planCheckOnly: [%s]' % who, r.fetch().text(), count=1))
-    page.route('**/config.js', cfg)
+        t = r.fetch().text()
+        for k in ('easyWeekOnly', 'effortOnly'): t = re.sub(k + r": \[[^\]]*\]", '%s: [%s]' % (k, who), t, count=1)
+        r.fulfill(status=200, content_type='application/javascript', body=t)
+    page.route('**/config.js*', cfg)
 
 def open_day(page):
     page.goto(BASE); page.wait_for_selector('text=Start Push day', timeout=8000)
@@ -64,7 +66,7 @@ try:
         errs = session(pw, be, ALICE, s1, width=390); check('no page errors (effort)', not errs, errs)
 
         # ---- 2. not asked when a set fell short, when the RIR column is on, or for someone not on the list
-        for label, kw, reps, who in (('a set short of the top', {}, 11, ME), ('RIR column on', {'settings': {'show_rir': True}}, 12, ME), ('not on the list', {}, 12, None)):
+        for label, kw, reps, who in (('a set short of the top', {}, 11, ME), ('RIR column on', {'settings': {'show_rir': True}}, 12, ME), ('not on the list', {}, 12, "'bob@example.com'")):
             be = Backend(); seed(be, root_extra=kw, history=[(ago(4), 60, 10)])
             def s2(page, reps=reps, who=who, label=label):
                 if who: only(page, who)
