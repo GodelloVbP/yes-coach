@@ -793,6 +793,10 @@ body.typing .restbar { display: none; }
 .wz-err:empty { display: none; }
 .wz-items { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.125rem; font-weight: 500; }
 .wz-items li.bad { color: var(--warn); }
+.wz-steps { margin: 0.25rem 0 0.75rem; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.wz-say { display: flex; flex-direction: column; align-items: flex-start; gap: 0.375rem; margin: 0.25rem 0 0.5rem; }
+.wz-said p { margin: 0 0 0.25rem; }
+.wz-findings { margin: 0.25rem 0 0.75rem; }
 .pc-mus { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.25rem 1rem; }
 .pc-mus li { display: flex; justify-content: space-between; gap: 0.5rem; }
 .pc-mus li b { font-variant-numeric: tabular-nums; }
@@ -2300,10 +2304,9 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       'Judge each exercise in one line: sets and reps against the target, the weight, and how that compares with last time. Warm-up sets do not count. Mark new records, missed reps, a weight that has not moved in three sessions, and anything my notes mention, such as pain. Pin is a machine stack number, not kg. For assisted exercises, less assistance is progress.',
       '',
       'Decide the next session for each exercise:',
-      '- up when every working set reached the top of the rep target. Go up one weight_step of that exercise: 80 kg with a step of 1 becomes 81, with a step of 2.3 becomes 82.3.',
-      '- hold when a set fell short or the last sets were close to failure.',
+      '- up when every working set reached the top of the rep target and the last sets were not close to failure. Go up one weight_step of that exercise: 80 kg with a step of 1 becomes 81, with a step of 2.3 becomes 82.3. When that step is more than about 10% of the load (8 to 10 kg dumbbells is 25%), hold the weight and ask me for a few more reps on every set first.',
+      '- hold when a set fell short, when the last sets were close to failure, or for the big step above.',
       '- down one step after three sessions short of the target at the same weight, or when a note says it hurt.',
-      'The app picks the next weight by the same rules when no weight is set, so progress up, hold or down gives the weight you would expect.',
       '',
       change ? 'Then change my plan: ' + apply : 'Do not change my plan yet. Tell me the weight you suggest for each exercise and ask if I want it applied. When I say yes, change my plan: ' + apply,
       'If I ask for more in my plan or schedule, do that too, based on my request: add, remove, replace or reorder exercises (save_training_day), or change the schedule (set_schedule: the weekdays, the sessions a week, which days are in the week and in what order). What I ask for counts as my yes, in either mode. Without such a request, leave the exercises, the other days and the schedule as they are.',
@@ -2313,6 +2316,20 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       (lang ? 'Reply in ' + lang + '. ' : '') + 'Keep it short: one line per exercise, what you ' + (change ? 'changed in the plan' : 'suggest changing') + ', and the one thing to focus on next time.',
     ].join('\n');
   };
+  // Adjust my plan and Fix my plan for a person whose Claude is connected: Claude reads the plan and the log itself, so the request is short.
+  const claudePlanRequest = (ask) => [
+    'Change my Yes Coach! training plan. Use my Yes Coach connector for every number and do not guess.',
+    '',
+    'Read my plan (get_plan, which also returns the plan check), my last 3 months of sessions (get_sessions with detail true) and my notes (get_notes).',
+    '',
+    'What I want: ' + ask,
+    '',
+    claudePlanMode() === 'change'
+      ? 'Then change my plan yourself: save_training_day for each day that changes (send the whole exercise list), and set_schedule when the weekdays or their order change. Tell me what you changed.'
+      : 'Do not change my plan yet. List the changes you suggest, one line each (day, exercise, sets x reps, a one-line reason), and ask if I want them. When I say yes, save them: save_training_day for each day that changes (send the whole exercise list) and set_schedule when the weekdays or their order change.',
+    'Keep every day and exercise I did not ask you to change, and keep my weight targets. Do not add or remove logged sets.',
+    (replyLine() + ' Keep it short.').trim(),
+  ].join('\n');
   // "Send to Claude" for a finished day, from the Today card or the day in the week: it stays there after the question was dismissed
   const claudeDayButton = (day, id) => {
     const b = btn('skew small', 'Send to Claude');
@@ -7216,7 +7233,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   const COACH_VOICE = 'Coach me directly and supportively, like a coach I respect: say plainly what worked and what to fix, back it with my numbers, acknowledge effort where it is earned, no flattery and no filler.';
   const DB = 'data/users/me/yc';
   const CAN_WRITE = 'If you can read and write the Yes Coach database (your artifact data tool; artifact ' + APP_URL + ')';
-  const ITEM_FIELDS = 'Item fields: ex (exercise id), order (1, 2, 3 ...: the order of the exercises on that day; to reorder, send the items in the new order and renumber them), sets (number), reps (text, for example "8", "10 per arm", "max"), target (the load as text, a number in the exercise\'s unit; a target set after the last session replaces the app\'s suggested next weight, so leave it empty to let the app suggest), target_at (today\'s date as YYYY-MM-DD, set whenever reps or target change), rest_s (seconds), note (a short coaching cue), kind ("warmup" for warm-up exercises, otherwise leave it out), group (a short label such as "s1" that neighbouring items share when they are done as a superset, otherwise leave it out).';
+  const ITEM_FIELDS = 'Item fields: ex (exercise id), order (1, 2, 3 ...: the order of the exercises on that day; to reorder, send the items in the new order and renumber them), sets (number), reps (text, for example "8", "10 per arm", "max"), target (the load as text, a number in the exercise\'s unit; a target set after the last session replaces the app\'s suggested next weight, so leave it empty to let the app suggest), target_at (today\'s date as YYYY-MM-DD, set whenever reps or target change), rest_s (seconds), note (a short coaching cue), kind ("warmup" for warm-up exercises, otherwise leave it out), group (a short label such as "s1" that neighbouring items share when they are done as a superset, otherwise leave it out). Limits the app applies to every plan: sets 1 to 8, at most 10 items on a day, rest_s 0 to 600, and no more than 7 days; keep to them.';
   const EXERCISE_DOC = 'set, collection "' + DB + '/exercises", doc_id the lowercase hyphenated name, data {"name", "group" (Back, Chest, Shoulders, Arms, Legs, Core or Other), "category": "strength" ("cardio" for cardio), "unit" (kg, stack, bw, assist or min), "load_basis" ("total" or "per_side", kg only), "better": "higher", "per_side": false, "rest_s": 90, "shoulder": null, "library_id": null}';
   const applyLines = (ids) => {
     const have = ids.filter((id) => S.templates[id]);
@@ -7232,6 +7249,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     o.push('If you cannot write to the database, give only the Plan changes list and I will apply it. If you did write, say in one line what you changed.', '');
     return o;
   };
+  // a person whose Claude is connected does not need to paste a plan or a log
+  const connLine = () => (window.YC_WEB && CONN.apps.length ? 'Yes Coach is connected to my Claude: if you have the connector, read my plan with get_plan and my log with get_sessions instead of relying on this text.' : '');
   const planData = (ids) => {
     const have = ids.filter((id) => S.templates[id]);
     if (!have.length) return [];
@@ -7246,6 +7265,32 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     o.push('Exercise ids: ' + exIds.map((x) => { const e = S.exercises[x] || {}; return x + ' = ' + (e.name || x) + ' (' + (unitWord(e) || 'bodyweight') + ')'; }).join('; ') + '.', '');
     return o;
   };
+  // sessions before `before`, one line per week: how many, and the best set of the exercises done most
+  const weeklyLog = (before) => {
+    const weeks = new Map();
+    sessionsSorted().forEach((x) => {
+      if (x.date >= before) return;
+      const sets = Object.values(x.sets || {}).filter((st) => st && isDone(st) && countsAsWork(st));
+      if (!sets.length) return;
+      const wk = addDays(x.date, -WEEKDAYS.indexOf(isoDow(x.date))); // the Monday of that week
+      const w = weeks.get(wk) || { n: 0, ex: new Map() };
+      w.n += 1;
+      sets.forEach((st) => {
+        const e = S.exercises[st.ex] || { name: exName(st.ex) };
+        const o = w.ex.get(st.ex) || { name: e.name, n: 0, best: null, e };
+        o.n += 1;
+        const better = !o.best || (e.unit === 'assist' ? st.load < o.best.load : (st.load || 0) > (o.best.load || 0) || ((st.load || 0) === (o.best.load || 0) && (st.reps || 0) > (o.best.reps || 0)));
+        if (better) o.best = st;
+        w.ex.set(st.ex, o);
+      });
+      weeks.set(wk, w);
+    });
+    return [...weeks.keys()].sort().map((wk) => {
+      const w = weeks.get(wk);
+      const top = [...w.ex.values()].sort((a, b) => b.n - a.n).slice(0, 6).map((o) => o.name + ' ' + setText(o.best, o.e).replace(/ \(.*\)$/, ''));
+      return '- Week of ' + wk + ': ' + plural(w.n, 'session') + '. ' + top.join('; ') + '.';
+    });
+  };
   const buildExportText = () => {
     const out = [];
     out.push('# Training review request', '');
@@ -7257,7 +7302,10 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     out.push('4. A concrete plan for the next two weeks: exercises, sets, reps and starting loads.');
     out.push('5. Exercise order: for the latest days, was the order I did the exercises in the right one for that day, and why? The log lists each day in the order I did them. Say what order each day should use.');
     out.push('6. Questions you need answered before you are confident.');
-    out.push('If something in the plan is a mistake, say so instead of agreeing with it.', '');
+    out.push('If something in the plan is a mistake, say so instead of agreeing with it.');
+    if (connLine()) out.push(connLine());
+    if (replyLine()) out.push(replyLine());
+    out.push('');
     out.push.apply(out, applyLines(templatesSorted().map((t) => t.id)));
     out.push('Exported ' + today() + '.', '');
     out.push('## About the lifter', '', [profileLine(), exportCtx.trim() ? 'Notes: ' + exportCtx.trim() : ''].filter(Boolean).join('\n') || '(nothing added)', '');
@@ -7299,7 +7347,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (ts.length) {
       out.push('## Training days', '');
       ts.forEach((t) => {
-        out.push('### ' + t.name + ' (' + (t.weekday || '') + ', ' + (t.focus || '') + ')');
+        out.push('### ' + t.name + ([t.weekday, t.focus].filter(Boolean).length ? ' (' + [t.weekday, t.focus].filter(Boolean).join(', ') + ')' : ''));
         (t.items || []).forEach((it) => out.push('- ' + exName(it.ex) + ': ' + it.sets + ' x ' + it.reps + (it.target ? ' at ' + withUnit(it.target, unitWord(S.exercises[it.ex])) : '')));
         out.push('');
       });
@@ -7313,9 +7361,13 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       });
       out.push('');
     }
-    const lg = logText();
+    const lgAll = logText();
+    const cutoff = addDays(today(), -84);
+    const lg = lgAll.filter((r) => r.date >= cutoff);
+    const early = weeklyLog(cutoff);
+    if (early.length) out.push('## Earlier training, one line per week', '', 'Sessions before the last 12 weeks, as the best set of each exercise that week.', ...early, '');
     if (lg.length) {
-      out.push('## Training log, oldest first', '');
+      out.push('## Training log' + (early.length ? ', last 12 weeks, oldest first' : ', oldest first'), '');
       lg.forEach((r) => { out.push('### ' + r.date + ' · ' + r.split + ' day' + (r.note ? ' · ' + r.note : '')); out.push(r.text, ''); });
     }
     out.push.apply(out, planData(templatesSorted().map((t) => t.id)));
@@ -7329,7 +7381,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const items = sessionItems({ date, tpl: tplId, sid });
     const d = new Date(date + 'T12:00:00');
     const out = ['# ' + (t.name || doc.label || 'Workout') + ', ' + isoDow(date) + ' ' + dm(date) + ' ' + d.getFullYear(), ''];
-    out.push('Please review this workout as my coach. ' + COACH_VOICE + ' Say what went well, what to change, and give concrete weights and reps for next time. Also judge the order I did the exercises in (see Order I did them in): was it the right order for this day, and why, and what order should I use next time?');
+    out.push('Please review this workout as my coach. ' + COACH_VOICE + ' Say what went well, what to change, and give concrete weights and reps for next time. Also judge the order I did the exercises in (see Order I did them in): was it the right order for this day, and why, and what order should I use next time?' + (replyLine() ? ' ' + replyLine() : ''));
+    if (connLine()) out.push(connLine());
     out.push('Units: kg is the total weight (bar and both dumbbells counted), kg/side is per side or per arm, pin is a machine stack number (compare only within that machine), kg assist is help on an assisted machine (lower is better). Reps like 3.75 mean a partial last rep.', '');
     out.push.apply(out, applyLines(tplId ? [tplId] : []));
     if (profileLine()) out.push('About me: ' + profileLine());
@@ -7425,9 +7478,10 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const esc = (v) => { if (v === null || v === undefined) return ''; const s = String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     return cols.join(',') + '\n' + rows.map((r) => cols.map((c) => esc(r[c])).join(',')).join('\n') + '\n';
   };
-  const paintExport = () => {
+  const paintExport = (again) => {
     const out = $('#ex-out');
     const text = buildExportText();
+    if (again !== true) connInfo().then(() => paintExport(true)).catch(() => {}); // the line for a connected person needs to know it first
     if (out.value !== text) out.value = text;
     $('#ex-size').textContent = text.split('\n').length + ' lines, ' + Math.max(1, Math.round(text.length / 1000)) + ' kB';
     if (document.activeElement !== $('#ex-ctx')) $('#ex-ctx').value = exportCtx;
@@ -7509,7 +7563,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     step('Build training days that fit ' + [pr.days_per_week ? plural(pr.days_per_week, 'day') + ' a week' : '', pr.session_length ? 'sessions of ' + LENGTH_PLAN[pr.session_length] : ''].filter(Boolean).join(' and ') + (pr.days_per_week || pr.session_length ? '' : 'my week') + ': the split, the exercises in order, sets, reps, rest and a starting load for each. ' + (data ? 'Take starting loads from my recent numbers, a little under my recent best, so I can build up.' : 'Without history, give a starting load I can test safely and say how to adjust it after the first session.') + (exportCtx.trim() ? ' Take my notes about my body into account.' : ''));
     step('Place the days in a weekly schedule.');
     step('List the questions you need answered before you are confident.');
-    o.push('If something in ' + (data ? 'my history or my wishes' : 'my wishes') + ' is a bad idea, say so instead of going along with it.', '');
+    o.push('If something in ' + (data ? 'my history or my wishes' : 'my wishes') + ' is a bad idea, say so instead of going along with it.' + (replyLine() ? ' ' + replyLine() : ''), '');
     if (data) {
       o.push('## The format of my export', '', p.format);
       o.push('Ignore warm-ups when judging strength. Write every load in kg in Yes Coach (1 lb = 0.4536 kg, round to the nearest 0.5). Exercise names differ between apps: match each to the closest common name and tell me which ones you were unsure of.', '');
@@ -7685,7 +7739,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (!sample) throw { code: 'unavailable' };
     return sample.json(prompt, { modelTier: tier, cache: false, signal: W && W.ctl ? W.ctl.signal : undefined });
   };
-  const libLine = (l) => l.id + ' | ' + l.name + ' | ' + l.group + ' | ' + l.equipment + (l.shoulder === 'skip' ? ' | hard on shoulders' : '');
+  const libLine = (l) => l.id + ' | ' + l.name + ' | ' + l.group + (l.shoulder === 'skip' ? ' | hard on shoulders' : '');
   const LIB_LIST = LIB.map(libLine).join('\n');
   // What each place has. An exercise fits when one of its "or" options needs only these things.
   const PLACE_KIT = {
@@ -7705,50 +7759,59 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const l = I && code !== 'en' ? I.langs.find((x) => x.code === code) : null;
     return l ? 'Write the summary, the day names, the focus and the notes in ' + l.english + '. Keep the JSON keys and the exercise ids as they are.' : '';
   };
+  const replyLine = () => { const l = REVIEW_LANGS[window.YC_I18N ? window.YC_I18N.current() : 'en']; return l ? 'Reply in ' + l + '.' : ''; };
+  // The request for an AI: data first in tags, the person's request last, the answer shape with placeholders (a filled-in example gets copied).
   const planPrompt = () => {
     const p = W.profile;
     const unmatched = W.rows ? [...new Set(W.rows.map((r) => r.ex))].filter((n) => !libMatch(n)).slice(0, 80) : [];
-    const ask = W.chat.length ? String(W.chat[W.chat.length - 1].ask || '') : '';
+    const last = W.chat.length ? W.chat[W.chat.length - 1] : null;
+    const ask = last ? String(last.ask || '') : '';
     const fixMode = /^Fix what the app's check found/.test(ask); // a list of findings: change only those
-    const o = [W.adjust ? 'Adjust the current training plan of a Yes Coach user (a workout tracker). Keep what works; change what they ask for and what their progress shows needs changing. Keep the name of every day that stays, and keep their schedule unless they ask otherwise or the plan really needs it.' : 'Build a first training plan for Yes Coach, a workout tracker.', ''];
-    o.push('## The lifter', profileLine(p) || 'No details given.', W.notes ? 'Notes about their body: ' + W.notes : '', '');
+    const tag = (name, body, attrs) => ['<' + name + (attrs ? ' ' + attrs : '') + '>', body, '</' + name + '>', ''];
+    const o = [(W.adjust ? 'Adjust the current training plan of a Yes Coach user (a workout tracker). Keep what works; change what they ask for and what their progress shows needs changing. Keep the name of every day that stays, and keep their schedule unless they ask otherwise or the plan really needs it.' : 'Build a first training plan for Yes Coach, a workout tracker.') + ' Reply with one JSON object and nothing else.', ''];
+    o.push(...tag('lifter', [profileLine(p) || 'No details given.', W.notes ? 'Notes about their body: ' + W.notes : ''].filter(Boolean).join('\n')));
     const sch = W.adjust ? scheduleForAI() : null;
-    o.push('## Their wishes', (sch ? 'Sessions a week: ' + sch.per + ' in their schedule' + (p.days_per_week && Number(p.days_per_week) !== sch.per ? ' (their profile says ' + p.days_per_week + ')' : '') : 'Days a week: ' + (p.days_per_week || 'not given, choose 3')) + '. Session length: ' + (p.session_length ? LENGTH_PLAN[p.session_length] : 'not given, plan about 60 minutes') + '. Where: ' + (WHERE_LINE[p.where] || 'not given, assume a normal gym') + '.', '');
-    if (sch) o.push('## Their schedule', sch.text, '');
-    if (W.adjust) o.push('## Their progress, last 3 months', adjustProgress(), '');
-    else o.push('## Their history', W.rows ? historySummary(W.rows) : W.file && W.src === 'other' ? 'Their raw export (one row per set; read the columns from the header):\n' + W.file.text.slice(0, 60000) : 'None. They are starting fresh: the first week is for finding their weights (see the rules), and the summary should say so.', '');
+    o.push(...tag('wishes', (sch ? 'Sessions a week: ' + sch.per + ' in their schedule' + (p.days_per_week && Number(p.days_per_week) !== sch.per ? ' (their profile says ' + p.days_per_week + ')' : '') : 'Days a week: ' + (p.days_per_week || 'not given, choose 3')) + '. Session length: ' + (p.session_length ? LENGTH_PLAN[p.session_length] : 'not given, plan about 60 minutes') + '. Where: ' + (WHERE_LINE[p.where] || 'not given, assume a normal gym') + '.'));
+    if (sch) o.push(...tag('schedule', sch.text));
+    if (W.adjust) o.push(...tag('progress', adjustProgress(), 'period="last 3 months"'));
+    else o.push(...tag('history', W.rows ? historySummary(W.rows) : W.file && W.src === 'other' ? 'Their raw export (one row per set; read the columns from the header):\n' + W.file.text.slice(0, 60000) : 'None. They are starting fresh: the first week is for finding their weights (see the rules), and the summary should say so.'));
     const keep = new Set();
     if (W.rows) W.rows.forEach((r) => { const id = libMatch(r.ex); if (id) keep.add(id); });
     if (W.adjust) currentPlanForAI().days.forEach((d) => d.items.forEach((it) => keep.add(it.ex)));
-    o.push('## Exercises you may use (id | name | group | equipment)', libListFor(p.where, keep), '');
+    o.push(...tag('exercise_list', libListFor(p.where, keep), 'format="id | name | group"'));
     if (W.adjust) {
       const own = Object.entries(S.exercises).filter(([id]) => !libOfEx(id));
-      if (own.length) o.push('## Their own exercises (not in the list; use them as "ex:<id>")', own.map(([id, e]) => 'ex:' + id + ' | ' + e.name + ' | ' + (e.group || '')).join('\n'), '');
+      if (own.length) o.push(...tag('own_exercises', own.map(([id, e]) => 'ex:' + id + ' | ' + e.name + ' | ' + (e.group || '')).join('\n'), 'note="not in the list; write them as ex:<id>"'));
     }
-    if (W.chat.length) o.push(W.adjust && W.chat.length === 1 ? '## Their current plan' : W.local && W.chat.length === 1 ? '## The starting plan Yes Coach made for them' : '## Your previous plan', JSON.stringify(W.chat[W.chat.length - 1].plan), '', '## What they want changed', W.chat[W.chat.length - 1].ask, '');
-    o.push('## Rules');
+    if (last) o.push(...tag(W.adjust && W.chat.length === 1 ? 'current_plan' : W.local && W.chat.length === 1 ? 'starting_plan' : 'previous_plan', JSON.stringify(last.plan)));
+    const rules = [];
     // the rules of PLAN_MAKER.md: the app runs plancheck.js on the answer and shows or sends back what fails
     const dpw = Number(p.days_per_week) || 3;
     const band = window.YC_PLANCHECK ? window.YC_PLANCHECK.bandsFor(p.experience, p.goal) : { major: [10, 16], small: [6, 10] };
     const len = p.session_length || 'medium';
-    if (fixMode) o.push('- Change only what the list under "What they want changed" names. Every other exercise stays exactly as it is: the same sets, reps, target, rest and note. The days, their names and their order stay; to fix how often a muscle is trained or how many sets one session has, move or add exercises between the days. The rules below are for what you change.');
-    o.push('- The app checks the plan against these rules and sends back what fails, so build it to pass them.');
-    if (!fixMode) o.push('- Split for ' + dpw + ' training days a week: ' + ({ 1: 'one full-body day', 2: 'two full-body days', 3: 'three full-body days (with years of training: upper, lower, full body)', 4: 'upper, lower, upper, lower', 5: 'upper, lower, push, pull, legs', 6: 'push, pull, legs, twice', 7: 'push, pull, legs, twice, and an easy day (walking or cycling)' }[Math.min(7, Math.max(1, dpw))]) + '. Every major muscle at least twice a week when there are 3 or more training days. Never the same muscles heavy on two days that follow each other in the order of the days.');
-    o.push('- Weekly volume in hard sets per muscle (a set counts 1 for the muscles an exercise mainly trains, 0.5 for the ones it helps): chest, back, quads and hamstrings ' + band.major[0] + ' to ' + band.major[1] + '; biceps, triceps, side delts, rear delts and calves ' + band.small[0] + ' to ' + band.small[1] + '. At most 10 hard sets for one muscle in one session. At least as many pulling sets (rows, pull-ups, pulldowns, face pulls) as pressing sets.');
-    o.push('- Every week must have a squat or leg press, a hinge (deadlift, hip thrust or back extension), a press and a row, pull-up or pulldown. Then, while the session length allows: an overhead press (not with a shoulder problem), a leg curl, direct work for biceps, triceps, side delts, rear delts and calves, and core.');
-    o.push('- Each session (' + ({ short: 'about 45 minutes: 4 or 5 exercises, about 12 to 16 hard sets', medium: 'about 60 minutes: 5 or 6 exercises, about 16 to 20 hard sets', long: 'about 90 minutes: 6 to 8 exercises, about 20 to 26 hard sets' }[len] || 'about 60 minutes: 5 or 6 exercises') + ') in this order: main lift, other compound lifts, isolation, core.');
-    o.push('- Reps as a range for every weighted exercise, never one number: the main lift "' + ({ new: '8 to 10', years: '5 to 8' }[p.experience] || '6 to 10') + '" with rest_s 150 to 180, other compound lifts "8 to 12" with rest_s 90 to 120, isolation "10 to 15" ("12 to 20" for calves and side delts) with rest_s 60 to 90, core "10 to 15" or "30 to 45 s". The app adds reps before weight.');
-    o.push('- A warm-up exercise (a mobility drill, easy cardio) gets "warmup": true; it is not counted and gets no next weight. A drill they log with a weight and build up (shoulder rehab, for one) is work, not a warm-up. Do not write warm-up sets as working sets: the app adds ramp-up sets itself.');
-    o.push('- Only use exercise ids from the list, and only equipment they have. Leave out exercises marked hard on shoulders if their notes mention a shoulder.');
-    if (W.adjust) o.push('- target: for an exercise that stays, copy its current target as it is; the app moves the weight on from their log. For an exercise new to the plan: about 90% of the recent best set of that lift or a similar one they have done, at the planned reps, or "" when there is none. A load is a weight that exists at their gym: round it to the usual jump (2.5 kg for barbells and cables, 2 kg for dumbbells). Use "" for bodyweight work and for machines with numbered pins.');
-    else o.push('- target is the starting load in kg as a plain number in a string ("60"). With history: start each lift at about 90% of the load of its recent best set, at the planned reps, so the first weeks leave 2 to 3 reps in reserve; for a lift they have not done, scale from a similar lift they have done, or leave it "". Without history: never guess loads from age, sex or bodyweight; use "" and make that exercise\'s note a calibration cue such as "First session: find a weight you could lift about 12 times, then do 10". Use "" for bodyweight work and for machines with numbered pins. A load is a weight that exists at their gym: round it to their weight step when they gave one, else to the usual jump (2.5 kg for barbells and cables, 5 kg for barbell leg lifts, 2 kg for dumbbells), and raise a weight by one step at a time.');
-    o.push('- reps is text such as "8 to 12", "10 to 15 per arm", "max", "30 to 45 s". rest_s is rest in seconds. note is one short cue on how to do the exercise, or null: no weights, reps, dates or "hold until" in a note.');
-    o.push('- kind is Push (chest, shoulders, triceps), Pull (back, biceps), Legs, or Other for full-body or mixed days.');
-    if (sch && sch.logged != null && sch.logged < sch.per * 0.7 && !fixMode) o.push('- They log about ' + sch.logged + ' sessions a week against ' + sch.per + ' in their schedule. Fit the plan to what they do: fewer days, each a fuller session, so every major muscle still gets trained twice a week where it fits; say so in the summary.');
-    if (W.notes) o.push('- If their notes describe pain in daily life, the summary says in one sentence that a physiotherapist should look at it.');
-    if (unmatched.length) o.push('- mapping: for each of these names from their old app, the matching exercise id from the list, or null when nothing matches: ' + unmatched.map((n) => JSON.stringify(n)).join(', '));
-    if (answerLang()) o.push('- ' + answerLang());
-    o.push('', 'Answer with JSON only, in this shape:', '{"summary": "2 or 3 sentences on why this plan suits them", "days": [{"name": "Push A", "kind": "Push", "focus": "a few words", "items": [{"ex": "l292", "sets": 1, "reps": "5 min", "target": "", "rest_s": 0, "note": null, "warmup": true}, {"ex": "l04", "sets": 3, "reps": "6 to 10", "target": "60", "rest_s": 150, "note": "short cue"}]}], "weekdays": ["Mon", "Wed", "Fri"]' + (unmatched.length ? ', "mapping": {"old name": "l04"}' : '') + '}');
+    if (fixMode) rules.push('Change only what the list under "request" names. Every other exercise stays exactly as it is: the same sets, reps, target, rest and note. The days, their names and their order stay; to fix how often a muscle is trained or how many sets one session has, move or add exercises between the days. The rules below are for what you change.');
+    rules.push('The app checks the plan against these rules and sends back what fails, so build it to pass them.');
+    if (!W.adjust) rules.push('Split for ' + dpw + ' training days a week: ' + ({ 1: 'one full-body day', 2: 'two full-body days', 3: 'three full-body days (with years of training: upper, lower, full body)', 4: 'upper, lower, upper, lower', 5: 'upper, lower, push, pull, legs', 6: 'push, pull, legs, twice', 7: 'push, pull, legs, twice, and an easy day (walking or cycling)' }[Math.min(7, Math.max(1, dpw))]) + '. Every major muscle at least twice a week when there are 3 or more training days. Never the same muscles heavy on two days that follow each other in the order of the days.');
+    else if (!fixMode) rules.push('Keep the current split and the number of days unless the request or a finding needs a change. Every major muscle at least twice a week when there are 3 or more training days. Never the same muscles heavy on two days that follow each other in the order of the days.');
+    rules.push('Weekly volume in hard sets per muscle (a set counts 1 for the muscles an exercise mainly trains, 0.5 for the ones it helps): chest, back, quads and hamstrings ' + band.major[0] + ' to ' + band.major[1] + '; biceps, triceps, side delts, rear delts and calves ' + band.small[0] + ' to ' + band.small[1] + '. At most 10 hard sets for one muscle in one session. At least as many pulling sets (rows, pull-ups, pulldowns, face pulls) as pressing sets.');
+    rules.push('Every week must have a squat or leg press, a hinge (deadlift, hip thrust or back extension), a press and a row, pull-up or pulldown. Then, while the session length allows: an overhead press (not with a shoulder problem), a leg curl, direct work for biceps, triceps, side delts, rear delts and calves, and core.');
+    rules.push('Each session (' + ({ short: 'about 45 minutes: 4 or 5 exercises, about 12 to 16 hard sets', medium: 'about 60 minutes: 5 or 6 exercises, about 16 to 20 hard sets', long: 'about 90 minutes: 6 to 8 exercises, about 20 to 26 hard sets' }[len] || 'about 60 minutes: 5 or 6 exercises') + ') in this order: main lift, other compound lifts, isolation, core.');
+    rules.push('Reps as a range for every weighted exercise, never one number: the main lift "' + ({ new: '8 to 10', years: '5 to 8' }[p.experience] || '6 to 10') + '" with rest_s 150 to 180, other compound lifts "8 to 12" with rest_s 90 to 120, isolation "10 to 15" ("12 to 20" for calves and side delts) with rest_s 60 to 90, core "10 to 15" or "30 to 45 s". The app adds reps before weight.');
+    rules.push('A warm-up exercise (a mobility drill, easy cardio) gets "warmup": true; it is not counted and gets no next weight. A drill they log with a weight and build up (shoulder rehab, for one) is work, not a warm-up. Do not write warm-up sets as working sets: the app adds ramp-up sets itself.');
+    rules.push('Only use exercise ids from the list, and only equipment they have. Leave out exercises marked hard on shoulders if their notes mention a shoulder.');
+    if (W.adjust) rules.push('target: for an exercise that stays, copy its current target as it is; the app moves the weight on from their log. For an exercise new to the plan: about 90% of the recent best set of that lift or a similar one they have done, at the planned reps, or "" when there is none. A load is a weight that exists at their gym: round it to the weight step listed with that exercise in their progress, else to the usual jump (2.5 kg for barbells and cables, 2 kg for dumbbells). Use "" for bodyweight work and for machines with numbered pins.');
+    else rules.push('target is the starting load in kg as a plain number in a string ("60"). With history: start each lift at about 90% of the load of its recent best set, at the planned reps, so the first weeks leave 2 to 3 reps in reserve; for a lift they have not done, scale from a similar lift they have done, or leave it "". Without history: never guess loads from age, sex or bodyweight; use "" and make that exercise\'s note a calibration cue such as "First session: find a weight you could lift about 12 times, then do 10". Use "" for bodyweight work and for machines with numbered pins. A load is a weight that exists at their gym: round it to their weight step when they gave one, else to the usual jump (2.5 kg for barbells and cables, 2 kg for dumbbells), and raise a weight by one step at a time.');
+    rules.push('reps is text such as "8 to 12", "10 to 15 per arm", "max", "30 to 45 s". rest_s is rest in seconds. note is one short cue on how to do the exercise, or null: no weights, reps, dates or "hold until" in a note.');
+    rules.push('kind is Push (chest, shoulders, triceps), Pull (back, biceps), Legs, or Other for full-body or mixed days.');
+    rules.push('weekdays: the days they can train, as English three-letter codes (Mon, Tue, Wed, Thu, Fri, Sat, Sun), not translated.');
+    rules.push('Do not ask questions. If something is unclear or missing, choose, and say in the summary what you assumed.');
+    if (sch && sch.logged != null && sch.logged < sch.per * 0.7 && !fixMode) rules.push('They log about ' + sch.logged + ' sessions a week against ' + sch.per + ' in their schedule. Fit the plan to what they do: fewer days, each a fuller session, so every major muscle still gets trained twice a week where it fits; say so in the summary.');
+    if (W.notes) rules.push('If their notes describe pain in daily life, the summary says in one sentence that a physiotherapist should look at it.');
+    if (unmatched.length) rules.push('mapping: for each of these names from their old app, the matching exercise id from the list, or null when nothing matches: ' + unmatched.map((n) => JSON.stringify(n)).join(', '));
+    if (answerLang()) rules.push(answerLang());
+    o.push(...tag('rules', rules.map((r) => '- ' + r).join('\n')));
+    if (last) o.push(...tag('request', ask));
+    o.push('Answer with JSON only, in this shape (replace every part in angle brackets):', '{"summary": "<2 or 3 sentences on ' + (W.adjust ? 'what you changed and why' : 'why this plan suits them') + '>", "days": [{"name": "<day name>", "kind": "<Push, Pull, Legs or Other>", "focus": "<a few words>", "items": [{"ex": "<id from the list>", "sets": "<number>", "reps": "<for example 8 to 12>", "target": "<kg as text, or empty>", "rest_s": "<seconds>", "note": "<short cue or null>"}]}], "weekdays": ["<Mon>"]' + (unmatched.length ? ', "mapping": {"<old name>": "<id from the list>"}' : '') + '}');
     return o.filter((x) => x !== '').join('\n');
   };
   // ---- adjusting the current plan: what the coach gets, and what changes
@@ -7795,7 +7858,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const logged = loggedPerWeek();
     const text = (m.mode === 'fixed'
       ? 'A fixed week: ' + WEEKDAYS.filter((w) => m.week[w]).map((w) => w + ' ' + (S.templates[m.week[w]] || {}).name).join(', ') + '.'
-      : 'A rotation: the days come in this order, then start again: ' + order.map(name).join(', ') + '. About ' + per + ' sessions a week, on any of ' + m.days.join(', ') + '. The app keeps this order: a day that stays keeps its places in it, a new day is added once at the end; weekdays in your answer are the days they can train.')
+      : 'A rotation: the days come in this order, then start again: ' + order.map(name).join(', ') + '. About ' + per + ' sessions a week, on any of ' + m.days.join(', ') + '. The app keeps this order: a day that stays keeps its places in it, a new day is added once at the end.')
       + (logged != null ? ' Over the last weeks they logged about ' + logged + ' sessions a week.' : '');
     return { per, logged, text };
   };
@@ -7803,11 +7866,17 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const m = schedModel();
     return { weekdays: trainWeekdays(m), days: planDayIds().map((id) => { const t = S.templates[id]; return { name: t.name, kind: t.kind || 'Other', focus: t.focus || '', items: (t.items || []).map((it) => ({ ex: planIdOf(it.ex), sets: it.sets, reps: it.reps, target: it.target || '', rest_s: it.rest_s == null ? 90 : it.rest_s, note: it.note || null, ...(it.kind === 'warmup' ? { warmup: true } : {}) })) }; }) };
   };
+  // the weight step of a lifted exercise and where it comes from, so a new load can be rounded to a weight that exists
+  const stepNote = (r) => {
+    if (!window.YC_PROGRESSION || !['kg', 'stack', 'assist'].includes(r.unit)) return '';
+    const i = incInfo(r.id);
+    return ', weight_step ' + num(i.inc) + ' (' + ({ set: 'their own setting', log: 'from their log', usual: 'usual for the equipment' }[i.from] || i.from) + ')';
+  };
   const adjustProgress = () => {
     const rows = progressRows(addDays(today(), -91));
     const t = totals(flatten(), addDays(today(), -91));
     if (!rows.length) return 'No sessions logged in the last 3 months.';
-    return [t.sessions + ' sessions since ' + dm(t.first) + '. The trend is a line fitted through every session, so it can differ from first to latest.'].concat(rows.map((r) => '- ' + r.exercise + ' (' + r.group + '): ' + r.firstLabel + ' to ' + r.latestLabel + ', best ' + r.bestLabel + ', ' + r.sessions + ' sessions' + (r.trend ? ', trend ' + r.changeLabel + ' (' + TREND_WORD[r.trend] + ')' : ''))).join('\n');
+    return [t.sessions + ' sessions since ' + dm(t.first) + '. The trend is a line fitted through every session, so it can differ from first to latest.'].concat(rows.map((r) => '- ' + r.exercise + ' (' + r.group + '): ' + r.firstLabel + ' to ' + r.latestLabel + ', best ' + r.bestLabel + ', ' + r.sessions + ' sessions' + (r.trend ? ', trend ' + r.changeLabel + ' (' + TREND_WORD[r.trend] + ')' : '') + stepNote(r))).join('\n');
   };
   const ownPlanEx = (v) => { const t = String(v == null ? '' : v).trim(); return t.startsWith('ex:') && S.exercises[t.slice(3)] ? t : null; };
   const planDiff = (base, next) => {
@@ -7902,26 +7971,117 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     } else r = PC.check({ perWeek: plan.weekdays.length || plan.days.length, days: plan.days }, { lookup: planLookup, experience: p.experience, goal: p.goal, length: p.session_length, shoulder });
     return r.findings.filter((f) => f.level !== 'info');
   };
-  const fixRequest = (bad) => 'Fix what the app\'s check found in this plan, and keep the rest:\n' + bad.map((f) => '- ' + f.text).join('\n');
+  // What goes back to the AI: errors first, at most the 3 the card shows, the rest left alone; names it did not recognise are listed
+  const fixRequest = (bad, dropped) => {
+    const list = bad.slice().sort((x, y) => (y.level === 'error') - (x.level === 'error')).slice(0, 3);
+    const lines = list.map((f) => '- ' + f.text);
+    if (dropped && dropped.length) lines.push('- Not recognised, so left out of your answer: ' + dropped.join(', ') + '. Use ids from the exercise list.');
+    return 'Fix what the app\'s check found in this plan, and keep the rest:\n' + lines.join('\n') + '\nDo these; leave the other findings alone.';
+  };
+  // weekday names in the app's languages (full and short, without accents) to the app's codes
+  const WD_NAMES = {
+    Mon: 'mon monday ma maandag mo montag lun lunes lundi lunedi', Tue: 'tue tues tuesday di dinsdag dienstag mar martes mardi martedi',
+    Wed: 'wed wednesday wo woensdag mi mittwoch mie miercoles mer mercredi mercoledi', Thu: 'thu thur thurs thursday do donderdag donnerstag jue jueves jeu jeudi gio giovedi',
+    Fri: 'fri friday vr vrijdag fr freitag vie viernes ven vendredi venerdi', Sat: 'sat saturday za zaterdag sa samstag sab sabado sam samedi sabato',
+    Sun: 'sun sunday zo zondag so sonntag dom domingo dim dimanche domenica',
+  };
+  const WD_LOOKUP = new Map(Object.entries(WD_NAMES).flatMap(([k, v]) => v.split(' ').map((w) => [w, k])));
+  const weekdayOf = (v) => WD_LOOKUP.get(String(v == null ? '' : v).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '')) || null;
+  // a load an AI wrote: a plain number (kg), or pounds converted; anything else is dropped. Returns [kg text, what happened]
+  const cleanLoad = (v) => {
+    if (v == null || v === '') return ['', null];
+    const t = String(v).trim().replace(',', '.');
+    let m = t.match(/^(\d+(?:\.\d+)?)\s*(?:kg|kgs)?$/i);
+    if (m) return [String(Number(m[1])).slice(0, 20), null];
+    m = t.match(/^(\d+(?:\.\d+)?)\s*(?:lb|lbs|pounds?)$/i);
+    if (m) return [String(Math.round(Number(m[1]) * 0.45359237 * 2) / 2), 'lb'];
+    return ['', 'drop'];
+  };
   const cleanPlan = (p) => {
+    const dropped = [];
+    const notes = [];
     const days = (Array.isArray(p && p.days) ? p.days : []).slice(0, 7).map((d, i) => ({
       name: String((d && d.name) || 'Day ' + (i + 1)).slice(0, 40),
       kind: ['Push', 'Pull', 'Legs', 'Other'].includes(d && d.kind) ? d.kind : 'Other',
       focus: String((d && d.focus) || '').slice(0, 80),
-      items: (Array.isArray(d && d.items) ? d.items : []).map((it) => (it && typeof it === 'object' ? Object.assign({}, it, { ex: ownPlanEx(it.ex) || libId(it.ex || it.id || it.exercise || it.name) }) : null)).filter((it) => it && it.ex).slice(0, 10).map((it) => ({
-        ex: it.ex, sets: intIn(it.sets, 1, 8, 3), reps: String(it.reps || '10').slice(0, 20), target: it.target == null ? '' : String(it.target).slice(0, 20),
-        rest_s: intIn(it.rest_s, 0, 600, 90), note: it.note ? String(it.note).slice(0, 140) : null,
-        ...(it.kind === 'warmup' || it.warmup === true ? { kind: 'warmup' } : {}),
-      })),
+      items: (Array.isArray(d && d.items) ? d.items : []).map((it) => {
+        if (!it || typeof it !== 'object') return null;
+        const raw = it.ex || it.id || it.exercise || it.name;
+        const ex = ownPlanEx(it.ex) || libId(raw);
+        if (!ex) { if (raw != null && raw !== '') dropped.push(String(raw).slice(0, 40)); return null; }
+        return Object.assign({}, it, { ex });
+      }).filter(Boolean).slice(0, 10).map((it) => {
+        const [target, what] = cleanLoad(it.target);
+        if (what === 'lb') notes.push(planExName(it.ex) + ': ' + String(it.target).trim() + ' is about ' + target + ' kg.');
+        else if (what === 'drop') notes.push(planExName(it.ex) + ': the weight "' + String(it.target).slice(0, 20) + '" is not a number in kg, so it is left empty.');
+        return {
+          ex: it.ex, sets: intIn(it.sets, 1, 8, 3), reps: String(it.reps || '10').slice(0, 20), target,
+          rest_s: intIn(it.rest_s, 0, 600, 90), note: it.note ? String(it.note).slice(0, 140) : null,
+          ...(it.kind === 'warmup' || it.warmup === true ? { kind: 'warmup' } : {}),
+        };
+      }),
     })).map((d) => Object.assign(d, { items: fixItems(d.items) })).filter((d) => d.items.length);
     if (!days.length) return null;
-    let wd = [...new Set((Array.isArray(p.weekdays) ? p.weekdays : []).map((x) => String(x).slice(0, 3)).filter((x) => WEEKDAYS.includes(x)))];
-    if (!wd.length) wd = DAY_PATTERNS[W.profile.days_per_week] || DAY_PATTERNS[Math.min(days.length, 7)] || DAY_PATTERNS[3];
+    let wd = [...new Set((Array.isArray(p.weekdays) ? p.weekdays : []).map(weekdayOf).filter(Boolean))];
+    const chosen = !wd.length; // no usable training days in the answer: the app picks them
+    if (chosen) wd = (W.adjust && trainWeekdays(schedModel()).length ? trainWeekdays(schedModel()).slice() : null) || DAY_PATTERNS[W.profile.days_per_week] || DAY_PATTERNS[Math.min(days.length, 7)] || DAY_PATTERNS[3];
     wd.sort((a, b) => WEEKDAYS.indexOf(a) - WEEKDAYS.indexOf(b));
     if (!W.adjust) wd = startOn(wd, addDays(today(), W.start || 0));
     const mapping = {};
     Object.entries((p.mapping && typeof p.mapping === 'object') ? p.mapping : {}).forEach(([k, v]) => { if (LIB_BY_ID.has(v)) mapping[k] = v; });
-    return { days, weekdays: wd, summary: String(p.summary || '').slice(0, 600), mapping };
+    return { days, weekdays: wd, summary: String(p.summary || '').slice(0, 600), mapping, dropped: [...new Set(dropped)].slice(0, 12), notes: notes.slice(0, 6), daysChosen: chosen };
+  };
+  // The answer an AI pasted, to an object with days: a fenced block first, then the first balanced {...} that parses and has days;
+  // trailing commas and curly quotes are forgiven, a bare array is the days. Fails by cause: none, cut (stops in the middle), many, bad.
+  const looseJson = (t) => {
+    try { return JSON.parse(t); } catch (e) { /* repaired below */ }
+    try { return JSON.parse(t.replace(/[“”„]/g, '"').replace(/,\s*([}\]])/g, '$1')); } catch (e) { return undefined; }
+  };
+  const asPlanObj = (v) => (Array.isArray(v) ? (v.length && v.every((x) => x && typeof x === 'object' && !Array.isArray(x)) ? { days: v } : null) : v && typeof v === 'object' && Array.isArray(v.days) ? v : null);
+  const balancedAt = (t, i) => {
+    let depth = 0;
+    let str = false;
+    for (let k = i; k < t.length; k += 1) {
+      const c = t[k];
+      if (str) { if (c === '\\') k += 1; else if (c === '"' || c === '”') str = false; continue; }
+      if (c === '"' || c === '“') str = true;
+      else if (c === '{') depth += 1;
+      else if (c === '}') { depth -= 1; if (!depth) return k; }
+    }
+    return -1;
+  };
+  const readAnswer = (text) => {
+    const t = String(text || '');
+    const found = (list) => { const ok = list.map((c) => asPlanObj(looseJson(c.trim()))).filter(Boolean); return ok; };
+    const fenced = [...t.matchAll(/```[a-zA-Z]*\s*\n?([\s\S]*?)```/g)].map((m) => m[1]);
+    let ok = found(fenced);
+    if (ok.length === 1) return { plan: ok[0] };
+    if (ok.length > 1) return { err: 'many' };
+    const objs = [];
+    let cut = false;
+    let parsed = false;
+    for (let i = t.indexOf('{'); i >= 0; i = t.indexOf('{', i + 1)) {
+      const e = balancedAt(t, i);
+      if (e < 0) { if (/["“]days["”]/.test(t.slice(i))) cut = true; break; }
+      const c = t.slice(i, e + 1);
+      const v = looseJson(c);
+      if (v !== undefined) parsed = true;
+      if (asPlanObj(v)) { objs.push(asPlanObj(v)); i = e; }
+    }
+    if (objs.length === 1) return { plan: objs[0] };
+    if (objs.length > 1) return { err: 'many' };
+    if (cut) return { err: 'cut' };
+    const arr = t.indexOf('[') >= 0 ? t.slice(t.indexOf('['), t.lastIndexOf(']') + 1) : '';
+    const bare = arr ? asPlanObj(looseJson(arr)) : null;
+    if (bare) return { plan: bare };
+    return { err: /["\u201c]days["\u201d]/.test(t) && !parsed ? 'bad' : 'none' };
+  };
+  const ANSWER_ERRORS = {
+    none: ['That answer has no plan. If your AI asked a question, answer it first.', 'Now send the plan as JSON only, in the shape my request asked for.'],
+    cut: ['The answer stops in the middle.', 'Continue: send the whole JSON again, from the start.'],
+    many: ['There is more than one plan in this answer. Paste only the one you want.', 'Send only one plan, as JSON only.'],
+    bad: ['Yes Coach could not read the plan in this answer.', 'Send the plan again as valid JSON only: no comments and no trailing commas.'],
+    empty: ['The plan has no exercise Yes Coach knows.', 'Use only the exercise ids from my list, and send the whole plan again as JSON.'],
   };
 
   // ---- a first plan made in the app, without an AI: starter.js picks the split and the exercises by role, plancheck.js checks it
@@ -8108,9 +8268,11 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     unavailable: 'Claude is not available here. Open Yes Coach while signed in to claude.ai, or copy and paste instead.',
     prompt_too_large: 'Your history is too large to send at once. Copy and paste instead, and attach the file.',
   };
-  const coachError = (e) => COACH_ERRORS[e && e.code] || (['sampling_disabled', 'not_declared', 'session_expired'].includes(e && e.code) ? COACH_ERRORS.unavailable : 'Could not read the plan. Try again.');
+  const coachError = (e) => COACH_ERRORS[e && e.code] || (['sampling_disabled', 'not_declared', 'session_expired'].includes(e && e.code) ? COACH_ERRORS.unavailable : e && e.code === 'empty_plan' ? 'Claude answered, but not with a plan Yes Coach can use. Try again.' : e instanceof SyntaxError ? 'Claude answered, but not in the shape Yes Coach needs. Try again.' : 'Claude did not answer. Try again.');
   // the setup's answers so far, on this device, so a reload or a switch to another app does not lose them
   const DRAFT = 'yc-wiz-draft';
+  const ANSWER_KEY = 'yc-wiz-answer';
+  const hashText = (t) => { let x = 5381; for (let i = 0; i < t.length; i += 1) x = ((x << 5) + x + t.charCodeAt(i)) | 0; return x; };
   const saveDraft = () => {
     if (!W || W.adjust) return;
     const keep = !W.file && ['preview', 'manual'].includes(W.step);
@@ -8118,7 +8280,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     ['days_per_week', 'where', 'experience', 'session_length'].forEach((k) => { if (W.profile[k] != null) pr[k] = W.profile[k]; });
     try { localStorage.setItem(DRAFT, JSON.stringify({ uid: S.uid || '', q: W.q, imp: W.imp, src: W.src, profile: pr, start: W.start, step: keep ? W.step : 'start', plan: keep ? W.plan : null, chat: keep ? W.chat : [], local: W.local })); } catch (e) { /* private mode: no draft */ }
   };
-  const dropDraft = () => { try { localStorage.removeItem(DRAFT); } catch (e) { /* nothing stored */ } };
+  const dropDraft = () => { try { localStorage.removeItem(ANSWER_KEY); localStorage.removeItem(DRAFT); } catch (e) { /* nothing stored */ } };
   const withDraft = (w) => {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch (e) { d = null; }
@@ -8131,7 +8293,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (d.plan && d.step !== 'start') { w.plan = d.plan; w.chat = Array.isArray(d.chat) ? d.chat : []; w.local = !!d.local; w.step = d.step; }
     return w;
   };
-  const newWizard = (preset = {}) => (preset.adjust || preset.src ? (x) => x : withDraft)({ adjust: !!preset.adjust, local: false, q: 0, imp: !!preset.src, ask: preset.ask ? String(preset.ask).slice(0, 2000) : '', start: 0, step: 'start', src: preset.src && WIZ_SOURCES.some(([k]) => k === preset.src) ? preset.src : 'none', file: preset.file || null, rows: null, plan: null, chat: [], msg: '', profile: Object.assign({}, profile()), notes: exportCtx });
+  const newWizard = (preset = {}) => (preset.adjust || preset.src ? (x) => x : withDraft)({ adjust: !!preset.adjust, local: false, q: 0, imp: !!preset.src, ask: preset.ask ? String(preset.ask).slice(0, 2000) : '', fix: Array.isArray(preset.fix) ? preset.fix.slice(0, 12).map((f) => ({ level: f.level, text: String(f.text).slice(0, 300) })) : null, start: 0, step: 'start', src: preset.src && WIZ_SOURCES.some(([k]) => k === preset.src) ? preset.src : 'none', file: preset.file || null, rows: null, plan: null, chat: [], msg: '', profile: Object.assign({}, profile()), notes: exportCtx });
   const openWizard = (preset) => {
     W = newWizard(preset);
     S.wiz = true;
@@ -8204,19 +8366,20 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       wizStep('busy', W.chat.length ? 'Claude is changing the plan…' : 'Claude is building your plan…');
       let plan = cleanPlan(await askCoach(planPrompt()));
       if (!plan) throw { code: 'empty_plan' };
-      // one round of fixing what the check finds; the better answer is kept
+      // one round of fixing what the check finds (and names it did not know); the better answer is kept
       const bad = wizCheck(plan);
-      if (bad.length) {
+      if (bad.length || plan.dropped.length) {
         wizStep('busy', 'Claude is checking the plan…');
-        const again = cleanPlan(await askCoach(planPrompt() + '\n\n## Your answer\n' + JSON.stringify({ summary: plan.summary, days: plan.days, weekdays: plan.weekdays }) + '\n\n## ' + fixRequest(bad) + '\nAnswer with the whole plan again, in the same JSON shape.').catch(() => null));
-        if (again && wizCheck(again).length < bad.length) plan = again;
+        const again = cleanPlan(await askCoach(planPrompt() + '\n\n<your_answer>\n' + JSON.stringify({ summary: plan.summary, days: plan.days, weekdays: plan.weekdays, mapping: plan.mapping }) + '\n</your_answer>\n\n<fix_request>\n' + fixRequest(bad, plan.dropped) + '\nAnswer with the whole plan again, in the same JSON shape.\n</fix_request>').catch(() => null));
+        if (again && wizCheck(again).length + again.dropped.length < bad.length + plan.dropped.length) plan = again;
       }
       W.plan = plan;
+      W.fails = 0;
       wizStep('preview');
     } catch (e) {
       if (e && e.code === 'cancelled') wizStep(W.plan ? 'preview' : 'start');
       else if (e && e.code === 'unavailable' && window.YC_WEB) wizStep('manual');
-      else { if (!(e && e.code)) console.error(e); if (e && e.code === 'bad_file') W.rows = null; wizStep('error', coachError(e)); }
+      else { if (!(e && e.code)) console.error(e); if (e && e.code === 'bad_file') W.rows = null; W.fails = (W.fails || 0) + 1; wizStep('error', coachError(e)); }
     }
   };
   const saveAndClose = async () => {
@@ -8261,25 +8424,48 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     $('#h-intro').textContent = { manual: 'Ask your AI', start: W.adjust ? 'Adjust my plan' : S.root && S.root.intro_seen ? 'Build my plan' : 'Welcome to Yes Coach!', busy: 'Your plan', saving: 'Your plan', error: 'That did not work', preview: 'Your plan' }[W.step];
     const p = W.profile;
     if (W.step === 'start' && W.adjust) {
-      box.append(h('p', '', 'Claude sees your plan, your progress over the last 3 months and your notes about your body. Say what to change, or leave it empty for a check-up.'));
+      const who = window.YC_WEB ? 'Your AI' : 'Claude';
+      const fixing = W.fix && W.fix.length;
+      box.append(h('p', '', fixing ? who + ' gets your plan, what the check found and your notes about your body. Add a note of your own if you like.' : who + ' sees your plan, your progress over the last 3 months and your notes about your body. Say what to change, or leave it empty for a check-up.'));
+      if (fixing) {
+        // the findings are read-only; the box below is the person's own note
+        const fl = h('ul', 'wz-items wz-findings');
+        fl.id = 'wz-findings';
+        W.fix.slice().sort((x, y) => (y.level === 'error') - (x.level === 'error')).slice(0, 3).forEach((f) => fl.append(h('li', f.level === 'error' ? 'bad' : '', f.text)));
+        box.append(fl);
+      }
       const ta = h('textarea', 'nt-text');
       ta.id = 'wz-adjust';
       ta.rows = 3;
       ta.value = W.ask;
-      ta.placeholder = 'For example: my bench has stalled, more leg work, I can only train 3 days, no dips (shoulder).';
-      ta.setAttribute('aria-label', 'What to change in your plan');
+      ta.placeholder = fixing ? 'Your own note (optional). For example: no dips, my shoulder hurts.' : 'For example: my bench has stalled, more leg work, I can only train 3 days, no dips (shoulder).';
+      ta.setAttribute('aria-label', fixing ? 'Your own note' : 'What to change in your plan');
       ta.addEventListener('input', () => { W.ask = ta.value; });
-      const go = btn('skew pop big', 'Ask my AI');
+      const want = () => {
+        const note = ta.value.trim();
+        W.ask = note;
+        if (fixing) return fixRequest(W.fix) + (note ? '\nTheir own note: ' + note : '');
+        return note || 'Nothing specific: check the plan against their progress and improve what needs it.';
+      };
+      const connected = !!CONN.apps.length && !!window.YC_WEB;
+      const go = btn('skew ' + (connected ? '' : 'pop ') + 'big', connected ? 'Copy and paste instead' : 'Ask my AI');
       go.id = 'wz-go';
       go.addEventListener('click', () => {
-        W.ask = ta.value.trim();
         W.baseIds = planDayIds();
-        W.chat = [{ plan: currentPlanForAI(), ask: W.ask || 'Nothing specific: check the plan against their progress and improve what needs it.' }];
+        W.chat = [{ plan: currentPlanForAI(), ask: want() }];
         buildPlan();
       });
       const fr = h('div', 'foot-row');
+      if (connected) {
+        // a Claude that is connected reads the plan and the log itself: no pasting
+        const cl = btn('skew pop big', 'Ask Claude');
+        cl.id = 'wz-claude';
+        cl.addEventListener('click', () => openInClaude(claudePlanRequest(want())));
+        fr.append(cl);
+      }
       fr.append(go, backBtn('Cancel', () => { closeWizard(); goPlan('list'); }));
       box.append(ta, h('p', 'privacy', window.YC_WEB ? 'Yes Coach writes the request, you paste your AI\'s answer back. Nothing changes until you apply it.' : 'Yes Coach asks your own Claude. Nothing changes until you apply it.'), fr);
+      if (window.YC_WEB && !CONN.avail && !W.connAsked) { W.connAsked = true; connInfo().then((c) => { if (W && W.adjust && W.step === 'start' && c.apps.length) renderWizard(true); }).catch(() => {}); }
       return;
     }
     if (W.step === 'start') {
@@ -8386,13 +8572,15 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     }
     if (W.step === 'manual') {
       const prompt = planPrompt();
-      box.append(h('p', '', 'Works with Claude, ChatGPT or any other AI chat.'));
+      const steps = h('ol', 'wz-steps');
+      ['Copy the request.', 'Open your AI app, start a new chat and paste it. Wait for the full answer.', 'Copy the whole answer, come back here and paste it below.'].forEach((t) => steps.append(h('li', '', t)));
+      box.append(steps);
       const ta = h('textarea', 'nt-text ex-out');
       ta.readOnly = true;
       ta.hidden = true;
       ta.setAttribute('aria-label', 'Request for your AI');
-      const copy = btn('skew pop', W.chat.length ? '1. Copy the request' : '1. Copy the request');
-      const msg = h('span', 'note', Math.max(1, Math.round(prompt.length / 1000)) + ' kB, ready to paste.');
+      const copy = btn('skew pop', 'Copy the request');
+      const msg = h('span', 'note', Math.max(1, Math.round(prompt.length / 1000)) + ' kB');
       copy.addEventListener('click', async () => { msg.textContent = (await copyText(prompt, ta)) ? COPIED : COPY_BLOCKED; });
       const fr = h('div', 'ex-acts');
       fr.append(copy, msg);
@@ -8401,28 +8589,46 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       ans.rows = 5;
       ans.placeholder = 'Paste the answer from your AI here.';
       ans.setAttribute('aria-label', 'Answer from your AI');
-      const use = btn('skew', '2. Use this answer');
-      ans.addEventListener('input', () => { use.classList.toggle('pop', !!ans.value.trim()); copy.classList.toggle('pop', !ans.value.trim()); });
+      // the pasted answer survives a reload or a switch to the AI app, as long as the request is the same one
+      const sig = String(hashText(prompt));
+      try { const k = JSON.parse(localStorage.getItem(ANSWER_KEY) || 'null'); if (k && k.uid === (S.uid || '') && k.sig === sig && typeof k.text === 'string') ans.value = k.text; } catch (e) { /* nothing kept */ }
+      const use = btn('skew', 'Use this answer');
+      const toggle = () => { use.classList.toggle('pop', !!ans.value.trim()); copy.classList.toggle('pop', !ans.value.trim()); };
+      toggle();
+      ans.addEventListener('input', () => { toggle(); try { localStorage.setItem(ANSWER_KEY, JSON.stringify({ uid: S.uid || '', sig, text: ans.value })); } catch (e) { /* private mode */ } });
       const why = h('p', 'wz-err', '');
       why.setAttribute('role', 'alert');
+      const say = h('div', 'wz-say');
+      say.hidden = true;
+      const sayText = h('p', 'note', '');
+      const sayWho = h('span', '', 'Tell your AI:');
+      const saySent = h('span', '', '');
+      sayText.append(sayWho, ' ', saySent);
+      const sayCopy = btn('skew small', 'Copy this sentence');
+      say.append(sayText, sayCopy);
+      sayCopy.addEventListener('click', async () => { sayCopy.firstChild.textContent = (await copyPlain(sayText.dataset.s)) ? 'Copied' : 'Select the sentence and copy it'; });
+      const fail = (code) => { const [m, sentence] = ANSWER_ERRORS[code]; why.textContent = m; sayText.dataset.s = sentence; saySent.textContent = sentence; say.hidden = false; sayCopy.firstChild.textContent = 'Copy this sentence'; ans.focus(); };
       use.addEventListener('click', () => {
-        const t = ans.value;
-        let plan = null;
-        try { plan = cleanPlan(JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1))); } catch (e) { plan = null; }
-        if (!plan) { why.textContent = t.indexOf('{') < 0 ? 'No plan found in this answer. Ask your AI to give the plan in the shape the request asks for, then paste it here.' : 'Yes Coach could not read a plan in this answer. Paste the whole answer, from the first { to the last }.'; ans.focus(); return; }
+        const r = readAnswer(ans.value);
+        if (r.err) { fail(r.err); return; }
+        const plan = cleanPlan(r.plan);
+        if (!plan) { fail('empty'); return; }
         W.plan = plan;
         wizStep('preview');
       });
       const ur = h('div', 'foot-row');
       ur.append(use, backBtn('Back', () => wizStep(W.plan ? 'preview' : 'start')));
-      ans.addEventListener('input', () => { why.textContent = ''; });
-      box.append(fr, ta, ans, why, ur);
+      ans.addEventListener('input', () => { why.textContent = ''; say.hidden = true; });
+      box.append(fr, ta, ans, why, say, ur);
       return;
     }
     if (W.step === 'error') {
       box.append(h('p', 'wz-msg', W.msg));
       const fr = h('div', 'foot-row');
-      fr.append(btn('skew pop', 'Try again'), backBtn('Back', () => wizStep('start')), backBtn('Copy and paste instead', () => { if (window.YC_WEB && W.failed !== 'save') { wizStep('manual'); return; } imp.src = W.src; imp.file = W.file; closeWizard(); openSettingFor($('#imp'), 'start'); }));
+      const twice = (W.fails || 0) >= 2 && !W.failed;
+      const paste = backBtn('Copy and paste instead', () => { if ((window.YC_WEB || W.adjust || W.chat.length) && !W.failed) { wizStep('manual'); return; } imp.src = W.src; imp.file = W.file; closeWizard(); openSettingFor($('#imp'), 'start'); });
+      if (twice) { paste.classList.add('pop'); box.append(h('p', 'note', 'It failed twice. Copy and paste works with any AI chat.')); }
+      fr.append(btn('skew' + (twice ? '' : ' pop'), 'Try again'), backBtn('Back', () => wizStep('start')), paste);
       fr.firstChild.addEventListener('click', () => (W.failed === 'save' ? saveAndClose() : W.failed === 'import' ? importOnly() : W.adjust || W.chat.length ? buildPlan() : buildLocal()));
       box.append(fr);
       return;
@@ -8430,6 +8636,12 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     // preview
     const plan = W.plan;
     if (plan.summary) box.append(h('p', '', plan.summary));
+    // what the app changed or left out of the answer, said before anything is saved
+    const said = [];
+    if (plan.dropped && plan.dropped.length) said.push('Not recognised and left out: ' + plan.dropped.join(', ') + '.');
+    (plan.notes || []).forEach((n) => said.push(n));
+    if (plan.daysChosen && !W.local) said.push(W.adjust ? 'The answer gave no training days, so your current ones stay.' : 'The answer gave no training days, so Yes Coach chose them.');
+    if (said.length) { const nb = h('div', 'pw-ai wz-said'); said.forEach((x) => nb.append(h('p', 'note', x))); box.append(nb); }
     // an AI's plan is checked; up to 3 findings, with one tap to send them back
     const bad = !W.local || W.chat.length ? wizCheck(plan) : [];
     if (bad.length) {
@@ -8448,8 +8660,12 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       ck.append(ul, fix);
       box.append(ck);
     }
+    let lost = 0;
     if (W.adjust) {
       const diff = planDiff(W.chat[0].plan, plan);
+      const baseDays = W.chat[0].plan.days;
+      lost = diff.filter((x) => / moves to Not in your week$/.test(x)).length;
+      if (lost * 2 > baseDays.length) { const wn = h('p', 'wz-err', 'The answer dropped ' + lost + ' of your ' + baseDays.length + ' days.'); wn.setAttribute('role', 'alert'); box.append(wn); } else lost = 0;
       const ch = h('div', 'pw-ai');
       ch.append(h('span', 'lab', 'What changes'));
       if (!diff.length) ch.append(h('p', '', 'Nothing. Your plan stays as it is.'));
@@ -8530,10 +8746,20 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       ai.append(h('p', 'note', 'Using Claude? Connect it once to change your plan and log food without copying.'), a);
     }
     box.append(ai);
-    const start = btn('skew pop big', W.adjust ? 'Apply changes' : 'Start training');
+    const start = btn('skew ' + (lost ? '' : 'pop ') + 'big', W.adjust ? 'Apply changes' : 'Start training');
     start.id = 'wz-start';
     start.addEventListener('click', saveAndClose);
     const fr = h('div', 'foot-row wz-sticky');
+    if (lost) {
+      const again = btn('skew pop big', 'Ask again');
+      again.id = 'wz-again';
+      again.addEventListener('click', () => {
+        const c = W.chat[W.chat.length - 1];
+        if (!c.ask.includes('Keep every day')) c.ask += '\nKeep every day of the current plan: ' + W.chat[0].plan.days.map((d) => d.name).join(', ') + '.';
+        buildPlan();
+      });
+      fr.append(again);
+    }
     fr.append(start, backBtn(W.adjust ? 'Back' : 'Change my answers', () => wizStep('start')));
     box.append(fr);
   };
@@ -9765,7 +9991,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (errs.length) {
       const fix = btn('skew small', 'Fix my plan');
       fix.id = 'pc-fix';
-      fix.addEventListener('click', () => openWizard({ adjust: true, ask: fixRequest(bad) }));
+      fix.addEventListener('click', () => openWizard({ adjust: true, fix: bad }));
       card.append(fix);
     }
     return card;

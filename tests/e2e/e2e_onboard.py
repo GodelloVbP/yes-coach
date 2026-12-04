@@ -98,7 +98,8 @@ def request_run(page):
     lines = [l for l in req.split('\n') if l.startswith('l') and ' | ' in l]
     check('request: still lists exercises', len(lines) > 30, len(lines))
     check('request: no barbell bench press at home', not any(l.startswith('l04 |') for l in lines))
-    check('request: no machine-only exercises at home', not any(l.split(' | ')[3] in ('Machine', 'Cable stack', 'Leg press') for l in lines))
+    check('request: short lines, id | name | group', all(len(l.split(' | ')) in (3, 4) for l in lines), lines[:3])
+    check('request: no machine-only exercises at home', not any(l.split(' | ')[1].lower().startswith(('leg press', 'lat pulldown', 'seated cable row')) for l in lines))
     check('request: dumbbell work stays', any('Dumbbell' in l for l in lines))
     check('request: much smaller than the full list', len(lines) < 200, len(lines))
     check('request: answer in Dutch', 'in Dutch' in req)
