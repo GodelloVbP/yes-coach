@@ -185,7 +185,7 @@ Where I disagree with a report: 02 ranks weekly adaptive calorie targets (MacroF
 3. **kg only, or kg and lb?** If the audience is the Netherlands and Europe, say "kg only" somewhere; if not, a unit setting is L.
 4. **The CONTRIBUTING rule on tool names in descriptions:** relax as proposed above, or keep and move all workflow into the instructions.
 5. **When to support MCP `2026-07-28`.** Not urgent while Claude negotiates an older version.
-6. **Body weight, Apple/Google sign-in, program templates:** in scope or not.
+6. **Body weight, Apple/Google sign-in, program templates:** in scope or not. Owner, 4 Dec: Apple sign-in not yet (needs the paid developer account), Google sign-in later.
 
 ## Second opinions: ChatGPT and DeepSeek
 
