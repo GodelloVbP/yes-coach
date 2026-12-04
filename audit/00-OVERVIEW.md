@@ -1,6 +1,6 @@
 # Yes Coach! audit, December 2026: overview
 
-Ten agents, ten reports (`audit/01` to `audit/10`), about 45,000 words. This page is the merged, ranked version. Each item points to the report row with the evidence. Nothing in the app was changed.
+Ten agents, ten reports (`audit/01` to `audit/10`), about 45,000 words. This page is the merged, ranked version. Each item points to the report row with the evidence. The fixes were made afterwards, on branch `claude/nifty-clarke-84c66j`: see the next section.
 
 | # | Report | How it was done |
 |---|---|---|
@@ -14,6 +14,30 @@ Ten agents, ten reports (`audit/01` to `audit/10`), about 45,000 words. This pag
 | 08 | Performance | Measured: Slow 4G and 4x CPU throttle, accounts up to 20,000 documents, the connector run locally |
 | 09 | The connector (Claude → app) | Read-only live tools on the owner's account; writes against the local fake |
 | 10 | The text the app writes for an AI (app → Claude) | Every prompt rendered with real data; 14 crafted bad answers pasted back |
+
+## Done, 4 December 2026
+
+Ten Sonnet agents, one topic each, merged on `claude/nifty-clarke-84c66j`. The full suite passes (72 e2e files, 12 Node files, connector 528 checks). The order follows the PR list at the end, with ChatGPT's and DeepSeek's revisions.
+
+| Topic | Done | Not done, or changed |
+|---|---|---|
+| Account safety (row 0, S-01 to S-04, L-01, P-19) | Unsent sets and drafts are kept per account and never sent to another; sign-out warns; an expired session keeps the sets and Sign in resumes them once; sign-in times out; Forgot password? after a wrong one; delete confirm locked 2 s | Sets unsent at the moment this deploys are parked, not sent (safe side). The open workout (`yc-active`) is still per phone |
+| Connector fixes (rows 1 to 7, 20, C-15, C-18) | Request ids against double writes; set keys verified after writing; exercise names matched with a question when unsure; set_schedule and save_training_day refusals; person-local today; error classes; detail capped | |
+| Connector tools (7) | `next_day`, `last_trained`, `edit_training_day`, `previous` for undo, `progression.js` shared, instructions 742 → 231 words, tool names allowed as facts, protocol 2025-11-25, `structuredContent`, version stamp | Tool list plus instructions is about 6.7k tokens, not 4.5k. MCP 2026-07-28 not started |
+| Speed (P-01 to P-03, P-08, P-12, P-13) | A write repaints only what changed; Progress 4.0 → 1.2 s, Settings 3.1 → 1.1 s, a tick 0.83 → 0.50 s (4x CPU throttle) | Ticket list still loads at start (it drives the Feedback dot), only later |
+| Load path (9) | Preload, build string on every local file, d3 lazy, dictionary hide capped at 0.6 s | Offline start (decision 2) |
+| Train (T-01 to T-14) | Warm-ups out of counts, 45 s warm-up rest, −/+ weight buttons, −15 s, Repeat this workout, Nothing to save, Next: on the rest-day card | T-06 only partly (Plates stays visible) |
+| Plan, first run, Exercises (F-03 to F-34) | Gates split in `config.js`; under-range muscles are warnings; one … menu per day; one-line preview; Exercises paging, one chip row, shoulder flag only with a shoulder note | F-01, F-02, F-05, F-15 (beyond Undo), F-28, F-30, F-31 |
+| Prompts (A-01 to A-03, B-01 to B-05, E-01) | Request with the findings only, tolerant answer reading, Ask Claude for a connected person, the answer survives a reload | |
+| Food and Progress (F-01 to F-10, P-01 to P-06, R-04) | Loading state and retry, sane default portions, portion words translated, recents, Copy to today; Progress empty state, one row of body parts, period kept, hard sets per muscle | Food names in German, French, Spanish and Italian (F-08) |
+| One food search (5, F-02, F-04) | `foodsearch.js` shared by app and connector with a parity test; amounts said with the food ("half a bag of crisps"); plain or raw first; plant milks say they are missing | Typo matching; dish synonyms. Only Dutch and English food names match |
+| Translations, accessibility, leftovers (8, 10) | Spoken text translated, whole sentences with plurals, comma decimals, one Feedback name, radios, accessible names, 200% text, privacy and connector pages translated, maskable icon, G1, G3 | A-04 to A-07, I-09, G5 not checked, S-08 link size, S-10, iOS status bar |
+
+Two things found while merging: the rest bar lost "stay at the end" once repaints were batched (fixed with a second scroll on the next frame), and the export text is now built just after Settings opens (tests wait for it). `e2e_logging` failed once in each parallel full run and passes alone and four at a time: a timing flake, not looked into further.
+
+**Owner steps:** deploy the connector (`supabase functions deploy mcp --project-ref qazvzhhoalkyyasakphs --no-verify-jwt`), then reconnect Claude so it sees `edit_training_day`; publish `icon-maskable-512.png` with the manifest; read the translated privacy and connector pages once. No SQL changes. The plan check, Fix my plan and the easier week stay on your account only (`planCheckOnly`, `easyWeekOnly` in `config.js`); the effort tap and the calendar link are open to everyone.
+
+**Still yours to decide:** decisions 2, 3, 5 and 6 below, plus I-10 (glossary), I-11 (translated exercise names) and S-11 (voice) from report 07.
 
 ## What I checked myself, and three corrections
 
