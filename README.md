@@ -12,7 +12,7 @@ A free, ad-free workout tracker. Static site on GitHub Pages, accounts and data 
 | `schema.sql` | The database: one table, row-level security, merge and delete-account functions. |
 | `tickets.sql` | Feedback & Requests tab: tickets, thread, owner functions and their row-level security. Run after `schema.sql`. |
 | `connector.sql` | Run last. Keeps a connected AI app inside its bounds in the database itself. |
-| `push.sql`, `push.js`, `sw.js` | Rest alerts (optional): the tables, the web app's side, and the service worker that shows the notification. `supabase/functions/rest-push/` sends it; `tools/vapid.mjs` makes the keys. |
+| `push.sql`, `push.js`, `sw.js` | Rest alerts (optional): the tables, the web app's side, and the service worker that shows the notification. `supabase/functions/rest-push/` sends it; `tools/vapid.mjs` makes the keys. `sw.js` also lets the app open with no signal: it goes to the network first and answers from its copy of the last visit only when the network fails (the files carry `?v=<release>`, the last two releases are kept). `web.js` keeps the person's last rows on the device for the same reason. Tests: `tests/sw.test.mjs`, `tests/e2e/e2e_offline.py`. |
 | `calendar.sql`, `supabase/functions/calendar/` | Calendar link (optional): the table that holds the calendar text per person, and the function that serves it to a calendar app. |
 | `strava.sql`, `strava.js`, `supabase/functions/strava/` | Strava (optional): connect once, finished workouts are posted as a Weight Training activity with the sets in the description. The tokens live in a table only the function can read. |
 | `connect.html` | Public setup and usage page for the connector (the directory listing links to it). |

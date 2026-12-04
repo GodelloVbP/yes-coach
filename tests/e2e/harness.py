@@ -224,7 +224,7 @@ def serve():
         except OSError: time.sleep(0.03)
     return p
 
-def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, lang='en', clock=None):
+def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, lang='en', clock=None, sw=False):
     k = _calls[0]; _calls[0] += 1
     if _SHARD and k % _SHARD[1] != _SHARD[0]: return []
     _t = time.time()
@@ -233,6 +233,7 @@ def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, l
     sess = {'access_token': jwt(uid), 'token_type': 'bearer', 'expires_in': 3600, 'expires_at': 4102444800, 'refresh_token': 'r',
             'user': {'id': uid, 'email': EMAILS[uid], 'aud': 'authenticated', 'role': 'authenticated'}}
     ctx.add_init_script("localStorage.setItem('sb-qazvzhhoalkyyasakphs-auth-token', %s)" % json.dumps(json.dumps(sess)))
+    if not sw: ctx.add_init_script("try { ServiceWorkerContainer.prototype.register = () => Promise.reject(new Error('no service worker in this test')); } catch (e) {}")  # the app registers sw.js on every load; only tests about it want the real one
     if lang: ctx.add_init_script("if (!sessionStorage.getItem('lang-init')) { localStorage.setItem('yc-lang', %s); sessionStorage.setItem('lang-init', '1'); }" % json.dumps(lang))
     ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://localhost') else (EXTERNAL.append(r.request.url), r.abort()))  # nothing else leaves the machine
     ctx.route(SUPA + '/**', be.handle)
