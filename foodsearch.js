@@ -2,10 +2,11 @@
 // The app loads it as window.YC_FOODSEARCH; the connector carries a copy (supabase/functions/mcp/index.ts, between the FOODSEARCH markers),
 // kept the same by tools/sync_plancheck.py and tests/foodsearch.test.mjs.
 // A food is { src, ref, name, alt, type, w, w2, wsyn, unit, kcal, p, c, f } (w, w2, wsyn: folded singular words of the name, the English name and the synonyms);
+// in the app a Dutch food can also carry w3 and wsyn3: the words of its name and search words in the person's language (German, French, Spanish, Italian);
 // a db is { items: [food], byKey, portie: { ref: [[measure, grams], ...] } }.
 (function (root) {
   'use strict';
-const fold = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const fold = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[œŒ]/g, 'oe').replace(/[æÆ]/g, 'ae').toLowerCase();
 const singular = (w) => (w.length > 4 && /(oes|ches|shes|sses|xes)$/.test(w) ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w);
 const wordsOf = (t) => fold(t).split(/[^a-z0-9]+/).filter(Boolean).map(singular);
 // what counts as a drink, counted in millilitres (the same words as the app)
@@ -16,13 +17,20 @@ const isDrink = (it) => !/poeder|powder/.test(fold(it.name + ' ' + (it.alt || ''
 // the search the app uses (every typed word starts a word of the name; short, plain, Dutch foods first), plus a second pass for
 // Dutch compound words ("brood" finds "tarwebrood") when the first pass fills fewer than the limit
 const PROCESSED = ['breaded', 'fried', 'battered', 'canned', 'frozen', 'sweetened', 'flavored', 'tender', 'nugget', 'patty', 'microwaved', 'fast', 'restaurant', 'sliced', 'deli', 'roll', 'prepackaged', 'powder', 'luncheon', 'dried', 'gedroogd', 'sauce', 'pie', 'taart', 'strudel', 'turnover', 'flap', 'light', 'zero', 'diet', 'lite', 'suikervrij'];
-const STOP = ['met', 'zonder', 'with', 'without', 'and', 'en', 'of', 'de', 'het', 'een', 'a', 'an', 'the', 'in', 'van', 'from', 'on'];
+const STOP = ['met', 'zonder', 'with', 'without', 'and', 'en', 'of', 'de', 'het', 'een', 'a', 'an', 'the', 'in', 'van', 'from', 'on',
+  'mit', 'ohne', 'und', 'der', 'die', 'das', 'ein', 'eine', 'avec', 'sans', 'et', 'du', 'des', 'la', 'le', 'les', 'un', 'une', 'au', 'aux', 'con', 'sin', 'y', 'el', 'los', 'las', 'una', 'del', 'senza', 'e', 'di', 'della', 'il', 'lo'];
 // the tables say it in different words: NEVO "gekookt" / "boiled", USDA "cooked"; "raw" is "rauw"
 const SAME = { cooked: ['boiled', 'gekookt'], boiled: ['cooked', 'gekookt'], gekookt: ['boiled', 'cooked'], raw: ['rauw', 'uncooked'], rauw: ['raw'], fried: ['gebakken'], gebakken: ['fried'], grilled: ['gegrild', 'broiled'], gegrild: ['grilled'], roasted: ['geroosterd'], geroosterd: ['roasted'] };
 // a cooked, stewed, dried or tinned form comes after the plain one unless the query asks for it ("komkommer" is the raw cucumber, "komkommer gekookt" the boiled one),
 // and a different food that shares the word (sweet potato for "aardappel", potato starch for "potato") comes after the plain food
-const PREPARED = ['gekookt', 'boiled', 'cooked', 'gestoofd', 'stewed', 'gebakken', 'fried', 'gebraden', 'roasted', 'geroosterd', 'gegrild', 'grilled', 'zongedroogd', 'gedroogd', 'dried', 'blik', 'canned', 'tinned', 'zoetzuur', 'pickled', 'voorgekookt', 'precooked'];
-const VARIANT = ['zoete', 'sweet', 'zetmeel', 'starch', 'meel', 'flour', 'sap', 'juice', 'poeder', 'powder'];
+const PREPARED = ['gekookt', 'boiled', 'cooked', 'gestoofd', 'stewed', 'gebakken', 'fried', 'gebraden', 'roasted', 'geroosterd', 'gegrild', 'grilled', 'zongedroogd', 'gedroogd', 'dried', 'blik', 'canned', 'tinned', 'zoetzuur', 'pickled', 'voorgekookt', 'precooked',
+  'gekocht', 'gegart', 'gebraten', 'gebacken', 'frittiert', 'getrocknet', 'konserve', 'cuit', 'cuite', 'grille', 'seche', 'conserve', 'cocido', 'cocida', 'frito', 'frita', 'asado', 'asada', 'hervido', 'hervida', 'conserva', 'cotto', 'cotta', 'fritto', 'fritta', 'arrosto', 'bollito', 'bollita', 'lesso', 'essiccato',
+  'gekochte', 'gebratene', 'gebackene', 'getrocknete', 'dose', 'bocal', 'lata', 'scatola', 'barattolo', 'sechee', 'poele', 'poelee', 'cotti', 'cotte', 'fritti', 'fritte', 'bolliti', 'bollite', 'essiccati', 'essiccate', 'arrostito', 'arrostita'];
+// the little words for "with" that join a second food to the first in French, Spanish, Italian and German names ("riz au lait", "arroz con leche",
+// "pasta alla panna", "mit Käse"): that makes it a dish. "de" and "di" (of) do not: "Œuf de poule" is an egg
+const LINK = ['au', 'aux', 'a', 'avec', 'con', 'al', 'alla', 'ai', 'mit'];
+const VARIANT = ['zoete', 'sweet', 'zetmeel', 'starch', 'meel', 'flour', 'sap', 'juice', 'poeder', 'powder',
+  'suss', 'starke', 'mehl', 'saft', 'pulver', 'douce', 'fecule', 'farine', 'poudre', 'dulce', 'boniato', 'almidon', 'harina', 'zumo', 'jugo', 'polvo', 'dolce', 'amido', 'farina', 'succo', 'polvere'];
 const searchOne = (db, q, limit, type = '') => {
   const typed = wordsOf(q);
   const toks = typed.filter((t) => !STOP.includes(t)).length ? typed.filter((t) => !STOP.includes(t)) : typed; // "coffee with milk": the little words are not searched for
@@ -36,14 +44,41 @@ const searchOne = (db, q, limit, type = '') => {
     let ws = null;
     let penalty = 0;
     let viaSyn = false;
-    if (toks.every((t) => starts(it.w, t))) ws = it.w;
+    let local = false;
+    const w3 = it.w3 && it.w3.length ? it.w3 : null;
+    // the name in the person's language (app only) comes first: "poulet", "Hähnchen", and the end of a German compound ("brot" in "Weißbrot").
+    // Such a food is not found by the end of a Dutch compound: "poulet" is not "Runderpoulet" (beef stew) for a French speaker
+    let exactSyn = false;
+    if (w3 && toks.every((t) => starts(w3, t))) { ws = w3; local = true; }
+    // a search word typed whole counts as a real match ("papa" for Patatas, "Milch" for Vollmilch); most when it is also the end of a compound in the name
+    else if (w3 && it.wsyn3.length && toks.every((t) => starts(w3, t) || it.wsyn3.includes(t)) && toks.some((t) => it.wsyn3.includes(t))) {
+      ws = w3.concat(it.wsyn3); local = true;
+      exactSyn = toks.some((t) => it.wsyn3.includes(t) && w3.some((w) => w.length > t.length && w.endsWith(t))) ? 27 : 23;
+      penalty = exactSyn === 27 ? 6 : 2;
+    }
+    else if (w3 && toks.every((t) => inside(w3, t))) { ws = w3; penalty = it.l3 === 'de' ? 0 : 4; local = true; } // German puts the food last: "Weizenbrot" is bread
+    else if (w3 && it.wsyn3.length && toks.every((t) => starts(w3, t) || starts(it.wsyn3, t))) { ws = w3.concat(it.wsyn3); penalty = 6; viaSyn = true; local = true; }
+    else if (toks.every((t) => starts(it.w, t))) ws = it.w;
     else if (it.w2.length && toks.every((t) => starts(it.w2, t))) ws = it.w2;
-    else if (toks.every((t) => inside(it.w, t))) { ws = it.w; penalty = 4; }
-    else if (it.w2.length && toks.every((t) => inside(it.w2, t))) { ws = it.w2; penalty = 4; }
+    else if (!w3 && toks.every((t) => inside(it.w, t))) { ws = it.w; penalty = 4; }
+    else if (!w3 && it.w2.length && toks.every((t) => inside(it.w2, t))) { ws = it.w2; penalty = 4; }
     // a synonym ("mosterdkool" for amsoi) only counts when the name does not match, and ranks below real name matches
     else if (it.wsyn.length && toks.every((t) => starts(it.w, t) || starts(it.wsyn, t))) { ws = it.w.concat(it.wsyn); penalty = 25; viaSyn = true; }
     if (!ws) continue;
-    let sc = (ws[0] ? (ws[0].startsWith(toks[0]) ? 20 : ws[0].length > toks[0].length && ws[0].endsWith(toks[0]) ? 16 : 0) : 0) + (ws[0] === toks[0] ? 5 : 0) - Math.min(12, ws.length) + (it.src === 'nevo' ? 3 : 0) - penalty;
+    // a food with a name in the person's language, found only by its Dutch name ("pasta" is a spread in Dutch) or by part of an English word ("pollo" in "Pollock")
+    if (!local && w3 && (ws !== it.w2 || !toks.every((t) => ws.includes(t)))) penalty += 12;
+    let sc;
+    if (local) {
+      // French, Spanish and Italian name the food first and add to it after a little word: "Poulet cru" is chicken, "Graisse de poulet" is fat,
+      // "Riz au lait" is a pudding. The first real word counts most; a word only found after it counts less; words after "de", "au", "con" that
+      // were not typed make it a dish
+      const real = ws.filter((w) => !STOP.includes(w));
+      const first = real[0] || '';
+      const hit = (w) => toks.some((t) => w.startsWith(t) || (w.length > t.length && w.endsWith(t)));
+      sc = (exactSyn ? exactSyn : first.startsWith(toks[0]) ? 20 : first.length > toks[0].length && first.endsWith(toks[0]) ? (it.l3 === 'de' ? 20 : 16) : real.some((w) => toks.includes(w)) ? 14 : real.some(hit) ? 10 : 0) + (first === toks[0] ? 5 : 0) - Math.min(12, exactSyn ? w3.filter((w) => !STOP.includes(w)).length : real.length) + 3 - penalty;
+      const li = ws.findIndex((w, i) => i > 0 && LINK.includes(w));
+      if (li > 0 && ws.slice(li + 1).some((w) => !STOP.includes(w) && !hit(w))) sc -= 3; // a little: "con pelle" (with skin) is not a dish
+    } else sc = (ws[0] ? (ws[0].startsWith(toks[0]) ? 20 : ws[0].length > toks[0].length && ws[0].endsWith(toks[0]) ? 16 : 0) : 0) + (ws[0] === toks[0] ? 5 : 0) - Math.min(12, ws.length) + (it.src === 'nevo' ? 3 : 0) - penalty;
     for (const t of toks) if (ws.includes(t)) sc += 3;
     for (const t of toks) if (ws.includes(t + 'je') || ws.includes(t + 'jes')) sc -= 8; // "broodje" is not "brood"
     for (const w of PROCESSED) if (ws.includes(w) && !toks.includes(w)) sc -= 3;
@@ -53,7 +88,7 @@ const searchOne = (db, q, limit, type = '') => {
     const said = (w) => toks.some((t) => w === t || w.startsWith(t) || (t.length >= 4 && w.endsWith(t)) || (SAME[t] || []).some((x) => w.startsWith(x)));
     if (toks.length > 1 && it.src === 'usda' && ws[0] && !said(ws[0])) sc -= 6; // "brown rice cooked" is rice, not a pork sausage with rice
     for (const w of PREPARED) if (ws.includes(w) && !toks.some((t) => t === w || (SAME[t] || []).includes(w))) sc -= 8;
-    for (const w of VARIANT) if ((ws.includes(w) || (w.length >= 5 && ws.some((x) => x.endsWith(w)))) && !toks.includes(w)) sc -= 10; // also inside a compound (aardappelzetmeel)
+    for (const w of VARIANT) if ((ws.includes(w) || (w.length >= 5 && ws.some((x) => x.endsWith(w))) || (it.l3 === 'de' && w === 'suss' && ws.some((x) => x.startsWith(w)))) && !toks.includes(w)) sc -= 10; // also inside a compound (aardappelzetmeel, Süßkartoffel)
     hits.push([sc, it, viaSyn]);
   }
   // with three or more real name matches the synonym ones are only noise
@@ -117,6 +152,8 @@ const searchFoods = (db, q, limit, type = '') => {
   const al = aliasFor(q);
   if (!al) return searchOne(db, q, limit, type);
   const out = [];
+  // with names in the person's language a word that is found there means what it means there ("latte" is milk in Italian, not the coffee): their own search first
+  if (db.l3) { const own = searchOne(db, q, limit, type); const toks = wordsOf(q).filter((t) => !STOP.includes(t)); if (own[0] && own[0].w3 && toks.length && toks.every((t) => own[0].w3.concat(own[0].wsyn3 || []).some((w) => w.startsWith(t) || w.endsWith(t)))) own.forEach((f) => out.push(f)); }
   for (const query of al.to) for (const f of searchOne(db, query, limit, type)) if (!out.includes(f)) out.push(f);
   if (al.more || !out.length) for (const f of searchOne(db, q, limit, type)) if (!out.includes(f)) out.push(f); // the plain search only when the usual food is not there
   return out.slice(0, limit);

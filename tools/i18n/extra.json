@@ -8842,10 +8842,10 @@
  },
  "Type “a large cookie” or “half a bag of crisps” and the food comes up with that amount.": {
   "nl": "Typ de hoeveelheid erbij, zoals “200 g kipfilet” of in het Engels “a large cookie”, en het eten verschijnt met die hoeveelheid.",
-  "de": "Tippe die Menge mit ein, etwa auf Englisch “200 g chicken breast” oder “a large cookie”, und das Lebensmittel erscheint mit dieser Menge.",
-  "fr": "Tape la quantité avec l'aliment, en anglais par exemple “200 g chicken breast” ou “a large cookie”, et il apparaît avec cette quantité.",
-  "es": "Escribe la cantidad con el alimento, en inglés por ejemplo “200 g chicken breast” o “a large cookie”, y aparece con esa cantidad.",
-  "it": "Scrivi la quantità insieme all'alimento, in inglese per esempio “200 g chicken breast” o “a large cookie”, e compare con quella quantità."
+  "de": "Tippe die Menge mit ein, etwa “200 g Hähnchenbrust”, und das Lebensmittel erscheint mit dieser Menge.",
+  "fr": "Tape la quantité avec l'aliment, comme “200 g de blanc de poulet”, et il apparaît avec cette quantité.",
+  "es": "Escribe la cantidad con el alimento, como “200 g de pechuga de pollo”, y aparece con esa cantidad.",
+  "it": "Scrivi la quantità insieme all'alimento, come “200 g di petto di pollo”, e compare con quella quantità."
  },
  "The plain or raw food comes first, so cucumber and potato are what you expect.": {
   "nl": "Het gewone of rauwe product komt eerst, dus komkommer en aardappel zijn wat je verwacht.",
@@ -10967,5 +10967,12 @@
   "de": "Das hat nicht geklappt. Versuche es gleich noch einmal.",
   "fr": "Ça n’a pas marché. Réessaie dans un instant.",
   "it": "Non ha funzionato. Riprova tra un momento."
+ },
+ "In German, French, Spanish and Italian the foods from the Dutch table have names in your language, and you can search in it.": {
+  "nl": "In het Duits, Frans, Spaans en Italiaans hebben de producten uit de Nederlandse tabel namen in die taal, en je kunt erin zoeken.",
+  "de": "Die Lebensmittel aus der niederländischen Tabelle haben jetzt deutsche Namen, und du kannst auf Deutsch suchen.",
+  "fr": "Les aliments de la table néerlandaise ont maintenant des noms en français, et tu peux chercher en français.",
+  "es": "Los alimentos de la tabla neerlandesa tienen ahora nombres en español, y puedes buscar en español.",
+  "it": "Gli alimenti della tabella olandese ora hanno nomi in italiano, e puoi cercare in italiano."
  }
 }

@@ -1,0 +1,9314 @@
+{
+"1": [
+"Patate crude",
+"patata, patate"
+],
+"2": [
+"Patate novelle crude",
+"patate nuove"
+],
+"3": [
+"Patate vecchie crude",
+""
+],
+"4": [
+"Pasta di semola bianca cruda",
+"pasta, spaghetti, maccheroni, tagliatelle, noodles"
+],
+"5": [
+"Riso bianco crudo",
+"riso"
+],
+"7": [
+"Indivia riccia cruda",
+"indivia, scarola"
+],
+"8": [
+"Indivia riccia lessata",
+"indivia, scarola"
+],
+"9": [
+"Asparagi bianchi crudi",
+"asparago"
+],
+"10": [
+"Melanzane crude",
+"melanzana"
+],
+"11": [
+"Melanzane lessate",
+"melanzana"
+],
+"12": [
+"Barbabietola rossa cruda",
+"barbabietola, bietola rossa"
+],
+"13": [
+"Sedano lessato",
+"sedano"
+],
+"14": [
+"Cavolfiore crudo",
+"cavolfiore"
+],
+"15": [
+"Cavolfiore lessato",
+"cavolfiore"
+],
+"16": [
+"Cavolo riccio (boerenkool) lessato",
+"cavolo riccio, kale, cavolo nero"
+],
+"17": [
+"Gallinacci (finferli) crudi",
+"finferli, galletti, funghi"
+],
+"18": [
+"Gallinacci (finferli) lessati",
+"finferli, galletti, funghi"
+],
+"19": [
+"Champignon crudi",
+"funghi, funghi champignon, prataioli"
+],
+"20": [
+"Champignon lessati",
+"funghi, funghi champignon, prataioli"
+],
+"21": [
+"Cavolo cinese crudo",
+"cavolo cinese, pak choi"
+],
+"22": [
+"Cavolo cinese lessato",
+"cavolo cinese, pak choi"
+],
+"23": [
+"Piselli crudi",
+"pisello"
+],
+"24": [
+"Cavolo verza crudo",
+"verza, cavolo verza"
+],
+"25": [
+"Cavolo verza lessato",
+"verza, cavolo verza"
+],
+"26": [
+"Sedano rapa lessato",
+"sedano rapa"
+],
+"27": [
+"Cetriolo senza buccia crudo",
+"cetriolo"
+],
+"28": [
+"Cetriolo lessato",
+"cetriolo"
+],
+"29": [
+"Rutabaga (cavolo svedese) lessata",
+"rapa svedese"
+],
+"30": [
+"Cavolo rapa lessato",
+"cavolrapa"
+],
+"31": [
+"Peperoni verdi crudi",
+"peperone, peperone verde"
+],
+"32": [
+"Peperoni verdi lessati",
+"peperone, peperone verde"
+],
+"33": [
+"Uvetta (uva passa) secca",
+"uvetta, uva sultanina, uva passa"
+],
+"35": [
+"Taccole crude",
+"taccole, piselli mangiatutto"
+],
+"36": [
+"Porcellana (portulaca) lessata",
+"portulaca"
+],
+"37": [
+"Porro lessato",
+"porri"
+],
+"38": [
+"Cime di rapa crude",
+"cime di rapa"
+],
+"39": [
+"Cime di rapa lessate",
+"cime di rapa"
+],
+"40": [
+"Rabarbaro crudo",
+"rabarbaro"
+],
+"41": [
+"Cavolo rosso crudo",
+"cavolo rosso, cavolo viola"
+],
+"42": [
+"Cavolo rosso lessato",
+"cavolo rosso, cavolo viola"
+],
+"45": [
+"Scorzonera cruda",
+"scorzonera, salsefrica"
+],
+"46": [
+"Lattuga a cappuccio cruda",
+"lattuga, insalata"
+],
+"47": [
+"Lattuga a cappuccio lessata",
+"lattuga, insalata"
+],
+"48": [
+"Bietole da costa lessate",
+"bietole, bietola, coste"
+],
+"49": [
+"Fagiolini a taglio crudi",
+"fagiolini"
+],
+"50": [
+"Fagiolini sottili crudi",
+"fagiolini, fagiolini fini"
+],
+"51": [
+"Spinaci crudi",
+"spinaci"
+],
+"52": [
+"Spinaci lessati",
+"spinaci"
+],
+"53": [
+"Cavolo cappuccio a punta crudo",
+"cavolo cappuccio"
+],
+"54": [
+"Cavolo cappuccio a punta lessato",
+"cavolo cappuccio"
+],
+"55": [
+"Cavolini di Bruxelles lessati",
+"cavoletti di Bruxelles"
+],
+"57": [
+"Mais dolce lessato",
+"mais, granturco"
+],
+"58": [
+"Germogli di soia crudi",
+"germogli di soia, germogli"
+],
+"59": [
+"Germogli di soia lessati",
+"germogli di soia, germogli"
+],
+"60": [
+"Pomodori tondi classici crudi",
+"pomodoro, pomodori"
+],
+"61": [
+"Pomodori tondi classici cotti",
+"pomodoro, pomodori"
+],
+"62": [
+"Fave crude",
+"fave"
+],
+"63": [
+"Cipolle crude",
+"cipolla"
+],
+"64": [
+"Cipolle lessate",
+"cipolla"
+],
+"65": [
+"Valerianella cruda",
+"valerianella, songino"
+],
+"67": [
+"Cicoria belga (witlof) cruda",
+"cicoria belga, indivia belga, radicchio"
+],
+"68": [
+"Cicoria belga (witlof) lessata",
+"cicoria belga, indivia belga"
+],
+"69": [
+"Cavolo cappuccio bianco crudo",
+"cavolo bianco, cavolo cappuccio"
+],
+"70": [
+"Cavolo cappuccio bianco cotto",
+"cavolo bianco, cavolo cappuccio"
+],
+"71": [
+"Carote crude (media)",
+"carota, carote"
+],
+"72": [
+"Carote lessate (media)",
+"carota, carote"
+],
+"73": [
+"Crauti crudi",
+"crauti, cavolo acido"
+],
+"74": [
+"Crauti cotti",
+"crauti, cavolo acido"
+],
+"75": [
+"Verdure miste per minestra crude",
+"soffritto, verdure per brodo"
+],
+"80": [
+"Farina di riso",
+""
+],
+"83": [
+"Uovo di gallina crudo (medio)",
+"uovo, uova"
+],
+"84": [
+"Uovo di gallina sodo (medio)",
+"uovo sodo, uova"
+],
+"85": [
+"Tuorlo d'uovo di gallina crudo",
+"tuorlo"
+],
+"86": [
+"Tuorlo d'uovo di gallina sodo",
+"tuorlo"
+],
+"87": [
+"Uovo in polvere di gallina",
+"uova in polvere"
+],
+"95": [
+"Carne di cavallo cruda",
+"cavallo"
+],
+"99": [
+"Carne di montone con più di 10 g di grassi cruda (media)",
+"montone, pecora"
+],
+"105": [
+"Cervella di vitello cruda",
+"cervella"
+],
+"106": [
+"Anatra con pelle cruda",
+"anatra"
+],
+"107": [
+"Lepre cruda",
+"lepre"
+],
+"108": [
+"Pollo con pelle crudo",
+"pollo"
+],
+"109": [
+"Coniglio d'allevamento crudo",
+"coniglio"
+],
+"110": [
+"Coniglio selvatico crudo",
+"coniglio"
+],
+"111": [
+"Cozze lessate",
+"cozze, mitili"
+],
+"112": [
+"Anguilla cruda",
+"anguilla"
+],
+"113": [
+"Aringa fresca cruda",
+"aringa"
+],
+"114": [
+"Pesce magro (0-5 g di grassi) crudo (medio)",
+"pesce magro"
+],
+"116": [
+"Pesce grasso (oltre 5 g di grassi) crudo (medio)",
+"pesce grasso"
+],
+"117": [
+"Fagioli bianchi/borlotti secchi",
+"fagioli, fagioli bianchi, fagioli borlotti"
+],
+"118": [
+"Piselli verdi secchi",
+"piselli secchi"
+],
+"119": [
+"Piselli (kapucijners) secchi",
+"piselli secchi, cicerchie"
+],
+"120": [
+"Lenticchie verdi e marroni secche",
+"lenticchie"
+],
+"121": [
+"Purè di patate fresco con latte parzialmente scremato e margarina",
+"purè, puré di patate"
+],
+"122": [
+"Patatine in sacchetto (medie)",
+"patatine, chips"
+],
+"124": [
+"Ravanelli crudi",
+"ravanello, ravanelli"
+],
+"125": [
+"Rafano nero crudo",
+"ravanello nero, rafano"
+],
+"126": [
+"Crescione degli orti crudo",
+"crescione"
+],
+"127": [
+"Verdure crude miste (medie)",
+"insalata mista, verdure crude"
+],
+"128": [
+"Prezzemolo fresco",
+"prezzemolo"
+],
+"130": [
+"Asparagi bianchi in scatola",
+"asparagi in barattolo"
+],
+"131": [
+"Cetriolini sott'aceto",
+"cetriolini, sottaceti"
+],
+"132": [
+"Cetriolini agrodolci",
+"cetriolini, sottaceti"
+],
+"133": [
+"Champignon in scatola",
+"funghi in scatola, funghi in barattolo"
+],
+"134": [
+"Piselli medi in scatola",
+"piselli in scatola"
+],
+"135": [
+"Piselli finissimi in scatola",
+"piselli in scatola"
+],
+"136": [
+"Piselli e carote in scatola",
+"piselli e carote"
+],
+"137": [
+"Olive verdi in salamoia (scatola)",
+"olive, olive verdi"
+],
+"138": [
+"Fagiolini a taglio in scatola",
+"fagiolini in scatola"
+],
+"139": [
+"Fagiolini sottili in scatola",
+"fagiolini in scatola"
+],
+"140": [
+"Spinaci in scatola",
+"spinaci in scatola"
+],
+"141": [
+"Concentrato di pomodoro in scatola",
+"concentrato di pomodoro, doppio concentrato"
+],
+"142": [
+"Fave in scatola",
+"fave in scatola"
+],
+"143": [
+"Carote in scatola",
+"carote in scatola"
+],
+"144": [
+"Cipolline sott'aceto agrodolci",
+"cipolline, cipolline agrodolci"
+],
+"145": [
+"Cavolo rosso in vasetto",
+"cavolo rosso"
+],
+"146": [
+"Spinaci surgelati lessati",
+"spinaci surgelati"
+],
+"147": [
+"Mela senza buccia (media)",
+"mela, mele"
+],
+"148": [
+"Fragole",
+"fragola"
+],
+"149": [
+"Albicocche con buccia",
+"albicocca"
+],
+"150": [
+"Ananas",
+""
+],
+"151": [
+"Banana",
+"banane"
+],
+"152": [
+"Mirtilli blu",
+"mirtilli"
+],
+"153": [
+"Ribes rosso",
+"ribes"
+],
+"154": [
+"Ribes nero",
+"ribes"
+],
+"155": [
+"Mirtilli neri (bosbessen)",
+"mirtilli, mirtilli neri"
+],
+"156": [
+"Mirtilli rossi (vossenbessen)",
+"mirtilli rossi"
+],
+"157": [
+"More",
+"mora, more di rovo"
+],
+"158": [
+"Limone",
+"limoni"
+],
+"159": [
+"Mirtilli rossi americani (cranberry) freschi",
+"cranberry"
+],
+"160": [
+"Uva con buccia (media)",
+"uva"
+],
+"161": [
+"Lamponi",
+"lampone"
+],
+"162": [
+"Pompelmo",
+""
+],
+"163": [
+"Ciliegie dolci",
+"ciliegia, ciliegie"
+],
+"164": [
+"Uva spina",
+"uva spina"
+],
+"165": [
+"Mandarini",
+"mandarino, clementine"
+],
+"166": [
+"Melone retato",
+"melone, melone cantalupo"
+],
+"167": [
+"Amarene",
+"ciliegie acide, visciole"
+],
+"168": [
+"Pera senza buccia",
+"pere"
+],
+"169": [
+"Pesca senza buccia",
+"pesche"
+],
+"170": [
+"Prugne con buccia",
+"prugna, susine"
+],
+"171": [
+"Arancia",
+"arance"
+],
+"172": [
+"Agrumi freschi (media)",
+"agrumi"
+],
+"173": [
+"Frutta fresca esclusi gli agrumi (media)",
+"frutta fresca"
+],
+"174": [
+"Fragole allo sciroppo in scatola",
+"fragole sciroppate"
+],
+"175": [
+"Albicocche secche",
+"albicocche essiccate"
+],
+"176": [
+"Albicocche allo sciroppo in scatola",
+"albicocche sciroppate"
+],
+"177": [
+"Ananas allo sciroppo in scatola",
+"ananas sciroppato"
+],
+"178": [
+"Mele essiccate",
+"mele secche"
+],
+"179": [
+"Composta di mele in scatola",
+"composta di mele, salsa di mele"
+],
+"180": [
+"Mirtilli neri allo sciroppo in scatola",
+"mirtilli sciroppati"
+],
+"181": [
+"Datteri secchi",
+"datteri"
+],
+"182": [
+"Lamponi allo sciroppo in scatola",
+"lamponi sciroppati"
+],
+"183": [
+"Macedonia di frutta allo sciroppo in scatola",
+"macedonia, cocktail di frutta"
+],
+"184": [
+"Ciliegie allo sciroppo in scatola",
+"ciliegie sciroppate"
+],
+"185": [
+"Uva passa di Corinto secca",
+"uvetta, ribes secco"
+],
+"186": [
+"Mandarini allo sciroppo in scatola",
+"mandarini sciroppati"
+],
+"187": [
+"Pere secche",
+"pere essiccate"
+],
+"188": [
+"Pere allo sciroppo in scatola",
+"pere sciroppate"
+],
+"189": [
+"Pesche allo sciroppo in scatola",
+"pesche sciroppate"
+],
+"190": [
+"Prugne secche",
+"prugne essiccate, susine secche"
+],
+"191": [
+"Prugne allo sciroppo in scatola",
+"prugne sciroppate"
+],
+"192": [
+"Frutta mista secca (tuttifrutti)",
+"frutta secca mista, tutti frutti"
+],
+"193": [
+"Fichi secchi",
+"fichi"
+],
+"194": [
+"Frutta allo sciroppo in scatola (media)",
+"frutta sciroppata"
+],
+"195": [
+"Omogeneizzato di frutta 8 mesi",
+"omogeneizzato, baby food, Olvarit"
+],
+"196": [
+"Piselli (kapucijners) in scatola",
+"piselli in scatola"
+],
+"197": [
+"Fagioli bianchi in salsa di pomodoro in scatola",
+"fagioli all'uccelletto, baked beans"
+],
+"198": [
+"Mandorle pelate non salate",
+"mandorle, scaglie di mandorle"
+],
+"199": [
+"Anacardi non salati",
+"anacardi, noci di anacardo"
+],
+"200": [
+"Nocciole non salate",
+"nocciole"
+],
+"201": [
+"Castagne crude",
+"castagne"
+],
+"202": [
+"Polpa di cocco",
+"cocco, noce di cocco"
+],
+"203": [
+"Noci del Brasile non salate",
+"noci del Brasile"
+],
+"204": [
+"Arachidi non salate",
+"arachidi, noccioline, bruscolini"
+],
+"205": [
+"Mix di noci e uvetta (studentenhaver)",
+"frutta secca mista, noci e uvetta"
+],
+"206": [
+"Noci non salate",
+"noci"
+],
+"207": [
+"Frutta a guscio mista non salata",
+"frutta secca, noci miste"
+],
+"208": [
+"Farina di grano saraceno",
+"grano saraceno"
+],
+"209": [
+"Cereali per colazione Cornflakes Kellogg's",
+"corn flakes, fiocchi di mais, cereali"
+],
+"210": [
+"Preparato per crema pasticcera (custard) in polvere",
+"custard, crema pasticcera"
+],
+"212": [
+"Orzo perlato crudo",
+"orzo"
+],
+"213": [
+"Fiocchi d'avena",
+"avena, porridge, fiocchi di avena"
+],
+"215": [
+"Amido di mais (Maizena)",
+"maizena, fecola di mais"
+],
+"216": [
+"Preparato per budino da cuocere in polvere",
+"budino in polvere"
+],
+"217": [
+"Farina di segale",
+"segale"
+],
+"218": [
+"Farina integrale di segale",
+"segale integrale"
+],
+"219": [
+"Perle di tapioca secche",
+"tapioca"
+],
+"220": [
+"Farina di frumento bianca",
+"farina 00, farina"
+],
+"222": [
+"Farina integrale di frumento",
+"farina integrale"
+],
+"223": [
+"Addensanti (medi)",
+"addensante"
+],
+"224": [
+"Cereali per colazione Olvarit pappa ai cereali fini 6+ mesi",
+"pappa, crema di cereali, Olvarit"
+],
+"225": [
+"Cereali integrali per porridge (Brinta)",
+"brinta, porridge, cereali integrali"
+],
+"226": [
+"Fecola di patate",
+"fecola"
+],
+"227": [
+"Beschuit (fette biscottate olandesi) naturali",
+"fette biscottate, beschuit"
+],
+"228": [
+"Cracker alla crema",
+"cracker"
+],
+"229": [
+"Pane croccante svedese (knäckebröd) (medio)",
+"knäckebröd, cracker"
+],
+"230": [
+"Panino di frumento bianco morbido",
+"panino, rosetta, panino bianco"
+],
+"231": [
+"Germe di grano",
+"germe di frumento"
+],
+"232": [
+"Brioche danese (koffiebroodje)",
+"danish, brioche"
+],
+"233": [
+"Pane di frumento bianco con uvetta (krentenbrood)",
+"pane all'uvetta"
+],
+"234": [
+"Biscotto per bebè Liga Baby 6-12 mesi",
+"biscotto, biscotto per bambini"
+],
+"235": [
+"Biscotto per bambini Liga 12-36 mesi",
+"biscotto, biscotto per bambini"
+],
+"236": [
+"Pane di frumento scuro",
+"pane scuro"
+],
+"238": [
+"Cracker azzimi (matzah)",
+"matzah, pane azzimo"
+],
+"240": [
+"Torta speziata olandese (ontbijtkoek)",
+"ontbijtkoek, peperkoek, pane speziato"
+],
+"241": [
+"Pane bianco al latte",
+"pane bianco, pane al latte"
+],
+"242": [
+"Pane di segale integrale",
+"pane nero, pane di segale"
+],
+"243": [
+"Pane di segale e frumento scuro",
+"pane di segale"
+],
+"244": [
+"Pane bianco con uvetta",
+"pane all'uvetta"
+],
+"246": [
+"Pane integrale di frumento (medio, fine e grosso)",
+"pane integrale"
+],
+"248": [
+"Pane bianco all'acqua",
+"pane bianco"
+],
+"249": [
+"Pane di frumento al malto scuro",
+"pane al malto"
+],
+"250": [
+"Sfoglia ripiena di pasta di mandorle",
+"dolce alle mandorle, sfogliatina"
+],
+"251": [
+"Torta di mele olandese con frolla senza burro",
+"torta di mele"
+],
+"252": [
+"Biscotto secco",
+"biscotti, frollino"
+],
+"253": [
+"Torta senza burro",
+"plumcake, torta"
+],
+"254": [
+"Eierkoek (torta soffice olandese)",
+"eierkoek, pan di spagna"
+],
+"255": [
+"Torta con panna montata",
+"torta panna"
+],
+"256": [
+"Torta con crema al burro",
+"torta moka, torta crema"
+],
+"257": [
+"Dolcetti ripieni di pasta di mandorle (medi)",
+"dolci alle mandorle"
+],
+"258": [
+"Biscotti (medi)",
+"biscotto, frollini"
+],
+"259": [
+"Amaretti al cocco",
+"cocco, macarons al cocco"
+],
+"260": [
+"Savoiardi",
+""
+],
+"261": [
+"Speculoos (biscotti speziati) (medi)",
+"speculoos, biscotti speziati"
+],
+"262": [
+"Biscotti di frolla al burro (sprits)",
+"biscotti al burro, spritz"
+],
+"263": [
+"Biscotti integrali/di frumento",
+"biscotti integrali"
+],
+"264": [
+"Biscotti salati",
+"cracker salati, tuc"
+],
+"265": [
+"Pasta sfoglia senza burro cotta",
+"sfoglia"
+],
+"266": [
+"Rotolino di salsiccia in pasta sfoglia (saucijzenbroodje)",
+"saucijzenbroodje, rustico, salsiccia in sfoglia"
+],
+"267": [
+"Stick salati (pepsels)",
+"stick salati, salatini"
+],
+"269": [
+"Cracker di gamberi (kroepoek) naturali",
+"kroepoek, chips di gamberi"
+],
+"270": [
+"Latte crudo",
+"latte"
+],
+"271": [
+"Latte per caffè Becel",
+"panna da caffè"
+],
+"272": [
+"Latte al cioccolato intero",
+"latte al cioccolato"
+],
+"273": [
+"Latte al cioccolato scremato",
+"latte al cioccolato"
+],
+"274": [
+"Latte in polvere per caffè (creamer)",
+"creamer, whitener"
+],
+"276": [
+"Budino al cioccolato intero (vla)",
+"vla, budino"
+],
+"278": [
+"Yogurt intero",
+"yogurt"
+],
+"279": [
+"Latte intero",
+"latte"
+],
+"280": [
+"Latte per caffè intero",
+"latte per caffè"
+],
+"281": [
+"Latte condensato zuccherato",
+"latte condensato"
+],
+"282": [
+"Budino alla vaniglia intero (vla)",
+"vla, budino, crema alla vaniglia"
+],
+"284": [
+"Yogurt magro alla frutta",
+"yogurt alla frutta"
+],
+"285": [
+"Latte per caffè parzialmente scremato",
+"latte per caffè"
+],
+"286": [
+"Latte parzialmente scremato",
+"latte"
+],
+"288": [
+"Porridge d'avena con latte intero non zuccherato",
+"porridge, farina d'avena"
+],
+"289": [
+"Latticello",
+""
+],
+"290": [
+"Pappa di latticello e farina bianca",
+"latticello"
+],
+"291": [
+"Topping in polvere zuccherato Klop-Klop",
+"panna montata in polvere"
+],
+"292": [
+"Latte per caffè scremato",
+"latte per caffè"
+],
+"293": [
+"Panna da caffè",
+"panna, cream"
+],
+"294": [
+"Latte scremato",
+"latte"
+],
+"295": [
+"Latte scremato in polvere",
+"latte in polvere"
+],
+"296": [
+"Latte intero in polvere",
+"latte in polvere"
+],
+"297": [
+"Latte materno",
+"latte umano, allattamento"
+],
+"298": [
+"Riso al latte (pappa di riso)",
+"riso al latte"
+],
+"299": [
+"Panna da montare non montata",
+"panna, panna fresca, panna da cucina"
+],
+"300": [
+"Yogurt bulgaro intero",
+"yogurt"
+],
+"301": [
+"Yogurt magro",
+"yogurt"
+],
+"303": [
+"Gelato alla panna/vaniglia (medio)",
+"gelato, gelato alla vaniglia, gelato alla crema"
+],
+"304": [
+"Formaggio svizzero grattugiato",
+"formaggio grattugiato, svizzero"
+],
+"305": [
+"Quark magro",
+"quark, formaggio fresco"
+],
+"306": [
+"Quark parzialmente scremato",
+"quark, formaggio fresco"
+],
+"307": [
+"Quark intero",
+"quark, formaggio fresco"
+],
+"308": [
+"Olio di arachidi",
+"olio di semi di arachide"
+],
+"310": [
+"Burro non salato",
+""
+],
+"313": [
+"Olio di soia",
+""
+],
+"314": [
+"Strutto fuso",
+"strutto, sugna"
+],
+"315": [
+"Grasso di manzo fuso",
+"sego"
+],
+"317": [
+"Olio di semi di girasole",
+"olio di girasole"
+],
+"319": [
+"Corned beef",
+"manzo in scatola"
+],
+"320": [
+"Fagiano crudo",
+""
+],
+"322": [
+"Frikandel fritto in grasso liquido",
+"frikandel, salsiccia olandese"
+],
+"324": [
+"Wurstel affumicato (rookworst) cotto (medio)",
+"rookworst, salsiccia affumicata, wurstel"
+],
+"326": [
+"Crocchetta di carne fritta in grasso liquido",
+"kroket, crocchetta, crocchetta di carne"
+],
+"328": [
+"Prosciutto crudo affumicato",
+"prosciutto, prosciutto crudo"
+],
+"330": [
+"Tacchino crudo",
+""
+],
+"333": [
+"Fegato di manzo lessato (salume)",
+"fegato"
+],
+"334": [
+"Fegato di maiale lessato (salume)",
+"fegato"
+],
+"335": [
+"Paté di fegato",
+"paté, pâté"
+],
+"336": [
+"Luncheon meat in scatola",
+"carne in scatola, spam"
+],
+"337": [
+"Pernice cruda",
+""
+],
+"338": [
+"Manzo salato cotto (pekelvlees)",
+"manzo salato"
+],
+"339": [
+"Capriolo crudo",
+"selvaggina, daino"
+],
+"340": [
+"Manzo affumicato (rookvlees)",
+"bresaola, carne secca"
+],
+"343": [
+"Pancetta affumicata grassa cruda",
+"pancetta, lardo"
+],
+"344": [
+"Salumi e affettati (medi)",
+"affettati, salumi"
+],
+"347": [
+"Aringa affumicata (bokking)",
+"aringa affumicata"
+],
+"348": [
+"Gamberetti olandesi lessati",
+"gamberetti, gamberi"
+],
+"349": [
+"Filetti di aringa in salsa di pomodoro in scatola",
+"aringa"
+],
+"350": [
+"Aringa salata (Hollandse nieuwe)",
+"aringa, aringa nuova, maatjes"
+],
+"351": [
+"Granchio al naturale in scatola",
+"granchio"
+],
+"352": [
+"Aragosta lessata",
+"astice"
+],
+"353": [
+"Sgombro crudo",
+"maccarello"
+],
+"354": [
+"Ostriche",
+"ostrica"
+],
+"355": [
+"Sardine sott'olio in scatola",
+"sardine"
+],
+"356": [
+"Fegato di eglefino in scatola",
+"fegato di merluzzo"
+],
+"357": [
+"Stoccafisso ammollato",
+"stoccafisso, baccalà"
+],
+"358": [
+"Albume d'uovo di gallina crudo",
+"albume, chiara d'uovo"
+],
+"369": [
+"Involtino primavera fritto in olio vegetale",
+"involtino, involtino cinese, egg roll"
+],
+"372": [
+"Pasto per bebè 8 mesi",
+"omogeneizzato, baby food, Olvarit"
+],
+"374": [
+"Zucchero di canna morbido scuro",
+"zucchero di canna, zucchero scuro"
+],
+"375": [
+"Zucchero semolato fine bianco",
+"zucchero"
+],
+"377": [
+"Zucchero cristallino",
+"zucchero, zucchero semolato"
+],
+"378": [
+"Sciroppo da cucina (keukenstroop)",
+"sciroppo, melassa"
+],
+"381": [
+"Sciroppo di zucchero",
+"sciroppo"
+],
+"382": [
+"Advocaat (liquore all'uovo)",
+"liquore all'uovo, zabaione"
+],
+"383": [
+"Succo di mela",
+""
+],
+"385": [
+"Bevanda alla frutta al ribes rosso",
+"succo di ribes"
+],
+"386": [
+"Jenever al ribes",
+"gin, ginepro"
+],
+"387": [
+"Bevanda alla frutta al ribes nero",
+"succo di ribes nero"
+],
+"388": [
+"Succo di ribes rosso",
+""
+],
+"389": [
+"Birra scura (oud bruin)",
+"birra"
+],
+"390": [
+"Birra pilsner",
+"birra, birra chiara"
+],
+"391": [
+"Brandy",
+"acquavite"
+],
+"392": [
+"Campari",
+"bitter"
+],
+"393": [
+"Jenever al limone",
+"gin"
+],
+"394": [
+"Cognac",
+""
+],
+"395": [
+"Bibita zuccherata con caffeina",
+"cola, coca cola, bibita gassata"
+],
+"396": [
+"Succo d'uva",
+""
+],
+"399": [
+"Bevanda alla frutta al lampone",
+"succo di lampone"
+],
+"400": [
+"Bibita zuccherata senza caffeina",
+"ginger ale, tonica, acqua tonica"
+],
+"401": [
+"Jenever giovane",
+"gin"
+],
+"402": [
+"Jenever vecchio",
+"gin"
+],
+"403": [
+"Liquore 15-25% vol. alc.",
+"liquore, tia maria"
+],
+"405": [
+"Vino moscato",
+"moscato"
+],
+"407": [
+"Porto",
+""
+],
+"408": [
+"Rum",
+""
+],
+"409": [
+"Sherry",
+"vino liquoroso"
+],
+"410": [
+"Succo d'arancia pastorizzato",
+"spremuta, succo"
+],
+"413": [
+"Succo di pomodoro",
+""
+],
+"415": [
+"Vermouth dolce",
+"vermut, martini"
+],
+"416": [
+"Brandy olandese (Vieux)",
+"brandy, acquavite"
+],
+"417": [
+"Bibita alla frutta zuccherata",
+"aranciata, limonata, bitter lemon"
+],
+"421": [
+"Whisky",
+""
+],
+"422": [
+"Vino rosso",
+""
+],
+"423": [
+"Vino bianco secco",
+""
+],
+"425": [
+"Bibita Rivella (con siero di latte e dolcificante)",
+"rivella"
+],
+"427": [
+"Sciroppo di mele (Rinse appelstroop)",
+"sciroppo di mele, mela cotogna"
+],
+"428": [
+"Salsa barbecue",
+"bbq"
+],
+"429": [
+"Dado da brodo",
+"dado, brodo"
+],
+"430": [
+"Cacao in polvere",
+"cacao amaro"
+],
+"431": [
+"Cioccolato al latte",
+""
+],
+"432": [
+"Cioccolato fondente",
+"cioccolato amaro"
+],
+"433": [
+"Scaglie di cioccolato al latte",
+""
+],
+"434": [
+"Burro di cacao (cioccolato)",
+""
+],
+"435": [
+"Scaglie di cioccolato fondente",
+""
+],
+"436": [
+"Crema di cioccolato e nocciole",
+"nutella, crema spalmabile"
+],
+"437": [
+"Salsa cocktail/party con 25% di olio",
+"salsa rosa"
+],
+"439": [
+"Gelatina in fogli",
+"colla di pesce"
+],
+"440": [
+"Zenzero allo sciroppo in scatola",
+"zenzero candito"
+],
+"441": [
+"Estratto di lievito Marmite",
+"marmite"
+],
+"442": [
+"Codette alla frutta (hagelslag colorato)",
+"hagelslag, codette colorate, zuccherini"
+],
+"443": [
+"Miele",
+""
+],
+"444": [
+"Crema spalmabile al cioccolato fondente",
+"crema al cioccolato"
+],
+"445": [
+"Marmellata",
+"confettura"
+],
+"446": [
+"Gomma da masticare",
+"chewing gum"
+],
+"447": [
+"Gomma da masticare senza zucchero",
+"chewing gum"
+],
+"449": [
+"Pane al cocco zuccherato a fette",
+""
+],
+"450": [
+"Caramelle dure",
+"caramelle, caramelle per la tosse"
+],
+"451": [
+"Maionese",
+""
+],
+"453": [
+"Mentine",
+"menta, caramelle alla menta"
+],
+"454": [
+"Piccalilli",
+"sottaceti"
+],
+"455": [
+"Burro di arachidi",
+"burro d'arachidi, crema di arachidi"
+],
+"457": [
+"Marmellata di rosa canina con vitamina C",
+""
+],
+"458": [
+"Salsa per insalata al 25% di olio",
+"salsa per insalata, condimento"
+],
+"461": [
+"Caramelle toffee",
+"toffee"
+],
+"462": [
+"Ketchup",
+"salsa di pomodoro"
+],
+"463": [
+"Sciroppo per bevanda alla frutta (concentrato)",
+"sciroppo, ranja"
+],
+"464": [
+"Crema da spalmare dolce (media)",
+"crema spalmabile"
+],
+"465": [
+"Salsa per patatine fritte al 25% di olio",
+"salsa per patatine"
+],
+"466": [
+"Salsa per patatine fritte al 35% di olio",
+"salsa per patatine"
+],
+"467": [
+"Pancake fatti in casa con margarina",
+"pancake, frittelle, crêpe"
+],
+"468": [
+"Tompouce (dolce olandese con crema e glassa)",
+"tompouce"
+],
+"469": [
+"Maiale in agrodolce (babi pangang) senza riso",
+"babi pangang"
+],
+"470": [
+"Spaghetti saltati (bami goreng) senza uovo",
+"bami goreng, noodles"
+],
+"471": [
+"Riso saltato (nasi goreng) con uovo",
+"nasi goreng, riso fritto"
+],
+"472": [
+"Chop suey indonesiano senza riso",
+"tjap tjoi, chop suey"
+],
+"473": [
+"Frittata cinese (foe yong hai) senza riso",
+"foe yong hai, omelette"
+],
+"474": [
+"Oliebol (frittella olandese) con uvetta e ribes",
+"oliebol, frittella"
+],
+"475": [
+"Fegato di pollo crudo",
+""
+],
+"479": [
+"Latticello alla frutta",
+""
+],
+"480": [
+"Biscotto ripieno ricoperto di cioccolato",
+"biscotto al cioccolato"
+],
+"481": [
+"Biscotto di frolla Bastogne (kandijkoek)",
+"biscotto speziato"
+],
+"482": [
+"Marshmallow (Spekkie)",
+"spekkie, caramelle gommose"
+],
+"484": [
+"Confettura di frutta a ridotto contenuto di zuccheri",
+"marmellata light"
+],
+"485": [
+"Cono gelato con cioccolato e nocciole",
+"cornetto, gelato"
+],
+"486": [
+"Torta olandese di frutta (vlaai)",
+"vlaai, crostata alla frutta"
+],
+"487": [
+"Barretta Mars",
+""
+],
+"488": [
+"Preparato per budino istantaneo al cioccolato",
+"budino in polvere"
+],
+"489": [
+"Torta olandese al riso (vlaai)",
+"vlaai, torta di riso"
+],
+"497": [
+"Sciroppo per bevanda alla frutta mista con rosa canina",
+"sciroppo, Roosvicee"
+],
+"498": [
+"Sciroppo per bevanda Roosvicee Fruitkracht Ferro",
+"sciroppo, Roosvicee"
+],
+"500": [
+"Sciroppo per bevanda Roosvicee Fruitkracht Pruimen (prugne)",
+"sciroppo, Roosvicee"
+],
+"511": [
+"Formaggio Edam 40+",
+"edamer"
+],
+"513": [
+"Formaggio Gouda 48+ (medio)",
+"gouda"
+],
+"514": [
+"Formaggio 20+ ai chiodi di garofano/cumino (Leidse/Friese)",
+"formaggio magro, nagelkaas"
+],
+"515": [
+"Formaggio spalmabile 48+ intero",
+"formaggio fresco"
+],
+"516": [
+"Formaggio spalmabile 40+",
+"formaggio fresco"
+],
+"517": [
+"Formaggio spalmabile 20+",
+"formaggio light"
+],
+"520": [
+"Liquirizia salata (drop)",
+"drop, liquirizia"
+],
+"521": [
+"Liquirizia doppio salata (drop)",
+"drop, liquirizia"
+],
+"522": [
+"Liquirizia dolce (drop)",
+"drop, liquirizia"
+],
+"523": [
+"Caramella per la tosse (Stophoest)",
+"stophoest, liquirizia"
+],
+"524": [
+"Cioccolatini con guscio di zucchero M&M's",
+"m&m's, smarties"
+],
+"525": [
+"Barretta Milky Way",
+""
+],
+"526": [
+"Barretta Bounty",
+""
+],
+"528": [
+"Barretta Snickers",
+""
+],
+"530": [
+"Preparato per pancake",
+"mix pancake"
+],
+"531": [
+"Preparato per poffertjes (mini pancake olandesi)",
+"poffertjes"
+],
+"532": [
+"Budino al cioccolato",
+""
+],
+"535": [
+"Cacao in polvere zuccherato",
+"cacao zuccherato"
+],
+"538": [
+"Purea di rabarbaro con zucchero",
+"composta di rabarbaro"
+],
+"539": [
+"Salsa alla frutta per dessert",
+"salsa alle fragole"
+],
+"540": [
+"Salsa al cioccolato per dessert",
+"topping al cioccolato"
+],
+"541": [
+"Burro di arachidi con pezzetti di arachidi",
+"burro d'arachidi crunchy"
+],
+"546": [
+"Arachidi glassate da aperitivo",
+"noccioline, arachidi ricoperte"
+],
+"548": [
+"Salsa schaschlik (a base di pomodoro)",
+"salsa shashlik"
+],
+"555": [
+"Topping zuccherato montato Klop-Klop",
+"panna montata"
+],
+"556": [
+"Formaggio Camembert 45+",
+""
+],
+"557": [
+"Sedano crudo",
+"sedano"
+],
+"558": [
+"Sedano rapa crudo",
+"sedano rapa"
+],
+"559": [
+"Rutabaga (cavolo svedese) cruda",
+"rapa svedese"
+],
+"560": [
+"Cavolo rapa crudo",
+"cavolrapa"
+],
+"561": [
+"Porcellana (portulaca) cruda",
+"portulaca"
+],
+"562": [
+"Porro crudo",
+"porri"
+],
+"563": [
+"Bietole da costa crude",
+"bietole, bietola, coste"
+],
+"564": [
+"Cavolini di Bruxelles crudi",
+"cavoletti di Bruxelles"
+],
+"566": [
+"Wurstel in scatola/vasetto",
+"wurstel, würstel, salsiccia di Francoforte"
+],
+"567": [
+"Mortadella di maiale a fette (boterhamworst)",
+"mortadella, salume"
+],
+"568": [
+"Sanguinaccio",
+""
+],
+"570": [
+"Barretta Nuts",
+""
+],
+"575": [
+"Salsa spalmabile per tramezzini naturale (sandwich spread)",
+"sandwich spread"
+],
+"577": [
+"Insalata russa (huzarensalade)",
+"insalata russa"
+],
+"583": [
+"Ketchup piccante al peperoncino",
+"ketchup"
+],
+"584": [
+"Ketchup al curry",
+""
+],
+"590": [
+"Crusca di frumento",
+"crusca"
+],
+"591": [
+"Cereali per colazione All-Bran Plus Kellogg's",
+"all-bran, crusca"
+],
+"593": [
+"Formaggio Brie 50+",
+""
+],
+"595": [
+"Preparato al cacao in polvere Ovomaltine",
+"ovomaltina"
+],
+"596": [
+"Pane croccante svedese (knäckebröd) dorato",
+"knäckebröd, cracker"
+],
+"598": [
+"Acqua con 0-50 mg di calcio per litro",
+"acqua, acqua del rubinetto"
+],
+"599": [
+"Acqua con 50-100 mg di calcio per litro",
+"acqua, acqua del rubinetto"
+],
+"600": [
+"Acqua con oltre 100 mg di calcio per litro",
+"acqua, acqua del rubinetto"
+],
+"601": [
+"Olio d'oliva",
+"olio di oliva, olio extravergine"
+],
+"602": [
+"Salmone in scatola",
+""
+],
+"603": [
+"Anguilla affumicata",
+""
+],
+"604": [
+"Sgombro al vapore",
+"maccarello"
+],
+"605": [
+"Krentjebrij (orzo con uvetta) Bessola",
+"watergruwel, orzo con uvetta"
+],
+"606": [
+"Olio Becel Blend Classic",
+"olio Becel"
+],
+"607": [
+"Olio di cartamo",
+"olio di cartamo"
+],
+"608": [
+"Olio di mais",
+"olio di germe di mais"
+],
+"609": [
+"Disco di riso speziato surgelato fritto in olio vegetale (nasischijf)",
+"nasi, nasibal"
+],
+"610": [
+"Polpetta di noodles fritta in olio vegetale (bamibal)",
+"bamischijf, bami"
+],
+"616": [
+"Salsa satay pronta",
+"salsa di arachidi, satay"
+],
+"618": [
+"Snack di patate soffiate Nibb-it",
+"cheetos, snack"
+],
+"619": [
+"Snack di patate Wokkels",
+"wokkels, snack"
+],
+"620": [
+"Patatine a stick sottili (medie)",
+"patatine, stick di patate"
+],
+"621": [
+"Arachidi ricoperte di cioccolato e zucchero M&M's",
+"m&m's, arachidi"
+],
+"622": [
+"Preparato per budino istantaneo ad altri gusti",
+"budino in polvere"
+],
+"630": [
+"Popcorn al naturale senza olio",
+"pop corn"
+],
+"633": [
+"Bokkenpootje (dolcetto di meringa e cioccolato)",
+"bokkenpootje, meringa"
+],
+"634": [
+"Biscotti al cocco",
+"klapperkoek"
+],
+"635": [
+"Krakeling (biscotto a ciambella olandese)",
+"krakeling"
+],
+"636": [
+"Biscotto al muesli",
+"biscotto ai cereali"
+],
+"638": [
+"Salame cervelat",
+"salame, cervellata"
+],
+"639": [
+"Pancetta per colazione a fette",
+"pancetta, bacon"
+],
+"640": [
+"Salume di fegato (leverworst)",
+"leverworst, paté"
+],
+"641": [
+"Bacon",
+"pancetta, pancetta affumicata"
+],
+"642": [
+"Paté alla panna",
+"paté, pâté"
+],
+"643": [
+"Costata di maiale stagionata e affumicata (Casseler)",
+"casseler"
+],
+"644": [
+"Caffè preparato",
+"caffè, espresso"
+],
+"645": [
+"Tè preparato",
+"tè, the"
+],
+"650": [
+"Cavolo rosso con pezzetti di mela surgelato lessato",
+"cavolo rosso"
+],
+"651": [
+"Spinaci alla crema surgelati lessati",
+"spinaci"
+],
+"653": [
+"Cereali per colazione Rice Krispies Kellogg's",
+"riso soffiato, rice krispies"
+],
+"654": [
+"Formaggio fresco cottage",
+"cottage cheese"
+],
+"655": [
+"Beschuit (fette biscottate olandesi) integrali/multicereali",
+"fette biscottate integrali"
+],
+"657": [
+"Bevanda allo yogurt",
+"yogurt da bere"
+],
+"658": [
+"Riso bianco cotto",
+"riso"
+],
+"659": [
+"Pasta di semola bianca cotta (media)",
+"pasta, spaghetti, maccheroni, tagliatelle"
+],
+"660": [
+"Fagioli marroni in scatola",
+"fagioli in scatola"
+],
+"664": [
+"Succo di pompelmo",
+""
+],
+"665": [
+"Platano maturo crudo",
+"platano, banana da cuocere"
+],
+"667": [
+"Manioca cruda",
+"cassava, yuca"
+],
+"668": [
+"Taro crudo",
+""
+],
+"669": [
+"Igname crudo",
+"yam"
+],
+"670": [
+"Taro tannia (pomtajer) crudo",
+"tannia"
+],
+"671": [
+"Patata dolce cruda",
+"patata americana, batata"
+],
+"672": [
+"Morella nera (agoemawiwiri) cruda",
+""
+],
+"673": [
+"Senape cinese (amsoi) cruda",
+"senape verde, foglie di senape"
+],
+"674": [
+"Melanzana africana (antroewa) cruda",
+"antroewa"
+],
+"675": [
+"Spinacio d'acqua (dagoeblad) crudo",
+"kangkung, spinaci d'acqua"
+],
+"676": [
+"Kaisoi (cavolo cinese) crudo",
+"choi sum"
+],
+"677": [
+"Foglie di amaranto (klaroen) crude",
+"amaranto"
+],
+"679": [
+"Fagiolo asparago (kousenband) crudo",
+"fagiolini, kousenband"
+],
+"680": [
+"Gombo crudo",
+"okra"
+],
+"681": [
+"Zucca bottiglia (poeng) cruda",
+"poeng"
+],
+"682": [
+"Zucca cruda",
+""
+],
+"683": [
+"Cetriolo amaro (sopropo) crudo",
+"melone amaro"
+],
+"684": [
+"Foglie di taro tannia crude",
+"foglie di tannia"
+],
+"685": [
+"Fagioli dall'occhio secchi",
+"fagioli dall'occhio"
+],
+"686": [
+"Piselli spezzati gialli/verdi secchi",
+"piselli secchi, piselli spaccati"
+],
+"689": [
+"Avocado",
+""
+],
+"690": [
+"Guava (polpa rosa)",
+"guaiava"
+],
+"691": [
+"Lime",
+"limetta"
+],
+"692": [
+"Mango",
+""
+],
+"693": [
+"Papaia",
+"papaya"
+],
+"694": [
+"Tamarindo",
+""
+],
+"695": [
+"Farina di manioca",
+"farina di cassava, tapioca"
+],
+"696": [
+"Farina di mais",
+"farina gialla, polenta, fioretto"
+],
+"697": [
+"Torta di manioca surinamese (bojo)",
+"bojo"
+],
+"698": [
+"Manzo salato crudo surinamese",
+"carne salata"
+],
+"699": [
+"Manzo salato essiccato surinamese",
+"carne salata"
+],
+"702": [
+"Gamberetti salati essiccati",
+"gamberetti secchi"
+],
+"703": [
+"Baccalà (merluzzo essiccato e salato)",
+"baccalà, merluzzo salato, stoccafisso"
+],
+"704": [
+"Pasta di gamberi (trassie)",
+"trassi, belacan"
+],
+"712": [
+"Riso integrale crudo",
+"riso"
+],
+"713": [
+"Stroopwafel (cialda al caramello) (media)",
+"stroopwafel, waffle"
+],
+"714": [
+"Formaggio erborinato Roquefort",
+"roquefort, gorgonzola"
+],
+"716": [
+"Formaggio Saint Paulin/Port Salut",
+""
+],
+"717": [
+"Cioccolato al latte con nocciole",
+""
+],
+"718": [
+"Parmigiano",
+"parmigiano reggiano, grana, parmigiano grattugiato"
+],
+"719": [
+"Formaggio cremoso fresco Mon Chou",
+"formaggio spalmabile, formaggio fresco"
+],
+"721": [
+"Formaggio Limburger",
+""
+],
+"722": [
+"Formaggio Gruyère",
+"groviera"
+],
+"724": [
+"Formaggio Emmentaler",
+"emmental"
+],
+"725": [
+"Formaggio Cheddar",
+""
+],
+"726": [
+"Formaggio erborinato Bluefort",
+"gorgonzola"
+],
+"727": [
+"Cioccolatino al liquore",
+"bonbon, praline"
+],
+"728": [
+"Formaggio cremoso fresco Boursin",
+"formaggio spalmabile, formaggio fresco"
+],
+"729": [
+"Maionese leggera al 40% di olio (halvanaise)",
+"maionese light"
+],
+"736": [
+"Budino alla vaniglia",
+""
+],
+"737": [
+"Purè di patate istantaneo preparato (medio)",
+"purè, puré"
+],
+"747": [
+"Acqua minerale naturale o gassata (media)",
+"acqua, acqua frizzante"
+],
+"749": [
+"Ripieno per torta di frutta in scatola (vlaaivulling)",
+""
+],
+"750": [
+"Marshmallow",
+""
+],
+"751": [
+"Liquirizia assortita all'inglese (allsorts)",
+"liquirizia"
+],
+"752": [
+"Caramelle gommose (wine gum)",
+"caramelle gommose, gommose, gelatine"
+],
+"757": [
+"Brodo con verdure e vermicelli",
+"minestra in brodo, zuppa"
+],
+"758": [
+"Brodo con carne (manzo/pollo)",
+"brodo di carne, zuppa"
+],
+"759": [
+"Brodo con verdure",
+"brodo vegetale, zuppa"
+],
+"760": [
+"Brodo con carne (manzo/pollo) e vermicelli",
+"brodo, zuppa"
+],
+"761": [
+"Brodo con carne (manzo/pollo) e verdure",
+"brodo, zuppa"
+],
+"762": [
+"Brodo con carne (manzo/pollo), verdure e vermicelli",
+"brodo, zuppa"
+],
+"763": [
+"Zuppa cremosa con verdure",
+"vellutata di verdure, zuppa"
+],
+"764": [
+"Zuppa cremosa con carne (manzo/pollo)",
+"vellutata, zuppa"
+],
+"765": [
+"Zuppa sostanziosa con legumi senza carne",
+"zuppa di piselli, zuppa di legumi"
+],
+"766": [
+"Zuppa sostanziosa con legumi e carne",
+"zuppa di piselli, zuppa di legumi"
+],
+"767": [
+"Mousse al cioccolato fatta in casa",
+""
+],
+"782": [
+"Salsiccia speziata e affumicata (theeworst)",
+"theeworst"
+],
+"783": [
+"Salsiccia con pezzetti di pancetta affumicata (paling worst)",
+""
+],
+"784": [
+"Prosciutto magro cotto (achterham)",
+"prosciutto cotto"
+],
+"785": [
+"Prosciutto di spalla cotto (schouderham)",
+"prosciutto cotto, spalla cotta"
+],
+"787": [
+"Ragù di carne (vari tipi)",
+"ragout, ragù"
+],
+"788": [
+"Goulash",
+"gulasch, spezzatino"
+],
+"789": [
+"Torta al burro olandese (boterkoek)",
+"boterkoek"
+],
+"790": [
+"Pasta di mandorle con uovo",
+"marzapane, pasta di mandorle"
+],
+"791": [
+"Brodo con vermicelli",
+"brodo, zuppa"
+],
+"792": [
+"Zuppa cremosa con carne (manzo/pollo) e verdure",
+"vellutata, zuppa"
+],
+"796": [
+"Salsiccia con fegato (media)",
+"salsiccia"
+],
+"797": [
+"Zuppa vegetale in bustina preparata",
+"minestra, zuppa di verdure"
+],
+"798": [
+"Zuppa di carne in bustina preparata",
+"brodo di pollo, zuppa"
+],
+"799": [
+"Zuppa di legumi in bustina preparata",
+"zuppa di piselli, zuppa di legumi"
+],
+"800": [
+"Zuppa vegetale pronta (scatola/busta/brick)",
+"minestrone, zuppa di verdure"
+],
+"801": [
+"Zuppa di carne pronta (scatola/busta/brick)",
+"brodo di pollo, zuppa"
+],
+"802": [
+"Zuppa di legumi pronta (scatola/busta/brick)",
+"zuppa di piselli, zuppa di legumi"
+],
+"804": [
+"Formaggio fresco di pecora",
+"pecorino fresco"
+],
+"805": [
+"Amaro alle erbe Jägermeister",
+"jagermeister, amaro"
+],
+"807": [
+"Confettura di frutta con dolcificante",
+"marmellata senza zucchero"
+],
+"809": [
+"Crema di cocco in panetto (santen)",
+"crema di cocco, santen"
+],
+"810": [
+"Filetto americano (tartare di manzo speziata)",
+"filet americain, tartare"
+],
+"811": [
+"Pasta integrale cruda",
+"pasta integrale, spaghetti integrali"
+],
+"812": [
+"Panna acida",
+""
+],
+"813": [
+"Platessa cruda",
+"passera di mare"
+],
+"814": [
+"Bastoncini di pesce fritti in olio di girasole",
+"bastoncini di pesce, findus"
+],
+"815": [
+"Bastoncini di pesce non cotti",
+"bastoncini di pesce, findus"
+],
+"817": [
+"Platessa fritta",
+"passera di mare"
+],
+"818": [
+"Filetto di pesce in pastella fritto in olio vegetale (lekkerbekje)",
+"filetto di pesce impanato, lekkerbek"
+],
+"819": [
+"Merluzzo lessato",
+""
+],
+"820": [
+"Merluzzo crudo",
+""
+],
+"822": [
+"Aringa fritta (bokking)",
+"aringa"
+],
+"823": [
+"Pepe nero/bianco",
+"pepe"
+],
+"824": [
+"Senape",
+""
+],
+"825": [
+"Noce moscata in polvere",
+"noce moscata"
+],
+"826": [
+"Cannella",
+""
+],
+"827": [
+"Semi di cumino secchi",
+"cumino"
+],
+"828": [
+"Chiodi di garofano",
+""
+],
+"829": [
+"Erba cipollina fresca",
+"erba cipollina"
+],
+"830": [
+"Aglio crudo",
+""
+],
+"831": [
+"Cerfoglio fresco",
+""
+],
+"832": [
+"Radice di zenzero",
+"zenzero"
+],
+"833": [
+"Strudel di mele (appelcarre)",
+"strudel"
+],
+"835": [
+"Torta di quark (cheesecake)",
+"cheesecake, torta di formaggio"
+],
+"836": [
+"Biscotto di frolla (zandkoekje)",
+"frollino, shortbread"
+],
+"838": [
+"Semi di sesamo decorticati",
+"sesamo"
+],
+"839": [
+"Soia secca",
+"fagioli di soia"
+],
+"841": [
+"Sale iodato",
+"sale"
+],
+"842": [
+"Brodo in polvere",
+"dado, brodo granulare"
+],
+"843": [
+"Panino alla salsiccia surgelato cotto in forno (worstenbroodje)",
+"rustico, panino con salsiccia"
+],
+"844": [
+"Condimento per insalata naturale senza olio",
+"dressing, vinaigrette"
+],
+"845": [
+"Barretta Twix",
+""
+],
+"847": [
+"Miglio crudo",
+""
+],
+"848": [
+"Pompelmo allo sciroppo in scatola",
+"pompelmo sciroppato"
+],
+"849": [
+"Finocchio crudo",
+"finocchi"
+],
+"850": [
+"Verdure miste in agrodolce (atjar tjampoer) in vasetto",
+"atjar, sottaceti"
+],
+"851": [
+"Peperoni agrodolci in vasetto",
+"peperoni sottaceto"
+],
+"852": [
+"Insalata di sedano rapa (da pranzo/aperitivo)",
+"insalata di sedano rapa"
+],
+"853": [
+"Gado gado senza riso e senza uovo",
+"gado gado, insalata indonesiana"
+],
+"854": [
+"Torta di pan di spagna con frutta e panna",
+"torta alla frutta"
+],
+"855": [
+"Speculoos ripieno di pasta di mandorle",
+"speculoos, biscotti speziati"
+],
+"856": [
+"Rösti non cotto",
+"rosti, patate grattugiate"
+],
+"857": [
+"Madeira",
+"vino madeira"
+],
+"858": [
+"Preparato per sugo di carne in polvere",
+"salsa al sugo, gravy"
+],
+"859": [
+"Aroma liquido",
+"maggi, insaporitore"
+],
+"860": [
+"Aroma in polvere da cospargere",
+"aromat, insaporitore"
+],
+"861": [
+"Succo di barbabietola",
+""
+],
+"862": [
+"Frullato con frutta fresca",
+"milkshake, frappè"
+],
+"863": [
+"Yogurt intero alla frutta",
+"yogurt alla frutta"
+],
+"865": [
+"Spiedino di pollo con salsa di arachidi (satay)",
+"satay, sate, spiedini"
+],
+"866": [
+"Caramelle di frutta a base di pectina",
+"gommose, gelatine di frutta"
+],
+"867": [
+"Semi di lino",
+"lino"
+],
+"869": [
+"Farina di soia",
+"soia"
+],
+"870": [
+"Bevanda di soia senza zucchero",
+"latte di soia"
+],
+"871": [
+"Pasta di soia miso",
+"miso"
+],
+"872": [
+"Semi di girasole",
+""
+],
+"873": [
+"Biscotto ai cereali con uvetta Liga Evergreen",
+"biscotto, biscotto ai cereali"
+],
+"875": [
+"Mela con buccia (media)",
+"mele"
+],
+"876": [
+"Arachidi salate",
+"noccioline, arachidi"
+],
+"878": [
+"Croissant in scatola cotti",
+"cornetto, brioche"
+],
+"879": [
+"Burro salato",
+""
+],
+"880": [
+"Preparato per sugo di carne non preparato (smeltjus)",
+"smeltjus, sugo"
+],
+"882": [
+"Formaggio Kernhemmer 60+",
+""
+],
+"883": [
+"Formaggio Old Amsterdam 48+",
+"gouda stagionato"
+],
+"884": [
+"Peperoni rossi crudi",
+"peperone, peperone rosso"
+],
+"885": [
+"Peperoni rossi lessati",
+"peperone, peperone rosso"
+],
+"893": [
+"Spiedino di maiale con salsa di arachidi (satay)",
+"satay, sate, spiedini"
+],
+"898": [
+"Vol-au-vent al burro (vuoto)",
+"vol-au-vent, pasticcino di sfoglia"
+],
+"899": [
+"Vol-au-vent senza burro (vuoto)",
+"vol-au-vent, pasticcino di sfoglia"
+],
+"901": [
+"Panino alla salsiccia (worstenbroodje)",
+"rustico, panino con salsiccia"
+],
+"908": [
+"Polpettine per zuppa in scatola",
+"polpettine, minestra"
+],
+"912": [
+"Budino al lampone con salsa di ribes rosso",
+""
+],
+"917": [
+"Quark parzialmente scremato alla frutta",
+"quark alla frutta, quark alla vaniglia"
+],
+"918": [
+"Platessa lessata",
+"passera di mare"
+],
+"919": [
+"Merluzzo carbonaro (Atlantico) lessato",
+"merluzzo nero, pollack"
+],
+"920": [
+"Broccoli lessati",
+"broccolo"
+],
+"921": [
+"Broccoli crudi",
+"broccolo"
+],
+"922": [
+"Zucchine crude",
+"zucchina, zucchine"
+],
+"923": [
+"Succo di pera",
+""
+],
+"925": [
+"Ontbijtkoek integrale (torta speziata olandese)",
+"ontbijtkoek, pane speziato"
+],
+"927": [
+"Formaggio 20+ a basso contenuto di sodio",
+"formaggio iposodico"
+],
+"928": [
+"Formaggio 40+ a basso contenuto di sodio",
+"formaggio iposodico"
+],
+"929": [
+"Cioccolato al latte senza zucchero",
+""
+],
+"930": [
+"Vino medicinale (pleegzusterbloedwijn)",
+"vino tonico"
+],
+"931": [
+"Quark magro alla frutta",
+"quark alla frutta"
+],
+"938": [
+"Budino di semolino con salsa di ribes rosso",
+"budino"
+],
+"940": [
+"Budino alla vaniglia con salsa di fragole",
+"budino"
+],
+"943": [
+"Bitterbal (crocchetta tonda) cotto in forno",
+"bitterbal, crocchetta"
+],
+"944": [
+"Crocchetta di carne (kroket) cotta in forno",
+"kroket, crocchetta"
+],
+"948": [
+"Rösti cotto senza grassi",
+"rosti, patate grattugiate"
+],
+"950": [
+"Lievito di birra fresco",
+"lievito"
+],
+"951": [
+"Fagiolini sottili lessati",
+"fagiolini, fagiolini fini"
+],
+"952": [
+"Cavolo riccio (boerenkool) surgelato lessato",
+"cavolo riccio, kale"
+],
+"953": [
+"Piselli surgelati lessati",
+"piselli"
+],
+"954": [
+"Fagiolini sottili surgelati lessati",
+"fagiolini"
+],
+"957": [
+"Asparagi bianchi lessati",
+"asparago"
+],
+"958": [
+"Barbabietola rossa lessata",
+"barbabietola"
+],
+"959": [
+"Cavolo riccio (boerenkool) crudo",
+"cavolo riccio, kale"
+],
+"960": [
+"Scorzonera lessata",
+"scorzonera, salsefrica"
+],
+"961": [
+"Fagiolini a taglio lessati",
+"fagiolini"
+],
+"962": [
+"Fave lessate",
+"fave"
+],
+"963": [
+"Piselli freschi lessati",
+"piselli"
+],
+"964": [
+"Taccole lessate",
+"taccole, piselli mangiatutto"
+],
+"966": [
+"Zucchine lessate",
+"zucchina, zucchine"
+],
+"967": [
+"Finocchio lessato",
+"finocchi"
+],
+"969": [
+"Piselli (kapucijners) lessati",
+"piselli secchi, cicerchie"
+],
+"970": [
+"Lenticchie verdi e marroni lessate",
+"lenticchie"
+],
+"971": [
+"Soia lessata",
+"fagioli di soia"
+],
+"972": [
+"Piselli verdi lessati",
+"piselli"
+],
+"975": [
+"Pane croccante svedese (knäckebröd) al sesamo",
+"knäckebröd, cracker"
+],
+"976": [
+"Pane croccante svedese (knäckebröd) leggero",
+"knäckebröd, cracker"
+],
+"980": [
+"Barretta energetica Isostar Energy Bar",
+"barretta sportiva, isostar"
+],
+"982": [
+"Patate senza buccia lessate (medie)",
+"patate bollite, patate lesse"
+],
+"995": [
+"Zuppa vegetale a basso contenuto di sodio preparata",
+"zuppa di verdure"
+],
+"1007": [
+"Melograno",
+""
+],
+"1008": [
+"Dessert alla panna",
+"dolce al cucchiaio"
+],
+"1010": [
+"Fichi freschi",
+"fico"
+],
+"1011": [
+"Pane di segale integrale a basso contenuto di sodio",
+"pane di segale"
+],
+"1013": [
+"Pangrattato",
+"pane grattugiato"
+],
+"1014": [
+"Riso integrale cotto",
+"riso"
+],
+"1015": [
+"Bulgur di grano spezzato crudo",
+"bulgur"
+],
+"1017": [
+"Pane integrale di frumento e segale",
+"pane integrale"
+],
+"1018": [
+"Fiocchi di segale",
+""
+],
+"1019": [
+"Semi di grano saraceno decorticati",
+"grano saraceno"
+],
+"1020": [
+"Farina di frumento autolievitante",
+"farina autolievitante"
+],
+"1021": [
+"Carciofo crudo",
+"carciofi"
+],
+"1022": [
+"Beschuit (fette biscottate olandesi) a basso contenuto di sodio",
+"fette biscottate"
+],
+"1023": [
+"Farina di riso arricchita con vitamina B1",
+""
+],
+"1025": [
+"Lievito secco",
+"lievito"
+],
+"1056": [
+"Kiwi verde",
+""
+],
+"1057": [
+"Cachi / Sharon",
+"kaki, persimmon"
+],
+"1065": [
+"Glucosio in polvere",
+"destrosio, zucchero d'uva"
+],
+"1067": [
+"Orisel-Junior per 100 ml Nutricia",
+"reidratante, sali minerali"
+],
+"1068": [
+"Orisel per 100 ml Nutricia",
+"reidratante, sali minerali"
+],
+"1074": [
+"Frutto della passione",
+"maracuja"
+],
+"1076": [
+"Kefir",
+""
+],
+"1087": [
+"Foglie di tarassaco crude",
+"tarassaco, dente di leone"
+],
+"1090": [
+"Litchi",
+"lychee"
+],
+"1094": [
+"Paté vegetale a base di lievito alimentare",
+"paté vegetariano, tartex"
+],
+"1095": [
+"Ceci lessati",
+"ceci"
+],
+"1096": [
+"Salmone affumicato",
+""
+],
+"1097": [
+"Caviale",
+"uova di storione"
+],
+"1098": [
+"Calamari crudi",
+"calamaro, seppie"
+],
+"1099": [
+"Kumquat",
+"mandarino cinese"
+],
+"1100": [
+"Aringa in agrodolce",
+"aringa marinata"
+],
+"1101": [
+"Lumache di vigna",
+"escargots, lumache"
+],
+"1104": [
+"Formaggio affumicato 45+",
+"scamorza affumicata"
+],
+"1105": [
+"Anguria",
+"cocomero"
+],
+"1106": [
+"Melone bianco (honeydew)",
+"melone, melone invernale"
+],
+"1108": [
+"Formaggio Rambol",
+"formaggio fresco"
+],
+"1109": [
+"Formaggio spalmabile Kiri 60+",
+"formaggio fresco, kiri"
+],
+"1110": [
+"Formaggio Stilton",
+""
+],
+"1111": [
+"Formaggio Camembert 30+",
+""
+],
+"1112": [
+"Formaggio a latte crudo 48+",
+"formaggio contadino"
+],
+"1113": [
+"Formaggio 48+ a basso contenuto di sodio",
+"formaggio iposodico"
+],
+"1116": [
+"Melone allo sciroppo in scatola",
+"melone sciroppato"
+],
+"1119": [
+"Piselli finissimi a basso contenuto di sodio in scatola",
+"piselli"
+],
+"1127": [
+"Succo di limone fresco",
+""
+],
+"1132": [
+"Succo di pomodoro e verdure",
+""
+],
+"1133": [
+"Champignon a basso contenuto di sodio in scatola",
+"funghi in scatola"
+],
+"1134": [
+"Amaro alle erbe Berenburg",
+"berenburg"
+],
+"1136": [
+"Indivia riccia surgelata non cotta",
+"indivia, scarola"
+],
+"1139": [
+"Piselli e carote surgelati non cotti",
+"piselli e carote"
+],
+"1141": [
+"Misto di verdure Mexico surgelato non cotto",
+"mix di verdure"
+],
+"1143": [
+"Fagiolini a taglio surgelati non cotti",
+"fagiolini"
+],
+"1144": [
+"Verdure miste per minestra surgelate non cotte",
+"soffritto, minestrone"
+],
+"1146": [
+"Spinaci tagliati surgelati non cotti",
+"spinaci"
+],
+"1147": [
+"Cavolini di Bruxelles surgelati lessati",
+"cavoletti di Bruxelles"
+],
+"1148": [
+"Fave surgelate non cotte",
+"fave"
+],
+"1150": [
+"Patate a fette/spicchi surgelate non cotte",
+"patate surgelate, spicchi di patate"
+],
+"1151": [
+"Salumi con oltre 30 g di grassi (medi)",
+"salumi, affettati"
+],
+"1152": [
+"Salame",
+""
+],
+"1155": [
+"Polpettone di carne arrosto (salume)",
+"polpettone, gehakt"
+],
+"1156": [
+"Succo di pomodoro e verdure a basso contenuto di sodio",
+""
+],
+"1157": [
+"Cetriolini agrodolci a basso contenuto di sodio",
+"cetriolini"
+],
+"1158": [
+"Cipolline agrodolci a basso contenuto di sodio in vasetto",
+"cipolline"
+],
+"1159": [
+"Cipolline agrodolci senza zucchero in vasetto",
+"cipolline"
+],
+"1160": [
+"Cetriolini sott'aceto senza zucchero",
+"cetriolini"
+],
+"1161": [
+"Cetrioli a fette agrodolci in vasetto",
+"cetrioli sottaceto"
+],
+"1162": [
+"Salsiccia lessata (kookworst)",
+"salsiccia bollita, kookworst"
+],
+"1171": [
+"Salumi con 20-30 g di grassi (medi)",
+"salumi, affettati"
+],
+"1172": [
+"Salumi con 10-20 g di grassi (medi)",
+"salumi, affettati"
+],
+"1182": [
+"Composta di mele senza zucchero in scatola",
+"purea di mele, composta"
+],
+"1187": [
+"Germogli di bambù in scatola",
+"bambù"
+],
+"1211": [
+"Salumi con meno di 10 g di grassi (medi)",
+"salumi magri, affettati"
+],
+"1212": [
+"Sale povero di sodio LoSalt",
+"sale iposodico, losalt"
+],
+"1213": [
+"Salsa di soia salata (ketjap asin)",
+"salsa di soia, ketjap"
+],
+"1214": [
+"Salsa di soia dolce a basso contenuto di sodio (ketjap manis)",
+"salsa di soia, ketjap"
+],
+"1215": [
+"Salsa di soia dolce (ketjap manis)",
+"salsa di soia, ketjap"
+],
+"1216": [
+"Glutammato monosodico Ve-tsin",
+"glutammato, dado"
+],
+"1220": [
+"Basilico essiccato",
+"basilico"
+],
+"1221": [
+"Peperoncino in polvere",
+"peperoncino"
+],
+"1223": [
+"Curry djawa",
+"curry, curry in polvere"
+],
+"1224": [
+"Cerfoglio essiccato",
+""
+],
+"1225": [
+"Pepe di Cayenna rosso",
+"cayenna, peperoncino"
+],
+"1226": [
+"Maggiorana essiccata",
+"maggiorana"
+],
+"1227": [
+"Senape a basso contenuto di sodio",
+"senape"
+],
+"1228": [
+"Origano essiccato",
+"origano"
+],
+"1229": [
+"Paprica in polvere",
+"paprika"
+],
+"1230": [
+"Prezzemolo essiccato",
+"prezzemolo"
+],
+"1231": [
+"Rosmarino essiccato",
+"rosmarino"
+],
+"1232": [
+"Sambal oelek (pasta di peperoncino)",
+"sambal, peperoncino"
+],
+"1233": [
+"Sambal oelek a basso contenuto di sodio",
+"sambal, peperoncino"
+],
+"1234": [
+"Sambal fritto (pasta di peperoncino fritta)",
+"sambal, peperoncino"
+],
+"1235": [
+"Foglie di sedano fresche",
+"sedano"
+],
+"1236": [
+"Citronella in polvere (serehpoeder)",
+"citronella, lemongrass"
+],
+"1238": [
+"Salume di fegato a pasta grossa (hausmacher)",
+"paté di fegato, salume di fegato"
+],
+"1239": [
+"Salume di fegato spalmabile",
+"paté di fegato"
+],
+"1242": [
+"Frutta al naturale nel proprio succo in scatola",
+"frutta al naturale"
+],
+"1253": [
+"Pane croccante svedese (knäckebröd) ricco di fibre",
+"knäckebröd, cracker"
+],
+"1255": [
+"Sgombro al naturale in scatola",
+"maccarello"
+],
+"1256": [
+"Marzapane",
+"pasta di mandorle"
+],
+"1260": [
+"Salsa tipo maionese allo yogurt",
+"maionese allo yogurt, yofresh"
+],
+"1261": [
+"Latte per lattanti Nutrilon 1 per 100 ml",
+"latte in polvere, latte formulato"
+],
+"1278": [
+"Pasto per bebè 6 mesi",
+"omogeneizzato, baby food"
+],
+"1279": [
+"Pasto per bambini 15 mesi",
+"omogeneizzato, baby food"
+],
+"1280": [
+"Omogeneizzato di frutta 4 mesi",
+"omogeneizzato, baby food"
+],
+"1281": [
+"Omogeneizzato di verdura 4 mesi",
+"omogeneizzato, baby food"
+],
+"1294": [
+"Bevanda alla frutta con latticini Taksi zuccherata",
+"bibita al latte e frutta"
+],
+"1297": [
+"Pancetta affumicata grassa cotta",
+"pancetta, lardo"
+],
+"1302": [
+"Formaggio cremoso fresco Paturain",
+"formaggio spalmabile, formaggio fresco"
+],
+"1305": [
+"Pollo senza pelle crudo",
+"pollo"
+],
+"1306": [
+"Pollo da brodo con pelle crudo",
+"gallina, pollo da brodo"
+],
+"1310": [
+"Filetto di platessa fritto/stufato",
+"platessa, passera di mare"
+],
+"1311": [
+"Codette al cioccolato (hagelslag) (medie)",
+"hagelslag, codette, granella di cioccolato"
+],
+"1312": [
+"Cracker leggeri Cracottes naturali",
+"cracottes, fette croccanti"
+],
+"1314": [
+"Uovo di gallina fritto con margarina",
+"uovo fritto, uovo all'occhio di bue"
+],
+"1315": [
+"Filetto di merluzzo fritto/stufato",
+"merluzzo"
+],
+"1317": [
+"Coscia di pollo senza pelle alla griglia",
+"pollo alla griglia, cosce di pollo"
+],
+"1321": [
+"Biscotto all'avena Liga HaverKick",
+"biscotto"
+],
+"1326": [
+"Macinato misto manzo e maiale saltato",
+"macinato, carne macinata"
+],
+"1338": [
+"Cereali per colazione Olvarit pappa di frumento e segale 8+ mesi",
+"pappa, crema di cereali"
+],
+"1356": [
+"Biscotto ai cereali Liga Evergreen assortito",
+"biscotto, biscotto ai cereali"
+],
+"1361": [
+"Pane bianco turco (pide)",
+"pide, somun, pane turco"
+],
+"1364": [
+"Lokum (delizie turche)",
+"lokum, turkish delight, halva"
+],
+"1365": [
+"Baklava (dolce turco con noci e miele)",
+"baklava"
+],
+"1366": [
+"Tulumba tatlısı (bignè fritti turchi)",
+"tulumba, bignè fritti"
+],
+"1367": [
+"Salsiccia secca turca (sucuk)",
+"sucuk, salsiccia piccante"
+],
+"1368": [
+"Salame turco (salam)",
+"salam, salame"
+],
+"1369": [
+"Ceci tostati turchi (leblebi)",
+"leblebi, ceci tostati"
+],
+"1370": [
+"Foglie di vite in vasetto",
+"foglie di vite, dolma"
+],
+"1371": [
+"Verdure sott'aceto turche (tursu)",
+"tursu, sottaceti"
+],
+"1375": [
+"Polpette di manzo turche (köfte) cotte",
+"kofte, köfte, polpette"
+],
+"1376": [
+"Polpette di montone turche (köfte) cotte",
+"kofte, köfte, polpette"
+],
+"1377": [
+"Piatto di verdure con carne turco (türlü) cotto",
+"turlu, türlü"
+],
+"1380": [
+"Dessert di soia arricchito con calcio e vitamine",
+"budino di soia, dessert vegetale"
+],
+"1381": [
+"Bevanda di soia zuccherata arricchita con calcio e vitamine",
+"latte di soia"
+],
+"1382": [
+"Formaggio 30+ (medio)",
+"formaggio light"
+],
+"1389": [
+"Liquirizia olandese (drop) (media)",
+"drop, liquirizia"
+],
+"1390": [
+"Polpetta di manzo con uovo fritta",
+"polpetta, hamburger, macinato"
+],
+"1391": [
+"Pancetta magra cotta",
+"bacon, pancetta"
+],
+"1392": [
+"Petto di pollo cotto",
+"pollo, petto di pollo"
+],
+"1393": [
+"Cipolle fritte in olio vegetale",
+"cipolle, cipolle soffritte"
+],
+"1395": [
+"Pane di segale integrale/segale e frumento scuro (medio)",
+"pane di segale"
+],
+"1397": [
+"Pomodori stufati con olio vegetale",
+"pomodori cotti, pomodori in umido"
+],
+"1398": [
+"Cavolo riccio (boerenkool) in vasetto",
+"cavolo riccio, kale"
+],
+"1399": [
+"Lattuga iceberg cruda",
+"iceberg, insalata"
+],
+"1400": [
+"Bistecca di manzo cruda (girello)",
+"bistecca, manzo"
+],
+"1401": [
+"Filetto di manzo crudo",
+"filetto, tournedos"
+],
+"1402": [
+"Entrecôte di manzo cruda",
+"entrecote, costata"
+],
+"1404": [
+"Fettine di manzo da padella (baklappen) crude",
+"fettine di manzo, bistecchine"
+],
+"1405": [
+"Macinato di manzo crudo",
+"carne macinata, macinato"
+],
+"1406": [
+"Biancostato di manzo crudo (klapstuk)",
+"biancostato, costato"
+],
+"1407": [
+"Fegato di manzo crudo",
+"fegato"
+],
+"1408": [
+"Spezzatino di manzo crudo (poulet)",
+"spezzatino"
+],
+"1409": [
+"Rollata di manzo arrotolata cruda",
+"rollata, arrosto di manzo"
+],
+"1410": [
+"Roast beef di manzo crudo",
+"rosbif, arrosto"
+],
+"1411": [
+"Stinco di manzo crudo",
+"geretto, stinco"
+],
+"1412": [
+"Costata di manzo (riblappen) cruda",
+"costata"
+],
+"1413": [
+"Fettine di manzo marezzato crude",
+"fettine di manzo"
+],
+"1414": [
+"Brasato di manzo (sukadelappen) crudo",
+"brasato, stufato"
+],
+"1415": [
+"Tartare di manzo cruda",
+"tartare, carne cruda"
+],
+"1416": [
+"Lingua di manzo cruda",
+"lingua"
+],
+"1417": [
+"Salsiccia di maiale da cuocere (braadworst) cruda",
+"salsiccia, luganega"
+],
+"1418": [
+"Fettine di filetto di maiale crude",
+"fettine di maiale"
+],
+"1419": [
+"Fricandeau di maiale crudo (coscia)",
+"fricandeau, magatello"
+],
+"1420": [
+"Braciole di prosciutto fresco di maiale crude",
+"braciola di maiale, fettine"
+],
+"1421": [
+"Macinato di maiale crudo",
+"carne macinata, macinato"
+],
+"1422": [
+"Filetto di maiale crudo",
+"filetto"
+],
+"1423": [
+"Fetta di coscia di maiale cruda",
+"prosciutto fresco, coscia"
+],
+"1424": [
+"Braciola di lonza di maiale cruda",
+"braciola, costoletta, lonza"
+],
+"1425": [
+"Braciola di spalla di maiale cruda",
+"braciola, spalla"
+],
+"1426": [
+"Fegato di maiale crudo",
+"fegato"
+],
+"1427": [
+"Costine di maiale crude",
+"costine, ribs"
+],
+"1429": [
+"Medaglione di maiale (varkensoester) crudo",
+"medaglione, noce di maiale"
+],
+"1430": [
+"Fettine di spalla di maiale crude",
+"spalla, fettine di maiale"
+],
+"1431": [
+"Slavink (involtino di macinato) crudo",
+"slavink, involtino di carne"
+],
+"1432": [
+"Fette di pancetta fresca crude",
+"pancetta, speklap"
+],
+"1434": [
+"Macinato misto manzo e maiale crudo",
+"macinato misto, carne macinata"
+],
+"1435": [
+"Hamburger crudo",
+"hamburger"
+],
+"1436": [
+"Entrecôte di vitello cruda",
+"entrecote, costata"
+],
+"1437": [
+"Involtino di vitello crudo (blinde vink)",
+"involtino, uccelletti scappati"
+],
+"1438": [
+"Fricandeau di vitello crudo",
+"fricandeau, magatello"
+],
+"1439": [
+"Fegato di vitello crudo",
+"fegato"
+],
+"1440": [
+"Stinco di vitello crudo",
+"geretto, stinco"
+],
+"1441": [
+"Lingua di vitello cruda",
+"lingua"
+],
+"1442": [
+"Animelle di vitello crude",
+"animelle, zwezerik"
+],
+"1443": [
+"Coscia di agnello cruda",
+"cosciotto, agnello"
+],
+"1444": [
+"Macinato di agnello/montone crudo",
+"macinato, carne macinata"
+],
+"1445": [
+"Costoletta di agnello cruda",
+"costolette, agnello"
+],
+"1446": [
+"Sella di agnello cruda",
+"agnello"
+],
+"1447": [
+"Spalla di agnello cruda",
+"agnello"
+],
+"1450": [
+"Cioccolato fondente senza zucchero",
+""
+],
+"1451": [
+"Cioccolato al latte con nocciole senza zucchero",
+""
+],
+"1454": [
+"Barbabietola rossa agrodolce in vasetto",
+"barbabietola"
+],
+"1455": [
+"Purè di patate in fiocchi (medio)",
+"purè istantaneo, fiocchi di patate"
+],
+"1456": [
+"Patatine fritte precotte surgelate non cotte",
+"patatine, patate fritte, frites"
+],
+"1457": [
+"Patate fritte",
+"patatine, patate saltate"
+],
+"1458": [
+"Seitan speziato",
+"seitan"
+],
+"1459": [
+"Pane integrale di frumento con uvetta (krentenbrood)",
+"pane all'uvetta"
+],
+"1460": [
+"Ontbijtkoek allo zenzero (torta speziata olandese)",
+"ontbijtkoek, pane speziato"
+],
+"1461": [
+"Pasta di sesamo (tahin) con sale aggiunto",
+"tahina, tahin"
+],
+"1462": [
+"Succo d'ananas",
+""
+],
+"1463": [
+"Bevanda alla frutta con 2 o più frutti",
+"succo multifrutta"
+],
+"1464": [
+"Latte al cioccolato parzialmente scremato",
+"latte al cioccolato"
+],
+"1465": [
+"Liquore sotto i 15% vol. alc.",
+"liquore"
+],
+"1466": [
+"Liquore sopra i 25% vol. alc.",
+"liquore, amaretto, grand marnier"
+],
+"1468": [
+"Birra forte oltre 7% vol.",
+"birra"
+],
+"1469": [
+"Crema pasticcera (da pasticceria)",
+"crema, crema gialla"
+],
+"1470": [
+"Bomba berlinese (Berliner)",
+"krapfen, berlinese, bomba"
+],
+"1471": [
+"Biscotto al cioccolato",
+""
+],
+"1472": [
+"Crema al burro",
+"crema"
+],
+"1473": [
+"Ciambella (donut) non ripiena",
+"donut"
+],
+"1474": [
+"Ghiacciolo",
+"gelato all'acqua, granita"
+],
+"1475": [
+"Bignè alla panna montata",
+"bignè, éclair, profiterole"
+],
+"1476": [
+"Torta di meringa con crema al burro",
+"torta meringata"
+],
+"1477": [
+"Biscotto senza zucchero",
+"biscotti"
+],
+"1478": [
+"Torta olandese di frutta con crumble (vlaai)",
+"vlaai, crostata"
+],
+"1479": [
+"Torta al formaggio cremoso Mon Chou",
+"cheesecake"
+],
+"1480": [
+"Biscotto PiM's all'arancia",
+"pim's, jaffa cake"
+],
+"1481": [
+"Gallette di riso al naturale con sale (marino)",
+"gallette di riso, gallette"
+],
+"1483": [
+"Stamppot di cavolo riccio (boerenkool) senza carne, cotto",
+"stamppot, purè con cavolo"
+],
+"1484": [
+"Cipolle fritte croccanti pronte",
+"cipolle croccanti"
+],
+"1485": [
+"Stamppot di carote e cipolle (hutspot) senza carne, cotto",
+"hutspot, purè con carote"
+],
+"1486": [
+"Stamppot di crauti senza carne, cotto",
+"stamppot, purè con crauti"
+],
+"1487": [
+"Formaggio Brie 60+",
+""
+],
+"1488": [
+"Sfogliatina al formaggio surgelata non cotta (kaassouffle)",
+"sufflé al formaggio, kaassouffle"
+],
+"1489": [
+"Formaggio fresco light 8% di grassi",
+"formaggio fresco light"
+],
+"1491": [
+"Lasagne alla bolognese piatto pronto refrigerato",
+"lasagne, lasagna"
+],
+"1492": [
+"Sugo di carne (jus) non addensato preparato senza polvere",
+"sugo, jus"
+],
+"1493": [
+"Torta salata di pasta di pane con verdure/formaggio/uova",
+"quiche"
+],
+"1496": [
+"Insalata di pesce (pranzo/aperitivo)",
+"insalata di pesce"
+],
+"1497": [
+"Insalata di prosciutto e porri (pranzo/aperitivo)",
+"insalata di prosciutto"
+],
+"1498": [
+"Insalata di pollo al curry (pranzo/aperitivo)",
+"insalata di pollo"
+],
+"1499": [
+"Insalata di uova (pranzo/aperitivo)",
+"insalata di uova"
+],
+"1501": [
+"Mix di erbe e verdure secche non preparato",
+"mix per pasta, spezie"
+],
+"1502": [
+"Yogurt parzialmente scremato",
+"yogurt"
+],
+"1505": [
+"Patatine light al naturale",
+"patatine, chips"
+],
+"1506": [
+"Bignè al formaggio",
+"bignè, soesje"
+],
+"1507": [
+"Borstplaat (fondente alla crema)",
+"borstplaat, fondente"
+],
+"1508": [
+"Cioccolatini ripieni (pralina belga)",
+"cioccolatini, bonbon, praline"
+],
+"1509": [
+"Barretta al muesli con cioccolato",
+"barretta ai cereali"
+],
+"1512": [
+"Cotoletta vegetariana di soia/frumento non cotta, con ferro e B12",
+"schnitzel vegetale, cotoletta vegetale"
+],
+"1515": [
+"Salsa a base di roux preparata",
+"besciamella, salsa"
+],
+"1516": [
+"Salsa a base di brodo vegetale/latte preparata senza grassi",
+"salsa"
+],
+"1517": [
+"Salsa da bustina con meno del 3% di grassi preparata",
+"salsa, sugo"
+],
+"1518": [
+"Salsa da bustina con più del 3% di grassi preparata",
+"salsa, sugo"
+],
+"1519": [
+"Birra analcolica (meno dello 0,1% vol.)",
+"birra analcolica, birra senza alcol"
+],
+"1520": [
+"Birra a basso contenuto alcolico (0,1-1,2% vol.)",
+"birra"
+],
+"1521": [
+"Bibita alla frutta light",
+"aranciata light, limonata light"
+],
+"1522": [
+"Bibita light senza caffeina",
+"7up, sprite zero"
+],
+"1523": [
+"Cola light con caffeina",
+"coca cola light, coca cola zero"
+],
+"1524": [
+"Salsa di pomodoro pronta in vasetto",
+"sugo di pomodoro, passata"
+],
+"1528": [
+"Brodo da dado preparato",
+"brodo"
+],
+"1530": [
+"Prodotto a base di burro parzialmente scremato",
+"burro light"
+],
+"1531": [
+"Stamppot di indivia cruda senza carne, cotto",
+"stamppot, purè con indivia"
+],
+"1533": [
+"Torta salata di pasta sfoglia con verdure/formaggio/uova",
+"quiche"
+],
+"1536": [
+"Bistecca di manzo cotta (girello)",
+"bistecca, manzo"
+],
+"1538": [
+"Entrecôte di manzo cotta",
+"entrecote, costata"
+],
+"1539": [
+"Fettine di manzo da padella (baklappen) cotte",
+"fettine di manzo, bistecchine"
+],
+"1540": [
+"Macinato di manzo saltato",
+"carne macinata, macinato"
+],
+"1541": [
+"Biancostato di manzo cotto (klapstuk)",
+"biancostato, costato"
+],
+"1542": [
+"Fegato di manzo cotto",
+"fegato"
+],
+"1543": [
+"Spezzatino di manzo cotto (poulet)",
+"spezzatino"
+],
+"1544": [
+"Rollata di manzo arrotolata cotta",
+"rollata, arrosto di manzo"
+],
+"1545": [
+"Roast beef di manzo cotto",
+"rosbif, arrosto"
+],
+"1546": [
+"Stinco di manzo cotto",
+"geretto, stinco"
+],
+"1547": [
+"Costata di manzo (riblappen) cotta",
+"costata"
+],
+"1548": [
+"Fettine di manzo marezzato cotte",
+"fettine di manzo"
+],
+"1549": [
+"Brasato di manzo (sukadelappen) cotto",
+"brasato, stufato"
+],
+"1550": [
+"Tartare di manzo cotta",
+"tartare"
+],
+"1551": [
+"Salsiccia di maiale da cuocere (braadworst) cotta",
+"salsiccia, luganega"
+],
+"1552": [
+"Fettine di filetto di maiale cotte",
+"fettine di maiale"
+],
+"1553": [
+"Fricandeau di maiale cotto (coscia)",
+"fricandeau, magatello"
+],
+"1554": [
+"Braciole di prosciutto fresco di maiale cotte",
+"braciola di maiale, fettine"
+],
+"1555": [
+"Macinato di maiale saltato",
+"carne macinata, macinato"
+],
+"1556": [
+"Filetto di maiale cotto",
+"filetto"
+],
+"1557": [
+"Fetta di coscia di maiale cotta",
+"prosciutto fresco, coscia"
+],
+"1558": [
+"Braciola di lonza di maiale cotta",
+"braciola, costoletta, lonza"
+],
+"1559": [
+"Braciola di spalla di maiale cotta",
+"braciola, spalla"
+],
+"1560": [
+"Fegato di maiale cotto",
+"fegato"
+],
+"1561": [
+"Costine di maiale cotte",
+"costine, ribs"
+],
+"1563": [
+"Medaglione di maiale (varkensoester) cotto",
+"medaglione, noce di maiale"
+],
+"1564": [
+"Fettine di spalla di maiale cotte",
+"spalla, fettine di maiale"
+],
+"1565": [
+"Slavink (involtino di macinato) cotto",
+"slavink, involtino di carne"
+],
+"1568": [
+"Polpetta di macinato misto con uovo fritta",
+"polpetta, polpette"
+],
+"1569": [
+"Hamburger cotto",
+"hamburger"
+],
+"1570": [
+"Entrecôte di vitello cotta",
+"entrecote, costata"
+],
+"1571": [
+"Involtino di vitello cotto (blinde vink)",
+"involtino, uccelletti scappati"
+],
+"1572": [
+"Fricandeau di vitello cotto",
+"fricandeau, magatello"
+],
+"1573": [
+"Fegato di vitello cotto",
+"fegato"
+],
+"1574": [
+"Stinco di vitello cotto",
+"geretto, stinco"
+],
+"1575": [
+"Coscia di agnello cotta",
+"cosciotto, agnello"
+],
+"1576": [
+"Macinato di agnello saltato",
+"macinato, carne macinata"
+],
+"1577": [
+"Costoletta di agnello cotta",
+"costolette, agnello"
+],
+"1578": [
+"Sella di agnello cotta",
+"agnello"
+],
+"1579": [
+"Spalla di agnello cotta",
+"agnello"
+],
+"1583": [
+"Cozze fritte in olio vegetale",
+"cozze, mitili"
+],
+"1584": [
+"Anelli di calamaro fritti in olio vegetale",
+"calamari fritti, calamaro"
+],
+"1585": [
+"Halibut affumicato",
+"ippoglosso"
+],
+"1586": [
+"Filetto di sgombro affumicato",
+"maccarello affumicato"
+],
+"1587": [
+"Salmone d'allevamento crudo",
+"salmone"
+],
+"1588": [
+"Acciughe sott'olio in scatola",
+"alici, acciughe"
+],
+"1589": [
+"Tonno sott'olio in scatola",
+"tonno"
+],
+"1590": [
+"Tonno al naturale in scatola",
+"tonno"
+],
+"1595": [
+"Chili con carne",
+"chili, fagioli e carne"
+],
+"1599": [
+"Fruttosio in polvere",
+"zucchero della frutta"
+],
+"1601": [
+"Polpetta di manzo senza uovo fritta",
+"polpetta, hamburger"
+],
+"1605": [
+"Aringa al vapore (bokking)",
+"aringa affumicata"
+],
+"1607": [
+"Filetto di spratto affumicato",
+"spratto, papalina"
+],
+"1608": [
+"Sgombro cotto al microonde senza aggiunte",
+"maccarello"
+],
+"1609": [
+"Sgombro sott'olio in scatola",
+"maccarello"
+],
+"1610": [
+"Salmone d'allevamento cotto al microonde senza aggiunte",
+"salmone"
+],
+"1611": [
+"Trota cotta al microonde senza aggiunte",
+"trota"
+],
+"1612": [
+"Trota iridea cotta al microonde senza aggiunte",
+"trota, trota salmonata"
+],
+"1613": [
+"Merluzzo cotto al microonde senza aggiunte",
+""
+],
+"1614": [
+"Eglefino cotto al microonde senza aggiunte",
+"haddock, asinello"
+],
+"1615": [
+"Merluzzo carbonaro (Atlantico) cotto al microonde senza aggiunte",
+"merluzzo nero, pollack"
+],
+"1616": [
+"Merlano cotto al microonde senza aggiunte",
+"merlano"
+],
+"1617": [
+"Platessa cotta al microonde senza aggiunte",
+"passera di mare"
+],
+"1618": [
+"Limanda/rombo (schar/tongschar) cotto al microonde senza aggiunte",
+"limanda"
+],
+"1619": [
+"Sogliola cotta al microonde senza aggiunte",
+"sogliola"
+],
+"1620": [
+"Passera pianuzza (bot) cotta al microonde senza aggiunte",
+"passera, platessa"
+],
+"1621": [
+"Gallinella (poon) cotta al microonde senza aggiunte",
+"gallinella, capone"
+],
+"1622": [
+"Scorfano del nord (rosso) cotto al microonde senza aggiunte",
+"scorfano, rockfish"
+],
+"1623": [
+"Pesce lupo cotto al microonde senza aggiunte",
+"lupo di mare"
+],
+"1624": [
+"Anguilla cotta al microonde senza aggiunte",
+""
+],
+"1625": [
+"Grongo (anguilla di mare) cotto al microonde senza aggiunte",
+"grongo"
+],
+"1627": [
+"Uova/latte di pesce fritte",
+"uova di pesce, lattume"
+],
+"1628": [
+"Uova/latte di aringa grassa",
+"uova di pesce"
+],
+"1629": [
+"Uova di pesce colorate in vasetto",
+"caviale finto, surrogato di caviale"
+],
+"1630": [
+"Cozze in agrodolce in vasetto",
+"cozze"
+],
+"1631": [
+"Gamberetti al naturale in scatola",
+"gamberetti, gamberi"
+],
+"1632": [
+"Calamaro cotto al microonde senza aggiunte",
+"calamari, totano"
+],
+"1633": [
+"Pollo con pelle cotto",
+"pollo"
+],
+"1634": [
+"Petto di pollo crudo",
+"filetto di pollo, pollo"
+],
+"1635": [
+"Pollo senza pelle cotto",
+"pollo"
+],
+"1641": [
+"Rollata di pollo cotta",
+"arrosto di pollo"
+],
+"1642": [
+"Rollata di pollo cruda",
+"arrosto di pollo"
+],
+"1643": [
+"Nuggets di pollo cotti al forno",
+"nuggets, crocchette di pollo"
+],
+"1644": [
+"Nuggets di pollo fritti",
+"nuggets, crocchette di pollo"
+],
+"1645": [
+"Hamburger di pollo impanato cotto",
+"burger di pollo"
+],
+"1646": [
+"Fettine di maiale cotte",
+"braciole di maiale, maiale"
+],
+"1647": [
+"Braciola di maiale con osso (costoletta) cotta",
+"costoletta, braciola"
+],
+"1650": [
+"Formaggio di capra fresco",
+"caprino"
+],
+"1651": [
+"Sciroppo di malto d'orzo",
+"malto d'orzo"
+],
+"1652": [
+"Sciroppo di malto di mais",
+"malto di mais"
+],
+"1653": [
+"Sciroppo di malto di riso",
+"malto di riso"
+],
+"1655": [
+"Succo di frutta concentrato (diksap)",
+"sciroppo di frutta, diksap"
+],
+"1656": [
+"Succo di carota",
+""
+],
+"1657": [
+"Succo di crauti",
+""
+],
+"1663": [
+"Carne di manzo con meno di 5 g di grassi cruda (media)",
+"manzo magro"
+],
+"1664": [
+"Carne di manzo con più di 5 g di grassi cruda (media)",
+"manzo"
+],
+"1665": [
+"Carne di manzo con meno di 10 g di grassi cotta (media)",
+"manzo magro"
+],
+"1666": [
+"Carne di manzo con più di 10 g di grassi cotta (media)",
+"manzo"
+],
+"1667": [
+"Carne di maiale con meno di 5 g di grassi cruda (media)",
+"maiale magro"
+],
+"1668": [
+"Carne di maiale con 5-14 g di grassi cruda (media)",
+"maiale"
+],
+"1669": [
+"Carne di maiale con più di 15 g di grassi cruda (media)",
+"maiale grasso"
+],
+"1670": [
+"Carne di maiale con meno di 10 g di grassi cotta (media)",
+"maiale magro"
+],
+"1671": [
+"Carne di maiale con 10-19 g di grassi cotta (media)",
+"maiale"
+],
+"1672": [
+"Carne di maiale con più di 19 g di grassi cotta (media)",
+"maiale grasso"
+],
+"1673": [
+"Carne di vitello con meno di 5 g di grassi cruda (media)",
+"vitello magro"
+],
+"1674": [
+"Carne di vitello con più di 5 g di grassi cruda (media)",
+"vitello"
+],
+"1675": [
+"Carne di agnello con più di 10 g di grassi cruda (media)",
+"agnello"
+],
+"1676": [
+"Carne con meno di 5 g di grassi, fegato escluso, cruda (media)",
+"carne magra"
+],
+"1677": [
+"Carne con più di 5 g di grassi, fegato escluso, cruda (media)",
+"carne"
+],
+"1678": [
+"Patate a fette surgelate fritte in olio vegetale",
+"patate fritte, patate surgelate"
+],
+"1679": [
+"Patatine da forno surgelate cotte al forno",
+"patatine al forno, patate surgelate"
+],
+"1680": [
+"Crocchette di patate surgelate cotte",
+"crocchette, crocchette di patate"
+],
+"1687": [
+"Latte di proseguimento Nutrilon 2 per 100 ml",
+"latte in polvere, latte di crescita"
+],
+"1699": [
+"Biscotto al formaggio",
+"salatini al formaggio, cracker al formaggio"
+],
+"1719": [
+"Latte parzialmente scremato arricchito con calcio",
+"latte"
+],
+"1720": [
+"Budino (vla) intero ad altri gusti",
+"vla, budino"
+],
+"1721": [
+"Yogurt parzialmente scremato alla vaniglia",
+"yogurt"
+],
+"1722": [
+"Semolino (pappa di semolino)",
+"semolino, pappa di semolino"
+],
+"1723": [
+"Formaggio 20+",
+"formaggio magro"
+],
+"1724": [
+"Formaggio 50+",
+""
+],
+"1725": [
+"Formaggio olandese con buchi 45+ (Maasdam)",
+"maasdam, formaggio con i buchi"
+],
+"1726": [
+"Formaggio 40+ ai chiodi di garofano/cumino (Leidse/Friese)",
+"nagelkaas"
+],
+"1764": [
+"Omogeneizzato di frutta 12 mesi",
+"omogeneizzato, baby food"
+],
+"1770": [
+"Pasto per bambini 18 mesi",
+"omogeneizzato, baby food"
+],
+"1771": [
+"Leverkaas/Berliner (salume di fegato)",
+"paté di fegato, leverkaas"
+],
+"1772": [
+"Fricandeau di maiale arrosto (salume)",
+"fricandeau, arrosto di maiale"
+],
+"1773": [
+"Zult (soppressata di testa) agrodolce",
+"zult, soppressata, coppa di testa"
+],
+"1774": [
+"Salume con lingua (tongenworst)",
+"salume di lingua"
+],
+"1775": [
+"Pancetta per colazione alla griglia",
+"pancetta, bacon"
+],
+"1776": [
+"Prosciutto magro cotto (achterham) alla griglia",
+"prosciutto cotto"
+],
+"1777": [
+"Prosciutto cotto disossato (beenham)",
+"prosciutto cotto"
+],
+"1779": [
+"Pane croccante svedese (knäckebröd) integrale",
+"knäckebröd, cracker"
+],
+"1788": [
+"Braciola di maiale con osso (costoletta) cruda",
+"costoletta, braciola"
+],
+"1789": [
+"Scaloppina di maiale non impanata cotta",
+"scaloppina, cotoletta"
+],
+"1790": [
+"Scaloppina di maiale non impanata cruda",
+"scaloppina, cotoletta"
+],
+"1791": [
+"Panna montata zuccherata spray",
+"panna spray, panna montata"
+],
+"1792": [
+"Sostitutivo del pasto Modifast Intensive Muesli",
+"modifast, pasto sostitutivo"
+],
+"1802": [
+"Pane croccante svedese (knäckebröd) Sandwich Wasa",
+"wasa, cracker"
+],
+"1803": [
+"Salsa orientale pronta in vasetto/busta",
+"salsa orientale, salsa asiatica"
+],
+"1808": [
+"Crème fraîche",
+"panna acida"
+],
+"1809": [
+"Formaggio 45+",
+""
+],
+"1810": [
+"Sciroppo per bevanda alla frutta Karvan Cevitam",
+"sciroppo, ranja"
+],
+"1811": [
+"Fagiolo asparago (kousenband) lessato",
+"fagiolini, kousenband"
+],
+"1812": [
+"Nettarina",
+"pesca noce, pesche noci"
+],
+"1813": [
+"Bevanda al latte fermentato Yakult original",
+"yakult"
+],
+"1832": [
+"Bevanda allo yogurt Vifit alla frutta",
+"yogurt da bere, vifit"
+],
+"1876": [
+"Insalata di cetrioli (pranzo/aperitivo)",
+"insalata di cetrioli"
+],
+"1877": [
+"Insalata di carne (pranzo/aperitivo)",
+"insalata di carne"
+],
+"1878": [
+"Bevanda alla frutta Roosvicee Multivit",
+"succo multivitaminico, roosvicee"
+],
+"1879": [
+"Aroma in polvere da cospargere a basso contenuto di sodio",
+"aromat, insaporitore"
+],
+"1883": [
+"Brodo in polvere a basso contenuto di sodio",
+"dado, brodo granulare"
+],
+"1885": [
+"Acqua (media)",
+"acqua del rubinetto, acqua"
+],
+"1886": [
+"Chutney di mango",
+"chutney"
+],
+"1887": [
+"Datteri freschi",
+"datteri"
+],
+"1888": [
+"Carambola",
+"frutto stella"
+],
+"1889": [
+"Couscous crudo",
+"cous cous"
+],
+"1890": [
+"Orzo in chicchi interi crudo",
+"orzo"
+],
+"1891": [
+"Rafano crudo",
+"cren, rafano"
+],
+"1892": [
+"Pak choi crudo",
+"cavolo cinese, bok choy"
+],
+"1893": [
+"Formaggio Bel Paese",
+""
+],
+"1894": [
+"Fagioli rossi (kidney) secchi",
+"fagioli rossi, fagioli kidney"
+],
+"1895": [
+"Noci pecan non tostate non salate",
+"noci pecan, pecan"
+],
+"1896": [
+"Pistacchi salati",
+"pistacchio"
+],
+"1897": [
+"Alga kelp cruda",
+"alghe, kelp"
+],
+"1898": [
+"Alga agar agar essiccata",
+"agar agar, alghe"
+],
+"1899": [
+"Capesante crude",
+"capesante, cappesante, noci di San Giacomo"
+],
+"1900": [
+"Carne di capra cruda (media)",
+"capra, capretto"
+],
+"1901": [
+"Rene di maiale crudo",
+"rognone"
+],
+"1902": [
+"Rene di manzo crudo",
+"rognone"
+],
+"1903": [
+"Rene di agnello crudo",
+"rognone"
+],
+"1904": [
+"Verdure lessate (medie)",
+"verdure cotte"
+],
+"1905": [
+"Verdure crude (medie)",
+"verdure crude"
+],
+"1906": [
+"Frutta fresca inclusi gli agrumi (media)",
+"frutta fresca"
+],
+"1907": [
+"Salumi, esclusi i prodotti a base di fegato (medi)",
+"salumi, affettati"
+],
+"1908": [
+"Salumi sotto 10 g di grassi, senza fegato (medi)",
+"salumi magri"
+],
+"1909": [
+"Salsicce, esclusi i prodotti a base di fegato (medie)",
+"salsiccia"
+],
+"1910": [
+"Salumi 20-30 g di grassi, senza fegato (medi)",
+"salumi"
+],
+"1911": [
+"Salumi oltre 30 g di grassi, senza fegato (medi)",
+"salumi grassi"
+],
+"1912": [
+"Salsa agrodolce cinese fatta in casa",
+"agrodolce"
+],
+"1913": [
+"Salsa satay fatta in casa con acqua e grassi",
+"salsa di arachidi, satay"
+],
+"1914": [
+"Impasto di pane (base per pizza/torta salata) non cotto",
+"base per pizza, pasta per pizza"
+],
+"1915": [
+"Bignè non ripieno",
+""
+],
+"1916": [
+"Panna montata zuccherata",
+"panna montata"
+],
+"1917": [
+"Base per torta olandese del Limburgo (vlaai)",
+"base per vlaai"
+],
+"1932": [
+"Succo d'arancia con polpa",
+"spremuta, succo"
+],
+"1933": [
+"Succo di pomodoro e verdure Appelsientje Tomatientje",
+""
+],
+"1934": [
+"Succo di pomodoro Appelsientje Zontomaat",
+""
+],
+"1935": [
+"Frutta a guscio mista salata",
+"frutta secca, noci miste"
+],
+"1936": [
+"Filetto di tacchino crudo",
+"fesa di tacchino, tacchino"
+],
+"1937": [
+"Chips di tortilla al naturale",
+"tortilla chips, nachos"
+],
+"1938": [
+"Salsa satay da bustina preparata",
+"salsa di arachidi, satay"
+],
+"1939": [
+"Formaggio erborinato Gorgonzola",
+""
+],
+"1943": [
+"Mix giapponese di cracker di riso con arachidi",
+"cracker di riso, mix di snack"
+],
+"1945": [
+"Panino al budino",
+"panino alla crema"
+],
+"1953": [
+"Alternativa vegetale allo yogurt alla frutta di soia, zuccherata",
+"yogurt di soia"
+],
+"1955": [
+"Mozzarella di latte vaccino",
+""
+],
+"1956": [
+"Margarina light Becel pro-activ",
+"becel"
+],
+"1957": [
+"Budino (vla) con panna montata",
+"vla, budino"
+],
+"1958": [
+"Pappa di latticello e orzo perlato",
+"pappa"
+],
+"1961": [
+"Margarina light Blue Band Goede Start",
+"blue band"
+],
+"1962": [
+"Codette di cioccolato al latte (hagelslag)",
+"hagelslag, codette"
+],
+"1963": [
+"Codette di cioccolato fondente (hagelslag)",
+"hagelslag, codette"
+],
+"1964": [
+"Crema spalmabile al cioccolato al latte",
+"crema al cioccolato"
+],
+"1965": [
+"Biscotto al latte Liga Milkbreak",
+"biscotto"
+],
+"1969": [
+"Torta al burro",
+"plumcake"
+],
+"1972": [
+"Biscotti al burro (assortiti)",
+"frollini, biscotti"
+],
+"1973": [
+"Latte di crescita Nutrilon 3 per 100 ml",
+"latte in polvere"
+],
+"1991": [
+"Cereali per colazione Olvarit pappa 8 cereali 12+ mesi",
+"pappa, crema di cereali"
+],
+"1999": [
+"Cereali per colazione Frosties Kellogg's",
+"frosties, cereali glassati"
+],
+"2002": [
+"Cereali per colazione Coco Pops Kellogg's",
+"coco pops, cereali al cioccolato"
+],
+"2004": [
+"Cereali per colazione All-Bran Fruit 'n Fibre Kellogg's",
+"all-bran, cereali con frutta"
+],
+"2005": [
+"Cereali per colazione Special K Original Kellogg's",
+"special k, cereali"
+],
+"2006": [
+"Cereali per colazione Smacks Kellogg's",
+"smacks, cereali al miele"
+],
+"2007": [
+"Cereali per colazione Honey Pops Loops Kellogg's",
+"honey loops, cereali al miele"
+],
+"2009": [
+"Crostata di frutta con base di frolla",
+"crostata"
+],
+"2010": [
+"Torta di frutta con pasta da cake",
+"torta alla frutta"
+],
+"2012": [
+"Sostitutivo del pasto Modifast Intensive Pudding",
+"modifast, pasto sostitutivo"
+],
+"2013": [
+"Sostitutivo del pasto frullato Modifast Intensive",
+"modifast, pasto sostitutivo"
+],
+"2024": [
+"Prodotto per sportivi Isostar Actifood",
+"isostar"
+],
+"2027": [
+"Prodotto per sportivi Isostar Powertabs",
+"isostar, compresse"
+],
+"2030": [
+"Carne macinata vegetariana a base di micoproteine non cotta (Quorn)",
+"quorn"
+],
+"2031": [
+"Pezzetti vegetariani a base di micoproteine non cotti (Quorn)",
+"quorn"
+],
+"2041": [
+"Bevanda sportiva AA-Drink isotonica",
+"integratore sportivo, isotonica"
+],
+"2042": [
+"Bevanda sportiva ipertonica con carboidrati",
+"integratore sportivo"
+],
+"2047": [
+"Carne macinata vegetariana a base di soia non cotta",
+"macinato vegetale"
+],
+"2048": [
+"Arachidi tostate a secco",
+"noccioline, arachidi"
+],
+"2049": [
+"Riso multicereali crudo",
+"riso"
+],
+"2051": [
+"Cereali per colazione Brinta Wake Up da bere",
+"brinta"
+],
+"2054": [
+"Pasto per bebè 12 mesi",
+"omogeneizzato, baby food"
+],
+"2056": [
+"Omogeneizzato di frutta 6 mesi",
+"omogeneizzato, baby food"
+],
+"2057": [
+"Carne di agnello con meno di 10 g di grassi cruda (media)",
+"agnello magro"
+],
+"2058": [
+"Carne di montone con meno di 10 g di grassi cruda (media)",
+"montone"
+],
+"2059": [
+"Margarina light 40% di grassi <17 g di saturi, salata",
+"margarina light"
+],
+"2060": [
+"Margarina light 35% di grassi <10 g di saturi, non salata",
+"margarina light"
+],
+"2063": [
+"Margarina 80% di grassi >24 g di saturi, salata",
+"margarina"
+],
+"2066": [
+"Grasso da cucina liquido 97% di grassi <17 g di saturi, salato",
+"grasso per friggere"
+],
+"2067": [
+"Grasso da cucina solido 97% di grassi >17 g di saturi, salato",
+"grasso per friggere"
+],
+"2068": [
+"Grasso per friggere liquido",
+"olio per friggere"
+],
+"2069": [
+"Grasso per friggere solido",
+"grasso per friggere"
+],
+"2072": [
+"Margarina 60% di grassi <17 g di saturi, non salata",
+"margarina"
+],
+"2077": [
+"Margarina liquida 80% di grassi <17 g di saturi, salata",
+"margarina"
+],
+"2079": [
+"Bevanda per colazione Coolbest FruitOntbijt",
+"colazione da bere"
+],
+"2081": [
+"Cereali per colazione Cornflakes",
+"corn flakes, fiocchi di mais"
+],
+"2083": [
+"Salsa tipo maionese all'olio d'oliva",
+"maionese"
+],
+"2086": [
+"Tè freddo zuccherato 5-<7 g di carboidrati",
+"tè freddo, estathé, ice tea"
+],
+"2087": [
+"Tè freddo light",
+"tè freddo, ice tea"
+],
+"2088": [
+"Tè freddo con zucchero e dolcificante",
+"tè freddo, ice tea"
+],
+"2089": [
+"Struzzo crudo",
+"carne di struzzo"
+],
+"2090": [
+"Sovracoscia/bacchetta di pollo con pelle cruda",
+"coscia di pollo, pollo"
+],
+"2106": [
+"Patatine fritte in grasso solido",
+"patatine fritte, patate fritte"
+],
+"2107": [
+"Patatine fritte in grasso liquido",
+"patatine fritte, patate fritte"
+],
+"2108": [
+"Patatine fritte (medie)",
+"patatine fritte, patate fritte"
+],
+"2109": [
+"Manioca lessata",
+"cassava, yuca"
+],
+"2110": [
+"Taro lessato",
+""
+],
+"2111": [
+"Igname lessato",
+"yam"
+],
+"2112": [
+"Patata dolce lessata",
+"patata americana, batata"
+],
+"2113": [
+"Zucca lessata",
+""
+],
+"2134": [
+"Bevanda alla frutta Dubbelfrisss",
+""
+],
+"2135": [
+"Bevanda alla frutta Tintelfruit zuccherata",
+""
+],
+"2137": [
+"Bevanda alla frutta Tintelfruit light",
+""
+],
+"2141": [
+"Acqua minerale con dolcificante",
+"acqua aromatizzata, crystal clear"
+],
+"2142": [
+"Vino bianco dolce",
+""
+],
+"2144": [
+"Succo di mela arricchito con vitamina C",
+""
+],
+"2147": [
+"Mix giapponese di cracker di riso senza arachidi",
+"cracker di riso, mix di snack"
+],
+"2157": [
+"Pasta integrale cotta",
+"pasta integrale, spaghetti integrali"
+],
+"2158": [
+"Couscous cotto",
+"cous cous"
+],
+"2159": [
+"Miglio cotto",
+""
+],
+"2162": [
+"Biscotto Café noir",
+""
+],
+"2163": [
+"Snack di mais Bugles",
+""
+],
+"2173": [
+"Patatine a base di fiocchi di patate (tipo Pringles)",
+"pringles, patatine"
+],
+"2176": [
+"Pinoli",
+""
+],
+"2177": [
+"Basilico fresco",
+""
+],
+"2178": [
+"Pesto verde",
+"pesto alla genovese, pesto"
+],
+"2190": [
+"Brownie con noci",
+"brownie"
+],
+"2208": [
+"Latte per lattanti Hero Baby Standaard 1 per 100 ml",
+"latte in polvere"
+],
+"2209": [
+"Latte di proseguimento Hero Baby Standaard 2 per 100 ml",
+"latte in polvere"
+],
+"2210": [
+"Latte di crescita Hero Baby Standaard 3 per 100 ml",
+"latte in polvere"
+],
+"2218": [
+"Bevanda sportiva Extran Energy",
+"integratore sportivo"
+],
+"2219": [
+"Bevanda sportiva Extran Hydro",
+"integratore sportivo"
+],
+"2221": [
+"Biscotto per bebè e bambini Bolletje",
+"biscotto"
+],
+"2227": [
+"Biscotto ripieno (sandwich)",
+"biscotto farcito"
+],
+"2228": [
+"Biscotto Scholiertje con strato di cioccolato",
+"scholiertje"
+],
+"2229": [
+"Cracker VitaLU",
+""
+],
+"2231": [
+"Gallette di riso con cioccolato",
+"gallette di riso"
+],
+"2232": [
+"Biscotto alla frutta",
+"biscotto con uvetta, sultana"
+],
+"2233": [
+"Ontbijtkoek con uvetta (torta speziata olandese)",
+"ontbijtkoek, pane speziato"
+],
+"2234": [
+"Barretta di cereali Hero B'tween",
+"barretta ai cereali"
+],
+"2235": [
+"Barretta di cereali senza zucchero",
+"barretta ai cereali"
+],
+"2237": [
+"Barretta di cereali Special K Kellogg's",
+"barretta ai cereali"
+],
+"2238": [
+"Barretta di cereali con latte Kellogg's",
+"barretta ai cereali"
+],
+"2239": [
+"Barretta al muesli",
+"barretta ai cereali"
+],
+"2240": [
+"Latte di capra intero",
+""
+],
+"2241": [
+"Snack allo yogurt Breaker",
+""
+],
+"2244": [
+"Yogurt cremoso alla frutta",
+"yogurt alla frutta"
+],
+"2246": [
+"Quark magro alla frutta/vaniglia con dolcificante",
+"quark"
+],
+"2248": [
+"Quark alla frutta Danoontje",
+"danone, quark"
+],
+"2250": [
+"Gelato Festini (ghiacciolo)",
+"ghiacciolo"
+],
+"2251": [
+"Gelato alla panna/vaniglia con copertura di cioccolato",
+"magnum, gelato ricoperto"
+],
+"2252": [
+"Gelato alla panna/vaniglia con copertura di frutta",
+"solero, gelato"
+],
+"2254": [
+"Bevanda allo yogurt con dolcificante",
+"yogurt da bere"
+],
+"2255": [
+"Bevanda allo yogurt Fristi con dolcificante",
+"fristi, yogurt da bere"
+],
+"2257": [
+"Bevanda per colazione Goede Morgen Vifit",
+"colazione da bere"
+],
+"2258": [
+"Bevanda allo yogurt Actimel al naturale",
+"actimel"
+],
+"2261": [
+"Bevanda di soia Groeidrink 1-3+ Alpro",
+"latte di soia, alpro"
+],
+"2262": [
+"Alternativa vegetale alla panna a base di soia",
+"panna di soia"
+],
+"2264": [
+"Formaggio 10+",
+"formaggio magro"
+],
+"2265": [
+"Bevanda al latte fermentato Yakult Balance",
+"yakult"
+],
+"2266": [
+"Cioccolato bianco",
+""
+],
+"2267": [
+"Budino (vla) scremato con dolcificante",
+"vla, budino"
+],
+"2268": [
+"Crème fraîche parzialmente scremata",
+"panna acida"
+],
+"2271": [
+"Pasta senza glutine cruda",
+"pasta"
+],
+"2272": [
+"Base per torta di pan di spagna",
+"pan di spagna"
+],
+"2275": [
+"Panna da cucina",
+"panna"
+],
+"2276": [
+"Panna da cucina light",
+"panna light"
+],
+"2278": [
+"Yogurt intero Activia con cereali/muesli",
+"activia, yogurt ai cereali"
+],
+"2279": [
+"Panna vegetale da cucina Blue Band Finesse",
+"panna da cucina, finesse"
+],
+"2287": [
+"Sciroppo per bevanda alla frutta, zucchero e dolcificante 40-45 g CHO",
+"sciroppo, ranja"
+],
+"2289": [
+"Sciroppo per bevanda alla frutta light",
+"sciroppo, ranja"
+],
+"2290": [
+"Latte di cocco",
+""
+],
+"2292": [
+"Caramella senza zucchero",
+"caramelle per la tosse, pastiglie per la gola"
+],
+"2293": [
+"Pomodori in scatola",
+"pelati, pomodori a cubetti, polpa di pomodoro"
+],
+"2296": [
+"Merluzzo carbonaro (Atlantico) crudo",
+"merluzzo nero, pollack"
+],
+"2297": [
+"Tonno crudo",
+""
+],
+"2298": [
+"Sogliola cruda",
+""
+],
+"2299": [
+"Tilapia cruda",
+""
+],
+"2300": [
+"Wurstel affumicato (rookworst) magro cotto",
+"rookworst, salsiccia affumicata"
+],
+"2301": [
+"Wurstel affumicato di manzo (rookworst) cotto",
+"rookworst, salsiccia affumicata"
+],
+"2302": [
+"Wurstel magri in scatola/vasetto",
+"wurstel, würstel"
+],
+"2303": [
+"Salsiccia lessata magra",
+"salsiccia bollita"
+],
+"2304": [
+"Salame cervelat magro",
+"salame"
+],
+"2306": [
+"Mortadella di maiale magra a fette (boterhamworst)",
+"mortadella"
+],
+"2308": [
+"Bevanda allo yogurt Becel pro-activ",
+"yogurt da bere, becel"
+],
+"2311": [
+"Breezer",
+"alcopop"
+],
+"2312": [
+"Roti di farina (sada roti)",
+"roti, piadina surinamese"
+],
+"2313": [
+"Manzo salato lessato surinamese",
+"carne salata"
+],
+"2314": [
+"Piselli spezzati gialli lessati",
+"piselli secchi, piselli spaccati"
+],
+"2315": [
+"Taro tannia (pomtajer) cotto senza grassi",
+"tannia"
+],
+"2316": [
+"Foglie di taro tannia cotte senza grassi",
+"foglie di tannia"
+],
+"2317": [
+"Fagioli marroni con riso surinamese",
+"fagioli e riso"
+],
+"2318": [
+"Roti di farina bianca e patate",
+"roti"
+],
+"2319": [
+"Salsa di piselli spezzati gialli (dahl) surinamese",
+"dal, dahl, lenticchie"
+],
+"2320": [
+"Sformato di tannia (pom) surinamese",
+"pom"
+],
+"2321": [
+"Piatto di verdure e carne (moksi-alesi) surinamese",
+"moksi alesi"
+],
+"2322": [
+"Purè di patate istantaneo con latte parzialmente scremato",
+"purè, puré"
+],
+"2323": [
+"Purè di patate istantaneo con acqua",
+"purè, puré"
+],
+"2324": [
+"Purè di patate fresco con latte parzialmente scremato senza grassi",
+"purè, puré di patate"
+],
+"2325": [
+"Patate con buccia lessate (medie)",
+"patate bollite, patate lesse"
+],
+"2326": [
+"Crocchette di patate surgelate non cotte",
+"crocchette, crocchette di patate"
+],
+"2329": [
+"Ontbijtkoek a ridotto contenuto di zuccheri (torta speziata olandese)",
+"ontbijtkoek, pane speziato"
+],
+"2331": [
+"Verdure per bami lessate",
+"verdure per noodles, bami"
+],
+"2333": [
+"Carne macinata cruda (media)",
+"macinato, carne macinata"
+],
+"2334": [
+"Polpetta di macinato misto con uovo e pangrattato cruda",
+"polpetta, polpette"
+],
+"2335": [
+"Carne, fegato escluso, cruda (media)",
+"carne cruda"
+],
+"2336": [
+"Carne di manzo cruda (media)",
+"manzo"
+],
+"2337": [
+"Polpetta di manzo con uovo e pangrattato cruda",
+"polpetta, polpette"
+],
+"2339": [
+"Involtino di manzo crudo (rundervink)",
+"involtino, involtini di carne"
+],
+"2340": [
+"Scaloppina di maiale impanata cruda",
+"cotoletta di maiale, milanese"
+],
+"2341": [
+"Petto di pollo impanato crudo",
+"cotoletta di pollo, milanese"
+],
+"2342": [
+"Petto di pollo in pastella crudo",
+"pollo in pastella"
+],
+"2343": [
+"Budino di gelatina",
+"gelatina, jelly"
+],
+"2344": [
+"Cordon bleu di maiale crudo",
+"cordon bleu"
+],
+"2345": [
+"Arachidi zuccherate",
+"arachidi caramellate, noccioline"
+],
+"2346": [
+"Lattuga cruda (media)",
+"insalata, lattuga"
+],
+"2347": [
+"Tortellini lessati",
+"tortellini"
+],
+"2348": [
+"Pane integrale di frumento con semi di zucca (medio)",
+"pane integrale"
+],
+"2349": [
+"Pane multicereali con semi e semi di lino extra (medio)",
+"pane ai semi di lino"
+],
+"2350": [
+"Pane multicereali con semi (medio)",
+"pane ai cereali, pane ai semi"
+],
+"2351": [
+"Pane bianco di frumento (medio, al latte e all'acqua)",
+"pane bianco"
+],
+"2352": [
+"Pane bianco con uvetta e pasta di mandorle (krentenbrood)",
+"pane all'uvetta"
+],
+"2353": [
+"Pane al muesli di frumento scuro/integrale",
+"pane al muesli"
+],
+"2354": [
+"Pane integrale di frumento con noci",
+"pane alle noci"
+],
+"2355": [
+"Pane bianco dolce di frumento (suikerbrood)",
+"pane dolce, pane zuccherato"
+],
+"2356": [
+"Baguette bianca con formaggio e cipolla",
+"baguette, filone"
+],
+"2357": [
+"Pane integrale di frumento con semi di girasole (medio)",
+"pane integrale"
+],
+"2358": [
+"Pane bianco con semi di girasole (medio)",
+"pane bianco"
+],
+"2359": [
+"Wrap/tortilla di frumento bianco",
+"piadina, tortilla, wrap"
+],
+"2360": [
+"Gallette di riso al caramello",
+"gallette di riso"
+],
+"2362": [
+"Frikandel surgelato non cotto",
+"frikandel"
+],
+"2363": [
+"Cordon bleu di macinato crudo",
+"cordon bleu"
+],
+"2364": [
+"Cotoletta di pollo impanata cruda",
+"cotoletta di pollo, milanese"
+],
+"2365": [
+"Cordon bleu di pollo crudo",
+"cordon bleu"
+],
+"2367": [
+"Burro di arachidi light",
+"burro d'arachidi"
+],
+"2369": [
+"Grissini",
+""
+],
+"2370": [
+"Snack soffiato di mais",
+"snack di mais, chipito's"
+],
+"2371": [
+"Tiramisù",
+""
+],
+"2372": [
+"Uvetta ricoperta di cioccolato al latte",
+"uvetta al cioccolato"
+],
+"2373": [
+"After Eight (cioccolatini alla menta)",
+"after eight"
+],
+"2374": [
+"Cioccolato al latte con uvetta",
+""
+],
+"2375": [
+"Cioccolato fondente con nocciole",
+""
+],
+"2376": [
+"Cioccolato al latte con riso soffiato",
+"cioccolato croccante, crunchy"
+],
+"2377": [
+"Pomodori secchi sott'olio in scatola/vasetto, sgocciolati",
+"pomodori secchi, pomodori sott'olio"
+],
+"2378": [
+"Pomodori secchi al sole",
+"pomodori secchi"
+],
+"2379": [
+"Uvetta ammollata",
+"uvetta, uva passa"
+],
+"2380": [
+"Toffee al cioccolato",
+"toffee"
+],
+"2381": [
+"Paté spalmabile magro",
+"paté"
+],
+"2382": [
+"Pane scuro di frumento con semi di girasole",
+"pane scuro"
+],
+"2383": [
+"Torrone al cioccolato",
+"nougat"
+],
+"2384": [
+"Liquirizia alla menta (schoolkrijtjes)",
+"liquirizia"
+],
+"2385": [
+"Lecca-lecca di liquirizia salata (salmiak)",
+"salmiak, liquirizia salata"
+],
+"2386": [
+"Torrone (nougat)",
+"nougat"
+],
+"2387": [
+"Popcorn dolce senza olio",
+"pop corn"
+],
+"2389": [
+"Sciroppo per bevanda alla frutta Albert Heijn",
+"sciroppo, ranja"
+],
+"2391": [
+"Torta marmorizzata (marmercake)",
+"torta variegata, marmorizzata"
+],
+"2392": [
+"Torta di mele senza burro",
+"torta di mele"
+],
+"2393": [
+"Torta all'uvetta",
+"plumcake all'uvetta"
+],
+"2394": [
+"Bignè alla banana e panna",
+"bignè"
+],
+"2395": [
+"Bignè alla panna con cioccolato (moorkop)",
+"bignè al cioccolato, moorkop"
+],
+"2396": [
+"Torta al cioccolato con panna montata",
+"torta al cioccolato"
+],
+"2397": [
+"Ontbijtkoek con noci (torta speziata olandese)",
+"ontbijtkoek, pane speziato"
+],
+"2398": [
+"Ontbijtkoek con zucchero candito (torta speziata olandese)",
+"ontbijtkoek, pane speziato"
+],
+"2399": [
+"Spekkoek (torta speziata indonesiana) al burro",
+"spekkoek"
+],
+"2400": [
+"Croissant al cioccolato",
+"pain au chocolat, cornetto al cioccolato"
+],
+"2401": [
+"Dolcetto ripieno di marmellata/mele",
+"dolcetto di mele, torta ripiena"
+],
+"2402": [
+"Capperi",
+""
+],
+"2403": [
+"Cupcake glassato",
+"cupcake, muffin glassato"
+],
+"2405": [
+"Biscotto con gocce di cioccolato",
+"cookie, cookies, gocciole"
+],
+"2406": [
+"Biscotto per bambini (medio)",
+"biscotti"
+],
+"2409": [
+"Biscotti di frolla al burro (sprits) con cioccolato",
+"biscotti, spritz"
+],
+"2410": [
+"Schuimzoenen (marshmallow ricoperti di cioccolato)",
+"marshmallow al cioccolato, teacake"
+],
+"2412": [
+"Kletskop (biscotto olandese)",
+"kletskop, biscotti"
+],
+"2413": [
+"Mergpijpje (dolce ripieno di torta e crema)",
+"mergpijpje"
+],
+"2416": [
+"Gelato alla stracciatella",
+"gelato"
+],
+"2417": [
+"Oranjekoek (torta glassata con crema)",
+"oranjekoek"
+],
+"2418": [
+"Salsa calda liquida pronta con meno del 12% di grassi",
+"salsa"
+],
+"2419": [
+"Salsa al formaggio a base di roux preparata",
+"salsa al formaggio, besciamella"
+],
+"2420": [
+"Salsa calda liquida pronta con più del 12% di grassi",
+"salsa"
+],
+"2422": [
+"Margarina light Becel Omega-3 Plus",
+"becel"
+],
+"2424": [
+"Codette di cioccolato bianco (hagelslag)",
+"hagelslag, codette"
+],
+"2425": [
+"Cialda galette",
+"galette, wafer"
+],
+"2427": [
+"Biscotti speziati Bolletje (schuddebuikjes)",
+"schuddebuikjes"
+],
+"2428": [
+"Wafer al cioccolato al latte e nocciole Knoppers",
+"knoppers, wafer"
+],
+"2429": [
+"Torta con noci",
+"plumcake alle noci"
+],
+"2430": [
+"Frittella di banana",
+"beignet di banana"
+],
+"2431": [
+"Torta di pan di spagna con marzapane e panna",
+"torta con marzapane"
+],
+"2432": [
+"Torta di noci",
+"torta alle noci"
+],
+"2433": [
+"Bevanda di riso senza zucchero arricchita con calcio e vitamine",
+"latte di riso"
+],
+"2435": [
+"Bibita con zucchero e dolcificante 2-<5 g carboidrati senza caffeina",
+"tonica, 7up"
+],
+"2436": [
+"Bevanda alla frutta con zucchero e dolcificante 4-6 g carboidrati",
+"aranciata, limonata"
+],
+"2437": [
+"Bevanda alla frutta Capri-Sun Multivitamin",
+"capri-sun"
+],
+"2441": [
+"Sciroppo per bevanda alla frutta diluito 1 a 7",
+"ranja, sciroppo diluito"
+],
+"2444": [
+"Tisana istantanea zuccherata preparata",
+"tisana, tè alle erbe"
+],
+"2445": [
+"Salsa al burro",
+""
+],
+"2447": [
+"Salsa con latte parzialmente scremato e amido di mais",
+"besciamella"
+],
+"2449": [
+"Sugo di carne (jus) 25% di grassi non addensato con polvere",
+"sugo, jus"
+],
+"2450": [
+"Sugo di carne (jus) 50% di grassi non addensato con polvere",
+"sugo, jus"
+],
+"2451": [
+"Sugo di carne (jus) 25% di grassi addensato con polvere",
+"sugo, jus"
+],
+"2452": [
+"Sugo di carne (jus) 25% di grassi addensato senza polvere",
+"sugo, jus"
+],
+"2453": [
+"Sugo di carne (jus) 50% di grassi addensato senza polvere",
+"sugo, jus"
+],
+"2454": [
+"Sugo di carne (jus) 75% di grassi addensato senza polvere",
+"sugo, jus"
+],
+"2455": [
+"Salsa Aardappel Anders (media)",
+"salsa"
+],
+"2456": [
+"Sugo di carne (jus) 5% di grassi addensato senza polvere",
+"sugo, jus"
+],
+"2457": [
+"Salsa satay fatta in casa con latte p.s. senza grassi",
+"salsa di arachidi, satay"
+],
+"2458": [
+"Salsa satay fatta in casa con acqua senza grassi",
+"salsa di arachidi, satay"
+],
+"2459": [
+"Sugo di carne (jus) 50% di grassi non addensato senza polvere",
+"sugo, jus"
+],
+"2460": [
+"Sugo di carne (jus) 75% di grassi non addensato senza polvere",
+"sugo, jus"
+],
+"2461": [
+"Sugo di carne (jus) 50% di grassi addensato con polvere",
+"sugo, jus"
+],
+"2462": [
+"Sugo di carne (jus) 5% di grassi non addensato senza polvere",
+"sugo, jus"
+],
+"2466": [
+"Condimento vinaigrette",
+"vinaigrette, dressing"
+],
+"2467": [
+"Salsa per patatine fritte circa 13% di olio",
+"salsa per patatine"
+],
+"2468": [
+"Condimento miele e senape",
+"dressing miele e senape"
+],
+"2470": [
+"Salsa per patatine fritte 5% di olio",
+"salsa per patatine"
+],
+"2471": [
+"Salsa tipo maionese circa 35% di olio",
+"maionese"
+],
+"2472": [
+"Olio per wok",
+""
+],
+"2473": [
+"Pasta di spezie (boemboe)",
+"boemboe, pasta di spezie"
+],
+"2476": [
+"Cappuccino fresco preparato",
+"cappuccino"
+],
+"2477": [
+"Cappuccino istantaneo preparato",
+"cappuccino"
+],
+"2478": [
+"Cappuccino istantaneo in polvere",
+"cappuccino"
+],
+"2480": [
+"Energy drink Golden Power/Bullit/Freeway",
+"bevanda energetica, red bull"
+],
+"2483": [
+"Bevanda alla frutta ACE",
+"succo ace"
+],
+"2487": [
+"Zuppa di verdure e carne pronta (scatola/busta/brick)",
+"zuppa"
+],
+"2488": [
+"Zuppa di verdure e carne in bustina preparata",
+"zuppa"
+],
+"2489": [
+"Crema spalmabile al gusto speculoos",
+"crema di speculoos, biscoff"
+],
+"2490": [
+"Bevanda alla frutta multivitaminica 12 frutti nettare light",
+"nettare multifrutta"
+],
+"2491": [
+"Bevanda alla frutta con dolcificante 5-<8 g carboidrati",
+"succo di frutta"
+],
+"2493": [
+"Purè di patate in fiocchi senza latte in polvere e senza grassi",
+"purè istantaneo"
+],
+"2495": [
+"Latte al cioccolato con latte p.s. e cacao zuccherato",
+"latte al cioccolato"
+],
+"2496": [
+"Bevanda lattiera Campina Fruitmelk",
+"latte alla frutta"
+],
+"2498": [
+"Pomodori passati in confezione",
+"passata di pomodoro, passata"
+],
+"2499": [
+"Purè di patate in fiocchi con latte in polvere e grassi",
+"purè istantaneo"
+],
+"2501": [
+"Yogurt parzialmente scremato alla frutta",
+"yogurt alla frutta"
+],
+"2503": [
+"Yogurt greco intero",
+"yogurt greco"
+],
+"2504": [
+"Quark intero alla frutta",
+"quark alla frutta"
+],
+"2505": [
+"Frutta secca sotto brandy (Boerenjongens/Boerenmeisjes)",
+"boerenjongens, boerenmeisjes"
+],
+"2507": [
+"Succo multifrutta",
+""
+],
+"2513": [
+"Sidro",
+""
+],
+"2514": [
+"Succo di frutta concentrato diluito 1 a 13",
+"diksap diluito"
+],
+"2515": [
+"Bevanda alla frutta Surango multivitaminica nettare light",
+"nettare multifrutta"
+],
+"2516": [
+"Formaggio spalmabile 15+ Balans ERU",
+"formaggio fresco light"
+],
+"2517": [
+"Formaggio spalmabile Kids ERU",
+"formaggio fresco"
+],
+"2518": [
+"Formaggio di capra stagionato",
+"caprino stagionato"
+],
+"2519": [
+"Budino (vla) parzialmente scremato, tutti i gusti",
+"vla, budino"
+],
+"2520": [
+"Budino soffice (bavarese/chipolata)",
+"bavarese, budino"
+],
+"2521": [
+"Pappa Lammetjespap con latte intero",
+"lammetjespap"
+],
+"2522": [
+"Dessert Vlaflip Campina (due gusti con sciroppo)",
+"vlaflip, budino"
+],
+"2524": [
+"Peperoncino spagnolo crudo",
+"peperoncino"
+],
+"2525": [
+"Grasso per friggere (ristorazione)",
+"grasso per friggere"
+],
+"2527": [
+"Biscotto salato Sultana Crunchers",
+"sultana crunchers"
+],
+"2528": [
+"Crostini (croutons)",
+"crostini, crutons"
+],
+"2529": [
+"Patatine al forno",
+"patatine, chips"
+],
+"2530": [
+"Maltesers",
+"palline al malto"
+],
+"2531": [
+"Scaglie di cioccolato (medie)",
+"scaglie di cioccolato"
+],
+"2532": [
+"Liquirizia senza zucchero",
+"drop, liquirizia"
+],
+"2533": [
+"Caramelle gommose con liquirizia",
+"wine gum, gommose"
+],
+"2535": [
+"Cacao in polvere zuccherato Nesquik",
+"nesquik, cacao"
+],
+"2537": [
+"Dessert di vla, yogurt e sciroppo (Vlaflip)",
+"vlaflip, budino"
+],
+"2538": [
+"Budino fatto in casa con latte parzialmente scremato",
+"budino"
+],
+"2539": [
+"Budino (vla) morbido e soffice",
+"vla, budino"
+],
+"2540": [
+"Zuppa di noodles preparata",
+"noodles, zuppa"
+],
+"2541": [
+"Mortadella vegetariana con ferro e B12 (boterhamworst)",
+"affettato vegetale"
+],
+"2547": [
+"Polpetta di noodles (bamibal/bamischijf) surgelata non cotta",
+"bami, bamischijf"
+],
+"2548": [
+"Crocchetta di carne (kroket) surgelata non cotta",
+"kroket, crocchetta"
+],
+"2549": [
+"Involtino primavera surgelato non cotto",
+"involtino, involtino cinese"
+],
+"2551": [
+"Croissant con prosciutto e formaggio",
+"cornetto prosciutto e formaggio"
+],
+"2552": [
+"Bastoncini di pollo impanati surgelati non cotti (kipkorn)",
+"kipkorn, nuggets"
+],
+"2553": [
+"Rustico al formaggio di pasta sfoglia",
+"sfogliatina al formaggio"
+],
+"2555": [
+"Viandel Mora non cotto",
+"viandel"
+],
+"2556": [
+"Biscotto ai cereali LU Time Out",
+"time out, biscotto"
+],
+"2557": [
+"Margarina 80% di grassi >24 g di saturi, non salata",
+"margarina"
+],
+"2558": [
+"Margarina liquida 80% di grassi <17 g di saturi, non salata",
+"margarina"
+],
+"2559": [
+"Margarina light Bewust 30% di grassi <10 g di saturi, non salata",
+"margarina light"
+],
+"2560": [
+"Appelflap (fagottino di mele con sfoglia) senza burro",
+"fagottino di mele, strudel"
+],
+"2561": [
+"Zuppa cremosa senza ripieno",
+"vellutata, zuppa"
+],
+"2562": [
+"Grasso da cucina liquido 97% di grassi <17 g di saturi, non salato",
+"grasso per friggere"
+],
+"2563": [
+"Grasso da cucina solido 97% di grassi >17 g di saturi, non salato",
+"grasso per friggere"
+],
+"2565": [
+"Margarina 80% di grassi <24 g di saturi, non salata",
+"margarina"
+],
+"2566": [
+"Margarina light 40% di grassi <17 g di saturi, non salata",
+"margarina light"
+],
+"2567": [
+"Margarina light Albert Heijn spalmabile anticolesterolo",
+"margarina"
+],
+"2568": [
+"Torta olandese con budino e crumble (vlaai)",
+"vlaai"
+],
+"2569": [
+"Ontbijtkoek con noci e frutta (torta speziata olandese)",
+"ontbijtkoek, pane speziato"
+],
+"2570": [
+"Torta olandese con budino e frutta (vlaai)",
+"vlaai"
+],
+"2571": [
+"Torta con amaretti olandesi (bitterkoekjes)",
+"torta agli amaretti"
+],
+"2573": [
+"Salsa all'aglio 20-<30% di olio",
+"salsa aglio, aioli"
+],
+"2575": [
+"Purè di patate fresco con latte intero e margarina",
+"purè, puré di patate"
+],
+"2577": [
+"Torta di mele al burro",
+"torta di mele"
+],
+"2580": [
+"Sugo di carne (jus) 5% di grassi addensato con polvere",
+"sugo, jus"
+],
+"2581": [
+"Pancake integrali fatti in casa con margarina liquida",
+"pancake, crêpe"
+],
+"2582": [
+"Pancake integrali fatti in casa con margarina",
+"pancake, crêpe"
+],
+"2583": [
+"Biscotto alle arachidi",
+""
+],
+"2588": [
+"Sugo di carne (jus) 25% di grassi non addensato senza polvere",
+"sugo, jus"
+],
+"2595": [
+"Barretta KitKat",
+"kit kat"
+],
+"2605": [
+"Condimento olio d'oliva e aceto",
+"vinaigrette, dressing"
+],
+"2606": [
+"Preparato per marinata in polvere non preparato",
+"marinata, mix per marinare"
+],
+"2607": [
+"Biscotto con noci e cioccolato",
+"biscotti"
+],
+"2609": [
+"Biscotto con noci",
+"biscotti"
+],
+"2610": [
+"Vino rosato",
+""
+],
+"2611": [
+"Salsa Joppie",
+"joppiesaus, salsa per patatine"
+],
+"2612": [
+"Tapenade di olive",
+"paté di olive, patè di olive"
+],
+"2613": [
+"Mix di spezie messicano non preparato",
+"spezie messicane, taco seasoning"
+],
+"2614": [
+"Salsa messicana (dip di pomodoro)",
+"salsa, salsa piccante"
+],
+"2615": [
+"Aceto",
+""
+],
+"2617": [
+"Panino cinese al vapore con carne (bapao)",
+"bao, bapao"
+],
+"2619": [
+"Berenklauw (polpetta olandese) non cotta",
+"berenklauw, polpetta"
+],
+"2622": [
+"Torta di mele olandese con frolla al burro",
+"torta di mele"
+],
+"2633": [
+"Caffè istantaneo in polvere",
+"caffè solubile, nescafé"
+],
+"2634": [
+"Bevanda alla frutta con 2 o più frutti arricchita con vitamina C",
+"succo multifrutta"
+],
+"2639": [
+"Smoothie di frutta",
+"frullato di frutta"
+],
+"2640": [
+"Smoothie di frutta con latticini",
+"frullato di frutta"
+],
+"2641": [
+"Bibita con zucchero e dolcificante 2-<5 g carboidrati con caffeina",
+"cola"
+],
+"2646": [
+"Bevanda sportiva Aquarius",
+"aquarius, integratore sportivo"
+],
+"2647": [
+"Caffè da distributore con zucchero e latte",
+"caffè, caffè macchiato"
+],
+"2648": [
+"Caffè da distributore con latte",
+"caffè, caffè macchiato"
+],
+"2649": [
+"Tisana istantanea zuccherata in polvere",
+"tisana, tè alle erbe"
+],
+"2650": [
+"Sugo di carne (jus) senza grassi preparato con polvere",
+"sugo, jus"
+],
+"2651": [
+"Salsa cocktail/party con più del 25% di olio",
+"salsa rosa, salsa cocktail"
+],
+"2653": [
+"Gallette di riso speziate",
+"gallette di riso"
+],
+"2654": [
+"Petto di pollo (affettato)",
+"fesa di pollo, pollo affettato"
+],
+"2655": [
+"Yogurt 0% di grassi Activia alla frutta",
+"activia, yogurt alla frutta"
+],
+"2656": [
+"Codette di cioccolato misto bianco e fondente (hagelslag)",
+"hagelslag, codette"
+],
+"2657": [
+"Crema spalmabile duo con cioccolato",
+"crema duo, nutella & go"
+],
+"2658": [
+"Crema spalmabile duo senza cioccolato",
+"crema duo"
+],
+"2659": [
+"Caramelle gommose/mou/marshmallow assortite",
+"gommose, caramelle gommose"
+],
+"2660": [
+"Caramelle gommose con strato di zucchero (wine gum)",
+"wine gum, gommose"
+],
+"2661": [
+"Waffle di Liegi",
+"gaufre di Liegi, waffle belga"
+],
+"2662": [
+"Cialda morbida/zuccherata (suikerwafel)",
+"waffle, cialda"
+],
+"2665": [
+"Bibita con zucchero e dolcificante 5-<8 g carboidrati con caffeina",
+"cola"
+],
+"2667": [
+"Condimento per insalata 20% di olio allo yogurt",
+"dressing, salsa allo yogurt"
+],
+"2671": [
+"Mix di spezie per nasi/bami non preparato",
+"spezie per nasi, spezie per bami"
+],
+"2672": [
+"Energy drink Red Bull",
+"red bull, bevanda energetica"
+],
+"2673": [
+"Energy drink Red Bull sugarfree",
+"red bull, bevanda energetica"
+],
+"2675": [
+"Muesli croccante con noci",
+"granola, cruesli"
+],
+"2676": [
+"Muesli croccante con cioccolato",
+"granola, cruesli"
+],
+"2677": [
+"Muesli croccante con noci e cioccolato",
+"granola, cruesli"
+],
+"2678": [
+"Crema spalmabile di latticini al naturale/alle erbe",
+"formaggio spalmabile"
+],
+"2679": [
+"Crema spalmabile di latticini al naturale/alle erbe light",
+"formaggio spalmabile light"
+],
+"2681": [
+"Mix di spezie Wereldgerechten non preparato",
+"spezie, mix di spezie"
+],
+"2682": [
+"Riso multicereali cotto",
+"riso"
+],
+"2683": [
+"Cereali per colazione Coco Pops Chocos Kellogg's",
+"choco pops, cereali al cioccolato"
+],
+"2684": [
+"Cereali per colazione Special K al cioccolato Kellogg's",
+"special k, cereali"
+],
+"2685": [
+"Albicocche secche ammollate",
+"albicocche essiccate"
+],
+"2686": [
+"Composta di mele senza zucchero con dolcificante in scatola",
+"composta di mele light"
+],
+"2687": [
+"Kruidnoten (biscottini speziati) con cioccolato fondente",
+"kruidnoten, pepernoten"
+],
+"2688": [
+"Kruidnoten (biscottini speziati) con cioccolato al latte",
+"kruidnoten, pepernoten"
+],
+"2691": [
+"Caramella da masticare alla frutta",
+"caramelle, fruittella"
+],
+"2696": [
+"Bitterkoekje (amaretto olandese)",
+"amaretti, bitterkoekjes"
+],
+"2698": [
+"Torta al cioccolato senza burro",
+"torta al cioccolato"
+],
+"2699": [
+"Frou frou (cialda olandese)",
+"frou frou, wafer"
+],
+"2700": [
+"Biscotto Sultana Yofruit con frutta e yogurt",
+"sultana, biscotto yogurt"
+],
+"2701": [
+"Kruidnoten (biscottini speziati) con cioccolato bianco",
+"kruidnoten, pepernoten"
+],
+"2703": [
+"Pane integrale di frumento con semi (medio)",
+"pane integrale ai semi"
+],
+"2704": [
+"Pane scuro di frumento con semi",
+"pane ai semi"
+],
+"2705": [
+"Cereali per colazione All-Bran Flakes Kellogg's",
+"all-bran, crusca"
+],
+"2706": [
+"Cracker/chips di manioca",
+"chips di cassava"
+],
+"2707": [
+"Pane bianco con mais e semi di girasole",
+"pane di mais"
+],
+"2708": [
+"Lattuga rossa cruda",
+"insalata rossa, lattuga"
+],
+"2710": [
+"Cavolo rosso con pezzetti di mela in vasetto",
+"cavolo rosso"
+],
+"2711": [
+"Margarina Albert Heijn Balans",
+"margarina"
+],
+"2712": [
+"Margarina liquida <60% di grassi <17 g di saturi non salata",
+"margarina"
+],
+"2713": [
+"Margarina liquida <60% di grassi <17 g di saturi salata",
+"margarina"
+],
+"2714": [
+"Biscotto ai cereali Liga Evergreen crunchy",
+"biscotto, biscotto ai cereali"
+],
+"2715": [
+"Meringa",
+"meringhe"
+],
+"2721": [
+"Ciambella (donut) glassata",
+"donut"
+],
+"2722": [
+"Waffle di Liegi al cioccolato",
+"gaufre di Liegi, waffle belga"
+],
+"2724": [
+"Tè freddo zuccherato 4-<5 g di carboidrati",
+"tè freddo, ice tea"
+],
+"2726": [
+"Carote novelle crude (a mazzetti)",
+"carote, carotine"
+],
+"2727": [
+"Carote novelle lessate (a mazzetti)",
+"carote, carotine"
+],
+"2728": [
+"Carote d'inverno crude",
+"carota, carote"
+],
+"2729": [
+"Carote d'inverno lessate",
+"carota, carote"
+],
+"2730": [
+"Pomodori a grappolo crudi",
+"pomodoro, pomodori"
+],
+"2731": [
+"Pomodorini ciliegino crudi",
+"pomodorini, ciliegino, datterini"
+],
+"2732": [
+"Pomodori cuore di bue crudi",
+"pomodoro, cuore di bue"
+],
+"2733": [
+"Pomodori cuore di bue cotti",
+"pomodoro, cuore di bue"
+],
+"2734": [
+"Pomodori crudi (medi)",
+"pomodoro, pomodori"
+],
+"2735": [
+"Pomodori cotti (medi)",
+"pomodoro, pomodori"
+],
+"2736": [
+"Rucola cruda",
+"rughetta"
+],
+"2737": [
+"Cipollotti crudi",
+"cipollotto, cipollina"
+],
+"2738": [
+"Cipollotti lessati",
+"cipollotto, cipollina"
+],
+"2739": [
+"Cetriolo con buccia crudo",
+"cetriolo"
+],
+"2740": [
+"Peperoni gialli crudi",
+"peperone, peperone giallo"
+],
+"2741": [
+"Peperoni gialli lessati",
+"peperone, peperone giallo"
+],
+"2742": [
+"Peperoni crudi (medi)",
+"peperone, peperoni"
+],
+"2743": [
+"Peperoni lessati (medi)",
+"peperone, peperoni"
+],
+"2744": [
+"Patate Nicola senza buccia lessate",
+"patate bollite"
+],
+"2745": [
+"Patate Eigenheimer senza buccia lessate",
+"patate bollite"
+],
+"2746": [
+"Patate Red Baron senza buccia lessate",
+"patate bollite"
+],
+"2747": [
+"Patate farinose senza buccia lessate (medie)",
+"patate bollite, patate lesse"
+],
+"2748": [
+"Pera con buccia",
+"pere"
+],
+"2749": [
+"Uva nera con buccia",
+"uva"
+],
+"2750": [
+"Uva bianca con buccia",
+"uva"
+],
+"2751": [
+"Mela Elstar con buccia",
+"mela"
+],
+"2752": [
+"Mela Elstar senza buccia",
+"mela"
+],
+"2753": [
+"Mela Jonagold con buccia",
+"mela"
+],
+"2754": [
+"Mela Jonagold senza buccia",
+"mela"
+],
+"2755": [
+"Spremuta d'arancia fresca",
+"succo d'arancia, spremuta"
+],
+"2756": [
+"Formaggio Gouda 48+ giovane (4-8 settimane)",
+"gouda giovane"
+],
+"2757": [
+"Formaggio Gouda 48+ semi-stagionato (8 settimane-4 mesi)",
+"gouda"
+],
+"2758": [
+"Formaggio Gouda 48+ stagionato (4-7 mesi)",
+"gouda stagionato"
+],
+"2759": [
+"Formaggio Gouda 48+ vecchio (10-12 mesi)",
+"gouda stravecchio"
+],
+"2760": [
+"Cioccolata calda da distributore",
+"cioccolata calda"
+],
+"2761": [
+"Dolcetti ripieni di pasta di mandorle con burro",
+"dolci alle mandorle"
+],
+"2762": [
+"Dolcetti ripieni di pasta di mandorle senza burro",
+"dolci alle mandorle"
+],
+"2763": [
+"Speculoos al burro",
+"speculoos, biscotti speziati"
+],
+"2764": [
+"Speculoos senza burro",
+"speculoos, biscotti speziati"
+],
+"2765": [
+"Pangasio cotto al microonde senza aggiunte",
+"pangasio"
+],
+"2766": [
+"Wurstel affumicato di maiale (rookworst) cotto",
+"rookworst, salsiccia affumicata"
+],
+"2767": [
+"Wurstel affumicato di maiale artigianale (rookworst) cotto",
+"rookworst, salsiccia affumicata"
+],
+"2768": [
+"Salsiccia di bue cruda (ossenworst)",
+"ossenworst, salsiccia"
+],
+"2769": [
+"Uovo di gallina allevata a terra crudo",
+"uovo, uova"
+],
+"2770": [
+"Uovo di gallina allevata a terra sodo",
+"uovo sodo, uova"
+],
+"2771": [
+"Uovo di gallina biologico crudo",
+"uovo bio, uova"
+],
+"2772": [
+"Uovo di gallina biologico sodo",
+"uovo sodo bio, uova"
+],
+"2773": [
+"Uovo di gallina nutrita a mais crudo",
+"uovo, uova"
+],
+"2774": [
+"Uovo di gallina nutrita a mais sodo",
+"uovo sodo, uova"
+],
+"2775": [
+"Biscotto integrale/digestive al cioccolato",
+"digestive, biscotti"
+],
+"2776": [
+"Torta olandese di mele e crumble (vlaai)",
+"vlaai"
+],
+"2777": [
+"Torta olandese con base croccante e crema pasticcera (vlaai)",
+"vlaai"
+],
+"2778": [
+"Torta olandese con base morbida e crema pasticcera (vlaai)",
+"vlaai"
+],
+"2779": [
+"Pasta bianca senza uova cotta",
+"pasta, spaghetti, maccheroni"
+],
+"2780": [
+"Pasta bianca all'uovo cotta",
+"pasta all'uovo, tagliatelle, noodles"
+],
+"2781": [
+"Pasta bianca fresca cotta",
+"pasta fresca"
+],
+"2782": [
+"Pane integrale di frumento a grana grossa",
+"pane integrale"
+],
+"2783": [
+"Pane multicereali bianco con semi",
+"pane ai cereali, pane ai semi"
+],
+"2784": [
+"Pane multicereali scuro con semi",
+"pane ai cereali, pane ai semi"
+],
+"2785": [
+"Pane bianco con mais",
+"pane di mais"
+],
+"2786": [
+"Pane scuro e integrale con semi di zucca (medio)",
+"pane ai semi"
+],
+"2787": [
+"Pane scuro e integrale con semi di girasole (medio)",
+"pane ai semi"
+],
+"2788": [
+"Pane integrale a lievito madre",
+"pane a lievitazione naturale"
+],
+"2789": [
+"Ciabatta bianca vuota",
+"ciabatta"
+],
+"2790": [
+"Pane pita bianco",
+"pita, pane arabo"
+],
+"2791": [
+"Stollen con pasta di mandorle senza noci",
+"stollen, panettone"
+],
+"2792": [
+"Stollen con pasta di mandorle e noci",
+"stollen, panettone"
+],
+"2793": [
+"Baguette bianca",
+"filone, baguette"
+],
+"2794": [
+"Baguette scura",
+"filone, baguette"
+],
+"2795": [
+"Panino bianco croccante (pistolet)",
+"pistolet, panino, rosetta"
+],
+"2796": [
+"Panino scuro croccante (pistolet)",
+"pistolet, panino"
+],
+"2797": [
+"Panino scuro morbido",
+"panino, panino integrale"
+],
+"2798": [
+"Panino integrale morbido",
+"panino integrale"
+],
+"2799": [
+"Panino multicereali scuro croccante",
+"panino ai cereali"
+],
+"2800": [
+"Panino multicereali scuro morbido",
+"panino ai cereali"
+],
+"2801": [
+"Croissant al burro",
+"cornetto, brioche"
+],
+"2802": [
+"Croissant senza burro",
+"cornetto, brioche"
+],
+"2803": [
+"Panino bianco con uvetta",
+"panino all'uvetta"
+],
+"2804": [
+"Panino al muesli scuro/integrale",
+"panino ai cereali"
+],
+"2805": [
+"Semi di papavero",
+"papavero"
+],
+"2806": [
+"Semi di zucca",
+""
+],
+"2807": [
+"Pasta di mandorle (media)",
+"marzapane, pasta di mandorle"
+],
+"2809": [
+"Muesli con frutta/al naturale",
+"muesli, muesli alla frutta"
+],
+"2810": [
+"Stroopwafel (cialda al caramello) senza burro",
+"stroopwafel, waffle"
+],
+"2811": [
+"Pane integrale di frumento a grana fine",
+"pane integrale"
+],
+"2812": [
+"Pane bianco con uvetta e pasta di mandorle (medio)",
+"pane all'uvetta"
+],
+"2813": [
+"Pane bianco con uvetta (medio)",
+"pane all'uvetta"
+],
+"2814": [
+"Pane bianco con uvetta e pasta di mandorle",
+"pane all'uvetta"
+],
+"2815": [
+"Pane tigre scuro",
+"pane tigre, pane scuro"
+],
+"2816": [
+"Pane tigre bianco",
+"pane tigre, pane bianco"
+],
+"2817": [
+"Stollen con pasta di mandorle, con o senza noci (medio)",
+"stollen, panettone"
+],
+"2818": [
+"Croissant (medio)",
+"cornetto, brioche"
+],
+"2819": [
+"Sale non iodato",
+"sale"
+],
+"2820": [
+"Stroopwafel (cialda al caramello) al burro",
+"stroopwafel, waffle"
+],
+"2821": [
+"Pane scuro di frumento con semi di zucca",
+"pane ai semi"
+],
+"2822": [
+"Yogurt magro alla frutta/vaniglia con dolcificante",
+"yogurt alla frutta"
+],
+"2823": [
+"Yogurt intero alla stracciatella",
+"yogurt"
+],
+"2826": [
+"Cotoletta di pollo al satay impanata cruda",
+"cotoletta di pollo"
+],
+"2827": [
+"Scaloppina di maiale al satay impanata cruda",
+"cotoletta di maiale"
+],
+"2828": [
+"Liquore alla crema 15-25% vol. alc.",
+"baileys, crema di whisky"
+],
+"2829": [
+"Barretta di cioccolato ripiena Kinder",
+"kinder bueno, kinder"
+],
+"2830": [
+"Croissant al formaggio",
+"cornetto al formaggio"
+],
+"2831": [
+"Sciroppo per bevanda alla frutta, zucchero e dolcificante 10-15 g CHO",
+"sciroppo, ranja"
+],
+"2832": [
+"Torta al cioccolato al burro",
+"torta al cioccolato"
+],
+"2834": [
+"Bocconcini/waffle di patate surgelati non cotti",
+"bocconcini di patate, patate surgelate"
+],
+"2835": [
+"Caffè freddo (ijskoffie)",
+"caffè freddo, ice coffee"
+],
+"2836": [
+"Salsiccia da grigliare con formaggio",
+"salsiccia al formaggio"
+],
+"2837": [
+"Birra alla frutta",
+"birra alla ciliegia, kriek"
+],
+"2840": [
+"Cavolo rosso con pezzetti di mela fatto in casa",
+"cavolo rosso"
+],
+"2843": [
+"Ananas al naturale nel proprio succo in scatola",
+"ananas in scatola"
+],
+"2844": [
+"Noci di macadamia non salate",
+"macadamia"
+],
+"2846": [
+"Bevanda alla frutta con latticini Taksi con dolcificante",
+"bibita al latte e frutta"
+],
+"2851": [
+"Succo multifrutta delicato con vitamina C",
+"succo multifrutta"
+],
+"2858": [
+"Bevanda di soia light Alpro arricchita con calcio e vitamine",
+"latte di soia, alpro"
+],
+"2859": [
+"Pancake al formaggio fatti in casa",
+"pancake salato"
+],
+"2862": [
+"Pancake con mele e uvetta fatti in casa",
+"pancake, crêpe"
+],
+"2863": [
+"Torta di mele e noci",
+"torta di mele"
+],
+"2864": [
+"Biscotto allo sciroppo con cioccolato",
+"stroopkoek"
+],
+"2868": [
+"Pancake fatti in casa con margarina liquida",
+"pancake, crêpe"
+],
+"2869": [
+"Frittella di mele",
+"beignet di mele"
+],
+"2870": [
+"Barretta Lion",
+""
+],
+"2873": [
+"Salsa al caramello per dessert",
+"salsa caramello, topping"
+],
+"2875": [
+"Snack di frutta da spremere (Knijpfruit)",
+"frutta da spremere, purea di frutta"
+],
+"2876": [
+"Brioche",
+"pan brioche"
+],
+"2877": [
+"Cereali per colazione Weetabix original",
+"weetabix"
+],
+"2880": [
+"Caffè viennese (wiener melange) istantaneo in polvere",
+"caffè solubile"
+],
+"2881": [
+"Caffè viennese (wiener melange) istantaneo preparato",
+"caffè solubile"
+],
+"2883": [
+"Manzo affumicato leggermente salato (rookvlees)",
+"bresaola, carne secca"
+],
+"2884": [
+"Zucchero di canna",
+"zucchero di canna"
+],
+"2885": [
+"Composta di mirtilli rossi (cranberry) zuccherata",
+"salsa di cranberry"
+],
+"2886": [
+"Anacardi salati",
+"noci di anacardo"
+],
+"2887": [
+"Mandorle pelate salate",
+"mandorle"
+],
+"2888": [
+"Alternativa vegetale allo yogurt di soia zuccherata con calcio",
+"yogurt di soia"
+],
+"2890": [
+"Cranberry secchi zuccherati",
+"mirtilli rossi secchi"
+],
+"2891": [
+"Jodekoek (biscotto olandese)",
+"jodekoek, biscotto"
+],
+"2892": [
+"Waffle penny (pennywafel)",
+"pennywafel, wafer"
+],
+"2893": [
+"Torta indonesiana (cake indisch)",
+"spekkoek"
+],
+"2894": [
+"Biscotti digestive",
+"digestive"
+],
+"2895": [
+"Margarina light AH omega-3",
+"margarina"
+],
+"2897": [
+"Bevanda alla frutta Ocean Spray Cranberry classic",
+"succo di cranberry"
+],
+"2898": [
+"Carne di cavallo affumicata",
+""
+],
+"2899": [
+"Balkenbrij (salume di maiale tipo scrapple)",
+"balkenbrij, scrapple"
+],
+"2900": [
+"Mais in scatola",
+"mais dolce"
+],
+"2901": [
+"Salsiccia di manzo (braadworst) cotta",
+"salsiccia di manzo"
+],
+"2902": [
+"Punta di petto di manzo cotta (borstlappen)",
+"petto di manzo"
+],
+"2903": [
+"Involtino di manzo cotto (rundervink)",
+"involtino, involtini di carne"
+],
+"2904": [
+"Bistecca T-bone di manzo cotta",
+"fiorentina, t-bone"
+],
+"2905": [
+"Bistecca ribeye di manzo cotta",
+"ribeye, costata"
+],
+"2906": [
+"Carne di maiale per shoarma cotta",
+"shoarma, kebab"
+],
+"2907": [
+"Pancetta affumicata magra cotta",
+"bacon, pancetta"
+],
+"2908": [
+"Costine di maiale (spareribs) cotte",
+"costine, spare ribs"
+],
+"2909": [
+"Spezzatino di maiale cotto",
+"spezzatino"
+],
+"2910": [
+"Straccetti di vitello saltati",
+"straccetti, spezzatino di vitello"
+],
+"2911": [
+"Brasato di vitello (sukadelappen) cotto",
+"brasato, stufato"
+],
+"2912": [
+"Salsiccia di vitello (braadworst) cotta",
+"salsiccia di vitello"
+],
+"2913": [
+"Costata di vitello (riblappen) cotta",
+"costata"
+],
+"2914": [
+"Fettine di vitello magre cotte",
+"fettine di vitello, scaloppine"
+],
+"2915": [
+"Medaglione di vitello (kalfsoester) cotto",
+"medaglione, noce di vitello"
+],
+"2916": [
+"Cracker VitaLU arricchiti con calcio",
+"vitalu, cracker"
+],
+"2921": [
+"Bevanda allo yogurt 7-9 g di carboidrati",
+"yogurt da bere, fristi"
+],
+"2922": [
+"Patate a pasta soda senza buccia lessate (medie)",
+"patate bollite, patate lesse"
+],
+"2923": [
+"Patatine al naturale",
+"chips, patatine"
+],
+"2924": [
+"Patatine alla paprika e altri gusti",
+"chips, patatine"
+],
+"2925": [
+"Mascarpone",
+""
+],
+"2926": [
+"Patatine light alla paprika e altri gusti",
+"chips, patatine"
+],
+"2927": [
+"Patatine a stick al naturale",
+"patatine, stick di patate"
+],
+"2928": [
+"Patatine a stick alla paprika",
+"patatine, stick di patate"
+],
+"2929": [
+"Patatine Lay's Sensations vari gusti",
+"lays, chips"
+],
+"2930": [
+"Crema spalmabile al cioccolato bianco",
+"crema al cioccolato bianco"
+],
+"2932": [
+"Zuppa monoporzione preparata",
+"zuppa istantanea, cup-a-soup"
+],
+"2933": [
+"Eierkoek integrale/multicereali (torta soffice olandese)",
+"eierkoek, pan di spagna"
+],
+"2934": [
+"Margarina light Becel pro-activ calorie light",
+"becel"
+],
+"2935": [
+"Yogurt intero Activia al naturale",
+"activia, yogurt"
+],
+"2936": [
+"Bevanda allo yogurt Activia",
+"activia, yogurt da bere"
+],
+"2937": [
+"Fette croccanti Melba toast al naturale",
+"melba toast, pane tostato"
+],
+"2938": [
+"Fette croccanti Melba toast altri gusti",
+"melba toast, pane tostato"
+],
+"2939": [
+"Alternativa vegetale al gelato a base di cocco",
+"gelato vegetale, gelato al cocco"
+],
+"2942": [
+"Pizza con formaggio e verdure surgelata non cotta",
+"pizza surgelata, pizza vegetariana"
+],
+"2943": [
+"Pizza con carne surgelata non cotta",
+"pizza surgelata"
+],
+"2944": [
+"Pizza con pesce surgelata non cotta",
+"pizza surgelata"
+],
+"2945": [
+"Pizza al salame surgelata non cotta",
+"pizza salame, pizza surgelata"
+],
+"2946": [
+"Pizza hawaii con prosciutto e ananas surgelata non cotta",
+"pizza hawaiana, pizza surgelata"
+],
+"2947": [
+"Rollmops (aringa sott'aceto con cetriolino)",
+"rollmops, aringa marinata"
+],
+"2948": [
+"Insalata di uova e patate (piatto unico)",
+"insalata russa, insalata di uova"
+],
+"2949": [
+"Insalata di salmone e patate (piatto unico)",
+"insalata di salmone"
+],
+"2950": [
+"Insalata di carne e patate (piatto unico)",
+"insalata di carne"
+],
+"2952": [
+"Kruidnoten (biscottini speziati) con cioccolato (medi)",
+"kruidnoten, pepernoten"
+],
+"2953": [
+"Sale marino",
+""
+],
+"2954": [
+"Mele essiccate ammollate",
+"mele secche"
+],
+"2955": [
+"Pere essiccate ammollate",
+"pere secche"
+],
+"2956": [
+"Prugne secche ammollate",
+"prugne essiccate, susine secche"
+],
+"2957": [
+"Frutta mista secca ammollata (tuttifrutti)",
+"frutta secca mista"
+],
+"2983": [
+"Latte di crescita Nutrilon 4 per 100 ml",
+"latte in polvere"
+],
+"2984": [
+"Latte di crescita Nutrilon 5 per 100 ml",
+"latte in polvere"
+],
+"2995": [
+"Formaggio spalmabile 45+",
+"formaggio fresco"
+],
+"2996": [
+"Chorizo",
+"salame spagnolo"
+],
+"2997": [
+"Salsiccia da grigliare",
+"salsiccia"
+],
+"3001": [
+"Petto di tacchino (affettato)",
+"fesa di tacchino, tacchino affettato"
+],
+"3002": [
+"Pancetta affumicata (katenspek)",
+"katenspek, pancetta"
+],
+"3003": [
+"Wurstel di manzo in scatola/vasetto",
+"wurstel, würstel"
+],
+"3007": [
+"Pane scuro di frumento a ridotto contenuto di carboidrati",
+"pane low carb"
+],
+"3009": [
+"Shandy (birra e limonata)",
+"radler, birra e limonata"
+],
+"3016": [
+"Scaloppina di vitello non impanata cruda",
+"scaloppina, fettina di vitello"
+],
+"3017": [
+"Macinato di vitello crudo",
+"carne macinata, macinato"
+],
+"3018": [
+"Medaglione di vitello (kalfsoester) crudo",
+"medaglione, noce di vitello"
+],
+"3019": [
+"Fettine di vitello magre crude",
+"fettine di vitello, scaloppine"
+],
+"3020": [
+"Costata di vitello (riblappen) cruda",
+"costata"
+],
+"3021": [
+"Salsiccia di vitello (braadworst) cruda",
+"salsiccia di vitello"
+],
+"3022": [
+"Brasato di vitello (sukadelappen) crudo",
+"brasato, stufato"
+],
+"3023": [
+"Straccetti di vitello crudi",
+"straccetti, spezzatino di vitello"
+],
+"3024": [
+"Spezzatino di maiale crudo",
+"spezzatino"
+],
+"3025": [
+"Pancetta affumicata magra cruda",
+"bacon, pancetta"
+],
+"3026": [
+"Fette di pancetta cotte nel proprio grasso",
+"pancetta, bacon"
+],
+"3027": [
+"Carne di maiale per shoarma cruda",
+"shoarma, kebab"
+],
+"3028": [
+"Punta di petto di manzo cruda (borstlappen)",
+"petto di manzo"
+],
+"3029": [
+"Macinato di vitello saltato",
+"carne macinata, macinato"
+],
+"3030": [
+"Salsiccia di manzo (braadworst) cruda",
+"salsiccia di manzo"
+],
+"3031": [
+"Costine di maiale (spareribs) crude",
+"costine, spare ribs"
+],
+"3032": [
+"Bistecca ribeye di manzo cruda",
+"ribeye, costata"
+],
+"3033": [
+"Bistecca T-bone di manzo cruda",
+"fiorentina, t-bone"
+],
+"3034": [
+"Macinato magro di manzo crudo",
+"carne macinata, macinato magro"
+],
+"3035": [
+"Macinato magro di manzo saltato",
+"carne macinata, macinato magro"
+],
+"3036": [
+"Sugo di carne (jus) 75% di grassi addensato con polvere",
+"sugo, jus"
+],
+"3037": [
+"Sugo di carne (jus) 75% di grassi non addensato con polvere",
+"sugo, jus"
+],
+"3038": [
+"Sugo di carne (jus) 5% di grassi non addensato con polvere",
+"sugo, jus"
+],
+"3039": [
+"Scaloppina di vitello non impanata cotta",
+"scaloppina, fettina di vitello"
+],
+"3040": [
+"Cotoletta vegetariana al latte ripiena di formaggio (Valess)",
+"valess, schnitzel vegetariano"
+],
+"3041": [
+"Cotoletta vegetariana al latte ripiena (Valess), non cotta",
+"valess, schnitzel vegetariano"
+],
+"3042": [
+"Pizza turca (pide) senza aggiunte",
+"pide, lahmacun"
+],
+"3043": [
+"Yogurt turco 4% di grassi",
+"yogurt"
+],
+"3044": [
+"Formaggio turco 60+ di latte vaccino in scatola",
+"formaggio turco"
+],
+"3045": [
+"Formaggio turco di pecora/capra 50+ in scatola",
+"formaggio turco, feta"
+],
+"3046": [
+"Pane scuro di frumento turco",
+"pane turco"
+],
+"3047": [
+"Yogurt turco 10% di grassi",
+"yogurt"
+],
+"3048": [
+"Peperoni arancioni crudi",
+"peperone, peperone arancione"
+],
+"3049": [
+"Fagioli bianchi in scatola",
+"fagioli bianchi, cannellini"
+],
+"3050": [
+"Porridge d'avena con latte parzialmente scremato non zuccherato",
+"porridge, farina d'avena"
+],
+"3051": [
+"Olio di semi di lino",
+"olio di lino"
+],
+"3052": [
+"Burro misto (melange) non salato",
+"burro e margarina"
+],
+"3056": [
+"Pane scuro di frumento a basso contenuto di sodio",
+"pane"
+],
+"3058": [
+"Crusca d'avena",
+"crusca di avena"
+],
+"3060": [
+"Appelflap (fagottino di mele con sfoglia) con burro",
+"fagottino di mele, strudel"
+],
+"3063": [
+"Sciroppo d'acero",
+"maple syrup"
+],
+"3064": [
+"Sciroppo di mele arricchito con ferro",
+"sciroppo di mele"
+],
+"3066": [
+"Panna spray light zuccherata",
+"panna spray, panna montata"
+],
+"3067": [
+"Caramella dura alla crema",
+"caramelle, caramelle mou"
+],
+"3069": [
+"Verdure per minestra cotte",
+"soffritto, minestrone"
+],
+"3070": [
+"Tonno cotto senza grassi",
+"tonno"
+],
+"3071": [
+"Tilapia cotta senza grassi",
+"tilapia"
+],
+"3072": [
+"Snack fritto di legumi (bara) surinamese",
+"bara, frittelle di legumi"
+],
+"3073": [
+"Fagioli mung lessati",
+"soia verde, mung, moong"
+],
+"3074": [
+"Yogurt intero Activia alla frutta/vaniglia",
+"activia, yogurt alla frutta"
+],
+"3075": [
+"Sfogliatina al formaggio (kaassouffle) fritta in grasso liquido",
+"kaassouffle, sufflé al formaggio"
+],
+"3076": [
+"Pasta sfoglia al burro cotta",
+"sfoglia"
+],
+"3080": [
+"Pane croccante senza glutine Fette Croccanti Schär",
+"fette croccanti, senza glutine"
+],
+"3084": [
+"Salumi 10-20 g di grassi, senza fegato (medi)",
+"salumi, affettati"
+],
+"3085": [
+"Senape cinese (amsoi) lessata",
+"senape verde"
+],
+"3086": [
+"Pak choi cotto",
+"cavolo cinese, bok choy"
+],
+"3115": [
+"Latte di crescita Hero Baby 4 per 100 ml",
+"latte in polvere"
+],
+"3117": [
+"Latte di crescita Hero Baby 5 per 100 ml",
+"latte in polvere"
+],
+"3127": [
+"Pastinaca cruda",
+"pastinache"
+],
+"3128": [
+"Pastinaca lessata",
+"pastinache"
+],
+"3129": [
+"Latte di crescita Nestlé 1+ per 100 ml",
+"latte in polvere"
+],
+"3130": [
+"Latte di crescita Nestlé 2+ per 100 ml",
+"latte in polvere"
+],
+"3134": [
+"Cetriolo amaro (sopropo) lessato",
+"melone amaro"
+],
+"3135": [
+"Gombo lessato",
+"okra"
+],
+"3137": [
+"Baccalà (merluzzo essiccato e salato) ammollato e lessato",
+"baccalà, merluzzo, stoccafisso"
+],
+"3138": [
+"Salsa a base di ketjap (salsa di soia dolce)",
+"ketjap, salsa di soia"
+],
+"3139": [
+"Macinato di pollo crudo",
+"carne macinata di pollo"
+],
+"3152": [
+"Margarina 60% di grassi >17 g di saturi, salata",
+"margarina"
+],
+"3153": [
+"Quinoa cruda",
+"quinoa"
+],
+"3154": [
+"Quinoa cotta",
+"quinoa"
+],
+"3155": [
+"Formaggio 30+ giovane (4-8 settimane)",
+"formaggio magro giovane"
+],
+"3156": [
+"Latte per lattanti Kruidvat Standaard 1 per 100 ml",
+"latte in polvere"
+],
+"3157": [
+"Latte di proseguimento Kruidvat Standaard 2 per 100 ml",
+"latte in polvere"
+],
+"3158": [
+"Latte di crescita Kruidvat Standaard 3 per 100 ml",
+"latte in polvere"
+],
+"3163": [
+"Formaggio 30+ semi-stagionato (8 settimane-4 mesi)",
+"formaggio magro"
+],
+"3164": [
+"Formaggio 30+ stagionato (4-7 mesi)",
+"formaggio magro stagionato"
+],
+"3165": [
+"Formaggio 30+ vecchio (10-12 mesi)",
+"formaggio magro stravecchio"
+],
+"3166": [
+"Prodotto caseario con grassi vegetali Kees semi-stagionato",
+"formaggio vegetale"
+],
+"3167": [
+"Prodotto caseario con grassi vegetali Kees vecchio",
+"formaggio vegetale"
+],
+"3174": [
+"Salsa spalmabile per tramezzini altri gusti (sandwich spread)",
+"sandwich spread"
+],
+"3175": [
+"Insalata coleslaw",
+"coleslaw, insalata di cavolo"
+],
+"3176": [
+"Alternativa vegetale alla panna a base di soia Alpro Cuisine Light",
+"panna di soia, alpro"
+],
+"3180": [
+"Bevanda di soia senza zucchero arricchita con calcio e vitamine",
+"latte di soia"
+],
+"3184": [
+"Fagioli rossi (kidney) in scatola",
+"fagioli rossi, fagioli kidney"
+],
+"3185": [
+"Ceci in scatola",
+"ceci in barattolo"
+],
+"3190": [
+"Pane integrale arricchito con vitamina D e fibre Vollerkoren",
+"pane integrale"
+],
+"3191": [
+"Pasta arricchita con fibre cruda",
+"pasta"
+],
+"3192": [
+"Brodo monoporzione preparato",
+"brodo istantaneo, cup-a-soup"
+],
+"3194": [
+"Pane multicereali scuro ai semi con ferro Vikorn Vitaminebrood",
+"vikorn, pane ai cereali"
+],
+"3195": [
+"Pane multicereali scuro ai semi con ferro Vikorn Volvezel",
+"vikorn, pane ai cereali"
+],
+"3198": [
+"Nespola",
+"nespole"
+],
+"3199": [
+"Acciughe crude",
+"alici"
+],
+"3200": [
+"Bulgur di grano spezzato cotto",
+"bulgur"
+],
+"3201": [
+"Bevanda allo yogurt Ayran turca",
+"ayran, yogurt da bere"
+],
+"3202": [
+"Manti (pasta ripiena turca) cotti",
+"manti, ravioli turchi"
+],
+"3203": [
+"Manzo salato essiccato speziato (pastırma) turco",
+"pastirma, bresaola"
+],
+"3204": [
+"Macinato di manzo da macelleria artigianale crudo",
+"carne macinata, macinato"
+],
+"3206": [
+"Noodles di riso lessati",
+"noodles di riso, vermicelli di riso"
+],
+"3207": [
+"Hummus al naturale",
+"hummus, crema di ceci"
+],
+"3208": [
+"Salicornia cruda",
+"asparagi di mare"
+],
+"3209": [
+"Pane integrale di frumento a grana fine con semi",
+"pane integrale ai semi"
+],
+"3210": [
+"Pane integrale di frumento a grana fine con semi di girasole",
+"pane integrale"
+],
+"3211": [
+"Pane integrale di frumento a grana grossa con semi",
+"pane integrale ai semi"
+],
+"3212": [
+"Pane integrale di frumento a grana grossa con semi di girasole",
+"pane integrale"
+],
+"3213": [
+"Pane integrale di frumento a grana grossa con semi di zucca",
+"pane integrale"
+],
+"3214": [
+"Birra bianca",
+"birra di frumento, weiss"
+],
+"3215": [
+"Vodka",
+""
+],
+"3216": [
+"Piselli spezzati verdi lessati",
+"piselli secchi, piselli spaccati"
+],
+"3218": [
+"Bevanda alla frutta nettare di mela",
+"nettare di mela"
+],
+"3219": [
+"Kiwi giallo",
+"kiwi gold"
+],
+"3220": [
+"Asparagi verdi crudi",
+"asparago"
+],
+"3221": [
+"Olive nere in salamoia in scatola/vasetto",
+"olive nere"
+],
+"3222": [
+"Pesto rosso",
+"pesto rosso, pesto alla siciliana"
+],
+"3223": [
+"Salsiccia di pollo da grigliare",
+"salsiccia di pollo"
+],
+"3224": [
+"Mix di verdure per wok olandese cotto",
+"verdure saltate, verdure per wok"
+],
+"3225": [
+"Mix di verdure per wok italiano cotto",
+"verdure saltate, verdure per wok"
+],
+"3226": [
+"Mix di verdure per wok orientale cotto",
+"verdure saltate, verdure per wok"
+],
+"3227": [
+"Alga nori essiccata",
+"alghe, nori"
+],
+"3228": [
+"Noodles istantanei preparati",
+"noodles, ramen istantaneo"
+],
+"3229": [
+"Insalata di pollo satay (pranzo/aperitivo)",
+"insalata di pollo"
+],
+"3230": [
+"Insalata di salmone (pranzo/aperitivo)",
+"insalata di salmone"
+],
+"3231": [
+"Insalata di tonno (pranzo/aperitivo)",
+"insalata di tonno"
+],
+"3232": [
+"Insalata di granchio (pranzo/aperitivo)",
+"insalata di granchio"
+],
+"3233": [
+"Insalata di gamberetti (pranzo/aperitivo)",
+"insalata di gamberetti"
+],
+"3235": [
+"Popcorn salati senza olio",
+"pop corn"
+],
+"3236": [
+"Baguette bianca con burro alle erbe pronta",
+"baguette all'aglio, pane all'aglio"
+],
+"3237": [
+"Oliebol (frittella olandese) senza uvetta",
+"oliebol, frittella"
+],
+"3238": [
+"Brownie senza noci",
+"brownie"
+],
+"3239": [
+"Taai-taai (biscotto speziato olandese)",
+"taai-taai"
+],
+"3240": [
+"Latte parzialmente scremato senza lattosio",
+"latte delattosato"
+],
+"3241": [
+"Burro alle erbe",
+"burro aromatizzato"
+],
+"3242": [
+"Sciroppo dorato versabile (schenkstroop)",
+"sciroppo, golden syrup"
+],
+"3243": [
+"Olio di cocco",
+"grasso di cocco"
+],
+"3244": [
+"Caramella mou morbida (fudge/caramello)",
+"fudge, caramelle mou"
+],
+"3245": [
+"Muisjes (confetti all'anice) rosa e bianchi/blu e bianchi",
+"muisjes, confetti"
+],
+"3246": [
+"Scaglie di cioccolato misto bianco e fondente",
+""
+],
+"3247": [
+"Sciroppo per bevanda alla frutta, zucchero e dolcificante 20-25 g CHO",
+"sciroppo, ranja"
+],
+"3248": [
+"Sciroppo per bevanda alla frutta con 45-50 mg di vitamina C",
+"sciroppo, ranja"
+],
+"3249": [
+"Mentos (confetti da masticare)",
+"mentos, caramelle"
+],
+"3250": [
+"Pasta senza glutine cotta",
+"pasta"
+],
+"3251": [
+"Pasta arricchita con fibre cotta",
+"pasta"
+],
+"3252": [
+"Surimi",
+"polpa di granchio, bastoncini di granchio"
+],
+"3253": [
+"Chips di tortilla altri gusti",
+"tortilla chips, nachos"
+],
+"3254": [
+"Mix di verdure per wok con funghi cotto",
+"verdure saltate, funghi"
+],
+"3256": [
+"Sardine alla griglia",
+"sardine"
+],
+"3257": [
+"Pesce grasso (oltre 5 g di grassi) cotto al microonde (medio)",
+"pesce grasso"
+],
+"3258": [
+"Pasta fillo non preparata",
+"pasta fillo, pasta phyllo"
+],
+"3259": [
+"Bevanda al latte fermentato Yakult Plus",
+"yakult"
+],
+"3267": [
+"Birra Radler (con succo di frutta)",
+"radler, birra al limone"
+],
+"3268": [
+"Birra doppio malto (bockbier)",
+"bock, birra forte"
+],
+"3282": [
+"Yogurt parzialmente scremato senza lattosio",
+"yogurt delattosato"
+],
+"3316": [
+"Bevanda allo yogurt Actimel alla frutta",
+"actimel"
+],
+"3318": [
+"Merluzzo carbonaro (Alaska) crudo",
+"merluzzo, pollack"
+],
+"3319": [
+"Merluzzo carbonaro (Alaska) al vapore",
+"merluzzo, pollack"
+],
+"3320": [
+"Gamberetti rosa lessati",
+"gamberetti, gamberetti del nord"
+],
+"3321": [
+"Sogliola limanda cruda",
+"limanda"
+],
+"3322": [
+"Pangasio crudo",
+"pangasio"
+],
+"3323": [
+"Rösti rotondi surgelati non cotti",
+"rosti, rösti"
+],
+"3324": [
+"Salumi a basso contenuto di sodio",
+"salumi, affettati"
+],
+"3325": [
+"Gallette di riso al naturale senza sale",
+"gallette di riso"
+],
+"3326": [
+"Pane integrale di frumento a grana fine con semi di zucca",
+"pane integrale"
+],
+"3327": [
+"Pane scuro e integrale (medio)",
+"pane integrale"
+],
+"3328": [
+"Pane scuro e integrale con semi (medio)",
+"pane integrale ai semi"
+],
+"3330": [
+"Margarina light Vita d'Or Goed begin",
+"vita d'or"
+],
+"3331": [
+"Cuori di carciofo in scatola/vasetto",
+"carciofi"
+],
+"3332": [
+"Lattuga romana cruda",
+"lattuga romana, insalata"
+],
+"3333": [
+"Prodotto a base di patate al naturale precotto, refrigerato",
+"patate precotte"
+],
+"3334": [
+"Olio di riso",
+"olio di crusca di riso"
+],
+"3335": [
+"Olio per friggere",
+""
+],
+"3336": [
+"Olive (medie) in salamoia in scatola/vasetto",
+"olive"
+],
+"3340": [
+"Margarina light 40% di grassi <17 g di saturi, con vitamina E, salata",
+"margarina light"
+],
+"3341": [
+"Melone cantalupo",
+"melone, melone cantaloupe"
+],
+"3342": [
+"Grasso da cucina liquido Vita d'Or Vlees&jus",
+"grasso per cucinare"
+],
+"3343": [
+"Salsa al peperoncino",
+"salsa chili, salsa piccante"
+],
+"3344": [
+"Salsa all'aglio 30-<40% di olio",
+"salsa aglio, aioli"
+],
+"3345": [
+"Roast beef (affettato)",
+"rosbif"
+],
+"3346": [
+"Cereali per colazione Special Flakes con cioccolato",
+"cereali al cioccolato"
+],
+"3349": [
+"Sugo alla bolognese pronto in vasetto",
+"ragù, sugo alla bolognese"
+],
+"3350": [
+"Codette di cioccolato extra fondente (hagelslag)",
+"hagelslag, codette"
+],
+"3351": [
+"Marmellata di agrumi (marmelade)",
+"marmellata d'arance, marmellata"
+],
+"3352": [
+"Zuppa istantanea in polvere",
+"minestra istantanea"
+],
+"3353": [
+"Snack soffiato di mais Organix Goodies",
+"snack per bambini"
+],
+"3355": [
+"Scaglie di cioccolato bianco",
+""
+],
+"3356": [
+"Formaggio spalmabile Heks'n (Heksenkaas)",
+"heksenkaas"
+],
+"3357": [
+"Sciroppo di zenzero",
+""
+],
+"3358": [
+"Schuimpje (caramella morbida spumosa olandese)",
+"schuimpje, marshmallow"
+],
+"3359": [
+"Acqua di cocco al naturale",
+"acqua di cocco"
+],
+"3360": [
+"Sciroppo di mele e pere",
+"sciroppo di frutta"
+],
+"3362": [
+"Formaggio feta",
+"feta"
+],
+"3363": [
+"Disco di riso speziato (nasischijf) surgelato non cotto",
+"nasi, nasibal"
+],
+"3364": [
+"Bevanda allo yogurt arricchita con calcio",
+"yogurt da bere"
+],
+"3366": [
+"Bevanda alla frutta con latticini con zucchero e dolcificante",
+"bibita al latte e frutta"
+],
+"3367": [
+"Crocchetta di carne (kroket) da forno surgelata non cotta",
+"kroket, crocchetta"
+],
+"3368": [
+"Formaggio cremoso alle erbe 25-30 g di grassi",
+"formaggio spalmabile, formaggio fresco"
+],
+"3369": [
+"Sorbetto",
+"gelato alla frutta"
+],
+"3370": [
+"Formaggio bianco 45+ (tipo feta di latte vaccino)",
+"formaggio da insalata, feta"
+],
+"3371": [
+"Bitterbal (crocchetta tonda) da forno surgelato non cotto",
+"bitterbal, crocchetta"
+],
+"3372": [
+"Margarina light Vita d'Or Bewust light",
+"vita d'or"
+],
+"3373": [
+"Rotolino con frikandel in pasta sfoglia",
+"frikandelbroodje, rustico"
+],
+"3374": [
+"Focaccia",
+""
+],
+"3375": [
+"Salatini di pasta sfoglia",
+"stuzzichini, salatini"
+],
+"3376": [
+"Olio di sesamo",
+""
+],
+"3377": [
+"Ricotta",
+""
+],
+"3378": [
+"Arachidi ricoperte di cioccolato al latte",
+"arachidi al cioccolato"
+],
+"3382": [
+"Latte di crescita Kruidvat 4 per 100 ml",
+"latte in polvere"
+],
+"3383": [
+"Latte di crescita Kruidvat 5 per 100 ml",
+"latte in polvere"
+],
+"3442": [
+"Cereali per colazione Tresor Kellogg's",
+"tresor, cereali ripieni"
+],
+"3444": [
+"Cereali per colazione Honey Pops Kellogg's",
+"honey pops, cereali al miele"
+],
+"3445": [
+"Bacche di goji essiccate",
+"goji"
+],
+"3446": [
+"Semi di canapa",
+"canapa"
+],
+"3447": [
+"Semi di chia secchi",
+"chia"
+],
+"3448": [
+"More di gelso crude",
+"gelso, more bianche"
+],
+"3449": [
+"Olio di colza",
+"olio di semi di colza"
+],
+"3450": [
+"Menta fresca",
+""
+],
+"3451": [
+"Olio di palma",
+""
+],
+"5039": [
+"Latte macchiato fresco preparato",
+"latte macchiato, caffè"
+],
+"5040": [
+"Pane tigre integrale",
+"pane tigre, pane integrale"
+],
+"5041": [
+"Olio vegetale (medio)",
+"olio di semi"
+],
+"5042": [
+"Liquirizia con schiuma (drop)",
+"drop, liquirizia"
+],
+"5043": [
+"Pane bianco con mais e semi",
+"pane di mais"
+],
+"5044": [
+"Pane bianco (medio, al latte e all'acqua) con semi",
+"pane bianco ai semi"
+],
+"5048": [
+"Prodotto a base di patate speziato precotto, refrigerato",
+"patate precotte"
+],
+"5049": [
+"Mandorle con pellicina non salate",
+"mandorle"
+],
+"5050": [
+"Noci del Brasile salate",
+"noci del Brasile"
+],
+"5051": [
+"Biscotto al latte AH/Jumbo",
+"biscotto"
+],
+"5054": [
+"Tè da distributore con zucchero",
+"tè"
+],
+"5059": [
+"Caffè da distributore con zucchero",
+"caffè"
+],
+"5062": [
+"Zuppa di pomodoro con vermicelli",
+"zuppa di pomodoro, minestra"
+],
+"5063": [
+"Biscotto per colazione Liga Belvita",
+"belvita, biscotti colazione"
+],
+"5064": [
+"Ranocchi/topini di fondente con cioccolato",
+"caramelle di zucchero"
+],
+"5065": [
+"Succo di frutta Healthy People Cranberry",
+"succo di cranberry"
+],
+"5068": [
+"Birra Radler analcolica (con succo di frutta)",
+"radler, birra analcolica"
+],
+"5072": [
+"Riso con noci, frutta candita e semi crudo",
+"riso con frutta secca"
+],
+"5074": [
+"Insalata di formaggio (pranzo/aperitivo)",
+"insalata di formaggio"
+],
+"5079": [
+"Pesca con buccia",
+"pesche"
+],
+"5082": [
+"Bevanda alla frutta succo e acqua",
+"succo allungato"
+],
+"5083": [
+"Ontbijtkoek al cioccolato (torta speziata olandese)",
+"ontbijtkoek, pane speziato"
+],
+"5084": [
+"Pappa Nestlé Pyjamapapje pronta",
+"pappa, nestlé"
+],
+"5088": [
+"Macinato vegetariano di soia con ferro e B12 (Vegetarische Slager)",
+"macinato vegetale, vegetarische slager"
+],
+"5089": [
+"Zucchero a velo",
+"zucchero in polvere"
+],
+"5091": [
+"Cioccolatini ripieni di caramello Rolo",
+"rolo"
+],
+"5094": [
+"Arrosto di maiale (affettato)",
+"arista, arrosto di maiale"
+],
+"5095": [
+"Mini cracker al naturale",
+"cracker"
+],
+"5098": [
+"Mini cracker aromatizzati",
+"cracker"
+],
+"5099": [
+"Patate a fette/spicchi speziate surgelate non cotte",
+"patate surgelate, spicchi di patate"
+],
+"5100": [
+"Tapenade di pomodori",
+"paté di pomodori"
+],
+"5101": [
+"Bevanda di riso senza zucchero",
+"latte di riso"
+],
+"5102": [
+"Aioli",
+"salsa all'aglio"
+],
+"5104": [
+"Pane croccante svedese (knäckebröd) Oerknack Bolletje",
+"knäckebröd, cracker"
+],
+"5106": [
+"Beschuit (fette biscottate olandesi) contadine",
+"fette biscottate"
+],
+"5110": [
+"Noci salate",
+""
+],
+"5111": [
+"Noci di macadamia salate",
+"macadamia"
+],
+"5112": [
+"Pistacchi non salati",
+"pistacchio"
+],
+"5113": [
+"Mandorle con pellicina salate",
+"mandorle"
+],
+"5116": [
+"Bevanda di mandorla zuccherata arricchita con calcio e vitamine",
+"latte di mandorla"
+],
+"5119": [
+"Bevanda di mandorla senza zucchero arricchita con calcio e vitamine",
+"latte di mandorla"
+],
+"5120": [
+"Kiwi (medio)",
+"kiwi"
+],
+"5121": [
+"Guacamole",
+"salsa di avocado"
+],
+"5122": [
+"Glassa di zucchero",
+"ghiaccia, glassa"
+],
+"5126": [
+"Cereali per colazione Cornflakes Plus/1 de Beste",
+"corn flakes, fiocchi di mais"
+],
+"5127": [
+"Burro misto (melange) salato",
+"burro e margarina"
+],
+"5133": [
+"Cereali per colazione Honey Hoops Crownfield",
+"cereali al miele"
+],
+"5134": [
+"Cereali per colazione Chocoschelpjes G'woon",
+"cereali al cioccolato"
+],
+"5139": [
+"Sciroppo per bevanda alla frutta con dolcificante Karvan Cevitam",
+"sciroppo, ranja"
+],
+"5140": [
+"Gallette di riso al gusto di frutta Organix",
+"gallette di riso, snack per bambini"
+],
+"5141": [
+"Tzatziki",
+"salsa allo yogurt"
+],
+"5143": [
+"Madeleine Lotus (bastoncini di cake)",
+"madeleine"
+],
+"5146": [
+"Kruidnoten (biscottini speziati)",
+"kruidnoten, pepernoten"
+],
+"5147": [
+"Cioccolato extra fondente",
+"cioccolato fondente"
+],
+"5149": [
+"Preparato per pancake multicereali",
+"mix pancake"
+],
+"5152": [
+"Gelato alla panna con caramello e noci",
+"gelato"
+],
+"5153": [
+"Salsa di ostriche",
+""
+],
+"5156": [
+"Semi di anice",
+"anice"
+],
+"5158": [
+"Noci pecan tostate in olio salate",
+"noci pecan, pecan"
+],
+"5160": [
+"Riso con noci, frutta candita e semi cotto",
+"riso con frutta secca"
+],
+"5163": [
+"Polpetta di maiale con uovo e pangrattato cruda",
+"polpetta, polpette"
+],
+"5164": [
+"Cereali per colazione Honingringetjes 1 de Beste",
+"cereali al miele"
+],
+"5165": [
+"Salame secco (metworst)",
+"metworst, salame"
+],
+"5167": [
+"Fagioli dall'occhio in scatola",
+"fagioli dall'occhio"
+],
+"5168": [
+"Fagioli marroni lessati",
+"fagioli"
+],
+"5169": [
+"Lenticchie marroni in scatola",
+"lenticchie"
+],
+"5170": [
+"Fagioli cannellini in scatola",
+"cannellini"
+],
+"5171": [
+"Fagioli al peperoncino in scatola",
+"fagioli piccanti, chili beans"
+],
+"5172": [
+"Piselli (kapucijners) giovani in scatola",
+"piselli in scatola"
+],
+"5173": [
+"Fagioli rossi (kidney) lessati",
+"fagioli rossi, fagioli kidney"
+],
+"5174": [
+"Lenticchie rosse lessate",
+"lenticchie"
+],
+"5175": [
+"Fagioli bianchi lessati",
+"fagioli bianchi, cannellini"
+],
+"5176": [
+"Fagioli neri in scatola",
+"fagioli neri"
+],
+"5177": [
+"Zuppa di piselli con carne",
+"zuppa di piselli, erwtensoep"
+],
+"5182": [
+"Berenklauw (polpetta olandese) fritta in grasso liquido",
+"berenklauw, polpetta"
+],
+"5183": [
+"Bastoncini di pollo impanati fritti in grasso liquido (kipkorn)",
+"kipkorn, nuggets"
+],
+"5195": [
+"Grasso di pollo",
+""
+],
+"5196": [
+"Olio di semi di palma",
+"olio di palmisti"
+],
+"5197": [
+"Latte di crescita Nutrilon 6 per 100 ml",
+"latte in polvere"
+],
+"5198": [
+"Latte per lattanti Hero Baby Nutrasense Standaard 1 per 100 ml",
+"latte in polvere"
+],
+"5199": [
+"Latte di proseguimento Hero Baby Nutrasense Standaard 2 per 100 ml",
+"latte in polvere"
+],
+"5200": [
+"Latte di crescita Hero Baby Nutrasense 3 per 100 ml",
+"latte in polvere"
+],
+"5201": [
+"Latte di crescita Hero Baby Nutrasense 4 per 100 ml",
+"latte in polvere"
+],
+"5202": [
+"Latte per lattanti Hipp Biologico Combiotik 1 per 100 ml",
+"latte in polvere"
+],
+"5203": [
+"Latte di proseguimento Hipp Biologico Combiotik 2 per 100 ml",
+"latte in polvere"
+],
+"5204": [
+"Latte di proseguimento Hipp Biologico Combiotik 3 per 100 ml",
+"latte in polvere"
+],
+"5205": [
+"Latte per lattanti Jumbo Standaard 1 per 100 ml",
+"latte in polvere"
+],
+"5206": [
+"Latte di proseguimento Jumbo Standaard 2 per 100 ml",
+"latte in polvere"
+],
+"5207": [
+"Latte di proseguimento Jumbo Standaard 3 per 100 ml",
+"latte in polvere"
+],
+"5208": [
+"Latte di crescita Jumbo Standaard 4 per 100 ml",
+"latte in polvere"
+],
+"5209": [
+"Latte di crescita Jumbo Standaard 5 per 100 ml",
+"latte in polvere"
+],
+"5210": [
+"Latte per lattanti Albert Heijn Standaard 1 per 100 ml",
+"latte in polvere"
+],
+"5211": [
+"Latte di proseguimento Albert Heijn Standaard 2 per 100 ml",
+"latte in polvere"
+],
+"5212": [
+"Latte di proseguimento Albert Heijn Standaard 3 per 100 ml",
+"latte in polvere"
+],
+"5213": [
+"Latte di crescita Albert Heijn Standaard 4 per 100 ml",
+"latte in polvere"
+],
+"5214": [
+"Latte per lattanti Albert Heijn Biologico Standaard 1 per 100 ml",
+"latte in polvere"
+],
+"5215": [
+"Latte di proseguimento Albert Heijn Biologico Standaard 2 per 100 ml",
+"latte in polvere"
+],
+"5216": [
+"Latte di proseguimento Albert Heijn Biologico Standaard 3 per 100 ml",
+"latte in polvere"
+],
+"5217": [
+"Latte per lattanti Bonbebe Standaard 1 per 100 ml",
+"latte in polvere"
+],
+"5218": [
+"Latte di proseguimento Bonbebe Standaard 2 per 100 ml",
+"latte in polvere"
+],
+"5219": [
+"Latte di proseguimento Bonbebe Standaard 3 per 100 ml",
+"latte in polvere"
+],
+"5220": [
+"Latte di crescita Bonbebe Standaard 4 per 100 ml",
+"latte in polvere"
+],
+"5224": [
+"Latte per lattanti Etos Standaard 1 per 100 ml",
+"latte in polvere"
+],
+"5225": [
+"Latte di proseguimento Etos Standaard 2 per 100 ml",
+"latte in polvere"
+],
+"5226": [
+"Latte di proseguimento Etos Standaard 3 per 100 ml",
+"latte in polvere"
+],
+"5227": [
+"Latte di crescita Etos Standaard 4 per 100 ml",
+"latte in polvere"
+],
+"5228": [
+"Latte per lattanti Etos Biologico Standaard 1 per 100 ml",
+"latte in polvere"
+],
+"5229": [
+"Latte di proseguimento Etos Biologico Standaard 2 per 100 ml",
+"latte in polvere"
+],
+"5230": [
+"Latte di proseguimento Etos Biologico Standaard 3 per 100 ml",
+"latte in polvere"
+],
+"5234": [
+"Formaggio erborinato Danish Blue",
+"danablu, gorgonzola"
+],
+"5235": [
+"Latte parzialmente scremato arricchito con calcio e vitamina D",
+"latte"
+],
+"5236": [
+"Torta di mele olandese con frolla (media)",
+"torta di mele"
+],
+"5237": [
+"Torta al naturale (media)",
+"plumcake, ciambellone"
+],
+"5238": [
+"Pasta sfoglia cotta (media)",
+"sfoglia"
+],
+"5239": [
+"Torta di mele (media)",
+"torta di mele"
+],
+"5240": [
+"Appelflap (fagottino di mele) (medio)",
+"fagottino di mele, strudel"
+],
+"5241": [
+"Irish coffee",
+"caffè irlandese"
+],
+"5242": [
+"Torta al cioccolato (media)",
+"torta al cioccolato"
+],
+"5244": [
+"Fonduta di formaggio fatta in casa",
+"fondue di formaggio, fonduta"
+],
+"5245": [
+"Latte al cioccolato parzialmente scremato con dolcificante",
+"latte al cioccolato"
+],
+"5246": [
+"Vino analcolico",
+"vino senza alcol"
+],
+"5247": [
+"Alternativa vegetale allo yogurt di soia non zuccherata con calcio",
+"yogurt di soia"
+],
+"5248": [
+"Cheesecake",
+"torta al formaggio"
+],
+"5249": [
+"Popcorn salati pronti (con olio)",
+"pop corn"
+],
+"5251": [
+"Popcorn dolci pronti (con olio)",
+"pop corn"
+],
+"5253": [
+"Aceto balsamico",
+""
+],
+"5254": [
+"Torta di carote",
+"carrot cake"
+],
+"5255": [
+"Banana bread (pane alla banana)",
+"banana bread, plumcake alla banana"
+],
+"5256": [
+"Pangrattato alle erbe",
+"pane grattugiato aromatizzato"
+],
+"5257": [
+"Peperoncini dolci ripieni di formaggio cremoso",
+"peperoncini ripieni, peppadew"
+],
+"5258": [
+"Codette di cioccolato misto bianco e al latte (hagelslag)",
+"hagelslag, codette"
+],
+"5260": [
+"Scaglie di cioccolato misto bianco e al latte",
+""
+],
+"5261": [
+"Skyr magro alla frutta",
+"skyr, yogurt islandese"
+],
+"5262": [
+"Preparato per torta al naturale",
+"mix per torta"
+],
+"5263": [
+"Verdure per bami crude",
+"verdure per noodles"
+],
+"5264": [
+"Cracker leggeri al naturale",
+"cracker, fette croccanti"
+],
+"5265": [
+"Tonno con verdure e salsa di pomodoro in scatola",
+"tonno"
+],
+"5266": [
+"Frutti di mare cotti",
+"frutti di mare, misto mare"
+],
+"5267": [
+"Mix di verdure per wok con funghi crudo",
+"verdure per wok, funghi"
+],
+"5268": [
+"Mix di verdure per wok olandese crudo",
+"verdure per wok"
+],
+"5269": [
+"Mix di verdure per wok italiano crudo",
+"verdure per wok"
+],
+"5270": [
+"Mix di verdure per wok orientale crudo",
+"verdure per wok"
+],
+"5271": [
+"Yogurt greco magro",
+"yogurt greco"
+],
+"5272": [
+"Ontbijtkoek senza zucchero (torta speziata olandese)",
+"ontbijtkoek, pane speziato"
+],
+"5273": [
+"Barretta di frutta con noci",
+"barretta alla frutta"
+],
+"5275": [
+"Burro di arachidi 100% arachidi senza sale",
+"burro d'arachidi"
+],
+"5277": [
+"Grassi animali (medi)",
+"grasso animale"
+],
+"5279": [
+"Frutti di bosco (medi)",
+"frutti di bosco, frutti rossi"
+],
+"5280": [
+"Carne di vitello cruda (media)",
+"vitello"
+],
+"5286": [
+"Sale per panettieri iodato",
+"sale"
+],
+"5290": [
+"Cacao in polvere magro",
+"cacao amaro"
+],
+"5292": [
+"Crema di frutta a guscio 100% non salata",
+"burro di frutta secca, crema di noci"
+],
+"5294": [
+"Gelato allo yogurt con frutta",
+"gelato allo yogurt"
+],
+"5295": [
+"Skyr magro al naturale",
+"skyr, yogurt islandese"
+],
+"5299": [
+"Preparato per torta di mele",
+"mix torta di mele"
+],
+"5300": [
+"Preparato per torta al quark (cheesecake)",
+"mix cheesecake"
+],
+"5304": [
+"Patatine fritte di verdure precotte surgelate non cotte",
+"patatine di verdure"
+],
+"5305": [
+"Zuppa istantanea in polvere monoporzione",
+"minestra istantanea"
+],
+"5306": [
+"Latte intero senza lattosio",
+"latte delattosato"
+],
+"5315": [
+"Dolcificante intensivo con carboidrati come riempitivo",
+"dolcificante, stevia"
+],
+"5317": [
+"Cicoria belga al forno con prosciutto e formaggio",
+"indivia al forno, cicoria gratinata"
+],
+"5318": [
+"Ratatouille cotta senza carne",
+"ratatouille, verdure stufate"
+],
+"5319": [
+"Legumi e verdure in salsa di pomodoro (scatola/vasetto)",
+"fagioli in salsa, legumi"
+],
+"5320": [
+"Pere cotte in liquido zuccherato (stoofperen)",
+"pere cotte, pere al vino"
+],
+"5321": [
+"Frittata/uova strapazzate",
+"uova strapazzate, omelette"
+],
+"5322": [
+"Omelette con prosciutto e formaggio",
+"frittata, frittata prosciutto e formaggio"
+],
+"5323": [
+"Tortilla spagnola con patate",
+"frittata di patate"
+],
+"5324": [
+"Tortilla spagnola con patate, verdure e pancetta (boerenomelet)",
+"frittata contadina"
+],
+"5325": [
+"Bobotie (piatto sudafricano di carne) senza riso",
+"bobotie"
+],
+"5326": [
+"Cozze crude",
+"mitili"
+],
+"5328": [
+"Salsa carbonara fatta in casa",
+"carbonara"
+],
+"5329": [
+"Hachee (stufato di carne e cipolle)",
+"hachee, stufato"
+],
+"5330": [
+"Aglio cotto senza grassi",
+"aglio arrosto"
+],
+"5337": [
+"Peperone ripieno di macinato",
+"peperoni ripieni"
+],
+"5339": [
+"Yogurt di capra intero",
+"yogurt"
+],
+"5340": [
+"Gelato alla panna al cioccolato",
+"gelato al cioccolato"
+],
+"5341": [
+"Spiedino di maiale con verdure (shashlik) cotto",
+"shashlik, spiedino"
+],
+"5342": [
+"Merluzzo carbonaro impanato con erbe (Viscuisine) cotto",
+"merluzzo gratinato"
+],
+"5345": [
+"Gelato alla panna alla vaniglia",
+"gelato alla vaniglia"
+],
+"5346": [
+"Gelato alla vaniglia con grassi vegetali",
+"gelato alla vaniglia"
+],
+"5347": [
+"Gelato alla panna con frutta",
+"gelato alla fragola, gelato alla frutta"
+],
+"5348": [
+"Cono gelato con frutta",
+"cornetto, gelato"
+],
+"5349": [
+"Preparato per pancake integrali",
+"mix pancake"
+],
+"5352": [
+"Panino \"gezond\" bianco con formaggio, prosciutto, uovo e verdure",
+"panino con formaggio e prosciutto"
+],
+"5353": [
+"Mousse al cioccolato pronta",
+""
+],
+"5354": [
+"Toast con prosciutto e formaggio su pane bianco",
+"tost, toast prosciutto e formaggio"
+],
+"5355": [
+"Panino con hamburger, verdure e salsa fatto in casa",
+"hamburger, panino con hamburger"
+],
+"5356": [
+"Frikandel speciaal (con salsa e cipolla)",
+"frikandel speciaal"
+],
+"5358": [
+"Insalata greca senza condimento",
+"insalata greca"
+],
+"5359": [
+"Risotto cotto",
+"riso"
+],
+"5360": [
+"Sushi con salmone e cetriolo",
+"sushi, maki"
+],
+"5363": [
+"Wrap con pollo",
+"piadina con pollo, tortilla con pollo"
+],
+"5364": [
+"Topinambur crudo",
+"topinambur"
+],
+"5369": [
+"Melone (medio)",
+"meloni"
+],
+"5370": [
+"Barretta di cioccolato (media)",
+"barretta"
+],
+"5371": [
+"Pindarotsjes (arachidi ricoperte di cioccolato)",
+"pindarotsjes, arachidi al cioccolato"
+],
+"5372": [
+"Mix di caramelle",
+"caramelle, caramelle assortite"
+],
+"5376": [
+"Sciroppo per bevanda alla frutta, zucchero e dolcificante 30-35 g CHO",
+"sciroppo, ranja"
+],
+"5378": [
+"Pane perduto (wentelteefje) di pane bianco",
+"french toast, pane in camicia"
+],
+"5382": [
+"Pancake alla pancetta pronto refrigerato",
+"pancake salato"
+],
+"5386": [
+"Insalata nizzarda con pesce e condimento",
+"insalata nizzarda, insalata con tonno"
+],
+"5393": [
+"Pasta alla carbonara fatta in casa",
+"carbonara, spaghetti alla carbonara"
+],
+"5394": [
+"Patatine fritte speciaal (con salsa e cipolla)",
+"patatine fritte speciaal"
+],
+"5395": [
+"Patatine fritte con salse e cipolle (oorlog)",
+"patatje oorlog"
+],
+"5396": [
+"Patatine fritte kapsalon (con shoarma, formaggio e salsa)",
+"kapsalon"
+],
+"5397": [
+"Noodles istantanei non preparati",
+"noodles, ramen istantaneo"
+],
+"5398": [
+"Quiche Lorraine",
+"torta salata"
+],
+"5401": [
+"Stamppot di cavolo riccio con rookworst e pancetta",
+"stamppot, purè con cavolo"
+],
+"5402": [
+"Stamppot di indivia cruda con polpetta e pancetta",
+"stamppot, purè con indivia"
+],
+"5404": [
+"Semi e granelli (medi)",
+"semi"
+],
+"5407": [
+"Confettura di frutta a ridotto contenuto di zuccheri",
+"marmellata light"
+],
+"5408": [
+"Bevanda alla frutta Dubbeldrank",
+""
+],
+"5409": [
+"Margarina 60% di grassi <17 g di saturi, salata",
+"margarina"
+],
+"5410": [
+"Margarina light Blue Band",
+"blue band"
+],
+"5411": [
+"Pane senza glutine scuro",
+"pane senza glutine"
+],
+"5412": [
+"Pane senza glutine chiaro",
+"pane senza glutine"
+],
+"5413": [
+"Pane senza glutine ai semi",
+"pane senza glutine"
+],
+"5414": [
+"Pane senza glutine a lievito madre",
+"pane senza glutine"
+],
+"5415": [
+"Erbe aromatiche fresche (medie)",
+"erbe aromatiche, erbette"
+],
+"5416": [
+"Margarina 45% di grassi <17 g di saturi, non salata",
+"margarina"
+],
+"5417": [
+"Gnocchi cotti",
+""
+],
+"5418": [
+"Gnocchi non cotti",
+""
+],
+"5420": [
+"Bevanda alla frutta con zucchero e dolcificante 7-9 g carboidrati",
+"aranciata, limonata"
+],
+"5421": [
+"Margarina light Albert Heijn light",
+"margarina light"
+],
+"5422": [
+"Margarina light Albert Heijn Goed Begin",
+"margarina light"
+],
+"5423": [
+"Margarina light Jumbo Goed Begin",
+"margarina light"
+],
+"5424": [
+"Margarina light Jumbo",
+"margarina light"
+],
+"5425": [
+"Sugo di carne (smeltjus) preparato",
+"smeltjus, sugo"
+],
+"5427": [
+"Bevanda d'avena senza zucchero arricchita con calcio e vitamine",
+"latte d'avena"
+],
+"5428": [
+"Fagioli marroni in scatola senza sale aggiunto",
+"fagioli in scatola"
+],
+"5429": [
+"Lenticchie in scatola senza sale aggiunto",
+"lenticchie in scatola"
+],
+"5430": [
+"Ceci in scatola senza sale aggiunto",
+"ceci in scatola"
+],
+"5431": [
+"Fagioli rossi (kidney) in scatola senza sale aggiunto",
+"fagioli rossi, fagioli kidney"
+],
+"5432": [
+"Pizza Margherita con mozzarella",
+"pizza margherita"
+],
+"5437": [
+"Pizza ai quattro formaggi",
+"pizza 4 formaggi"
+],
+"5440": [
+"Legumi (medi) lessati",
+"legumi cotti"
+],
+"5445": [
+"Latte per lattanti Nestlé Little Steps 1 per 100 ml",
+"latte in polvere"
+],
+"5446": [
+"Latte di proseguimento Nestlé Little Steps 2 per 100 ml",
+"latte in polvere"
+],
+"5447": [
+"Latte di crescita Nestlé Little Steps 3 per 100 ml",
+"latte in polvere"
+],
+"5448": [
+"Verdure per hutspot (carote e cipolle) crude",
+"carote e cipolle"
+],
+"5449": [
+"Verdure per hutspot (carote e cipolle) lessate",
+"carote e cipolle"
+],
+"5450": [
+"Mix di verdure per wok messicano crudo",
+"verdure per wok"
+],
+"5451": [
+"Mix di verdure per wok messicano lessato",
+"verdure per wok"
+],
+"5456": [
+"Taco con macinato e fagioli",
+"tacos"
+],
+"5457": [
+"Burrito con macinato",
+"enchilada, burritos"
+],
+"5458": [
+"Lasagne alle verdure piatto pronto refrigerato",
+"lasagne vegetariane"
+],
+"5459": [
+"Cipolla rossa cruda",
+"cipolle rosse, cipolla di Tropea"
+],
+"5460": [
+"Panino con cheeseburger pronto",
+"cheeseburger, hamburger"
+],
+"5461": [
+"Cipolla rossa lessata",
+"cipolle rosse, cipolla di Tropea"
+],
+"5462": [
+"Gallette di mais al naturale con sale",
+"gallette di mais"
+],
+"5463": [
+"Bevanda d'avena senza zucchero",
+"latte d'avena"
+],
+"5464": [
+"Bevanda di mandorla senza zucchero",
+"latte di mandorla"
+],
+"5465": [
+"Alternativa vegetale al formaggio Gouda a base di olio di cocco",
+"formaggio vegano"
+],
+"5466": [
+"Alternativa vegetale al Gouda a base di olio di cocco con Ca e B12",
+"formaggio vegano"
+],
+"5467": [
+"Hummus con verdure",
+"crema di ceci"
+],
+"5468": [
+"Grissini integrali",
+""
+],
+"5469": [
+"Salsa satay concentrata",
+"salsa di arachidi, satay"
+],
+"5470": [
+"Salsa di soia",
+""
+],
+"5471": [
+"Salsa teriyaki per wok",
+"teriyaki"
+],
+"5473": [
+"Snack soffiato di patate",
+"snack, patatine soffiate"
+],
+"5474": [
+"Bevanda di cocco zuccherata arricchita con calcio e vitamine",
+"latte di cocco"
+],
+"5475": [
+"Cotoletta di pollo croccante (con corn flakes) cruda",
+"cotoletta di pollo"
+],
+"5478": [
+"Mortadella vegetariana (boterhamworst)",
+"affettato vegetale"
+],
+"5479": [
+"Paté vegetariano di soia/piselli",
+"paté vegetale, paté vegano"
+],
+"5482": [
+"Wrap/tortilla di frumento integrale",
+"piadina integrale, tortilla integrale"
+],
+"5485": [
+"Straccetti/pezzetti vegetariani di soia/frumento non cotti",
+"straccetti vegetali"
+],
+"5489": [
+"Margarina Becel Romig 60% di grassi",
+"becel"
+],
+"5490": [
+"Margarina light 20% di grassi <10 g di saturi, salata",
+"margarina light"
+],
+"5491": [
+"Muesli croccante con frutta arricchito con fibre",
+"granola, cruesli"
+],
+"5494": [
+"Frutta a guscio mista con cranberry non salata",
+"frutta secca, noci e cranberry"
+],
+"5493": [
+"Asparagi verdi lessati",
+"asparago"
+],
+"5495": [
+"Muesli croccante con noci arricchito con fibre",
+"granola, cruesli"
+],
+"5496": [
+"Muesli croccante con cioccolato arricchito con fibre",
+"granola, cruesli"
+],
+"5497": [
+"Cocco grattugiato essiccato",
+"cocco rapè, farina di cocco"
+],
+"5498": [
+"Seroendeng (cocco e arachidi tostati speziati)",
+"seroendeng, cocco tostato"
+],
+"5499": [
+"Brodo concentrato di verdure o carne in vasetto",
+"brodo concentrato, dado"
+],
+"5505": [
+"Legumi (medi) secchi",
+"legumi secchi"
+],
+"5507": [
+"Barretta proteica con arachidi",
+"barretta proteica"
+],
+"5508": [
+"Barretta proteica con cioccolato e dolcificante",
+"barretta proteica"
+],
+"5509": [
+"Salsa agrodolce per wok",
+"agrodolce"
+],
+"5510": [
+"Ontbijtkoek arricchita con fibre (torta speziata olandese)",
+"ontbijtkoek, pane speziato"
+],
+"5511": [
+"Barretta di cereali Sultana Good Morning",
+"barretta ai cereali"
+],
+"5512": [
+"Barretta al muesli arricchita con fibre",
+"barretta ai cereali"
+],
+"5513": [
+"Biscotto alla frutta arricchito con fibre",
+"biscotto, biscotto alla frutta"
+],
+"5514": [
+"Biscotto multicereali arricchito con fibre, vitamine e minerali",
+"biscotto ai cereali"
+],
+"5515": [
+"Burger vegetariani di verdure e soia non cotti, con ferro e B12",
+"burger vegetale, polpette vegetali"
+],
+"5516": [
+"Formaggio al cumino 48+ (medio)",
+"formaggio al cumino, leidse"
+],
+"5517": [
+"Farina di semi di carrube",
+"carruba, farina di carrube"
+],
+"5518": [
+"Couscous integrale crudo",
+"cous cous integrale"
+],
+"5519": [
+"Tofu non preparato",
+"tofu, formaggio di soia"
+],
+"5522": [
+"Rapa cruda",
+"rape, navone"
+],
+"5523": [
+"Rapa lessata",
+"rape, navone"
+],
+"5524": [
+"Carne di maiale cruda (media)",
+"maiale"
+],
+"5527": [
+"Pesce magro (meno di 5 g di grassi) cotto al microonde (medio)",
+"pesce magro"
+],
+"5530": [
+"Ragù alla bolognese fatto in casa",
+"ragù, sugo alla bolognese"
+],
+"5531": [
+"Spaghetti alla bolognese con formaggio fatti in casa",
+"spaghetti al ragù, pasta al ragù"
+],
+"5532": [
+"Insalata piatto unico con pollo, pasta e condimento",
+"insalata di pasta, insalata di pollo"
+],
+"5533": [
+"Insalata di patate",
+""
+],
+"5534": [
+"Toast con prosciutto e formaggio su pane scuro/integrale",
+"tost, toast prosciutto e formaggio"
+],
+"5537": [
+"Peperoncini sott'aceto in scatola/vasetto",
+"jalapeño, peperoncini"
+],
+"5538": [
+"Quark magro senza lattosio",
+"quark delattosato"
+],
+"5539": [
+"Couscous integrale cotto",
+"cous cous integrale"
+],
+"5540": [
+"Strooigoed (biscotti speziati con caramelle miste)",
+"strooigoed, pepernoten"
+],
+"5542": [
+"Bevanda di soia alla frutta/vaniglia zuccherata con calcio",
+"latte di soia"
+],
+"5543": [
+"Bevanda di cocco senza zucchero",
+"latte di cocco"
+],
+"5544": [
+"Jackfruit al naturale in scatola",
+"jackfruit"
+],
+"5545": [
+"Alternativa vegetale allo yogurt a base di cocco senza zucchero",
+"yogurt di cocco"
+],
+"5546": [
+"Strisce/cubetti di tofu speziati non cotti",
+"tofu aromatizzato"
+],
+"5547": [
+"Falafel non cotti",
+"falafel"
+],
+"5548": [
+"Cotoletta vegetariana al formaggio non cotta",
+"cotoletta al formaggio"
+],
+"5549": [
+"Polpette/burger vegetariani di soia/frumento non cotti",
+"burger vegetale, polpette vegetali"
+],
+"5550": [
+"Bastoncini di pesce vegetariani di riso/frumento non cotti",
+"bastoncini vegetali"
+],
+"5551": [
+"Burger vegetariani di soia/frumento non cotti, con ferro e B12",
+"burger vegetale"
+],
+"5552": [
+"Polpette/burger vegetariani di piselli non cotti",
+"burger vegetale, polpette vegetali"
+],
+"5553": [
+"Polpette/burger vegetariani di verdure e soia non cotti",
+"burger vegetale"
+],
+"5554": [
+"Straccetti vegetariani di soia/frumento non cotti, con ferro e B12",
+"straccetti vegetali"
+],
+"5555": [
+"Nuggets vegetariani di frumento/piselli surgelati non cotti",
+"nuggets vegetali"
+],
+"5556": [
+"Filet americain vegetariano a base di latte arricchito con ferro",
+"tartare vegetariana"
+],
+"5557": [
+"Crocchetta vegetariana da forno surgelata non cotta",
+"kroket, crocchetta"
+],
+"5558": [
+"Compresse di destrosio non arricchite",
+"destrosio, zucchero in compresse"
+],
+"5559": [
+"Rempejek (biscotto croccante alle arachidi)",
+"rempejek, biscotto alle arachidi"
+],
+"5560": [
+"Bitterbal (crocchetta tonda) fritto in grasso liquido",
+"bitterbal, crocchetta"
+],
+"5561": [
+"Macinato vegetariano di soia non cotto con ferro e B12",
+"macinato vegetale"
+],
+"5562": [
+"Margarina 80% di grassi >24 g di saturi, salata (per ricette NEVO)",
+"margarina"
+],
+"5563": [
+"Salsiccia vegetariana di piselli non cotta",
+"salsiccia vegetale"
+],
+"5564": [
+"Salsiccia vegetariana di soia/frumento non cotta, con ferro e B12",
+"salsiccia vegetale"
+],
+"5565": [
+"Cotoletta/burger vegetariano al latte non cotto con ferro (Valess)",
+"valess, burger vegetariano"
+],
+"5566": [
+"Burger vegetariano ripieno di verdure e formaggio non cotto",
+"burger vegetale"
+],
+"5567": [
+"Cracker leggeri integrali",
+"cracker integrali"
+],
+"5569": [
+"Alternativa vegetale alla panna a base di avena",
+"panna d'avena"
+],
+"5571": [
+"Bevanda di soia al cioccolato zuccherata con calcio e vitamine",
+"latte di soia"
+],
+"5572": [
+"Pancetta vegetariana a cubetti non cotta",
+"pancetta vegetale"
+],
+"5573": [
+"Tempeh non cotto",
+"tempeh"
+],
+"5574": [
+"Preparato per oliebollen",
+"mix oliebollen"
+],
+"5575": [
+"Formaggio 35+",
+""
+],
+"5576": [
+"Farina di farro",
+"farro"
+],
+"5577": [
+"Farina integrale di farro",
+"farro integrale"
+],
+"5579": [
+"Farina di mandorle",
+""
+],
+"5580": [
+"Semola di grano duro",
+"semolino, semola"
+],
+"5581": [
+"Farina integrale d'avena",
+"farina d'avena"
+],
+"5582": [
+"Fiocchi di farro",
+""
+],
+"5583": [
+"Fiocchi d'orzo",
+""
+],
+"5584": [
+"Farina integrale di riso",
+""
+],
+"5585": [
+"Preparato per pancake senza glutine",
+"mix pancake"
+],
+"5586": [
+"Farina di cocco",
+""
+],
+"5587": [
+"Pancake pronto al naturale",
+"pancake, crêpe"
+],
+"5589": [
+"Poffertjes (mini pancake olandesi) pronti al naturale",
+"poffertjes"
+],
+"5591": [
+"Wrap/tortilla di frumento e carote",
+"piadina alle carote"
+],
+"5592": [
+"Muesli con frutta e noci",
+"muesli"
+],
+"5593": [
+"Muesli croccante al naturale",
+"granola, cruesli"
+],
+"5594": [
+"Muesli croccante con frutta",
+"granola, cruesli"
+],
+"5595": [
+"Muesli con frutta, semi e granelli",
+"muesli"
+],
+"5596": [
+"Pancake senza glutine fatti in casa",
+"pancake, crêpe"
+],
+"5597": [
+"Poffertjes (mini pancake olandesi) fatti in casa",
+"poffertjes"
+],
+"5598": [
+"Preparato per pane bianco senza glutine",
+"mix pane senza glutine"
+],
+"5599": [
+"Preparato per pane scuro/multicereali senza glutine",
+"mix pane senza glutine"
+],
+"5602": [
+"Gamberi marinati",
+"gamberi, gamberi all'aglio"
+],
+"5604": [
+"Cereali per colazione Special Flakes al naturale",
+"special k, cereali"
+],
+"5605": [
+"Cereali per colazione 7 cereali",
+"cereali, muesli"
+],
+"5609": [
+"Champignon saltati senza grassi",
+"funghi, funghi trifolati"
+],
+"5610": [
+"Lupini secchi",
+"lupini"
+]
+}
