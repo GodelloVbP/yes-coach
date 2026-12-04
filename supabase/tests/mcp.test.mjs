@@ -381,6 +381,8 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
       const chips = (await search('chips', 1)).results[0];
       const labels = chips.portions.map((x) => x.label + ' ' + x.grams);
       ok(labels.includes('zak (bag) 175') && labels.includes('grote zak (large bag) 250') && labels.includes('klein zakje (small bag) 40'), 'crisps come in a small bag, a bag and a large bag: ' + labels);
+      const many = (await call(T, 'search_foods', { queries: [{ query: 'chips paprika' }, { query: 'banaan' }] })).json.searches[0].results[0].portions.map((x) => x.label);
+      ok(many.includes('zak (bag)') && many.includes('grote zak (large bag)') && many.length >= 6, 'with several searches at once the bag sizes still show: ' + many);
       ok(/size_varies/.test(JSON.stringify(Object.keys(chips))) && /40 g/.test(chips.size_varies) && /one short question|estimate/.test(chips.size_varies), 'and the result says the size varies, in words: ' + chips.size_varies);
       const half = await call(T, 'log_meals', { date: '2026-10-26', meals: [{ name: 'half a bag of chips', items: [{ food: chips.food, portion: { label: 'zak (bag)', count: 0.5 } }] }] });
       ok(!half.err && /87\.5 g/.test(JSON.stringify(half.json)), 'half a bag is 0.5 of the bag, 87.5 g, with no arithmetic by the AI: ' + half.text.slice(0, 260));
@@ -588,6 +590,14 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   s1 = (await call(T, 'search_foods', { query: 'pindakaas', limit: 10 })).json.results;
   ok(s1.filter((x) => x.food === pb.food).length === 1 && s1[0].yours, 'her food is listed once, at the top, not again from the tables');
   ok((await call(TB, 'search_foods', { query: 'pb' })).json.results.every((x) => !x.yours), 'another person does not get her foods');
+  // her multigrain bread, logged as "bread", comes first for "brood bruin": the end of a Dutch compound counts for her foods too
+  const mg = await first('meergranenbrood bruin');
+  r = await call(T, 'log_meals', { meals: [{ items: [{ food: mg.food, portion: { label: 'snee', count: 2 }, said: 'bread' }] }] });
+  ok(!r.err, r.text);
+  s1 = (await call(T, 'search_foods', { query: 'brood bruin', limit: 3 })).json.results;
+  ok(s1.slice(0, 2).some((x) => x.food === mg.food && x.yours) && s1[0].yours, 'her Meergranenbrood is among her foods at the top for "brood bruin" (her Tarwebrood, logged more often, leads): ' + s1.map((x) => x.name));
+  ok(!(await call(T, 'search_foods', { query: 'oo', limit: 3 })).json.results.some((x) => x.yours && x.food === mg.food), 'a two-letter end does not match her bread');
+  await call(T, 'remove_saved', { food: mg.food }).catch(() => null);
   s1 = (await call(T, 'search_foods', { query: 'pb', type: 'Cheese' })).json.results;
   ok(s1.every((x) => !x.yours), 'a group filter keeps her foods in their own group');
 
