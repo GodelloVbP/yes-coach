@@ -4,7 +4,9 @@
 -- training days), notes, food entries (one document per day, yc/food/<date>) and the person's own foods and saved meals
 -- (yc/myfoods/<id>, yc/meals/<id>) and the log (yc/sessions/<id>: adding sets and flagging sets as removed). It can not write
 -- anything else, delete a document, touch tickets, act as the owner, or delete the account (see delete_me and is_admin).
--- Removing a food entry or a set is an update of that day's document, not a delete. Whatever the app tries, the database says no.
+-- Removing a food entry or a set is an update of that day's document, not a delete. The database blocks deleting rows for a connected app.
+-- It limits writes by path, not by content: it does not look inside a document it may write, so "can not edit a set" or "can not empty a day"
+-- holds because the connector offers no tool for it, not because the database checks.
 -- Run after schema.sql and tickets.sql (both define is_oauth_client and the checks that use it). Safe to run again.
 
 drop policy if exists "connected apps: plan writes only (insert)" on public.docs;
