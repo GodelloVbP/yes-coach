@@ -1,0 +1,16 @@
+{
+ "We sent a confirmation link to {0}. Open it and you are signed in.": {
+  "nl": "We hebben een bevestigingslink gestuurd naar {0}. Open die en je bent ingelogd.",
+  "es": "Hemos enviado un enlace de confirmación a {0}. Ábrelo y habrás iniciado sesión.",
+  "de": "Wir haben einen Bestätigungslink an {0} geschickt. Öffne ihn und du bist angemeldet.",
+  "fr": "Nous avons envoyé un lien de confirmation à {0}. Ouvre-le et tu es connecté.",
+  "it": "Abbiamo inviato un link di conferma a {0}. Aprilo e sei dentro."
+ },
+ "That link no longer works. It may have been used already, so try signing in. Otherwise send the email again, or use Forgot password.": {
+  "nl": "Die link werkt niet meer. Misschien is hij al gebruikt, probeer dan in te loggen. Anders stuur je de e-mail opnieuw, of gebruik Wachtwoord vergeten.",
+  "es": "Ese enlace ya no funciona. Quizá ya se usó, así que prueba a iniciar sesión. Si no, reenvía el correo o usa «¿Olvidaste tu contraseña?».",
+  "de": "Dieser Link funktioniert nicht mehr. Vielleicht wurde er schon benutzt, dann melde dich an. Sonst sende die E-Mail erneut oder nutze Passwort vergessen.",
+  "fr": "Ce lien ne fonctionne plus. Il a peut-être déjà été utilisé, essaie donc de te connecter. Sinon, renvoie l'e-mail ou utilise Mot de passe oublié.",
+  "it": "Questo link non funziona più. Forse è già stato usato, quindi prova ad accedere. Altrimenti invia di nuovo l'email o usa Password dimenticata."
+ }
+}
