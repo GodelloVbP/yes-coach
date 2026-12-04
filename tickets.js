@@ -83,7 +83,7 @@
       const rows = await run(db().from('ticket_messages').select('id,author,body,created_at').eq('ticket_id', t.id).order('created_at'));
       box.dataset.state = 'done';
       const them = viewer === 'admin' ? (t.first_name || 'User') : 'You';
-      const label = (m) => (m.author === 'admin' ? (viewer === 'admin' ? 'You' : 'The builder') : them);
+      const label = (m) => (m.author === 'admin' ? (viewer === 'admin' ? 'You' : 'Yes Coach!') : them);
       box.replaceChildren(...(rows.length ? rows.map((m) => message(label(m), m.body, m.author, m.created_at)) : [h('p', 'note', 'No replies yet.')]));
     } catch (e) {
       delete box.dataset.state; // opening the card again retries
@@ -107,7 +107,7 @@
       if (t.resolution_note) body.append(sec('Your closing note, shown to them', message('You', t.resolution_note, 'admin', t.resolved_at)));
     } else {
       body.append(h('p', 'note', info), h('p', 'tk-text', t.body));
-      if (t.resolution_note) body.append(message('The builder', t.resolution_note, 'admin'));
+      if (t.resolution_note) body.append(message('Yes Coach!', t.resolution_note, 'admin'));
       body.append(thread);
     }
     body.append(extra(t));
