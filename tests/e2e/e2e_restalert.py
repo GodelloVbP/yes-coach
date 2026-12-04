@@ -26,7 +26,7 @@ def seed(be):
     be.docs.append({'path': 'yc/templates/push', 'data': {'name': 'Push day', 'order': 1, 'kind': 'Push', 'focus': 'Chest', 'weekday': TODAY.strftime('%a'), 'items': [{'ex': 'bench', 'order': 1, 'sets': 3, 'reps': '8', 'target': '', 'target_at': T, 'rest_s': 90, 'note': None}]}})
 
 def with_key(page, key=KEY, mock=True, perm=None):
-    page.route('**/config.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=__import__('re').sub(r"vapidPublicKey: '[^']*'", "vapidPublicKey: '%s'" % key, r.fetch().text())))
+    page.route('**/config.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=__import__('re').sub(r"vapidPublicKey: '[^']*'", "vapidPublicKey: '%s'" % key, r.fetch().text())))
     if perm: page.add_init_script("window.__perm = '%s';" % perm)
     if mock: page.add_init_script(MOCK)
 

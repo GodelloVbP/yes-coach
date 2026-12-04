@@ -45,7 +45,7 @@ with sync_playwright() as pw:
 
     # ---- the threshold is read from config.js
     br, pg, log = make(pw, users=7)
-    pg.route(BASE + 'config.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=open(ROOT + '/config.js').read().replace('userCounterMin: 100', 'userCounterMin: 5')))
+    pg.route(BASE + 'config.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=open(ROOT + '/config.js').read().replace('userCounterMin: 100', 'userCounterMin: 5')))
     pg.goto(BASE); pg.wait_for_selector('#hm-login', state='visible')
     until(pg, "document.querySelector('#hm-users').hidden === false")
     ok('7' in pg.inner_text('#hm-users'), 'counter shows once the count reaches the config threshold')

@@ -251,12 +251,17 @@
     initDates();
     if (lang === 'en') { reveal(); return; }
     document.documentElement.append(hide);
-    const timer = setTimeout(reveal, 2500);
-    fetch('i18n/' + lang + '.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).then((d) => {
+    // a short cap: after it the page shows in English and is translated as soon as the dictionary arrives
+    const timer = setTimeout(reveal, 600);
+    // the build string in the address means a new release is a new file, so the browser's copy can be kept
+    const v = ((document.querySelector('meta[name="yc-build"]') || {}).content || '').replace(/\D/g, '');
+    fetch('i18n/' + lang + '.json' + (v ? '?v=' + v : '')).then((r) => (r.ok ? r.json() : {})).then((d) => {
       d = d || {};
       // exercise names stay in English unless asked for: most people know an exercise by its English name
       if (!exercisesOn() && Array.isArray(d.__names)) d.__names.forEach((n) => { delete d[n]; });
       build(d);
+      // translate what is already on the page now; the rest follows when the page is complete
+      if (document.body) { walk(document.documentElement); reveal(); }
       ready(() => { walk(document.documentElement); title(); observe(); clearTimeout(timer); reveal(); });
     }).catch(() => { clearTimeout(timer); reveal(); });
   };

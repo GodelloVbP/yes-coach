@@ -14,7 +14,7 @@ def seed(be):
             {'ex': 'bench', 'order': 1, 'sets': 3, 'reps': '8 to 12', 'target': '60', 'target_at': '2026-10-01', 'rest_s': 90, 'note': None}]}})
 
 def only(page, who):
-    page.route('**/config.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=re.sub(r"planCheckOnly: \[[^\]]*\]", 'planCheckOnly: [%s]' % who, r.fetch().text(), count=1)))
+    page.route('**/config.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=re.sub(r"planCheckOnly: \[[^\]]*\]", 'planCheckOnly: [%s]' % who, r.fetch().text(), count=1)))
 
 def open_panel(page, sel):
     page.goto(BASE); page.wait_for_selector('#btn-cal', timeout=8000)

@@ -3,6 +3,7 @@ the Supabase layer and the install metadata. The artifact keeps running from the
 import re, pathlib, datetime, hashlib, base64
 HERE = pathlib.Path(__file__).parent
 build = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%MZ')  # sent along with every ticket
+ver = re.sub(r'\D', '', build)  # ?v= on every local script, style, table and dictionary: a new release is new addresses, so old and new files never mix
 src = (HERE / 'src' / 'yes-coach.html').read_text()
 brand = re.search(r'<h1 class="brand">.*?</h1>', src, re.S).group(0)
 # the exercise library as a file of its own, for the connector's plan check (it cannot read the page)
@@ -18,7 +19,7 @@ head = '''<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=3">
 <meta name="theme-color" content="#26358f">
 <script>try{var t=JSON.parse(localStorage.getItem('yc-theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="i18n.js"></script>
+<script src="i18n.js?v=@V@"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Yes Coach">
 <meta name="description" content="A free, ad-free workout tracker: log sets, plan your week, track your progress and what you eat.">
@@ -66,12 +67,16 @@ out = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
        + base_style + '\n<title>Yes Coach!</title>\n<meta name="yc-build" content="' + build + '">\n' + head + '</head><body class="signed-out">' + src[skel.end():])
 out = once(out, '<div class="stick" id="stick">', auth + '<div class="stick" id="stick">')
+# The scripts run one after another in this order, but they are all asked for at once (preload) instead of each one
+# starting when the one before it is done (the preloads sit with the scripts, not in the head, so they do not slow the first paint). d3 is not here: the app loads it the first time a chart is drawn.
+SCRIPTS = ['config.js', 'vendor/supabase.js', 'captcha.js', 'plates.js', 'progression.js', 'plancheck.js', 'starter.js', 'share.js', 'web.js', 'tickets.js', 'push.js', 'strava.js']
 out = once(out, '<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>',
-           '<script src="config.js"></script>\n<script src="vendor/supabase.js"></script>\n<script src="captcha.js"></script>\n<script src="plates.js"></script>\n<script src="progression.js"></script>\n<script src="plancheck.js"></script>\n<script src="starter.js"></script>\n<script src="share.js"></script>\n<script src="web.js"></script>\n<script src="tickets.js"></script>\n<script src="push.js"></script>\n<script src="strava.js"></script>\n<script src="vendor/d3.min.js"></script>')
+           '\n'.join('<link rel="preload" as="script" href="%s?v=@V@">' % f for f in SCRIPTS) + '\n' + '\n'.join('<script src="%s?v=@V@"></script>' % f for f in SCRIPTS))
 # no third party at runtime: the fonts come from this site (the claude.ai version keeps using Google Fonts)
 out, n = re.subn(r'<link rel="preconnect" href="https://fonts\.g[a-z]+\.com"[^>]*>\s*|<link rel="stylesheet" href="https://fonts\.googleapis\.com/[^"]+">\s*', '', out)
 assert n == 3, n
-out = once(out, '<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="stylesheet" href="fonts/fonts.css">')
+out = once(out, '<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="stylesheet" href="fonts/fonts.css?v=@V@">')
+out = out.replace('@V@', ver)
 
 # ---- hardening: Content Security Policy (script hashes are computed here, so only this code can run) and a frame guard
 cfg = (HERE / 'config.js').read_text()

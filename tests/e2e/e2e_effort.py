@@ -27,7 +27,7 @@ def stored(be, key):
 def only(page, who):
     def cfg(r):
         r.fulfill(status=200, content_type='application/javascript', body=re.sub(r"planCheckOnly: \[[^\]]*\]", 'planCheckOnly: [%s]' % who, r.fetch().text(), count=1))
-    page.route('**/config.js', cfg)
+    page.route('**/config.js*', cfg)
 
 def open_day(page):
     page.goto(BASE); page.wait_for_selector('text=Start Push day', timeout=8000)

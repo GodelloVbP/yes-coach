@@ -1612,6 +1612,35 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
 (() => {
   'use strict';
   /* global d3, LIB */
+  // d3 is only needed to draw charts. The page starts with these few data helpers (same results as d3's) and loads the
+  // real d3 the first time a chart is drawn, or when the page is idle. On claude.ai the real d3 is already there.
+  if (typeof d3 === 'undefined') {
+    const nums = (it, f) => { const o = []; let i = 0; for (const v of it) { const x = f ? f(v, i++, it) : v; if (x != null && !Number.isNaN(+x)) o.push(+x); } return o; };
+    const grp = (it, key) => { const m = new Map(); for (const v of it) { const k = key(v); if (m.has(k)) m.get(k).push(v); else m.set(k, [v]); } return m; };
+    window.d3 = {
+      group: grp,
+      rollup: (it, reduce, key) => new Map([...grp(it, key)].map(([k, v]) => [k, reduce(v)])),
+      mean: (it, f) => { const a = nums(it, f); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : undefined; },
+      sum: (it, f) => nums(it, f).reduce((x, y) => x + y, 0),
+      min: (it, f) => { const a = nums(it, f); return a.length ? Math.min(...a) : undefined; },
+      max: (it, f) => { const a = nums(it, f); return a.length ? Math.max(...a) : undefined; },
+    };
+  }
+  // the build string the page was made with: a changed file gets a new address, so old and new files never mix
+  const BUILD = (((document.querySelector('meta[name="yc-build"]') || {}).content) || '').replace(/\D/g, '');
+  const vq = (u) => (BUILD ? u + '?v=' + BUILD : u);
+  let d3Load = null;
+  const loadD3 = () => d3Load || (d3Load = d3.select ? Promise.resolve() : new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = vq('vendor/d3.min.js');
+    s.onload = () => ok();
+    s.onerror = () => { d3Load = null; s.remove(); no(new Error('d3')); };
+    document.head.append(s);
+  }));
+  // a chart function that finds d3 not loaded yet waits for it and draws once, with the latest arguments
+  const d3Wait = new Map();
+  const later = (fn, ...args) => { d3Wait.set(fn, args); loadD3().then(() => { const a = d3Wait.get(fn); d3Wait.delete(fn); if (a) fn(...a); }, () => {}); };
+  if (window.YC_WEB) window.addEventListener('load', () => setTimeout(() => { loadD3().catch(() => {}); }, 1500));
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; };
@@ -5170,6 +5199,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   // the period at a glance: a square per day, filled on days you trained (in the body part's color when a tab is picked).
   // One month shows as a calendar with dates; longer periods as a strip with a column per week.
   const drawDays = (rows) => {
+    if (!d3.select) return later(drawDays, rows);
     const box = $('#p-days');
     box.replaceChildren();
     const from = rangeFrom();
@@ -5406,6 +5436,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   // A line chart that stays readable with any number of sessions: a real time axis, a dashed trend line, value labels
   // only on the latest and the best point, and one touch area that snaps to the nearest session.
   const lineChart = (box, pts, { name, lower, tip }) => {
+    if (!d3.select) return later(lineChart, box, pts, { name, lower, tip });
     const H = 230, mt = 28, mb = 26, mr = 12;
     const svg = chartSvg(box, H, name + ': ' + pts.map((p) => fmtDay(parse(p.date)) + ' ' + p.label).join(', '));
     const W = Math.max(box.clientWidth, 260);
@@ -5493,6 +5524,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   const GROUP_ABBR = { Back: 'B', Chest: 'C', Shoulders: 'S', Arms: 'A', Legs: 'L', Core: 'Co', Other: 'O' };
   const nextMonth = (iso) => { const d = parse(iso); d.setUTCMonth(d.getUTCMonth() + 1); return d.toISOString().slice(0, 10); };
   const drawVolume = (all) => {
+    if (!d3.select) return later(drawVolume, all);
     const box = $('#weekly');
     box.replaceChildren();
     const from = rangeFrom();
@@ -6386,7 +6418,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   // what counts as a drink, counted in millilitres (the same words as the connector)
   const DRINK_RE = /^(melk|milk|karnemelk|drank|drink|juice|sap|smoothie|shake|koffie|coffee|thee|tea)\b/; // the first word of the name: "Melk volle" is a drink, "Tarwebrood wit melk" is bread
   const NOT_DRINK_RE = /poeder|powder|gecondenseerd|condensed|ijs|ice cream|pudding|vla|cake|koek|bar\b|reep/;
-  const loadFoodDb = () => fdbLoad || (fdbLoad = Promise.all((window.YC_FOOD_FILES || ['foods-nevo.json', 'foods-usda.json', 'portions-nevo.json']).map((u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null))).then((docs) => {
+  const loadFoodDb = () => fdbLoad || (fdbLoad = Promise.all((window.YC_FOOD_FILES || ['foods-nevo.json', 'foods-usda.json', 'portions-nevo.json']).map((u) => fetch(vq(u)).then((r) => (r.ok ? r.json() : null)).catch(() => null))).then((docs) => {
     const items = [];
     const srcs = new Set();
     let portie = null;
@@ -7062,6 +7094,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     return [days, b];
   });
   const paintFoodTrend = () => {
+    if (!d3.select) return later(paintFoodTrend);
     fdRangeBtns.forEach(([days, b]) => b.setAttribute('aria-checked', String(days === S.frange)));
     const word = RANGES.find((r) => r[0] === S.frange)[2];
     const logged = Object.keys(S.food).filter((d) => d <= today() && dayTotals(d).n).sort();
