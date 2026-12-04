@@ -54,8 +54,10 @@ try:
             until(lambda: page.is_visible('#resume-btn') or page.is_visible('#f-bench_1-load'), 10)
             if page.is_visible('#resume-btn'): page.click('#resume-btn')
             page.wait_for_selector('#f-bench_1-load', state='attached')
-            check('after a reload the tag is there', until(lambda: page.locator(ROW + ' .pr').count() == 1))
-            check('and it does not slam again', 'slam' not in (page.get_attribute(ROW + ' .pr', 'class') or ''))
+            # one tag per exercise, on its best set: 71 kg on set 2 beats 70 kg on set 1
+            B2 = '.set:has(#f-bench_2-load)'
+            check('after a reload the tag is there, on the best set', until(lambda: page.locator(B2 + ' .pr').count() == 1) and page.locator(ROW + ' .pr').count() == 0)
+            check('and it does not slam again', 'slam' not in (page.get_attribute(B2 + ' .pr', 'class') or ''))
             page.wait_for_timeout(900); page.locator('button.skew:visible', has_text=re.compile(r'^\s*Finish', re.I)).first.click(); page.click('#finish-go')
             page.wait_for_selector('.fin-prs li', state='attached')
             n = page.locator('.fin-prs li').count()

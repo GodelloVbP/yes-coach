@@ -16,6 +16,10 @@ def seed(be):
     sets = {'%s_%d' % (i, n): {'ex': i, 'n': n, 'kind': 'work', 'reps': 8, 'load': 40, 'done': True, 'at': n} for i, _, _, _, _ in exs for n in (1, 2)}
     be.docs.append({'path': 'yc/sessions/' + PAST, 'data': {'date': PAST, 'template': 'push', 'finished_at': 1, 'sets': sets}})
     be.docs.append({'path': 'yc/food/' + T, 'data': {'date': T, 'entries': {'a': {'name': 'Appel', 'p': 0.3, 'c': 14, 'f': 0.2, 'kcal': 62, 'at': 1}}}})
+    # the food chart and its note show from 3 logged days
+    for k in (1, 2):
+        d = (datetime.date.today() - datetime.timedelta(days=k)).isoformat()
+        be.docs.append({'path': 'yc/food/' + d, 'data': {'date': d, 'entries': {'a': {'name': 'Appel', 'p': 0.3, 'c': 14, 'f': 0.2, 'kcal': 62, 'at': 1}}}})
 
 # (language, English text, a part that must be in the translation, or None for "left exactly as it is")
 CASES = [

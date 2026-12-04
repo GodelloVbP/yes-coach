@@ -140,10 +140,9 @@ try:
             page.goto(BASE); page.wait_for_selector('#today-card', timeout=8000)
             page.wait_for_timeout(600)
             page.click('#tab-settings'); page.wait_for_selector('#ex-out', state='attached', timeout=8000)
+            # the export text is built shortly after Settings opens, once the data has settled
+            until(lambda: page.evaluate("!!document.querySelector('#ex-out').value"), 5)
             text = page.evaluate("document.querySelector('#ex-out').value || ''")
-            if not text:
-                page.locator('#v-settings section.fold').filter(has_text='Copy for AI').locator('.set-tog').first.click(); page.wait_for_timeout(300)
-                text = page.evaluate("document.querySelector('#ex-out').value || ''")
             check('export: no "(, " heading', '(, ' not in text and ' ()' not in text)
             check('export: older sessions are one line per week', 'Earlier training, one line per week' in text and '- Week of ' in text, text[-600:])
             old = (TD - datetime.timedelta(days=200)).isoformat()
