@@ -62,6 +62,7 @@
   let queued = false;
   let changed = new Set(); // paths written since the last round; null means anything may have changed
   const notify = (p) => {
+    if (uid) mirrorSoon();
     if (p === undefined) changed = null; else if (changed) changed.add(p);
     if (queued) return;
     queued = true;
@@ -94,7 +95,37 @@
     if (lost) { lost = false; window.dispatchEvent(new Event('yc-auth')); } // the token works again
     return res.data;
   };
+  // The last copy of this person's rows is kept on the device (the Cache API, apart from the cache of the app files), so the app can open with no signal.
+  // Only the rows of the signed-in person; it is removed on sign out and when the account is deleted.
+  const MIRROR = 'yc-data';
+  const mirrorKey = () => new Request('docs-' + uid);
+  let mirrorTimer = null;
+  const saveMirror = () => {
+    clearTimeout(mirrorTimer);
+    mirrorTimer = null;
+    if (!uid || !window.caches) return;
+    const rows = [];
+    cache.forEach((d, p) => rows.push({ path: p, data: d }));
+    caches.open(MIRROR).then((c) => c.put(mirrorKey(), new Response(JSON.stringify(rows)))).catch(() => {});
+  };
+  const mirrorSoon = () => { if (!mirrorTimer && window.caches) mirrorTimer = setTimeout(saveMirror, 4000); };
+  const loadMirror = async () => {
+    if (!window.caches) return false;
+    try {
+      const r = await (await caches.open(MIRROR)).match(mirrorKey());
+      const rows = r ? await r.json() : null;
+      if (!Array.isArray(rows) || !rows.length) return false;
+      rows.forEach((x) => { if (x && typeof x.path === 'string') cache.set(x.path, x.data); });
+      notify();
+      return true;
+    } catch (e) { return false; }
+  };
+  const wipeMirror = () => (window.caches ? caches.delete(MIRROR).catch(() => {}) : Promise.resolve());
   const resync = async () => {
+    // a session that could not be renewed offline must not read as an empty account: without a token the server answers with no rows at all
+    if (!navigator.onLine) { const e = new Error('Offline'); e.code = 'unavailable'; throw e; } // the client would retry its token for half a minute
+    const sess = await sb.auth.getSession();
+    if (!sess.data || !sess.data.session) { const e = new Error('No session'); e.code = 'unavailable'; throw e; }
     const rows = [];
     for (let from = 0; ; from += 1000) {
       const page = await call(sb.from('docs').select('path,data').order('path').range(from, from + 999));
@@ -107,6 +138,7 @@
     rows.forEach((r) => cache.set(r.path, r.data));
     old.forEach((d, p) => { if (!cache.has(p)) notify(p); });
     cache.forEach((d, p) => { if (!old.has(p) || JSON.stringify(old.get(p)) !== JSON.stringify(d)) notify(p); });
+    saveMirror();
   };
   const listen = (kind, path, cb, onErr) => { const l = { kind, path, cb, onErr }; subs.add(l); setTimeout(() => fire(l), 0); return () => subs.delete(l); };
   const docRef = (full) => {
@@ -144,7 +176,7 @@
       })
       .subscribe();
     // catch up after the phone slept or lost signal
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') resync().catch(() => {}); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') resync().catch(() => {}); else if (mirrorTimer) saveMirror(); });
     window.addEventListener('online', () => resync().catch(() => {}));
   };
 
@@ -338,7 +370,7 @@
       return box;
     };
     const close = () => { const box = $('#acct-ask'); box.replaceChildren(); box.className = ''; box.removeAttribute('role'); };
-    const signOut = async () => { await sb.auth.signOut(); location.reload(); };
+    const signOut = async () => { await sb.auth.signOut(); await wipeMirror(); location.reload(); };
     $('#acct-out').addEventListener('click', () => {
       const n = window.YC_PENDING ? window.YC_PENDING() : 0;
       if (!n) { signOut(); return; }
@@ -362,7 +394,7 @@
           busy = true;
           box.go.disabled = true;
           $('#acct-msg').textContent = t('Deleting…');
-          try { await call(sb.rpc('delete_me')); await sb.auth.signOut(); location.reload(); } catch (e) { busy = false; box.go.disabled = false; $('#acct-msg').textContent = t('Account not deleted: {0}', e.message); }
+          try { await call(sb.rpc('delete_me')); await sb.auth.signOut(); await wipeMirror(); location.reload(); } catch (e) { busy = false; box.go.disabled = false; $('#acct-msg').textContent = t('Account not deleted: {0}', e.message); }
         },
       });
       // a short lock: a double-tap cannot reach Delete everything
@@ -395,7 +427,10 @@
     email = user.email || '';
     document.body.classList.remove('signed-out', 'authing');
     $('#auth').hidden = true;
-    try { await resync(); } catch (e) { /* the app shows what it can; writes retry */ }
+    // the first copy of the rows comes from the server; when it does not answer within a few seconds (no signal, a bad line) the copy of the last visit
+    // is used, and the server's answer replaces it when it arrives. The app queues writes and retries them.
+    const first = await Promise.race([resync().then(() => true, () => false), new Promise((r) => setTimeout(() => r(false), 5000))]);
+    if (!first && !cache.size) await loadMirror();
     startSync();
     accountSection();
     resolveSignedIn();
@@ -408,7 +443,7 @@
     if (event === 'SIGNED_OUT') {
       if (!started) return;
       // signed out in another tab, or the token could not be renewed: unsent sets stay; with none, go back to the start
-      if (window.YC_PENDING && window.YC_PENDING()) authLost(); else location.reload();
+      if (window.YC_PENDING && window.YC_PENDING()) authLost(); else wipeMirror().then(() => location.reload());
       return;
     }
     if (session && started) {
@@ -424,15 +459,26 @@
     }
     if (session && mode !== 'newpass') start(session.user);
   });
-  sb.auth.getSession().then(({ data }) => {
+  // the person stored on this device, for an opening with no signal when the saved token has run out and cannot be renewed yet
+  const storedUser = () => {
+    try { const k = Object.keys(localStorage).find((x) => /^sb-.+-auth-token$/.test(x)); const s = k && JSON.parse(localStorage.getItem(k)); return s && s.user && s.user.id && s.refresh_token ? s.user : null; } catch (e) { return null; }
+  };
+  if (!navigator.onLine && storedUser()) start(storedUser()); // no signal: do not wait for the client to try renewing an old token
+  sb.auth.getSession().then(({ data, error }) => {
     if (data && data.session && mode !== 'newpass') start(data.session.user);
     else if (!started) {
-      $('#auth').hidden = false; paint();
-      if (linkError) { // an email link that was used already (mail scanners open links too) or has expired
-        mode = 'in'; paint(); openAuth();
-        say('That link no longer works. It may have been used already, so try signing in. Otherwise send the email again, or use Forgot password.', true);
-        $('#au-resend').hidden = false;
+      const u = storedUser();
+      if (u && mode !== 'newpass' && !linkError && (!navigator.onLine || (error && asError(error).code === 'unavailable'))) start(u); // no signal: the app opens on the last copy of the data, the token is renewed when the signal is back
+      else {
+        $('#auth').hidden = false; paint();
+        if (linkError) { // an email link that was used already (mail scanners open links too) or has expired
+          mode = 'in'; paint(); openAuth();
+          say('That link no longer works. It may have been used already, so try signing in. Otherwise send the email again, or use Forgot password.', true);
+          $('#au-resend').hidden = false;
+        }
       }
     }
   });
+  // the service worker (sw.js) lets the app open with no signal; it is also what shows the rest alert
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 })();

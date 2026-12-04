@@ -1,11 +1,77 @@
-// Yes Coach! service worker. It does one thing: shows the "Rest is over" notification when a push arrives.
-// It caches nothing and answers no requests, so the app itself is never served from here.
+// Yes Coach! service worker. Two jobs: shows the "Rest is over" notification when a push arrives, and lets the app open with no signal.
+// Offline start is network first: every request of the app's own files goes to the network, and only when that fails (no signal, or the
+// page itself takes longer than WAIT) is the copy from the last visit used. Online, nothing is ever served from here, so nobody is stuck on an old release.
+// The files carry ?v=<release>, so the stored index.html names exactly the files of its own release; when a new index.html is stored,
+// the files of releases older than the previous one are dropped. Cross-origin requests (Supabase, the human check), other methods and
+// privacy.html, connect.html and consent.html are never touched.
 const STORE = 'yc-push-text';
 const read = async () => {
   try { const r = await (await caches.open(STORE)).match(new Request('text')); return r ? await r.json() : null; } catch (e) { return null; }
 };
+const APP = 'yc-app';
+const WAIT = 3500; // ms the page may take before the stored one is shown instead (the fetch goes on and is stored for next time)
+const FILE = /\.(?:js|css|json|woff2?|png|svg|webmanifest|ico)$/i; // the app's own files; the other html pages are not in this list
+const here = (p) => new URL(p, self.location.href);
+const homeKey = () => here('index.html').href;
+const release = (url) => { const v = new URL(url).searchParams.get('v'); return v && /^\d{8,}$/.test(v) ? v : null; }; // a build string; icons use ?v=3
+// keep this release and the one before it; a page still open on the previous release can still ask for its files
+const prune = async (c, cur) => {
+  const keys = await c.keys();
+  const all = [...new Set(keys.map((k) => release(k.url)).filter(Boolean))].filter((v) => v < cur).sort();
+  const keep = new Set([cur, all[all.length - 1]]);
+  await Promise.all(keys.filter((k) => { const v = release(k.url); return v && !keep.has(v); }).map((k) => c.delete(k)));
+};
+const savePage = async (c, res) => {
+  const copy = res.clone();
+  await c.put(homeKey(), res);
+  const m = /\?v=(\d{8,})/.exec(await copy.text());
+  if (m) await prune(c, m[1]);
+};
+const saveFile = async (c, req, res, skipKnown) => {
+  if (skipKnown && (await c.match(req, { ignoreVary: true }))) { if (res.body) res.body.cancel().catch(() => {}); return; } // a versioned address always holds the same file
+  await c.put(req, res);
+};
+// the page: network, but not longer than WAIT when a stored copy exists
+const page = (e) => {
+  let saved = Promise.resolve();
+  const net = fetch(e.request).then((r) => { if (r.ok && !r.redirected) { const copy = r.clone(); saved = caches.open(APP).then((c) => savePage(c, copy)).catch(() => {}); } return r; }, () => null);
+  e.waitUntil(net.then(() => saved));
+  return (async () => {
+    const first = await Promise.race([net, new Promise((r) => setTimeout(() => r(undefined), WAIT))]);
+    if (first && first.status < 500) return first;
+    const hit = await (await caches.open(APP)).match(homeKey(), { ignoreVary: true });
+    if (first === undefined) return hit || (await net) || Response.error(); // slow: the stored page now, the new one is being stored
+    return hit || first || Response.error(); // no network (null) or a server error
+  })();
+};
+const file = (e) => {
+  const req = e.request;
+  const versioned = new URL(req.url).searchParams.has('v');
+  let saved = Promise.resolve();
+  const net = fetch(req).then((r) => { if (r.ok && r.type === 'basic') { const copy = r.clone(); saved = caches.open(APP).then((c) => saveFile(c, req, copy, versioned)).catch(() => {}); } return r; }, () => null);
+  e.waitUntil(net.then(() => saved));
+  return net.then(async (r) => r || (await (await caches.open(APP)).match(req, { ignoreVary: true })) || Response.error());
+};
+self.addEventListener('fetch', (e) => {
+  const r = e.request;
+  if (r.method !== 'GET' || r.headers.has('range')) return;
+  const u = new URL(r.url);
+  if (u.origin !== self.location.origin) return;
+  if (r.mode === 'navigate') { if (/(?:\/|\/index\.html)$/.test(u.pathname)) e.respondWith(page(e)); return; }
+  if (FILE.test(u.pathname) && !/\/sw\.js$/.test(u.pathname)) e.respondWith(file(e));
+});
+// a first visit: the page that started this worker was loaded before it took over, so store it and its files now (their release is in their address)
+const warm = async () => {
+  const c = await caches.open(APP);
+  const res = await fetch(homeKey(), { cache: 'no-cache' });
+  if (!res.ok || res.redirected) return;
+  const html = await res.clone().text();
+  await savePage(c, res);
+  const urls = [...new Set([...html.matchAll(/(?:src|href)="([^"#]+\?v=\d{8,})"/g)].map((m) => here(m[1]).href))].filter((u) => new URL(u).origin === self.location.origin && FILE.test(new URL(u).pathname));
+  await Promise.all(urls.map((u) => fetch(u).then((r) => (r.ok ? c.put(new Request(u), r) : null)).catch(() => {})));
+};
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim().then(() => warm()).catch(() => {})));
 // the app sends the words in the person's language; they are kept here for the next push
 self.addEventListener('message', (e) => {
   const d = e.data;

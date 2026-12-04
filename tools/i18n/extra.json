@@ -11142,5 +11142,47 @@
   "fr": "Un modèle plus petit et plus rapide comme Claude Haiku suffit pour enregistrer tes repas et tes séances.",
   "es": "Un modelo más pequeño y rápido como Claude Haiku basta para registrar comidas y entrenamientos.",
   "it": "Un modello più piccolo e veloce come Claude Haiku basta per registrare pasti e allenamenti."
+ },
+ "So the app can open with no signal, a copy of your plan, log and settings is kept in this browser on your device. It is removed when you sign out or delete your account.": {
+  "nl": "Zodat de app ook zonder bereik opent, staat een kopie van je plan, logboek en instellingen in deze browser op je apparaat. Die wordt verwijderd als je uitlogt of je account verwijdert.",
+  "de": "Damit die App auch ohne Empfang startet, liegt eine Kopie deines Plans, Protokolls und deiner Einstellungen in diesem Browser auf deinem Gerät. Sie wird gelöscht, wenn du dich abmeldest oder dein Konto löschst.",
+  "fr": "Pour que l’appli s’ouvre sans réseau, une copie de ton plan, de ton journal et de tes réglages est gardée dans ce navigateur sur ton appareil. Elle est supprimée quand tu te déconnectes ou supprimes ton compte.",
+  "es": "Para que la app se abra sin cobertura, se guarda una copia de tu plan, tu registro y tus ajustes en este navegador de tu dispositivo. Se borra al cerrar sesión o eliminar tu cuenta.",
+  "it": "Perché l’app si apra anche senza campo, una copia del tuo piano, del registro e delle impostazioni resta in questo browser sul tuo dispositivo. Viene cancellata quando esci o elimini il tuo account."
+ },
+ "Opens with no signal": {
+  "nl": "Opent zonder bereik",
+  "de": "Startet ohne Empfang",
+  "fr": "S’ouvre sans réseau",
+  "es": "Se abre sin cobertura",
+  "it": "Si apre senza campo"
+ },
+ "If you opened the app online before, it now opens with no signal: it shows your training and keeps the sets you log until the signal is back. Online it always loads the newest version first.": {
+  "nl": "Als je de app eerder online hebt geopend, opent hij nu ook zonder bereik: je ziet je training en de sets die je logt blijven bewaard tot er weer bereik is. Online laadt hij altijd eerst de nieuwste versie.",
+  "de": "Wenn du die App schon einmal online geöffnet hast, startet sie jetzt auch ohne Empfang: Du siehst dein Training, und eingetragene Sätze bleiben gespeichert, bis du wieder Empfang hast. Online lädt sie immer zuerst die neueste Version.",
+  "fr": "Si tu as déjà ouvert l’appli en ligne, elle s’ouvre maintenant sans réseau : tu vois ton entraînement et les séries que tu enregistres sont gardées jusqu’au retour du réseau. En ligne, elle charge toujours d’abord la dernière version.",
+  "es": "Si ya abriste la app con conexión, ahora se abre sin cobertura: ves tu entrenamiento y las series que registras se guardan hasta que vuelva la señal. Con conexión siempre carga primero la versión más reciente.",
+  "it": "Se hai già aperto l’app online, ora si apre anche senza campo: vedi il tuo allenamento e le serie che registri restano salvate finché torna il segnale. Online carica sempre prima la versione più recente."
+ },
+ "Opening the link in your confirmation email signs you in. A link that was used already or has expired says so, with a button to send the email again. The new-password screen no longer gets stuck.": {
+  "nl": "De link in je bevestigingsmail logt je meteen in. Een link die al gebruikt of verlopen is, zegt dat, met een knop om de mail opnieuw te sturen. Het scherm voor een nieuw wachtwoord blijft niet meer hangen.",
+  "de": "Der Link in deiner Bestätigungsmail meldet dich direkt an. Ein Link, der schon benutzt wurde oder abgelaufen ist, sagt das, mit einem Knopf, um die Mail erneut zu senden. Der Bildschirm für ein neues Passwort hängt nicht mehr.",
+  "fr": "Le lien de ton e-mail de confirmation te connecte directement. Un lien déjà utilisé ou expiré le dit, avec un bouton pour renvoyer l’e-mail. L’écran du nouveau mot de passe ne reste plus bloqué.",
+  "es": "El enlace de tu correo de confirmación inicia tu sesión. Un enlace ya usado o caducado lo dice, con un botón para volver a enviar el correo. La pantalla de nueva contraseña ya no se queda colgada.",
+  "it": "Il link nell’email di conferma ti fa accedere subito. Un link già usato o scaduto lo dice, con un pulsante per inviare di nuovo l’email. La schermata della nuova password non si blocca più."
+ },
+ "Exercise names are translated by default in German, French, Spanish and Italian; Dutch keeps the English names. Your own choice under Languages still wins. German says Training everywhere.": {
+  "nl": "Oefeningsnamen worden standaard vertaald in het Duits, Frans, Spaans en Italiaans; het Nederlands houdt de Engelse namen. Je eigen keuze bij Talen gaat nog steeds voor.",
+  "de": "Übungsnamen werden auf Deutsch, Französisch, Spanisch und Italienisch jetzt standardmäßig übersetzt; Niederländisch behält die englischen Namen. Deine eigene Wahl unter Sprachen gilt weiterhin. Auf Deutsch heißt es jetzt überall Training.",
+  "fr": "Les noms d’exercices sont traduits par défaut en allemand, français, espagnol et italien ; le néerlandais garde les noms anglais. Ton propre choix dans Langues reste prioritaire.",
+  "es": "Los nombres de los ejercicios se traducen por defecto en alemán, francés, español e italiano; el neerlandés mantiene los nombres en inglés. Tu propia elección en Idiomas sigue mandando.",
+  "it": "I nomi degli esercizi sono tradotti di default in tedesco, francese, spagnolo e italiano; l’olandese mantiene i nomi inglesi. La tua scelta in Lingue vale sempre."
+ },
+ "Feedback speaks as one person, and the home page shows the app as it is now.": {
+  "nl": "Feedback spreekt als één persoon, en de startpagina laat de app zien zoals hij nu is.",
+  "de": "Feedback spricht als eine Person, und die Startseite zeigt die App, wie sie jetzt ist.",
+  "fr": "Les retours parlent d’une seule voix, et la page d’accueil montre l’appli telle qu’elle est aujourd’hui.",
+  "es": "Comentarios habla como una sola persona, y la página de inicio muestra la app tal como es ahora.",
+  "it": "Feedback parla come una sola persona, e la pagina iniziale mostra l’app com’è adesso."
  }
 }
