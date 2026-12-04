@@ -45,7 +45,7 @@ def request(page):
     return page.evaluate('navigator.clipboard.readText()')
 
 def again(page):
-    page.get_by_role('button', name='Back').click(); page.wait_for_selector('#wz-go'); page.click('#wz-go'); page.wait_for_selector('#wz-answer')
+    page.get_by_role('button', name='Back', exact=True).click(); page.wait_for_selector('#wz-go'); page.click('#wz-go'); page.wait_for_selector('#wz-answer')
 
 def use(page, text):
     page.fill('#wz-answer', text)

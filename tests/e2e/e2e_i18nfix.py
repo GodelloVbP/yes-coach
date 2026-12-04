@@ -53,7 +53,7 @@ try:
             to_progress(page)
             pr = labels(page, '#prange .seg-b')
             check('de: period buttons read "1M, letzter Monat", no glued dative', pr[0] == '1M, letzter Monat' and pr[-1] == 'Alle, gesamter Verlauf' and not any('anzeigen' in x for x in pr), pr)
-            cal = page.get_attribute('#days svg[role=img], #p-grid svg[role=img]', 'aria-label') if page.locator('#days svg[role=img], #p-grid svg[role=img]').count() else ''
+            cal = page.get_attribute('#p-days svg[role=group]', 'aria-label') if page.locator('#p-days svg[role=group]').count() else ''
             check('de: the calendar sentence is German and counts correctly', 'Trainingstage' in (cal or '') and 'training' not in (cal or ''), cal)
             rows = page.inner_text('#plist')
             check('de: decimals show a comma (82,5 kg), not a point', '82,5' in rows and '82.5' not in rows, rows[:200])
@@ -72,7 +72,7 @@ try:
         def fr(page):
             page.wait_for_selector('#v-train', state='visible'); page.wait_for_timeout(700)
             to_progress(page)
-            cal = page.evaluate("[...document.querySelectorAll('svg[role=img]')].map((s) => s.getAttribute('aria-label') || '').find((x) => x.includes('entraînement')) || ''")
+            cal = page.evaluate("[...document.querySelectorAll('svg[role=img], svg[role=group]')].map((s) => s.getAttribute('aria-label') || '').find((x) => x.includes('entraînement')) || ''")
             check('fr: calendar sentence is French and has no "de le"', 'entraînement' in cal and ' de le ' not in cal, cal)
             pr = labels(page, '#prange .seg-b')
             check('fr: period buttons start with their visible text', pr[0].startswith('1M, ') and 'dernier mois' in pr[0], pr)
@@ -130,7 +130,7 @@ try:
             check('zoom: Train does not scroll sideways', page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.evaluate("[document.documentElement.scrollWidth, innerWidth, [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && e.getClientRects().length && getComputedStyle(e).position !== 'fixed').slice(0, 6).map((e) => e.tagName + '.' + String(e.className).slice(0, 30))]"))
             tabs = page.evaluate("[...document.querySelectorAll('#tabs-nav .tab:not([hidden]):not(.tab-sub)')].map((t) => { const r = t.getBoundingClientRect(); return [r.left, r.right, t.getAttribute('aria-label') || t.textContent.trim()]; })")
             check('zoom: six tabs sit side by side inside the screen, none cut off', len(tabs) == 6 and all(a >= -0.5 and b <= 360.5 for a, b, _ in tabs) and all(tabs[i][1] <= tabs[i + 1][0] + 1 for i in range(5)), tabs)
-            check('zoom: the tabs keep their names for screen readers and voice control', all(page.get_by_role('tab', name=n).count() == 1 for n in ('Train', 'Plan', 'Progress', 'Food', 'More')))
+            check('zoom: the tabs keep their names for screen readers and voice control', all(page.locator('#tabs-nav').get_by_role('button', name=n, exact=True).count() == 1 for n in ('Train', 'Plan', 'Progress', 'Food', 'More')))
             start_day(page); page.wait_for_timeout(500)
             check('zoom: the workout does not scroll sideways', page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.evaluate("[document.documentElement.scrollWidth, innerWidth]"))
             tgt = page.evaluate("(() => { const v = document.querySelector('.ex:not(.off) .eb-target'); if (!v) return null; const r = v.getBoundingClientRect(); const k = v.parentElement.querySelector('.eb-k').getBoundingClientRect(); return { w: r.width, h: r.height, below: r.top >= k.bottom - 1 }; })()")

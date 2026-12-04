@@ -34,8 +34,8 @@ try:
             check('the exercise note says it stays with the exercise, in every workout', stick.is_visible() and 'Stays with Bench press, shown in every workout' in stick.inner_text() and 'exercise note' in stick.inner_text().lower(), stick.inner_text())
             last = ex.locator('.ex-lastnote').inner_text()
             check('a note from an earlier workout says when', ('note from %s' % BACK_TXT.lower()) in last.lower() and 'Right shoulder clicked' in last, last)
-            check('the ✎ button says which note it opens', 'this workout only' in (ex.get_by_role('button', name='Note about Bench press').get_attribute('title') or ''))
-            ex.get_by_role('button', name='Note about Bench press').click(); page.wait_for_timeout(300)
+            check('one button opens the notes and asks which one', ex.get_by_role('button', name='Note about Bench press', exact=True).count() == 1)
+            ex.get_by_role('button', name='Note about Bench press', exact=True).click(); ex.get_by_role('button', name='Note about Bench press, this workout only').click(); page.wait_for_timeout(300)
             today = ex.locator('.notebox.nt-in-ex .nt-tag')
             check('the note about the exercise in this workout says so', today.is_visible() and 'this workout' in today.inner_text().lower() and 'About Bench press, today only' in today.inner_text(), today.inner_text())
             day = page.locator('.sess-foot .notebox.nt-in-day .nt-tag')
@@ -48,7 +48,7 @@ try:
         be = Backend(); seed(be)
         def s2(page):
             open_day(page)
-            check('no exercise note yet: only the add link, no label', page.locator('.ex-stick .nt-tag').is_hidden() and page.locator('.ex-stick-add').is_visible())
+            check('no exercise note yet: no label, and the one note button is there', page.locator('.ex-stick .nt-tag').is_hidden() and page.locator('.ex-note-btn').first.is_visible())
         errs = session(pw, be, ALICE, s2, width=390); check('no page errors (empty)', not errs, errs)
 
         be = Backend(); seed(be, my_note='Seat on 4')
