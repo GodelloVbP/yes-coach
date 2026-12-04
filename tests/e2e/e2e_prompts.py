@@ -30,7 +30,7 @@ def day(name, ex, target='60', kind='Other'):
 FULL = {'summary': 'Keeps the plan.', 'weekdays': ['Mon', 'Wed', 'Fri'], 'days': [day('Day A', ['l04', 'l14']), day('Day B', ['l42']), day('Day C', ['l30', 'l14'])]}
 
 def cfg(page):
-    page.route('**/config.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=re.sub(r"planCheckOnly: \[[^\]]*\]", "planCheckOnly: ['alice@example.com']", r.fetch().text(), count=1)))
+    page.route('**/config.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=re.sub(r"planCheckOnly: \[[^\]]*\]", "planCheckOnly: ['alice@example.com']", r.fetch().text(), count=1)))
     page.goto(BASE); page.wait_for_selector('#today-card', timeout=8000)
 
 def to_paste(page, note=''):
