@@ -11079,5 +11079,33 @@
   "fr": "Les séances se suivent dans l’ordre. Une séance manquée passe à ton prochain jour d’entraînement.",
   "es": "Los entrenamientos siguen en orden. Uno que te saltes pasa a tu próximo día de entrenamiento.",
   "it": "Gli allenamenti seguono l’ordine. Uno saltato passa al tuo prossimo giorno di allenamento."
+ },
+ "Easier to use, on every screen": {
+  "nl": "Makkelijker te gebruiken, op elk scherm",
+  "de": "Leichter zu bedienen, auf jedem Bildschirm",
+  "fr": "Plus facile à utiliser, sur chaque écran",
+  "es": "Más fácil de usar, en cada pantalla",
+  "it": "Più facile da usare, su ogni schermo"
+ },
+ "With a keyboard or screen reader the menu says which page you are on, every page has a heading, and Skip to content jumps past the menu.": {
+  "nl": "Met een toetsenbord of schermlezer zegt het menu op welke pagina je bent, heeft elke pagina een kop, en Naar de inhoud springt over het menu.",
+  "de": "Mit Tastatur oder Screenreader sagt das Menü, auf welcher Seite du bist, jede Seite hat eine Überschrift, und mit Zum Inhalt springen überspringst du das Menü.",
+  "fr": "Au clavier ou avec un lecteur d’écran, le menu indique la page où tu es, chaque page a un titre, et Aller au contenu saute le menu.",
+  "es": "Con teclado o lector de pantalla, el menú dice en qué página estás, cada página tiene un título y Saltar al contenido salta el menú.",
+  "it": "Con tastiera o lettore di schermo il menu dice in quale pagina sei, ogni pagina ha un titolo e Vai al contenuto salta il menu."
+ },
+ "More contrast in light mode, bigger touch targets for the workout date, reps, weights and links, and menu labels that fit on narrow phones.": {
+  "nl": "Meer contrast in de lichte modus, grotere tikvlakken voor de trainingsdatum, herhalingen, gewichten en links, en menulabels die passen op smalle telefoons.",
+  "de": "Mehr Kontrast im hellen Modus, größere Tippflächen für Trainingsdatum, Wiederholungen, Gewichte und Links, und Menübeschriftungen, die auf schmale Handys passen.",
+  "fr": "Plus de contraste en mode clair, des zones à toucher plus grandes pour la date de séance, les répétitions, les poids et les liens, et des libellés de menu qui tiennent sur les téléphones étroits.",
+  "es": "Más contraste en modo claro, zonas táctiles más grandes para la fecha del entrenamiento, las repeticiones, los pesos y los enlaces, y etiquetas del menú que caben en teléfonos estrechos.",
+  "it": "Più contrasto in modalità chiara, aree da toccare più grandi per la data dell’allenamento, le ripetizioni, i pesi e i link, ed etichette del menu che stanno sui telefoni stretti."
+ },
+ "One + Note button per exercise, for this workout or every workout. Reps, next-day labels and plan suggestions are translated as whole sentences, and the iPhone status bar follows your theme.": {
+  "nl": "Eén + Notitie-knop per oefening, voor deze training of elke training. Herhalingen, de volgende dag en plansuggesties zijn als hele zinnen vertaald, en de statusbalk van de iPhone volgt je thema.",
+  "de": "Ein + Notiz-Knopf pro Übung, für dieses Training oder jedes Training. Wiederholungen, der nächste Tag und Planvorschläge sind als ganze Sätze übersetzt, und die iPhone-Statusleiste folgt deinem Design.",
+  "fr": "Un seul bouton + Note par exercice, pour cette séance ou chaque séance. Les répétitions, le jour suivant et les suggestions de plan sont traduits en phrases entières, et la barre d’état de l’iPhone suit ton thème.",
+  "es": "Un solo botón + Nota por ejercicio, para este entrenamiento o para todos. Las repeticiones, el día siguiente y las sugerencias del plan se traducen como frases enteras, y la barra de estado del iPhone sigue tu tema.",
+  "it": "Un solo pulsante + Nota per esercizio, per questo allenamento o per tutti. Ripetizioni, giorno successivo e suggerimenti del piano sono tradotti come frasi intere, e la barra di stato dell’iPhone segue il tuo tema."
  }
 }
