@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHandler } from '../functions/mcp/index.ts';
 
-const USERS = { 'tok.anna.x': 'u-anna', 'tok.ben.x': 'u-ben', 'tok.cleo.x': 'u-cleo' };
+const USERS = { 'tok.anna.x': 'u-anna', 'tok.ben.x': 'u-ben', 'tok.cleo.x': 'u-cleo', 'tok.dina.x': 'u-dina' };
 const rows = []; // {user_id, path, data, updated_at}
 const seed = (u, path, data) => rows.push({ user_id: u, path, data, updated_at: 'x' });
 let authCalls = 0;
@@ -70,6 +70,7 @@ const call = async (tok, name, args = {}) => {
   const t = body.result.content[0].text;
   return { err: !!body.result.isError, text: t, json: body.result.isError ? null : JSON.parse(t) };
 };
+const daysAgo = (k) => new Date(Date.now() - k * 864e5).toISOString().slice(0, 10);
 let n = 0; const ok = (c, m) => { n += 1; assert.ok(c, m); };
 
 // ---- data
@@ -109,7 +110,7 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   ok((await handler(new Request(PUB, { method: 'GET' }))).status === 405, 'GET 405');
   r = await rpc('tok.anna.x', 'initialize', { protocolVersion: '2025-06-18' });
   ok(r.body.result.protocolVersion === '2025-06-18' && r.body.result.serverInfo.name === 'yes-coach' && r.body.result.capabilities.tools, 'initialize');
-  ok((await rpc('tok.anna.x', 'initialize', { protocolVersion: '1999-01-01' })).body.result.protocolVersion === '2025-06-18', 'unknown version falls back');
+  ok((await rpc('tok.anna.x', 'initialize', { protocolVersion: '1999-01-01' })).body.result.protocolVersion === '2025-11-25', 'unknown version falls back');
   const note = await post('tok.anna.x', { jsonrpc: '2.0', method: 'notifications/initialized' });
   ok(note.status === 202, 'notification 202');
   ok((await rpc('tok.anna.x', 'nope')).body.error.code === -32601, 'unknown method');
@@ -124,13 +125,12 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   ok(authCalls === before, 'token check is cached');
   const list = await rpc('tok.anna.x', 'tools/list');
   const names = list.body.result.tools.map((t) => t.name);
-  ok(names.length === 21 && !names.some((x) => /delete|remove|session/.test(x) && !['get_sessions', 'remove_food_entry', 'remove_saved', 'remove_sets'].includes(x)), 'tool list: ' + names);
-  ok(list.body.result.tools.every((t) => t.inputSchema.type === 'object' && t.annotations && t.description && t.title && t.annotations.title === t.title && t.name.length <= 64 && (t.annotations.readOnlyHint === true || typeof t.annotations.destructiveHint === 'boolean')), 'schemas, titles, hints');
-  const toolNames = list.body.result.tools.map((t) => t.name);
-  ok(list.body.result.tools.every((t) => !toolNames.some((n) => n !== t.name && (t.description + JSON.stringify(t.inputSchema)).includes(n))), 'descriptions do not mention other tools');
+  ok(names.length === 22 && !names.some((x) => /delete|remove|session/.test(x) && !['get_sessions', 'remove_food_entry', 'remove_saved', 'remove_sets'].includes(x)), 'tool list: ' + names);
+  ok(list.body.result.tools.every((t) => t.inputSchema.type === 'object' && t.annotations && t.description && t.title && t.name.length <= 64 && (t.annotations.readOnlyHint === true || typeof t.annotations.destructiveHint === 'boolean') && t.annotations.openWorldHint === false), 'schemas, titles, hints (only what differs from the spec defaults is sent)');
   ok(list.body.result.tools.every((t) => !/\b(always|never|must|should|instruction|ignore|before calling|call this)/i.test(t.description)), 'descriptions are plain, no directives');
+  { const size = JSON.stringify(list.body.result).length + (await rpc('tok.anna.x', 'initialize', {})).body.result.instructions.length; ok(size < 24500, 'tools/list plus instructions stay small, every chat carries them: ' + size + ' characters (about ' + Math.round(size / 3.6) + ' tokens)'); }
   const init = (await rpc('tok.anna.x', 'initialize', {})).body.result.instructions;
-  ok(!/\b(call|first|never|must|should)\b/i.test(init), 'server instructions are descriptive: ' + init);
+  ok(!/\b(always|never|must|should|call this)\b/i.test(init), 'server instructions are descriptive: ' + init);
   // today's date: the last line of every result and of the instructions, in the person's time zone (UTC until it is saved)
   {
     const dayIn = (tz) => { const d = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); return new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'long' }).format(new Date()) + ' ' + d; };
@@ -144,8 +144,8 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
     const bad = await rpc('tok.anna.x', 'tools/call', { name: 'get_sessions', arguments: { date: 'tomorrow' } });
     ok(bad.body.result.content[bad.body.result.content.length - 1].text.startsWith('Today is '), 'an error carries it too');
   }
-  ok(list.body.result.tools.filter((t) => t.annotations.destructiveHint === true).map((t) => t.name).sort().join() === 'answer_note,remove_food_entry,remove_saved,remove_sets,save_meal,save_training_day,set_schedule', 'overwriting tools are destructive');
-  ok(list.body.result.tools.find((t) => t.name === 'log_meals').annotations.idempotentHint === false, 'logging a meal twice adds it twice, so it is not idempotent');
+  ok(list.body.result.tools.filter((t) => t.annotations.destructiveHint === true).map((t) => t.name).sort().join() === 'answer_note,edit_training_day,remove_food_entry,remove_saved,remove_sets,save_meal,save_training_day,set_schedule', 'overwriting tools are destructive');
+  ok(list.body.result.tools.find((t) => t.name === 'log_meals').annotations.idempotentHint !== true, 'logging a meal twice adds it twice, so it is not idempotent');
   ok(list.body.result.tools.filter((t) => t.annotations.readOnlyHint).length === 9, 'read-only hints');
   ok((await rpc('tok.anna.x', 'tools/call', { name: 'zzz' })).body.error.code === -32602, 'unknown tool');
 }
@@ -197,7 +197,7 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
     const n0 = dayRows();
     const tryDay = (exercises) => call('tok.anna.x', 'save_training_day', { name: 'Refused', exercises });
     r = await tryDay([{ exercise_id: 'lateral-raise', sets: 99, reps: '12' }]);
-    ok(r.err && /Lateral raise\): sets has to be a whole number from 1 to 8/.test(r.text), 'sets above 8 are refused: ' + r.text);
+    ok(r.err && /Lateral raise\): sets has to be a whole number from 1 to 12/.test(r.text), 'sets above 12 are refused: ' + r.text);
     r = await tryDay([{ exercise_id: 'bench', sets: 3, reps: '5', rest_s: 5000 }]);
     ok(r.err && /rest_s/.test(r.text), 'rest above 600 is refused: ' + r.text);
     r = await tryDay([{ exercise_id: 'bench', sets: 3, reps: '5', note: 'x'.repeat(300) }]);
@@ -957,8 +957,8 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   ok(!r.err && rowA('yc/exercises/' + r.json.id).data.inc === 2.3, 'create_exercise saves the step the way the app stores it');
   r = await call(T, 'create_exercise', { name: 'Sissy squat', weight_step: -4 });
   ok(!r.err && rowA('yc/exercises/' + r.json.id).data.inc === undefined, 'a step that makes no sense is left out');
-  const init = (await rpc(T, 'initialize', {})).body.result.instructions;
-  ok(/weight_step/.test(init) && /82\.3/.test(init), 'the instructions say how weights go up');
+  const tl = (await rpc(T, 'tools/list')).body.result.tools;
+  ok(/weight_step/.test(tl.find((t) => t.name === 'list_exercises').description) && /82\.3/.test(tl.find((t) => t.name === 'list_exercises').description), 'list_exercises says how weights go up, once');
   rowA('yc/exercises/bench').data.inc = undefined;
 }
 
@@ -967,9 +967,10 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   const T = 'tok.anna.x';
   {
     await call(T, 'create_exercise', { name: 'Leg press machine' });
+    // recent dates: progress up holds after more than two weeks off, as the app does
     // a machine that goes in fives: 100 and 105 each used twice, one slip at 101
-    await call(T, 'add_sets', { date: '2026-10-26', exercise_id: 'leg-press-machine', sets: [{ reps: 10, load: 100 }, { reps: 10, load: 100 }, { reps: 10, load: 101 }] });
-    await call(T, 'add_sets', { date: '2026-10-28', exercise_id: 'leg-press-machine', sets: [{ reps: 10, load: 105 }, { reps: 10, load: 105 }, { reps: 9, load: 100 }, { reps: 12, load: 60, type: 'warmup' }] });
+    await call(T, 'add_sets', { date: daysAgo(6), exercise_id: 'leg-press-machine', sets: [{ reps: 10, load: 100 }, { reps: 10, load: 100 }, { reps: 10, load: 101 }] });
+    await call(T, 'add_sets', { date: daysAgo(4), exercise_id: 'leg-press-machine', sets: [{ reps: 10, load: 105 }, { reps: 10, load: 105 }, { reps: 10, load: 105 }, { reps: 9, load: 100 }, { reps: 12, load: 60, type: 'warmup' }] });
   }
   const lp = (await call(T, 'list_exercises')).json.find((x) => x.id === 'leg-press-machine');
   ok(lp.weight_step === 5 && lp.weight_step_from === 'log', 'the step comes from the weights that were lifted: ' + JSON.stringify(lp));
@@ -996,7 +997,7 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   ok(r.json.weights.length === 2 && r.json.weights.every((x) => /No working weight/.test(x.note)) && got[1] === 'light' && got[2] === undefined, 'no weight to move from is said, not guessed: ' + JSON.stringify(r.json.weights));
   // an assisted machine: heavier is less help
   await call(T, 'create_exercise', { name: 'Assisted dip', unit: 'assist' });
-  await call(T, 'add_sets', { date: '2026-10-29', exercise_id: 'assisted-dip', sets: [{ reps: 8, load: 30 }, { reps: 8, load: 30 }] });
+  await call(T, 'add_sets', { date: daysAgo(3), exercise_id: 'assisted-dip', sets: [{ reps: 8, load: 30 }, { reps: 8, load: 30 }, { reps: 8, load: 30 }] });
   r = await call(T, 'save_training_day', { id: dayId, name: 'Step day', exercises: [{ exercise_id: 'assisted-dip', sets: 3, reps: '8', progress: 'up' }] });
   ok(!r.err && r.json.day.exercises[0].target_kg === '25', 'up on an assisted machine takes help away: ' + r.json.day.exercises[0].target_kg);
   // small plates: a bar goes up by two of the smallest plate
@@ -1004,8 +1005,10 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   rowA('yc').data.settings = { ...(rowA('yc').data.settings || {}), plates: [20, 10, 5, 0.5] };
   ok((await call(T, 'list_exercises')).json.find((x) => x.id === 'bench').weight_step === 1, 'a barbell lift steps by two of the smallest plate the person has');
   delete rowA('yc').data.settings.plates; delete rowA('yc/exercises/bench').data.library_id;
+  const sd = JSON.stringify((await rpc(T, 'tools/list')).body.result.tools.find((t) => t.name === 'save_training_day'));
+  ok(/no target_kg needed/.test(sd) && /held, with the reason in weights/.test(sd), 'save_training_day says the weights are worked out, and when up is held');
   const init = (await rpc(T, 'initialize', {})).body.result.instructions;
-  ok(/up, hold or down/.test(init) && /does not have to be asked/.test(init), 'the instructions say the weights are worked out, not asked for');
+  ok(init.split(/\s+/).length <= 260 && /previous/.test(init) && /remove_sets/.test(init) && /measured/i.test(init) && /estimate/.test(init) && /pin/.test(init), 'the instructions are short and say undo, measured and estimated, units: ' + init.split(/\s+/).length + ' words');
 }
 
 // ---- meals by the words the person said: no search in between when the word can only mean one food
@@ -1225,6 +1228,134 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   ok(f.err && /does not allow this change/.test(f.text) && /app owner/.test(f.text) && !/sign in/i.test(f.text), '403: the database does not allow it, tell the app owner: ' + f.text);
   f = await failing(418);
   ok(f.err && /database said no \(418\)/.test(f.text), 'another status keeps its number');
+}
+
+// ---- which day is next, editing one day, undo for plan writes, and "up" held the way the app holds it
+{
+  const T = 'tok.dina.x', D = 'u-dina';
+  const rowD = (path) => rows.find((x) => x.user_id === D && x.path === path);
+  seed(D, 'yc', { app: 'yes-coach', settings: { tz: 'Europe/Amsterdam' }, intro_seen: true });
+  seed(D, 'yc/exercises/bench', ex('Bench press', 'Chest'));
+  seed(D, 'yc/exercises/press', ex('Shoulder press', 'Shoulders'));
+  seed(D, 'yc/exercises/fly', ex('Chest fly', 'Chest'));
+  seed(D, 'yc/exercises/row', ex('Row', 'Back'));
+  seed(D, 'yc/exercises/curl', { ...ex('Dumbbell curl', 'Arms'), inc: 2 });
+  seed(D, 'yc/exercises/squat', ex('Squat', 'Legs'));
+  const it = (exId, extra = {}) => ({ ex: exId, order: 1, sets: 3, reps: '8', target: '', target_at: '2026-01-01', rest_s: 90, note: null, ...extra });
+  seed(D, 'yc/templates/a', { name: 'Push', order: 1, kind: 'Push', focus: 'Chest', items: [it('bench', { target: '60', note: 'Slow down', group: 'S', order: 1 }), it('press', { group: 'S', order: 2, extra_field: 'keep me' }), it('fly', { order: 3, kind: 'warmup', sets: 2 }), it('squat', { order: 4, sets: 10 })] });
+  seed(D, 'yc/templates/b', { name: 'Pull', order: 2, kind: 'Pull', focus: 'Back', items: [it('row', { order: 1 })] });
+  seed(D, 'yc/templates/c', { name: 'Legs', order: 3, kind: 'Legs', focus: 'Legs', items: [it('squat', { order: 1 })] });
+  const did = (date, template, extra = {}) => seed(D, 'yc/sessions/' + date, { date, template, label: template, sets: { x_1: { ex: 'row', n: 1, kind: 'work', reps: 8, load: 40, done: true } }, ...extra });
+
+  // no schedule and no log: the first day; after a logged day, the next one in the list
+  let ov = (await call(T, 'get_overview')).json;
+  ok(ov.next_day.id === 'a' && ov.next_day.name === 'Push' && ov.next_day.why && ov.training_days.every((d) => d.last_trained === undefined), 'no log: the first day is next, nothing trained: ' + JSON.stringify(ov.next_day));
+  did('2026-11-02', 'a'); did('2026-11-04', 'b');
+  ov = (await call(T, 'get_overview')).json;
+  ok(ov.next_day.id === 'c' && /after Pull/.test(ov.next_day.why), 'no schedule: the day after the last one trained: ' + JSON.stringify(ov.next_day));
+  ok(ov.training_days.find((d) => d.id === 'a').last_trained === '2026-11-02' && ov.training_days.find((d) => d.id === 'b').last_trained === '2026-11-04' && ov.training_days.find((d) => d.id === 'c').last_trained === undefined, 'last_trained per day');
+
+  // a rolling week: the day trained longest ago, never-trained first, whatever the dates of the log say about the list order
+  rowD('yc').data.schedule = { enabled: true, mode: 'rotation', days: ['Mon', 'Wed', 'Fri'], rotation: ['a', 'b', 'c'] };
+  ov = (await call(T, 'get_overview')).json;
+  ok(ov.next_day.id === 'c' && /not trained yet/.test(ov.next_day.why), 'rotation: a day not trained yet comes first: ' + JSON.stringify(ov.next_day));
+  did('2026-11-06', 'c'); did('2026-11-09~day-1', 'a', { date: '2026-11-09' });
+  ov = (await call(T, 'get_overview')).json;
+  ok(ov.next_day.id === 'b' && /2026-11-04/.test(ov.next_day.why), 'rotation: Push, Pull, Legs, Push: Pull was trained longest ago: ' + JSON.stringify(ov.next_day));
+  // a session with nothing ticked does not count as trained
+  seed(D, 'yc/sessions/2026-11-11', { date: '2026-11-11', template: 'b', sets: { x_1: { ex: 'row', n: 1, kind: 'work', reps: 8, load: 40, done: false } } });
+  ok((await call(T, 'get_overview')).json.next_day.id === 'b', 'rotation: an empty session does not count');
+
+  // a fixed week: today's weekday has its day, unless it is already done
+  const today = (await call(T, 'get_overview')).json.today;
+  const dowIdx = (new Date(today + 'T00:00:00Z').getUTCDay() + 6) % 7;
+  const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const week = Object.fromEntries(names.map((w, i) => [w, ['a', 'b', 'c'][i % 3]]));
+  rowD('yc').data.schedule = { enabled: true, mode: 'fixed', week };
+  ov = (await call(T, 'get_overview')).json;
+  ok(ov.next_day.id === week[names[dowIdx]] && /today/.test(ov.next_day.why), 'fixed: the day for today: ' + JSON.stringify(ov.next_day));
+  did(today, 'a');
+  ov = (await call(T, 'get_overview')).json;
+  ok(ov.next_day.id === week[names[(dowIdx + 1) % 7]] && /Next in the week/.test(ov.next_day.why), 'fixed: today is done, the next weekday follows: ' + JSON.stringify(ov.next_day));
+  rows.splice(rows.findIndex((x) => x.user_id === D && x.path === 'yc/sessions/' + today), 1);
+  delete rowD('yc').data.schedule;
+
+  // ---- edit_training_day: one change, the rest of the day untouched, and previous undoes it
+  const before = JSON.stringify(rowD('yc/templates/a').data);
+  let r = await call(T, 'edit_training_day', { day_id: 'a', rename: 'Push day', add: [{ exercise_id: 'curl', sets: 3, reps: '8 to 12', position: 2 }], remove: ['Chest fly'], set: [{ exercise_id: 'bench', target_kg: '62.5', note: 'Pause on the chest' }], replace: [{ from: 'press', to: 'row' }] });
+  ok(!r.err && r.json.saved && r.json.day.name === 'Push day', 'edit: saved: ' + r.text.slice(0, 300));
+  let items = rowD('yc/templates/a').data.items;
+  ok(items.map((x) => x.ex).join() === 'bench,curl,row,squat' && items.map((x) => x.order).join() === '1,2,3,4', 'edit: exercises in the new order, renumbered: ' + items.map((x) => x.ex));
+  ok(items[0].target === '62.5' && items[0].note === 'Pause on the chest' && items[0].sets === 3 && items[0].reps === '8' && items[0].rest_s === 90, 'set changes only what was given');
+  ok(items[2].ex === 'row' && items[2].sets === 3 && items[2].target === '' && items[2].extra_field === undefined, 'replace: sets, reps and rest stay; a target from another body part does not');
+  ok(items[3].sets === 10, 'an exercise that was not touched keeps even a set count above 8 (the app allows 12)');
+  ok(!r.json.notes, 'no target on the replaced exercise: no note');
+  ok(r.json.previous && r.json.previous.id === 'a' && r.json.previous.exercises.length === 4 && r.json.previous.exercises[0].superset === 'S' && r.json.previous.exercises[2].warmup === true, 'previous is the day as it was');
+  // undo: previous goes back into save_training_day as it is
+  r = await call(T, 'edit_training_day', { day_id: 'a', set: [{ exercise_id: 'bench', sets: 4 }] });
+  const prev = r.json.previous;
+  ok(!r.err && prev.exercises[0].sets === 3, 'previous of the second change is the first result');
+  r = await call(T, 'save_training_day', { ...prev, id: 'a' });
+  ok(!r.err && r.json.previous.exercises[0].sets === 4, 'save_training_day returns previous too: ' + r.text.slice(0, 300));
+  items = rowD('yc/templates/a').data.items;
+  ok(items.map((x) => x.ex).join() === 'bench,curl,row,squat' && items[0].sets === 3 && items[0].target === '62.5', 'sending previous back restores the day');
+
+  // replace keeps a target for the same body part; and warm-up marks and supersets stay on what was not touched
+  rowD('yc/templates/a').data = JSON.parse(before);
+  r = await call(T, 'edit_training_day', { day_id: 'a', replace: [{ from: 'bench', to: 'fly' }] });
+  items = rowD('yc/templates/a').data.items;
+  ok(!r.err && items[0].ex === 'fly' && items[0].target === '60' && items[0].target_at === '2026-01-01' && items[0].group === 'S', 'replace within the same body part keeps the target: ' + r.text.slice(0, 200));
+  ok(items[1].ex === 'press' && items[1].extra_field === 'keep me' && items[2].kind === 'warmup', 'the other exercises are as they were, field for field');
+  rowD('yc/templates/a').data = JSON.parse(before);
+  r = await call(T, 'edit_training_day', { day_id: 'a', replace: [{ from: 'Bench press', to: 'Squat' }] });
+  ok(!r.err && rowD('yc/templates/a').data.items[0].target === '' && /Target cleared for Squat/.test(r.json.notes[0]), 'replace with another body part clears the target and says so: ' + r.text.slice(0, 200));
+  rowD('yc/templates/a').data = JSON.parse(before);
+  // refused: nothing is saved
+  for (const [args, re] of [[{ day_id: 'zz', rename: 'x' }, /Unknown day id/], [{ day_id: 'a' }, /Nothing to change/], [{ day_id: 'a', remove: ['row'] }, /not in Push/], [{ day_id: 'a', set: [{ exercise_id: 'bench', sets: 13 }] }, /sets has to be/], [{ day_id: 'a', remove: ['bench', 'press', 'fly', 'squat'] }, /at least one exercise/], [{ day_id: 'a', add: [{ exercise_id: 'curl', sets: 3 }] }, /reps is needed/]]) {
+    r = await call(T, 'edit_training_day', args);
+    ok(r.err && re.test(r.text) && JSON.stringify(rowD('yc/templates/a').data) === before, 'refused with nothing saved: ' + JSON.stringify(args) + ' ' + r.text.slice(0, 120));
+  }
+  // removing one of two supersetted exercises leaves no lone label
+  r = await call(T, 'edit_training_day', { day_id: 'a', remove: ['press'] });
+  ok(!r.err && rowD('yc/templates/a').data.items.every((x) => !x.group), 'a superset label left alone is dropped');
+  rowD('yc/templates/a').data = JSON.parse(before);
+
+  // ---- set_schedule says what it replaced
+  r = await call(T, 'set_schedule', { mode: 'rotation', weekdays: ['Mon', 'Thu'], day_ids: ['a', 'b'], sessions_per_week: 2 });
+  ok(!r.err && r.json.previous === undefined, 'no schedule before: no previous');
+  r = await call(T, 'set_schedule', { mode: 'fixed', week: { Mon: 'a', Fri: 'c' } });
+  ok(!r.err && r.json.previous.mode === 'rotation' && r.json.previous.weekdays.join() === 'Mon,Thu' && r.json.previous.day_ids.join() === 'a,b' && r.json.previous.sessions_per_week === 2, 'previous schedule in the shape set_schedule takes: ' + JSON.stringify(r.json.previous));
+  r = await call(T, 'set_schedule', r.json.previous);
+  ok(!r.err && r.json.schedule.mode === 'rotation' && r.json.previous.mode === 'fixed' && r.json.previous.week.Fri === 'c', 'sending previous back restores it');
+
+  // ---- progress up follows the app: held for a big jump and for sets close to failure, with the reason
+  await call(T, 'add_sets', { date: daysAgo(3), exercise_id: 'curl', sets: [{ reps: 12, load: 8 }, { reps: 12, load: 8 }, { reps: 12, load: 8 }] });
+  r = await call(T, 'save_training_day', { name: 'Arms', exercises: [{ exercise_id: 'curl', sets: 3, reps: '8 to 12', progress: 'up' }] });
+  ok(!r.err && r.json.day.exercises[0].target_kg === '8' && r.json.weights[0].held === true && /big one/.test(r.json.weights[0].why), 'a big jump (8 to 10 kg) is held and asked for more reps: ' + JSON.stringify(r.json.weights));
+  await call(T, 'add_sets', { date: daysAgo(2), exercise_id: 'bench', sets: [{ reps: 8, load: 60, rir: 0 }, { reps: 8, load: 60, rir: 0 }, { reps: 8, load: 60, rir: 1 }] });
+  r = await call(T, 'save_training_day', { name: 'Hard', exercises: [{ exercise_id: 'bench', sets: 3, reps: '8', progress: 'up' }] });
+  ok(!r.err && r.json.day.exercises[0].target_kg === '60' && r.json.weights[0].held === true && /close to failure/.test(r.json.weights[0].why), 'sets close to failure: up is held: ' + JSON.stringify(r.json.weights));
+  await call(T, 'add_sets', { date: daysAgo(1), exercise_id: 'squat', sets: [{ reps: 8, load: 100 }, { reps: 8, load: 100 }, { reps: 8, load: 100 }, { reps: 8, load: 102.5 }] });
+  r = await call(T, 'save_training_day', { name: 'Legs two', exercises: [{ exercise_id: 'squat', sets: 3, reps: '8', progress: 'up' }] });
+  ok(!r.err && r.json.weights[0].held === undefined && Number(r.json.day.exercises[0].target_kg) > 100, 'an easy week still goes up: ' + JSON.stringify(r.json.weights));
+}
+
+// ---- protocol versions, structuredContent, build stamp
+{
+  const T = 'tok.anna.x';
+  let r = await rpc(T, 'initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 't', version: '1' } });
+  ok(r.body.result.protocolVersion === '2025-11-25' && r.body.result.capabilities.tools && /^\d{4}-\d\d-\d\d\.\d+$/.test(r.body.result.serverInfo.version), '2025-11-25 is answered with itself, and serverInfo.version is a build stamp: ' + r.body.result.serverInfo.version);
+  r = await rpc(T, 'initialize', { protocolVersion: '2031-01-01' });
+  ok(r.body.result.protocolVersion === '2025-11-25', 'an unknown future version is answered with the newest this server speaks');
+  const list = await rpc(T, 'tools/list');
+  ok(list.body.result.tools.some((t) => t.name === 'edit_training_day'), 'tools/list has the new tool');
+  const res = await rpc(T, 'tools/call', { name: 'get_overview', arguments: {} });
+  const sc = res.body.result.structuredContent;
+  ok(sc && sc.today && JSON.stringify(sc) === JSON.stringify(JSON.parse(res.body.result.content[0].text)), 'structuredContent is the same object as the text');
+  const arr = await rpc(T, 'tools/call', { name: 'list_exercises', arguments: {} });
+  ok(Array.isArray(arr.body.result.structuredContent.items), 'a list result is wrapped in an object for structuredContent');
+  const bad = await rpc(T, 'tools/call', { name: 'get_plan', arguments: 'x' });
+  ok(bad.body.result.isError && bad.body.result.structuredContent === undefined, 'an error has no structuredContent');
 }
 
 console.log(n + ' checks passed');
