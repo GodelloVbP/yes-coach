@@ -67,7 +67,7 @@ def today_run(page):
     page.click('#wk-next'); page.wait_for_timeout(300)
     mon = page.get_attribute('#wk-rows .wk-blk[data-date="2026-11-09"]', 'aria-label') or ''
     wed = page.get_attribute('#wk-rows .wk-blk[data-date="2026-11-11"]', 'aria-label') or ''
-    check('next week: Full B on Mon, Full C on Wed', 'Full B planned' in mon and 'Full C planned' in wed, mon + ' / ' + wed)
+    check('next week: Full B on Mon, Full C on Wed', 'Planned: Full B' in mon and 'Planned: Full C' in wed, mon + ' / ' + wed)
 session(pw, be, ALICE, today_run, width=390, clock=SAT)
 
 # ---- start tomorrow

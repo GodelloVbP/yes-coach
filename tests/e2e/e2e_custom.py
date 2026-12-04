@@ -104,7 +104,7 @@ try:
             page.click('#sb-back'); page.wait_for_selector('#pickday', state='visible')
             check('the Today card offers to continue it', page.is_visible('#btn-continue') and 'First' in page.text_content('#btn-continue'))
             blk = page.locator('#wk-rows .wk-blk.is-today')
-            check('it shows in the week as in progress', '…' in blk.inner_text() and 'in progress' in blk.get_attribute('aria-label'), blk.get_attribute('aria-label'))
+            check('it shows in the week as in progress', '…' in blk.inner_text() and 'In progress' in blk.get_attribute('aria-label'), blk.get_attribute('aria-label'))
             check('and in the month', '…' in page.inner_text('#mo-grid .mo-blk.is-today'))
             check('the day sheet has Continue and Delete workout', page.locator('#wk-sheet .wk-open:has-text("Continue")').count() == 1 and page.locator('#wk-sheet .wk-del').count() == 1)
             page.click('#wk-sheet .wk-open:has-text("Continue")'); page.wait_for_selector('#sb-day', state='visible')
@@ -283,8 +283,8 @@ try:
             check('all seven days ticked, 4 sessions a week from the set-up: next week has 4 training days, not 7', planned_next(1) == 4, planned_next(1))
             check('and the week after that too', planned_next(2) == 4, planned_next(2))
             page.click('#wk-next'); names = [page.get_attribute('#wk-rows .wk-blk >> nth=%d' % i, 'aria-label') for i in range(7)]; page.click('#wk-prev')
-            used = [n for n in names if 'planned' in n]
-            check('the days used are spread out, not a block of four in a row', all(not ('planned' in names[i] and 'planned' in names[i + 1] and 'planned' in names[i + 2]) for i in range(5)), names)
+            used = [n for n in names if 'Planned' in n]
+            check('the days used are spread out, not a block of four in a row', all(not ('Planned' in names[i] and 'Planned' in names[i + 1] and 'Planned' in names[i + 2]) for i in range(5)), names)
             check('the four days are used in order', len(set(n.split(', ')[-1] for n in used)) == 4, used)
             page.click('.mainnav [data-view="plan"]'); page.wait_for_selector('.pw-set', timeout=5000)
             check('Plan says Days you can train and has Workouts a week', 'Days you can train' in page.text_content('.pw-set') and 'Workouts a week' in page.text_content('.pw-set'))

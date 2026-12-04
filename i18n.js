@@ -71,6 +71,7 @@
     let out = s.replace(dateRe, (m, d, mo) => d + ' ' + monthNames[mo]);
     if (only) out = out.replace(dayRe, (m) => dayNames[m]).replace(new RegExp('\\b(' + MONTHS.join('|') + ')\\b', 'g'), (m) => monthNames[m]);
     else out = out.replace(new RegExp('\\b(' + DAYS.join('|') + ') (?=\\d{1,2} )', 'g'), (m, d) => dayNames[d] + ' ');
+    out = out.replace(new RegExp('\\((' + DAYS.join('|') + ')\\)', 'g'), (m, d) => '(' + dayNames[d] + ')'); // "Push day (Fri)"
     return out;
   };
 
@@ -184,16 +185,27 @@
   const SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1, CODE: 1 };
   const shownText = new WeakMap();
   const shownAttr = new WeakMap();
+  // pages made of whole blocks (privacy, connector): a block marked data-t is translated as one piece, markup included, from the same dictionary
+  const BLOCKS = document.documentElement.hasAttribute('data-blocks');
+  const blocks = () => {
+    document.querySelectorAll('[data-t]').forEach((el) => {
+      const key = norm(el.innerHTML.replace(/(<span id="contact">)[^<]*/, '$1'));
+      const t = exact.get(key);
+      if (t != null) el.innerHTML = t; else el.removeAttribute('data-t');
+    });
+  };
   const text = (node) => {
     const p = node.parentNode;
     if (!p || SKIP[p.nodeName] || (p.closest && p.closest('[translate="no"]'))) return;
+    if (BLOCKS && p.closest && p.closest('[data-t]')) return;
     const val = node.data;
     if (shownText.get(node) === val) return;
-    const t = translate(val);
-    if (t == null) return;
+    const t0 = translate(val);
+    const t = decFix(t0 == null ? val : t0);
+    if (t0 == null && t === val) return;
     const lead = val.match(/^\s*/)[0];
     const trail = val.match(/\s*$/)[0];
-    const next = lead + t + trail;
+    const next = lead + (t0 == null ? t.trim() : t) + trail;
     if (next === val) return;
     shownText.set(node, next);
     node.data = next;
@@ -204,13 +216,18 @@
     ATTRS.forEach((a) => {
       const val = el.getAttribute(a);
       if (!val || (rec && rec[a] === val)) return;
-      const t = translate(val);
-      if (t == null || t === val) return;
+      const t0 = translate(val);
+      const t = decFix(t0 == null ? val : t0);
+      if (t === val) return;
       if (!rec) { rec = {}; shownAttr.set(el, rec); }
       rec[a] = t;
       el.setAttribute(a, t);
     });
   };
+  // numbers show with a comma in the languages that write them so; only what is on screen changes, never an input's value or a stored number
+  const COMMA = { nl: 1, de: 1, fr: 1, es: 1, it: 1 };
+  const decRe = /(?<![\w.,])(\d+)\.(\d{1,2})(?![\d.,]|\w)/g;
+  const decFix = (s) => (COMMA[lang] ? s.replace(decRe, '$1,$2') : s);
   const walk = (root) => {
     if (!root) return;
     if (root.nodeType === 3) { text(root); return; }
@@ -247,9 +264,10 @@
   hide.textContent = 'html{visibility:hidden}';
   const reveal = () => { if (hide.parentNode) hide.remove(); };
   const ready = (fn) => { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); };
+  const announce = () => document.dispatchEvent(new Event('yc-i18n'));
   const start = () => {
     initDates();
-    if (lang === 'en') { reveal(); return; }
+    if (lang === 'en') { reveal(); ready(announce); return; }
     document.documentElement.append(hide);
     // a short cap: after it the page shows in English and is translated as soon as the dictionary arrives
     const timer = setTimeout(reveal, 600);
@@ -261,8 +279,8 @@
       if (!exercisesOn() && Array.isArray(d.__names)) d.__names.forEach((n) => { delete d[n]; });
       build(d);
       // translate what is already on the page now; the rest follows when the page is complete
-      if (document.body) { walk(document.documentElement); reveal(); }
-      ready(() => { walk(document.documentElement); title(); observe(); clearTimeout(timer); reveal(); });
+      if (document.body && !BLOCKS) { walk(document.documentElement); reveal(); }
+      ready(() => { if (BLOCKS) blocks(); walk(document.documentElement); title(); observe(); clearTimeout(timer); reveal(); announce(); });
     }).catch(() => { clearTimeout(timer); reveal(); });
   };
 
@@ -315,6 +333,7 @@
     exercises: exercisesOn,
     setExercises: (on) => { try { localStorage.setItem(EX_KEY, on ? '1' : '0'); } catch (e) { /* private mode */ } if (lang !== 'en') location.reload(); },
     t: (x) => translate(String(x)),
+    dec: (s) => decFix(String(s)),
     flag,
     set: (code) => { if (!valid(code) || code === lang) return; store.set(code); location.reload(); },
   };

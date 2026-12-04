@@ -29,7 +29,7 @@ try:
             page.locator('.fchip').nth(1).click(); page.wait_for_selector('#f-b_1-load', state='visible'); page.wait_for_timeout(300)
             check('four exercises, Row second', [n[:3] for n in names(page)] == ['ben', 'row', 'squ', 'cur'], names(page))
             card = page.locator('.ex:not(.off)').first
-            card.locator('.ex-x').click(); page.wait_for_selector('.ex:not(.off) .ex-rm:not([hidden])')
+            card.locator('.ex-menu-btn').click(); card.locator('.ex-x').click(); page.wait_for_selector('.ex:not(.off) .ex-rm:not([hidden])')
             g = page.evaluate("""() => { const c = document.querySelector('.ex:not(.off)'); const r = c.querySelector('.ex-rm').getBoundingClientRect(); const b = c.querySelector('.ex-brief').getBoundingClientRect(); const h = c.querySelector('.ex-head').getBoundingClientRect();
                 return { rmTop: r.top, rmBottom: r.bottom, briefTop: b.top, headBottom: h.bottom }; }""")
             check('the confirm opens under the title', abs(g['rmTop'] - g['headBottom']) < 40, g)
@@ -40,7 +40,7 @@ try:
             check('Keep closes it and keeps the exercise', until(lambda: card.locator('.ex-rm').is_hidden()) and names(page)[1].startswith('row'))
 
             # Replace
-            card.locator('.ex-x').click(); page.wait_for_selector('.ex:not(.off) .ex-rm:not([hidden])')
+            card.locator('.ex-menu-btn').click(); card.locator('.ex-x').click(); page.wait_for_selector('.ex:not(.off) .ex-rm:not([hidden])')
             card.locator('.ex-rm button:has-text("Replace")').click()
             check('Replace opens the exercise list, under the title', until(lambda: card.locator('.ex-replace-pk .pk-search').is_visible()))
             top = lambda sel: page.evaluate("(s) => document.querySelector('.ex:not(.off) ' + s).getBoundingClientRect().top", sel)
@@ -58,7 +58,7 @@ try:
             # a pick that is already in the workout
             page.locator('.fchip').nth(1).click(); page.wait_for_timeout(300)
             card = page.locator('.ex:not(.off)').first
-            card.locator('.ex-x').click(); page.wait_for_selector('.ex:not(.off) .ex-rm:not([hidden])')
+            card.locator('.ex-menu-btn').click(); card.locator('.ex-x').click(); page.wait_for_selector('.ex:not(.off) .ex-rm:not([hidden])')
             card.locator('.ex-rm button:has-text("Replace")').click(); page.wait_for_selector('.ex:not(.off) .ex-replace-pk .pk-search')
             card.locator('.ex-replace-pk .pk-search').fill('squat'); page.wait_for_timeout(500)
             check('your own exercises that are already in today are not offered', card.locator('.ex-replace-pk .pk-item[data-own]').count() == 0, card.locator('.ex-replace-pk .pk-item').all_inner_texts()[:3])
@@ -69,7 +69,7 @@ try:
             # Remove still works
             card = page.locator('.ex:not(.off)').first
             if card.locator('.ex-rm').is_hidden() or card.locator('.ex-rm').count() == 0:
-                card.locator('.ex-x').click(); page.wait_for_selector('.ex:not(.off) .ex-rm:not([hidden])')
+                card.locator('.ex-menu-btn').click(); card.locator('.ex-x').click(); page.wait_for_selector('.ex:not(.off) .ex-rm:not([hidden])')
             card.locator('.ex-rm button:has-text("Remove")').click()
             check('Remove still removes', until(lambda: [n[:3] for n in names(page)] == ['ben', 'squ', 'cur'] and 'Removed Row' in page.inner_text('#toast-text')), names(page))
         errs = session(pw, be, ALICE, s1, width=390); check('no page errors', not errs, errs)
@@ -77,8 +77,8 @@ try:
         be = Backend(); seed(be)
         def s3(page):
             page.wait_for_selector('#today-card .skew', timeout=8000); page.locator('#today-card .skew').first.click()
-            page.wait_for_selector('.ex:not(.off) .ex-x', timeout=8000)
-            page.locator('.ex:not(.off) .ex-x').click(); page.wait_for_selector('.ex:not(.off) .ex-rm:not([hidden])')
+            page.wait_for_selector('.ex:not(.off) .ex-menu-btn', timeout=8000)
+            page.locator('.ex:not(.off) .ex-menu-btn').click(); page.locator('.ex:not(.off) .ex-x').click(); page.wait_for_selector('.ex:not(.off) .ex-rm:not([hidden])')
             t = page.locator('.ex:not(.off) .ex-rm').inner_text().lower()
             check('Dutch: the choices are translated', 'vervang' in t and 'houden' in t or 'laten' in t, t)
         errs = session(pw, be, ALICE, s3, width=390, lang='nl'); check('no page errors (nl)', not errs, errs)
