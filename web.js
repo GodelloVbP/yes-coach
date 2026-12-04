@@ -26,6 +26,12 @@
   };
   // the app addresses data as data/users/<id>/yc/...; the table stores it as yc/... per user
   const strip = (p) => p.replace(/^data\/users\/[^/]+\//, '');
+  // a subscriber hears about a write only when its own document, or a document directly inside its collection, was touched
+  const touches = (l, p) => {
+    if (l.kind === 'doc') return l.path === p;
+    const pre = l.path + '/';
+    return p.startsWith(pre) && !p.slice(pre.length).includes('/');
+  };
   const fire = (l) => {
     if (l.kind === 'doc') { const d = cache.get(l.path); l.cb({ exists: d !== undefined, data: () => clone(d) }); return; }
     const pre = l.path + '/';
@@ -34,7 +40,18 @@
     l.cb({ docs });
   };
   let queued = false;
-  const notify = () => { if (queued) return; queued = true; setTimeout(() => { queued = false; subs.forEach(fire); }, 0); };
+  let changed = new Set(); // paths written since the last round; null means anything may have changed
+  const notify = (p) => {
+    if (p === undefined) changed = null; else if (changed) changed.add(p);
+    if (queued) return;
+    queued = true;
+    setTimeout(() => {
+      queued = false;
+      const paths = changed;
+      changed = new Set();
+      subs.forEach((l) => { if (!paths || [...paths].some((p) => touches(l, p))) fire(l); });
+    }, 0);
+  };
   // network trouble reads as code 'unavailable', which the app retries quietly
   const asError = (e) => {
     const err = new Error((e && e.message) || 'Something went wrong');
@@ -55,9 +72,12 @@
       rows.push(...page);
       if (page.length < 1000) break;
     }
+    // tell only the subscribers whose documents differ from what we held
+    const old = new Map(cache);
     cache.clear();
     rows.forEach((r) => cache.set(r.path, r.data));
-    notify();
+    old.forEach((d, p) => { if (!cache.has(p)) notify(p); });
+    cache.forEach((d, p) => { if (!old.has(p) || JSON.stringify(old.get(p)) !== JSON.stringify(d)) notify(p); });
   };
   const listen = (kind, path, cb, onErr) => { const l = { kind, path, cb, onErr }; subs.add(l); setTimeout(() => fire(l), 0); return () => subs.delete(l); };
   const docRef = (full) => {
@@ -70,16 +90,16 @@
       },
       set: async (d) => {
         cache.set(p, clone(d));
-        notify();
+        notify(p);
         try { await call(sb.from('docs').upsert({ user_id: uid, path: p, data: d, updated_at: new Date().toISOString() }, { onConflict: 'user_id,path' })); } catch (e) { resync().catch(() => {}); throw e; }
       },
       update: async (patch) => {
-        if (cache.has(p)) { cache.set(p, merge(clone(cache.get(p)), clone(patch))); notify(); }
+        if (cache.has(p)) { cache.set(p, merge(clone(cache.get(p)), clone(patch))); notify(p); }
         try { const d = await call(sb.rpc('yc_update', { p_path: p, p_patch: patch })); cache.set(p, d); } catch (e) { resync().catch(() => {}); throw e; }
       },
       delete: async () => {
         cache.delete(p);
-        notify();
+        notify(p);
         try { await call(sb.from('docs').delete().eq('path', p)); } catch (e) { resync().catch(() => {}); throw e; }
       },
       onSnapshot: (cb, onErr) => listen('doc', p, cb, onErr),
@@ -91,7 +111,7 @@
     sb.channel('docs-' + uid)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'docs', filter: 'user_id=eq.' + uid }, (ev) => {
         if (ev.eventType === 'DELETE') { if (ev.old && ev.old.path) cache.delete(ev.old.path); } else if (ev.new && ev.new.path) cache.set(ev.new.path, ev.new.data);
-        notify();
+        notify(ev.eventType === 'DELETE' ? ev.old && ev.old.path : ev.new && ev.new.path);
       })
       .subscribe();
     // catch up after the phone slept or lost signal
