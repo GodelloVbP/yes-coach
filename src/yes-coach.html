@@ -482,6 +482,14 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 .conn-name { flex: 1 1 100%; font-weight: 700; color: var(--ink); }
 .seg-b:hover { background: var(--faint); }
 .seg-b[aria-checked="true"] { background: var(--ink); color: var(--bg); }
+.seg-scroll { display: flex; overflow-x: auto; max-width: none; scrollbar-width: none; }
+.seg-scroll::-webkit-scrollbar { display: none; }
+.seg-scroll .seg-b { flex: none; padding-inline: 0.875rem; }
+.seg-scroll .seg-b[data-g][aria-checked="true"] { background: var(--g); color: var(--on-g); }
+.p-filters[hidden], .p-grid[hidden] { display: none; }
+.prow .p-ch-per { display: block; font-size: var(--t1); font-weight: 500; opacity: 0.8; }
+.p-best { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0; }
+.p-more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--ink-soft); font-weight: 600; }
 .ptabs { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 0.625rem; }
 .ptabs .tab { font-size: 1.5rem; flex: none; min-height: 48px; }
 .pt-div { color: var(--pop); font-family: var(--f-head); font-size: 1.5rem; font-weight: 700; line-height: 1; user-select: none; }
@@ -1031,6 +1039,8 @@ body.fin-open { overflow: hidden; }
 .fd-bar.p i { background: var(--good); }
 .fd-hits { display: flex; flex-direction: column; border: 2px solid var(--ctl); margin-top: -0.5rem; background: var(--paper); }
 .fd-hits[hidden], .fd-amount[hidden] { display: none; }
+.fd-state { padding: 0.625rem 0.75rem; margin: 0; font-weight: 600; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.fd-state p { margin: 0; }
 .fd-hit { display: flex; flex-direction: column; align-items: flex-start; gap: 0.125rem; width: 100%; padding: 0.5rem 0.75rem; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; color: var(--ink); cursor: pointer; font: inherit; }
 .fd-hit:hover, .fd-hit:focus-visible { background: var(--faint); }
 .fd-hit b { font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -1051,16 +1061,20 @@ body.fin-open { overflow: hidden; }
 .fd-amt-row .fd-chip { min-height: 36px; font-size: var(--t1); }
 .fd-chip { min-height: 40px; padding: 0 0.75rem; border: 2px solid var(--ctl); background: var(--paper); color: var(--ink); font-weight: 600; font-size: var(--t2); cursor: pointer; transition: transform 0.2s cubic-bezier(0.3, 1.7, 0.5, 1), background-color 0.15s; }
 .fd-chip span { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.fd-chip[hidden] { display: none; }
+.fd-chip-more { border-style: dashed; color: var(--ink-soft); }
 .fd-chip:hover { background: var(--faint); }
 .fd-chip:active { transform: scale(0.94); }
 .fd-list { display: flex; flex-direction: column; }
 .fd-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 0.75rem; min-height: 52px; padding: 0.375rem 0; border-bottom: 1px solid var(--line); }
 .fd-row-name { font-weight: 700; overflow-wrap: anywhere; }
+.fd-row-copy { grid-column: 1 / -1; justify-self: start; }
 .fd-rough { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .fd-rough .lab { width: 100%; }
 .fd-quick { display: flex; flex-direction: column; gap: 0.5rem; margin-block: 0.75rem; }
 .fd-quick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
 .fd-quick .note { margin: 0; }
+.fd-quick[hidden] { display: none; }
 .fd-partial { margin: 0.5rem 0 0; color: var(--ink-soft); font-weight: 600; }
 .fd-quickrow { background: var(--faint); padding-inline: 0.625rem; }
 .fd-quickrow .icon { grid-row: 1; grid-column: 3; }
@@ -1349,7 +1363,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
   <div class="view" id="v-progress" hidden>
     <div class="prog-wrap in wide">
       <div class="p-filters">
-        <nav class="ptabs" role="tablist" aria-label="Body part" id="ptabs"></nav>
+        <nav class="seg seg-scroll" role="radiogroup" aria-label="Body part" id="ptabs"></nav>
         <div class="seg" role="radiogroup" aria-label="Period" id="prange"></div>
       </div>
       <p class="p-total" id="take">Loading your progress…</p>
@@ -1371,6 +1385,11 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
             <div class="p-head"><h2 id="h-weekly">Volume</h2></div>
             <p class="note" id="weekly-note"></p>
             <div class="chart" id="weekly"></div>
+          </section>
+          <section class="p-sec blk" aria-labelledby="h-mus" id="p-mus-sec" hidden>
+            <div class="p-head"><h2 id="h-mus">Sets per muscle</h2></div>
+            <p class="note" id="mus-note"></p>
+            <ul class="pc-mus" id="p-mus"></ul>
           </section>
           <details class="p-sec blk p-log" id="p-log">
             <summary class="p-head"><h2 id="h-log">Workout log</h2><span class="p-count" id="log-count"></span><span class="p-caret" aria-hidden="true"></span></summary>
@@ -5176,10 +5195,11 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   const rangeBtns = RANGES.map(([days, label, word]) => {
     const b = plainBtn('seg-b', label, 'Show ' + word);
     b.setAttribute('role', 'radio');
-    b.addEventListener('click', () => { S.range = days; renderProgress(); enter($('#p-grid')); });
+    b.addEventListener('click', () => { S.range = days; local.set('yc-prog-range', days); renderProgress(); enter($('#p-grid')); });
     $('#prange').append(b);
     return [days, b];
   });
+  { const kept = local.get('yc-prog-range'); if (RANGES.some((r) => r[0] === kept)) S.range = kept; } // the period you chose last time
   const paintRange = () => rangeBtns.forEach(([days, b]) => b.setAttribute('aria-checked', String(days === S.range)));
 
   // ---- chart parts shared by the line chart and the volume chart
@@ -5263,6 +5283,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   };
   // the period at a glance: a square per day, filled on days you trained (in the body part's color when a tab is picked).
   // One month shows as a calendar with dates; longer periods as a strip with a column per week.
+  // Monday to Sunday initials in the person's language: the day names come from the dictionary and the date formatting
+  const WEEKDAY_INITIALS = () => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => T(d).charAt(0).toUpperCase());
   const drawDays = (rows) => {
     if (!d3.select) return later(drawDays, rows);
     const box = $('#p-days');
@@ -5307,7 +5329,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       const W = 7 * cell + 6 * gap;
       const H = top + weeks * (cell + gap) - gap;
       svg = d3.select(box).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img');
-      ['M', 'T', 'W', 'T', 'F', 'S', 'S'].forEach((t, i) => svg.append('text').attr('x', i * (cell + gap) + cell / 2).attr('y', 12).attr('text-anchor', 'middle').text(t));
+      WEEKDAY_INITIALS().forEach((t, i) => svg.append('text').attr('x', i * (cell + gap) + cell / 2).attr('y', 12).attr('text-anchor', 'middle').text(t));
       for (let w = 0; w < weeks; w += 1) for (let d = 0; d < 7; d += 1) cellAt(addDays(start, w * 7 + d), d * (cell + gap), top + w * (cell + gap), cell);
     } else {
       // columns are weeks, rows Monday to Sunday, with a month name over the week the month starts in
@@ -5319,7 +5341,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       const W = left + weeks * (cell + gap) - gap;
       const H = top + 7 * (cell + gap) - gap;
       svg = d3.select(box).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img');
-      if (left) [['M', 0], ['W', 2], ['F', 4]].forEach(([t, i]) => svg.append('text').attr('x', 0).attr('y', top + i * (cell + gap) + cell / 2 + 4).text(t));
+      if (left) [[WEEKDAY_INITIALS()[0], 0], [WEEKDAY_INITIALS()[2], 2], [WEEKDAY_INITIALS()[4], 4]].forEach(([t, i]) => svg.append('text').attr('x', 0).attr('y', top + i * (cell + gap) + cell / 2 + 4).text(t));
       let lastLab = -99;
       for (let w = 0; w < weeks; w += 1) {
         const mon = addDays(start, w * 7);
@@ -5489,7 +5511,9 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       const nm = h('span', 'p-name', r.exercise);
       if (r.pr) { const pb = h('span', 'p-pr', 'PR'); pb.title = 'Personal record'; nm.append(' ', pb); }
       if (r.e1rm != null) line.append(h('span', 'p-e1', 'e1RM ' + num(r.e1rm) + ' kg'));
-      b.append(nm, line, spark(r), h('span', 'p-ch' + (r.trend ? ' ' + r.trend : ''), r.trend ? TREND_MARK[r.trend] + r.changeLabel : ''));
+      const ch = h('span', 'p-ch' + (r.trend ? ' ' + r.trend : ''), r.trend ? TREND_MARK[r.trend] + r.changeLabel : '');
+      if (r.trend) ch.append(h('small', 'p-ch-per', S.range ? 'in ' + RANGES.find((x) => x[0] === S.range)[1] : 'all time')); // the change is over the chosen period
+      b.append(nm, line, spark(r), ch);
       b.setAttribute('aria-label', r.exercise + (r.pr ? ', new personal record' : '') + '. Latest best set ' + r.latestLabel + (r.e1rm != null ? ', estimated one-rep max ' + num(r.e1rm) + ' kg' : '') + (r.sessions > 1 ? ', best ' + r.bestLabel + ', trend ' + TREND_WORD[r.trend] + ' ' + r.changeLabel + ' over ' + r.sessions + ' workouts' : ', one workout in this period') + '. ' + (open ? 'Hide' : 'Show') + ' chart');
       b.addEventListener('click', () => { S.picked = open ? null : r.exercise; drawList(all); });
       box.append(b);
@@ -5563,7 +5587,10 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const key = loaded ? (S.metric === 'est' ? 'est' : 'load') : row.unit === 'bw' ? 'reps' : 'assist';
     const m = METRICS[key];
     if (loaded) det.append(radioTabs('Chart', [['load', 'Heaviest set'], ['est', 'Est. strength']], key, (k) => { S.metric = k; drawList(); }));
-    det.append(h('p', 'note', (row.sessions > 1 ? 'Best in this period: ' + row.bestLabel + '. ' : '') + (m.note || '') + (key === 'est' && row.unit === 'stack' ? ' Pin numbers only compare on the same machine.' : '') + ' The dashed line is the trend, so one good or bad day does not decide the change.'));
+    // the best set is a number to read at a glance, not a sentence
+    if (row.sessions > 1) { const best = h('div', 'p-best'); const w = h('span', 'p-st'); w.append(h('b', '', row.bestLabel), h('span', '', 'Best set in this period')); best.append(w); det.append(best); }
+    const note = (m.note || '') + (key === 'est' && row.unit === 'stack' ? ' Pin numbers only compare on the same machine.' : '');
+    if (note.trim()) det.append(h('p', 'note', note.trim()));
     const box = h('div', 'chart');
     det.append(box);
     // a fresh start when earlier numbers no longer compare (new technique, other machine, bad-form history)
@@ -5579,9 +5606,12 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       b.addEventListener('click', () => setTrend(null));
       fresh.append(h('span', 'note', 'Trend counts only workouts from ' + dm(e.trend_since) + '.'), b);
     } else {
+      // rarely needed, so it waits behind a tap
+      const more = h('details', 'p-more');
       const b = btn('skew small', 'Start a new trend from ' + dm(row.latestDate));
       b.addEventListener('click', () => setTrend(row.latestDate));
-      fresh.append(b, h('span', 'note', 'Use this when earlier numbers do not compare, such as after fixing your form.'));
+      more.append(h('summary', '', 'Trend options'), b, h('p', 'note', 'Use this when earlier numbers do not compare, such as after fixing your form.'));
+      fresh.append(more);
     }
     const pts = row.series.map((p) => ({ date: p.date, top: m.top(p), label: m.label ? m.label(p) : key === 'est' && p.est != null ? '≈' + num(Math.round(p.est)) + (row.unit === 'stack' ? '' : ' kg') : p.label, sets: p.sets })).filter((p) => p.top != null);
     if (pts.length < 2) box.append(h('div', 'empty', pts.length ? 'One workout in this period. A chart needs two.' : 'No workouts in this period.'));
@@ -5591,6 +5621,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
 
   // ---- one volume chart: working sets by body part per week (or per month for long periods), sessions under each bar
   const GROUP_ABBR = { Back: 'B', Chest: 'C', Shoulders: 'S', Arms: 'A', Legs: 'L', Core: 'Co', Other: 'O' };
+  // the letters in the bars and the legend, from the dictionary ("Back initial"), so they match the translated group name
+  const abbrOf = (g) => (GROUP_ABBR[g] ? (window.YC_I18N && window.YC_I18N.t(g + ' initial')) || GROUP_ABBR[g] : g[0]);
   const nextMonth = (iso) => { const d = parse(iso); d.setUTCMonth(d.getUTCMonth() + 1); return d.toISOString().slice(0, 10); };
   const drawVolume = (all) => {
     if (!d3.select) return later(drawVolume, all);
@@ -5613,7 +5645,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     rows.forEach((r) => { const o = data[idx.get(binOf(r.date))]; if (o) { o[r.group] += 1; o.total += 1; o.days.add(r.date); } });
     const binName = (b) => (monthly ? MON[Number(b.slice(5, 7)) - 1] + (b.slice(5, 7) === '01' || b === bins[0] ? ' ’' + b.slice(2, 4) : '') : fmtDay(parse(b)));
     const legend = h('div', 'legend');
-    groups.forEach((g) => { const it = h('span'); const sw = h('i'); sw.style.background = SER[g] || SER.Other; it.append(sw, (GROUP_ABBR[g] || g[0]) + ' ' + g); legend.append(it); });
+    groups.forEach((g) => { const it = h('span'); const sw = h('i'); sw.style.background = SER[g] || SER.Other; it.append(sw, abbrOf(g) + ' ' + T(g)); legend.append(it); });
     box.append(legend);
     const H = 250, mt = 22, mr = 8;
     const svg = chartSvg(box, H, 'Working sets per ' + per + ': ' + data.map((d) => binName(d.bin) + (d.bin === now ? ' (so far)' : '') + ', ' + d.total + ' sets in ' + d.days.size + ' workouts').join('; '));
@@ -5641,12 +5673,12 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
         const hgt = Math.max(0, y(acc) - y1 - 2);
         tipEvents(svg.append('rect').attr('x', x(d.bin)).attr('y', y1).attr('width', bw).attr('height', hgt).attr('fill', SER[g] || SER.Other), box,
           (ev) => showTip(box, ev, (monthly ? '' : 'Week of ') + binName(d.bin) + (d.bin === now ? ' (so far)' : ''), groups.filter((k) => d[k]).map((k) => ({ color: SER[k], text: k + ' ' + d[k] + ' sets' })).concat([{ text: plural(d.days.size, 'workout') }])));
-        if (hgt >= 16 && bw >= 22) svg.append('text').attr('class', 'seg-lab').attr('x', mid(d.bin)).attr('y', y1 + hgt / 2 + 4).attr('text-anchor', 'middle').attr('style', 'fill: var(--bg)').attr('pointer-events', 'none').text((GROUP_ABBR[g] || g[0]) + (bw >= 34 ? ' ' + n : ''));
+        if (hgt >= 16 && bw >= 22) svg.append('text').attr('class', 'seg-lab').attr('x', mid(d.bin)).attr('y', y1 + hgt / 2 + 4).attr('text-anchor', 'middle').attr('style', 'fill: var(--bg)').attr('pointer-events', 'none').text(abbrOf(g) + (bw >= 34 ? ' ' + n : ''));
         acc += n;
       });
       if (d.total && totalFits) svg.append('text').attr('class', 'val-lab').attr('x', mid(d.bin)).attr('y', y(acc) - 6).attr('text-anchor', 'middle').text(String(d.total));
     });
-    $('#weekly-note').textContent = 'Working sets by body part, ' + rangeWord() + '.' + (counts ? (monthly ? ' Workouts per month are listed below the bars.' : ' Workouts per week are listed below the bars.') : ' Tap a bar for workouts.');
+    $('#weekly-note').textContent = 'Working sets by body part, ' + rangeWord() + '.' + (counts ? '' : ' Tap a bar for workouts.');
   };
 
   const fillTable = (tbl, rows, cols, build) => {
@@ -5668,12 +5700,53 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (!(S.loaded.sessions && S.loaded.exercises)) { $('#take').textContent = 'Loading your progress…'; return; }
     const rows = flatten();
     paintPtabs(rows);
-    tidyDividers();
+    // before the first logged set there is one message and nothing to filter or chart
+    const none = !rows.some(isWork);
+    $('.p-filters').hidden = none;
+    $('#p-grid').hidden = none;
+    if (none) { const t = $('#p-tiles'); t.replaceChildren(); t.hidden = true; $('#take').textContent = 'Nothing logged yet. Progress shows up after your first ticked set.'; return; }
     const lifts = progressRows(rangeFrom());
     fillTotals(rows, lifts.filter(inGroup));
     drawList(lifts);
     drawVolume(rows);
+    drawMuscles();
     drawTables(rows);
+  };
+  // ---- hard sets per muscle per week from what you logged: the counting of the plan check (plancheck.js), a set is 1 for the muscles it mainly trains and 0.5 for the ones it helps; warm-ups are left out
+  const drawMuscles = () => {
+    const PC = window.YC_PLANCHECK;
+    const sec = $('#p-mus-sec');
+    const list = $('#p-mus');
+    list.replaceChildren();
+    const from = rangeFrom();
+    const total = {};
+    let first = '';
+    Object.values(S.sessions).forEach((sess) => {
+      if (!sess || sess.date < from) return;
+      Object.values(sess.sets || {}).forEach((st) => {
+        if (!st || !isDone(st) || !countsAsWork(st)) return;
+        const e = S.exercises[st.ex];
+        if (!e || e.unit === 'min' || (e.category && e.category !== 'strength')) return;
+        const m = PC ? PC.describe(planLookup('ex:' + st.ex)).muscles : {};
+        Object.keys(m).forEach((k) => { total[k] = (total[k] || 0) + m[k]; });
+        if (!first || sess.date < first) first = sess.date;
+      });
+    });
+    const have = PC ? PC.MAJOR.concat(PC.SMALL).filter((k) => total[k] > 0) : [];
+    sec.hidden = !have.length;
+    if (!have.length) return;
+    // a week is counted from the first logged week when that is later than the start of the period, as the headline counts do
+    const weeks = Math.max(1, (dayNum(today()) - dayNum(first > from ? first : from || first)) / 7);
+    $('#mus-note').textContent = 'Hard sets a week, ' + rangeWord() + '. A helping muscle counts half.';
+    const p = profile();
+    const band = PC.bandsFor(p.experience, p.goal);
+    have.sort((a, b) => total[b] - total[a]).forEach((k) => {
+      const per = Math.round((total[k] / weeks) * 10) / 10;
+      const b = PC.MAJOR.includes(k) ? band.major : band.small;
+      const li = h('li', per < b[0] ? 'low' : per > b[1] * 1.25 ? 'high' : '');
+      li.append(h('span', '', PC.MUSCLE_NAME[k]), h('b', '', num(per)), h('span', 'note', b[0] + '–' + b[1]));
+      list.append(li);
+    });
   };
   // the body-part tabs follow your log: a tab appears once you train that body part (cable crunches bring Core)
   let tabKey = '';
@@ -5685,19 +5758,18 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     tabKey = key;
     const nav = $('#ptabs');
     nav.replaceChildren();
-    ['All'].concat(have).forEach((g, i) => {
-      if (i) { const d = h('span', 'pt-div', '|'); d.setAttribute('aria-hidden', 'true'); nav.append(d); }
-      const b = h('button', 'tab', g);
+    ['All'].concat(have).forEach((g) => {
+      const b = h('button', 'seg-b', g);
       b.type = 'button';
-      b.setAttribute('role', 'tab');
+      b.setAttribute('role', 'radio');
       b.dataset.ptab = g;
       if (g !== 'All') b.dataset.g = g;
-      b.setAttribute('aria-selected', String(g === S.ptab));
+      b.setAttribute('aria-checked', String(g === S.ptab));
       nav.append(b);
     });
+    const on = nav.querySelector('[aria-checked="true"]'); // one row that scrolls: keep the chosen chip in view
+    if (on) nav.scrollLeft = Math.max(0, on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2);
   };
-  // a divider only between two tabs on the same line, never dangling at the start or end of a wrapped line
-  const tidyDividers = () => $$('#ptabs .pt-div').forEach((d) => { d.style.visibility = ''; const a = d.previousElementSibling; const b = d.nextElementSibling; if (a && b && a.offsetTop !== b.offsetTop) d.style.visibility = 'hidden'; });
   $('#ptabs').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-ptab]');
     if (!b || b.dataset.ptab === S.ptab) return;
@@ -6349,11 +6421,10 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   const copyable = (date) => entriesOf(date).filter(([, e]) => !e.quick);
   const paintQuick = () => {
     $('#fd-yday').hidden = !(S.fday <= today() && !copyable(S.fday).length && copyable(addDays(S.fday, -1)).length);
+    $('#fd-quick').hidden = $('#fd-yday').hidden; // nothing in it: no empty gap under the meter
   };
-  const copyYesterday = async () => {
-    const date = S.fday;
-    const src = copyable(addDays(date, -1));
-    if (!src.length) return;
+  // entries copied to a day as new entries (now, without the connector mark); returns the ids, or null when the save failed
+  const copyEntries = async (src, date) => {
     const base = Date.now();
     const add = {};
     src.forEach(([, e], i) => {
@@ -6369,8 +6440,21 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     try {
       if (had) await foodRef(date).update({ entries: add });
       else await foodRef(date).set({ date, entries: add });
-    } catch (err) { showToast('Not saved. Check your connection.', null); return; }
-    showToast('Copied yesterday’s food.', () => dropEntries(Object.keys(add), date));
+    } catch (err) { showToast('Not saved. Check your connection.', null); return null; }
+    return Object.keys(add);
+  };
+  const copyYesterday = async () => {
+    const date = S.fday;
+    const src = copyable(addDays(date, -1));
+    if (!src.length) return;
+    const ids = await copyEntries(src, date);
+    if (ids) showToast('Copied yesterday’s food.', () => dropEntries(ids, date));
+  };
+  const copyToToday = async (id) => {
+    const src = entriesOf(S.fday).filter(([k]) => k === id);
+    if (!src.length) return;
+    const ids = await copyEntries(src, today());
+    if (ids) showToast('Copied to today.', () => dropEntries(ids, today()));
   };
   $('#fd-yday').addEventListener('click', copyYesterday);
 
@@ -6402,6 +6486,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     $('#fd-body').classList.toggle('fd-plain', !showCal());
     $('#fd-off').hidden = showCal();
     $('#fd-next').disabled = S.fday >= today();
+    (window.requestIdleCallback || setTimeout)(warmFoodDb); // the tables load while the person looks at the day
     paintAskCal();
     paintMeter();
     paintQuick();
@@ -6477,6 +6562,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       }
       row.append(nameEl, h('span', 'fd-row-kcal', cal && isN(e.kcal) ? big(e.kcal) + ' kcal' : ''), x);
       if (mac) row.append(h('span', 'fd-row-mac', mac));
+      if (S.fday !== today()) row.append(plainBtn('textbtn fd-row-copy', 'Copy to today', 'Copy ' + e.name + ' to today', () => copyToToday(id))); // another day: one tap puts it on today
       // a meal with several foods stays one line; what is in it opens underneath
       const items = (Array.isArray(e.items) ? e.items : []).map((i, idx) => [i, idx]).filter(([i]) => i && typeof i === 'object' && typeof i.name === 'string');
       if (items.length > 1) {
@@ -6508,7 +6594,9 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   // what counts as a drink, counted in millilitres (the same words as the connector)
   const DRINK_RE = /^(melk|milk|karnemelk|drank|drink|juice|sap|smoothie|shake|koffie|coffee|thee|tea)\b/; // the first word of the name: "Melk volle" is a drink, "Tarwebrood wit melk" is bread
   const NOT_DRINK_RE = /poeder|powder|gecondenseerd|condensed|ijs|ice cream|pudding|vla|cake|koek|bar\b|reep/;
+  // a failed fetch is not kept: the next search (or Try again) asks again
   const loadFoodDb = () => fdbLoad || (fdbLoad = Promise.all((window.YC_FOOD_FILES || ['foods-nevo.json', 'foods-usda.json', 'portions-nevo.json']).map((u) => fetch(vq(u)).then((r) => (r.ok ? r.json() : null)).catch(() => null))).then((docs) => {
+    if (docs.some((d) => !d)) throw new Error('food tables');
     const items = [];
     const srcs = new Set();
     let portie = null;
@@ -6526,7 +6614,9 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     });
     FDB = { items, srcs, portie, byKey: new Map(items.map((it) => [it.src + ':' + it.ref, it])) };
     return FDB;
-  }));
+  }).catch((err) => { fdbLoad = null; throw err; }));
+  // start loading before the first keystroke: when the Food tab is idle, and when the search field gets focus
+  const warmFoodDb = () => { if (!FDB && !fdbLoad) loadFoodDb().catch(() => {}); };
   // NEVO names carry details as text ("m suiker verrijkt m calcium en vitamines"); show them as tags and keep the name short
   const NAME_FLAGS = [
     [/\s*\b(verrijkt|fortified) (m|w|met|with)\b.*$/i, 'Fortified', 'plain'],
@@ -6731,7 +6821,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   // closing the card also drops its history entry, so the back button never has to be pressed twice
   const closeCard = () => { hideCard(); if (history.state && history.state.fdCard) { try { history.back(); } catch (e) { /* sandboxed preview */ } } };
   window.addEventListener('popstate', () => { if (!$('#fd-form').hidden) hideCard(); });
-  $('#fd-cancel').addEventListener('click', () => { closeCard(); $('#fd-name').focus(); });
+  $('#fd-cancel').addEventListener('click', () => { closeCard(); FD.quiet = true; $('#fd-name').focus(); FD.quiet = false; }); // focus without the recents list: it would move the page under the next tap
   $('#fd-adjust').addEventListener('click', () => { const open = $('#fd-nums').hidden; $('#fd-nums').hidden = !open; $('#fd-adjust').setAttribute('aria-expanded', String(open)); });
   ['#fd-kcal', '#fd-p', '#fd-c', '#fd-f'].forEach((sel) => $(sel).addEventListener('input', () => { paintResult(); FD.rough = false; $$('#fd-rough .fd-chip').forEach((c) => c.setAttribute('aria-pressed', 'false')); }));
   // a rough guess: three sizes with a typical amount of protein, marked with a ~ afterwards
@@ -6766,8 +6856,15 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const slug = FD.customRef || ownSlug(name);
     const fail = (text, sel) => { msg.textContent = text; if (sel) $(sel).focus(); };
     if (!name || !slug) { fail('Give it a name with letters or numbers.', '#fd-own-name'); return; }
-    const macro = [['p', '#fd-p', 'protein'], ['c', '#fd-c', 'carbs'], ['f', '#fd-f', 'fat']].find(([k]) => v[k] == null || Number.isNaN(v[k]) || v[k] > 100);
-    if (macro) { fail('Enter ' + macro[2] + ' per 100 ' + u + ', from 0 to 100.', macro[1]); return; }
+    ['p', 'c', 'f'].forEach((k) => { if (v[k] == null) v[k] = 0; }); // an empty protein, carbs or fat is 0 (the field says so)
+    // one whole sentence per nutrient, so each is translated as it is said in that language
+    const MACRO_ERR = {
+      p: { g: 'Enter protein per 100 g, from 0 to 100.', ml: 'Enter protein per 100 ml, from 0 to 100.' },
+      c: { g: 'Enter carbs per 100 g, from 0 to 100.', ml: 'Enter carbs per 100 ml, from 0 to 100.' },
+      f: { g: 'Enter fat per 100 g, from 0 to 100.', ml: 'Enter fat per 100 ml, from 0 to 100.' },
+    };
+    const macro = [['p', '#fd-p'], ['c', '#fd-c'], ['f', '#fd-f']].find(([k]) => Number.isNaN(v[k]) || v[k] < 0 || v[k] > 100);
+    if (macro) { fail(MACRO_ERR[macro[0]][u], macro[1]); return; }
     if (v.p + v.c + v.f > 105) { fail('Protein, carbs and fat together cannot be more than 100 g in 100 ' + u + '.', '#fd-p'); return; }
     if (Number.isNaN(v.kcal) || (v.kcal != null && v.kcal > 900)) { fail('Calories per 100 ' + u + ' must be a number up to 900.', '#fd-kcal'); return; }
     if (v.kcal == null) { if (showCal()) { fail('Fill in the calories (kcal) per 100 ' + u + '.', '#fd-kcal'); return; } v.kcal = Math.round(4 * v.p + 4 * v.c + 9 * v.f); } // hidden calories: worked out from the macros
@@ -6781,7 +6878,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     S.rootRef.collection('myfoods').doc(id).set(doc).catch(() => showToast('Food not saved. Check your connection.', null));
     FD.customRef = null;
     pickFood({ it: ownItemOf(doc), label: name, full: name }); // straight on to how much you had
-    $('#fd-card-title').append(h('span', 'note', (old ? 'Updated. ' : 'Saved. ') + 'How much did you have? Or Cancel: it stays saved.'));
+    $('#fd-card-title').append(h('span', 'note', old ? 'Updated. How much?' : 'Saved. How much?'));
     showToast((old ? 'Updated ' : 'Saved ') + name + '. It shows first in search.', null);
   };
   const forgetOwn = (it) => {
@@ -6891,7 +6988,41 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (it.type === 'Grains') return /\b(gekookt|bereid|cooked|boiled)\b/.test(n) ? [180, 240, 300] : [30, 50, 80];
     if (it.type === 'Sauces and soups') return /\b(soep|soup)\b/.test(n) ? PORTIONS.Soups : PORTIONS.Sauces;
     if (it.type === 'Plant-based' && /yog/.test(n)) return PORTIONS.Dairy;
-    return PORTIONS[it.type] || [50, 100, 200];
+    const sizes = PORTIONS[it.type] || [50, 100, 200];
+    // a group's size is for its usual food (cooked beans 240 g); hummus, peanut butter or fried tofu in the same group are far denser: no big guess for those
+    if (sizes[1] > 150 && it.kcal > 150 && !['Meals', 'Restaurant', 'Fast food'].includes(it.type)) return [50, 100, 200];
+    return sizes;
+  };
+  // Portions from the tables are only trusted inside a sane band for the food group: a turkey comes as 3375 g, crisps as 1 g,
+  // a bulk bag as 300 g. The band is half the small size to 2.5 times the large size of PORTIONS (drinks: 40 to 750 ml, typical 200).
+  // Outside it the portion is not offered, and a food with nothing sane left starts at its group's medium size (100 g for meat).
+  const saneBand = (it, n) => {
+    if (it.drink) return { lo: 40, hi: 750, typ: 200 };
+    const s = portionsFor(it, n);
+    return s ? { lo: s[0] * 0.5, hi: s[2] * 2.5, typ: s[1] } : null;
+  };
+  // the Dutch household words of the portion tables, in English (the dictionary translates them from there)
+  const HOUSEHOLD = {
+    stuks: 'piece', stuk: 'piece', stukje: 'piece', snee: 'slice', plak: 'slice', plakje: 'slice', schijf: 'slice', eetlepel: 'tablespoon', theelepel: 'teaspoon', dessertlepel: 'dessert spoon',
+    opscheplepel: 'serving spoon', groentelepel: 'serving spoon', aardappellepel: 'serving spoon', sauslepel: 'ladle', kopje: 'cup', beker: 'mug', glas: 'glass', waterglas: 'glass', limonadeglas: 'glass',
+    longdrinkglas: 'tall glass', wijnglas: 'wine glass', bierglas: 'beer glass', handje: 'handful', kinderhandje: 'small handful', portie: 'portion', schaaltje: 'small bowl', soepbord: 'soup bowl',
+    zakje: 'bag', uitdeelzakje: 'small bag', familiezak: 'family bag', reep: 'bar', broodje: 'roll', bolletje: 'roll', blikje: 'can', flesje: 'bottle', punt: 'wedge', slok: 'sip', blokje: 'cube',
+    pakje: 'pack', verpakking: 'pack', portieverpakking: 'single pack', beschuit: 'rusk', cracker: 'cracker', heel: 'whole',
+  };
+  const HH_SIZE = { klein: 'small', kleine: 'small', middel: 'medium', middelgrote: 'medium', gemiddeld: 'medium', groot: 'large', grote: 'large' };
+  // "stuks gemiddeld (zonder schil)" -> "medium piece"; "voor 1 snee" -> "for 1 slice"; qualifiers in brackets are dropped to keep chips short
+  const householdName = (m) => {
+    let t = String(m).toLowerCase().replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+    let lead = '';
+    const pre = /^voor (\d+) /.exec(t);
+    if (pre) { t = t.slice(pre[0].length); lead = T('for') + ' ' + pre[1] + ' '; }
+    const [w0, w1] = t.split(' ');
+    const w = w0.split('/')[0];
+    const word = HOUSEHOLD[w];
+    if (!word) return lead + t.slice(0, 24);
+    const size = HH_SIZE[w1];
+    const full = size && ['piece', 'slice'].includes(word) ? size + ' ' + word : word;
+    return lead + T(full);
   };
   const measureScore = (m, it, g) => {
     const t = m.toLowerCase();
@@ -6926,21 +7057,30 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     let official = null;
     if (rp && rp.length) {
       // the everyday measure first: a whole piece, a normal slice, a glass, a portion; spoons and sips last
-      const ranked = rp.map((m, i) => [measureScore(m[0], it, m[1]), i, m]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map((x) => x[2]);
+      // Only portions inside the sane band count; of those the best household measure wins and, between equals, the one nearest a typical serving.
+      const band = saneBand(it, n);
+      const near = (g) => (band ? Math.abs(Math.log(g / band.typ)) : 0);
+      const scored = rp.map((m, i) => [measureScore(m[0], it, m[1]), i, m]).filter(([, , m]) => m[1] > 0 && (!band || (m[1] >= band.lo && m[1] <= band.hi)));
+      const good = scored.filter((x) => x[0] > 2); // a pinch or a teaspoon is only the start amount when nothing else fits
+      const ranked = (good.length ? good : scored).sort((a, b) => b[0] - a[0] || near(a[2][1]) - near(b[2][1]) || a[1] - b[1]).map((x) => x[2]);
       const top = ranked[0];
-      const countable = /^(stuks|stuk\b|stukje|snee|plak|plakje|kapje|heel|portie|broodje|bolletje|reep|blokje)/i.test(top[0]);
-      const spoons = /^(opscheplepel|groentelepel|aardappellepel)/i.test(top[0]);
-      const lab = (m) => (/^voor\b/i.test(m) ? m : '1 ' + m);
-      official = countable ? [1, 2, 3].map((k) => [k === 1 ? lab(top[0]) : k + ' × ' + top[0], top[1] * k])
-        : spoons ? [2, 4, 6].map((k) => [k + ' × ' + top[0], top[1] * k]) : [[lab(top[0]), top[1]]];
-      if (spoons) official.splice(1, 0, official.splice(1, 1)[0]);
-      ranked.slice(1).forEach((m) => { if (official.length < 7) official.push([lab(m[0]), m[1]]); });
+      if (top) {
+        const countable = /^(stuks|stuk\b|stukje|snee|plak|plakje|kapje|heel|portie|broodje|bolletje|reep|blokje)/i.test(top[0]);
+        const spoons = /^(opscheplepel|groentelepel|aardappellepel)/i.test(top[0]);
+        const lab = (m) => (/^voor\b/i.test(m) ? householdName(m) : '1 ' + householdName(m));
+        const topName = householdName(top[0]);
+        official = countable ? [1, 2, 3].map((k) => [k === 1 ? lab(top[0]) : k + ' × ' + topName, top[1] * k])
+          : spoons ? [2, 4, 6].map((k) => [k + ' × ' + topName, top[1] * k]) : [[lab(top[0]), top[1]]];
+        if (spoons) official.splice(1, 0, official.splice(1, 1)[0]);
+        ranked.slice(1).forEach((m) => { if (official.length < 7 && !official.some((o) => o[0] === lab(m[0]))) official.push([lab(m[0]), m[1]]); });
+      }
     }
     const pcs = it.drink || official ? null : piecesFor(it, n);
     const slm = it.drink || pcs || official || it.src === 'own' ? null : portionsFor(it, n);
     const sz = official ? [] : sizes;
     const start = official ? (/^4 × /.test(official[1] ? official[1][0] : '') ? official[1][1] : official[0][1]) : pcs ? pcs[0][1] : slm ? slm[1] : !it.drink ? 100 : /\b(koffie|coffee|thee|tea|espresso)\b/.test(n) ? 125 : sizes[0][0] === 'Beer glass' ? 250 : it.type === 'Alcohol' ? 125 : 200;
-    const startLabel = official ? (/^4 × /.test(official[1] ? official[1][0] : '') ? official[1][0] : official[0][0]) : pcs ? pcs[0][0] : slm ? 'Medium' : it.drink ? ((sizes.find((x) => x[1] === start) || [''])[0]) : '';
+    // the table sizes are Yes Coach's own guess for foods without a real portion; USDA rows say so
+    const startLabel = official ? (/^4 × /.test(official[1] ? official[1][0] : '') ? official[1][0] : official[0][0]) : pcs ? pcs[0][0] : slm ? (it.src === 'usda' ? 'Estimate' : 'Medium') : it.drink ? ((sizes.find((x) => x[1] === start) || [''])[0]) : '';
     return { official, pcs, slm, sz, start, startLabel };
   };
   // your own portion sizes for a food, saved by you or by the connected AI: [[name, grams], ...]
@@ -6999,6 +7139,18 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const sync = () => $$('.fd-chip', row).forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.g === String(Number(inp.value)))));
     inp.addEventListener('input', sync);
     sync();
+    // three sizes show, the rest wait behind "More sizes" (also when the amount in the field is one of them)
+    const chips = $$('.fd-chip', row);
+    if (chips.length > 3) {
+      const rest = chips.slice(3);
+      rest.forEach((c) => { c.hidden = true; });
+      const more = h('button', 'fd-chip fd-chip-more', 'More sizes');
+      more.type = 'button';
+      const open = () => { rest.forEach((c) => { c.hidden = false; }); more.remove(); };
+      more.addEventListener('click', open);
+      row.append(more);
+      if (rest.some((c) => c.getAttribute('aria-pressed') === 'true')) open();
+    }
     // only the sources this food actually came from
     $('#fd-src').textContent = it.src === 'own' ? 'Your own food. The numbers are per 100 ' + it.u + ', as you entered them.'
       : (it.src === 'nevo' ? 'Based on data from NEVO online version 2025/9.0, RIVM, Bilthoven.' : 'Food data: USDA FoodData Central.')
@@ -7017,6 +7169,68 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     return [label ? label + ' · ' : '', num(g), ' ', it.u, ' · P ', num(Math.round((it.p || 0) * k * 10) / 10), ' g', showCal() ? ' · ' + Math.round(it.kcal * k) + ' kcal' : ''].join('');
   };
   const SHOWN = 5;
+  // the two ways out when a food is not in the tables: log it once, or save it as your own
+  const ownRows = (box, q, keepToo) => {
+    const own = h('button', 'fd-hit fd-new fd-once');
+    own.type = 'button';
+    own.append(h('b', '', '+ Log “' + q.trim() + '” once'), h('span', 'fd-mini', 'Calories only, or a rough guess. Not saved.'));
+    own.addEventListener('click', () => {
+      openCard('new', 'Your own food');
+      $('#fd-own-name').value = q.trim();
+      $('#fd-name').value = '';
+      $(showCal() ? '#fd-kcal' : '#fd-p').focus();
+    });
+    const keep = h('button', 'fd-hit fd-new fd-save');
+    keep.type = 'button';
+    keep.append(h('b', '', '+ Save “' + q.trim() + '” as your own food'), h('span', 'fd-mini', 'Numbers from the package. Saved for next time.'));
+    keep.addEventListener('click', () => openCustom({ name: q.trim() }));
+    box.append(...(keepToo ? [keep, own] : [own]));
+  };
+  const showHits = () => { $('#fd-hits').hidden = false; $('#fd-name').setAttribute('aria-expanded', 'true'); };
+  // the tables may still be on their way (or may not come): say so instead of showing nothing
+  const searchNow = (q) => {
+    const box = $('#fd-hits');
+    const p = loadFoodDb();
+    if (!FDB) { box.replaceChildren(h('p', 'fd-state', 'Loading foods…')); showHits(); }
+    p.then(() => { if ($('#fd-name').value === q) paintHits(q); }, () => {
+      if ($('#fd-name').value !== q) return;
+      box.replaceChildren();
+      const retry = btn('skew small', 'Try again');
+      retry.addEventListener('click', () => searchNow(q));
+      const say = h('div', 'fd-state');
+      say.append(h('p', '', 'Could not load the food list.'), retry);
+      box.append(say);
+      ownRows(box, q, false); // a rough entry still works without the tables; saving a food waits for them, so it does not become a duplicate
+      showHits();
+    });
+  };
+  // a food you have used before, as one result row
+  const yoursHit = (r) => {
+    const b = h('button', 'fd-hit');
+    b.type = 'button';
+    const row = h('span', 'fd-tags');
+    row.append(h('span', 'fd-bub mine', 'Yours'), h('span', 'fd-mini', hitLine(r.it, myFoodPortions(r.it))));
+    b.append(h('b', '', r.label), row);
+    b.addEventListener('click', () => pickFood(r));
+    return b;
+  };
+  // an empty search box with focus shows the six foods you use most (they are remembered as yours in yc/myfoods)
+  const showRecents = () => {
+    const q = $('#fd-name').value;
+    if (q.trim() || !$('#fd-form').hidden) return;
+    const ok = (d) => d && typeof d === 'object' && !d.gone && typeof d.food === 'string' && typeof d.name === 'string' && d.name;
+    const paint = () => {
+      if ($('#fd-name').value.trim() || !$('#fd-form').hidden || document.activeElement !== $('#fd-name')) return;
+      const top = Object.values(S.myfoods || {}).filter(ok).sort((x, y) => n0(y.n) - n0(x.n) || n0(y.last) - n0(x.last))
+        .map((d) => { const [src, ref] = String(d.food).split(':'); const it = foodByKey(src, ref); return it ? { it, label: it.disp, full: it.name } : null; })
+        .filter(Boolean).slice(0, 6);
+      const box = $('#fd-hits');
+      if (!top.length) { closeHits(); return; }
+      box.replaceChildren(...top.map(yoursHit));
+      showHits();
+    };
+    if (FDB) paint(); else loadFoodDb().then(paint, () => {});
+  };
   const paintHits = (q) => {
     const box = $('#fd-hits');
     const ql = foldW(q.trim());
@@ -7040,15 +7254,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       b.addEventListener('click', () => { $('#fd-name').value = ''; closeHits(); logMeal(m); });
       box.append(b);
     });
-    remembered.forEach((r) => {
-      const b = h('button', 'fd-hit');
-      b.type = 'button';
-      const row = h('span', 'fd-tags');
-      row.append(h('span', 'fd-bub mine', 'Yours'), h('span', 'fd-mini', hitLine(r.it, myFoodPortions(r.it))));
-      b.append(h('b', '', r.label), row);
-      b.addEventListener('click', () => pickFood(r));
-      box.append(b);
-    });
+    remembered.forEach((r) => box.append(yoursHit(r)));
     mine.forEach((e) => {
       const b = h('button', 'fd-hit');
       b.type = 'button';
@@ -7094,30 +7300,18 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       more.addEventListener('click', () => { const rest = db.slice(SHOWN).flatMap(addGroup); more.replaceWith(...rest); });
       box.append(more);
     }
-    const own = h('button', 'fd-hit fd-new fd-once');
-    own.type = 'button';
-    own.append(h('b', '', '+ Log “' + q.trim() + '” once'), h('span', 'fd-mini', 'Calories only, or a rough guess. Not saved.'));
-    own.addEventListener('click', () => {
-      openCard('new', 'Your own food');
-      $('#fd-own-name').value = q.trim();
-      $('#fd-name').value = '';
-      $(showCal() ? '#fd-kcal' : '#fd-p').focus();
-    });
-    const keep = h('button', 'fd-hit fd-new fd-save');
-    keep.type = 'button';
-    keep.append(h('b', '', '+ Save “' + q.trim() + '” as your own food'), h('span', 'fd-mini', 'Numbers from the package. Saved for next time.'));
-    keep.addEventListener('click', () => openCustom({ name: q.trim() }));
-    box.append(keep, own);
+    if (!db.length && !meals.length && !remembered.length && !mine.length) box.append(h('p', 'fd-state', 'No food found for “' + q.trim() + '”'));
+    ownRows(box, q, true);
     if (db.length) box.append(h('p', 'fd-credit', foodCredit()));
-    box.hidden = false;
-    $('#fd-name').setAttribute('aria-expanded', 'true');
+    showHits();
   };
   $('#fd-name').addEventListener('input', (ev) => {
     clearTimeout(FD.t);
     const q = ev.target.value;
-    if (q.trim().length < 2) { closeHits(); return; }
-    FD.t = setTimeout(() => loadFoodDb().then(() => { if ($('#fd-name').value === q) paintHits(q); }), 120);
+    if (q.trim().length < 2) { if (q.trim()) closeHits(); else showRecents(); return; }
+    FD.t = setTimeout(() => searchNow(q), 120);
   });
+  $('#fd-name').addEventListener('focus', () => { warmFoodDb(); if (!FD.quiet) showRecents(); });
   $('#fd-name').addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeHits(); });
   document.addEventListener('pointerdown', (ev) => { if (!ev.target.closest('#fd-hits') && ev.target !== $('#fd-name')) closeHits(); });
   $('#fd-name').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); const first = $('#fd-hits .fd-hit:not(.fd-meal):not(.fd-more)'); if (first && !$('#fd-hits').hidden) first.click(); } }); // enter picks the first food, it never logs a meal
@@ -7214,9 +7408,13 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (cal) stat(big(avg('kcal')), 'kcal a day');
     stat(big(avg('p')), 'g protein a day');
     if (!cal) stat(big(avg('c')), 'g carbs a day');
-    stat(inRange.length, 'days logged', '/' + span);
+    stat(inRange.length, 'days logged', ' of ' + (S.frange || span)); // "1 of 30 days logged": the whole period, not the days since the first entry
     if (cal && tg.kcal) stat(days.filter((d) => Math.abs(d.kcal - tg.kcal) <= tg.kcal * 0.1).length, 'days within 10% of target');
     else if (!cal && tg.protein) stat(days.filter((d) => d.p >= tg.protein * 0.9).length, 'days at your protein target');
+    // one or two days make a lone bar and no trend: the chart waits for the third logged day
+    const chartOn = days.length >= 3;
+    [$('#fd-metric'), $('#fd-chart-note'), box].forEach((e) => { e.hidden = !chartOn; });
+    if (!chartOn) return;
     const key = cal && S.fmetric !== 'p' ? 'kcal' : 'p';
     if (cal) $('#fd-metric').append(radioTabs('Chart', [['kcal', 'Calories'], ['p', 'Protein']], key, (k) => { S.fmetric = k; paintFoodTrend(); }));
     const tgt = key === 'kcal' ? tg.kcal : tg.protein;

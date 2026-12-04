@@ -9,10 +9,10 @@ SAT = datetime.datetime(2026, 11, 7, 10, 0)
 TONES = """() => [...document.querySelectorAll('.view:not([hidden]) .blk')].filter((b) => b.getClientRects().length)
   .map((b) => ({ id: b.id || b.className, tone: b.dataset.tone, bg: getComputedStyle(b).backgroundColor }))"""
 
-def alternate(page, name):
+def alternate(page, name, need=2):
     page.wait_for_timeout(400)
     t = page.evaluate(TONES)
-    check(name + ': has blocks', len(t) >= 2, t)
+    check(name + ': has blocks', len(t) >= need, t)
     check(name + ': neighbours never share a tint', all(a['tone'] != b['tone'] for a, b in zip(t, t[1:])), t)
     check(name + ': the tints differ on screen', all(a['bg'] != b['bg'] for a, b in zip(t, t[1:])), t)
     return t
@@ -25,7 +25,7 @@ def run(page):
     t = alternate(page, 'Train')
     check('Train: today, the week and the month are three blocks', [x['id'] for x in t] == ['today-card', 'week', 'ahead'], t)
     for tab in ('plan', 'progress', 'food'):
-        page.click('#tab-' + tab); alternate(page, tab)
+        page.click('#tab-' + tab); alternate(page, tab, 0 if tab == 'progress' else 2)  # Progress shows only its one message before the first session
     # a block that appears in between: the turns are worked out again
     page.evaluate("document.querySelector('#fd-meals').hidden = false")
     alternate(page, 'Food with Your meals shown')

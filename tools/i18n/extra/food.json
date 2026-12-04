@@ -1,0 +1,485 @@
+{
+ "Loading foods…": {
+  "nl": "Voedingsmiddelen laden…",
+  "es": "Cargando alimentos…",
+  "de": "Lebensmittel werden geladen…",
+  "fr": "Chargement des aliments…",
+  "it": "Caricamento degli alimenti…"
+ },
+ "Could not load the food list.": {
+  "nl": "De lijst met voedingsmiddelen kon niet worden geladen.",
+  "es": "No se pudo cargar la lista de alimentos.",
+  "de": "Die Lebensmittelliste konnte nicht geladen werden.",
+  "fr": "Impossible de charger la liste des aliments.",
+  "it": "Impossibile caricare l'elenco degli alimenti."
+ },
+ "No food found for “{0}”": {
+  "nl": "Geen voedingsmiddel gevonden voor “{0}”",
+  "es": "No se encontró ningún alimento para “{0}”",
+  "de": "Kein Lebensmittel gefunden für „{0}“",
+  "fr": "Aucun aliment trouvé pour « {0} »",
+  "it": "Nessun alimento trovato per “{0}”"
+ },
+ "Estimate": {
+  "nl": "Schatting",
+  "es": "Estimación",
+  "de": "Schätzung",
+  "fr": "Estimation",
+  "it": "Stima"
+ },
+ "More sizes": {
+  "nl": "Meer maten",
+  "es": "Más tamaños",
+  "de": "Weitere Größen",
+  "fr": "Autres tailles",
+  "it": "Altre porzioni"
+ },
+ "for": {
+  "nl": "voor",
+  "es": "para",
+  "de": "für",
+  "fr": "pour",
+  "it": "per"
+ },
+ "piece": {
+  "nl": "stuk",
+  "es": "pieza",
+  "de": "Stück",
+  "fr": "pièce",
+  "it": "pezzo"
+ },
+ "small piece": {
+  "nl": "klein stuk",
+  "es": "pieza pequeña",
+  "de": "kleines Stück",
+  "fr": "petite pièce",
+  "it": "pezzo piccolo"
+ },
+ "medium piece": {
+  "nl": "middelgroot stuk",
+  "es": "pieza mediana",
+  "de": "mittleres Stück",
+  "fr": "pièce moyenne",
+  "it": "pezzo medio"
+ },
+ "large piece": {
+  "nl": "groot stuk",
+  "es": "pieza grande",
+  "de": "großes Stück",
+  "fr": "grande pièce",
+  "it": "pezzo grande"
+ },
+ "slice": {
+  "nl": "snee",
+  "es": "rebanada",
+  "de": "Scheibe",
+  "fr": "tranche",
+  "it": "fetta"
+ },
+ "small slice": {
+  "nl": "kleine snee",
+  "es": "rebanada pequeña",
+  "de": "kleine Scheibe",
+  "fr": "petite tranche",
+  "it": "fetta piccola"
+ },
+ "medium slice": {
+  "nl": "middelgrote snee",
+  "es": "rebanada mediana",
+  "de": "mittlere Scheibe",
+  "fr": "tranche moyenne",
+  "it": "fetta media"
+ },
+ "large slice": {
+  "nl": "grote snee",
+  "es": "rebanada grande",
+  "de": "große Scheibe",
+  "fr": "grande tranche",
+  "it": "fetta grande"
+ },
+ "tablespoon": {
+  "nl": "eetlepel",
+  "es": "cucharada",
+  "de": "Esslöffel",
+  "fr": "cuillère à soupe",
+  "it": "cucchiaio"
+ },
+ "teaspoon": {
+  "nl": "theelepel",
+  "es": "cucharadita",
+  "de": "Teelöffel",
+  "fr": "cuillère à café",
+  "it": "cucchiaino"
+ },
+ "dessert spoon": {
+  "nl": "dessertlepel",
+  "es": "cucharada de postre",
+  "de": "Dessertlöffel",
+  "fr": "cuillère à dessert",
+  "it": "cucchiaio da dessert"
+ },
+ "serving spoon": {
+  "nl": "opscheplepel",
+  "es": "cucharón",
+  "de": "Servierlöffel",
+  "fr": "cuillère de service",
+  "it": "cucchiaio da portata"
+ },
+ "ladle": {
+  "nl": "sauslepel",
+  "es": "cucharón de salsa",
+  "de": "Saucenlöffel",
+  "fr": "cuillère à sauce",
+  "it": "mestolino"
+ },
+ "cup": {
+  "nl": "kopje",
+  "es": "taza",
+  "de": "Tasse",
+  "fr": "tasse",
+  "it": "tazzina"
+ },
+ "mug": {
+  "nl": "beker",
+  "es": "tazón",
+  "de": "Becher",
+  "fr": "mug",
+  "it": "tazza"
+ },
+ "glass": {
+  "nl": "glas",
+  "es": "vaso",
+  "de": "Glas",
+  "fr": "verre",
+  "it": "bicchiere"
+ },
+ "tall glass": {
+  "nl": "longdrinkglas",
+  "es": "vaso alto",
+  "de": "hohes Glas",
+  "fr": "grand verre",
+  "it": "bicchiere alto"
+ },
+ "wine glass": {
+  "nl": "wijnglas",
+  "es": "copa de vino",
+  "de": "Weinglas",
+  "fr": "verre à vin",
+  "it": "calice di vino"
+ },
+ "beer glass": {
+  "nl": "bierglas",
+  "es": "vaso de cerveza",
+  "de": "Bierglas",
+  "fr": "verre à bière",
+  "it": "bicchiere da birra"
+ },
+ "handful": {
+  "nl": "handje",
+  "es": "puñado",
+  "de": "Handvoll",
+  "fr": "poignée",
+  "it": "manciata"
+ },
+ "small handful": {
+  "nl": "kinderhandje",
+  "es": "puñado pequeño",
+  "de": "kleine Handvoll",
+  "fr": "petite poignée",
+  "it": "piccola manciata"
+ },
+ "portion": {
+  "nl": "portie",
+  "es": "porción",
+  "de": "Portion",
+  "fr": "portion",
+  "it": "porzione"
+ },
+ "small bowl": {
+  "nl": "schaaltje",
+  "es": "cuenco pequeño",
+  "de": "Schälchen",
+  "fr": "petit bol",
+  "it": "ciotolina"
+ },
+ "soup bowl": {
+  "nl": "soepbord",
+  "es": "plato de sopa",
+  "de": "Suppenteller",
+  "fr": "assiette à soupe",
+  "it": "piatto fondo"
+ },
+ "bag": {
+  "nl": "zakje",
+  "es": "bolsa",
+  "de": "Beutel",
+  "fr": "sachet",
+  "it": "sacchetto"
+ },
+ "small bag": {
+  "nl": "uitdeelzakje",
+  "es": "bolsita",
+  "de": "kleine Tüte",
+  "fr": "petit sachet",
+  "it": "sacchettino"
+ },
+ "family bag": {
+  "nl": "familiezak",
+  "es": "bolsa familiar",
+  "de": "Familienpackung",
+  "fr": "sachet familial",
+  "it": "confezione famiglia"
+ },
+ "bar": {
+  "nl": "reep",
+  "es": "barrita",
+  "de": "Riegel",
+  "fr": "barre",
+  "it": "barretta"
+ },
+ "roll": {
+  "nl": "broodje",
+  "es": "panecillo",
+  "de": "Brötchen",
+  "fr": "petit pain",
+  "it": "panino"
+ },
+ "can": {
+  "nl": "blikje",
+  "es": "lata",
+  "de": "Dose",
+  "fr": "canette",
+  "it": "lattina"
+ },
+ "bottle": {
+  "nl": "flesje",
+  "es": "botella",
+  "de": "Flasche",
+  "fr": "bouteille",
+  "it": "bottiglia"
+ },
+ "wedge": {
+  "nl": "punt",
+  "es": "porción triangular",
+  "de": "Stück (Spitze)",
+  "fr": "part",
+  "it": "spicchio"
+ },
+ "sip": {
+  "nl": "slok",
+  "es": "sorbo",
+  "de": "Schluck",
+  "fr": "gorgée",
+  "it": "sorso"
+ },
+ "cube": {
+  "nl": "blokje",
+  "es": "cubito",
+  "de": "Würfel",
+  "fr": "cube",
+  "it": "cubetto"
+ },
+ "pack": {
+  "nl": "pakje",
+  "es": "paquete",
+  "de": "Packung",
+  "fr": "paquet",
+  "it": "confezione"
+ },
+ "single pack": {
+  "nl": "portieverpakking",
+  "es": "envase individual",
+  "de": "Einzelpackung",
+  "fr": "portion individuelle",
+  "it": "monoporzione"
+ },
+ "rusk": {
+  "nl": "beschuit",
+  "es": "tostada holandesa",
+  "de": "Zwieback",
+  "fr": "biscotte",
+  "it": "fetta biscottata"
+ },
+ "cracker": {
+  "nl": "cracker",
+  "es": "cracker",
+  "de": "Cracker",
+  "fr": "cracker",
+  "it": "cracker"
+ },
+ "whole": {
+  "nl": "heel",
+  "es": "entero",
+  "de": "ganz",
+  "fr": "entier",
+  "it": "intero"
+ },
+ "Enter protein per 100 g, from 0 to 100.": {
+  "nl": "Vul eiwit per 100 g in, van 0 tot 100.",
+  "es": "Introduce proteína por 100 g, de 0 a 100.",
+  "de": "Gib Eiweiß pro 100 g ein, von 0 bis 100.",
+  "fr": "Saisis les protéines pour 100 g, de 0 à 100.",
+  "it": "Inserisci proteine per 100 g, da 0 a 100."
+ },
+ "Enter protein per 100 ml, from 0 to 100.": {
+  "nl": "Vul eiwit per 100 ml in, van 0 tot 100.",
+  "es": "Introduce proteína por 100 ml, de 0 a 100.",
+  "de": "Gib Eiweiß pro 100 ml ein, von 0 bis 100.",
+  "fr": "Saisis les protéines pour 100 ml, de 0 à 100.",
+  "it": "Inserisci proteine per 100 ml, da 0 a 100."
+ },
+ "Enter carbs per 100 g, from 0 to 100.": {
+  "nl": "Vul koolhydraten per 100 g in, van 0 tot 100.",
+  "es": "Introduce hidratos por 100 g, de 0 a 100.",
+  "de": "Gib Kohlenhydrate pro 100 g ein, von 0 bis 100.",
+  "fr": "Saisis les glucides pour 100 g, de 0 à 100.",
+  "it": "Inserisci carboidrati per 100 g, da 0 a 100."
+ },
+ "Enter carbs per 100 ml, from 0 to 100.": {
+  "nl": "Vul koolhydraten per 100 ml in, van 0 tot 100.",
+  "es": "Introduce hidratos por 100 ml, de 0 a 100.",
+  "de": "Gib Kohlenhydrate pro 100 ml ein, von 0 bis 100.",
+  "fr": "Saisis les glucides pour 100 ml, de 0 à 100.",
+  "it": "Inserisci carboidrati per 100 ml, da 0 a 100."
+ },
+ "Enter fat per 100 g, from 0 to 100.": {
+  "nl": "Vul vet per 100 g in, van 0 tot 100.",
+  "es": "Introduce grasa por 100 g, de 0 a 100.",
+  "de": "Gib Fett pro 100 g ein, von 0 bis 100.",
+  "fr": "Saisis les lipides pour 100 g, de 0 à 100.",
+  "it": "Inserisci grassi per 100 g, da 0 a 100."
+ },
+ "Enter fat per 100 ml, from 0 to 100.": {
+  "nl": "Vul vet per 100 ml in, van 0 tot 100.",
+  "es": "Introduce grasa por 100 ml, de 0 a 100.",
+  "de": "Gib Fett pro 100 ml ein, von 0 bis 100.",
+  "fr": "Saisis les lipides pour 100 ml, de 0 à 100.",
+  "it": "Inserisci grassi per 100 ml, da 0 a 100."
+ },
+ "Saved. How much?": {
+  "nl": "Opgeslagen. Hoeveel?",
+  "es": "Guardado. ¿Cuánto?",
+  "de": "Gespeichert. Wie viel?",
+  "fr": "Enregistré. Combien ?",
+  "it": "Salvato. Quanto?"
+ },
+ "Updated. How much?": {
+  "nl": "Bijgewerkt. Hoeveel?",
+  "es": "Actualizado. ¿Cuánto?",
+  "de": "Aktualisiert. Wie viel?",
+  "fr": "Mis à jour. Combien ?",
+  "it": "Aggiornato. Quanto?"
+ },
+ "of {0}": {
+  "nl": "van {0}",
+  "es": "de {0}",
+  "de": "von {0}",
+  "fr": "sur {0}",
+  "it": "su {0}"
+ },
+ "Copy to today": {
+  "nl": "Kopieer naar vandaag",
+  "es": "Copiar a hoy",
+  "de": "Auf heute kopieren",
+  "fr": "Copier à aujourd'hui",
+  "it": "Copia a oggi"
+ },
+ "Copy {0} to today": {
+  "nl": "Kopieer {0} naar vandaag",
+  "es": "Copiar {0} a hoy",
+  "de": "{0} auf heute kopieren",
+  "fr": "Copier {0} à aujourd'hui",
+  "it": "Copia {0} a oggi"
+ },
+ "Copied to today.": {
+  "nl": "Naar vandaag gekopieerd.",
+  "es": "Copiado a hoy.",
+  "de": "Auf heute kopiert.",
+  "fr": "Copié à aujourd'hui.",
+  "it": "Copiato a oggi."
+ },
+ "in {0}": {
+  "nl": "in {0}",
+  "es": "en {0}",
+  "de": "in {0}",
+  "fr": "sur {0}",
+  "it": "in {0}"
+ },
+ "all time": {
+  "nl": "ooit",
+  "es": "en total",
+  "de": "insgesamt",
+  "fr": "au total",
+  "it": "in totale"
+ },
+ "Best set in this period": {
+  "nl": "Beste set in deze periode",
+  "es": "Mejor serie de este periodo",
+  "de": "Bester Satz in diesem Zeitraum",
+  "fr": "Meilleure série de cette période",
+  "it": "Miglior serie di questo periodo"
+ },
+ "Trend options": {
+  "nl": "Trendopties",
+  "es": "Opciones de tendencia",
+  "de": "Trend-Optionen",
+  "fr": "Options de tendance",
+  "it": "Opzioni di tendenza"
+ },
+ "Hard sets a week, from your log. A helping muscle counts half.": {
+  "nl": "Zware sets per week, uit je log. Een helpende spier telt voor de helft.",
+  "es": "Series duras por semana, de tu registro. Un músculo que ayuda cuenta como media.",
+  "de": "Harte Sätze pro Woche, aus deinem Protokoll. Ein helfender Muskel zählt zur Hälfte.",
+  "fr": "Séries difficiles par semaine, d’après ton journal. Un muscle qui aide compte pour moitié.",
+  "it": "Serie impegnative a settimana, dal tuo registro. Un muscolo di supporto conta per metà."
+ },
+ "Back initial": {
+  "nl": "R",
+  "es": "E",
+  "de": "R",
+  "fr": "D",
+  "it": "Sc"
+ },
+ "Chest initial": {
+  "nl": "Bo",
+  "es": "Pe",
+  "de": "Br",
+  "fr": "P",
+  "it": "P"
+ },
+ "Shoulders initial": {
+  "nl": "S",
+  "es": "H",
+  "de": "S",
+  "fr": "É",
+  "it": "Sp"
+ },
+ "Arms initial": {
+  "nl": "A",
+  "es": "B",
+  "de": "A",
+  "fr": "B",
+  "it": "B"
+ },
+ "Legs initial": {
+  "nl": "Be",
+  "es": "Pi",
+  "de": "Be",
+  "fr": "J",
+  "it": "G"
+ },
+ "Core initial": {
+  "nl": "Ro",
+  "es": "Co",
+  "de": "Ru",
+  "fr": "G",
+  "it": "Co"
+ },
+ "Other initial": {
+  "nl": "O",
+  "es": "O",
+  "de": "So",
+  "fr": "A",
+  "it": "A"
+ }
+}
