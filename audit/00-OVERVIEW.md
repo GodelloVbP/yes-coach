@@ -45,6 +45,7 @@ These lose or corrupt data, or show something false. Most are S.
 
 | # | What | Where | Report |
 |---|---|---|---|
+| 0 | **P0, found after the review.** Unsent sets are kept in `localStorage` under `yc-queue` (and drafts under `yc-drafts`) with no account attached, and sign-out does not clear them. Reproduced: account A ticks a set with no signal, signs out, account B signs in on the same browser, and A's set is saved into B's workout for today. Shared phones and two accounts on one device hit this. Fix: store the account id with the queue and drafts and only resume them for that account (keep them, and say so, if someone else signs in). Script: `audit/work/me/queue_leak.py` | `src/yes-coach.html:2591-2635`, `web.js:247` | below |
 | 1 | Two `add_sets` calls at once for one exercise: one set is lost, both say "added" | `index.ts:1327-1346` | 09 C-01 |
 | 2 | A retried `add_sets` or `log_meals` logs everything twice | `index.ts:1282`, `1457` | 09 C-02 |
 | 3 | "dips 3x10 at 20" is logged as Assisted dips (20 kg of assistance); "deadlift" as Romanian deadlift, without asking | `findExercise` `index.ts:1054-1067` | 09 C-05 |
@@ -156,11 +157,32 @@ Where I disagree with a report: 02 ranks weekly adaptive calorie targets (MacroF
 5. **When to support MCP `2026-07-28`.** Not urgent while Claude negotiates an older version.
 6. **Body weight, Apple/Google sign-in, program templates:** in scope or not.
 
+## Second opinions: ChatGPT and DeepSeek
+
+Both were given `REVIEW-PROMPT.md` (this overview plus the ten summaries, no code). What I took from them, and what I did not.
+
+Taken:
+- **Account switching and pending writes** (ChatGPT, "queued work attached to the right account after sign-out"; DeepSeek, "check whether they survive"). Tested: it leaks, row 0 above.
+- **Trust before speed** (ChatGPT): session-expiry recovery, deliberate account deletion, retry-safe writes and plan edits that keep unrelated fields go before render speed and polish. The one speed fix both keep is P-01, since it is the set tick.
+- **Item 20 is not just wording** (both): either the database enforces what the consent page says, or the page promises less. Fix the text now, including the food log in the read list.
+- **Plan edits need a previous version before "Ask Claude" becomes the main route** (ChatGPT).
+- **Delta sync by `updated_at` alone is incomplete** (ChatGPT): deletions, equal timestamps and writes during paging need answers first. P-06 stays L and goes later.
+- **The gate can open in parts** (ChatGPT): the effort tap and calendar link separately; the plan check, Fix and easier week after their messages and undo are sound.
+- **JSON-RPC batching was removed from MCP in 2025-06-18** (ChatGPT). 09 C-01 mentioned batches; the race stays, because separate requests still overlap.
+- **The landing page line "free here, paid elsewhere", recent foods and repeat-a-workout are cheap and daily** (DeepSeek): move them up.
+
+Not taken:
+- DeepSeek: "drop the foreground resync, realtime already pushes changes". A phone in a pocket loses the realtime socket; what changed meanwhile only arrives by a resync. Make it cheaper, do not remove it.
+- DeepSeek: "Ask Claude costs more than copy and paste because of 7.5k tokens of tools". The paste path sends about 6k tokens of request each time; the connector's tool list is a fixed cost in a chat the person already has. Not a reason to hold the button back (ChatGPT's reason, undo first, is).
+- DeepSeek: "split the one HTML file". It is one file because it also runs unchanged as a claude.ai artifact (CONTRIBUTING). A real constraint, not neglect.
+- DeepSeek: "fix food search with a substring match or an alias". The failures are phrases, amounts and sizes, which the connector already solves; a patch in the app would be a third copy.
+
 ## Suggested order, as pull requests
 
 Each is one topic, as CONTRIBUTING asks.
 
-1. **Connector correctness** (rows 1 to 7, 20 wording; C-18 `last_load`; C-15 error classes). Owner deploys the function; no SQL. S-M.
+0. **Pending writes and the account** (row 0), **sign-in-again** (row 11) and **delete confirm** (row 12). S-M.
+1. **Connector correctness** (rows 1 to 7, 20 wording; C-18 `last_load`; C-15 error classes). Owner deploys the function. Retry safety must tell a retry apart from two identical sets done on purpose, so a request id is better than a time window. S-M.
 2. **Speed, quick ones** (P-01, P-02, P-03, P-10, food prefetch and loading state F-01). Needs `--all`, since `web.js` changes run everything. S-M.
 3. **Train fixes** (T-01, T-02, T-03, T-09, G6 plural, T-05 summary). S-M.
 4. **Plan answers and prompts** (A-01, A-02, A-03, B-01 to B-05, E-01 "Ask Claude" first, paste-step text). M.
