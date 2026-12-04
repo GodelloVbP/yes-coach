@@ -11135,5 +11135,12 @@
   "de": "Ein Bestätigungslink wurde an {0} geschickt. Öffne ihn und du bist angemeldet.",
   "fr": "Un lien de confirmation a été envoyé à {0}. Ouvre-le et tu es connecté.",
   "it": "Un link di conferma è stato inviato a {0}. Aprilo e hai già fatto l’accesso."
+ },
+ "A smaller, faster model such as Claude Haiku is enough for logging food and workouts.": {
+  "nl": "Een kleiner, sneller model zoals Claude Haiku is genoeg om eten en trainingen te loggen.",
+  "de": "Ein kleineres, schnelleres Modell wie Claude Haiku reicht, um Essen und Trainings einzutragen.",
+  "fr": "Un modèle plus petit et plus rapide comme Claude Haiku suffit pour enregistrer tes repas et tes séances.",
+  "es": "Un modelo más pequeño y rápido como Claude Haiku basta para registrar comidas y entrenamientos.",
+  "it": "Un modello più piccolo e veloce come Claude Haiku basta per registrare pasti e allenamenti."
  }
 }
