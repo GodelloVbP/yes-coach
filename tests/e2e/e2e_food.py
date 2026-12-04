@@ -20,8 +20,8 @@ try:
             page.on('request', lambda r: seen.append(r.url) if 'foods-nevo.json' in r.url else None)
             held = []
             def hold(route): held.append(route)  # the tables stay on their way until released
-            page.route('**/foods-*.json', hold)
-            page.route('**/portions-nevo.json', hold)
+            page.route('**/foods-*.json*', hold)
+            page.route('**/portions-nevo.json*', hold)
             page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
             check('the tables are asked for when Food opens, before anything is typed', until(lambda: len(seen) >= 1), seen)
             page.fill('#fd-name', 'kwark')
@@ -32,13 +32,13 @@ try:
 
         be = Backend(); root(be)
         def failing(page):
-            page.route('**/foods-nevo.json', lambda r: r.abort())
+            page.route('**/foods-nevo.json*', lambda r: r.abort())
             page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
             page.wait_for_timeout(400)
             page.fill('#fd-name', 'kwark')
             check('a failed load says so, with Try again', until(lambda: 'Could not load the food list.' in page.inner_text('#fd-hits') and page.locator('#fd-hits .fd-state button').count() == 1), page.inner_text('#fd-hits') if vis(page, '#fd-hits') else 'hidden')
             check('it does not offer to save the food as a duplicate', 'as your own food' not in page.inner_text('#fd-hits'))
-            page.unroute('**/foods-nevo.json')
+            page.unroute('**/foods-nevo.json*')
             page.click('#fd-hits .fd-state button')
             check('after the network is back, Try again finds the food', until(lambda: page.locator('#fd-hits .fd-hit b').count() > 2 and 'Could not load' not in page.inner_text('#fd-hits')), page.inner_text('#fd-hits'))
         errs = session(pw, be, ALICE, failing, width=390); check('no page errors (failing)', not errs, errs)
