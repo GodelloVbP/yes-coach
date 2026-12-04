@@ -25,6 +25,12 @@ Corrections to the reports:
 2. **05 F-01 overstates.** It says sign-up needs a confirmation email. Only if "Confirm email" is on in Supabase; the README says to keep it off, and `web.js:224` only asks when Supabase returns no session. Depends on the dashboard, not the code.
 3. **07 P-01 and 08 P-11, "no offline start", are a design choice, not a bug.** `sw.js` says in its first lines that it caches nothing on purpose, so nobody is stuck on an old version. Whether a cold start in a basement gym is worth a caching worker is a decision (below).
 
+## What "no tracking" means here
+
+Yes Coach! promises no analytics, no third-party trackers and no ads. It does not promise to keep no data: storing people's workouts, plans and food so the app works for them is the point of the app, and the owner does not look into accounts. Earlier reviews (this one included, and the ChatGPT and DeepSeek second opinions) treated stored data and server logs as a privacy problem in itself. That is out of scope. A finding about data belongs here only when data goes somewhere the person did not choose, or the privacy page says something the app does not do.
+
+The privacy page did miss two things it stores: the food log (with own foods and saved meals) and the calendar link. Both are added.
+
 ## The pattern behind many findings: the same logic in two or three places
 
 Several of the worst findings are the same problem. The app, the connector and the prompts each carry their own copy of a rule, and they have drifted:

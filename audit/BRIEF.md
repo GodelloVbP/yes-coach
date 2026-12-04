@@ -11,6 +11,10 @@ It also has an AI side. (1) An MCP connector (`supabase/functions/mcp/index.ts`)
 - `PLAN_MAKER.md`: the plan check and progression design.
 - `src/yes-coach.html` is the whole app (about 10,800 lines: markup, CSS, JS). `index.html` is built from it. Never edit either.
 
+## What "no tracking" means here
+
+Yes Coach! promises no analytics, no third-party trackers and no ads. It does not promise to keep no data: storing people's workouts, plans and food so the app works for them is the point of the app, and the owner does not look into accounts. Earlier reviews (this one included, and the ChatGPT and DeepSeek second opinions) treated stored data and server logs as a privacy problem in itself. That is out of scope. A finding about data belongs here only when data goes somewhere the person did not choose, or the privacy page says something the app does not do.
+
 ## Hard rules
 - **Read-only on the repository.** Don't edit, create or delete any tracked file. Don't run `build.py`, `tests/run.sh` or `make_dicts.py`, and don't commit. Write only inside `audit/` (your report, plus your own scripts and screenshots under `audit/shots/<your-number>/` and `audit/work/<your-number>/`).
 - **Running the app:** the e2e harness (`tests/e2e/harness.py`) serves the built `index.html` with Supabase faked in memory, in headless Chrome through Python Playwright (installed). Use it in your own scripts: `sys.path.insert(0, '/home/user/yes-coach/tests/e2e'); from harness import *`. Look at `tests/e2e/e2e_train.py` for seeding (`Backend()`, `be.docs.append(...)`), `serve()` and `session(pw, be, uid, scenario, width=..., lang=..., clock=...)`. **Set the environment variable `YC_PORT` to your own port** (given in your task) so parallel agents don't collide. You can run any single existing `tests/e2e/e2e_*.py` file the same way, with `YC_PORT` set. The harness blocks the internet; that is wanted.

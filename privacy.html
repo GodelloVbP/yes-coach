@@ -15,10 +15,11 @@ p, li { color: var(--soft); } a { color: var(--ink); }
 <p>Yes Coach! is a free workout tracker with no ads and no tracking. This page says what it stores and why.</p>
 <h2>What is stored</h2>
 <ul><li>Your email address and a password (stored hashed), to sign you in.</li>
-<li>What you enter: your training log, plan, schedule, notes and the details you give in About you (such as age, weight and notes about your body).</li>
+<li>What you enter: your training log, plan, schedule, notes, food log, your own foods and saved meals, and the details you give in About you (such as age, weight and notes about your body).</li>
 <li>Your device's time zone (such as Europe/Amsterdam), so a connected AI logs food on your own day.</li>
 <li>If you connect Strava: the sign-in tokens Strava gives Yes Coach! for your account, kept where only the server function can read them, and for each workout you post, a note that it was posted.</li>
 <li>If you switch on the rest alert: the notification address your browser's push service gave this device, its keys, and for as long as a rest runs, the time the alert is due.</li>
+<li>If you add your plan to a calendar: a long random link address and the text of your planned workouts for the next 8 weeks, which the calendar app you chose reads through that link. Anyone who has the link can see your planned workouts. Train, Add to calendar, More makes a new link or stops sharing.</li>
 <li>What you send through the Feedback &amp; Requests tab: your message, your first name, our replies, and with each ticket the email you sign in with, the app version, your browser and device type, your screen size and your language. Never your training data.</li></ul>
 <h2>Where and who can see it</h2>
 <p>Your data is stored with Supabase, the database service that runs Yes Coach!. Each account can only read its own data; this is enforced by the database itself. The person who runs Yes Coach! can read the tickets you send, including the first name and sign-in email saved with them so we know who we are talking to, and nothing else you enter. Your data is not sold, shared or used for advertising, and there are no analytics or third-party trackers.</p>
