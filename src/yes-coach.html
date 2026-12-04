@@ -110,7 +110,7 @@ html { scroll-padding-top: calc(var(--stick-h, 56px) + 0.75rem); scrollbar-gutte
 .mark { width: 34px; height: 26px; flex: none; }
 @media (max-width: 439px) { .mark { width: 28px; height: 22px; } .ab-in { gap: 0.625rem; } }
 .tab { background: none; border: 0; border-bottom: 3px solid transparent; min-height: 44px; padding: 0 0.125rem; font-size: var(--t3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; }
-.tab[aria-selected="true"], .tab[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.tab[aria-selected="true"], .tab[aria-pressed="true"], .tab[aria-checked="true"] { color: var(--ink); border-bottom-color: var(--ink); }
 
 /* ---- main navigation: a bottom bar on phones, a sidebar on wide screens. One angled frame primitive for everything that is a rectangle in the app's style. ---- */
 :root { --nav-h: 52px; --nav-safe: calc(env(safe-area-inset-bottom, 0px) * 0.5); --side-w: 15rem; } /* half the home-indicator space is enough under the buttons */
@@ -189,6 +189,7 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 .set-plates fieldset label:has(input:checked) { border-color: var(--ink); }
 .set-plates fieldset input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--ink); }
 .set-plates .note { margin: 0; }
+.set-plates .set-bar select { min-width: 0; max-width: 100%; }
 .set-plates select { font: inherit; font-weight: 600; min-width: 7rem; color: var(--ink); background: transparent; border: 0; border-bottom: 2px solid var(--ctl); min-height: 44px; }
 
 /* one exercise at a time: chips and a Next / Finish bar on phones, a list beside the card on wide screens */
@@ -458,7 +459,7 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 .pk-chips { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.75rem 0.5rem 0.5rem; }
 .pk-chip { flex: none; min-height: 44px; font-size: var(--t2); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); background: var(--paper); border: 2px solid var(--ctl); padding: 0 0.875rem; transform: skewX(-14deg); cursor: pointer; white-space: nowrap; }
 .pk-chip > span { display: inline-block; transform: skewX(14deg); }
-.pk-chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.pk-chip[aria-pressed="true"], .pk-chip[aria-checked="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .pk-list { max-height: 30rem; overflow-y: auto; scroll-padding-bottom: 0.5rem; overscroll-behavior: contain; border-top: 2px solid var(--ink); }
 .pk-gh { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; padding: 0.25rem 0.75rem; background: var(--faint); color: var(--ink); font-size: var(--t2); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 .pk-item.alt { background: var(--blk-b); }
@@ -662,7 +663,7 @@ td.nowrap { white-space: nowrap; }
 .editor { padding-block: 1.25rem 3rem; display: flex; flex-direction: column; gap: 1rem; }
 .ed-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.75rem 1rem; }
 .ed-f { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; }
-.ed-f input, .ed-f select, .sm-frow select, #sm-add, .cal-panel select, .cal-panel input { font: inherit; font-size: var(--t2); font-weight: 600; color: var(--ink); background: transparent; border: 0; border-bottom: 2px solid var(--ctl); min-height: 40px; padding: 0.25rem 0; min-width: 0; width: 100%; }
+.ed-f input, .ed-f select, .sm-frow select, #sm-add, .cal-panel select, .cal-panel input { font: inherit; font-size: var(--t2); font-weight: 600; color: var(--ink); background: transparent; border: 0; border-bottom: 2px solid var(--ctl); min-height: 44px; padding: 0.25rem 0; min-width: 0; width: 100%; }
 .ed-f input:focus, .ed-f select:focus { outline: none; border-bottom-color: var(--ink); box-shadow: 0 1px 0 var(--ink); }
 .ed-items { display: flex; flex-direction: column; border-top: 2px solid var(--ink); }
 .ed-item { padding-block: 0.75rem; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 0.5rem; }
@@ -1125,7 +1126,7 @@ body.fin-open { overflow: hidden; }
 /* Plan: the week's day settings, and room between the blocks (the old rows sat flush against each other) */
 .pw-inweek { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
 .pw-inweek .pw-days { padding-inline: 0.375rem; }
-.pk-chip.taken:not([aria-pressed="true"]) { border-style: dashed; color: var(--ink-soft); }
+.pk-chip.taken:not([aria-pressed="true"]):not([aria-checked="true"]) { border-style: dashed; color: var(--ink-soft); }
 .pw-more { gap: 0.75rem; }
 .pw-more > .foot-row { margin-top: 1rem; }
 .pw-spare + .foot-row { margin-top: 1.25rem; }
@@ -1204,8 +1205,8 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
   .skew:not([disabled]):hover { border-color: var(--ink); }
   .skew:not([disabled]):not(.pop):hover { background-color: var(--faint); }
   .pill:hover, .pk-chip:hover { border-color: var(--ink); }
-  .pk-chip:not([aria-pressed="true"]):hover { background-color: var(--faint); }
-  .tab:not([aria-selected="true"]):not([aria-pressed="true"]):hover { color: var(--ink); border-bottom-color: var(--ctl); }
+  .pk-chip:not([aria-pressed="true"]):not([aria-checked="true"]):hover { background-color: var(--faint); }
+  .tab:not([aria-selected="true"]):not([aria-pressed="true"]):not([aria-checked="true"]):hover { color: var(--ink); border-bottom-color: var(--ctl); }
   .set-tog:hover, summary:hover, .mark-btn:hover, .sb-more:hover, .sb-back:hover { background-color: var(--hover); }
   .arrow:not(:disabled):hover { background-color: var(--faint); border-color: var(--ink); }
   .link:hover, .textbtn:hover { text-decoration-thickness: 2px; }
@@ -1213,6 +1214,44 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
   .day-go:hover { stroke: var(--ink); stroke-opacity: 1; stroke-width: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } .skew:not([disabled]):active, .pk-go:active, .pk-chip:active, .pill:active, .skew.is-pressed, .pk-go.is-pressed, .pk-chip.is-pressed, .pill.is-pressed { transform: skewX(-14deg); } .icon.is-pressed, .arrow.is-pressed, .sb-more.is-pressed, .sb-back.is-pressed, .mark-btn.is-pressed { transform: none; } }
+/* a phone on its side: the exercise row scrolls away with the page and the two bottom bars get slimmer, so more than one set row stays in view */
+@media (orientation: landscape) and (max-height: 480px) and (max-width: 63.99rem) {
+  :root { --rest-h: 48px; }
+  .chips-wrap { position: static; }
+  .fchip { min-height: 40px; padding-block: 2px; }
+  .fchip small { display: none; }
+  .focusbar { padding-block: 6px; }
+  .focusbar .skew { min-height: 44px; }
+}
+/* large text on a phone (the root text size is 140% or more of the usual; the page sets .big-text on <html>): the bottom bar keeps its icons and says the names aloud only,
+   the set rows keep their tap sizes in pixels, labels sit above values, and bars wrap, so nothing overlaps or is cut off */
+@media (max-width: 63.99rem) {
+  html.big-text .mainnav .tab > span:not(.nav-dot) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html.big-text .eb-row { grid-template-columns: minmax(0, 1fr); gap: 0.125rem 0; }
+  html.big-text .set, html.big-text .set.run, html.big-text #session.focus .set.run { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1.25fr) 44px; }
+  html.big-text .set.one { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+  html.big-text .set.rir { grid-template-columns: 44px minmax(0, 0.8fr) minmax(0, 1.5fr) 44px 44px; }
+  html.big-text .set.rir.one { grid-template-columns: 44px minmax(0, 1fr) 44px 44px; }
+  html.big-text .set-head, html.big-text .set-head.run { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1.25fr) 44px; }
+  html.big-text .set-head.one { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+  html.big-text .set-head.rir { grid-template-columns: 44px minmax(0, 0.8fr) minmax(0, 1.5fr) 44px 44px; }
+  html.big-text .set-head.rir.one { grid-template-columns: 44px minmax(0, 1fr) 44px 44px; }
+  html.big-text .set-head span:nth-child(2), html.big-text .set-last { display: none; }
+  html.big-text .set-tick { width: 44px; height: 44px; }
+  html.big-text .fld:has(+ .set-tick) { margin-right: 0; }
+  html.big-text .sb-more { font-size: 1.25rem; }
+  html.big-text .sb-count { min-width: 0; }
+  html.big-text .sb-date { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  html.big-text .focusbar { flex-wrap: wrap; padding-inline: 12px; }
+  html.big-text .focusbar .skew, html.big-text .focusbar .skew:not(.next), html.big-text .focusbar .next { flex: 1 1 100%; }
+  html.big-text .focusbar .skew > span { overflow-wrap: anywhere; }
+  html.big-text .skew > span { white-space: normal; overflow-wrap: anywhere; }
+  html.big-text .wk-sheet .wk-sess > * { min-width: 0; overflow-wrap: anywhere; }
+  html.big-text .wk-sheet label.wk-mv, html.big-text .wk-sheet .wk-mv .ysel { min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box; }
+  html.big-text .ysel-btn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html.big-text .wk-sheet .wk-acts .wk-remove, html.big-text .wk-sheet .wk-acts label.wk-mv { flex-basis: 100%; }
+  html.big-text .ex-sug-undo, html.big-text .ex-sug-step { white-space: normal; text-align: left; }
+}
 </style>
 
 <div class="stick" id="stick">
@@ -1254,7 +1293,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
     <button class="tab" role="tab" type="button" id="tab-plan" data-view="plan" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Plan</span></button>
     <button class="tab" role="tab" type="button" id="tab-progress" data-view="progress" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Progress</span></button>
     <button class="tab" role="tab" type="button" id="tab-food" data-view="food" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg><span>Food</span></button>
-    <button class="tab" role="tab" type="button" id="tab-feedback" data-view="feedback" aria-selected="false" aria-label="Feedback and requests" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M12 7.5v5M9.5 10h5"/></svg><span>Request</span><i class="nav-dot" aria-hidden="true"></i></button>
+    <button class="tab" role="tab" type="button" id="tab-feedback" data-view="feedback" aria-selected="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M12 7.5v5M9.5 10h5"/></svg><span>Feedback</span><i class="nav-dot" aria-hidden="true"></i></button>
     <button class="tab" role="tab" type="button" id="tab-settings" data-view="settings" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>More</span></button>
     <button class="tab tab-sub" role="tab" type="button" id="tab-exercises" data-view="exercises" aria-selected="false">Exercises</button>
   </nav>
@@ -1471,7 +1510,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
         <section class="p-sec blk" aria-labelledby="h-fd-add">
           <div class="p-head"><h2 id="h-fd-add">Add food</h2></div>
           <div class="fd-find">
-            <input class="xl-search" id="fd-name" type="search" placeholder="Search a food: kwark, banaan, rice…" autocomplete="off" enterkeyhint="search" aria-label="Search a food" aria-controls="fd-hits" aria-expanded="false">
+            <input class="xl-search" id="fd-name" type="search" placeholder="Search a food" autocomplete="off" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-label="Search a food" aria-controls="fd-hits" aria-expanded="false">
             <div class="fd-hits" id="fd-hits" hidden></div>
           </div>
           <form class="fd-card" id="fd-form" hidden novalidate autocomplete="off">
@@ -1701,17 +1740,16 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   // Open or close a panel and keep its trigger's aria-expanded in step.
   const setOpen = (trigger, panel, on) => { panel.hidden = !on; trigger.setAttribute('aria-expanded', String(!!on)); };
 
-  // A row of tabs where exactly one is chosen (chart metric, schedule type). Returns the row.
-  const radioTabs = (label, options, current, onPick, cls = 'metric') => {
-    const row = h('div', cls);
+  // A boxed row where exactly one is chosen (chart metric, schedule type, appearance): the same look as the period choice in Progress. Returns the row.
+  const radioTabs = (label, options, current, onPick, cls = '') => {
+    const row = h('div', ('seg ' + cls).trim());
     row.setAttribute('role', 'radiogroup');
     row.setAttribute('aria-label', label);
     options.forEach(([k, l]) => {
-      const b = h('button', 'tab', l);
+      const b = h('button', 'seg-b', l);
       b.type = 'button';
       b.setAttribute('role', 'radio');
       b.setAttribute('aria-checked', String(current === k));
-      b.setAttribute('aria-pressed', String(current === k));
       b.addEventListener('click', () => onPick(k));
       row.append(b);
     });
@@ -1968,6 +2006,12 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   // colour groups: day type and body part
   const GROUPS = ['Back', 'Chest', 'Shoulders', 'Arms', 'Legs']; // the body parts Progress tracks
   const groupOf = (g) => { const x = LIB_GROUP[g] || g; return GROUPS.includes(x) || x === 'Core' ? x : 'Other'; };
+  // what a screen reader says for a day in the week and month grids: "Fri 4 Dec, today, Done: Push day". Each part starts with a word, so the dictionary can translate it whole.
+  const dayAria = (d, done, planned, open) => {
+    const nm = (id) => (S.templates[id] ? S.templates[id].name : 'workout');
+    const what = [].concat(done.map((x) => 'Done: ' + nm(x.template)), planned.map((p) => 'Planned: ' + nm(p.tpl)), open.map((x) => 'In progress: ' + nm(x.template)));
+    return isoDow(d) + ' ' + dm(d) + (d === today() ? ', today' : '') + ', ' + (what.length ? what.join(', ') : 'rest');
+  };
   const kindKey = (tplId) => { const t = S.templates[tplId]; const k = t ? t.kind : null; return ['Pull', 'Push', 'Legs'].includes(k) ? k : 'Other'; };
   // warm-ups and test sets are logged but never count as working sets or in Progress
   const countsAsWork = (st) => !!st && st.kind !== 'warmup' && st.kind !== 'test';
@@ -3749,9 +3793,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     paintSession();
     const el = R && R.items[item.ex] && R.items[item.ex].el;
     if (el) {
-      const b = el.querySelector(dir < 0 ? '.ex-up' : '.ex-down');
-      const o = el.querySelector(dir < 0 ? '.ex-down' : '.ex-up');
-      (b && !b.disabled ? b : o).focus({ preventScroll: true });
+      const mb = el.querySelector('.ex-menu-btn');
+      if (mb) mb.focus({ preventScroll: true });
       el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
   };
@@ -4060,13 +4103,20 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (item.note) brief.append(ebRow('Cue', h('div', 'eb-v ex-tip', item.note)));
     wrap.append(brief, stepBox);
     // red X, top right: remove this exercise from today only, after a confirm
+    // rare actions sit behind one quiet "…" (as on the Plan screen): move up, move down, remove from today
     const ctl = h('div', 'ex-ctl');
-    [['ex-up', '↑', -1, 'up'], ['ex-down', '↓', 1, 'down']].forEach(([cls, glyph, dir, word]) => {
-      const mb = plainBtn('icon ' + cls, glyph, 'Move ' + ex.name + ' ' + word + ' on today', () => moveItem(item, dir));
+    const exMenu = h('div', 'pw-menu ex-menu');
+    exMenu.hidden = true;
+    const exMenuBtn = plainBtn('icon boxed ex-menu-btn', '…', 'More for ' + ex.name, () => { exMenu.hidden = !exMenu.hidden; exMenuBtn.setAttribute('aria-expanded', String(!exMenu.hidden)); });
+    exMenuBtn.setAttribute('aria-expanded', 'false');
+    [['ex-up', 'Move up', -1], ['ex-down', 'Move down', 1]].forEach(([cls, label, dir]) => {
+      const mb = plainBtn('pw-mi ' + cls, label, null, () => { exMenu.hidden = true; exMenuBtn.setAttribute('aria-expanded', 'false'); moveItem(item, dir); });
       mb.disabled = dir < 0 ? pos === 0 : pos === count - 1;
-      ctl.append(mb);
+      exMenu.append(mb);
     });
-    const xb = plainBtn('icon danger ex-x', '✕', 'Remove ' + ex.name + ' from today');
+    const xb = plainBtn('pw-mi danger ex-x', 'Remove from today', null, () => { exMenu.hidden = true; exMenuBtn.setAttribute('aria-expanded', 'false'); });
+    exMenu.append(xb);
+    ctl.append(exMenuBtn);
     xb.setAttribute('aria-expanded', 'false');
     const rmBox = h('div', 'confirm ex-rm');
     rmBox.hidden = true;
@@ -4082,7 +4132,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
         text: 'Remove ' + ex.name + ' from today only? ' + (done ? (done === 1 ? 'Its 1 ticked set is' : 'Its ' + done + ' ticked sets are') + ' removed from today’s log. ' : '') + 'Your plan stays the same.',
         yes: 'Remove', keep: 'Keep', danger: true,
         onYes: () => removeFromToday(item),
-        onKeep: () => { closeRm(); xb.focus(); },
+        onKeep: () => { closeRm(); exMenuBtn.focus(); },
         alt: { label: 'Replace', id: 'ex-replace-' + item.ex, onClick: () => {
           const onPick = async (r) => { closeRm(); await replaceInToday(item, r); };
           const here = new Set(sessionItems().map((i) => i.ex));
@@ -4096,9 +4146,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       setOpen(xb, rmBox, true);
       rmBox.go.focus();
     });
-    ctl.append(xb);
     wrap.append(ctl);
-    head.after(rmBox, rpk); // under the title, above the Target / Last time block
+    head.after(exMenu, rmBox, rpk); // under the title, above the Target / Last time block
     // your own note for this exercise (seat, grip, position): it stays with the exercise, open, every time you do it
     wrap.append(buildStick(item.ex, ex));
     const ln = lastNoteFor(item.ex);
@@ -5015,6 +5064,10 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   document.addEventListener('focusin', () => { if (fieldFocused() && !document.body.classList.contains('typing')) { clearTimeout(typingOff); document.body.classList.add('typing'); paintBar(); fitPickers(); } });
   // where the visible screen sits against the page's bottom edge: more than 0 when it hangs below it (iOS after the keyboard), and then
   // the bars follow it down. A nudge of the scroll lets iOS put the screen back.
+  // the text size the person chose (browser or phone setting): from 140% up the layout switches to its roomier variant (.big-text)
+  const syncTextSize = () => document.documentElement.classList.toggle('big-text', (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) >= 22.4);
+  syncTextSize();
+  window.addEventListener('resize', syncTextSize);
   const vvShift = () => { const v = window.visualViewport; return v ? Math.max(0, Math.round(v.offsetTop + v.height - window.innerHeight)) : 0; };
   let vvNudge = 0;
   const syncVV = () => {
@@ -5315,11 +5368,12 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many || one + 's');
 
   // ---- the period every Progress view covers: the past month unless you pick another
+  const RANGE_NAME = { '1M': 'past month', '3M': 'past 3 months', '6M': 'past 6 months', '12M': 'past 12 months', All: 'all history' }; // the same words as a name, for the buttons
   const RANGES = [[30, '1M', 'the past month'], [91, '3M', 'the past 3 months'], [182, '6M', 'the past 6 months'], [365, '12M', 'the past 12 months'], [0, 'All', 'all your history']];
   const rangeFrom = () => (S.range ? addDays(today(), -S.range) : '');
   const rangeWord = () => RANGES.find((r) => r[0] === S.range)[2];
   const rangeBtns = RANGES.map(([days, label, word]) => {
-    const b = plainBtn('seg-b', label, 'Show ' + word);
+    const b = plainBtn('seg-b', label, label + ', ' + RANGE_NAME[label]);
     b.setAttribute('role', 'radio');
     b.addEventListener('click', () => { S.range = days; local.set('yc-prog-range', days); renderProgress(); enter($('#p-grid')); });
     $('#prange').append(b);
@@ -5422,7 +5476,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const start = mondayOf(first);
     const weeks = Math.round((dayNum(mondayOf(end)) - dayNum(start)) / 7) + 1;
     const byDay = d3.group(work, (r) => r.date);
-    const part = S.ptab === 'All' ? '' : S.ptab.toLowerCase() + ' ';
+    const part = S.ptab === 'All' ? '' : S.ptab.toLowerCase();
     const color = S.ptab === 'All' ? 'var(--ink)' : 'var(--c-' + S.ptab.toLowerCase() + ')';
     const avail = Math.max(240, box.clientWidth);
     const month = weeks <= 6;
@@ -5439,7 +5493,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       if (iso === end) r.attr('stroke', 'var(--pop)').attr('stroke-width', 3).attr('stroke-opacity', 1);
       if (month) svg.append('text').attr('class', 'dn' + (mine.length ? ' on' : '')).attr('x', x + 6).attr('y', y + 17).attr('pointer-events', 'none').text(String(Number(iso.slice(8))));
       const target = day.length ? sessionOn(iso) : null;
-      if (day.length) tipEvents(r, box, (ev) => showTip(box, ev, fmtLong(parse(iso)), [{ text: day[0].label || day[0].split }, { text: plural(mine.length, part + 'working set') }].concat(target ? [{ text: 'Open workout' }] : [])));
+      if (day.length) tipEvents(r, box, (ev) => showTip(box, ev, fmtLong(parse(iso)), [{ text: day[0].label || day[0].split }, { text: plural(mine.length, 'working set') + (part ? ' for ' + part : '') }].concat(target ? [{ text: 'Open workout' }] : [])));
       // a day you trained opens that session, so you can look back at it
       if (target) {
         r.classed('day-go', true).attr('tabindex', 0).attr('role', 'link').attr('aria-label', fmtLong(parse(iso)) + ', open this workout')
@@ -5479,9 +5533,10 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
         for (let d = 0; d < 7; d += 1) cellAt(addDays(mon, d), x, top + d * (cell + gap), cell);
       }
     }
-    svg.attr('aria-label', 'Calendar of ' + rangeWord() + ': ' + plural(n, 'day') + ' with ' + part + 'training');
+    const daysNote = part ? plural(n, 'day') + ' with ' + part + ' training in ' + rangeWord() + '.' : plural(n, 'training day') + ' in ' + rangeWord() + '.';
+    svg.attr('aria-label', daysNote);
     box.scrollLeft = box.scrollWidth;
-    $('#days-note').textContent = part ? plural(n, 'day') + ' with ' + part + 'training in ' + rangeWord() + '.' : plural(n, 'training day') + ' in ' + rangeWord() + '.';
+    $('#days-note').textContent = daysNote;
     const lg = $('#days-legend');
     lg.replaceChildren();
     const item = (cls, bg, label, op) => { const it = h('span'); const sw = h('i', cls); if (bg) sw.style.background = bg; if (op) sw.style.opacity = op; it.append(sw, label); lg.append(it); };
@@ -5591,6 +5646,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   };
   const TREND_MARK = { up: '▲ ', down: '▼ ', flat: '= ' };
   const TREND_WORD = { up: 'better', down: 'worse', flat: 'unchanged' };
+  // whole sentences for a screen reader, one per direction, so each language can word them its own way
+  const TREND_SAY = { up: 'better, {0} over {1} workouts.', down: 'worse, {0} over {1} workouts.', flat: 'unchanged over {1} workouts.' };
 
   // a small line of the best set per session, drawn the same way up as the full chart
   const spark = (r) => {
@@ -5639,8 +5696,9 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       if (r.e1rm != null) line.append(h('span', 'p-e1', 'e1RM ' + num(r.e1rm) + ' kg'));
       const ch = h('span', 'p-ch' + (r.trend ? ' ' + r.trend : ''), r.trend ? TREND_MARK[r.trend] + r.changeLabel : '');
       if (r.trend) ch.append(h('small', 'p-ch-per', S.range ? 'in ' + RANGES.find((x) => x[0] === S.range)[1] : 'all time')); // the change is over the chosen period
-      b.append(nm, line, spark(r), ch);
-      b.setAttribute('aria-label', r.exercise + (r.pr ? ', new personal record' : '') + '. Latest best set ' + r.latestLabel + (r.e1rm != null ? ', estimated one-rep max ' + num(r.e1rm) + ' kg' : '') + (r.sessions > 1 ? ', best ' + r.bestLabel + ', trend ' + TREND_WORD[r.trend] + ' ' + r.changeLabel + ' over ' + r.sessions + ' workouts' : ', one workout in this period') + '. ' + (open ? 'Hide' : 'Show') + ' chart');
+      // the name is what is on screen (so "tap Bench press" works by voice); what the screen does not say in words is read after it
+      const more = [r.pr ? 'New personal record.' : '', r.sessions > 1 ? 'Best set ' + r.bestLabel + '.' : '', r.sessions > 1 && r.trend ? 'Trend: ' + TREND_SAY[r.trend].replace('{0}', r.changeLabel).replace('{1}', r.sessions) : 'One workout in this period.'].filter(Boolean).join(' ');
+      b.append(nm, line, spark(r), ch, h('span', 'sr-only', more));
       b.addEventListener('click', () => { S.picked = open ? null : r.exercise; drawList(all); });
       box.append(b);
       if (open) {
@@ -5657,7 +5715,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   const lineChart = (box, pts, { name, lower, tip }) => {
     if (!d3.select) return later(lineChart, box, pts, { name, lower, tip });
     const H = 230, mt = 28, mb = 26, mr = 12;
-    const svg = chartSvg(box, H, name + ': ' + pts.map((p) => fmtDay(parse(p.date)) + ' ' + p.label).join(', '));
+    const svg = chartSvg(box, H, [name].concat(pts.map((p) => 'On ' + fmtDay(parse(p.date)) + ': ' + p.label)).join('; '));
     const W = Math.max(box.clientWidth, 260);
     let lo = d3.min(pts, (p) => p.top);
     let hi = d3.max(pts, (p) => p.top);
@@ -5774,7 +5832,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     groups.forEach((g) => { const it = h('span'); const sw = h('i'); sw.style.background = SER[g] || SER.Other; it.append(sw, abbrOf(g) + ' ' + T(g)); legend.append(it); });
     box.append(legend);
     const H = 250, mt = 22, mr = 8;
-    const svg = chartSvg(box, H, 'Working sets per ' + per + ': ' + data.map((d) => binName(d.bin) + (d.bin === now ? ' (so far)' : '') + ', ' + d.total + ' sets in ' + d.days.size + ' workouts').join('; '));
+    const svg = chartSvg(box, H, ['Working sets per ' + per].concat(data.map((d) => (monthly ? 'Month of ' : 'Week of ') + binName(d.bin) + (d.bin === now ? ', so far' : '') + ': ' + plural(d.total, 'set') + ' in ' + plural(d.days.size, 'workout'))).join('; '));
     const W = Math.max(box.clientWidth, 260);
     const y0 = d3.scaleLinear([0, Math.max(6, d3.max(data, (d) => d.total) * 1.15)], [0, 1]).nice(4);
     const probe = d3.scaleBand(bins, [40, W - mr]).padding(0.25);
@@ -6256,7 +6314,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   // A meal logged by a connected AI is one entry with its foods in items: [{ src, ref, name, g, u, kcal, p, c, f, est }]; est marks a guessed amount.
   const foodRef = (date) => S.rootRef.collection('food').doc(date);
   const fnum = (v) => { const t = String(v == null ? '' : v).trim().replace(',', '.'); if (!t) return null; const n = Number(t); return Number.isFinite(n) && n >= 0 ? Math.round(n * 10) / 10 : NaN; };
-  const big = (n) => Math.round(n).toLocaleString('en-US');
+  const big = (n) => Math.round(n).toLocaleString(window.YC_I18N ? window.YC_I18N.current() : 'en-US'); // 1,200 or 1.200, as the language writes it
   // a removed entry can be left empty (null) in the day, and a connected app could store anything: only real entries count
   const entriesOf = (date) => Object.entries(((S.food[date] || {}).entries) || {}).filter(([, e]) => e && typeof e === 'object' && typeof e.name === 'string' && e.name).sort((a, b) => (a[1].at || 0) - (b[1].at || 0));
   const n0 = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
@@ -6701,7 +6759,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
           const u = i.u === 'ml' ? 'ml' : 'g';
           li.append(i.name);
           if (isN(i.g)) { li.append(' · '); li.append(i.src && i.ref != null ? amountEl(i.g, u, !!i.est, i.name, (g) => changeAmount(S.fday, id, idx, g)) : (i.est ? '~' : '') + num(i.g) + ' ' + u); }
-          if (isN(i.p)) li.append(' · P ' + num(i.p) + ' g');
+          if (isN(i.p)) li.append(' · ', 'P ' + num(i.p) + ' g');
           ul.append(li);
         });
         det.append(h('summary', '', 'What is in it'), ul, saveMealUi(e));
@@ -6898,7 +6956,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (extra) row.append(h('span', 'fd-mini', extra));
     return row;
   };
-  const per100 = (it) => 'per 100 ' + it.u + ': ' + (showCal() ? it.kcal + ' kcal · ' : '') + 'P ' + num(it.p || 0) + ' · C ' + num(it.c || 0) + ' · F ' + num(it.f || 0);
+  const per100 = (it) => 'per 100 ' + it.u + ': ' + (showCal() ? it.kcal + ' kcal · ' : '') + 'P ' + num(it.p || 0) + ' g · C ' + num(it.c || 0) + ' g · F ' + num(it.f || 0) + ' g';
   const closeHits = () => { $('#fd-hits').hidden = true; $('#fd-name').setAttribute('aria-expanded', 'false'); };
   // the numbers that will be added, in one line, from whatever is in the fields
   const paintResult = () => {
@@ -7058,7 +7116,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       const log = btn('skew small pop', 'Log it', 'Log ' + d.name);
       log.addEventListener('click', () => { pickFood({ it, label: d.name, full: d.name }); $('#fd-form').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
       acts.append(log,
-        plainBtn('textbtn', 'Edit', 'Edit ' + d.name, () => openCustom({ ref: it.ref, name: d.name, u: d.own.u, kcal: d.own.kcal, p: d.own.p, c: d.own.c, f: d.own.f })),
+        plainBtn('textbtn', 'Edit', 'Edit, ' + d.name, () => openCustom({ ref: it.ref, name: d.name, u: d.own.u, kcal: d.own.kcal, p: d.own.p, c: d.own.c, f: d.own.f })),
         plainBtn('textbtn', 'Delete', 'Forget ' + d.name, () => forgetOwn(it)));
       row.append(info, acts);
       box.append(row);
@@ -7261,7 +7319,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       box.append(acts);
     }
     // the chip that matches the amount is marked; typing your own amount clears the mark
-    $$('.fd-chip', row).forEach((c) => { c.dataset.g = String(Number((c.textContent.match(/· ([\d.]+)/) || [])[1])); });
+    $$('.fd-chip', row).forEach((c) => { c.dataset.g = String(Number(((c.textContent.match(/· ([\d.,]+)/) || [])[1] || '').replace(',', '.'))); });
     const sync = () => $$('.fd-chip', row).forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.g === String(Number(inp.value)))));
     inp.addEventListener('input', sync);
     sync();
@@ -7497,7 +7555,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
 
   // ---- trends: the same periods as Progress; daily bars up to 3 months, weekly averages beyond
   const fdRangeBtns = RANGES.map(([days, label, word]) => {
-    const b = plainBtn('seg-b', label, 'Show ' + word);
+    const b = plainBtn('seg-b', label, label + ', ' + RANGE_NAME[label]);
     b.setAttribute('role', 'radio');
     b.addEventListener('click', () => { S.frange = days; paintFoodTrend(); enter($('#fd-chart')); });
     $('#fd-range').append(b);
@@ -7554,7 +7612,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const data = bins.map((b) => { const ds = by.get(b) || []; return { bin: b, n: ds.length, v: ds.length ? d3.mean(ds, (d) => d[key]) : null }; });
     $('#fd-chart-note').textContent = (weekly ? 'Average per logged day, by week' : 'Each day you logged') + ', in ' + word + '.' + (tgt ? ' The dashed line is your target.' : ' Set a target below to see it here.');
     const H = 220, mt = 16, mb = 26, mr = 8;
-    const svg = chartSvg(box, H, (key === 'kcal' ? 'Calories' : 'Protein') + ' per ' + (weekly ? 'week' : 'day') + ': ' + data.filter((d) => d.n).map((d) => fmtDay(parse(d.bin)) + ' ' + big(d.v) + unit).join(', '));
+    const svg = chartSvg(box, H, [(key === 'kcal' ? 'Calories' : 'Protein') + ' per ' + (weekly ? 'week' : 'day')].concat(data.filter((d) => d.n).map((d) => (weekly ? 'Week of ' : 'On ') + fmtDay(parse(d.bin)) + ': ' + big(d.v) + unit)).join('; '));
     const W = Math.max(box.clientWidth, 260);
     const y = d3.scaleLinear([0, Math.max(d3.max(data, (d) => d.v || 0), tgt || 0) * 1.12 || 1], [H - mb, mt]).nice(4);
     const ml = yAxis(svg, y, W - mr);
@@ -8667,7 +8725,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const row = h('div', 'sm-days');
     row.setAttribute('role', 'radiogroup');
     row.setAttribute('aria-label', label);
-    opts.forEach(([v, l]) => { const b = btn('pk-chip', l); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(value === v)); b.setAttribute('aria-pressed', String(value === v)); b.addEventListener('click', () => onPick(v)); row.append(b); });
+    opts.forEach(([v, l]) => { const b = btn('pk-chip', l); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(value === v)); b.addEventListener('click', () => onPick(v)); row.append(b); });
     box.append(h('div', 'lab', label), row);
     return box;
   };
@@ -9681,8 +9739,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       b.dataset.date = d;
       if (first && S.templates[first]) b.dataset.k = kindKey(first);
       b.setAttribute('aria-pressed', String(d === S.wkSel));
-      const what = [].concat(done.map((s) => (S.templates[s.template] ? S.templates[s.template].name : 'workout') + ' done'), planned.map((p) => S.templates[p.tpl].name + ' planned'), open.map((s) => S.templates[s.template].name + ' in progress'));
-      b.setAttribute('aria-label', isoDow(d) + ' ' + dm(d) + (d === today() ? ', today' : '') + ', ' + (what.length ? what.join(', ') : 'rest'));
+      b.setAttribute('aria-label', dayAria(d, done, planned, open));
       b.append(h('span', 'n', String(Number(d.slice(8)))), h('span', 'm', isDone ? '✓' : (planned.length ? '•' : '') + (open.length ? '…' : '')));
       b.addEventListener('click', () => { if (b.dataset.dragged) { delete b.dataset.dragged; return; } S.wkSel = d; renderWeek(); const bb = $('#wk-rows .wk-blk[data-date="' + d + '"]'); if (bb) bb.focus(); });
       if (planned.length) b.addEventListener('pointerdown', (ev) => startDrag(ev, b, ws, planned[0].key, d));
@@ -9733,8 +9790,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
         b.type = 'button';
         b.dataset.date = d;
         if (k && S.templates[k]) b.dataset.k = kindKey(k);
-        const what = [].concat(done.map((x) => (S.templates[x.template] ? S.templates[x.template].name : 'workout') + ' done'), planned.map((p) => S.templates[p.tpl].name + ' planned'), open.map((x) => S.templates[x.template].name + ' in progress'));
-        b.setAttribute('aria-label', isoDow(d) + ' ' + dm(d) + (d === today() ? ', today' : '') + ', ' + (what.length ? what.join(', ') : 'rest'));
+        b.setAttribute('aria-label', dayAria(d, done, planned, open));
         b.append(h('span', 'n', String(Number(d.slice(8)))), h('span', 'm', isDone ? '✓' : (planned.length ? '•' : '') + (open.length ? '…' : '')));
         b.addEventListener('click', () => { S.weekStart = mondayOf(d); S.wkSel = d; renderWeek(); const top = $('#week'); if (top) top.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
         grid.append(b);
@@ -10279,7 +10335,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (!(t.items || []).length) ul.append(h('li', 'note', 'No exercises yet'));
     c.append(ul);
     const acts = h('div', 'pw-acts');
-    const ed = btn('skew small', 'Edit day', 'Edit ' + t.name);
+    const ed = btn('skew small', 'Edit day', 'Edit day, ' + t.name); // the name starts with the visible words, for voice control
     ed.addEventListener('click', () => { S.editing = id; renderEditor(); window.scrollTo({ top: 0 }); });
     acts.append(ed);
     c.append(acts);
@@ -10420,7 +10476,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     chips.setAttribute('aria-label', 'Days you train');
     const on = trainWeekdays(m);
     WEEKDAYS.forEach((w) => {
-      const b = btn('pk-chip', w, (on.includes(w) ? 'Stop training on ' : 'Train on ') + w);
+      const b = btn('pk-chip', w); // the name is the visible day; aria-pressed says whether you train on it
       b.setAttribute('aria-pressed', String(on.includes(w)));
       b.addEventListener('click', () => toggleWeekday(schedModel(), w));
       chips.append(b);
@@ -10444,7 +10500,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
         : per && per > on.length ? plural(per, 'workout') + ' a week, but only ' + plural(on.length, 'day') + ' you can train. Pick more days or fewer workouts.' : '';
       if (perNote) set.append(h('p', 'note pw-per-note', perNote));
     }
-    set.append(h('span', 'lab', 'If you miss a day'), radioTabs('If you miss a day', [['fixed', 'Skip it'], ['rotation', 'Move to next day']], m.mode, (k) => switchMode(schedModel(), k), 'metric pw-mode'));
+    set.append(h('span', 'lab', 'If you miss a day'), radioTabs('If you miss a day', [['fixed', 'Skip it'], ['rotation', 'Move to next day']], m.mode, (k) => switchMode(schedModel(), k), 'pw-mode'));
     box.append(set);
     const ch = weekChanges();
     if (ch.length) {
@@ -10519,7 +10575,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
           add.addEventListener('click', () => { const mm = schedModel(); mm.rotation.push(t.id); if (!mm.days.length) mm.days = ['Mon', 'Wed', 'Fri']; saveSched(mm); });
           put.append(add);
         }
-        const ed = btn('skew small', 'Edit', 'Edit ' + t.name);
+        const ed = btn('skew small', 'Edit', 'Edit, ' + t.name);
         ed.addEventListener('click', () => { S.editing = t.id; renderEditor(); window.scrollTo({ top: 0 }); });
         put.append(ed);
         r.append(put);
@@ -10569,8 +10625,9 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
         const here = m.week[w] === id;
         const other = m.week[w] && !here ? S.templates[m.week[w]] : null;
         if (other) taken.push(w + ' has ' + other.name);
-        const c = btn('pk-chip' + (other ? ' taken' : ''), w, (here ? 'Take ' + t.name + ' off ' : 'Put ' + t.name + ' on ') + w + (other ? ' (replaces ' + other.name + ')' : ''));
+        const c = btn('pk-chip' + (other ? ' taken' : ''), w); // named by its visible day; aria-pressed says if it is on
         c.setAttribute('aria-pressed', String(here));
+        if (other) c.setAttribute('aria-description', 'Replaces ' + other.name);
         c.addEventListener('click', () => {
           const mm = schedModel();
           const was = mm.week[w];
@@ -10911,7 +10968,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     };
     MORE_GROUPS.forEach(([name], i) => { const l = h('p', 'lab more-grp', name); l.id = 'more-g' + i; wrap.append(l); });
     row('more-exercises', 'Exercises', () => $('#tab-exercises').click());
-    const fb = row('more-feedback', 'Feedback & Requests', () => $('#tab-feedback').click());
+    const fb = row('more-feedback', 'Feedback', () => $('#tab-feedback').click());
     row('more-news', "What's new", () => { setView('news'); window.scrollTo({ top: 0 }); });
     row('more-privacy', 'Privacy', null, 'privacy.html');
     const syncFb = () => { fb.hidden = $('#tab-feedback').hidden; orderMore(); };
@@ -11045,7 +11102,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const st = await P.status();
     $('#set-push').checked = st === 'on';
     note.hidden = st !== 'blocked';
-    note.textContent = st === 'blocked' ? 'Notifications are blocked for Yes Coach!. Allow them in your phone settings, then switch this on.' : '';
+    note.textContent = st === 'blocked' ? 'Notifications are blocked for this app. Allow them in your device settings, then switch this on.' : '';
   };
   $('#set-push').addEventListener('change', async () => {
     const P = window.YC_PUSH, cb = $('#set-push'), note = $('#push-note');
@@ -11056,7 +11113,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const r = await P.enable();
     cb.disabled = false;
     cb.checked = !!r.ok;
-    if (!r.ok) { note.hidden = false; note.textContent = r.reason === 'blocked' ? 'Notifications are blocked for Yes Coach!. Allow them in your phone settings, then switch this on.' : r.reason === 'dismissed' ? 'Not switched on, because notifications were not allowed.' : 'Could not switch this on. Try again.'; }
+    if (!r.ok) { note.hidden = false; note.textContent = r.reason === 'blocked' ? 'Notifications are blocked for this app. Allow them in your device settings, then switch this on.' : r.reason === 'dismissed' ? 'Not switched on, because notifications were not allowed.' : 'Could not switch this on. Try again.'; }
   });
   let pushSynced = false;
   const paintSettings = () => { if (S.view === 'settings') paintPush(); if (!pushSynced && window.YC_PUSH) { pushSynced = true; window.YC_PUSH.sync(); } const cb = $('#set-rir'); cb.checked = showRir(); $('#set-prog').checked = progOn(); $('#set-cal').checked = showCal(); if (S.view === 'settings') { paintMe(); if (!$('#set-plates').contains(document.activeElement)) buildPlateSettings(); } };
@@ -11411,7 +11468,13 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   // light, dark, or auto (no attribute: the page follows the device); saved on this device
   const THEMES = [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']];
   const themeNow = () => { const t = local.get('yc-theme'); return t === 'light' || t === 'dark' ? t : 'auto'; };
-  const applyTheme = (t) => { if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; };
+  const applyTheme = (t) => {
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+    // the browser bar follows the choice; on Auto it follows the phone's own light or dark (first meta: dark, only with the dark media query; second: light)
+    document.querySelectorAll('meta[name=theme-color]').forEach((m, i) => {
+      if (t === 'light' || t === 'dark') { m.content = t === 'dark' ? '#10142b' : '#26358f'; m.removeAttribute('media'); } else { m.content = i ? '#26358f' : '#10142b'; if (!i) m.setAttribute('media', '(prefers-color-scheme: dark)'); }
+    });
+  };
   const paintTheme = () => {
     $('#look-row').replaceChildren(radioTabs('Appearance', THEMES, themeNow(), (k) => { local.set('yc-theme', k === 'auto' ? null : k); applyTheme(k); paintTheme(); }));
   };

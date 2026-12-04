@@ -36,7 +36,7 @@ try:
             check('seven blocks', page.locator('.wk-blk').count() == 7, page.locator('.wk-blk').count())
             check('today is selected and its sheet names the day', blk(page, T).get_attribute('aria-pressed') == 'true' and 'Push day' in page.text_content('#wk-sheet'), page.text_content('#wk-sheet'))
             check('planned days are marked', planned(page, T) and planned(page, N) and not planned(page, FREE))
-            check('a block says what is on it', 'Push day planned' in (blk(page, T).get_attribute('aria-label') or ''), blk(page, T).get_attribute('aria-label'))
+            check('a block says what is on it', 'Planned: Push day' in (blk(page, T).get_attribute('aria-label') or ''), blk(page, T).get_attribute('aria-label'))
             blk(page, N).click()
             check('tapping a day shows its sheet', blk(page, N).get_attribute('aria-pressed') == 'true' and 'Legs day' in page.text_content('#wk-sheet') and 'Push day' not in page.text_content('#wk-sheet'))
             # move
