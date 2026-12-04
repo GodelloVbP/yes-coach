@@ -897,88 +897,44 @@ const bestSet = (sets: Json[], unit: string): Json | null => {
 // ---------------------------------------------------------------- food: the same tables the app searches
 type Food = { src: 'nevo' | 'usda' | 'own'; ref: string; name: string; alt: string; type: string; tf: string; wsyn: string[]; kcal: number; p: number; c: number; f: number; unit: 'g' | 'ml'; w: string[]; w2: string[] };
 type FoodDb = { items: Food[]; byKey: Map<string, Food>; portie: Record<string, Json[]> };
-const fold = (t: Json): string => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const singular = (w: string): string => (w.length > 4 && /(oes|ches|shes|sses|xes)$/.test(w) ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w);
-const wordsOf = (t: Json): string[] => fold(t).split(/[^a-z0-9]+/).filter(Boolean).map(singular);
-const foodKey = (src: string, ref: Json): string => src + ':' + ref;
-const realDate = (v: Json): boolean => isDate(v) && !Number.isNaN(Date.parse(v + 'T00:00:00Z')) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
-// today in the person's own time zone, which the app saves in root.settings.tz when it is opened. Until then it is not known,
-// and a guess would put a meal on the wrong day for anyone outside it: the caller asks for the date instead.
-const localToday = (root: Json): string | null => {
-  const tz = root && root.settings && typeof root.settings.tz === 'string' ? root.settings.tz : '';
-  if (!tz) return null;
-  try {
-    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
-    const get = (t: string) => (parts.find((x) => x.type === t) || { value: '' }).value;
-    const d = get('year') + '-' + get('month') + '-' + get('day');
-    return realDate(d) ? d : null;
-  } catch (e) { return null; } // not a time zone this runtime knows
-};
-const NO_TZ = 'The person\'s time zone is not saved yet (it is saved when they open Yes Coach! on their phone). Give the date as YYYY-MM-DD.';
-// one line for the end of every tool result: the date, so a chat that does not know it (or an old chat) does not guess
-const todayLine = (tz: string): string => {
-  const date = localToday({ settings: { tz } });
-  if (date) {
-    try { return 'Today is ' + new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'long' }).format(new Date()) + ' ' + date + ' (' + tz + ').'; } catch (e) { /* below */ }
-  }
-  const utc = today();
-  return 'Today is ' + new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'long' }).format(new Date()) + ' ' + utc + ' (UTC; the person\'s time zone is not saved yet).';
-};
-const badDate = (v: Json): boolean => v != null && v !== '' && !realDate(v);
-const DATE_ERR = 'date must be a real day, like 2026-11-06.';
-// The person's own today, the one day everything agrees on (the UTC date only before their time zone is known).
-const todayOf = (root: Json): string => localToday(root) || today();
-// the last day a date may name: the person's own today; before the time zone is known, UTC's tomorrow (their zone could be ahead)
-const lastDay = (root: Json): string => localToday(root) || new Date(Date.now() + 864e5).toISOString().slice(0, 10);
-// food days are read and written for a reasonable range: not in the future, not more than two years back
-const foodDate = (date: string, root: Json): void => {
-  if (date > lastDay(root)) fail('date can not be in the future (today is ' + todayOf(root) + ').');
-  if (date < new Date(Date.now() - 731 * 864e5).toISOString().slice(0, 10)) fail('date is more than two years back. Check it.');
-};
-const n0 = (v: Json): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
-const round1 = (n: number): number => Math.round(n * 10) / 10;
-const FOOD_FILES = ['foods-nevo.json', 'foods-usda.json', 'portions-nevo.json'];
+// FOODSEARCH BEGIN: a copy of foodsearch.js made by tools/sync_plancheck.py. Edit foodsearch.js, then run python3 build.py.
+const FOODSEARCH: any = (() => { const module: any = { exports: {} };
+// Food search: one matching, ranking and portion logic for the app and the connector. Pure: no page, no storage, no network.
+// The app loads it as window.YC_FOODSEARCH; the connector carries a copy (supabase/functions/mcp/index.ts, between the FOODSEARCH markers),
+// kept the same by tools/sync_plancheck.py and tests/foodsearch.test.mjs.
+// A food is { src, ref, name, alt, type, w, w2, wsyn, unit, kcal, p, c, f } (w, w2, wsyn: folded singular words of the name, the English name and the synonyms);
+// a db is { items: [food], byKey, portie: { ref: [[measure, grams], ...] } }.
+(function (root) {
+  'use strict';
+const fold = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const singular = (w) => (w.length > 4 && /(oes|ches|shes|sses|xes)$/.test(w) ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w);
+const wordsOf = (t) => fold(t).split(/[^a-z0-9]+/).filter(Boolean).map(singular);
 // what counts as a drink, counted in millilitres (the same words as the app)
 const DRINK_RE = /^(melk|milk|karnemelk|drank|drink|juice|sap|smoothie|shake|koffie|coffee|thee|tea)\b/; // the first word of the name: "Melk volle" is a drink, "Tarwebrood wit melk" is bread
 const NOT_DRINK_RE = /poeder|powder|gecondenseerd|condensed|ijs|ice cream|pudding|vla|cake|koek|bar\b|reep/;
-const isDrink = (it: Food): boolean => !/poeder|powder/.test(fold(it.name + ' ' + (it.alt || ''))) && (it.unit === 'ml' || it.type === 'Drinks' || it.type === 'Alcohol' || ((DRINK_RE.test(fold(it.name)) || DRINK_RE.test(fold(it.alt || ''))) && !NOT_DRINK_RE.test(fold(it.name + ' ' + (it.alt || '')))));
-
-const loadFoods = async (env: Env, f: typeof fetch): Promise<FoodDb> => {
-  const base = env.siteUrl.replace(/\/?$/, '/');
-  const docs: Json[] = await Promise.all(FOOD_FILES.map(async (name) => {
-    const r = await f(base + name).catch(() => null);
-    if (!r || !r.ok) fail('The food tables could not be loaded. Try again in a minute.');
-    return r.json();
-  }));
-  const items: Food[] = [];
-  let portie: Record<string, Json[]> = {};
-  for (const d of docs) {
-    if (d.src === 'portie') portie = d.p || {};
-    else if (d.src === 'nevo') for (const [ref, nl, en, syn, g, kcal, p, c, fat, unit] of d.foods) items.push({ src: 'nevo', ref: String(ref), name: nl, alt: en || '', type: d.groups[g], kcal: kcal || 0, p: p || 0, c: c || 0, f: fat || 0, unit: unit === 'ml' ? 'ml' : 'g', w: wordsOf(nl), wsyn: wordsOf(syn || ''), tf: fold(d.groups[g]), w2: wordsOf(en || '') });
-    else if (d.src === 'usda') for (const [ref, name, g, kcal, p, c, fat] of d.foods) items.push({ src: 'usda', ref: String(ref), name, alt: '', type: d.groups[g], kcal: kcal || 0, p: p || 0, c: c || 0, f: fat || 0, unit: 'g', w: wordsOf(name), wsyn: [], tf: fold(d.groups[g]), w2: [] });
-  }
-  if (!items.length) fail('The food tables could not be loaded. Try again in a minute.');
-  for (const it of items) it.unit = isDrink(it) ? 'ml' : 'g';
-  return { items, byKey: new Map(items.map((it) => [foodKey(it.src, it.ref), it])), portie };
-};
+const isDrink = (it) => !/poeder|powder/.test(fold(it.name + ' ' + (it.alt || ''))) && (it.unit === 'ml' || it.type === 'Drinks' || it.type === 'Alcohol' || ((DRINK_RE.test(fold(it.name)) || DRINK_RE.test(fold(it.alt || ''))) && !NOT_DRINK_RE.test(fold(it.name + ' ' + (it.alt || '')))));
 
 // the search the app uses (every typed word starts a word of the name; short, plain, Dutch foods first), plus a second pass for
 // Dutch compound words ("brood" finds "tarwebrood") when the first pass fills fewer than the limit
 const PROCESSED = ['breaded', 'fried', 'battered', 'canned', 'frozen', 'sweetened', 'flavored', 'tender', 'nugget', 'patty', 'microwaved', 'fast', 'restaurant', 'sliced', 'deli', 'roll', 'prepackaged', 'powder', 'luncheon', 'dried', 'gedroogd', 'sauce', 'pie', 'taart', 'strudel', 'turnover', 'flap', 'light', 'zero', 'diet', 'lite', 'suikervrij'];
 const STOP = ['met', 'zonder', 'with', 'without', 'and', 'en', 'of', 'de', 'het', 'een', 'a', 'an', 'the', 'in', 'van', 'from', 'on'];
 // the tables say it in different words: NEVO "gekookt" / "boiled", USDA "cooked"; "raw" is "rauw"
-const SAME: Record<string, string[]> = { cooked: ['boiled', 'gekookt'], boiled: ['cooked', 'gekookt'], gekookt: ['boiled', 'cooked'], raw: ['rauw', 'uncooked'], rauw: ['raw'], fried: ['gebakken'], gebakken: ['fried'], grilled: ['gegrild', 'broiled'], gegrild: ['grilled'], roasted: ['geroosterd'], geroosterd: ['roasted'] };
-const searchOne = (db: FoodDb, q: string, limit: number, type = ''): Food[] => {
+const SAME = { cooked: ['boiled', 'gekookt'], boiled: ['cooked', 'gekookt'], gekookt: ['boiled', 'cooked'], raw: ['rauw', 'uncooked'], rauw: ['raw'], fried: ['gebakken'], gebakken: ['fried'], grilled: ['gegrild', 'broiled'], gegrild: ['grilled'], roasted: ['geroosterd'], geroosterd: ['roasted'] };
+// a cooked, stewed, dried or tinned form comes after the plain one unless the query asks for it ("komkommer" is the raw cucumber, "komkommer gekookt" the boiled one),
+// and a different food that shares the word (sweet potato for "aardappel", potato starch for "potato") comes after the plain food
+const PREPARED = ['gekookt', 'boiled', 'cooked', 'gestoofd', 'stewed', 'gebakken', 'fried', 'gebraden', 'roasted', 'geroosterd', 'gegrild', 'grilled', 'zongedroogd', 'gedroogd', 'dried', 'blik', 'canned', 'tinned', 'zoetzuur', 'pickled', 'voorgekookt', 'precooked'];
+const VARIANT = ['zoete', 'sweet', 'zetmeel', 'starch', 'meel', 'flour', 'sap', 'juice', 'poeder', 'powder'];
+const searchOne = (db, q, limit, type = '') => {
   const typed = wordsOf(q);
   const toks = typed.filter((t) => !STOP.includes(t)).length ? typed.filter((t) => !STOP.includes(t)) : typed; // "coffee with milk": the little words are not searched for
   if (!toks.length) return [];
-  const starts = (ws: string[], t: string) => ws.some((w) => w.startsWith(t) || (SAME[t] || []).some((x) => w.startsWith(x)));
-  const inside = (ws: string[], t: string) => ws.some((w) => w.startsWith(t) || (w.length > t.length && w.endsWith(t)) || (SAME[t] || []).some((x) => w.startsWith(x))); // or the end of a Dutch compound: "brood" in "tarwebrood"
+  const starts = (ws, t) => ws.some((w) => w.startsWith(t) || (SAME[t] || []).some((x) => w.startsWith(x)));
+  const inside = (ws, t) => ws.some((w) => w.startsWith(t) || (w.length > t.length && w.endsWith(t)) || (SAME[t] || []).some((x) => w.startsWith(x))); // or the end of a Dutch compound: "brood" in "tarwebrood"
   const tk = fold(type);
-  const hits: [number, Food, boolean][] = [];
+  const hits = [];
   for (const it of db.items) {
-    if (tk && it.tf !== tk) continue;
-    let ws: string[] | null = null;
+    if (tk && (it.tf || fold(it.type)) !== tk) continue;
+    let ws = null;
     let penalty = 0;
     let viaSyn = false;
     if (toks.every((t) => starts(it.w, t))) ws = it.w;
@@ -994,6 +950,11 @@ const searchOne = (db: FoodDb, q: string, limit: number, type = ''): Food[] => {
     for (const w of PROCESSED) if (ws.includes(w) && !toks.includes(w)) sc -= 3;
     if (it.src === 'usda' && /\b[A-Z]{3,}\b/.test(it.name)) sc -= 4;
     if (ws.includes('whole') && !toks.includes('whole')) sc += 2;
+    // F-04: the food that was typed comes first, in its plain form
+    const said = (w) => toks.some((t) => w === t || w.startsWith(t) || (t.length >= 4 && w.endsWith(t)) || (SAME[t] || []).some((x) => w.startsWith(x)));
+    if (toks.length > 1 && it.src === 'usda' && ws[0] && !said(ws[0])) sc -= 6; // "brown rice cooked" is rice, not a pork sausage with rice
+    for (const w of PREPARED) if (ws.includes(w) && !toks.some((t) => t === w || (SAME[t] || []).includes(w))) sc -= 8;
+    for (const w of VARIANT) if ((ws.includes(w) || (w.length >= 5 && ws.some((x) => x.endsWith(w)))) && !toks.includes(w)) sc -= 10; // also inside a compound (aardappelzetmeel)
     hits.push([sc, it, viaSyn]);
   }
   // with three or more real name matches the synonym ones are only noise
@@ -1051,12 +1012,12 @@ const ALIASES = [
   [['tomato cream soup', 'cream of tomato soup', 'tomatensoep room'], ['soup tomato canned prepared equal volume milk', 'soup tomato bisque canned prepared']],
   [['tuna sandwich', 'tonijn sandwich', 'broodje tonijn', 'tuna salad', 'tonijnsalade'], ['tonijnsalade', 'tonijn in water blik']],
 ];
-const aliasFor = (q: string): { to: string[]; more: boolean } | null => { const k = wordsOf(q).join(' '); const hit = ALIASES.find(([keys]) => (keys as string[]).some((x) => wordsOf(x).join(' ') === k)); return hit ? { to: hit[1] as string[], more: hit[2] === true } : null; };
+const aliasFor = (q) => { const k = wordsOf(q).join(' '); const hit = ALIASES.find(([keys]) => keys.some((x) => wordsOf(x).join(' ') === k)); return hit ? { to: hit[1], more: hit[2] === true } : null; };
 // a loose word looks for the food people most likely mean; the plain search follows only for the general words (cheese, bread, milk) or when that finds nothing
-const searchFoods = (db: FoodDb, q: string, limit: number, type = ''): Food[] => {
+const searchFoods = (db, q, limit, type = '') => {
   const al = aliasFor(q);
   if (!al) return searchOne(db, q, limit, type);
-  const out: Food[] = [];
+  const out = [];
   for (const query of al.to) for (const f of searchOne(db, query, limit, type)) if (!out.includes(f)) out.push(f);
   if (al.more || !out.length) for (const f of searchOne(db, q, limit, type)) if (!out.includes(f)) out.push(f); // the plain search only when the usual food is not there
   return out.slice(0, limit);
@@ -1075,7 +1036,7 @@ const SUBSTITUTE = ['oat', 'almond', 'soy', 'soya', 'coconut', 'plant', 'vegan',
 const DAIRY = ['milk', 'drink', 'yoghurt', 'yogurt', 'cream', 'cheese', 'butter', 'melk', 'drank', 'kaas', 'boter', 'room', 'vla'];
 const CONNECTORS = ['met', 'zonder', 'van', 'in', 'uit', 'op', 'with', 'without', 'from', 'on'];
 // the words of a query without the little words and the portion words, and which of them is the food that was eaten
-const mainWord = (q: string): { all: string[]; core: string[]; head: string; hi: number } | null => {
+const mainWord = (q) => {
   const all = fold(q).split(/[^a-z0-9]+/).filter(Boolean);
   const core = all.filter((w) => !STOP.includes(singular(w)) && !PORTIONISH.includes(singular(w)));
   if (!core.length) return null;
@@ -1087,21 +1048,21 @@ const mainWord = (q: string): { all: string[]; core: string[]; head: string; hi:
 };
 // "almond milk", "oat drink": a plant-based version of a dairy food. The tables have none, and plain milk (or a chocolate with almonds) has other
 // numbers: a food counts only when its name says the words together
-const plantPhrase = (q: string): string | null => { const m = mainWord(q); return m && DAIRY.includes(singular(m.head)) && m.core.some((w) => SUBSTITUTE.includes(singular(w))) ? m.core.join(' ') : null; };
-const sayPhrase = (f: Food, phrase: string): boolean => { const n = fold(f.name + ' ' + (f.alt || '')); return n.includes(phrase) || n.includes(phrase.split(' ').reverse().join(' ')) || /haverdrank|amandeldrank|sojadrank|kokosdrank|rijstdrank|plantaardig/.test(n); };
-const looser = (db: FoodDb, q: string, limit: number, type = ''): { foods: Food[]; words: string; missing: string[] } | null => {
+const plantPhrase = (q) => { const m = mainWord(q); return m && DAIRY.includes(singular(m.head)) && m.core.some((w) => SUBSTITUTE.includes(singular(w))) ? m.core.join(' ') : null; };
+const sayPhrase = (f, phrase) => { const n = fold(f.name + ' ' + (f.alt || '')); return n.includes(phrase) || n.includes(phrase.split(' ').reverse().join(' ')) || /haverdrank|amandeldrank|sojadrank|kokosdrank|rijstdrank|plantaardig/.test(n); };
+const looser = (db, q, limit, type = '') => {
   const m = mainWord(q);
   if (!m || m.all.length < 2 || m.all.length > 6 || plantPhrase(q)) return null;
   const { all, core, head, hi } = m;
-  const isFood = (f: Food) => new RegExp('(?:^|[^a-z])[a-z]*' + head.replace(/[^a-z0-9]/g, '') + '[a-z]*(?![a-z-])').test(fold(f.name + ' ' + (f.alt || '')));
+  const isFood = (f) => new RegExp('(?:^|[^a-z])[a-z]*' + head.replace(/[^a-z0-9]/g, '') + '[a-z]*(?![a-z-])').test(fold(f.name + ' ' + (f.alt || '')));
   for (let k = core.length - (core.length === all.filter((w) => !STOP.includes(singular(w))).length ? 1 : 0); k >= 1; k--) {
-    const subs: number[][] = [];
-    const pick = (from: number, cur: number[]) => { if (cur.length === k) { subs.push(cur); return; } for (let i = from; i < core.length; i++) pick(i + 1, [...cur, i]); };
+    const subs = [];
+    const pick = (from, cur) => { if (cur.length === k) { subs.push(cur); return; } for (let i = from; i < core.length; i++) pick(i + 1, [...cur, i]); };
     pick(0, []);
-    const near = (s: number[]) => s.reduce((n, i) => n + Math.abs(i - hi), 0);
-    const out: Food[] = [];
+    const near = (s) => s.reduce((n, i) => n + Math.abs(i - hi), 0);
+    const out = [];
     let words = '';
-    let kept: number[] = [];
+    let kept = [];
     for (const sub of subs.filter((x) => x.includes(hi)).sort((x, y) => near(x) - near(y))) {
       const w = sub.map((i) => core[i]).join(' ');
       for (const f of searchOne(db, w, limit * 2, type)) if (isFood(f) && !out.includes(f)) { out.push(f); if (!words) { words = w; kept = sub; } }
@@ -1112,7 +1073,7 @@ const looser = (db: FoodDb, q: string, limit: number, type = ''): { foods: Food[
   return null;
 };
 // rough small, medium and large portions by kind of food, in grams (the same table the app falls back on)
-const SIZES: Record<string, number[]> = {
+const SIZES = {
   Meals: [200, 350, 500], Restaurant: [200, 350, 500], 'Fast food': [150, 250, 400], Soups: [200, 250, 350],
   Meat: [75, 100, 150], Fish: [75, 125, 175], 'Plant-based': [60, 90, 150], 'Cold cuts': [15, 30, 60],
   Vegetables: [110, 165, 220], Potatoes: [140, 210, 280], Legumes: [180, 240, 300], Fruit: [75, 125, 200],
@@ -1121,7 +1082,7 @@ const SIZES: Record<string, number[]> = {
   Snacks: [25, 40, 100], Sweets: [15, 30, 60], 'Fats and oils': [5, 10, 20], Spreads: [10, 20, 40], Sauces: [15, 25, 50], Supplements: [15, 30, 60],
 };
 // which of RIVM's household measures is the everyday one: a normal slice or piece first, spoons and sips last (the app's ranking)
-const measureScore = (m: string, type: string, g: number): number => {
+const measureScore = (m, type, g) => {
   const t = m.toLowerCase();
   if (/afval/.test(t) || (/^stuks/.test(t) && g < 20 && ['Vegetables', 'Potatoes'].includes(type))) return 2;
   if (/^(hoeveelheid|voor 1 toastje|voor 1 beschuit|scheutje|snufje|mespunt)/.test(t)) return 0;
@@ -1142,7 +1103,7 @@ const measureScore = (m: string, type: string, g: number): number => {
   return 5;
 };
 // household amounts people say that the RIVM table does not list for these foods: a bowl of cereal, a plate of pasta, a whole pizza, a beer; they come first
-const EXTRA_PORTIONS: [RegExp, string, number][] = [
+const EXTRA_PORTIONS = [
   [/\b(cornflake|ontbijtgranen|cereal|rice krispies)/, 'kom (bowl)', 40],
   [/^(muesli|granola)|krokante|crunchy muesli/, 'kom (bowl)', 60],
   [/^pap |porridge/, 'kom (bowl)', 250],
@@ -1160,7 +1121,7 @@ const EXTRA_PORTIONS: [RegExp, string, number][] = [
 const NOT_EXTRA = /reep|bar\b|saus|sauce|deeg|dough|crust|bodem/;
 // foods that come in very different sizes, with the sizes people actually say (Dutch and English): "half a bag of chips" is the portion "zak (bag)" with count 0.5
 // and "a large cookie" is the large bakery cookie, so nobody has to guess grams. The result says size_varies; RIVM's own measures stay in the list too.
-const LADDERS: { re: RegExp; not?: RegExp; sizes: [string, number][]; note: string }[] = [
+const LADDERS = [
   { re: /\b(crisps|potato chips|tortilla chips|corn chips|vegetable chips)\b/, not: /frites|fries|prepared av/, sizes: [['handje (handful)', 25], ['klein zakje (small bag)', 40], ['zak (bag)', 175], ['grote zak (large bag)', 250]], note: 'A bag of crisps is 40 g (small), about 175 g (a bag) or 250 g (a large share bag).' },
   { re: /\bcookies?\b|\bkoekjes?\b/, not: /fortune|wafer|dough|dry mix|gingersnap|sandwich|animal|marie|biscuit/, sizes: [['klein koekje (small cookie)', 15], ['koekje (cookie)', 30], ['grote koek (large bakery cookie)', 75]], note: 'A cookie is 15 g (small), 30 g (a normal one) or 75 g (a large bakery cookie).' },
   { re: /^(chocolade (witte|melk|puur|bitter)|chocolate,|candies, (milk chocolate|dark|semisweet|white)|chocoladereep|candybar)/, sizes: [['klein reepje (small bar)', 25], ['reep (bar)', 45], ['grote reep (large bar)', 100], ['tablet (200 g)', 200]], note: 'A chocolate bar is 25 g (small), 45 g (a bar), 100 g (large) or a whole 200 g tablet.' },
@@ -1169,7 +1130,7 @@ const LADDERS: { re: RegExp; not?: RegExp; sizes: [string, number][]; note: stri
   { re: /^(noten|nuts|pinda|peanuts|almonds|cashew|walnuts)/, not: /taart|cake|butter|ijs|ice cream/, sizes: [['handje (handful)', 30], ['schaaltje (small bowl)', 60]], note: 'A handful of nuts is 30 g.' },
 ];
 // the amounts a food can be given in, best first: RIVM's household measures (grams per one), else rough sizes by kind of food
-const portionsOf = (db: FoodDb, it: Food): { source: string; list: { label: string; grams: number }[]; sizes?: string } => {
+const portionsOf = (db, it) => {
   const rp = it.src === 'nevo' ? db.portie[it.ref] : null;
   const nm = fold(it.name + ' ' + (it.alt || ''));
   const extra = it.src === 'own' || NOT_EXTRA.test(nm) ? [] : EXTRA_PORTIONS.filter(([re]) => re.test(nm)).map(([, label, grams]) => ({ label, grams }));
@@ -1177,22 +1138,168 @@ const portionsOf = (db: FoodDb, it: Food): { source: string; list: { label: stri
   const rungs = ladder ? ladder.sizes.map(([label, grams]) => ({ label, grams })) : [];
   const sizes = ladder ? ladder.note : '';
   if (rp && rp.length) {
-    const ranked = rp.map((m: Json, i: number) => [measureScore(String(m[0]), it.type, Number(m[1])), i, m] as [number, number, Json]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+    const ranked = rp.map((m, i) => [measureScore(String(m[0]), it.type, Number(m[1])), i, m]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
     const rivm = ranked.map(([, , m]) => ({ label: String(m[0]), grams: Number(m[1]) })).filter((x) => x.grams > 0);
-    return { source: 'RIVM household measures, grams for one', list: [...extra, ...rivm.slice(0, 2), ...rungs, ...rivm.slice(2)], sizes };
+    return { source: 'RIVM household measures, grams for one', list: [...extra, ...rivm.slice(0, 2), ...rungs, ...rivm.slice(2)], extras: [...extra, ...rungs], sizes };
   }
   const s = SIZES[it.type] || [50, 100, 200];
-  return { source: 'rough sizes for this kind of food', list: [...extra, ...rungs, ...['small', 'medium', 'large'].map((label, i) => ({ label, grams: s[i] }))], sizes };
+  return { source: 'rough sizes for this kind of food', list: [...extra, ...rungs, ...['small', 'medium', 'large'].map((label, i) => ({ label, grams: s[i] }))], extras: [...extra, ...rungs], sizes };
 };
 // raw or cooked, for the foods where it changes the numbers a lot (rice 352 kcal raw, 146 cooked): the amount is the weight in that state
 const STATE_GROUPS = ['Meat', 'Fish', 'Grains', 'Potatoes', 'Vegetables', 'Legumes', 'Eggs', 'Plant-based', 'Meals'];
-const stateOf = (it: Food): string => {
+const stateOf = (it) => {
   if (!STATE_GROUPS.includes(it.type)) return '';
   const n = fold(it.name + ' ' + (it.alt || ''));
   if (/\b(rauw|rauwe|onbereid|raw|uncooked|unprepared|dry)\b/.test(n)) return 'raw';
   if (/\b(gekookt|gebakken|gebraden|gegrild|gestoofd|bereid|boiled|cooked|baked|roasted|fried|grilled|steamed|stewed|prepared)\b/.test(n)) return 'cooked';
   return '';
 };
+  // ---- amounts said with the food: "200g kipfilet", "2 eggs", "half a bag of crisps", "a large cookie", "two handfuls of nuts"
+  const COUNT_WORDS = { half: 0.5, halve: 0.5, een: 1, one: 1, a: 1, an: 1, two: 2, twee: 2, three: 3, drie: 3, four: 4, vier: 4, five: 5, vijf: 5, six: 6, zes: 6, couple: 2 };
+  const SIZE_WORDS = { small: 'small', little: 'small', klein: 'small', kleine: 'small', medium: 'medium', middel: 'medium', middelgrote: 'medium', large: 'large', big: 'large', groot: 'large', grote: 'large' };
+  const SIZE_RE = { small: /klein|small/, medium: /middel|medium|gemiddeld/, large: /groot|grote|large/ };
+  // the unit words people say (singular, folded) and what the portion labels call them (Dutch and English)
+  const UNIT_WORDS = {
+    bag: /zak|bag/, zak: /zak|bag/, zakje: /zak|bag/, handful: /handje|handful|handvol/, handje: /handje|handful|handvol/, handvol: /handje|handful|handvol/,
+    slice: /snee|plak|slice|punt|wedge/, snee: /snee|slice/, plak: /plak|slice/, plakje: /plak|slice/, piece: /stuk|piece/, stuk: /stuk|piece/, stukje: /stuk|piece/,
+    bowl: /kom\b|schaal|bowl/, kom: /kom\b|schaal|bowl/, schaaltje: /schaal|bowl/, plate: /bord|plate/, bord: /bord|plate/, glass: /glas|glass/, glas: /glas|glass/,
+    cup: /kopje|beker|cup|mug/, kopje: /kopje|beker|cup/, beker: /beker|mug|cup/, can: /blik|can\b/, blikje: /blik|can\b/, bottle: /fles|bottle/, flesje: /fles|bottle/,
+    tablespoon: /eetlepel|tablespoon/, eetlepel: /eetlepel|tablespoon/, teaspoon: /theelepel|teaspoon/, theelepel: /theelepel|teaspoon/, spoon: /lepel|spoon/, lepel: /lepel|spoon/,
+    bar: /reep|bar\b/, reep: /reep|bar\b/, portion: /portie|portion/, portie: /portie|portion/,
+  };
+  const FILLER = ['of', 'van'];
+  // { rest: the food words, grams, count, size, unit } or null when no amount is said (or nothing is left to search)
+  const parseAmount = (q) => {
+    let t = fold(q).replace(/,/g, '.').replace(/\s+/g, ' ').trim();
+    const am = {};
+    // a weight or volume anywhere: "200g kipfilet", "kipfilet 150 g", "250 ml melk"
+    const m = /(?:^|\s)(\d+(?:\.\d+)?)\s*(kg|g|gr|gram|grams|ml|cl|l)\b/.exec(t);
+    if (m) { const n = Number(m[1]); am.grams = Math.round(n * ({ kg: 1000, cl: 10, l: 1000 }[m[2]] || 1) * 10) / 10; t = (t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim(); }
+    const words = t.split(' ').filter(Boolean);
+    let i = 0;
+    for (; i < words.length - 1; i += 1) { // the food is the last word at least
+      const w = words[i];
+      if (am.grams == null && /^\d+(\.\d+)?$/.test(w) && am.count == null) am.count = Number(w);
+      else if (am.grams == null && /^\d\/\d$/.test(w) && am.count == null) am.count = Number(w[0]) / Number(w[2]);
+      else if (am.grams == null && COUNT_WORDS[w] != null && (am.count == null || (w === 'a' && am.count === 0.5))) { if (!(w === 'a' && am.count != null)) am.count = COUNT_WORDS[w]; }
+      else if (SIZE_WORDS[w] && !am.size) am.size = SIZE_WORDS[w];
+      else if (UNIT_WORDS[singular(w)] && !am.unit && am.grams == null) am.unit = singular(w);
+      else if (FILLER.includes(w) && i > 0) continue;
+      else break;
+    }
+    am.rest = words.slice(i).join(' ');
+    if (!am.rest) return null;
+    if (am.grams == null && am.count == null && !am.size && !am.unit) return null;
+    // "a" alone is only a count when something follows it as an amount word ("a large cookie", "a bag of crisps"): "a" before a plain food is one
+    return am;
+  };
+  const englishPart = (label) => { const m = /\(([^)\d]*)\)\s*$/.exec(label); return m ? m[1] : label; };
+  // the grams for what was said: a weight as given, or a count of the portion the unit and size name, or of the everyday portion
+  const amountFor = (db, it, am) => {
+    if (!am) return null;
+    if (am.grams != null) return { g: am.grams, label: '' };
+    const list = portionsOf(db, it).list.filter((x) => x.grams > 0);
+    const test = (x, re) => re.test(fold(x.label));
+    let pool = list;
+    if (am.unit) pool = pool.filter((x) => test(x, UNIT_WORDS[am.unit]));
+    if (am.size) {
+      const sized = pool.filter((x) => test(x, SIZE_RE[am.size]));
+      if (sized.length || am.unit) pool = sized;
+      else pool = list.filter((x) => test(x, SIZE_RE[am.size]));
+      if (!pool.length && !am.unit) pool = [];
+    } else if (am.unit) {
+      const plain = pool.filter((x) => !/klein|small|groot|grote|large|middel|medium/.test(fold(x.label)));
+      if (plain.length) pool = plain;
+    }
+    const hit = pool[0] || (!am.unit && !am.size ? list[0] : null);
+    if (!hit) return null;
+    const n = am.count != null ? am.count : 1;
+    return { g: Math.round(hit.grams * n * 10) / 10, label: (n === 1 ? '' : n === 0.5 ? 'half ' : n + ' × ') + englishPart(hit.label), count: n, portion: hit.label };
+  };
+  // one search for a typed phrase: the amount words are set aside, a plant version of a dairy food is said to be missing, and when no food has every word the closest ones come with the words left out
+  const search = (db, q, opts) => {
+    const o = opts || {};
+    const limit = o.limit || 8;
+    const am = parseAmount(q);
+    const text = am ? am.rest : q;
+    let foods = searchFoods(db, text, limit, o.type || '');
+    const plant = plantPhrase(text);
+    if (plant) foods = foods.filter((f) => sayPhrase(f, plant));
+    // "a large cookie", "half a bag of crisps": the foods that have that size or unit come first (a cookie that comes in sizes before a fortune cookie)
+    if (am && (am.size || am.unit) && foods.length > 1) {
+      const real = (f) => { const x = amountFor(db, f, am); return !!x && !/^(small|medium|large)$/.test(x.portion); };
+      foods = foods.filter(real).concat(foods.filter((f) => !real(f)));
+    }
+    let missing = [], words = '';
+    if (!foods.length && !plant) { const l = looser(db, text, limit, o.type || ''); if (l) { foods = l.foods; missing = l.missing; words = l.words; } }
+    return { foods: foods, missing: missing, words: words, plant: plant, amount: am, text: text };
+  };
+
+  var api = { fold: fold, singular: singular, wordsOf: wordsOf, isDrink: isDrink, searchOne: searchOne, searchFoods: searchFoods, aliasFor: aliasFor, mainWord: mainWord, plantPhrase: plantPhrase, sayPhrase: sayPhrase, looser: looser, search: search, parseAmount: parseAmount, amountFor: amountFor, englishPart: englishPart, portionsOf: portionsOf, stateOf: stateOf, measureScore: measureScore, SIZES: SIZES, STOP: STOP, ALIASES: ALIASES, LADDERS: LADDERS };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.YC_FOODSEARCH = api;
+})(typeof window !== 'undefined' ? window : this);
+return module.exports; })();
+// FOODSEARCH END
+// matching, ranking, portions and amounts: one module for the app and the connector
+const { fold, singular, wordsOf, isDrink, searchOne, searchFoods, looser, plantPhrase, sayPhrase, portionsOf, stateOf, search: foodSearch, parseAmount } = FOODSEARCH;
+const foodKey = (src: string, ref: Json): string => src + ':' + ref;
+const realDate = (v: Json): boolean => isDate(v) && !Number.isNaN(Date.parse(v + 'T00:00:00Z')) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
+// today in the person's own time zone, which the app saves in root.settings.tz when it is opened. Until then it is not known,
+// and a guess would put a meal on the wrong day for anyone outside it: the caller asks for the date instead.
+const localToday = (root: Json): string | null => {
+  const tz = root && root.settings && typeof root.settings.tz === 'string' ? root.settings.tz : '';
+  if (!tz) return null;
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+    const get = (t: string) => (parts.find((x) => x.type === t) || { value: '' }).value;
+    const d = get('year') + '-' + get('month') + '-' + get('day');
+    return realDate(d) ? d : null;
+  } catch (e) { return null; } // not a time zone this runtime knows
+};
+const NO_TZ = 'The person\'s time zone is not saved yet (it is saved when they open Yes Coach! on their phone). Give the date as YYYY-MM-DD.';
+// one line for the end of every tool result: the date, so a chat that does not know it (or an old chat) does not guess
+const todayLine = (tz: string): string => {
+  const date = localToday({ settings: { tz } });
+  if (date) {
+    try { return 'Today is ' + new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'long' }).format(new Date()) + ' ' + date + ' (' + tz + ').'; } catch (e) { /* below */ }
+  }
+  const utc = today();
+  return 'Today is ' + new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'long' }).format(new Date()) + ' ' + utc + ' (UTC; the person\'s time zone is not saved yet).';
+};
+const badDate = (v: Json): boolean => v != null && v !== '' && !realDate(v);
+const DATE_ERR = 'date must be a real day, like 2026-11-06.';
+// The person's own today, the one day everything agrees on (the UTC date only before their time zone is known).
+const todayOf = (root: Json): string => localToday(root) || today();
+// the last day a date may name: the person's own today; before the time zone is known, UTC's tomorrow (their zone could be ahead)
+const lastDay = (root: Json): string => localToday(root) || new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+// food days are read and written for a reasonable range: not in the future, not more than two years back
+const foodDate = (date: string, root: Json): void => {
+  if (date > lastDay(root)) fail('date can not be in the future (today is ' + todayOf(root) + ').');
+  if (date < new Date(Date.now() - 731 * 864e5).toISOString().slice(0, 10)) fail('date is more than two years back. Check it.');
+};
+const n0 = (v: Json): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+const round1 = (n: number): number => Math.round(n * 10) / 10;
+const FOOD_FILES = ['foods-nevo.json', 'foods-usda.json', 'portions-nevo.json'];
+const loadFoods = async (env: Env, f: typeof fetch): Promise<FoodDb> => {
+  const base = env.siteUrl.replace(/\/?$/, '/');
+  const docs: Json[] = await Promise.all(FOOD_FILES.map(async (name) => {
+    const r = await f(base + name).catch(() => null);
+    if (!r || !r.ok) fail('The food tables could not be loaded. Try again in a minute.');
+    return r.json();
+  }));
+  const items: Food[] = [];
+  let portie: Record<string, Json[]> = {};
+  for (const d of docs) {
+    if (d.src === 'portie') portie = d.p || {};
+    else if (d.src === 'nevo') for (const [ref, nl, en, syn, g, kcal, p, c, fat, unit] of d.foods) items.push({ src: 'nevo', ref: String(ref), name: nl, alt: en || '', type: d.groups[g], kcal: kcal || 0, p: p || 0, c: c || 0, f: fat || 0, unit: unit === 'ml' ? 'ml' : 'g', w: wordsOf(nl), wsyn: wordsOf(syn || ''), tf: fold(d.groups[g]), w2: wordsOf(en || '') });
+    else if (d.src === 'usda') for (const [ref, name, g, kcal, p, c, fat] of d.foods) items.push({ src: 'usda', ref: String(ref), name, alt: '', type: d.groups[g], kcal: kcal || 0, p: p || 0, c: c || 0, f: fat || 0, unit: 'g', w: wordsOf(name), wsyn: [], tf: fold(d.groups[g]), w2: [] });
+  }
+  if (!items.length) fail('The food tables could not be loaded. Try again in a minute.');
+  for (const it of items) it.unit = isDrink(it) ? 'ml' : 'g';
+  return { items, byKey: new Map(items.map((it) => [foodKey(it.src, it.ref), it])), portie };
+};
+
 const per = (it: Food, g: number) => { const k = g / 100; return { kcal: Math.round(it.kcal * k), p: round1(it.p * k), c: round1(it.c * k), f: round1(it.f * k) }; };
 const caloriesShown = (root: Json): boolean => {
   const v = root && root.settings && root.settings.show_calories;
@@ -1965,15 +2072,16 @@ const TOOLS: Tool[] = [
         return { food: foodKey(it.src, it.ref), name: it.name, ...(it.alt ? { english: it.alt } : {}), type: it.type, ...(stateOf(it) ? { state: stateOf(it) } : {}), ...(it.unit && it.unit !== 'g' ? { unit: it.unit } : {}), per_100: macros(per(it, 100), cal), portions, ...(own.length ? { portions_are: 'the person\'s own portion sizes first' } : {}), ...(rough ? { rough_portions: true } : {}), ...(pt.sizes ? { size_varies: pt.sizes + ' Without a size from the person, one short question settles it; otherwise it stays an estimate.' } : {}), ...(m ? { yours: true, times_logged: m.n, said: Object.keys(m.aka) } : {}) };
       };
       const one = (x: { query: string; type: string }) => {
-        const toks = wordsOf(x.query);
+        const said = (parseAmount(x.query) || {}).rest || x.query; // "half a bag of crisps" is searched as "crisps"; the amount is the AI's to give
+        const toks = wordsOf(said);
         const yours = mine.filter((m) => mineMatches(m, toks)).map((m) => [m, fdb.byKey.get(m.food)] as [Mine, Food | undefined])
           .filter((p): p is [Mine, Food] => !!p[1] && (!x.type || fold(p[1].type) === fold(x.type)))
           .sort((p, q) => q[0].n - p[0].n || q[0].last - p[0].last).slice(0, Math.min(5, limit));
         const taken = new Set(yours.map(([m]) => m.food));
-        const plant = plantPhrase(x.query);
-        const hits = searchFoods(tables, x.query, limit + taken.size, x.type).filter((it) => !taken.has(foodKey(it.src, it.ref)) && (!plant || sayPhrase(it, plant))).slice(0, limit - yours.length);
+        const plant = plantPhrase(said);
+        const hits = searchFoods(tables, said, limit + taken.size, x.type).filter((it) => !taken.has(foodKey(it.src, it.ref)) && (!plant || sayPhrase(it, plant))).slice(0, limit - yours.length);
         if (!yours.length && !hits.length) {
-          const l = looser(tables, x.query, limit, x.type);
+          const l = looser(tables, said, limit, x.type);
           if (l) return { results: l.foods.map((it) => out(it)), ...(l.missing.length ? { not_matched: l.missing } : {}), note: 'Nothing matched every word; these match "' + l.words + '"' + (l.missing.length ? ', not "' + l.missing.join('", "') + '"' : '') + '. They are the closest foods, not an exact match. ' + (l.missing.length ? 'If ' + (l.missing.length > 1 ? 'those words are' : 'that word is') + ' another food in the dish (a topping, a drink, a filling), search it and log it as its own item; if it only describes the same food, pick the closest one and take its portion, not a different food. ' : '') + 'The portions shown are for the food as listed.' };
           return { results: [], note: 'Nothing matched' + (x.type ? ' in that group' : '') + '. One plain word in Dutch or English usually works. A dish made of parts (a sandwich with a topping, a latte with oat milk) is searched part by part and logged together as one meal. A product that is in neither table (a plant-based milk, a brand\'s bar) is saved from its label with save_custom_food.' };
         }

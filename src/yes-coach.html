@@ -6776,111 +6776,39 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     return (db && db.byKey.get(src + ':' + ref)) || null;
   };
   const foodCredit = () => (FDB && FDB.srcs.has('nevo') ? 'Based on data from NEVO online version 2025/9.0, RIVM, Bilthoven' + (FDB.srcs.has('usda') ? ' and other data sources (USDA FoodData Central).' : '.') : 'Food data: USDA FoodData Central.');
-  // every word you type must start a word of the name; the first word, exact words and short names rank higher
-  const PROCESSED = ['breaded', 'fried', 'battered', 'canned', 'frozen', 'sweetened', 'flavored', 'tender', 'nugget', 'patty', 'microwaved', 'fast', 'restaurant', 'sliced', 'deli', 'roll', 'prepackaged', 'powder', 'luncheon', 'dried', 'gedroogd', 'sauce', 'pie', 'taart', 'strudel', 'turnover', 'flap', 'light', 'zero', 'diet', 'lite', 'suikervrij'];
+  // the search is shared with the connector (foodsearch.js): every word you type must start a word of the name, plain foods first,
+  // loose words find the usual food, and amounts said with the food ("half a bag of crisps", "200g kipfilet") are read.
+  const FS = window.YC_FOODSEARCH;
   const STOP = ['met', 'zonder', 'with', 'without', 'and', 'en', 'of', 'de', 'het', 'een', 'a', 'an', 'the', 'in', 'van', 'from', 'on'];
-  const searchOne = (q) => {
-    const typed = wordsOf(q);
-    const toks = typed.filter((t) => !STOP.includes(t)).length ? typed.filter((t) => !STOP.includes(t)) : typed; // "coffee with milk": the little words are not searched for
-    if (!toks.length || !FDB) return [];
-    const has = (ws, t) => ws.some((w) => w.startsWith(t));
-    const hasEnd = (ws, t) => ws.some((w) => w.startsWith(t) || (w.length > t.length && w.endsWith(t))); // or the end of a Dutch compound: "brood" in "tarwebrood"
-    const out = [];
-    FDB.items.forEach((it) => {
-      const main = toks.every((t) => has(it.w, t));
-      const alt = !main && it.w2.length && toks.every((t) => has(it.w2, t));
-      const comp = !main && !alt && toks.every((t) => hasEnd(it.w, t));
-      const compAlt = !main && !alt && !comp && it.w2.length > 0 && toks.every((t) => hasEnd(it.w2, t));
-      // a synonym ("mosterdkool" for amsoi) only counts when the name does not match, and ranks below real name matches
-      const viaSyn = !main && !alt && !comp && !compAlt && it.wsyn && it.wsyn.length > 0 && toks.every((t) => has(it.w, t) || has(it.wsyn, t));
-      if (!main && !alt && !comp && !compAlt && !viaSyn) return;
-      const ws = main || comp ? it.w : alt || compAlt ? it.w2 : it.w.concat(it.wsyn);
-      let sc = (ws[0] ? (ws[0].startsWith(toks[0]) ? 20 : ws[0].length > toks[0].length && ws[0].endsWith(toks[0]) ? 16 : 0) : 0) + (ws[0] === toks[0] ? 5 : 0) - Math.min(12, ws.length) + (it.src === 'nevo' ? 3 : 0) - (viaSyn ? 25 : 0) - (comp || compAlt ? 4 : 0);
-      toks.forEach((t) => { if (ws.includes(t)) sc += 3; });
-      toks.forEach((t) => { if (ws.includes(t + 'je') || ws.includes(t + 'jes')) sc -= 8; }); // "broodje" is not "brood"
-      // plain foods before processed and branded ones, unless you typed those words
-      PROCESSED.forEach((p) => { if (ws.includes(p) && !toks.includes(p)) sc -= 3; });
-      if (it.src === 'usda' && /\b[A-Z]{3,}\b/.test(it.name)) sc -= 4;
-      if (ws.includes('whole') && !toks.includes('whole')) sc += 2;
-      out.push([sc, it, alt || compAlt, viaSyn]);
-    });
-    // with three or more real name matches the synonym ones are only noise
-    const real = out.filter((x) => !x[3]);
-    const ranked = (real.length >= 3 ? real : out).sort((a, b) => b[0] - a[0]).map(([, it, alt]) => ({ it, label: alt ? it.dispAlt : it.disp, full: alt ? it.alt : it.name }));
+  // the name to show: the English one when the words were found there
+  const labelFor = (it, text) => {
+    // a loose word looks for the food it stands for ("cheese" finds "kaas goudse"): the name shows in the language the words were found in
+    const al = FS.aliasFor(text);
+    const said = (al ? al.to.concat(al.more ? [text] : []) : [text]).map((x) => wordsOf(x).filter((t) => !STOP.includes(t)));
+    const fits = (ws, toks) => toks.length > 0 && toks.every((t) => ws.some((w) => w.startsWith(t) || (w.length > t.length && w.endsWith(t))));
+    const inMain = said.some((toks) => fits(it.w, toks)) || !said.some((toks) => fits(it.w2, toks));
+    return inMain ? { label: it.disp, full: it.name } : { label: it.dispAlt, full: it.alt };
+  };
+  // { leaders: the foods, the almost-identical ones folded behind the best, missing: words no food had, plant, amount }
+  const searchFoods = (q) => {
+    if (!FS || !FDB) return { leaders: [], missing: [], plant: null, amount: null };
+    const r = FS.search(FDB, q, { limit: 40 });
     // foods that only differ in how the table describes them ("Ei kippen- rauw gem", "Ei kippen- scharrel rauw") are one choice: the best ranked leads, the rest wait behind it
     const leaders = [];
-    ranked.forEach((hit) => {
-      const lead = leaders.find((l) => sameFood(l.it, hit.it));
+    r.foods.forEach((it) => {
+      const hit = Object.assign({ it }, labelFor(it, r.text));
+      const lead = leaders.find((l) => sameFood(l.it, it));
       if (lead) lead.similar.push(hit);
       else if (leaders.length < 12) leaders.push(Object.assign(hit, { similar: [] }));
     });
-    return leaders;
-  };
-  // what people type in English (or loosely) for foods the tables name in Dutch: the first search below is the food they most likely mean. Both copies carry this list.
-  const ALIASES = [
-    [['bread', 'brood'], ['tarwebrood'], true],
-    [['wholegrain bread', 'whole grain bread', 'wholemeal bread', 'whole wheat bread', 'wholewheat bread', 'volkoren brood', 'volkorenbrood'], ['tarwebrood volkoren']],
-    [['brown bread', 'bruin brood', 'bruinbrood'], ['tarwebrood bruin']],
-    [['white bread', 'wit brood', 'witbrood'], ['tarwebrood wit']],
-    [['multigrain bread', 'multi grain bread', 'meergranen brood'], ['meergranenbrood']],
-    [['rye bread', 'rogge brood'], ['roggebrood']],
-    [['cheese', 'kaas', 'gouda', 'gouda cheese'], ['kaas goudse 48+'], true],
-    [['cherry tomato', 'cherry tomatoes', 'tomato cherry'], ['tomaat kers']],
-    [['passata', 'tomato passata', 'sieved tomato'], ['tomaat gezeefd']],
-    [['orange juice', 'jus d orange', 'jus'], ['sap sinaasappel']],
-    [['apple juice'], ['sap appel']],
-    [['red wine'], ['wijn rode']],
-    [['white wine'], ['wijn witte droge']],
-    [['wine'], ['wijn'], true],
-    [['beer', 'pils', 'pilsner', 'lager'], ['bier pils']],
-    [['cola', 'coca cola', 'coke', 'pepsi', 'soda', 'soft drink', 'fizzy drink'], ['frisdrank m suiker m cafeine']],
-    [['diet coke', 'cola zero', 'coke zero', 'cola light'], ['frisdrank light m cafeine']],
-    [['fries', 'french fries', 'friet', 'frietjes', 'patat'], ['frites bereid gem']],
-    [['pasta', 'spaghetti', 'penne', 'macaroni', 'fusilli'], ['pasta witte gem gekookt']],
-    [['rice', 'white rice', 'rijst'], ['rijst witte gekookt']],
-    [['brown rice'], ['rijst zilvervlies gekookt']],
-    [['oatmeal', 'porridge', 'havermout pap'], ['pap havermout bereid']],
-    [['oats', 'rolled oats', 'oat flakes', 'havermout', 'haver'], ['vlokken haver']],
-    [['granola'], ['muesli krokante noten']],
-    [['mayo', 'mayonnaise'], ['mayonaise']],
-    [['chicken breast', 'chicken fillet', 'kipfilet'], ['kipfilet bereid', 'kipfilet rauw']],
-    [['coffee', 'koffie'], ['koffie bereid']],
-    [['cappuccino'], ['koffie cappuccino vers']],
-    [['latte', 'caffe latte', 'cafe latte', 'latte macchiato'], ['koffie latte macchiato']],
-    [['milk', 'melk'], ['melk halfvolle', 'melk volle'], true],
-    [['semi skimmed milk', 'semi-skimmed milk', 'halfvolle melk'], ['melk halfvolle']],
-    [['whole milk', 'full fat milk', 'volle melk'], ['melk volle']],
-    [['skimmed milk', 'skim milk', 'magere melk'], ['melk magere']],
-    [['greek yoghurt', 'greek yogurt', 'griekse yoghurt'], ['yoghurt griekse']],
-    [['egg', 'eggs', 'ei', 'eieren'], ['ei kippen gekookt gem', 'ei kippen gebakken', 'ei kippen rauw gem'], true],
-    [['boiled egg', 'boiled eggs', 'gekookt ei'], ['ei kippen gekookt gem']],
-    [['fried egg', 'fried eggs', 'gebakken ei', 'spiegelei'], ['ei kippen gebakken']],
-    [['pancake', 'pancakes', 'dutch pancake', 'dutch pancakes', 'pannenkoek'], ['pannenkoek huishoudelijk bereid m margarine']],
-    [['dark chocolate', 'pure chocolade'], ['chocolade puur']],
-    [['whole wheat pita', 'wholegrain pita', 'volkoren pita', 'whole grain pita'], ['bread pita whole wheat']],
-    [['salmon', 'baked salmon', 'salmon fillet', 'zalm', 'zalmfilet', 'zalm gebakken'], ['salmon atlantic farmed cooked dry heat', 'zalm kweek']],
-    [['protein shake', 'protein powder', 'whey', 'whey protein', 'whey protein powder', 'eiwitpoeder', 'eiwit shake', 'proteine shake', 'proteine poeder'], ['protein powder whey based']],
-    [['toast', 'toasted bread', 'geroosterd brood', 'roosterbrood'], ['tarwebrood wit', 'tarwebrood bruin']],
-    [['sushi', 'maki', 'sushi roll', 'sushi salmon', 'sushi tuna', 'sushi tonijn'], ['sushi m zalm en komkommer']],
-    [['tomato soup', 'tomatensoep', 'soep tomaat'], ['soup tomato canned prepared equal volume water', 'soup tomato canned prepared equal volume milk']],
-    [['tomato cream soup', 'cream of tomato soup', 'tomatensoep room'], ['soup tomato canned prepared equal volume milk', 'soup tomato bisque canned prepared']],
-    [['tuna sandwich', 'tonijn sandwich', 'broodje tonijn', 'tuna salad', 'tonijnsalade'], ['tonijnsalade', 'tonijn in water blik']],
-  ];
-  const aliasFor = (q) => { const k = wordsOf(q).join(' '); const hit = ALIASES.find(([keys]) => keys.some((x) => wordsOf(x).join(' ') === k)); return hit ? { to: hit[1], more: hit[2] === true } : null; };
-  // a loose word looks for the food people most likely mean; the plain search follows only for the general words (cheese, bread, milk) or when that finds nothing
-  const searchFoods = (q) => {
-    const al = aliasFor(q);
-    if (!al) return searchOne(q);
-    const out = [];
-    const add = (list) => list.forEach((hit) => { if (!out.some((o) => o.it === hit.it)) out.push(hit); });
-    al.to.forEach((query) => add(searchOne(query)));
-    if (al.more || !out.length) add(searchOne(q));
-    return out.slice(0, 12);
+    // what was said with the food ("half a bag of crisps") becomes the amount the card opens with
+    if (r.amount) leaders.forEach((l) => { l.amt = FS.amountFor(FDB, l.it, r.amount); });
+    return { leaders, missing: r.missing, plant: r.plant, amount: r.amount };
   };
   // the same food for a person: same name stem and the same numbers per 100 g or ml (within 5%), so there is nothing to choose between them
   const stemOf = (it) => (it.stem != null ? it.stem : (it.stem = wordsOf(it.name).slice(0, it.src === 'usda' ? 2 : 1).join(' ')));
   const near = (a, b, abs) => Math.abs((a || 0) - (b || 0)) <= Math.max(abs, 0.05 * Math.max(a || 0, b || 0));
-  const sameFood = (a, b) => a.u === b.u && stemOf(a) === stemOf(b) && near(a.kcal, b.kcal, 5) && near(a.p, b.p, 0.5) && near(a.c, b.c, 0.5) && near(a.f, b.f, 0.5);
+  const sameFood = (a, b) => a.u === b.u && stemOf(a) === stemOf(b) && (!FS || FS.stateOf(a) === FS.stateOf(b)) && near(a.kcal, b.kcal, 5) && near(a.p, b.p, 0.5) && near(a.c, b.c, 0.5) && near(a.f, b.f, 0.5);
   // a few tags instead of long descriptions, on official thresholds per 100 g (drinks per 100 ml):
   // high protein: at least 20% of the energy from protein (EU claim) and enough to matter; high fibre: 6 g or more (EU claim);
   // high sugar: over 22.5 g, drinks over 11.25 g (UK front-of-pack red). Plus the kind of food.
@@ -7245,6 +7173,14 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       b.addEventListener('click', () => { inp.value = String(slm[i]); fillFromPick(); markChip(row, b); });
       row.append(b);
     });
+    // foods that come in very different sizes (a cookie 15 to 75 g) list those sizes, the same ones the connector offers
+    if (FS && FDB) FS.portionsOf(FDB, it).extras.forEach((x) => {
+      if ($$('.fd-chip', row).some((c) => Number((c.textContent.match(/· ([\d.]+)/) || [])[1]) === x.grams)) return;
+      const b = h('button', 'fd-chip', FS.englishPart(x.label) + ' · ' + num(x.grams) + ' ' + it.u);
+      b.type = 'button';
+      b.addEventListener('click', () => { inp.value = String(x.grams); fillFromPick(); markChip(row, b); });
+      row.append(b);
+    });
     sz.forEach(([l, v]) => {
       const b = h('button', 'fd-chip', l + ' · ' + v + ' ml');
       b.type = 'button';
@@ -7369,7 +7305,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       .map((d) => { const [src, ref] = String(d.food).split(':'); const it = foodByKey(src, ref); return it ? { it, label: it.disp, full: it.name, key: d.food } : null; })
       .filter(Boolean).slice(0, 3);
     const mine = ql.length >= 2 ? knownFoods().filter((e) => foldW(e.name).includes(ql) && !remembered.some((r) => r.full.toLowerCase() === e.name.toLowerCase())).slice(0, 3) : [];
-    const db = searchFoods(q).filter((x) => !mine.some((e) => e.name.toLowerCase() === x.full.toLowerCase()) && !remembered.some((r) => r.key === x.it.src + ':' + x.it.ref));
+    const found = searchFoods(q);
+    const db = found.leaders.filter((x) => !mine.some((e) => e.name.toLowerCase() === x.full.toLowerCase()) && !remembered.some((r) => r.key === x.it.src + ':' + x.it.ref));
     box.replaceChildren();
     meals.forEach((m) => {
       const b = h('button', 'fd-hit fd-meal');
@@ -7405,9 +7342,9 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       const b = h('button', 'fd-hit');
       b.type = 'button';
       const row = h('span', 'fd-tags');
-      row.append(h('span', 'fd-mini', hitLine(hit.it, null)));
+      row.append(h('span', 'fd-mini', hit.amt ? (hit.amt.label ? hit.amt.label + ' · ' : '') + num(hit.amt.g) + ' ' + hit.it.u + ' · P ' + num(Math.round((hit.it.p || 0) * hit.amt.g / 10) / 10) + ' g' + (showCal() ? ' · ' + Math.round(hit.it.kcal * hit.amt.g / 100) + ' kcal' : '') : hitLine(hit.it, null)));
       b.append(h('b', '', hit.label), row);
-      b.addEventListener('click', () => pickFood(hit));
+      b.addEventListener('click', () => pickFood(hit, hit.amt ? hit.amt.g : undefined));
       return b;
     };
     const addGroup = (hit) => {
@@ -7426,7 +7363,10 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       more.addEventListener('click', () => { const rest = db.slice(SHOWN).flatMap(addGroup); more.replaceWith(...rest); });
       box.append(more);
     }
-    if (!db.length && !meals.length && !remembered.length && !mine.length) box.append(h('p', 'fd-state', 'No food found for “' + q.trim() + '”'));
+    // the words no food had: these foods are close, not exact
+    if (db.length && found.missing.length) box.insertBefore(h('p', 'fd-state fd-missing', T('Not matched: {0}').replace('{0}', found.missing.join(', '))), box.querySelector('.fd-hit:not(.fd-meal)'));
+    if (!db.length && found.plant && !meals.length && !remembered.length && !mine.length) box.append(h('p', 'fd-state', T('Plant versions of milk and yoghurt are not in the tables.')));
+    else if (!db.length && !meals.length && !remembered.length && !mine.length) box.append(h('p', 'fd-state', 'No food found for “' + q.trim() + '”'));
     ownRows(box, q, true);
     if (db.length) box.append(h('p', 'fd-credit', foodCredit()));
     showHits();

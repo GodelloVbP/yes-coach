@@ -153,6 +153,31 @@ try:
             page.click('#toast-undo')
             check('Undo takes the copy off again', until(lambda: not entries(be)), entries(be))
         errs = session(pw, be, ALICE, recents, width=390); check('no page errors (recents)', not errs, errs)
+
+        # ---- one search with the connector: the plain food first, amounts said with the food
+        be = Backend(); root(be)
+        def shared(page):
+            page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
+            def first(q):
+                page.fill('#fd-name', q)
+                until(lambda: page.locator('#fd-hits .fd-hit b').count() >= 1 and 'Loading' not in page.inner_text('#fd-hits'))
+                page.wait_for_timeout(300)
+                return page.locator('#fd-hits .fd-hit').first
+            check('cucumber: the raw one first', 'raw' in first('cucumber').inner_text().lower() or 'rauw' in first('cucumber').inner_text().lower(), first('cucumber').inner_text())
+            check('potato: not sweet potato', 'zoete' not in first('potato').inner_text().lower() and 'sweet' not in first('potato').inner_text().lower(), first('potato').inner_text())
+            first('oat milk')
+            check('oat milk: no goat milk in its place, and it says plant versions are not in the tables', 'geit' not in page.inner_text('#fd-hits').lower() and 'Plant versions of milk and yoghurt are not in the tables.' in page.inner_text('#fd-hits'), page.inner_text('#fd-hits'))
+            h = first('half a bag of crisps')
+            check('half a bag of crisps: the line shows 87.5 g', '87.5 g' in h.inner_text(), h.inner_text())
+            h.click(); page.wait_for_selector('#fd-g', state='visible', timeout=4000)
+            check('and the card opens with 87.5', page.input_value('#fd-g') == '87.5', page.input_value('#fd-g'))
+            page.click('#fd-cancel') if page.locator('#fd-cancel').count() else page.keyboard.press('Escape')
+            page.fill('#fd-name', '')
+            h = first('a large cookie')
+            h.click(); page.wait_for_selector('#fd-g', state='visible', timeout=4000)
+            check('a large cookie opens at 75 g', page.input_value('#fd-g') == '75', page.input_value('#fd-g'))
+            check('the cookie sizes are offered as chips', 'ookie' in page.inner_text('#fd-amount') or 'koek' in page.inner_text('#fd-amount').lower(), page.inner_text('#fd-amount'))
+        errs = session(pw, be, ALICE, shared, width=390); check('no page errors (shared search)', not errs, errs)
 finally:
     server.terminate()
 check('nothing left the machine', not EXTERNAL, EXTERNAL)
