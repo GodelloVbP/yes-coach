@@ -1,0 +1,247 @@
+{
+ "Plan check: nothing to fix": {
+  "nl": "Schemacheck: niets te verbeteren",
+  "es": "Revisión del plan: nada que corregir",
+  "de": "Plan-Check: nichts zu korrigieren",
+  "fr": "Vérification du plan : rien à corriger",
+  "it": "Controllo del piano: niente da correggere"
+ },
+ "Plan check: 1 thing to fix": {
+  "nl": "Schemacheck: 1 ding te verbeteren",
+  "es": "Revisión del plan: 1 cosa que corregir",
+  "de": "Plan-Check: 1 Sache zu korrigieren",
+  "fr": "Vérification du plan : 1 chose à corriger",
+  "it": "Controllo del piano: 1 cosa da correggere"
+ },
+ "Plan check: {0} things to fix": {
+  "nl": "Schemacheck: {0} dingen te verbeteren",
+  "es": "Revisión del plan: {0} cosas que corregir",
+  "de": "Plan-Check: {0} Dinge zu korrigieren",
+  "fr": "Vérification du plan : {0} choses à corriger",
+  "it": "Controllo del piano: {0} cose da correggere"
+ },
+ "Plan check: 1 suggestion": {
+  "nl": "Schemacheck: 1 suggestie",
+  "es": "Revisión del plan: 1 sugerencia",
+  "de": "Plan-Check: 1 Vorschlag",
+  "fr": "Vérification du plan : 1 suggestion",
+  "it": "Controllo del piano: 1 suggerimento"
+ },
+ "Plan check: {0} suggestions": {
+  "nl": "Schemacheck: {0} suggesties",
+  "es": "Revisión del plan: {0} sugerencias",
+  "de": "Plan-Check: {0} Vorschläge",
+  "fr": "Vérification du plan : {0} suggestions",
+  "it": "Controllo del piano: {0} suggerimenti"
+ },
+ "Nothing is broken. Some suggestions:": {
+  "nl": "Er is niets stuk. Enkele suggesties:",
+  "es": "Nada está mal. Algunas sugerencias:",
+  "de": "Nichts ist kaputt. Ein paar Vorschläge:",
+  "fr": "Rien n'est cassé. Quelques suggestions :",
+  "it": "Niente è rotto. Qualche suggerimento:"
+ },
+ "{0} {1} sets a week, range {2} to {3}.": {
+  "nl": "{0} {1} sets per week, bereik {2} tot {3}.",
+  "es": "{0} {1} series a la semana, rango de {2} a {3}.",
+  "de": "{0} {1} Sätze pro Woche, Bereich {2} bis {3}.",
+  "fr": "{0} {1} séries par semaine, plage de {2} à {3}.",
+  "it": "{0} {1} serie a settimana, intervallo da {2} a {3}."
+ },
+ "{0} {1} sets a week, range {2} to {3}, but your sessions are full.": {
+  "nl": "{0} {1} sets per week, bereik {2} tot {3}, maar je trainingen zijn vol.",
+  "es": "{0} {1} series a la semana, rango de {2} a {3}, pero tus sesiones están llenas.",
+  "de": "{0} {1} Sätze pro Woche, Bereich {2} bis {3}, aber deine Einheiten sind voll.",
+  "fr": "{0} {1} séries par semaine, plage de {2} à {3}, mais tes séances sont pleines.",
+  "it": "{0} {1} serie a settimana, intervallo da {2} a {3}, ma le tue sessioni sono piene."
+ },
+ "In {0}: an exercise that was deleted.": {
+  "nl": "In {0}: een oefening die is verwijderd.",
+  "es": "En {0}: un ejercicio que se eliminó.",
+  "de": "In {0}: eine Übung, die gelöscht wurde.",
+  "fr": "Dans {0} : un exercice qui a été supprimé.",
+  "it": "In {0}: un esercizio che è stato eliminato."
+ },
+ "Workouts of about {0} minutes.": {
+  "nl": "Trainingen van ongeveer {0} minuten.",
+  "es": "Entrenamientos de unos {0} minutos.",
+  "de": "Trainings von etwa {0} Minuten.",
+  "fr": "Séances d'environ {0} minutes.",
+  "it": "Allenamenti di circa {0} minuti."
+ },
+ "Change": {
+  "nl": "Aanpassen",
+  "es": "Cambiar",
+  "de": "Ändern",
+  "fr": "Modifier",
+  "it": "Cambia"
+ },
+ "Your plan will be 3 days a week at the gym. You can change that after.": {
+  "nl": "Je schema wordt 3 dagen per week in de sportschool. Dat kun je daarna aanpassen.",
+  "es": "Tu plan será de 3 días a la semana en el gimnasio. Puedes cambiarlo después.",
+  "de": "Dein Plan wird 3 Tage pro Woche im Fitnessstudio. Das kannst du danach ändern.",
+  "fr": "Ton programme sera de 3 jours par semaine en salle. Tu pourras le modifier ensuite.",
+  "it": "Il tuo piano sarà di 3 giorni a settimana in palestra. Potrai cambiarlo dopo."
+ },
+ "You can bring back the old week from Plan.": {
+  "nl": "Je kunt de oude week terugzetten via Plan.",
+  "es": "Puedes recuperar la semana anterior desde Plan.",
+  "de": "Die alte Woche kannst du über Plan zurückholen.",
+  "fr": "Tu peux retrouver l'ancienne semaine depuis Programme.",
+  "it": "Puoi ripristinare la vecchia settimana da Piano."
+ },
+ "Your logged workouts stay as they are. You can bring back the old week from Plan.": {
+  "nl": "Je gelogde trainingen blijven zoals ze zijn. Je kunt de oude week terugzetten via Plan.",
+  "es": "Tus entrenamientos registrados se quedan como están. Puedes recuperar la semana anterior desde Plan.",
+  "de": "Deine eingetragenen Trainings bleiben, wie sie sind. Die alte Woche kannst du über Plan zurückholen.",
+  "fr": "Tes séances enregistrées restent telles quelles. Tu peux retrouver l'ancienne semaine depuis Programme.",
+  "it": "Gli allenamenti registrati restano come sono. Puoi ripristinare la vecchia settimana da Piano."
+ },
+ "On {0}. Change this in Plan.": {
+  "nl": "Op {0}. Wijzig dit in Plan.",
+  "es": "El {0}. Cámbialo en Plan.",
+  "de": "Am {0}. Ändere das unter Plan.",
+  "fr": "Le {0}. Modifie cela dans Programme.",
+  "it": "Il {0}. Cambialo in Piano."
+ },
+ "‹ Plan": {
+  "nl": "‹ Plan",
+  "es": "‹ Plan",
+  "de": "‹ Plan",
+  "fr": "‹ Programme",
+  "it": "‹ Piano"
+ },
+ "Move up": {
+  "nl": "Omhoog",
+  "es": "Subir",
+  "de": "Nach oben",
+  "fr": "Monter",
+  "it": "Sposta su"
+ },
+ "Move down": {
+  "nl": "Omlaag",
+  "es": "Bajar",
+  "de": "Nach unten",
+  "fr": "Descendre",
+  "it": "Sposta giù"
+ },
+ "Remove {0} from your week": {
+  "nl": "{0} uit je week halen",
+  "es": "Quitar {0} de tu semana",
+  "de": "{0} aus deiner Woche entfernen",
+  "fr": "Retirer {0} de ta semaine",
+  "it": "Rimuovi {0} dalla tua settimana"
+ },
+ "{0} is out of your week. It stays under Not in your week.": {
+  "nl": "{0} staat niet meer in je week. Je vindt het onder Niet in je week.",
+  "es": "{0} ya no está en tu semana. Sigue en No está en tu semana.",
+  "de": "{0} ist nicht mehr in deiner Woche. Es bleibt unter Nicht in deiner Woche.",
+  "fr": "{0} n'est plus dans ta semaine. Il reste sous Pas dans ta semaine.",
+  "it": "{0} non è più nella tua settimana. Resta sotto Non nella tua settimana."
+ },
+ "Remove {0} from {1}": {
+  "nl": "{0} uit {1} halen",
+  "es": "Quitar {0} de {1}",
+  "de": "{0} aus {1} entfernen",
+  "fr": "Retirer {0} de {1}",
+  "it": "Rimuovi {0} da {1}"
+ },
+ "{0} is out of {1}.": {
+  "nl": "{0} staat niet meer in {1}.",
+  "es": "{0} ya no está en {1}.",
+  "de": "{0} ist nicht mehr in {1}.",
+  "fr": "{0} n'est plus dans {1}.",
+  "it": "{0} non è più in {1}."
+ },
+ "App suggests": {
+  "nl": "App stelt voor",
+  "es": "La app sugiere",
+  "de": "App schlägt vor",
+  "fr": "L'appli propose",
+  "it": "L'app suggerisce"
+ },
+ "Replace {0} with…": {
+  "nl": "{0} vervangen door…",
+  "es": "Sustituir {0} por…",
+  "de": "{0} ersetzen durch…",
+  "fr": "Remplacer {0} par…",
+  "it": "Sostituisci {0} con…"
+ },
+ "Use": {
+  "nl": "Gebruik",
+  "es": "Usar",
+  "de": "Nehmen",
+  "fr": "Utiliser",
+  "it": "Usa"
+ },
+ "Target cleared for {0}.": {
+  "nl": "Doel gewist voor {0}.",
+  "es": "Objetivo borrado para {0}.",
+  "de": "Ziel für {0} gelöscht.",
+  "fr": "Objectif effacé pour {0}.",
+  "it": "Obiettivo cancellato per {0}."
+ },
+ "Add to a training day": {
+  "nl": "Aan een trainingsdag toevoegen",
+  "es": "Añadir a un día de entrenamiento",
+  "de": "Zu einem Trainingstag hinzufügen",
+  "fr": "Ajouter à un jour d'entraînement",
+  "it": "Aggiungi a un giorno di allenamento"
+ },
+ "Show more ({0} left)": {
+  "nl": "Toon meer ({0} over)",
+  "es": "Mostrar más (quedan {0})",
+  "de": "Mehr anzeigen (noch {0})",
+  "fr": "Afficher plus ({0} restants)",
+  "it": "Mostra altro (ne restano {0})"
+ },
+ "Choose a body part": {
+  "nl": "Kies een lichaamsdeel",
+  "es": "Elige una parte del cuerpo",
+  "de": "Körperpartie wählen",
+  "fr": "Choisis une partie du corps",
+  "it": "Scegli una parte del corpo"
+ },
+ "Choose a body part.": {
+  "nl": "Kies een lichaamsdeel.",
+  "es": "Elige una parte del cuerpo.",
+  "de": "Wähle eine Körperpartie.",
+  "fr": "Choisis une partie du corps.",
+  "it": "Scegli una parte del corpo."
+ },
+ "For example: Cable Y-raise": {
+  "nl": "Bijvoorbeeld: Cable Y-raise",
+  "es": "Por ejemplo: Cable Y-raise",
+  "de": "Zum Beispiel: Cable Y-raise",
+  "fr": "Par exemple : Cable Y-raise",
+  "it": "Per esempio: Cable Y-raise"
+ },
+ "For example: 2.5": {
+  "nl": "Bijvoorbeeld: 2.5",
+  "es": "Por ejemplo: 2.5",
+  "de": "Zum Beispiel: 2.5",
+  "fr": "Par exemple : 2.5",
+  "it": "Per esempio: 2.5"
+ },
+ "Free, with no limits: rest timer, plates, progression, unlimited plans and history. Weights are in kg.": {
+  "nl": "Gratis en zonder limieten: rusttimer, schijven, progressie, onbeperkte schema's en geschiedenis. Gewichten zijn in kg.",
+  "es": "Gratis y sin límites: temporizador de descanso, discos, progresión, planes e historial ilimitados. Los pesos son en kg.",
+  "de": "Kostenlos und ohne Limits: Pausentimer, Scheiben, Steigerung, unbegrenzte Pläne und Verlauf. Gewichte sind in kg.",
+  "fr": "Gratuit et sans limites : minuteur de repos, disques, progression, programmes et historique illimités. Les charges sont en kg.",
+  "it": "Gratis e senza limiti: timer di recupero, dischi, progressione, piani e cronologia illimitati. I pesi sono in kg."
+ },
+ "How it works": {
+  "nl": "Hoe het werkt",
+  "es": "Cómo funciona",
+  "de": "So funktioniert es",
+  "fr": "Comment ça marche",
+  "it": "Come funziona"
+ },
+ "Not now hides this for 2 weeks.": {
+  "nl": "Niet nu verbergt dit 2 weken.",
+  "es": "Ahora no lo oculta durante 2 semanas.",
+  "de": "Nicht jetzt blendet das für 2 Wochen aus.",
+  "fr": "Pas maintenant le masque pendant 2 semaines.",
+  "it": "Non ora lo nasconde per 2 settimane."
+ }
+}

@@ -96,7 +96,7 @@ A notification when the rest timer ends while the app is in the background. Unti
 4. Merge the `config.js` change. In the app: Settings, "Alert me when rest is over". On an iPhone the app has to be on the home screen first. Tests: `node --experimental-strip-types --no-warnings supabase/tests/rest-push.test.mjs`. Tests: `node --experimental-strip-types --no-warnings supabase/tests/mcp.test.mjs`.
 
 ### Calendar link (optional)
-A link that Apple Calendar, Google Calendar and Outlook subscribe to: the planned workouts of the next 8 weeks, kept up to date by the app. Train, Add to calendar. While `calendarFeed` is true in `config.js` it shows only to the `planCheckOnly` accounts; put `calendarFeedOnly: []` in `config.js` to show it to everyone.
+A link that Apple Calendar, Google Calendar and Outlook subscribe to: the planned workouts of the next 8 weeks, kept up to date by the app. Train, Add to calendar. It shows to everyone while `calendarFeed` is true in `config.js`; list accounts in `calendarFeedOnly` to limit it.
 1. **Database.** Run `calendar.sql` in the SQL editor (safe to repeat). One row per person (a random 48-character token and the calendar text); the function `calendar_feed(token)` hands the text to whoever holds the token, with the public key only. No admin key is stored.
 2. **Function.** Paste `supabase/functions/calendar/index.ts` as the Edge Function `calendar`, Verify JWT off (a calendar app sends no sign-in), or `supabase functions deploy calendar --project-ref <project> --no-verify-jwt`.
 3. Check it: `https://<project>.supabase.co/functions/v1/calendar/<token>.ics` shows the calendar text; Stop sharing in the app makes it 404.

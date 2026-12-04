@@ -446,6 +446,8 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 
 /* exercise picker */
 .pk { margin-top: 0.5rem; }
+.pk-heading { margin: 0.25rem 0 0; font-weight: 700; }
+.pk-top .link { min-height: 44px; }
 .pk-top { display: flex; align-items: center; gap: 1rem; }
 .pk-search { flex: 1; min-width: 0; font: inherit; font-size: var(--t3); color: var(--ink); background: var(--faint); border: 0; border-bottom: 2px solid var(--ctl); border-radius: 0; padding: 0.75rem 0.875rem; appearance: none; -webkit-appearance: none; }
 .pk-search:focus { outline: none; border-bottom-color: var(--ink); box-shadow: 0 1px 0 var(--ink); }
@@ -778,15 +780,24 @@ body.typing .restbar { display: none; }
 .wz-msg { font-family: var(--f-head); font-size: var(--t3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
 .wz-day[data-k] { border-left: 6px solid var(--g); padding-left: 10px; }
 .wz-day .ed-top { justify-content: flex-start; gap: 0.75rem; flex-wrap: wrap; }
+.wz-dayhead { display: flex; flex-wrap: nowrap !important; align-items: center; gap: 0.5rem !important; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.wz-dayhead .wz-focus { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wz-dayhead .wz-count { flex: none; }
+.wz-dayhead .p-caret { flex: none; width: 0.5rem; height: 0.5rem; border-color: var(--ink-soft); border-width: 0 2px 2px 0; }
+.wz-dayhead[aria-expanded="true"] .p-caret { transform: rotate(-135deg); }
+.wz-day .wz-items { margin-top: 0.25rem; }
+.wz-len { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.wz-sticky { position: sticky; bottom: calc(var(--nav-h) + var(--nav-safe)); z-index: 5; background: var(--bg); padding-block: 0.625rem; margin-top: 0.5rem; border-top: 2px solid var(--ink); }
+@media (min-width: 64rem) { .wz-sticky { bottom: 0; } }
 .wz-err { color: var(--warn); font-weight: 600; }
 .wz-err:empty { display: none; }
 .wz-items { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.125rem; font-weight: 500; }
 .wz-items li.bad { color: var(--warn); }
-.pc-mus { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.25rem 1rem; }
+.pc-mus { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.25rem 1rem; }
 .pc-mus li { display: flex; justify-content: space-between; gap: 0.5rem; }
 .pc-mus li b { font-variant-numeric: tabular-nums; }
-.pc-mus li.low b, .pc-mus li.high b { color: var(--warn); }
-.pc-mus .note { opacity: 0.7; }
+.pc-mus li.low b { color: var(--warn); }
+.pc-mus .note { opacity: 0.7; white-space: nowrap; }
 .ex-effort { display: flex; flex-direction: column; gap: 0.375rem; padding: 0.625rem 0.75rem; background: var(--faint); margin-top: 0.5rem; }
 .ex-effort[hidden] { display: none; }
 .ex-effort .eff-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
@@ -904,6 +915,14 @@ body.fin-open { overflow: hidden; }
 .pw-ex li span { overflow-wrap: anywhere; font-weight: 600; }
 .pw-ex li b { font-variant-numeric: tabular-nums; color: var(--ink-soft); font-weight: 500; font-size: var(--t1); }
 .pw-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.25rem; }
+.pw-menu { display: flex; flex-direction: column; align-items: stretch; gap: 0.25rem; padding: 0.375rem 0.5rem; background: var(--faint); border-left: 3px solid var(--ctl); }
+.pw-mi { min-height: 44px; display: flex; align-items: center; padding: 0 0.5rem; border: 0; background: none; font: inherit; font-weight: 600; color: var(--ink); text-align: left; cursor: pointer; }
+.pw-mi:disabled { opacity: 0.4; cursor: default; }
+.pw-mi.danger { color: var(--warn); }
+.pw-menu .ysel { max-width: none; }
+.pw-nums { flex-wrap: nowrap; gap: 0.25rem; }
+.pw-nums .pk-chip { flex: 1 1 0; min-width: 0; padding: 0; justify-content: center; }
+.pw-status { align-self: flex-start; text-align: left; }
 .pw-acts .sel { font: inherit; font-weight: 600; color: var(--ink); border: 0; border-bottom: 2px solid var(--ctl); min-height: 40px; max-width: 12rem; }
 .pw-rest { display: flex; align-items: baseline; gap: 0.625rem; padding: 0.5rem 0 0.5rem 0.75rem; border-bottom: 1px solid var(--line); border-left: 4px solid transparent; }
 }
@@ -1231,6 +1250,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
         <h1 class="brand" id="hm-brand"></h1>
         <h2 class="hm-h" id="h-home"><span>Log your sets.</span><span>Plan your week.</span><span>See your progress.</span></h2>
         <p class="hm-tag">It suggests your next weight, and your own AI can coach you.</p>
+        <p class="hm-tag hm-free">Free, with no limits: rest timer, plates, progression, unlimited plans and history. Weights are in kg.</p>
         <div class="foot-row" id="hm-trainrow"><button class="skew pop big" type="button" id="hm-train"><span>Today's training</span></button></div>
         <div class="foot-row hm-login"><button class="skew pop big" type="button" id="hm-signup"><span>Create an account</span></button></div>
         <div class="foot-row hm-login"><button class="skew big" type="button" id="hm-login"><span>Sign in</span></button></div>
@@ -1374,8 +1394,8 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
         </section>
         <section class="p-sec blk" aria-labelledby="h-xl">
           <div class="p-head"><h2 id="h-xl">All exercises</h2><span class="p-count" id="xl-count"></span></div>
-          <input class="xl-search" type="search" id="xl-search" placeholder="Search by name, muscle or equipment" aria-label="Search exercises" autocomplete="off">
-          <nav class="ptabs xl-tabs" role="tablist" aria-label="Body part" id="xl-tabs"></nav>
+          <input class="xl-search" type="search" id="xl-search" placeholder="Search exercises" aria-label="Search by name, muscle or equipment" autocomplete="off">
+          <div class="pk-chips xl-tabs" role="group" aria-label="Body part" id="xl-tabs"></div>
           <div class="xl-tools">
             <label class="xl-sort"><span class="lab">Sort by</span>
               <select class="sel" id="xl-sort"><option value="group">Body part</option><option value="az">Name, A to Z</option><option value="mine">Most trained by you</option><option value="equip">Equipment</option></select></label>
@@ -1384,11 +1404,11 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
           <form class="xl-form" id="xl-form" hidden novalidate autocomplete="off">
             <p class="note">Missing an exercise? Add it here. It appears wherever exercises do.</p>
             <div class="ed-fields">
-              <label class="ed-f wide"><span class="lab">Name</span><input id="xl-f-name" type="text" placeholder="Cable Y-raise"></label>
+              <label class="ed-f wide"><span class="lab">Name</span><input id="xl-f-name" type="text" placeholder="For example: Cable Y-raise"></label>
               <label class="ed-f"><span class="lab">Body part</span><select id="xl-f-group"></select></label>
               <label class="ed-f"><span class="lab">How you measure it</span><select id="xl-f-unit"><option value="kg">Weight in kg</option><option value="stack">Machine pin</option><option value="bw">Bodyweight reps</option><option value="assist">Assistance in kg</option><option value="min">Minutes</option></select></label>
               <p class="note wide" id="xl-unit-note" hidden></p>
-              <label class="ed-f"><span class="lab">Weight step when you go up (optional)</span><input id="xl-f-inc" type="number" min="0" step="any" inputmode="decimal" placeholder="2.5"></label>
+              <label class="ed-f"><span class="lab">Weight step when you go up (optional)</span><input id="xl-f-inc" type="number" min="0" step="any" inputmode="decimal" placeholder="For example: 2.5"></label>
             </div>
             <div class="foot-row"><button class="skew pop small" type="submit"><span>Add exercise</span></button><button class="skew small" type="button" id="xl-f-cancel"><span>Cancel</span></button><span class="note wz-err" id="xl-f-msg" role="alert"></span></div>
           </form>
@@ -3240,7 +3260,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   // why to offer one now: { weeks } after 6 weeks of training since the last one (or since the first session), { stalled, of } when
   // 40% or more of the plan's exercises have not gone up in the last two weeks; null otherwise
   const easyOffer = () => {
-    if (!planCheckOn() || easyWeek() && easyWeek().to >= today()) return null;
+    if (!featureOn('easyWeekOnly') || easyWeek() && easyWeek().to >= today()) return null;
     const skip = S.root && S.root.easy_skip;
     if (skip && skip > addDays(today(), -14)) return null;
     const all = sessionsSorted().filter((x) => x.date <= today() && Object.values(x.sets || {}).some((st) => st && isDone(st) && countsAsWork(st)));
@@ -3811,7 +3831,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const head = h('div', 'ex-head');
     head.append(h('h3', 'ex-name', ex.name));
     if (groupOf(ex.group) !== 'Other') head.append(h('span', 'chip grp', groupOf(ex.group)));
-    if (SHOULDER[ex.shoulder]) head.append(h('span', 'chip flag ' + ex.shoulder, SHOULDER[ex.shoulder]));
+    if (shoulderTag(ex.shoulder)) head.append(h('span', 'chip flag ' + ex.shoulder, shoulderTag(ex.shoulder)));
     if (!item.planned) head.append(h('span', 'chip done', 'Added'));
     if (item.group) {
       const mates = sessionItems().filter((i) => i.group === item.group && i.ex !== item.ex).map((i) => exName(i.ex));
@@ -4614,7 +4634,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const shown = {};
     Object.keys(refs.flds).forEach((f) => { shown[f] = refs.flds[f].value; });
     refs.tick.setAttribute('aria-label', tickLabel(refs, state, shown, pending, err));
-    const pr = on ? isPR(refs.item.ex, st) : false;
+    // one PR badge per exercise: on the set that beat the old best by the most, not on every set that did
+    const pr = on ? isPR(refs.item.ex, st) && prTopKey(refs.item, Object.keys(R.sets).filter((k) => R.sets[k].item.ex === refs.item.ex)) === refs.key : false;
     let badge = refs.row.querySelector('.pr');
     if (pr && !badge) { badge = h('span', 'pr', 'PR'); badge.title = 'Personal record'; refs.row.append(badge); }
     if (!pr && badge) badge.remove();
@@ -4626,7 +4647,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   const EFFORT = [['Easy', 3], ['Right', 1], ['Hard', 0]];
   const effortKey = (item, keys) => {
     const ex = S.exercises[item.ex] || {};
-    if (!planCheckOn() || showRir() || !progOn() || !item.planned || !['kg', 'assist', 'stack'].includes(ex.unit || 'kg') || !window.YC_PROGRESSION) return null;
+    if (!featureOn('effortOnly') || showRir() || !progOn() || !item.planned || !['kg', 'assist', 'stack'].includes(ex.unit || 'kg') || !window.YC_PROGRESSION) return null;
     const plan = window.YC_PROGRESSION.parseReps(item.reps);
     if (!plan || (plan.mode !== 'range' && plan.mode !== 'fixed')) return null;
     const top = plan.mode === 'range' ? plan.hi : plan.n;
@@ -4681,6 +4702,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       if (wb) { const rm = warmRows(it.item).length > 0; wb.hidden = !rm && !warmRamp(it.item).length; (wb.querySelector('span') || wb).textContent = rm ? 'Remove warm-ups' : '+ Warm-up'; wb.classList.toggle('rm', rm); }
       const prb = it.el.querySelector('.ex-pr');
       if (prb) paintPr(prb, it.item, keys);
+      const topKey = prTopKey(it.item, keys);
+      keys.forEach((k) => { const b = R.sets[k].row && R.sets[k].row.querySelector('.pr'); if (b && k !== topKey) b.remove(); });
       const eff = it.el.querySelector('.ex-effort');
       if (eff) paintEffort(eff, it.item, keys);
       const sugRow = it.el.querySelector('.ex-sug');
@@ -4949,7 +4972,9 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const list = h('div', 'pk-list');
     const empty = h('p', 'pk-empty', 'Nothing matches. Try a muscle like biceps, or equipment like cable.');
     empty.hidden = true;
-    let sel = 'All';
+    // a picker for a replacement opens on the muscle being replaced
+    const startSel = onPick && onPick.start && groups.includes(onPick.start) ? onPick.start : 'All';
+    let sel = startSel;
     const items = [];
     const heads = {};
     groups.forEach((g) => {
@@ -4964,7 +4989,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
         const main = h('div');
         const nameRow = h('div', 'ex-head');
         nameRow.append(h('span', 'pk-name', r.name));
-        if (SHOULDER[r.shoulder]) nameRow.append(h('span', 'chip flag ' + r.shoulder, SHOULDER[r.shoulder]));
+        if (shoulderTag(r.shoulder)) nameRow.append(h('span', 'chip flag ' + r.shoulder, shoulderTag(r.shoulder)));
         main.append(nameRow, h('div', 'pk-desc', r.desc), h('div', 'pk-meta', 'Main ' + r.primary + (r.secondary && r.secondary !== 'none' ? ' · Also ' + r.secondary : '') + ' · ' + r.equipment));
         const go = btn('pk-go', (onPick && onPick.verb) || 'Add', (onPick && onPick.verb ? 'Replace with ' : 'Add ') + r.name);
         go.addEventListener('click', async () => {
@@ -4973,7 +4998,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
             await onPick(r);
             setOpen(addBtn, pk, false);
             // the next time it opens, the search starts empty again
-            search.value = ''; sel = 'All'; chipBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === chipBtns[0]))); apply();
+            search.value = ''; sel = startSel; chipBtns.forEach((x) => x.setAttribute('aria-pressed', String(x.textContent === sel))); apply();
           } catch (e) {
             console.error(e);
             go.firstChild.textContent = 'Not added, try again';
@@ -5000,13 +5025,13 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     };
     const chipBtns = ['All'].concat(groups).map((g) => {
       const b = btn('pk-chip', g);
-      b.setAttribute('aria-pressed', String(g === 'All'));
+      b.setAttribute('aria-pressed', String(g === sel));
       b.addEventListener('click', () => { sel = g; chipBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); apply(); });
       chips.append(b);
       return b;
     });
     search.addEventListener('input', apply);
-    pk.append(top, chips, h('p', 'note', 'Shoulder flags are general guidance, not a diagnosis.'), list);
+    pk.append(...(onPick && onPick.heading ? [h('p', 'pk-heading', onPick.heading)] : []), top, chips, ...(shoulderNote() ? [h('p', 'note', 'Shoulder flags are general guidance, not a diagnosis.')] : []), list);
     apply();
   };
 
@@ -5611,7 +5636,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   // ------------------------------------------------------------------ exercises: the whole library plus your own, and suggestions
   const XL_TABS = ['All', 'Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Cardio and more'];
   const xlTabOf = (g) => { const b = LIB_GROUP[g] || g; return XL_TABS.includes(b) ? b : 'Cardio and more'; };
-  const XL = { tab: 'All', sort: 'group', open: null, sig: '', rsig: '' };
+  const XL_PAGE = 40; // rows drawn at a time: 300 rows at once is a very long page
+  const XL = { tab: 'All', sort: 'group', open: null, sig: '', rsig: '', limit: XL_PAGE };
   // the list only changes with your exercises and sessions; suggestions also follow your plan
   const xlSig = () => XL.sort + '|' + Object.keys(S.exercises).length + '|' + Object.keys(S.sessions).length;
   const recSig = () => Object.keys(S.exercises).length + '|' + Object.keys(S.sessions).length + '|' + Object.values(S.templates).map((t) => (t.items || []).length).join();
@@ -5650,7 +5676,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const broad = LIB_GROUP[r.group] || r.group;
     const fit = days.map((t) => [t.id, (t.items || []).filter((it) => groupOf((S.exercises[it.ex] || {}).group) === broad).length]).sort((a, b) => b[1] - a[1])[0];
     if (fit && fit[1]) sel.value = fit[0];
-    const go = btn('skew pop small', 'Add to workout');
+    const go = btn('skew pop small', 'Add to a training day');
     const msg = h('span', 'note');
     msg.setAttribute('aria-live', 'polite');
     go.addEventListener('click', async () => {
@@ -5685,37 +5711,48 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (w === 'home') return !/machine|cable|smith|pec deck|leg press|sled|ghd|t-bar|treadmill|erg|elliptical|pool|bike/.test(eq);
     return true;
   };
+  // which muscle sets say a body part is covered: the same rule the plan check uses (its range for this person), so "No triceps in your plan"
+  // and the check never disagree. Core has no range: only none at all counts as a gap.
+  const FOCUS_MUSCLES = { Chest: ['chest'], Back: ['back'], Shoulders: ['side_delts', 'rear_delts'], Quads: ['quads'], 'Hamstrings and glutes': ['hamstrings'], Biceps: ['biceps'], Triceps: ['triceps'], Calves: ['calves'], Core: ['core'] };
   const recommend = () => {
+    const PC = window.YC_PLANCHECK;
+    if (!PC) return { basis: null, cards: [] };
     const since = addDays(today(), -28);
-    const vol = {};
-    FOCUS.forEach((g) => { vol[g] = 0; });
-    const credit = (exId, n) => {
-      const l = libOfEx(exId);
-      const e = S.exercises[exId] || {};
-      const g = l ? l.group : e.group;
-      if (vol[g] != null) vol[g] += n;
-      else if (SPLIT_BROAD[g]) SPLIT_BROAD[g].forEach((x) => { vol[x] += n / 2; });
-    };
     const recent = Object.values(S.sessions).filter((s) => s.date >= since);
     let basis;
+    let weekly = {}; // sets a week per muscle
     if (recent.length >= 3) {
       basis = 'your last 4 weeks';
-      recent.forEach((s) => Object.values(s.sets || {}).forEach((st) => { if (st && st.ex && isDone(st) && countsAsWork(st)) credit(st.ex, 1); }));
+      recent.forEach((s) => Object.values(s.sets || {}).forEach((st) => {
+        if (!st || !st.ex || !isDone(st) || !countsAsWork(st)) return;
+        const m = PC.describe(planLookup('ex:' + st.ex)).muscles;
+        Object.keys(m).forEach((k) => { weekly[k] = (weekly[k] || 0) + m[k] / 4; });
+      }));
     } else if (Object.keys(S.templates).length) {
       basis = 'your plan';
-      Object.values(S.templates).forEach((t) => (t.items || []).forEach((it) => credit(it.ex, Number(it.sets) || 3)));
+      const r = planCheckNow();
+      if (r) Object.keys(r.weekly).forEach((k) => { weekly[k] = r.weekly[k].sets; });
     } else return { basis: null, cards: [] };
+    const p = profile();
+    const bands = PC.bandsFor(p.experience, p.goal);
+    const need = (g) => {
+      const ms = FOCUS_MUSCLES[g];
+      const sets = Math.min(...ms.map((k) => weekly[k] || 0));
+      const low = g === 'Core' ? 1 : (PC.MAJOR.includes(ms[0]) ? bands.major : bands.small)[0];
+      return { sets, low, short: sets < low ? (low - sets) / low : 0 };
+    };
+    const vol = {};
+    FOCUS.forEach((g) => { vol[g] = need(g); });
     const doneLib = new Set(Object.keys(S.exercises).map((id) => (libOfEx(id) || {}).id).filter(Boolean));
     const usedEq = new Set(Object.keys(S.exercises).map((id) => (libOfEx(id) || {}).equipment).filter(Boolean));
     const pick = (cands, n) => cands.filter((l) => !doneLib.has(l.id) && l.shoulder !== 'skip' && fitsWhere(l) && l.category !== 'cardio')
       .map((l, i) => ({ l, score: (usedEq.has(l.equipment) ? 2 : 0) + (l.shoulder === 'easy' ? 1 : 0) - i / 1000 }))
       .sort((a, b) => b.score - a.score).slice(0, n).map((x) => x.l);
-    const top = Math.max(...[...MAJOR].map((g) => vol[g]));
-    const gaps = FOCUS.filter((g) => (MAJOR.has(g) ? vol[g] === 0 || vol[g] < top * 0.3 : vol[g] === 0))
-      .sort((a, b) => (MAJOR.has(b) - MAJOR.has(a)) || vol[a] - vol[b]).slice(0, 2);
+    const gaps = FOCUS.filter((g) => vol[g].short > 0)
+      .sort((a, b) => (MAJOR.has(b) - MAJOR.has(a)) || vol[b].short - vol[a].short).slice(0, 2);
     const cards = [];
     gaps.forEach((g) => {
-      const why = vol[g] === 0 ? 'No ' + FOCUS_WORD[g] + ' in ' + basis : 'Little ' + FOCUS_WORD[g] + ' in ' + basis;
+      const why = vol[g].sets === 0 ? 'No ' + FOCUS_WORD[g] + ' in ' + basis : 'Little ' + FOCUS_WORD[g] + ' in ' + basis;
       pick(LIB.filter((l) => l.group === g), 2).forEach((l) => cards.push({ why, l }));
     });
     // close to your favourites: same body part and equipment, or the same main muscles
@@ -5823,7 +5860,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       b.type = 'button';
       b.dataset.g = LIB_GROUP[r.group] || r.group;
       b.setAttribute('aria-expanded', 'false');
-      b.append(h('span', 'xl-name', r.name), h('span', 'xl-meta', [r.group, r.equipment, SHOULDER[r.shoulder] || ''].filter(Boolean).join(' · ')), h('span', 'xl-tag' + (r.n ? ' mine' : ''), r.n ? plural(r.n, 'workout') : r.custom ? 'Yours' : ''));
+      b.append(h('span', 'xl-name', r.name), h('span', 'xl-meta', [r.group, r.equipment, shoulderTag(r.shoulder) || ''].filter(Boolean).join(' · ')), h('span', 'xl-tag' + (r.n ? ' mine' : ''), r.n ? plural(r.n, 'workout') : r.custom ? 'Yours' : ''));
       const det = h('div', 'xl-detail');
       det.hidden = true;
       b.addEventListener('click', () => {
@@ -5846,34 +5883,42 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     });
     const empty = h('p', 'xl-empty', 'Nothing matches. Add it as your own exercise.');
     empty.id = 'xl-empty';
-    box.append(empty);
+    const more = btn('skew small', 'Show more');
+    more.id = 'xl-more';
+    more.addEventListener('click', () => { XL.limit += XL_PAGE; filterXl(); });
+    box.append(empty, more);
   };
   const filterXl = () => {
     const terms = $('#xl-search').value.toLowerCase().split(/\s+/).filter(Boolean);
     let n = 0;
     xlItems.forEach((it) => {
       const ok = (XL.tab === 'All' || it.r.tab === XL.tab) && terms.every((t) => it.hay.includes(t));
-      it.row.hidden = !ok;
-      if (!ok) it.det.hidden = true;
       it.ok = ok;
       if (ok) n += 1;
+      const shown = ok && n <= XL.limit; // the first page of matches; the rest comes with Show more
+      it.row.hidden = !shown;
+      it.shown = shown;
+      if (!shown) it.det.hidden = true;
     });
     const heads = new Set(xlItems.map((it) => it.head).filter(Boolean));
-    heads.forEach((hd) => { const k = hd.items.filter((it) => it.ok).length; hd.el.hidden = !k; hd.n.textContent = String(k); });
+    heads.forEach((hd) => { const k = hd.items.filter((it) => it.ok).length; hd.el.hidden = !hd.items.some((it) => it.shown); hd.n.textContent = String(k); });
     $('#xl-count').textContent = String(n);
     $('#xl-empty').hidden = n > 0;
+    const more = $('#xl-more');
+    more.hidden = n <= XL.limit;
+    more.firstChild.textContent = 'Show more (' + (n - XL.limit) + ' left)';
+    // what you are looking for is the list: the suggestions wait until the search and the filter are cleared
+    $('#xr-sec').hidden = !!terms.length || XL.tab !== 'All';
   };
   const paintXlTabs = () => {
     const nav = $('#xl-tabs');
-    if (nav.childElementCount) { $$('[data-xt]', nav).forEach((b) => b.setAttribute('aria-selected', String(b.dataset.xt === XL.tab))); return; }
-    XL_TABS.forEach((t, i) => {
-      if (i) { const d = h('span', 'pt-div', '|'); d.setAttribute('aria-hidden', 'true'); nav.append(d); }
-      const b = h('button', 'tab', t);
-      b.type = 'button';
-      b.setAttribute('role', 'tab');
+    if (nav.childElementCount) { $$('[data-xt]', nav).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.xt === XL.tab))); return; }
+    // one row of chips that scrolls sideways, as in the exercise picker
+    XL_TABS.forEach((t) => {
+      const b = btn('pk-chip', t);
       b.dataset.xt = t;
-      b.setAttribute('aria-selected', String(t === XL.tab));
-      b.addEventListener('click', () => { XL.tab = t; paintXlTabs(); filterXl(); enter($('#xl-list')); });
+      b.setAttribute('aria-pressed', String(t === XL.tab));
+      b.addEventListener('click', () => { XL.tab = t; XL.limit = XL_PAGE; paintXlTabs(); filterXl(); enter($('#xl-list')); });
       nav.append(b);
     });
   };
@@ -5884,15 +5929,14 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     $('#xl-body').hidden = !ready;
     if (!ready) return;
     paintXlTabs();
-    // tidy dividers once the tabs are laid out
-    $$('#xl-tabs .pt-div').forEach((d) => { d.style.visibility = ''; const a = d.previousElementSibling; const b = d.nextElementSibling; if (a && b && a.offsetTop !== b.offsetTop) d.style.visibility = 'hidden'; });
     if (xlSig() !== XL.sig) { XL.sig = xlSig(); buildXlList(); }
     if (recSig() !== XL.rsig) { XL.rsig = recSig(); paintRecs(); }
     filterXl();
   };
-  $('#xl-search').addEventListener('input', filterXl);
-  $('#xl-sort').addEventListener('change', () => { XL.sort = $('#xl-sort').value; XL.sig = ''; renderExercises(); });
+  $('#xl-search').addEventListener('input', () => { XL.limit = XL_PAGE; filterXl(); });
+  $('#xl-sort').addEventListener('change', () => { XL.sort = $('#xl-sort').value; XL.sig = ''; XL.limit = XL_PAGE; renderExercises(); });
   // your own exercise
+  $('#xl-f-group').append(new Option('Choose a body part', ''));
   GROUP_ORDER.forEach((g) => $('#xl-f-group').append(new Option(g, g)));
   const closeXlForm = () => { $('#xl-form').hidden = true; $('#xl-new').setAttribute('aria-expanded', 'false'); $('#xl-f-msg').textContent = ''; };
   $('#xl-new').addEventListener('click', () => {
@@ -5910,6 +5954,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const name = $('#xl-f-name').value.trim().replace(/\s+/g, ' ');
     const msg = $('#xl-f-msg');
     if (!name) { msg.textContent = 'Give it a name.'; $('#xl-f-name').focus(); return; }
+    if (!$('#xl-f-group').value) { msg.textContent = 'Choose a body part.'; $('#xl-f-group').focus(); return; }
     const lid = libMatch(name);
     if (lid) { msg.textContent = LIB_BY_ID.get(lid).name + ' is already in the list.'; $('#xl-search').value = LIB_BY_ID.get(lid).name; XL.tab = 'All'; paintXlTabs(); filterXl(); return; }
     if (Object.values(S.exercises).some((e) => nameKey(e.name) === nameKey(name))) { msg.textContent = 'You already have ' + name + '.'; return; }
@@ -5924,6 +5969,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     closeXlForm();
     $('#xl-f-name').value = '';
     $('#xl-f-inc').value = '';
+    $('#xl-f-group').value = '';
     $('#xl-search').value = name;
     XL.tab = 'All';
     XL.sig = '';
@@ -7705,6 +7751,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     });
     return out;
   };
+  const shoulderTag = (v) => (shoulderNote() ? SHOULDER[v] || '' : ''); // the flag is for people who wrote a shoulder note under About you
   const shoulderNote = () => /shoulder|schouder|schulter|épaule|epaule|spalla|hombro/i.test(exportCtx || '');
   // the schedule in words for an adjust request: the rotation with its repeats or the fixed week, sessions a week, what they log
   const scheduleForAI = () => {
@@ -7900,7 +7947,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
           // the low end of the planned reps with about 2 in reserve, from the best estimated 1RM, to the nearest 2.5 kg
           const target = st && st.best && !noLoad(l) && /^\d/.test(it.reps) && !/\bs\b/.test(it.reps) ? String(Math.max(0, Math.round(st.best / (1 + (planReps(it.reps) + 2) / 30) / 2.5) * 2.5)) : '';
           return { ex: id, sets: it.sets, reps: it.reps, target, rest_s: it.rest_s,
-            note: it.role !== 'cardio' && !target && !noLoad(l) ? 'First time: pick a weight that leaves 2 or 3 reps in reserve.' : null };
+            note: it.role !== 'cardio' && !target && !noLoad(l) ? 'First time: pick a weight you could lift 2 or 3 more times than the reps.' : null };
         });
         return { name: d.name, kind: d.kind, focus: d.focus, items };
       }),
@@ -8237,6 +8284,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
           fileBox.append(row);
           box.append(fileBox);
         }
+        if (W.src && W.src !== 'backup' && W.file) box.append(h('p', 'note', 'Your plan will be 3 days a week at the gym. You can change that after.'));
         const go = btn('skew pop big', W.src === 'backup' ? 'Restore my data' : 'Import and build my plan');
         go.id = 'wz-go';
         const missing = !W.src || !W.file;
@@ -8256,7 +8304,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       }
       const p = W.profile;
       const Q = [
-        { key: 'days_per_week', title: 'How often do you want to train?', note: 'Days a week', def: 3, opts: [2, 3, 4, 5, 6].map((n) => [n, String(n)]) },
+        { key: 'days_per_week', title: 'How often do you want to train?', def: 3, opts: [2, 3, 4, 5, 6].map((n) => [n, String(n)]) },
         { key: 'where', title: 'Where do you train?', def: 'gym', wide: true, opts: [['gym', 'Gym', 'Machines, cables and barbells'], ['home', 'At home', 'With dumbbells'], ['bodyweight', 'Bodyweight only', 'No equipment']] },
         { key: 'experience', title: 'How long have you been training?', def: 'some', wide: true, opts: [['new', 'New to it', 'Less than half a year'], ['some', 'A while', 'About a year, on and off'], ['years', 'Years', 'Steadily, for two years or more']] },
       ];
@@ -8355,8 +8403,12 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       const ck = h('div', 'pw-ai wz-check');
       ck.append(h('span', 'lab', 'Plan check'));
       const ul = h('ul', 'wz-items');
-      bad.slice(0, 3).forEach((f) => ul.append(h('li', f.level === 'error' ? 'bad' : '', f.text)));
-      if (bad.length > 3) ul.append(h('li', 'note', '+' + (bad.length - 3) + ' more'));
+      (W.checkAll ? bad : bad.slice(0, 3)).forEach((f) => ul.append(h('li', f.level === 'error' ? 'bad' : '', f.text)));
+      if (bad.length > 3) {
+        const li = h('li', 'note wz-more-li');
+        li.append(plainBtn('textbtn', W.checkAll ? 'Show less' : '+' + (bad.length - 3) + ' more', null, () => { W.checkAll = !W.checkAll; renderWizard(true); }));
+        ul.append(li);
+      }
       const fix = btn('skew small', 'Fix these with your AI');
       fix.id = 'wz-fix';
       fix.addEventListener('click', () => { W.chat.push({ plan: { summary: plan.summary, days: plan.days, weekdays: plan.weekdays }, ask: fixRequest(bad) }); buildPlan(); });
@@ -8372,7 +8424,11 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       box.append(ch);
     }
     if (W.local && !W.chat.length && !W.adjust) {
-      box.append(chipRow('Workout length', [['short', '45 min'], ['medium', '60 min'], ['long', '90 min']], W.profile.session_length || 'medium', (v) => {
+      const lenNow = W.profile.session_length || 'medium';
+      const lenRow = h('div', 'wz-len');
+      lenRow.append(h('span', 'note', 'Workouts of about ' + { short: 45, medium: 60, long: 90 }[lenNow] + ' minutes.'), plainBtn('textbtn', W.lenOpen ? 'Done' : 'Change', 'Change workout length', () => { W.lenOpen = !W.lenOpen; renderWizard(true); }));
+      box.append(lenRow);
+      if (W.lenOpen) box.append(chipRow('Workout length', [['short', '45 min'], ['medium', '60 min'], ['long', '90 min']], lenNow, (v) => {
         W.profile.session_length = v;
         W.plan = cleanPlan(localPlan(W.profile, W.rows));
         renderWizard(true);
@@ -8388,17 +8444,23 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       // the plan is saved as a rotation, so a missed workout waits for the next training day
       const when = h('div', 'wz-when');
       when.append(h('p', 'note', 'First workout: ' + plan.days[0].name + ', ' + fmtLong(parse(addDays(today(), W.start || 0))) + '.'), h('p', 'note', 'Training days: ' + plan.weekdays.join(', ') + '.'));
-      if (plan.days.length > 1) when.append(h('p', 'note', 'Missed workouts move to your next training day.'));
       box.append(when);
     }
     const list = h('div', 'ed-items');
-    plan.days.forEach((d) => {
+    // a day is one line (name, focus, how many exercises); a tap opens its exercises
+    W.openDays = W.openDays || {};
+    plan.days.forEach((d, di) => {
       const it = h('div', 'ed-item wz-day');
       it.dataset.k = d.kind === 'Other' ? 'Other' : d.kind;
-      const head = h('div', 'ed-top');
-      head.append(h('span', 'ed-name', d.name), h('span', 'note', d.focus));
+      const head = h('button', 'ed-top wz-dayhead');
+      head.type = 'button';
+      head.setAttribute('aria-expanded', String(!!W.openDays[di]));
+      head.append(h('span', 'ed-name', d.name), h('span', 'note wz-focus', d.focus), h('span', 'note wz-count', plural(d.items.length, 'exercise')), h('span', 'p-caret'));
+      head.lastChild.setAttribute('aria-hidden', 'true');
       const ul = h('ul', 'wz-items');
+      ul.hidden = !W.openDays[di];
       d.items.forEach((x) => { ul.append(h('li', '', planExName(x.ex) + ' · ' + x.sets + ' × ' + x.reps + (x.target && /^[\d.,\s]+$/.test(x.target) ? ' @ ' + x.target + ' kg' : ''))); });
+      head.addEventListener('click', () => { W.openDays[di] = !W.openDays[di]; ul.hidden = !W.openDays[di]; head.setAttribute('aria-expanded', String(!!W.openDays[di])); });
       it.append(head, ul);
       list.append(it);
     });
@@ -8409,7 +8471,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       const skipped = [...new Set(W.rows.map((r) => r.date))].filter((d) => S.sessions[d]).length;
       box.append(h('p', 'note', 'Also imports ' + plural(n - skipped, 'workout') + ' of history' + (skipped ? ' (' + skipped + ' dates you already have are skipped)' : '') + '. Weights are saved in kg.'));
     }
-    if (W.adjust) box.append(h('p', 'note', 'Your logged workouts stay as they are. You can bring back the old week from Your week.'));
+    if (W.adjust) box.append(h('p', 'note', 'Your logged workouts stay as they are. You can bring back the old week from Plan.'));
     else if (templatesSorted().length) box.append(h('p', 'note', 'Your current training days stay in Plan. Your week switches to this plan.'));
     const ta = h('textarea', 'nt-text');
     ta.id = 'wz-ask';
@@ -8438,7 +8500,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const start = btn('skew pop big', W.adjust ? 'Apply changes' : 'Start training');
     start.id = 'wz-start';
     start.addEventListener('click', saveAndClose);
-    const fr = h('div', 'foot-row');
+    const fr = h('div', 'foot-row wz-sticky');
     fr.append(start, backBtn(W.adjust ? 'Back' : 'Change my answers', () => wizStep('start')));
     box.append(fr);
   };
@@ -8510,12 +8572,20 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     return { beat, praise };
   };
   // the block under an exercise whose set just beat the previous best; replays its slide-in only when the record changes
+  const prScore = (e, st) => (e.unit === 'assist' ? -(st.load == null ? 1e9 : st.load) : e.unit === 'bw' || st.load == null ? st.reps || 0 : epley(st.load, Math.min(st.reps || 0, 15)));
+  // the key of the set that is the exercise's record right now (the first one when several are level), or null
+  const prTopKey = (item, keys) => {
+    const e = S.exercises[item.ex] || {};
+    let top = null;
+    keys.forEach((k) => { const st = storedSet(k); if (st && isDone(st) && isPR(item.ex, st) && (top === null || prScore(e, st) > prScore(e, storedSet(top)))) top = k; });
+    return top;
+  };
   const paintPr = (box, item, keys) => {
     const e = S.exercises[item.ex] || {};
     const prs = keys.map((k) => storedSet(k)).filter((st) => st && isDone(st) && isPR(item.ex, st));
     box.hidden = !prs.length;
     if (!prs.length) { delete box.dataset.sig; return; }
-    const score = (st) => (e.unit === 'assist' ? -(st.load == null ? 1e9 : st.load) : e.unit === 'bw' || st.load == null ? st.reps || 0 : epley(st.load, Math.min(st.reps || 0, 15)));
+    const score = (st) => prScore(e, st);
     const top = prs.reduce((a, st) => (score(st) > score(a) ? st : a));
     const sig = [top.load, top.reps].join('|');
     if (box.dataset.sig === sig) return;
@@ -8930,15 +9000,19 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       return;
     }
     card.append(h('span', 'lab', 'Time for an easier week?'), h('p', '', offer.weeks ? offer.weeks + ' weeks of training without an easier week.' : offer.stalled + ' of your ' + offer.of + ' exercises have not gone up in two weeks.'),
-      h('p', 'note', 'For 7 days: the same weights, half the sets, and stop with 3 to 4 reps left. Your body catches up, and the next weights are worked out from the weeks before.'));
+      );
+    const rule = h('p', 'note', 'For 7 days: the same weights, half the sets, and stop with 3 to 4 reps left. Your body catches up, and the next weights are worked out from the weeks before.');
+    rule.hidden = !S.easyRule;
     const row = h('div', 'foot-row');
     const go = btn('skew pop small', 'Start easier week');
     go.id = 'easy-start';
     go.addEventListener('click', () => { saveRoot({ easy: { from: today(), to: addDays(today(), 6) } }).then(() => { showToast('Easier week on until ' + dm(addDays(today(), 6)) + '.', null); renderTrain(); }).catch(() => showToast('Not saved. Check your connection.', null)); });
     const no = backBtn('Not now', () => { saveRoot({ easy_skip: today() }).then(renderTrain).catch(() => {}); });
     no.id = 'easy-skip';
-    row.append(go, no);
-    card.append(row);
+    const how = plainBtn('textbtn', 'How it works', null, () => { S.easyRule = !S.easyRule; rule.hidden = !S.easyRule; how.setAttribute('aria-expanded', String(!rule.hidden)); });
+    how.setAttribute('aria-expanded', String(!rule.hidden));
+    row.append(go, no, how);
+    card.append(row, h('p', 'note', 'Not now hides this for 2 weeks.'), rule);
   };
   const renderWeek = () => {
     if (!S.weekStart) S.weekStart = mondayOf(today());
@@ -9124,6 +9198,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     });
     return b;
   };
+  // "Remove Push day from your week": one tap, with an Undo, since the day itself and its exercises stay in Plan
+  const removeFromWeek = (name, onRemove, onUndo) => plainBtn('pw-mi danger', 'Remove ' + name + ' from your week', null, () => { onRemove(); showToast(name + ' is out of your week. It stays under Not in your week.', onUndo); });
   const arrowBtn = (glyph, label, disabled, fn) => { const b = plainBtn('icon boxed', glyph, label, fn); b.disabled = disabled; return b; };
   const scheduleSummary = (sc = activeSchedule(), tpls = S.templates) => {
     const nm = (id) => (tpls[id] ? tpls[id].name : null);
@@ -9170,13 +9246,17 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   const CAL_WEEKS = 8;
   let calFeed = { loaded: false, p: null, row: null, err: false };
   let calTimer = 0;
+  // config.js lists, per feature, the accounts that see it while it is new; an empty or missing list is everyone
+  const featureOn = (key) => {
+    const only = (((window.YC_CONFIG || {})[key]) || []).map((e) => String(e).toLowerCase());
+    if (!only.length || !window.YC_API) return true;
+    const e = window.YC_API.email ? String(window.YC_API.email() || '').toLowerCase() : '';
+    return only.includes(e);
+  };
   const calOn = () => {
     const c = window.YC_CONFIG || {};
     if (!c.calendarFeed || !window.YC_API || !window.YC_API.sb) return false;
-    const only = (c.calendarFeedOnly || c.planCheckOnly || []).map((e) => String(e).toLowerCase()); // new: the same accounts as the plan check, until it is in place for everyone
-    if (!only.length) return true;
-    const e = window.YC_API.email ? String(window.YC_API.email() || '').toLowerCase() : '';
-    return only.includes(e);
+    return featureOn('calendarFeedOnly');
   };
   const calUrl = (tok) => ((window.YC_CONFIG || {}).supabaseUrl || '') + '/functions/v1/calendar/' + tok + '.ics';
   const calWebcal = (tok) => calUrl(tok).replace(/^https?:/, 'webcal:');
@@ -9458,10 +9538,10 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   };
   const trainWeekdays = (m) => (m.mode === 'fixed' ? WEEKDAYS.filter((w) => m.week[w]) : m.days);
   const inWeek = (m) => new Set(m.mode === 'fixed' ? Object.values(m.week).filter(Boolean) : m.rotation);
-  const saveSched = (m, msg) => {
+  const saveSched = (m, msg, undo) => {
     const sc = m.mode === 'fixed' ? { enabled: true, mode: 'fixed', week: m.week } : Object.assign({ enabled: true, mode: 'rotation', days: m.days, rotation: m.rotation }, m.per ? { per_week: m.per } : {});
     saveRoot({ schedule: sc }).catch(() => showToast('Not saved. Check your connection.', null));
-    if (msg) showToast(msg, null);
+    if (msg) showToast(msg, undo || null);
     renderEditor();
   };
   const newDay = (name) => {
@@ -9490,13 +9570,15 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   };
   const switchMode = (m, to) => {
     if (m.mode === to) return;
+    const was = clone(S.root && S.root.schedule || { enabled: false });
+    const undo = () => { saveRoot({ schedule: was }).catch(() => showToast('Not saved. Check your connection.', null)); renderEditor(); };
     if (to === 'rotation') {
       const days = trainWeekdays(m);
-      saveSched({ mode: 'rotation', days, rotation: days.map((w) => m.week[w]) }, 'Missed days now move to the next training day.');
+      saveSched({ mode: 'rotation', days, rotation: days.map((w) => m.week[w]) }, 'Missed days now move to the next training day.', undo);
     } else {
       const week = Object.fromEntries(WEEKDAYS.map((w) => [w, '']));
       m.days.forEach((w, i) => { week[w] = m.rotation.length ? m.rotation[i % m.rotation.length] : ''; });
-      saveSched({ mode: 'fixed', week }, 'Missed days are skipped.');
+      saveSched({ mode: 'fixed', week }, 'Missed days are skipped.', undo);
     }
   };
   // what this week does differently, from moves and removals made in Train
@@ -9563,18 +9645,22 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const ed = btn('skew small', 'Edit day', 'Edit ' + t.name);
     ed.addEventListener('click', () => { S.editing = id; renderEditor(); window.scrollTo({ top: 0 }); });
     acts.append(ed);
-    if (extra) extra(acts, c);
     c.append(acts);
+    if (extra) {
+      // everything else for this day is behind one "…": move, take out of the week, change to another day
+      const menu = h('div', 'pw-menu');
+      menu.hidden = true;
+      const more = plainBtn('icon boxed pw-more-btn', '…', 'More for ' + t.name, () => { menu.hidden = !menu.hidden; more.setAttribute('aria-expanded', String(!menu.hidden)); });
+      more.setAttribute('aria-expanded', 'false');
+      acts.append(more);
+      extra(menu, c);
+      c.append(menu);
+    }
     return c;
   };
   // ---- the check of the plan as it is now (PLAN_MAKER.md step 6): sets per muscle per week against the range for this person,
   // minutes a session, and what plancheck.js finds. config.js planCheckOnly names who sees it while it is new.
-  const planCheckOn = () => {
-    const only = (((window.YC_CONFIG || {}).planCheckOnly) || []).map((e) => String(e).toLowerCase());
-    if (!only.length || !window.YC_API) return true;
-    const e = window.YC_API.email ? String(window.YC_API.email() || '').toLowerCase() : '';
-    return only.includes(e);
-  };
+  const planCheckOn = () => featureOn('planCheckOnly');
   const planCheckNow = () => {
     const PC = window.YC_PLANCHECK;
     if (!PC || !templatesSorted().length) return null;
@@ -9585,6 +9671,20 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const { order, per } = slotsOf(planDayIds());
     const tracked = trackedPlanIds();
     return PC.check({ perWeek: per, order, days: weighDays(days, order, per) }, { lookup: planLookup, experience: p.experience, goal: p.goal, length: p.session_length, shoulder: shoulderNote(), legacy: true, tracked: (id) => tracked.has(id), actualPerWeek: loggedPerWeek() });
+  };
+  // an exercise that is no longer there is named by its day, not by its id
+  const findingText = (f) => (f.code === 'unknown' && f.args[1] ? 'In ' + f.args[1] + ': an exercise that was deleted.' : f.text);
+  // one line under the Plan title that says how the check came out and scrolls to the card
+  const planCheckStatus = () => {
+    if (!planCheckOn()) return null;
+    const r = planCheckNow();
+    if (!r) return null;
+    const errs = r.findings.filter((f) => f.level === 'error').length;
+    const sugg = r.findings.filter((f) => f.level === 'warn').length;
+    const label = errs ? (errs === 1 ? 'Plan check: 1 thing to fix' : 'Plan check: ' + errs + ' things to fix') : sugg ? (sugg === 1 ? 'Plan check: 1 suggestion' : 'Plan check: ' + sugg + ' suggestions') : 'Plan check: nothing to fix';
+    const b = plainBtn('textbtn pw-status', label, null, () => { const c = $('#plan-check'); if (c) c.scrollIntoView({ block: 'start' }); });
+    b.id = 'pc-status';
+    return b;
   };
   const planCheckCard = () => {
     if (!planCheckOn()) return null;
@@ -9604,8 +9704,10 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const bad = r.findings.filter((f) => f.level !== 'info').sort((a, b) => order[a.level] - order[b.level]);
     if (!bad.length) card.append(h('p', '', 'Nothing to fix.'));
     else {
+      // errors are to fix; a warn is a suggestion (a muscle under its range), said so and never in red
+      if (bad.every((f) => f.level !== 'error')) card.append(h('p', 'note', 'Nothing is broken. Some suggestions:'));
       const ul = h('ul', 'wz-items');
-      (S.planCheckAll ? bad : bad.slice(0, 3)).forEach((f) => ul.append(h('li', f.level === 'error' ? 'bad' : '', f.text)));
+      (S.planCheckAll ? bad : bad.slice(0, 3)).forEach((f) => ul.append(h('li', f.level === 'error' ? 'bad' : '', findingText(f))));
       card.append(ul);
       if (bad.length > 3) card.append(plainBtn('textbtn', S.planCheckAll ? 'Show less' : '+' + (bad.length - 3) + ' more', null, () => { S.planCheckAll = !S.planCheckAll; renderEditor(); }));
     }
@@ -9638,12 +9740,29 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   const renderPlanWeek = (box) => {
     const m = schedModel();
     const head = h('div', 'pw-top');
-    head.append(h('h2', '', 'Your week'));
-    const ai = btn('skew pop small', 'Ask your AI');
+    head.append(h('h2', '', 'Plan'));
+    const ai = btn('skew small', 'Ask your AI');
     ai.setAttribute('aria-expanded', String(!!S.planAi));
     ai.addEventListener('click', () => { S.planAi = !S.planAi; renderEditor(); });
+    // no training days yet: the same empty block as Train, and no schedule controls until a day exists
+    if (!templatesSorted().length) {
+      box.append(head);
+      const emp = h('div', 'pw-empty blk');
+      emp.append(h('div', 't-head', 'No training days yet'));
+      const bm = btn('skew pop big', 'Build my plan');
+      bm.id = 'plan-build';
+      bm.addEventListener('click', () => openWizard());
+      const mk = btn('skew big', 'Create a training day');
+      mk.id = 'plan-create';
+      mk.addEventListener('click', () => { S.editing = newDay(); renderEditor(); window.scrollTo({ top: 0 }); const n = $('#ed-name'); if (n) { n.focus(); n.select(); } });
+      emp.append(bm, mk);
+      box.append(emp);
+      return;
+    }
     head.append(ai);
     box.append(head);
+    const pcs = planCheckStatus();
+    if (pcs) box.append(pcs);
     if (S.planAi) {
       const p = h('div', 'pw-ai');
       p.append(h('p', '', 'Your AI gets your plan, progress and notes, and answers with a plan you check before anything changes.'));
@@ -9673,7 +9792,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (m.mode === 'rotation') {
       // how many of those days are used
       const per = perWeekOf({ per_week: m.per });
-      const pc = h('div', 'pw-days');
+      const pc = h('div', 'pw-days pw-nums');
       pc.setAttribute('role', 'group');
       pc.setAttribute('aria-label', 'Workouts a week');
       [1, 2, 3, 4, 5, 6, 7].forEach((n) => {
@@ -9704,14 +9823,13 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       WEEKDAYS.forEach((w) => {
         const id = m.week[w];
         if (!id) { const r = h('div', 'pw-rest'); r.append(h('span', 'pw-wd', w), h('span', 'note', 'Rest')); board.append(r); return; }
-        board.append(dayCard(id, w, (acts) => {
+        board.append(dayCard(id, w, (menu) => {
           const sel = h('select', 'sel');
-          sel.setAttribute('aria-label', 'Training day on ' + w);
-          ts.forEach((t) => sel.append(new Option(t.name, t.id)));
-          sel.append(new Option('Rest', ''));
-          sel.value = id;
-          sel.addEventListener('change', () => { const mm = schedModel(); mm.week[w] = sel.value; saveSched(mm); });
-          acts.prepend(sel);
+          sel.setAttribute('aria-label', 'Change ' + w + ' to another day');
+          sel.append(new Option('Change to…', ''));
+          ts.filter((t) => t.id !== id).forEach((t) => sel.append(new Option(t.name, t.id)));
+          sel.addEventListener('change', () => { if (!sel.value) return; const mm = schedModel(); mm.week[w] = sel.value; saveSched(mm); });
+          menu.append(removeFromWeek(S.templates[id].name, () => { const mm = schedModel(); mm.week[w] = ''; saveSched(mm); }, () => { const mm = schedModel(); mm.week[w] = id; saveSched(mm); }), sel);
         }));
       });
     } else {
@@ -9720,16 +9838,19 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       const ahead = plannedFor(mondayOf(today()), activeSchedule()).concat(plannedFor(addDays(mondayOf(today()), 7), activeSchedule())).filter((p) => p.date >= today());
       m.rotation.forEach((id, i) => {
         const next = ahead.find((p) => p.idx === i);
-        board.append(dayCard(id, String(i + 1) + (next ? ' · next ' + isoDow(next.date) + ' ' + dm(next.date) : ''), (acts) => {
+        board.append(dayCard(id, String(i + 1) + (next ? ' · next ' + isoDow(next.date) + ' ' + dm(next.date) : ''), (menu) => {
           const move = (j) => { const mm = schedModel(); const x = mm.rotation.splice(i, 1)[0]; mm.rotation.splice(j, 0, x); saveSched(mm); };
           const swap = h('select', 'sel');
           swap.setAttribute('aria-label', 'Change number ' + (i + 1) + ' in your order to another day');
           swap.append(new Option('Change to…', ''));
           ts.filter((t) => t.id !== id).forEach((t) => swap.append(new Option(t.name, t.id)));
           swap.addEventListener('change', () => { if (!swap.value) return; const mm = schedModel(); mm.rotation[i] = swap.value; saveSched(mm); });
-          swap.style.flex = '1 1 100%';
-          acts.append(arrowBtn('↑', 'Move earlier', i === 0, () => move(i - 1)), arrowBtn('↓', 'Move later', i === m.rotation.length - 1, () => move(i + 1)),
-            armedRemove(S.templates[id].name + ' from your week', () => { const mm = schedModel(); mm.rotation.splice(i, 1); saveSched(mm); }), swap);
+          const earlier = plainBtn('pw-mi', 'Move earlier', null, () => move(i - 1));
+          const later = plainBtn('pw-mi', 'Move later', null, () => move(i + 1));
+          earlier.disabled = i === 0;
+          later.disabled = i === m.rotation.length - 1;
+          const rot = m.rotation.slice();
+          menu.append(earlier, later, removeFromWeek(S.templates[id].name, () => { const mm = schedModel(); mm.rotation.splice(i, 1); saveSched(mm); }, () => { const mm = schedModel(); mm.rotation = rot; saveSched(mm); }), swap);
         }));
       });
       if (!m.rotation.length) board.append(h('p', 'note', 'No training days in your week yet. Add one below.'));
@@ -9838,7 +9959,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
         else { mm.rotation.push(id); if (!mm.days.length) mm.days = ['Mon', 'Wed', 'Fri']; }
         saveSched(mm);
       });
-      blk.append(tog, h('p', 'note', inOrder ? 'On ' + (m.days.length ? m.days.join(', ') : 'no days') + '. Change this in Your week.' : 'Not in your week yet.'));
+      blk.append(tog, h('p', 'note', inOrder ? 'On ' + (m.days.length ? m.days.join(', ') : 'no days') + '. Change this in Plan.' : 'Not in your week yet.'));
     }
     return blk;
   };
@@ -9848,11 +9969,11 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const d = ED.doc;
     d.items = d.items || [];
     ED.status = h('div', 'ed-status', '');
-    box.append(barHead(d.name, '‹ Your week', () => { saveTemplate(true); S.editing = 'list'; renderEditor(); window.scrollTo({ top: 0 }); }), ED.status);
+    box.append(barHead('Edit day', '‹ Plan', () => { saveTemplate(true); S.editing = 'list'; renderEditor(); window.scrollTo({ top: 0 }); }), ED.status);
     const nm = edInput('ed-name', d.name);
     nm.classList.add('pw-title');
     nm.setAttribute('aria-label', 'Name of this day');
-    nm.addEventListener('input', () => { d.name = nm.value || 'Day'; saveTemplate(); $('#editor .bar h2').textContent = d.name; });
+    nm.addEventListener('input', () => { d.name = nm.value || 'Day'; saveTemplate(); });
     box.append(nm);
     const m = schedModel();
     box.append(inWeekBlock(ED.id));
@@ -9904,6 +10025,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
         const sets = edInput('ed-sets-' + i, it.sets, 'number'); sets.min = '1'; sets.max = '12'; sets.inputMode = 'numeric';
         const reps = edInput('ed-reps-' + i, it.reps);
         const tgt = edInput('ed-target-' + i, it.target);
+        tgt.placeholder = 'App suggests'; // empty: the app works out the weight from your last sessions
         sets.addEventListener('input', () => { it.sets = Math.max(1, Math.min(12, Number(sets.value) || 1)); saveTemplate(); });
         reps.addEventListener('input', () => { it.reps = reps.value; it.target_at = today(); saveTemplate(); });
         tgt.addEventListener('input', () => { it.target = tgt.value; it.target_at = today(); saveTemplate(); });
@@ -9914,13 +10036,42 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
         pk.hidden = true;
         const swap = btn('skew small', 'Replace');
         swap.setAttribute('aria-expanded', 'false');
-        const onSwap = async (pick) => { it.ex = await resolveExercise(pick); it.target = ''; saveTemplate(true); renderEditor(); };
+        const oldGroup = groupOf((libOfEx(it.ex) || e).group);
+        // the target stays when the new exercise trains the same body part, since it is probably in the same range; otherwise it is cleared, and the toast says so
+        const onSwap = async (pick) => {
+          const old = it.ex;
+          const oldTarget = it.target;
+          it.ex = await resolveExercise(pick);
+          const same = groupOf((S.exercises[it.ex] || {}).group) === oldGroup;
+          if (!same && oldTarget) { it.target = ''; showToast('Target cleared for ' + exName(it.ex) + '.', () => { it.ex = old; it.target = oldTarget; saveTemplate(true); renderEditor(); }); }
+          saveTemplate(true);
+          renderEditor();
+        };
         onSwap.extra = exerciseChoices();
+        onSwap.verb = 'Use';
+        onSwap.heading = 'Replace ' + e.name + ' with…';
+        onSwap.start = (libOfEx(it.ex) || {}).group || e.group; // the same muscle first
         swap.addEventListener('click', () => togglePicker(swap, pk, onSwap));
-        const up = arrowBtn('↑', 'Move ' + e.name + ' up', i === 0, () => { const x = d.items.splice(i, 1)[0]; d.items.splice(i - 1, 0, x); ED.open = i - 1; commitOrder(); renderEditor(); });
-        const dn = arrowBtn('↓', 'Move ' + e.name + ' down', i === d.items.length - 1, () => { const x = d.items.splice(i, 1)[0]; d.items.splice(i + 1, 0, x); ED.open = i + 1; commitOrder(); renderEditor(); });
-        acts.append(swap, up, dn, armedRemove(e.name + ' from ' + d.name, () => { d.items.splice(i, 1); ED.open = null; commitOrder(); }, renderEditor));
-        det.append(acts, pk);
+        // the drag handle is the quick way to reorder; this menu is the exact way (and the one without dragging)
+        const menu = h('div', 'pw-menu');
+        menu.hidden = true;
+        const mb = plainBtn('icon boxed pw-more-btn', '…', 'More for ' + e.name, () => { menu.hidden = !menu.hidden; mb.setAttribute('aria-expanded', String(!menu.hidden)); });
+        mb.setAttribute('aria-expanded', 'false');
+        const up = plainBtn('pw-mi', 'Move up', 'Move ' + e.name + ' up', () => { const x = d.items.splice(i, 1)[0]; d.items.splice(i - 1, 0, x); ED.open = i - 1; commitOrder(); renderEditor(); });
+        const dn = plainBtn('pw-mi', 'Move down', 'Move ' + e.name + ' down', () => { const x = d.items.splice(i, 1)[0]; d.items.splice(i + 1, 0, x); ED.open = i + 1; commitOrder(); renderEditor(); });
+        up.disabled = i === 0;
+        dn.disabled = i === d.items.length - 1;
+        const rm = plainBtn('pw-mi danger', 'Remove ' + e.name + ' from ' + d.name, null, () => {
+          const gone = d.items.splice(i, 1)[0];
+          ED.open = null;
+          commitOrder();
+          renderEditor();
+          showToast(e.name + ' is out of ' + d.name + '.', () => { d.items.splice(i, 0, gone); commitOrder(); renderEditor(); });
+        });
+        rm.id = 'ed-remove-' + i;
+        menu.append(up, dn, rm);
+        acts.append(swap, mb);
+        det.append(acts, menu, pk);
         // the rarely changed parts
         const more = h('details', 'pw-moreset');
         if ((ED.confirm && ED.confirm.ex === it.ex) || ED.moreOpen === i) more.open = true;
@@ -10023,7 +10174,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     kd.value = d.kind || 'Other';
     kd.addEventListener('change', () => { d.kind = kd.value; saveTemplate(); });
     const kf = h('div', 'ed-fields');
-    kf.append(edField('Type (sets its color; your AI uses it)', kd));
+    kf.append(edField('Type', kd));
     more.append(kf);
     box.append(more);
     const del = btn('skew small danger' + (ED.armed ? ' pop' : ''), ED.armed ? 'Tap again to delete ' + d.name : 'Delete this day');
