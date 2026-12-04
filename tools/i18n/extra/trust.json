@@ -1,0 +1,25 @@
+{
+ "Account": {"nl": "Account", "es": "Cuenta", "de": "Konto", "fr": "Compte", "it": "Account"},
+ "Sign out": {"nl": "Uitloggen", "es": "Cerrar sesión", "de": "Abmelden", "fr": "Se déconnecter", "it": "Esci"},
+ "Sign out anyway": {"nl": "Toch uitloggen", "es": "Cerrar sesión igualmente", "de": "Trotzdem abmelden", "fr": "Me déconnecter quand même", "it": "Esci comunque"},
+ "Stay signed in": {"nl": "Ingelogd blijven", "es": "Seguir con la sesión", "de": "Angemeldet bleiben", "fr": "Rester connecté", "it": "Resta connesso"},
+ "1 set is not saved yet. Sign out anyway? It stays on this phone and is sent when you sign in again.": {
+  "nl": "1 set is nog niet opgeslagen. Toch uitloggen? De set blijft op deze telefoon en wordt verstuurd zodra je weer inlogt.",
+  "es": "1 serie aún no está guardada. ¿Cerrar sesión igualmente? Se queda en este teléfono y se envía cuando vuelvas a iniciar sesión.",
+  "de": "1 Satz ist noch nicht gespeichert. Trotzdem abmelden? Er bleibt auf diesem Handy und wird gesendet, sobald du dich wieder anmeldest.",
+  "fr": "1 série n’est pas encore enregistrée. Te déconnecter quand même ? Elle reste sur ce téléphone et sera envoyée quand tu te reconnecteras.",
+  "it": "1 serie non è ancora salvata. Uscire comunque? Resta su questo telefono e viene inviata quando accedi di nuovo."},
+ "{0} sets are not saved yet. Sign out anyway? They stay on this phone and are sent when you sign in again.": {
+  "nl": "{0} sets zijn nog niet opgeslagen. Toch uitloggen? De sets blijven op deze telefoon en worden verstuurd zodra je weer inlogt.",
+  "es": "{0} series aún no están guardadas. ¿Cerrar sesión igualmente? Se quedan en este teléfono y se envían cuando vuelvas a iniciar sesión.",
+  "de": "{0} Sätze sind noch nicht gespeichert. Trotzdem abmelden? Sie bleiben auf diesem Handy und werden gesendet, sobald du dich wieder anmeldest.",
+  "fr": "{0} séries ne sont pas encore enregistrées. Te déconnecter quand même ? Elles restent sur ce téléphone et seront envoyées quand tu te reconnecteras.",
+  "it": "{0} serie non sono ancora salvate. Uscire comunque? Restano su questo telefono e vengono inviate quando accedi di nuovo."},
+ "You were signed out. Sign in to save 1 set": {"nl": "Je bent uitgelogd. Log in om 1 set op te slaan", "es": "Se cerró tu sesión. Inicia sesión para guardar 1 serie", "de": "Du wurdest abgemeldet. Melde dich an, um 1 Satz zu speichern", "fr": "Tu as été déconnecté. Connecte-toi pour enregistrer 1 série", "it": "Sei stato disconnesso. Accedi per salvare 1 serie"},
+ "You were signed out. Sign in to save {0} sets": {"nl": "Je bent uitgelogd. Log in om {0} sets op te slaan", "es": "Se cerró tu sesión. Inicia sesión para guardar {0} series", "de": "Du wurdest abgemeldet. Melde dich an, um {0} Sätze zu speichern", "fr": "Tu as été déconnecté. Connecte-toi pour enregistrer {0} séries", "it": "Sei stato disconnesso. Accedi per salvare {0} serie"},
+ "Delete everything": {"nl": "Alles verwijderen", "es": "Eliminar todo", "de": "Alles löschen", "fr": "Tout supprimer", "it": "Elimina tutto"},
+ "Keep my account": {"nl": "Account houden", "es": "Conservar mi cuenta", "de": "Konto behalten", "fr": "Garder mon compte", "it": "Tieni il mio account"},
+ "Go to Full backup": {"nl": "Naar Volledige back-up", "es": "Ir a Copia de seguridad completa", "de": "Zum Vollständigen Backup", "fr": "Aller à Sauvegarde complète", "it": "Vai a Backup completo"},
+ "Taking long. Check your connection and try again.": {"nl": "Dit duurt lang. Controleer je verbinding en probeer het opnieuw.", "es": "Tarda demasiado. Revisa tu conexión e inténtalo de nuevo.", "de": "Das dauert zu lange. Prüfe deine Verbindung und versuche es erneut.", "fr": "Ça prend du temps. Vérifie ta connexion et réessaie.", "it": "Ci vuole troppo. Controlla la connessione e riprova."},
+ "That did not work. Try again in a moment.": {"nl": "Dat is niet gelukt. Probeer het zo opnieuw.", "es": "No ha funcionado. Inténtalo de nuevo en un momento.", "de": "Das hat nicht geklappt. Versuche es gleich noch einmal.", "fr": "Ça n’a pas marché. Réessaie dans un instant.", "it": "Non ha funzionato. Riprova tra un momento."}
+}

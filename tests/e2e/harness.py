@@ -108,7 +108,12 @@ class Backend:
                 self.calls.append(('revoke', q.get('client_id', [None])[0])); self.grants = [g for g in self.grants if g['client']['id'] != q.get('client_id', [None])[0]]; return empty()
         if path == '/rest/v1/docs' and req.method == 'GET':
             want = q.get('path', [''])[0]
-            return ok([d for d in self.docs if d['path'] == want[3:]] if want.startswith('eq.') else self.docs)  # a lookup of one path finds that path only
+            rows = [d for d in self.docs if d['path'] == want[3:]] if want.startswith('eq.') else list(self.docs)  # a lookup of one path finds that path only
+            if q.get('order', [''])[0].startswith('path'): rows.sort(key=lambda d: d['path'], reverse=q['order'][0].endswith('.desc'))
+            lo = int(q.get('offset', ['0'])[0]); hi = lo + int(q['limit'][0]) if 'limit' in q else None  # paged like PostgREST, so a big account ends
+            rows = rows[lo:hi]
+            sel = q.get('select', ['*'])[0]
+            return ok(rows if sel == '*' else [{c: r[c] for c in sel.split(',') if c in r} for r in rows])
         if path == '/rest/v1/rpc/yc_update':
             def dm(a, b):
                 a = dict(a) if isinstance(a, dict) else {}

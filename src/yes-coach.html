@@ -1911,6 +1911,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   };
   const pendingCount = () => Object.values(Q).reduce((n, q) => n + (q.keys.size + q.inflight.size || (Object.keys(q.patch).length || q.flight ? 1 : 0)), 0);
   const hasError = () => Object.values(Q).some((q) => q.error);
+  window.YC_PENDING = pendingCount; // web.js asks before Sign out
+  window.YC_CONFIRM = (o, box) => confirmBox(o, box); // and reuses the confirm panel
   const retryAll = () => Object.keys(Q).forEach((d) => { Q[d].error = null; run(d); });
   window.addEventListener('online', retryAll);
   setInterval(() => { if (hasError()) retryAll(); }, 20000);
@@ -1921,18 +1923,22 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const n = pendingCount();
     const err = hasError();
     const notes = noteDirty();
+    // signed out (or the token could not be renewed) with sets waiting: say so, with a way to sign in that keeps them
+    const lost = !!(window.YC_LOST && window.YC_LOST()) && n > 0;
     // quiet while saving; only a failure shows, so you know sets are waiting on this phone
-    if (!err) { bar.hidden = true; if (n || notes) paintTickFlags(); return; }
+    if (!err && !lost) { bar.hidden = true; if (n || notes) paintTickFlags(); return; }
     bar.hidden = false;
-    bar.classList.toggle('error', err);
-    bar.classList.toggle('pending', !err);
-    $('#save-text').textContent = err
+    bar.classList.toggle('error', err || lost);
+    bar.classList.toggle('pending', !err && !lost);
+    $('#save-retry').textContent = lost ? 'Sign in' : 'Retry';
+    $('#save-text').textContent = lost ? (n === 1 ? 'You were signed out. Sign in to save 1 set' : 'You were signed out. Sign in to save ' + n + ' sets') : err
       ? (n ? n + (n === 1 ? ' set' : ' sets') : 'Changes') + ' not saved. ' + (Object.values(Q).some((q) => q.error === 'offline') ? 'No connection. Kept on this phone, retrying when signal is back.' : 'Kept on this phone.')
       : n ? 'Saving ' + n + (n === 1 ? ' set' : ' sets') + '…' : 'Saving notes…';
-    $('#save-retry').hidden = !err;
+    $('#save-retry').hidden = !(err || lost);
     paintTickFlags();
   };
-  $('#save-retry').addEventListener('click', retryAll);
+  $('#save-retry').addEventListener('click', () => { if (window.YC_LOST && window.YC_LOST() && window.YC_SIGN_IN) window.YC_SIGN_IN(); else retryAll(); });
+  window.addEventListener('yc-auth', paintSave);
 
   // ------------------------------------------------------------------ helpers over data
   // colour groups: day type and body part
@@ -2664,12 +2670,22 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   const draftsFor = (date) => S.drafts[date] || (S.drafts[date] = {});
   // the draft rows of one exercise as [key, ex, n] (draft keys are ex_n)
   const draftRows = (ds, ex) => Object.keys(ds).map((k) => k.match(/^(.*)_(\d+)$/)).filter((m) => m && m[1] === ex);
+  // Drafts and unsent sets are kept per account ({v: 2, by: {accountId: ...}}): another account that signs in on this phone neither
+  // sees nor sends them, and never deletes them. Data from before accounts were recorded sits under '' and is left alone.
+  const byAccount = (key) => { const v = local.get(key); return v && typeof v === 'object' ? (v.v === 2 && v.by && typeof v.by === 'object' ? v.by : { '': v }) : {}; };
+  const mineGet = (key) => { const m = S.uid ? byAccount(key)[S.uid] : null; return m && typeof m === 'object' ? m : null; };
+  const mineSet = (key, mine) => {
+    if (!S.uid) return; // nothing is kept until we know whose it is
+    const by = Object.assign({}, byAccount(key));
+    if (mine && Object.keys(mine).length) by[S.uid] = mine; else delete by[S.uid];
+    local.set(key, Object.keys(by).length ? { v: 2, by } : null);
+  };
   const saveDrafts = () => {
     const cut = addDays(today(), -60);
     Object.keys(S.drafts).forEach((d) => { if (d < cut || !Object.keys(S.drafts[d]).length) delete S.drafts[d]; });
-    local.set(DRAFT_KEY, S.drafts);
+    mineSet(DRAFT_KEY, S.drafts);
   };
-  const loadDrafts = () => { const d = local.get(DRAFT_KEY); if (d && typeof d === 'object') S.drafts = d; };
+  const loadDrafts = () => { const d = mineGet(DRAFT_KEY); S.drafts = d || {}; };
   // a copy of every unconfirmed write, so a closed tab or a crash loses nothing
   const persistQueue = () => {
     const out = {};
@@ -2678,11 +2694,11 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       const patch = deepMerge(clone(q.flight || {}), clone(q.patch));
       if (Object.keys(patch).length) out[d] = { patch, keys: [...new Set([...q.keys, ...q.inflight])], tpl: q.tpl };
     });
-    local.set(QUEUE_KEY, Object.keys(out).length ? out : null);
+    mineSet(QUEUE_KEY, out);
   };
   const resumeQueue = () => {
-    const saved = local.get(QUEUE_KEY);
-    if (!saved || typeof saved !== 'object') return;
+    const saved = mineGet(QUEUE_KEY); // only this account's own unsent sets
+    if (!saved) return;
     Object.keys(saved).forEach((d) => {
       const it = saved[d];
       if (!it || !it.patch || !Object.keys(it.patch).length) return;
@@ -11185,7 +11201,6 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   const boot = async () => {
     applyTheme(themeNow());
     paintTheme();
-    loadDrafts();
     local.set('yc-view', null);
     // signed in: straight to Train. The landing page is for people without an account (the web build shows it until they sign in).
     let hasAccount = true;
@@ -11203,6 +11218,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (!db || !uid) { fail('Your training data is not available here. Sign in to claude.ai first. Already signed in? This account can only view Yes Coach. Ask the owner to invite you as Editor in Share.'); return; }
     S.db = db;
     S.uid = uid;
+    loadDrafts();
     if (fromLanding && S.view === 'home') setView('train'); // just signed in from the landing page
     S.rootRef = db.doc('data/users/' + uid + '/yc');
     const onErr = (e) => { if (e && e.code === 'revoked') fail('Access to your data ended. Reload the page.'); };
