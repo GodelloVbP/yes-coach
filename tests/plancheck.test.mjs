@@ -150,4 +150,5 @@ ok(PC.check({ perWeek: 4, days: [pushA, legs, pushB], order: [0, 2, 1, 1] }, ctx
 execFileSync('python3', [new URL('../tools/sync_plancheck.py', import.meta.url).pathname]);
 const fn = readFileSync(new URL('../supabase/functions/mcp/index.ts', import.meta.url), 'utf8');
 ok(fn.includes(readFileSync(new URL('../plancheck.js', import.meta.url), 'utf8')), 'the connector carries plancheck.js unchanged (run python3 build.py)');
+ok(fn.includes(readFileSync(new URL('../progression.js', import.meta.url), 'utf8')), 'the connector carries progression.js unchanged (run python3 build.py)');
 console.log(n + ' plan check tests passed');

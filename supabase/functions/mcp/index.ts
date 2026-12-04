@@ -14,7 +14,9 @@ declare const Deno: any;
 type Env = { url: string; anonKey: string; publicUrl: string; siteUrl: string };
 type Json = any;
 
-const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
+const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']; // the newest first: it is what a client asking for an unknown version is answered with
+// The build stamp in serverInfo.version, so the owner can see which code is live. Set it to the date of the change and a counter whenever this file changes.
+const VERSION = '2026-12-04.1';
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const KINDS = ['Push', 'Pull', 'Legs', 'Other'];
 const UNITS = ['kg', 'bw', 'stack', 'assist', 'min'];
@@ -23,19 +25,12 @@ const PROGRESS = ['auto', 'up', 'hold', 'down'];
 const GROUPS = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Other'];
 
 const INSTRUCTIONS = [
-  'Yes Coach! is a workout tracker. These tools read the signed-in person\'s own plan, log and notes, and change their plan.',
-  'Sets can be added to the log and removed from it, but not edited: to fix a set, remove it and add the right one. A removed set leaves the history and Progress. Plan changes show up in their app at once, and the app keeps an undo for the schedule.',
-  'Exercises are referenced by id. Loads are in kg. A whole workout can be logged at once under the exercise names the person says, without reading the exercise list.',
-  'Weights go up in steps, and every exercise comes with its weight_step and where that step comes from: set (the person chose it), log (the smallest jump between weights they have lifted) or usual (the smallest usual jump for the equipment). The app suggests the last working weight plus one step once every set reached its reps, so 80 kg with a step of 2.3 becomes 82.3 kg.',
-  'A plan change can say up, hold or down for an exercise, and the weight is worked out from the log, so the person does not have to be asked which weights their gym has.',
-  'Food: search_foods finds foods in the Dutch (NEVO) and international (USDA) tables the app uses; save_custom_food saves a product that is in neither, from the numbers on its label or product page; log_meals saves meals as food ids with grams or a portion; get_food_day and remove_food_entry read and remove entries.',
-  'The app reads every nutrient from those tables, so the AI supplies foods and amounts, not nutrient numbers. A search lists the portions a food comes in (a slice, a piece) with grams for one; amounts that are guesses are marked estimated.',
-  'A search lists the foods the person logged before at the top, marked yours, with the words they use for them and their own portion sizes; save_my_food and save_meal keep a food, a word, a portion size or a usual meal, and log_meals can log a saved meal.',
-  'A dish is logged as what it is: a cookie is a cookie (about 20 to 60 g), not its flavour, and a sandwich with a topping is the bread and the topping, searched and logged together as one meal. When a search says "Nothing matched every word", the foods shown match only some of the words and not_matched names the words left out: they are close, not exact, so the top result is worth checking against what was eaten, a left-out word that is a food of its own (honey on yoghurt, milk in a coffee) is logged as its own food, and a different kind of food that only shares a flavour word (plain white chocolate for a white chocolate cookie) is not the same food.',
-  'Amounts people say are portions of the food: "half a bag" is the portion bag with count 0.5, "a large cookie" the large cookie, "two handfuls" the handful with count 2, so grams need no arithmetic. Foods that come in very different sizes (a cookie 15 to 75 g, a bag of crisps 40 to 250 g, a chocolate bar 25 to 100 g) carry size_varies with the sizes in words; a size the person did not say stays an estimate, and a size they give once is kept as their own portion for the next search.',
-  'People who switched calories off in the app get results without calories, with a note saying so.',
-  'Rice, pasta, meat and eggs are listed both raw and cooked with very different numbers; a search result says which (state), and the amount is the weight in that state. Drinks are counted in millilitres. Common foods can be searched by their English names too.',
-  'The plan and every saved training day come with a check of the week: hard sets per muscle per week (a working set counts 1 for the muscles it mainly trains and 0.5 for the ones it helps), the useful range for the person, how often each muscle is trained, minutes per day and findings such as a muscle trained once a week, a missing squat or hinge, more pressing than pulling, or a warm-up drill that counts as working sets.',
+  'Yes Coach! is a workout tracker. These tools read the signed-in person\'s own plan, log, notes and food log, and change their plan. Plan changes show up in their app at once.',
+  'Reading: get_overview gives the profile, the schedule, the day the app offers next and the latest sessions; get_plan every training day with weights and a check of the week; get_sessions and get_exercise_history the log; list_exercises the exercise ids.',
+  'Changing the plan: edit_training_day changes one day, save_training_day replaces a day, set_schedule sets the week. Each answers with previous, which sent back to the same tool undoes the change.',
+  'Logging: add_sets logs a workout under the names the person says. A set cannot be edited: remove_sets takes the set_ids that add_sets and get_sessions detail give, then add the right one. Food: search_foods, log_meals, get_food_day, remove_food_entry; the app reads nutrients from its tables, so only foods and amounts are given.',
+  'Measured and estimated: loads and reps in the log are measured. Estimated one-rep maxes, suggested weights and food amounts marked estimated are estimates.',
+  'Units: loads are kg. stack is a machine pin number, assist is assistance in kg (less is progress), bw is reps only, min is minutes. Drinks are in ml.',
   'Every tool result ends with a line giving today\'s date and weekday in the person\'s time zone.',
 ].join(' ');
 
@@ -121,10 +116,46 @@ const scheduleDays = (sc: Json): number => {
   const per = Math.round(Number(sc.per_week) || 0);
   return per >= 1 && per <= 7 ? per : Math.min(7, (sc.days || []).length);
 };
+// a schedule in the shape set_schedule takes, so the answer can be sent back as it is to restore it
+const scheduleIn = (sc: Json): Json => sc.mode === 'rotation'
+  ? { mode: 'rotation', weekdays: sc.days || [], day_ids: sc.rotation || [], sessions_per_week: Number(sc.per_week) >= 1 ? Number(sc.per_week) : (sc.days || []).length }
+  : { mode: 'fixed', week: Object.fromEntries(Object.entries(sc.week || {}).filter(([, v]) => v)) };
 const profileOut = (root: Json): Json => {
   const p = (root && root.profile) || {};
   const n = scheduleDays(root && root.schedule);
   return n ? { ...p, days_per_week: n } : p;
+};
+// The day the app offers next, by the app's own rules (rollingPlan and nextTemplate in src/yes-coach.html).
+// rotation: the day trained longest ago (never trained first, in list order). fixed: the next weekday that has a day (today's, unless it is done).
+// no schedule: the day after the last one trained in the list, else the day set for today's weekday, else the first.
+// logged: the sessions with a day, oldest first; done: whether a session has a done set.
+const nextDay = (root: Json, days: Record<string, Json>, logged: { date: string; template: string; done: boolean }[], today: string): Json | null => {
+  const ids = byOrder(days);
+  if (!ids.length) return null;
+  const last: Record<string, string> = {};
+  logged.forEach((s) => { if (s.done) last[s.template] = s.date; });
+  const pick = (id: string, why: string) => ({ id, name: days[id].name, why });
+  const sc = root && root.schedule && root.schedule.enabled ? root.schedule : null;
+  const dow = WEEKDAYS[(new Date(today + 'T00:00:00Z').getUTCDay() + 6) % 7];
+  if (sc && sc.mode === 'rotation') {
+    const rot = (sc.rotation || []).filter((id: string) => days[id] && !days[id].adhoc);
+    if ((sc.days || []).length && rot.length) {
+      let q = rot.map((_: string, i: number) => i);
+      logged.forEach((s) => { if (!s.done) return; const k = q.findIndex((i: number) => rot[i] === s.template); if (k >= 0) q = [...q.slice(0, k), ...q.slice(k + 1), q[k]]; });
+      const id = rot[q[0]];
+      return pick(id, last[id] ? 'Rotation: trained longest ago (' + last[id] + ').' : 'Rotation: not trained yet.');
+    }
+  } else if (sc && sc.mode === 'fixed') {
+    const doneToday = logged.some((s) => s.done && s.date === today);
+    for (let off = doneToday ? 1 : 0; off < 8; off += 1) {
+      const wd = WEEKDAYS[(WEEKDAYS.indexOf(dow) + off) % 7], id = sc.week && sc.week[wd];
+      if (id && days[id] && !days[id].adhoc) return pick(id, off === 0 ? 'Planned for today (' + wd + ').' : 'Next in the week: ' + wd + '.');
+    }
+  }
+  const lastTpl = [...logged].reverse().find((s) => s.template && ids.includes(s.template));
+  if (lastTpl) return pick(ids[(ids.indexOf(lastTpl.template) + 1) % ids.length], 'The day after ' + days[lastTpl.template].name + ' in the list.');
+  const fit = ids.find((id) => String(days[id].weekday || '').slice(0, 3) === dow);
+  return pick(fit || ids[0], fit ? 'Set for ' + dow + '.' : 'The first day in the list.');
 };
 const inWeek = (root: Json): Set<string> => {
   const sc = root && root.schedule;
@@ -439,6 +470,271 @@ const PLANCHECK: any = (() => { const module: any = { exports: {} };
 })(typeof window !== 'undefined' ? window : this);
 return module.exports; })();
 // PLANCHECK END
+// PROGRESSION BEGIN: a copy of progression.js made by tools/sync_plancheck.py. Edit progression.js, then run python3 build.py.
+const PROGRESSION: any = (() => { const module: any = { exports: {} };
+// Progression: the weight and reps to suggest for the next session of one exercise, from what was logged before.
+// Pure: no page, no storage. Used by the app (window.YC_PROGRESSION) and by tests/progression.test.mjs.
+(function (root) {
+  'use strict';
+
+  // Reason lines. English templates; the app shows them as written and the translation tables carry the same text with {0}, {1}, {2}.
+  var R = {
+    up: '+{0}: all {1} sets reached {2} last time',
+    less_help: '-{0}: all {1} sets reached {2} last time',
+    at_limit: 'Same weight: your last sets were close to failure',
+    short: 'Same weight again: not every set reached {0}',
+    stuck: 'Stuck at {0}: same weight again',
+    deload: 'Down to {0}: short on reps at the same weight three sessions running',
+    rep_up: 'Same weight, aim for one more rep',
+    back: 'Back after {0} days: same weight as last time',
+    long_off: 'Down to {0}: {1} days since your last session',
+    fewer_sets: 'Same weight: last time you did {0} of {1} sets',
+    max: 'Beat last time: {0} reps',
+    bw_up: 'One more rep on each set',
+    bw_load: 'You reached {0} reps on every set: add some weight',
+    bw_assist: 'Under 5 reps two sessions running: an assisted version (band or machine) lets you build up',
+    big_jump: 'Same weight: the next step (+{0}) is a big one, so {1} reps on every set first'
+  };
+
+  var INC_DEFAULT = 2.5;
+  var BARBELL = /barbell|ez-bar|trap bar|safety squat/i;
+
+  var round2 = function (x) { return Math.round(x * 100) / 100; };
+  var numStr = function (x) { return String(round2(x)); };
+  var fill = function (tpl, args) { return tpl.replace(/\{(\d)\}/g, function (_, i) { return args[Number(i)]; }); };
+
+  // The step for one exercise: an own setting wins, else the smallest usual jump for the kind of equipment.
+  // ex: { inc, unit, load_basis, equipment, name, group, minPlate }. minPlate: the smallest plate the person has (a bar goes up by two of them).
+  function defaultInc(ex) {
+    ex = ex || {};
+    var own = Number(ex.inc);
+    if (own > 0) return own;
+    var plate = Number(ex.minPlate) > 0 ? Number(ex.minPlate) : 1.25;
+    if (ex.unit === 'stack') return 1;
+    if (ex.unit === 'assist') return 5;
+    if (ex.unit === 'kg' && ex.load_basis === 'per_side') return plate;
+    var eq = String(ex.equipment || '');
+    if (/dumbbell|kettlebell/i.test(eq)) return 2;
+    if (/cable/i.test(eq)) return 2.5;
+    if (BARBELL.test(eq)) return round2(plate * 2);
+    return INC_DEFAULT;
+  }
+
+  // The step the log shows: the smallest gap between two neighbouring weights that were each used for two sets or more.
+  // One set at an odd weight (a slip of the finger) proves nothing, and a gap wider than twice the usual jump is a jump over weights, not a step.
+  // loads: the load of every working set, repeats included. usual: the jump that applies without this.
+  function learnInc(loads, usual) {
+    var count = {};
+    (loads || []).forEach(function (x) { var v = Number(x); if (x != null && x !== '' && isFinite(v) && v >= 0) count[round2(v)] = (count[round2(v)] || 0) + 1; });
+    var seen = Object.keys(count).filter(function (k) { return count[k] >= 2; }).map(Number).sort(function (a, b) { return a - b; });
+    var best = null;
+    for (var i = 1; i < seen.length; i += 1) {
+      var g = round2(seen[i] - seen[i - 1]);
+      if (g >= 0.25 && (best == null || g < best)) best = g;
+    }
+    if (best == null || (Number(usual) > 0 && best > 2 * Number(usual))) return null;
+    return best;
+  }
+
+  // The step and where it comes from: 'set' (the person's own), 'log' (learned from what they lifted) or 'usual' (the kind of equipment).
+  function resolveInc(ex, loads) {
+    ex = ex || {};
+    if (Number(ex.inc) > 0) return { inc: Number(ex.inc), from: 'set' };
+    var usual = defaultInc(ex);
+    var unit = ex.unit || 'kg';
+    var learned = unit === 'kg' || unit === 'stack' || unit === 'assist' ? learnInc(loads, usual) : null;
+    return learned != null ? { inc: learned, from: 'log' } : { inc: usual, from: 'usual' };
+  }
+
+  // Plan reps: "8" or "10 per arm" is fixed, "8-12" is a range, "max" is as many as possible. Anything else gives null.
+  function parseReps(text) {
+    var t = String(text == null ? '' : text).toLowerCase().replace(/,/g, '.').trim();
+    if (!t) return null;
+    if (/max|amrap/.test(t)) return { mode: 'max' };
+    var nums = (t.match(/\d+(\.\d+)?/g) || []).map(Number);
+    if (!nums.length) return null;
+    if (nums.length >= 2 && /^\s*\d+(\.\d+)?\s*(-|–|—|to)\s*\d+/.test(t)) {
+      var lo = Math.min(nums[0], nums[1]), hi = Math.max(nums[0], nums[1]);
+      return lo === hi ? { mode: 'fixed', n: lo } : { mode: 'range', lo: lo, hi: hi };
+    }
+    return { mode: 'fixed', n: nums[0] };
+  }
+
+  // the smallest weight step the suggestion is rounded to
+  function stepFor(inc) { return inc >= 2.5 ? 1.25 : inc >= 2 ? 1 : inc; }
+  function snap(x, step) { return round2(Math.round(x / step) * step); }
+
+  // extra reps before a jump that is more than 10% of the load
+  function bigJumpReps(unit, plan, inc, load) {
+    if ((unit !== 'kg' && unit !== 'assist') || plan.mode !== 'range' || !(load > 0) || !(inc > 0)) return 0;
+    var pct = (inc / load) * 100;
+    return pct > 10 ? Math.min(4, Math.max(1, Math.ceil((pct - 10) / 3))) : 0;
+  }
+  function daysBetween(a, b) {
+    var pa = String(a).slice(0, 10).split('-').map(Number), pb = String(b).slice(0, 10).split('-').map(Number);
+    return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 864e5);
+  }
+
+  var isWork = function (st) { return !!st && (st.kind == null || st.kind === 'work'); };
+  var has = function (v) { return v != null && v !== '' && !isNaN(Number(v)); };
+
+  // the load most sets were done at (ties go to the harder one)
+  function modeLoad(sets, lowerIsHarder) {
+    var count = {};
+    sets.forEach(function (s) { count[s.load] = (count[s.load] || 0) + 1; });
+    var best = null;
+    Object.keys(count).forEach(function (k) {
+      var v = Number(k);
+      if (best == null || count[k] > count[best] || (count[k] === count[best] && (lowerIsHarder ? v < best : v > best))) best = v;
+    });
+    return best;
+  }
+
+  /* input: {
+       unit:    'kg' | 'stack' | 'assist' | 'bw' | 'min'
+       reps:    the plan's reps text
+       sets:    planned number of sets
+       inc:     step for one jump (see defaultInc)
+       uw:      unit word shown after a weight ("kg", "pin")
+       today:   'YYYY-MM-DD'
+       target, targetAt: the plan's own target and the day it was set
+       history: sessions of this exercise, newest first: [{ date, sets: [{ n, load, reps, rir, kind }] }]
+     }
+     output: null when the rule has nothing to say (the screen then shows what it always did), else
+       { load, reps, repsBySet, kind: 'up' | 'down' | 'same', delta, reason, lastLoad }  */
+  function suggest(input) {
+    var unit = input.unit || 'kg';
+    if (unit === 'min') return null;
+    var plan = parseReps(input.reps);
+    if (!plan) return null;
+    var hist = (input.history || []).map(function (s) { return { date: s.date, sets: (s.sets || []).filter(isWork) }; }).filter(function (s) { return s.sets.length; });
+    if (!hist.length) return null;
+    var s0 = hist[0];
+    // a target the plan set after the last session is the plan's call, not the rule's
+    if (String(input.target || '').trim() && (!input.targetAt || String(input.targetAt) > String(s0.date))) return null;
+
+    var uw = input.uw || 'kg';
+    var amt = function (x) { return numStr(x) + (uw ? ' ' + uw : ''); };
+    var planned = Math.max(1, Number(input.sets) || s0.sets.length);
+    var out = function (o) { o.lastLoad = o.lastLoad == null ? null : o.lastLoad; return o; };
+
+    // ---- bodyweight: reps only
+    if (unit === 'bw') {
+      var last = s0.sets.slice().sort(function (a, b) { return a.n - b.n; });
+      var rs = last.map(function (s) { return Number(s.reps) || 0; });
+      // two sessions running with no set of 5 reps: say an assisted version exists
+      var weak = hist.length >= 2 && hist.slice(0, 2).every(function (s) { return Math.max.apply(null, s.sets.map(function (x) { return Number(x.reps) || 0; })) < 5; });
+      if (plan.mode === 'max') {
+        var bestBw = Math.max.apply(null, rs);
+        return out({ load: null, reps: bestBw + 1, repsBySet: null, kind: 'up', delta: 0, reason: weak ? R.bw_assist : fill(R.max, [bestBw + 1]) });
+      }
+      var topBw = plan.mode === 'range' ? plan.hi : plan.n;
+      if (rs.length >= planned && rs.every(function (r) { return r >= topBw; })) {
+        return out({ load: null, reps: topBw, repsBySet: null, kind: 'same', delta: 0, reason: fill(R.bw_load, [topBw]) });
+      }
+      var per = [];
+      for (var i = 0; i < Math.max(planned, rs.length); i += 1) {
+        var r0 = i < rs.length ? rs[i] : rs[rs.length - 1];
+        per.push(Math.min(topBw, r0 + 1));
+      }
+      return out({ load: null, reps: per[0], repsBySet: per, kind: 'up', delta: 0, reason: weak ? R.bw_assist : R.bw_up });
+    }
+
+    // ---- loaded: kg, pin or assistance
+    var assist = unit === 'assist';
+    var loaded = function (s) { return { n: s.n, load: has(s.load) ? Number(s.load) : null, reps: has(s.reps) ? Number(s.reps) : 0, rir: has(s.rir) ? Number(s.rir) : null }; };
+    var sess = hist.map(function (s) {
+      var sets = s.sets.map(loaded).filter(function (x) { return x.load != null; });
+      return { date: s.date, sets: sets };
+    }).filter(function (s) { return s.sets.length; });
+    if (!sess.length) return null;
+    var inc = Number(input.inc) > 0 ? Number(input.inc) : INC_DEFAULT;
+    var step = stepFor(inc);
+    var atOrAbove = function (s, L) { return s.sets.filter(function (x) { return assist ? x.load <= L : x.load >= L; }); };
+    var lowTarget = plan.mode === 'range' ? plan.lo : plan.mode === 'fixed' ? plan.n : 0;
+    var L = modeLoad(sess[0].sets, assist);
+    var at = atOrAbove(sess[0], L);
+    var days = daysBetween(sess[0].date, input.today || sess[0].date);
+    var harder = function (x, d) { return assist ? Math.max(0, x - d) : x + d; };
+    var easier = function (x) { return assist ? snap(x * 1.1, step) : snap(x * 0.9, step); };
+    var easierThan = function (x) { var y = easier(x); return assist ? (y <= x ? x + step : y) : (y >= x ? Math.max(0, x - step) : y); };
+    var repsFor = function (n) { return plan.mode === 'range' ? plan.lo : plan.mode === 'fixed' ? plan.n : n; };
+
+    // ---- time off
+    if (days > 28) {
+      var back = easierThan(L);
+      return out({ load: back, reps: repsFor(0), repsBySet: null, kind: 'down', delta: back - L, reason: fill(R.long_off, [amt(back), days]), lastLoad: L });
+    }
+    if (days >= 15) {
+      return out({ load: L, reps: repsFor(0), repsBySet: null, kind: 'same', delta: 0, reason: fill(R.back, [days]), lastLoad: L });
+    }
+
+    // ---- max reps: beat last time at the same weight
+    if (plan.mode === 'max') {
+      var bestMax = Math.max.apply(null, at.map(function (x) { return x.reps; }));
+      return out({ load: L, reps: bestMax + 1, repsBySet: null, kind: 'same', delta: 0, reason: fill(R.max, [bestMax + 1]), lastLoad: L });
+    }
+
+    var top = plan.mode === 'range' ? plan.hi : plan.n;
+    var rirs = at.filter(function (x) { return x.rir != null; });
+    var tooHard = rirs.length > 0 && rirs.reduce(function (a, x) { return a + x.rir; }, 0) / rirs.length < 1;
+    var allTop = at.length >= planned && at.every(function (x) { return x.reps >= top; });
+    var short = at.some(function (x) { return x.reps < lowTarget; });
+
+    if (allTop) {
+      if (tooHard) return out({ load: L, reps: repsFor(0), repsBySet: null, kind: 'same', delta: 0, reason: R.at_limit, lastLoad: L });
+      // a big jump (8 to 10 kg dumbbells is 25%): a few more reps first, about 1 for every 3% above 10%, at most 4.
+      // Only for a range on kg or assistance, worked out here each time, nothing stored.
+      var extra = bigJumpReps(unit, plan, inc, L);
+      if (extra && !at.every(function (x) { return x.reps >= top + extra; })) {
+        var ordB = at.slice().sort(function (a, b) { return a.n - b.n; });
+        var perB = [];
+        for (var q = 0; q < Math.max(planned, ordB.length); q += 1) perB.push(Math.min(top + extra, (q < ordB.length ? ordB[q].reps : ordB[ordB.length - 1].reps) + 1));
+        return out({ load: L, reps: perB[0], repsBySet: perB, kind: 'same', delta: 0, reason: fill(R.big_jump, [amt(inc), top + extra]), lastLoad: L });
+      }
+      var up = harder(L, inc);
+      return out({ load: up, reps: repsFor(0), repsBySet: null, kind: assist ? 'down' : 'up', delta: up - L, reason: fill(assist ? R.less_help : R.up, [amt(inc), at.length, top]), lastLoad: L });
+    }
+
+    if (short) {
+      // sessions in a row that were short at this same weight
+      var c = 0;
+      for (var j = 0; j < sess.length; j += 1) {
+        if (modeLoad(sess[j].sets, assist) !== L) break;
+        var atJ = atOrAbove(sess[j], L);
+        if (!atJ.some(function (x) { return x.reps < lowTarget; })) break;
+        c += 1;
+      }
+      if (c >= 3) {
+        var d = easierThan(L);
+        return out({ load: d, reps: repsFor(0), repsBySet: null, kind: 'down', delta: d - L, reason: fill(R.deload, [amt(d)]), lastLoad: L });
+      }
+      return out({ load: L, reps: repsFor(0), repsBySet: null, kind: 'same', delta: 0, reason: c === 2 ? fill(R.stuck, [amt(L)]) : fill(R.short, [lowTarget]), lastLoad: L });
+    }
+
+    if (at.length < planned) {
+      return out({ load: L, reps: repsFor(0), repsBySet: null, kind: 'same', delta: 0, reason: fill(R.fewer_sets, [at.length, planned]), lastLoad: L });
+    }
+
+    // no short sets, not all at the top of the range: one more rep than last time
+    if (plan.mode === 'range') {
+      var ordered = at.slice().sort(function (a, b) { return a.n - b.n; });
+      var per2 = [];
+      for (var k = 0; k < Math.max(planned, ordered.length); k += 1) {
+        var r1 = k < ordered.length ? ordered[k].reps : ordered[ordered.length - 1].reps;
+        per2.push(Math.min(plan.hi, r1 + 1));
+      }
+      return out({ load: L, reps: per2[0], repsBySet: per2, kind: 'same', delta: 0, reason: R.rep_up, lastLoad: L });
+    }
+    return out({ load: L, reps: plan.n, repsBySet: null, kind: 'same', delta: 0, reason: fill(R.short, [plan.n]), lastLoad: L }); // not reached for fixed reps: a miss is already a short set
+  }
+
+  var api = { suggest: suggest, parseReps: parseReps, defaultInc: defaultInc, learnInc: learnInc, resolveInc: resolveInc, stepFor: stepFor, bigJumpReps: bigJumpReps, REASONS: R };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.YC_PROGRESSION = api;
+})(typeof window !== 'undefined' ? window : this);
+return module.exports; })();
+// PROGRESSION END
 
 // ---------------------------------------------------------------- plan check, with the app's exercise library (exercise-library.json on the site)
 type Library = { byId: Map<string, Json>; byName: Map<string, Json> };
@@ -487,6 +783,7 @@ const planCheckOut = (root: Json, days: Record<string, Json>, ex: Record<string,
 const LIB_DUMBBELL = new Set('l02 l03 l16 l20 l22 l24 l26 l27 l30 l31 l32 l39 l40 l46 l47 l48 l49 l50 l069 l070 l071 l087 l090 l091 l095 l096 l100 l101 l102 l127 l130 l131 l133 l139 l141 l143 l144 l150 l151 l152 l153 l158 l159 l163 l173 l176 l178 l179 l180 l194 l195 l196 l198 l199 l211 l212 l215 l221 l238 l240 l259 l275 l276 l277 l278 l279 l280 l281 l282 l283'.split(' '));
 const LIB_CABLE = new Set('l06 l07 l10 l14 l18 l23 l25 l28 l29 l34 l36 l37 l38 l54 l60 l61 l072 l073 l074 l104 l105 l106 l107 l134 l135 l136 l140 l154 l155 l160 l161 l170 l171 l172 l174 l224 l231 l232 l256'.split(' '));
 const LIB_BARBELL = new Set('l04 l27 l29 l33 l40 l42 l50 l53 l067 l068 l088 l092 l093 l094 l096 l098 l099 l120 l121 l124 l125 l128 l129 l131 l148 l149 l153 l157 l162 l164 l175 l177 l179 l180 l181 l185 l186 l187 l188 l193 l195 l197 l211 l213 l214 l216 l217 l221 l257 l271 l272 l273 l274 l276 l277'.split(' '));
+const OVERVIEW_SESSIONS = 100; // how far back get_overview looks for when each day was last trained
 const SESSIONS_BUDGET = 40000; // characters of one get_sessions answer with detail
 const STEP_SESSIONS = 60; // how far back the log is read for the step and the last weight
 const round2 = (x: number): number => Math.round(x * 100) / 100;
@@ -510,7 +807,7 @@ const learnStep = (loads: number[], usual: number): number | null => {
   for (let i = 1; i < seen.length; i += 1) { const g = round2(seen[i] - seen[i - 1]); if (g >= 0.25 && (best == null || g < best)) best = g; }
   return best == null || best > 2 * usual ? null : best;
 };
-type Weights = { step: (id: string) => { inc: number; from: string } | null; last: (id: string, reps?: Json) => number | null };
+type Weights = { step: (id: string) => { inc: number; from: string } | null; last: (id: string, reps?: Json) => number | null; history: (id: string) => Json[] };
 // the reps a plan line asks for, as one number (the low end of a range); null for max, time and the like
 const planReps = (t: Json): number | null => {
   const x = String(t == null ? '' : t).toLowerCase();
@@ -522,7 +819,11 @@ const weightsOf = (root: Json | null, ex: Record<string, Json>, sessions: { path
   const plates = root && root.settings && Array.isArray(root.settings.plates) ? root.settings.plates.map(Number).filter((x: number) => x > 0) : [];
   const minPlate = plates.length ? Math.min(...plates) : 1.25;
   const loads: Record<string, number[]> = {}, lastSets: Record<string, { load: number; reps: number | null }[]> = {};
+  const hist: Record<string, Json[]> = {}; // per exercise, newest first, the way progression.js reads a log
   sessions.slice().sort((a, b) => (String(a.data.date) < String(b.data.date) ? 1 : -1)).forEach((r) => {
+    const mine: Record<string, Json[]> = {};
+    Object.values(r.data.sets || {}).forEach((st: Json) => { if (isDone(st) && st.ex) (mine[st.ex] = mine[st.ex] || []).push({ n: st.n, load: st.load, reps: st.reps, rir: st.rir, kind: st.kind }); });
+    Object.entries(mine).forEach(([id, ss]) => (hist[id] = hist[id] || []).push({ date: r.data.date, sets: ss }));
     const by: Record<string, { load: number; reps: number | null }[]> = {};
     Object.values(r.data.sets || {}).forEach((st: Json) => { if (isDone(st) && (st.kind == null || st.kind === 'work') && st.ex && typeof st.load === 'number') (by[st.ex] = by[st.ex] || []).push({ load: st.load, reps: typeof st.reps === 'number' ? st.reps : null }); });
     Object.entries(by).forEach(([id, ss]) => {
@@ -531,6 +832,7 @@ const weightsOf = (root: Json | null, ex: Record<string, Json>, sessions: { path
     });
   });
   return {
+    history: (id) => hist[id] || [],
     step: (id) => {
       const e = ex[id];
       const unit = e ? e.unit || 'kg' : '';
@@ -1066,18 +1368,19 @@ const resolveItem = (fdb: FoodDb, mineBy: Map<string, Mine>, it: Json): { item: 
 // ---------------------------------------------------------------- tools
 type Ctx = { foods: () => Promise<FoodDb>; library?: () => Promise<Library> };
 type Tool = { name: string; title: string; description: string; inputSchema: Json; annotations: Json; run: (db: Db, a: Json, ctx: Ctx) => Promise<Json> };
-const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
-const WR = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false }; // overwrites plan data
-const ADD = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }; // only adds
-const LOG = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }; // only adds, and every call adds again
+// Hints say only what differs from the spec's defaults (readOnly false, destructive true, idempotent false, openWorld true): every chat carries them all
+const RO = { readOnlyHint: true, openWorldHint: false };
+const WR = { destructiveHint: true, openWorldHint: false }; // overwrites plan data
+const ADD = { destructiveHint: false, idempotentHint: true, openWorldHint: false }; // only adds
+const LOG = { destructiveHint: false, openWorldHint: false }; // only adds, and every call adds again
 // kept small on purpose: every chat with the connector carries all the schemas, so nothing is said that a model does not need
 const obj = (properties: Json, required: string[] = []) => ({ type: 'object', properties, ...(required.length ? { required } : {}) });
 
 // the sets of one exercise, as add_sets takes them
-const SETS_IN = { type: 'array', maxItems: 20, description: 'The sets, in the order they were done. Each is a done set, as if the person had ticked it.', items: obj({
-  reps: { type: 'number', description: 'Whole or half reps (8 or 8.5). Needed unless the exercise is counted in minutes.' }, load: { type: 'number', description: 'kg, machine pin, or assistance kg, as the exercise is counted. Leave out for bodyweight.' },
-  minutes: { type: 'number', description: 'Needed when the exercise is counted in minutes.' }, type: { type: 'string', enum: SET_KINDS, description: 'work (default), warmup, drop or test (not counted in Progress).' },
-  rir: { type: 'integer', description: 'Reps in reserve, 0 to 10.' }, note: { type: 'string' },
+const SETS_IN = { type: 'array', maxItems: 20, description: 'In the order done; each is a done set.', items: obj({
+  reps: { type: 'number', description: 'Whole or half (8.5). Needed unless counted in minutes.' }, load: { type: 'number', description: 'As the exercise is counted. Left out for bodyweight.' },
+  minutes: { type: 'number', description: 'Needed when counted in minutes.' }, type: { type: 'string', enum: SET_KINDS, description: 'Default work; warmup and test do not count in Progress.' },
+  rir: { type: 'integer', description: '0 to 10.' }, note: { type: 'string' },
   distance_km: { type: 'number' }, altitude_gain_m: { type: 'number' }, where: { type: 'string', enum: ['outdoor', 'treadmill'] },
 }) };
 // An exercise by its id or by what the person calls it. Words are compared singular, without hyphens and spaces ("pull ups" is "Pull-up"),
@@ -1109,16 +1412,115 @@ const findExercise = (ex: Record<string, Json>, said: Json): string => {
   return fail('No exercise is called "' + t + '".' + (near.length ? ' Closest: ' + show(near) + '. Use one of these ids, or' : ' Call list_exercises, or') + ' create_exercise for a new one. Nothing was saved.');
 };
 
+// ---------------------------------------------------------------- plan writes: one exercise of a day, a whole day, and the day as it was
+type PlanCtx = { root: Json; ex: Record<string, Json>; days: Record<string, Json>; w: Weights };
+// "up" the way the app works it out (progression.js): a step up when every set reached the top of the reps; the same weight when the last
+// sets were close to failure, when the step is big for the load (more reps first), when reps fell short or after time off.
+// null when the rule has nothing to say (no log to read, or a rep scheme it does not know)
+const nextUp = (c: PlanCtx, id: string, it: Json): Json | null => {
+  const step = c.w.step(id), hist = c.w.history(id), unit = c.ex[id].unit || 'kg';
+  if (!step || !hist.length) return null;
+  const r = PROGRESSION.suggest({ unit, reps: it.reps, sets: it.sets, inc: step.inc, uw: unit === 'stack' ? 'pin' : 'kg', today: todayOf(c.root), history: hist });
+  return r && r.load != null && r.lastLoad != null ? r : null;
+};
+// one exercise of a day as it is stored. weights collects what was done with each weight asked for, so the AI can tell the person.
+// dayId: the day being replaced, for what the app keeps on an exercise (warm-up mark, the day a target was set). snap: false leaves
+// a target the person set alone (it is only moved to a loadable weight when it is sent in).
+const buildItem = (c: PlanCtx, it: Json, k: number, dayId: string, weights: Json[], snap = true): Json => {
+  const { root, ex, days, w } = c;
+  if (!it || typeof it !== 'object') fail('Exercise ' + (k + 1) + ' has to be an object with exercise_id, sets and reps.');
+  const exId = str(it && it.exercise_id, 80);
+  if (!ex[exId]) fail('Unknown exercise_id "' + exId + '". Call list_exercises or create_exercise.');
+  // nothing is cut or changed quietly: a value that does not fit is refused, with the exercise it belongs to
+  const at = 'Exercise ' + (k + 1) + ' (' + ex[exId].name + '): ';
+  const sets = Number(it.sets);
+  if (!Number.isInteger(sets) || sets < 1 || sets > 12) fail(at + 'sets has to be a whole number from 1 to 12. Nothing was saved.');
+  const reps = str(it.reps, 200);
+  if (!reps) fail(at + 'reps is needed, as text like "8" or "8 to 10". Nothing was saved.');
+  if (reps.length > 20) fail(at + 'reps is at most 20 characters. Nothing was saved.');
+  const rest = it.rest_s == null || it.rest_s === '' ? 90 : Number(it.rest_s);
+  if (!Number.isInteger(rest) || rest < 0 || rest > 600) fail(at + 'rest_s has to be a whole number of seconds from 0 to 600. Nothing was saved.');
+  if (it.note && String(it.note).trim().length > 140) fail(at + 'note is at most 140 characters, one short cue. Nothing was saved.');
+  let target = str(it.target_kg, 20);
+  const move = PROGRESS.includes(it.progress) ? it.progress : '';
+  const step = w.step(exId), last = w.last(exId, it.reps);
+  const assist = ex[exId].unit === 'assist'; // heavier there means less help
+  if (move === 'auto') target = '';
+  else if (move && (!step || last == null)) {
+    weights.push({ exercise_id: exId, progress: move, target_kg: target, note: 'No working weight in the last ' + STEP_SESSIONS + ' sessions to move from, so ' + (target ? 'target_kg was kept.' : 'the app suggests the weight.') });
+  } else if (move && step) {
+    const rule = move === 'up' ? nextUp(c, exId, { reps, sets }) : null;
+    if (rule) {
+      // the app's own rule: a heavier weight than last time moves, anything else holds, and the reason is passed on
+      const harder = assist ? rule.load < rule.lastLoad : rule.load > rule.lastLoad;
+      target = String(round2(harder ? rule.load : rule.lastLoad));
+      weights.push({ exercise_id: exId, progress: move, ...(harder ? {} : { held: true, why: rule.reason }), last_load: rule.lastLoad, weight_step: step.inc, weight_step_from: step.from, target_kg: target });
+    } else {
+      const to = move === 'hold' ? last! : (move === 'up') !== assist ? last! + step.inc : Math.max(0, last! - step.inc);
+      target = String(round2(to));
+      weights.push({ exercise_id: exId, progress: move, last_load: last, weight_step: step.inc, weight_step_from: step.from, target_kg: target });
+    }
+  } else if (snap && target && /^\d+([.,]\d+)?$/.test(target.trim()) && step && step.from !== 'usual' && last != null) {
+    const asked = Number(target.trim().replace(',', '.'));
+    const to = round2(Math.max(0, last + Math.round((asked - last) / step.inc) * step.inc));
+    if (to !== asked) { weights.push({ exercise_id: exId, asked_kg: asked, target_kg: String(to), last_load: last, weight_step: step.inc, weight_step_from: step.from, note: 'Moved to the nearest weight the person can load.' }); target = String(to); }
+  }
+  const was = ((days[dayId] || {}).items || []).find((o: Json) => o && o.ex === exId);
+  const warm = it.warmup === true || (it.warmup !== false && !!was && was.kind === 'warmup'); // a day replaced without the flag keeps the warm-ups the person marked
+  return { ex: exId, order: k + 1, sets, reps, target, target_at: was && was.target_at && String(was.target == null ? '' : was.target) === String(target == null ? '' : target) ? was.target_at : todayOf(root), rest_s: rest, note: it.note ? str(it.note, 140) : null, group: it.superset ? str(it.superset, 8) : '', ...(warm ? { kind: 'warmup' } : {}) };
+};
+// a superset is two or more exercises next to each other; a lone label is dropped, and a label reused further down becomes its own group
+const tidyGroups = (items: Json[]): void => {
+  const used = new Set<string>();
+  for (let i = 0; i < items.length;) {
+    const g = items[i].group;
+    let j = i + 1;
+    while (g && j < items.length && items[j].group === g) j += 1;
+    if (g && j - i >= 2) {
+      let n = g;
+      for (let c = 2; used.has(n); c += 1) n = g.slice(0, 6) + c;
+      used.add(n);
+      for (let k = i; k < j; k += 1) items[k].group = n;
+    } else for (let k = i; k < j; k += 1) delete items[k].group;
+    i = j;
+  }
+};
+// a day in the shape save_training_day takes, so the answer can be sent back as it is to restore the day
+const dayIn = (id: string, d: Json): Json => ({
+  id, name: d.name, kind: d.kind || 'Other', focus: d.focus || '',
+  exercises: (d.items || []).map((it: Json) => ({ exercise_id: it.ex, sets: it.sets, reps: it.reps, target_kg: it.target || '', rest_s: it.rest_s, note: it.note || null, superset: it.group || null, ...(it.kind === 'warmup' ? { warmup: true } : {}) })),
+});
+// write a day: an existing one is merged in (what the app keeps on it stays) unless the app changed it since it was read here; a new one is created
+const writeDay = async (db: Db, id: string, was: Json | null, doc: Json): Promise<void> => {
+  if (was) {
+    if (JSON.stringify(await db.get('yc/templates/' + id)) !== JSON.stringify(was)) fail('That day was changed in the app a moment ago. Read the plan again and send the day again. Nothing was saved.');
+    await db.patch('yc/templates/' + id, { name: doc.name, kind: doc.kind, focus: doc.focus, items: doc.items });
+  } else {
+    await db.ensure('yc/templates/' + id, doc);
+    const got = await db.get('yc/templates/' + id);
+    if (!got || got.name !== doc.name || (got.items || []).map((x: Json) => x.ex).join() !== doc.items.map((x: Json) => x.ex).join()) fail('Another day was created at the same moment. Try again.');
+  }
+};
+const dayResult = async (c: PlanCtx, ctx: Ctx, id: string, doc: Json, weights: Json[], more: Json): Promise<Json> => {
+  const chk = planCheckOut(c.root, { ...c.days, [id]: doc }, c.ex, ctx && ctx.library ? await ctx.library() : { byId: new Map(), byName: new Map() });
+  return { saved: true, day: dayOut(id, doc, c.ex, inWeek(c.root), c.w), ...more, ...(weights.length ? { weights } : {}), ...(chk ? { plan_check: chk } : {}) };
+};
+
 const TOOLS: Tool[] = [
   {
     name: 'get_overview', title: 'Get overview', annotations: RO, inputSchema: obj({}),
-    description: 'Start here. The person\'s profile (goal, days per week, session length, where they train), their weekly schedule, their training days, the last 5 sessions and how many notes wait for an answer.',
+    description: 'The person\'s profile, weekly schedule, training days (with last_trained), next_day (the day the app offers next, and why), the last 5 sessions and how many notes wait for an answer.',
     run: async (db) => {
-      const [root, ex, days, recent, notes] = await Promise.all([db.get('yc'), loadExercises(db), loadDays(db), db.list('yc/sessions/', { desc: true, limit: 5 }), db.list('yc/notes/', { desc: true, limit: 100 })]);
+      const [root, ex, days, rows, notes] = await Promise.all([db.get('yc'), loadExercises(db), loadDays(db), db.list('yc/sessions/', { desc: true, limit: OVERVIEW_SESSIONS }), db.list('yc/notes/', { desc: true, limit: 100 })]);
       const week = inWeek(root);
+      const recent = rows.slice(0, 5);
+      // oldest first, with the day each session belongs to: for last_trained and for the day the app offers next
+      const logged = rows.slice().reverse().map((r) => ({ date: String(r.data.date || ''), template: r.data.template || '', done: Object.values(r.data.sets || {}).some(isDone) })).sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0));
+      const trained: Record<string, string> = {};
+      logged.forEach((s) => { if (s.done && s.template) trained[s.template] = s.date; });
       return {
-        profile: profileOut(root), schedule: readSchedule(root, days),
-        training_days: byOrder(days).map((id) => ({ id, name: days[id].name, kind: days[id].kind || 'Other', exercises: (days[id].items || []).length, in_week: week.has(id) })),
+        profile: profileOut(root), schedule: readSchedule(root, days), next_day: nextDay(root, days, logged, todayOf(root)),
+        training_days: byOrder(days).map((id) => ({ id, name: days[id].name, kind: days[id].kind || 'Other', exercises: (days[id].items || []).length, in_week: week.has(id), last_trained: trained[id] || null })),
         recent_sessions: recent.map((r) => { const s = sessionOut(r.path, r.data, ex, days, true); return { date: s.date, label: s.label, day: s.day, exercises: s.exercises.length, sets: s.exercises.reduce((n: number, e: Json) => n + e.sets.length, 0) }; }),
         notes_waiting: notes.filter((n) => (n.data.status || 'new') === 'new' && !n.data.reply).length,
         today: todayOf(root),
@@ -1127,7 +1529,7 @@ const TOOLS: Tool[] = [
   },
   {
     name: 'get_plan', title: 'Get training plan', annotations: RO, inputSchema: obj({}),
-    description: 'The training plan: every training day with its exercises (sets, reps, starting load in kg, rest, note, the weight step with where it comes from, and last_load, the weight of the last session: the heaviest one at which the working sets reached the planned reps, else the median working weight), whether it is in the week, the weekly schedule, and a check of the week: hard sets per muscle per week against the useful range for the person, sessions per muscle, minutes per day, and findings.',
+    description: 'The training plan: every training day with its exercises (sets, reps, target_kg, rest, note, weight_step, last_load), whether it is in the week, the schedule, and a check of the week. last_load is the weight of the last session: the heaviest at which the working sets reached the planned reps, else the median working weight. The check has hard sets per muscle per week (1 per set for main muscles, 0.5 for helpers) against the useful range, sessions per muscle, minutes per day and findings.',
     run: async (db, _a, ctx) => {
       const [root, ex, days] = await Promise.all([db.get('yc'), loadExercises(db), loadDays(db)]);
       const week = inWeek(root);
@@ -1138,7 +1540,7 @@ const TOOLS: Tool[] = [
   },
   {
     name: 'list_exercises', title: 'List exercises', annotations: RO, inputSchema: obj({}),
-    description: 'The person\'s exercises: id, name, body part, unit when the load is not counted in kg (stack = machine pin, bw = bodyweight reps, assist = assistance in kg, min = minutes), category when it is not strength, the weight step with where it comes from (set by the person, log: the smallest jump between weights they lifted, or usual for the equipment; empty for bodyweight and minutes) and their own note for the exercise.',
+    description: 'The person\'s exercises: id, name, body part, unit when the load is not kg, category when not strength, their own note, and weight_step with where it comes from: set (the person chose it), log (the smallest jump between weights they lifted) or usual (typical for the equipment); empty for bodyweight and minutes. Weights go up by one step: 80 kg with a step of 2.3 becomes 82.3 kg.',
     run: async (db) => {
       const [root, ex] = await Promise.all([db.get('yc'), loadExercises(db)]);
       const w = await loadWeights(db, root, ex);
@@ -1147,8 +1549,8 @@ const TOOLS: Tool[] = [
   },
   {
     name: 'get_sessions', title: 'Get logged sessions', annotations: RO,
-    inputSchema: obj({ from: { type: 'string', description: 'First date, YYYY-MM-DD. Optional.' }, to: { type: 'string', description: 'Last date, YYYY-MM-DD. Optional.' }, limit: { type: 'integer', description: 'How many sessions, newest first. Default 10, most 60.' }, detail: { type: 'boolean', description: 'true: every set as its own object with its set_id (what removing a set takes), and pace and speed for runs. Default false.' } }),
-    description: 'Logged sessions with at least one done set, newest first. Per exercise, sets is one line in the order done: each set as reps@load ("8@60, 8@60, 7@60"), reps alone for bodyweight, "12min 2.1km" for time and distance; warmup, drop or test stands in front of a set that is not a working set, rir2 means 2 reps in reserve, and a note follows in quotes. unit is given once per exercise when the load is not kg (stack = machine pin, assist = assistance kg, bw = bodyweight, min = minutes). With detail, at most 15 sessions come back, and a last line says how to get the earlier ones.',
+    inputSchema: obj({ from: { type: 'string', description: 'First date, YYYY-MM-DD.' }, to: { type: 'string', description: 'Last date, YYYY-MM-DD.' }, limit: { type: 'integer', description: 'Newest first. Default 10, most 60.' }, detail: { type: 'boolean', description: 'Every set as an object with its set_id, and pace and speed for runs.' } }),
+    description: 'Logged sessions with at least one done set, newest first. Per exercise, sets is one line in the order done: reps@load ("8@60, 8@60, 7@60"), reps alone for bodyweight, "12min 2.1km" for time and distance. warmup, drop or test stands in front of a set that is not a working set, rir2 means 2 reps in reserve, a note follows in quotes. unit is given once per exercise when the load is not kg. With detail, at most 15 sessions come back, and a last line says how to get earlier ones.',
     run: async (db, a) => {
       if (a.from != null && !isDate(a.from)) fail('from must be YYYY-MM-DD.');
       if (a.to != null && !isDate(a.to)) fail('to must be YYYY-MM-DD.');
@@ -1167,7 +1569,7 @@ const TOOLS: Tool[] = [
   },
   {
     name: 'get_exercise_history', title: 'Get exercise history', annotations: RO,
-    inputSchema: obj({ exercise_id: { type: 'string' }, limit: { type: 'integer', description: 'Sessions to look back through, newest first. Default 20, most 60.' } }, ['exercise_id']),
+    inputSchema: obj({ exercise_id: { type: 'string' }, limit: { type: 'integer', description: 'Sessions, newest first. Default 20, most 60.' } }, ['exercise_id']),
     description: 'How one exercise went over time: per session the best working set (load, reps, estimated one-rep max for loaded lifts) and the number of working sets.',
     run: async (db, a) => {
       const id = str(a.exercise_id, 80);
@@ -1187,8 +1589,8 @@ const TOOLS: Tool[] = [
   },
   {
     name: 'get_notes', title: 'Get notes', annotations: RO,
-    inputSchema: obj({ only_waiting: { type: 'boolean', description: 'Only notes without an answer. Default true.' }, date: { type: 'string', description: 'Only notes written on this day, YYYY-MM-DD. Optional.' }, limit: { type: 'integer', description: 'Default 20, most 100.' } }),
-    description: 'Notes the person wrote to their coach during sessions (about an exercise or the whole session).',
+    inputSchema: obj({ only_waiting: { type: 'boolean', description: 'Default true: only notes without an answer.' }, date: { type: 'string', description: 'YYYY-MM-DD.' }, limit: { type: 'integer', description: 'Default 20, most 100.' } }),
+    description: 'Notes the person wrote to their coach during sessions, about an exercise or the whole session.',
     run: async (db, a) => {
       const rows = await db.list('yc/notes/', { desc: true, limit: 100 });
       const only = a.only_waiting !== false;
@@ -1199,8 +1601,8 @@ const TOOLS: Tool[] = [
   },
   {
     name: 'create_exercise', title: 'Create exercise', annotations: ADD,
-    inputSchema: obj({ name: { type: 'string' }, group: { type: 'string', enum: GROUPS }, unit: { type: 'string', enum: UNITS, description: 'kg weights, stack machine pin, bw bodyweight reps, assist assistance kg, min minutes.' }, weight_step: { type: 'number', description: 'The smallest jump in weight at their gym, e.g. 2.3. Leave out for the usual jump.' } }, ['name']),
-    description: 'Adds a new exercise to the exercise list. Returns its id (the existing one if the name is already there).',
+    inputSchema: obj({ name: { type: 'string' }, group: { type: 'string', enum: GROUPS }, unit: { type: 'string', enum: UNITS, description: 'Default kg.' }, weight_step: { type: 'number', description: 'The smallest jump at their gym, e.g. 2.3. Left out: the usual jump.' } }, ['name']),
+    description: 'Adds an exercise. Returns its id (the existing one if the name is already there).',
     run: async (db, a) => {
       const name = str(a.name, 60);
       if (!name || !slug(name)) fail('Give the exercise a name.');
@@ -1217,100 +1619,115 @@ const TOOLS: Tool[] = [
   {
     name: 'save_training_day', title: 'Save training day', annotations: WR,
     inputSchema: obj({
-      id: { type: 'string', description: 'An existing day id to replace. Leave out to create a new day.' }, name: { type: 'string' }, kind: { type: 'string', enum: KINDS }, focus: { type: 'string', description: 'A few words, e.g. "Chest and triceps".' },
-      exercises: { type: 'array', maxItems: 12, description: 'The whole list of exercises for the day, in order, at most 12. It replaces the old list.', items: obj({
-        exercise_id: { type: 'string' }, sets: { type: 'integer', description: '1 to 8.' }, reps: { type: 'string', description: 'Needed. Text, e.g. "8", "8 to 10", "10 per arm", "max", "30 s".' },
-        progress: { type: 'string', enum: PROGRESS, description: 'How the weight moves from the last working weight, worked out here from the log: auto (the app picks the next weight from the last sessions, the same as an empty target_kg), up (one weight step heavier; for assistance exercises one step less assistance), hold (the same weight) or down (one step lighter; for assistance exercises one step more assistance). With up, hold or down no target_kg is needed and the result says which weight was saved.' },
-        target_kg: { type: 'string', description: 'Load in kg as a plain number in text, e.g. "60", or "". Empty lets the app suggest the next weight from the last sessions. A number is moved to the nearest weight the person can load (their last working weight plus or minus whole steps) when the step is known from their setting or their log; the result says what was saved. A load set here replaces the app\'s suggestion until the next session is logged.' }, rest_s: { type: 'integer' }, note: { type: 'string', description: 'One short coaching cue.' },
-        superset: { type: 'string', description: 'A short label such as "A". Exercises next to each other with the same label are done as a superset: one set of each in turn, rest after the round. Leave it out for a normal exercise.' },
-        warmup: { type: 'boolean', description: 'true for a warm-up exercise (a mobility drill, easy cardio): its sets are not working sets and get no next weight. Left out: an exercise that is already in the day keeps what it was.' },
+      id: { type: 'string', description: 'The day to replace. Left out: a new day.' }, name: { type: 'string' }, kind: { type: 'string', enum: KINDS }, focus: { type: 'string', description: 'A few words, e.g. "Chest and triceps".' },
+      exercises: { type: 'array', maxItems: 12, description: 'The whole list, in order, at most 12. It replaces the old list.', items: obj({
+        exercise_id: { type: 'string' }, sets: { type: 'integer', description: '1 to 12.' }, reps: { type: 'string', description: 'Text, e.g. "8", "8 to 10", "10 per arm", "max", "30 s".' },
+        progress: { type: 'string', enum: PROGRESS, description: 'Worked out from the log, no target_kg needed: auto (the app picks), up (one weight_step heavier, or less assistance, by the app\'s rule: held, with the reason in weights, when the last sets were close to failure, the step is big for the load, reps fell short or time was off), hold, down (one step lighter).' },
+        target_kg: { type: 'string', description: 'Plain number text, e.g. "60", or "" for the app to suggest. Moved to the nearest loadable weight when the step is set or learned (weights says what was saved). Replaces the app\'s suggestion until the next session is logged.' }, rest_s: { type: 'integer' }, note: { type: 'string', description: 'One short coaching cue.' },
+        superset: { type: 'string', description: 'A label such as "A": neighbours sharing it are a superset.' },
+        warmup: { type: 'boolean', description: 'A warm-up: not working sets. Left out: keeps what it was.' },
       }, ['exercise_id', 'sets', 'reps']) },
     }, ['name', 'exercises']),
-    description: 'Create a training day or replace an existing one (name, kind, focus and the whole exercise list). The exercise list given replaces the old one. A value that does not fit (more than 12 exercises, sets above 8, no reps, rest above 600 s, a note over 140 characters) is refused with the reason, not changed. A day the app changed in the meantime is not overwritten. A new day is not part of the week until the schedule includes it.',
+    description: 'Create a training day or replace one: name, kind, focus and the whole exercise list. A value that does not fit (over 12 exercises, a note over 140 characters, no reps) is refused with the reason and nothing is saved; a day the app changed meanwhile is not overwritten. A new day is not in the week until the schedule includes it. The answer has the day, weights (what was done with each weight asked for), plan_check and previous, the day as it was, which sent back here undoes the change.',
     run: async (db, a, ctx) => {
       const [root, ex, days] = await Promise.all([db.get('yc'), loadExercises(db), loadDays(db)]);
       const name = str(a.name, 40);
       if (!name) fail('Give the day a name.');
       if (!Array.isArray(a.exercises) || !a.exercises.length) fail('A day needs at least one exercise.');
       if (a.exercises.length > 12) fail('A day holds at most 12 exercises and ' + a.exercises.length + ' were sent. Nothing was saved; split it into two days or drop some.');
-      const w = await loadWeights(db, root, ex);
-      const weights: Json[] = []; // what was done with each weight that was asked for, so the AI can tell the person
-      const items = a.exercises.map((it: Json, k: number) => {
-        if (!it || typeof it !== 'object') fail('Exercise ' + (k + 1) + ' has to be an object with exercise_id, sets and reps.');
-        const exId = str(it && it.exercise_id, 80);
-        if (!ex[exId]) fail('Unknown exercise_id "' + exId + '". Call list_exercises or create_exercise.');
-        // nothing is cut or changed quietly: a value that does not fit is refused, with the exercise it belongs to
-        const at = 'Exercise ' + (k + 1) + ' (' + ex[exId].name + '): ';
-        const sets = Number(it.sets);
-        if (!Number.isInteger(sets) || sets < 1 || sets > 8) fail(at + 'sets has to be a whole number from 1 to 8. Nothing was saved.');
-        const reps = str(it.reps, 200);
-        if (!reps) fail(at + 'reps is needed, as text like "8" or "8 to 10". Nothing was saved.');
-        if (reps.length > 20) fail(at + 'reps is at most 20 characters. Nothing was saved.');
-        const rest = it.rest_s == null || it.rest_s === '' ? 90 : Number(it.rest_s);
-        if (!Number.isInteger(rest) || rest < 0 || rest > 600) fail(at + 'rest_s has to be a whole number of seconds from 0 to 600. Nothing was saved.');
-        if (it.note && String(it.note).trim().length > 140) fail(at + 'note is at most 140 characters, one short cue. Nothing was saved.');
-        let target = str(it.target_kg, 20);
-        const move = PROGRESS.includes(it.progress) ? it.progress : '';
-        const step = w.step(exId), last = w.last(exId, it.reps);
-        const assist = ex[exId].unit === 'assist'; // heavier there means less help
-        if (move === 'auto') target = '';
-        else if (move && (!step || last == null)) {
-          weights.push({ exercise_id: exId, progress: move, target_kg: target, note: 'No working weight in the last ' + STEP_SESSIONS + ' sessions to move from, so ' + (target ? 'target_kg was kept.' : 'the app suggests the weight.') });
-        } else if (move && step) {
-          const to = move === 'hold' ? last! : (move === 'up') !== assist ? last! + step.inc : Math.max(0, last! - step.inc);
-          target = String(round2(to));
-          weights.push({ exercise_id: exId, progress: move, last_load: last, weight_step: step.inc, weight_step_from: step.from, target_kg: target });
-        } else if (target && /^\d+([.,]\d+)?$/.test(target.trim()) && step && step.from !== 'usual' && last != null) {
-          const asked = Number(target.trim().replace(',', '.'));
-          const to = round2(Math.max(0, last + Math.round((asked - last) / step.inc) * step.inc));
-          if (to !== asked) { weights.push({ exercise_id: exId, asked_kg: asked, target_kg: String(to), last_load: last, weight_step: step.inc, weight_step_from: step.from, note: 'Moved to the nearest weight the person can load.' }); target = String(to); }
-        }
-        const was = ((days[str(a.id, 40)] || {}).items || []).find((o: Json) => o && o.ex === exId);
-        const warm = it.warmup === true || (it.warmup !== false && !!was && was.kind === 'warmup'); // a day replaced without the flag keeps the warm-ups the person marked
-        return { ex: exId, order: k + 1, sets, reps, target, target_at: was && was.target_at && String(was.target == null ? '' : was.target) === String(target == null ? '' : target) ? was.target_at : todayOf(root), rest_s: rest, note: it.note ? str(it.note, 140) : null, group: it.superset ? str(it.superset, 8) : '', ...(warm ? { kind: 'warmup' } : {}) } as Json;
-      });
-      // a superset is two or more exercises next to each other; a lone label is dropped, and a label reused further down becomes its own group
-      const used = new Set<string>();
-      for (let i = 0; i < items.length;) {
-        const g = items[i].group;
-        let j = i + 1;
-        while (g && j < items.length && items[j].group === g) j += 1;
-        if (g && j - i >= 2) {
-          let n = g;
-          for (let c = 2; used.has(n); c += 1) n = g.slice(0, 6) + c;
-          used.add(n);
-          for (let k = i; k < j; k += 1) items[k].group = n;
-        } else for (let k = i; k < j; k += 1) delete items[k].group;
-        i = j;
-      }
+      const c: PlanCtx = { root, ex, days, w: await loadWeights(db, root, ex) };
+      const weights: Json[] = [];
+      const items = a.exercises.map((it: Json, k: number) => buildItem(c, it, k, str(a.id, 40), weights));
+      tidyGroups(items);
       let id = str(a.id, 40);
       if (id && !days[id]) fail('Unknown day id "' + id + '". Call get_plan, or leave id out to create a new day.');
       if (!id) { let n = 1; while (days['day-' + n]) n += 1; id = 'day-' + n; }
       const old = days[id] || { order: Object.values(days).reduce((m: number, d: Json) => (d.adhoc ? m : Math.max(m, d.order || 0)), 0) + 1 };
       const doc = { ...old, name, kind: KINDS.includes(a.kind) ? a.kind : old.kind || 'Other', focus: str(a.focus, 80, old.focus || ''), items };
-      if (days[id]) {
-        // the day is merged in, so what the app keeps on it stays; and if the app changed it since it was read here, nothing is overwritten
-        if (JSON.stringify(await db.get('yc/templates/' + id)) !== JSON.stringify(days[id])) fail('That day was changed in the app a moment ago. Read the plan again and send the day again. Nothing was saved.');
-        await db.patch('yc/templates/' + id, { name: doc.name, kind: doc.kind, focus: doc.focus, items });
-      } else {
-        await db.ensure('yc/templates/' + id, doc);
-        const got = await db.get('yc/templates/' + id);
-        if (!got || got.name !== name || (got.items || []).map((x: Json) => x.ex).join() !== items.map((x: Json) => x.ex).join()) fail('Another day was created at the same moment. Try again.');
+      await writeDay(db, id, days[id] || null, doc);
+      return dayResult(c, ctx, id, doc, weights, { created: !days[id], ...(days[id] ? { previous: dayIn(id, days[id]) } : {}) });
+    },
+  },
+  {
+    name: 'edit_training_day', title: 'Edit training day', annotations: WR,
+    inputSchema: obj({
+      day_id: { type: 'string' },
+      rename: { type: 'string', description: 'A new name for the day.' },
+      add: { type: 'array', maxItems: 12, description: 'Each as in save_training_day, plus position (1 is first; default last).', items: obj({
+        exercise_id: { type: 'string' }, sets: { type: 'integer' }, reps: { type: 'string' }, target_kg: { type: 'string' }, progress: { type: 'string', enum: PROGRESS },
+        rest_s: { type: 'integer' }, note: { type: 'string' }, superset: { type: 'string' }, warmup: { type: 'boolean' }, position: { type: 'integer' },
+      }, ['exercise_id', 'sets', 'reps']) },
+      remove: { type: 'array', maxItems: 12, items: { type: 'string' }, description: 'Ids or names.' },
+      replace: { type: 'array', maxItems: 12, description: 'Swap an exercise in place. Sets, reps, rest and note stay unless given; the target stays only for the same body part.', items: obj({
+        from: { type: 'string', description: 'Id or name, in the day.' }, to: { type: 'string', description: 'Id or name.' }, sets: { type: 'integer' }, reps: { type: 'string' }, rest_s: { type: 'integer' }, note: { type: 'string' },
+      }, ['from', 'to']) },
+      set: { type: 'array', maxItems: 12, description: 'Change values; what is left out stays.', items: obj({
+        exercise_id: { type: 'string', description: 'Id or name, in the day.' }, sets: { type: 'integer' }, reps: { type: 'string' }, target_kg: { type: 'string' }, progress: { type: 'string', enum: PROGRESS }, rest_s: { type: 'integer' }, note: { type: 'string', description: 'Empty removes it.' },
+      }, ['exercise_id']) },
+    }, ['day_id']),
+    description: 'Change one training day without sending it whole: rename it, then remove, replace, change and add exercises, in that order. Everything else stays: other exercises, notes, supersets, warm-up marks. Values are checked as in save_training_day and nothing is saved when one is refused. The answer has the saved day, plan_check, and previous, the day as it was, which save_training_day takes to undo the change.',
+    run: async (db, a, ctx) => {
+      const [root, ex, days] = await Promise.all([db.get('yc'), loadExercises(db), loadDays(db)]);
+      const id = str(a.day_id, 40);
+      if (!id || !days[id]) fail('Unknown day id "' + id + '". Call get_plan.');
+      const day = days[id];
+      const c: PlanCtx = { root, ex, days, w: await loadWeights(db, root, ex) };
+      const weights: Json[] = [], notes: string[] = [];
+      const list = (v: Json): Json[] => (Array.isArray(v) ? v : []);
+      const rename = a.rename == null ? '' : str(a.rename, 40);
+      if (a.rename != null && !rename) fail('Give the day a name.');
+      if (!rename && !list(a.add).length && !list(a.remove).length && !list(a.replace).length && !list(a.set).length) fail('Nothing to change: give rename, add, remove, replace or set.');
+      let items: Json[] = (day.items || []).map((x: Json) => ({ ...x }));
+      // an exercise of this day by id or by what the person calls it
+      const at = (ref: Json): number => {
+        const t = str(ref, 80);
+        let i = items.findIndex((x) => x.ex === t);
+        if (i < 0 && t) { const exId = findExercise(ex, t); i = items.findIndex((x) => x.ex === exId); }
+        if (i < 0) fail('"' + t + '" is not in ' + day.name + '. It has: ' + items.map((x) => exName(ex, x.ex) + ' (' + x.ex + ')').join(', ') + '. Nothing was saved.');
+        return i;
+      };
+      for (const ref of list(a.remove)) items.splice(at(ref), 1);
+      for (const r of list(a.replace)) {
+        if (!r || typeof r !== 'object') fail('Each replace needs from and to.');
+        const i = at(r.from), old = items[i], toId = findExercise(ex, r.to);
+        if (toId === old.ex) fail(exName(ex, toId) + ' is already that exercise. Nothing was saved.');
+        const same = !!ex[old.ex] && !!ex[toId] && ex[old.ex].group === ex[toId].group; // a target holds for the same body part, as the app's Replace does
+        const built = buildItem(c, { exercise_id: toId, sets: r.sets ?? Math.min(12, old.sets || 1), reps: r.reps ?? old.reps, rest_s: r.rest_s ?? old.rest_s, note: r.note !== undefined ? r.note : old.note, target_kg: same ? old.target : '', superset: old.group, warmup: old.kind === 'warmup' }, i, '', weights, false);
+        if (r.sets == null) built.sets = old.sets;
+        if (same && old.target) built.target_at = old.target_at || built.target_at;
+        if (!same && old.target) notes.push('Target cleared for ' + exName(ex, toId) + ': ' + exName(ex, old.ex) + ' trains another body part.');
+        items[i] = built; // a new exercise: nothing else the old one carried comes along
       }
-      const chk = planCheckOut(root, { ...days, [id]: doc }, ex, ctx && ctx.library ? await ctx.library() : { byId: new Map(), byName: new Map() });
-      return { saved: true, day: dayOut(id, doc, ex, inWeek(root), w), created: !days[id], ...(weights.length ? { weights } : {}), ...(chk ? { plan_check: chk } : {}) };
+      for (const s of list(a.set)) {
+        if (!s || typeof s !== 'object') fail('Each set needs exercise_id.');
+        const i = at(s.exercise_id), old = items[i];
+        const built = buildItem(c, { exercise_id: old.ex, sets: s.sets ?? Math.min(12, old.sets || 1), reps: s.reps ?? old.reps, rest_s: s.rest_s ?? old.rest_s, note: s.note !== undefined ? s.note : old.note, target_kg: s.target_kg !== undefined ? s.target_kg : old.target, progress: s.progress, superset: old.group, warmup: old.kind === 'warmup' }, i, id, weights, s.target_kg != null);
+        if (s.sets == null) built.sets = old.sets;
+        items[i] = { ...old, ...built };
+      }
+      for (const n of list(a.add)) {
+        const pos = n && n.position != null ? int(n.position, 1, items.length + 1, items.length + 1) : items.length + 1;
+        items.splice(pos - 1, 0, buildItem(c, n, items.length, '', weights));
+      }
+      if (!items.length) fail('A day needs at least one exercise, and this change would leave none. Nothing was saved.');
+      if (items.length > 12) fail('A day holds at most 12 exercises and this change would make ' + items.length + '. Nothing was saved.');
+      items.forEach((x, k) => { x.order = k + 1; });
+      tidyGroups(items);
+      const doc = { ...day, name: rename || day.name, items };
+      await writeDay(db, id, day, doc);
+      return dayResult(c, ctx, id, doc, weights, { previous: dayIn(id, day), ...(notes.length ? { notes } : {}) });
     },
   },
   {
     name: 'set_schedule', title: 'Set weekly schedule', annotations: WR,
     inputSchema: obj({
-      mode: { type: 'string', enum: ['rotation', 'fixed'], description: 'rotation: on the chosen weekdays the day trained longest ago comes next; day_ids sets the order of days not trained yet. fixed: each weekday has its own day.' },
-      weekdays: { type: 'array', items: { type: 'string', enum: WEEKDAYS }, description: 'rotation: the weekdays they can train.' },
-      day_ids: { type: 'array', items: { type: 'string' }, description: 'rotation: day ids in the order they repeat.' },
-      sessions_per_week: { type: 'integer', description: 'rotation: how many sessions a week, 1 to 7. With fewer than the weekdays given, the sessions are spread over those weekdays. Leave out to keep the number it has now; with none, every weekday given is trained.' },
-      week: { type: 'object', description: 'fixed: weekday to day id, e.g. {"Mon":"day-1","Wed":"day-2"}. Leave a weekday out for rest.', additionalProperties: { type: 'string' } },
+      mode: { type: 'string', enum: ['rotation', 'fixed'], description: 'rotation: on the weekdays the day trained longest ago comes next. fixed: each weekday has its own day.' },
+      weekdays: { type: 'array', items: { type: 'string', enum: WEEKDAYS }, description: 'rotation: the days they can train.' },
+      day_ids: { type: 'array', items: { type: 'string' }, description: 'rotation: day ids, the order days not trained yet come in.' },
+      sessions_per_week: { type: 'integer', description: 'rotation: 1 to 7; fewer than the weekdays spreads them. Left out: keeps the current number; with none, every weekday is trained.' },
+      week: { type: 'object', description: 'fixed: weekday to day id, e.g. {"Mon":"day-1"}; others rest.', additionalProperties: { type: 'string' } },
     }, ['mode']),
-    description: 'Set which training days are in the week and when. The old schedule is kept so the person can undo it in the app, unless the schedule sent is the one already set. Without sessions_per_week a rotation keeps the number of sessions a week it had. The training days a week in About you follow the schedule, as they do in the app.',
+    description: 'Set which training days are in the week and when. The answer has the schedule and previous, the one it replaced, which sent back here undoes the change (the app keeps it for its own undo too). Training days a week in About you follow the schedule.',
     run: async (db, a) => {
       const [root, days] = await Promise.all([db.get('yc'), loadDays(db)]);
       const known = (id: string) => { if (!days[id]) fail('Unknown day id "' + id + '". Call get_plan.'); return id; };
@@ -1352,12 +1769,12 @@ const TOOLS: Tool[] = [
       if (n && Number(((root && root.profile) || {}).days_per_week) !== n) patch.profile = { days_per_week: n }; // derived from the schedule, the way the app does
       if (!root) await db.ensure('yc', { app: 'yes-coach', schema: 1, created_at: Date.now() });
       await db.patch('yc', patch);
-      return { saved: true, schedule: readSchedule({ schedule: sc }, days) };
+      return { saved: true, schedule: readSchedule({ schedule: sc }, days), ...(old ? { previous: scheduleIn(old) } : {}) };
     },
   },
   {
     name: 'answer_note', title: 'Answer note', annotations: WR,
-    inputSchema: obj({ note_id: { type: 'string' }, reply: { type: 'string', description: 'A short answer in plain words. The person sees it under their note.' } }, ['note_id', 'reply']),
+    inputSchema: obj({ note_id: { type: 'string' }, reply: { type: 'string', description: 'A short answer in plain words.' } }, ['note_id', 'reply']),
     description: 'Answer one of the person\'s notes. The reply appears under the note in their app and the note counts as read.',
     run: async (db, a) => {
       const id = str(a.note_id, 80);
@@ -1373,13 +1790,13 @@ const TOOLS: Tool[] = [
   {
     name: 'add_sets', title: 'Add sets to the log', annotations: LOG,
     inputSchema: obj({
-      date: { type: 'string', description: 'YYYY-MM-DD, today or earlier. Leave out for today in the person\'s own time zone.' },
-      exercises: { type: 'array', minItems: 1, maxItems: 15, description: 'One exercise or a whole workout: every exercise with its sets, in the order done.', items: obj({ exercise: { type: 'string', description: 'Its id, or its name as the person says it ("bench press").' }, sets: SETS_IN }, ['exercise', 'sets']) },
-      session_id: { type: 'string', description: 'Only when the person did two sessions on one date: the session_id of the one to add to, e.g. 2026-10-08~day-1. Leave out to use the date\'s own session.' },
-      day_id: { type: 'string', description: 'Only when no session exists on that date yet: the training day it belongs to. Leave out for a session without a plan day.' },
-      request_id: { type: 'string', description: 'Optional, made by the client: the same id for a retry of the same request. A request_id that was saved before adds nothing and returns what it saved. Leave out when two identical sets were done on purpose and are sent as new.' },
+      date: { type: 'string', description: 'YYYY-MM-DD, today or earlier. Left out: today in the person\'s time zone.' },
+      exercises: { type: 'array', minItems: 1, maxItems: 15, description: 'One exercise or a whole workout, in the order done.', items: obj({ exercise: { type: 'string', description: 'Its id, or its name as the person says it ("bench press").' }, sets: SETS_IN }, ['exercise', 'sets']) },
+      session_id: { type: 'string', description: 'For two sessions on one date: the one to add to, e.g. 2026-10-08~day-1.' },
+      day_id: { type: 'string', description: 'For a new session: the training day it belongs to.' },
+      request_id: { type: 'string', description: 'Optional, from the client: a retry with the same id adds nothing and returns what was saved.' },
     }, ['exercises']),
-    description: 'Add done sets to the log, for one exercise or a whole workout at once, to a session that is there or to a new one for that date. Exercises are found by id or by name (plurals, hyphens and RDL, OHP, DB, BB are understood), so the exercise list is not needed to log; a name that fits none or several, or only fits an exercise with a word the person did not say (assisted, Romanian, incline, machine, dumbbell, cable, smith, leverage), comes back as a question with the ids and nothing is saved. Each set gets a set_id. A set cannot be edited afterwards: to correct one, remove it and add the right one.',
+    description: 'Add done sets to the log, for one exercise or a whole workout, to a session that exists or a new one for that date. Exercises are found by id or name (plurals, hyphens, RDL, OHP, DB, BB understood); a name that fits none or several, or only an exercise with a word the person did not say (assisted, Romanian, incline, machine, dumbbell, cable, smith, leverage), comes back as a question with ids and nothing is saved. Each set gets a set_id, which remove_sets takes. A set cannot be edited: remove it and add the right one.',
     run: async (db, a) => {
       const [root, ex, days] = await Promise.all([db.get('yc'), loadExercises(db), loadDays(db)]);
       const date: string = a.date || localToday(root) || fail(NO_TZ);
@@ -1485,11 +1902,11 @@ const TOOLS: Tool[] = [
   {
     name: 'remove_sets', title: 'Remove sets from the log', annotations: WR,
     inputSchema: obj({
-      session_id: { type: 'string', description: 'The session, as listed with the logged sessions: a date like 2026-10-08, or 2026-10-08~day-1 when there were two on one date.' },
-      set_ids: { type: 'array', maxItems: 50, items: { type: 'string' }, description: 'The set_id of each set to remove.' },
-      exercise_id: { type: 'string', description: 'Instead of set_ids: remove every set of this exercise from the session.' },
+      session_id: { type: 'string', description: 'A date like 2026-10-08, or 2026-10-08~day-1 for two on one date.' },
+      set_ids: { type: 'array', maxItems: 50, items: { type: 'string' } },
+      exercise_id: { type: 'string', description: 'Instead of set_ids: every set of this exercise.' },
     }, ['session_id']),
-    description: 'Remove logged sets from one session, either the sets named by set_ids or all sets of one exercise. A removed set leaves the history and Progress at once. The result lists what was removed, with its numbers, so it can be added back.',
+    description: 'Remove logged sets from one session: those in set_ids, or all sets of one exercise. A removed set leaves the history and Progress at once. The answer lists what was removed, with numbers, so it can be added back with add_sets.',
     run: async (db, a) => {
       const sid = str(a.session_id, 80);
       if (!realDate(sid.slice(0, 10)) || (sid.length > 10 && sid[10] !== '~')) fail('session_id looks like 2026-10-08, or 2026-10-08~day-1 when there were two sessions on one date.');
@@ -1520,12 +1937,12 @@ const TOOLS: Tool[] = [
   {
     name: 'search_foods', title: 'Search foods', annotations: RO,
     inputSchema: obj({
-      query: { type: 'string', description: 'One or two plain words, Dutch or English, e.g. "gouda", "brown bread", "ei gekookt". Dutch compound words work: "brood" also finds "tarwebrood". It works best with the food itself: "cookie", "latte", "brood" and "pindakaas" as separate searches rather than "oat milk latte".' },
-      type: { type: 'string', description: 'Optional food group to stay inside, as results show it: Bread, Cheese, Eggs, Dairy, Meat, Fish, Vegetables, Fruit, Grains, Spreads, Drinks, Meals and more.' },
-      queries: { type: 'array', maxItems: 8, description: 'Several foods in one go, instead of query: one search each, e.g. [{"query":"tarwebrood bruin"},{"query":"goudse","type":"Cheese"}].', items: obj({ query: { type: 'string' }, type: { type: 'string' } }, ['query']) },
-      limit: { type: 'integer', description: 'Results per search, 1 to 15. Default 8 for one search, 4 each for several.' },
+      query: { type: 'string', description: 'One or two plain words, Dutch or English, e.g. "gouda", "brown bread". Dutch compounds work ("brood" finds "tarwebrood").' },
+      type: { type: 'string', description: 'A food group to stay inside, as results show it, e.g. Bread, Cheese, Drinks.' },
+      queries: { type: 'array', maxItems: 8, description: 'Instead of query: several searches in one go.', items: obj({ query: { type: 'string' }, type: { type: 'string' } }, ['query']) },
+      limit: { type: 'integer', description: 'Per search, 1 to 15. Default 8, or 4 each for several.' },
     }),
-    description: 'Search the NEVO (Dutch) and USDA food tables the app uses. Each result has a "food" id, its nutrients per 100 g, and the portions it can be given in (a slice, a piece) with grams for one. Foods the person logged before come first, marked yours, with the words they use for them and their own portion sizes; plain, common foods rank next. Rice, pasta, meat and eggs come both raw and cooked: each result says which (state), and the amount is the weight in that state. Drinks are in ml. When no food has every word, the result says so in note and lists the words it left out in not_matched: those foods are close, not exact, so the top one is worth checking against what was eaten, and a left-out word that is a food of its own is searched on its own. An empty result means nothing matched; one plain word in Dutch or English usually finds it, and a dish made of parts is searched part by part.',
+    description: 'Search the NEVO (Dutch) and USDA tables the app uses. Each result has a "food" id, nutrients per 100 g and the portions it comes in (a slice, a piece) with grams for one; guessed amounts are marked estimated. Foods the person logged before come first, marked yours, with their words and portion sizes. state says raw or cooked (rice, pasta, meat, eggs): the amount is the weight in that state. Foods with very different sizes (a cookie 15 to 75 g, crisps 40 to 250 g) carry size_varies. A dish is searched as what it is (a cookie, not its flavour), a dish of parts part by part (a sandwich with topping: the bread and the topping). When no food has every word, note says so and not_matched lists the left-out words: the foods are close, not exact; a left-out word that is a food of its own (honey on yoghurt, milk in a coffee) is its own food, a food that only shares a flavour word (plain white chocolate for a white chocolate cookie) is another food. English names work too.',
     run: async (db, a, ctx) => {
       const many = Array.isArray(a.queries) && a.queries.length > 0;
       if (many && a.queries.length > 8) fail('At most 8 searches at once.');
@@ -1570,7 +1987,7 @@ const TOOLS: Tool[] = [
   {
     name: 'get_food_day', title: 'Get food day', annotations: RO,
     inputSchema: obj({ date: { type: 'string', description: 'YYYY-MM-DD, today or earlier. Leave out for today in the person\'s own time zone.' } }),
-    description: 'What the person ate on one day: every entry with its id, name, nutrients and items, the day totals, and their daily targets. An entry marked placeholder is a meal the person noted with one tap and no details; it has the time it was noted and counts for nothing in the totals.',
+    description: 'What the person ate on one day: every entry with its id, name, nutrients and items, the day totals and their daily targets. A placeholder entry is a meal noted with one tap and no details; it counts for nothing in the totals.',
     run: async (db, a) => {
       if (badDate(a.date)) fail(DATE_ERR);
       const [root, early] = await Promise.all([db.get('yc'), a.date ? db.get('yc/food/' + a.date) : Promise.resolve(null)]);
@@ -1582,22 +1999,22 @@ const TOOLS: Tool[] = [
   {
     name: 'log_meals', title: 'Log meals', annotations: LOG,
     inputSchema: obj({
-      date: { type: 'string', description: 'YYYY-MM-DD, the day it was eaten: not in the future, not more than two years back. Leave out for today in the person\'s own time zone.' },
-      request_id: { type: 'string', description: 'Optional, made by the client: the same id for a retry of the same request. A request_id that was saved before adds nothing and returns what it saved. Leave out when the same meal was eaten twice and is sent as new.' },
-      meals: { type: 'array', minItems: 1, maxItems: 8, description: 'One entry per meal, in the order eaten. A whole day can go in one call.', items: obj({
-        name: { type: 'string', description: 'The person\'s own words, short, e.g. "2 slices bread with egg, cheese and mustard". Optional for a single food.' },
-        saved: { type: 'string', description: 'The id of one of the person\'s saved meals: logs it as it was saved. Use it instead of items.' },
+      date: { type: 'string', description: 'YYYY-MM-DD, not in the future, at most two years back. Left out: today in the person\'s time zone.' },
+      request_id: { type: 'string', description: 'Optional, from the client: a retry with the same id adds nothing and returns what was saved.' },
+      meals: { type: 'array', minItems: 1, maxItems: 8, description: 'One per meal, in the order eaten; a whole day fits in one call.', items: obj({
+        name: { type: 'string', description: 'The person\'s words, e.g. "2 slices bread with egg and cheese". Optional for one food.' },
+        saved: { type: 'string', description: 'The id of a saved meal: logged as saved, instead of items.' },
         items: { type: 'array', minItems: 1, maxItems: 12, items: obj({
-          name: { type: 'string', description: 'The food in the person\'s words, one or two plain words, e.g. "kaas", "banana". Enough for a food they logged before or one with exactly that name; no search is needed then.' },
-          food: { type: 'string', description: 'Instead of name: the "food" id of a search result, e.g. "nevo:123".' },
-          grams: { type: 'number', description: 'Amount in grams (millilitres for drinks). Use it when the person said a weight.' },
-          portion: obj({ label: { type: 'string', description: 'A label from that food\'s "portions", including the person\'s own. Leave out for the food\'s everyday portion (a slice, a piece).' }, count: { type: 'number', description: 'How many of that portion. Default 1.' } }),
-          estimated: { type: 'boolean', description: 'false only when the person said the exact weight. Default true: a guess or a typical portion.' },
-          said: { type: 'string', description: 'The word the person used for this food, e.g. "kaas". It is remembered, so the next search for that word finds this food first.' },
+          name: { type: 'string', description: 'The food in the person\'s words, e.g. "kaas", "banana". Enough for a food they logged before or an exact name.' },
+          food: { type: 'string', description: 'Instead of name: a search result\'s "food" id, e.g. "nevo:123".' },
+          grams: { type: 'number', description: 'Grams (ml for drinks), when the person said a weight.' },
+          portion: obj({ label: { type: 'string', description: 'From the food\'s "portions". Left out: its everyday portion.' }, count: { type: 'number', description: 'Default 1.' } }),
+          estimated: { type: 'boolean', description: 'false only for an exact weight the person said. Default true.' },
+          said: { type: 'string', description: 'The person\'s word for it, e.g. "kaas": remembered, so the next search for it finds this food first.' },
         }) },
       }) },
     }, ['meals']),
-    description: 'Save one or more meals to the person\'s food log. Each food is a name or a "food" id, plus grams or a portion; the app reads the nutrients from its tables, so there are no nutrient fields. A name is taken when it can only mean one food; otherwise nothing is saved and the closest foods come back with their ids and portions. A meal with several foods becomes one entry with its items inside; a meal with one food is a normal entry. A saved meal can be logged by its id. Foods are remembered for next time. Returns what was saved and the day totals.',
+    description: 'Save meals to the food log. Each food is a name or a "food" id plus grams or a portion; nutrients come from the tables, so there are no nutrient fields. A name is taken when it can only mean one food; otherwise nothing is saved and the closest foods come back with ids and portions. Several foods in a meal make one entry with items. Amounts people say are portions: "half a bag" is the portion bag with count 0.5, "two handfuls" the handful with count 2. A size the person did not say stays estimated; one they give is kept as their own portion. Foods and the words used for them are remembered. Returns what was saved and the day totals.',
     run: async (db, a, ctx) => {
       if (badDate(a.date)) fail(DATE_ERR);
       if (!Array.isArray(a.meals) || !a.meals.length) fail('Give at least one meal.');
@@ -1680,7 +2097,7 @@ const TOOLS: Tool[] = [
   },
   {
     name: 'get_my_foods', title: 'Get my foods', annotations: RO, inputSchema: obj({}),
-    description: 'The foods this person logged before, most used first, with the words they use for them and their own portion sizes, and the meals they saved with their foods and totals.',
+    description: 'The foods the person logged before, most used first, with their words and portion sizes, and the meals they saved with foods and totals.',
     run: async (db) => {
       const [mine, meals, root] = await Promise.all([loadMine(db), loadMeals(db), db.get('yc')]);
       const cal = caloriesShown(root);
@@ -1695,10 +2112,10 @@ const TOOLS: Tool[] = [
     name: 'save_my_food', title: 'Save my food', annotations: ADD,
     inputSchema: obj({
       food: { type: 'string', description: 'The "food" value of a search result, e.g. "nevo:723".' },
-      said: { type: 'array', maxItems: 6, items: { type: 'string' }, description: 'Words the person uses for it, e.g. ["kaas","cheese"]. A search for these finds it first.' },
-      portions: { type: 'array', maxItems: 6, description: 'The person\'s own portion sizes: a name and the grams of one, e.g. [{"label":"slice","grams":40}].', items: obj({ label: { type: 'string' }, grams: { type: 'number' } }, ['label', 'grams']) },
+      said: { type: 'array', maxItems: 6, items: { type: 'string' }, description: 'Their words for it, e.g. ["kaas","cheese"]: a search for these finds it first.' },
+      portions: { type: 'array', maxItems: 6, description: 'Their own portion sizes, e.g. [{"label":"slice","grams":40}].', items: obj({ label: { type: 'string' }, grams: { type: 'number' } }, ['label', 'grams']) },
     }, ['food']),
-    description: 'Remember which food the person means by a word, and their own portion sizes for it. A portion saved here is used when a meal is logged with that portion name. Saving again adds to what is there; a portion with the same name is replaced.',
+    description: 'Remember which food the person means by a word, and their own portion sizes for it, used when a meal is logged with that portion name. Saving again adds; a portion with the same name is replaced.',
     run: async (db, a, ctx) => {
       const fdb = await ctx.foods();
       const key = str(a.food, 40);
@@ -1724,17 +2141,17 @@ const TOOLS: Tool[] = [
   {
     name: 'save_custom_food', title: 'Save custom food', annotations: ADD,
     inputSchema: obj({
-      name: { type: 'string', description: 'What the person calls it, e.g. "Mama\'s lasagne" or "Protein shake (Jumbo)".' },
-      unit: { type: 'string', enum: ['g', 'ml'], description: 'g for foods, ml for drinks. All numbers below are per 100 of this unit. Default g.' },
+      name: { type: 'string', description: 'What the person calls it, e.g. "Mama\'s lasagne".' },
+      unit: { type: 'string', enum: ['g', 'ml'], description: 'The numbers below are per 100 of this unit. Default g.' },
       kcal_per_100: { type: 'number', description: 'Calories, 0 to 900.' },
       protein_per_100: { type: 'number', description: 'Grams of protein, 0 to 100.' },
       carbs_per_100: { type: 'number', description: 'Grams of carbohydrate, 0 to 100.' },
       fat_per_100: { type: 'number', description: 'Grams of fat, 0 to 100.' },
-      source: { type: 'string', description: 'Where the numbers come from: the web address of the product page, or a short note such as "package label". Shown next to the food in the app.' },
-      said: { type: 'array', maxItems: 6, items: { type: 'string' }, description: 'Other words the person uses for it. A search for these finds it first.' },
-      portions: { type: 'array', maxItems: 6, description: 'The person\'s own portion sizes: a name and the grams (or ml) of one, e.g. [{"label":"scoop","grams":30}].', items: obj({ label: { type: 'string' }, grams: { type: 'number' } }, ['label', 'grams']) },
+      source: { type: 'string', description: 'Where the numbers come from: a product page address or "package label". Shown in the app.' },
+      said: { type: 'array', maxItems: 6, items: { type: 'string' }, description: 'Their other words for it.' },
+      portions: { type: 'array', maxItems: 6, description: 'Their own portion sizes, e.g. [{"label":"scoop","grams":30}].', items: obj({ label: { type: 'string' }, grams: { type: 'number' } }, ['label', 'grams']) },
     }, ['name', 'kcal_per_100', 'protein_per_100', 'carbs_per_100', 'fat_per_100']),
-    description: 'Save a food that is not in the NEVO or USDA tables (home-made, or a branded product) with its numbers per 100 g or 100 ml. The numbers are the ones on the package or on the maker\'s or a shop\'s product page, given by the person or read from that page when they ask for a product to be looked up. This does not search the internet and does not estimate: the numbers are saved as given, with where they come from. Saving the same name again replaces them. The food then comes first in food searches, marked yours, with a "food" id like "own:lasagne".',
+    description: 'Save a food that is not in the tables (home-made, or a branded product) with its numbers per 100 g or 100 ml, as given by the person or read from the package or the maker\'s or a shop\'s product page. Nothing is searched online or estimated: the numbers are saved as given, with their source. Saving the same name again replaces them. The food then comes first in searches, marked yours, with a "food" id like "own:lasagne".',
     run: async (db, a) => {
       const name = str(a.name, 60);
       const slug = myId(name);
@@ -1776,13 +2193,13 @@ const TOOLS: Tool[] = [
   {
     name: 'save_meal', title: 'Save meal', annotations: WR,
     inputSchema: obj({
-      name: { type: 'string', description: 'What the person calls it, e.g. "my usual breakfast". A saved meal with the same name is replaced.' },
-      items: { type: 'array', minItems: 1, maxItems: 12, description: 'The foods, as for logging a meal.', items: obj({
+      name: { type: 'string', description: 'E.g. "my usual breakfast". The same name replaces the saved meal.' },
+      items: { type: 'array', minItems: 1, maxItems: 12, description: 'The foods, as in log_meals.', items: obj({
         food: { type: 'string' }, grams: { type: 'number' }, portion: obj({ label: { type: 'string' }, count: { type: 'number' } }, ['label']), estimated: { type: 'boolean' },
       }, ['food']) },
-      from_entry: obj({ date: { type: 'string', description: 'YYYY-MM-DD' }, entry_id: { type: 'string', description: 'The id of an entry in the food log.' } }, ['date', 'entry_id']),
+      from_entry: obj({ date: { type: 'string', description: 'YYYY-MM-DD' }, entry_id: { type: 'string' } }, ['date', 'entry_id']),
     }, ['name']),
-    description: 'Save a meal the person eats often, so it can be logged again with one tap in the app or by its id. Give the foods, or point at an entry already in the food log. The nutrients are worked out from the tables when it is saved.',
+    description: 'Save a meal the person eats often, to log again with one tap in the app or by its id. Give the foods, or point at an entry in the food log (from_entry). Nutrients are worked out from the tables when it is saved.',
     run: async (db, a, ctx) => {
       const name = str(a.name, 60);
       if (!name) fail('Give the meal a name.');
@@ -1821,7 +2238,7 @@ const TOOLS: Tool[] = [
       food: { type: 'string', description: 'The "food" value of a remembered food, to forget it.' },
       meal: { type: 'string', description: 'The id of a saved meal, to remove it.' },
     }),
-    description: 'Forget one remembered food (its words and portion sizes) or remove one saved meal, for when the person asks. Entries already in the food log stay as they are.',
+    description: 'Forget one remembered food (its words and portion sizes) or remove one saved meal. Entries already in the food log stay.',
     run: async (db, a) => {
       if (!!a.food === !!a.meal) fail('Give either a food or a meal, not both.');
       if (a.food) {
@@ -1841,7 +2258,7 @@ const TOOLS: Tool[] = [
   {
     name: 'remove_food_entry', title: 'Remove food entry', annotations: WR,
     inputSchema: obj({ date: { type: 'string', description: 'YYYY-MM-DD of the entry.' }, entry_id: { type: 'string', description: 'The id of a food entry, as listed for that day.' } }, ['date', 'entry_id']),
-    description: 'Remove one entry from the food log, for when the person asks or an entry was logged by mistake. The entry is gone from their day; it can be logged again.',
+    description: 'Remove one entry from the food log. It can be logged again.',
     run: async (db, a) => {
       if (!realDate(a.date)) fail(DATE_ERR);
       const path = 'yc/food/' + a.date;
@@ -1917,10 +2334,10 @@ export const createHandler = (env: Env, f: typeof fetch = fetch) => {
     if (id === undefined) return null; // a notification
     if (m.method === 'initialize') {
       const asked = m.params && m.params.protocolVersion;
-      return rpcOk(id, { protocolVersion: PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0], capabilities: { tools: { listChanged: false } }, serverInfo: { name: 'yes-coach', title: 'Yes Coach!', version: '0.1.0' }, instructions: INSTRUCTIONS + ' ' + (await dayLine(db, userId)) });
+      return rpcOk(id, { protocolVersion: PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0], capabilities: { tools: { listChanged: false } }, serverInfo: { name: 'yes-coach', title: 'Yes Coach!', version: VERSION }, instructions: INSTRUCTIONS + ' ' + (await dayLine(db, userId)) });
     }
     if (m.method === 'ping') return rpcOk(id, {});
-    if (m.method === 'tools/list') return rpcOk(id, { tools: TOOLS.map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema, annotations: { title, ...annotations } })) });
+    if (m.method === 'tools/list') return rpcOk(id, { tools: TOOLS.map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema, annotations })) });
     if (m.method === 'tools/call') {
       const tool = TOOLS.find((t) => t.name === (m.params && m.params.name));
       if (!tool) return rpcErr(id, -32602, 'Unknown tool');
@@ -1929,7 +2346,8 @@ export const createHandler = (env: Env, f: typeof fetch = fetch) => {
         if (typeof args !== 'object' || Array.isArray(args)) fail('The arguments have to be an object with the names the tool lists.');
         argError(tool.inputSchema, args, '');
         const out = await tool.run(db, args, ctx);
-        return rpcOk(id, { content: [{ type: 'text', text: text(out) }, { type: 'text', text: await dayLine(db, userId) }] });
+        // the result object also as structuredContent (a list is wrapped, since that has to be an object)
+        return rpcOk(id, { content: [{ type: 'text', text: text(out) }, { type: 'text', text: await dayLine(db, userId) }], structuredContent: Array.isArray(out) ? { items: lean(out) } : lean(out) });
       } catch (e) {
         return rpcOk(id, { content: [{ type: 'text', text: e instanceof ToolError ? e.message : 'Something went wrong. Try again.' }, { type: 'text', text: await dayLine(db, userId) }], isError: true });
       }

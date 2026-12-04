@@ -1,23 +1,31 @@
-"""Copy plancheck.js into the connector (supabase/functions/mcp/index.ts), between the PLANCHECK markers.
-The Edge Function is pasted into Supabase as one file and cannot import from the site, so it carries this copy.
-build.py runs this; tests/plancheck.test.mjs fails when the copy differs."""
+"""Copy plancheck.js and progression.js into the connector (supabase/functions/mcp/index.ts), each between its own markers.
+The Edge Function is pasted into Supabase as one file and cannot import from the site, so it carries these copies.
+build.py runs this; tests/plancheck.test.mjs fails when a copy differs."""
 import pathlib
 HERE = pathlib.Path(__file__).resolve().parent.parent
-BEGIN = '// PLANCHECK BEGIN: a copy of plancheck.js made by tools/sync_plancheck.py. Edit plancheck.js, then run python3 build.py.\n'
-END = '// PLANCHECK END\n'
+# (file, constant in index.ts, marker name)
+COPIES = [('plancheck.js', 'PLANCHECK', 'PLANCHECK'), ('progression.js', 'PROGRESSION', 'PROGRESSION')]
 
-def block():
-    src = (HERE / 'plancheck.js').read_text()
-    return BEGIN + 'const PLANCHECK: any = (() => { const module: any = { exports: {} };\n' + src + 'return module.exports; })();\n' + END
+def markers(file, const, name):
+    return ('// %s BEGIN: a copy of %s made by tools/sync_plancheck.py. Edit %s, then run python3 build.py.\n' % (name, file, file),
+            '// %s END\n' % name)
+
+def block(file, const, name):
+    begin, end = markers(file, const, name)
+    src = (HERE / file).read_text()
+    return begin + 'const %s: any = (() => { const module: any = { exports: {} };\n' % const + src + 'return module.exports; })();\n' + end
 
 def sync():
     p = HERE / 'supabase' / 'functions' / 'mcp' / 'index.ts'
     s = p.read_text()
-    i, j = s.find(BEGIN), s.find(END)
-    assert i >= 0 and j > i, 'PLANCHECK markers missing in index.ts'
-    new = s[:i] + block() + s[j + len(END):]
-    if new != s: p.write_text(new)
-    return new != s
+    old = s
+    for file, const, name in COPIES:
+        begin, end = markers(file, const, name)
+        i, j = s.find(begin), s.find(end)
+        assert i >= 0 and j > i, name + ' markers missing in index.ts'
+        s = s[:i] + block(file, const, name) + s[j + len(end):]
+    if s != old: p.write_text(s)
+    return s != old
 
 if __name__ == '__main__':
     print('updated' if sync() else 'already the same')
