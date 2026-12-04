@@ -1,6 +1,7 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><!--sec--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-QxA6+N2RfIZtB14i8fAmm4vFVW48vIsmF4NtIDCs9hs=' 'sha256-wIOtMU0BZJosjHnYbzYWBft2EK9cnS4dh4hqfq6HXZ8='; frame-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self'"><style id="fb">html{display:none}</style><script>if(self===top){document.getElementById("fb").remove()}else{top.location=self.location}</script><!--/sec--><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en" data-nopick data-blocks><head><meta charset="utf-8"><!--sec--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/8JdcPR9Ci2QDT7XwzFyVwQWPOhJmZ0SpEQQkOLYZa4=' 'sha256-wIOtMU0BZJosjHnYbzYWBft2EK9cnS4dh4hqfq6HXZ8='; frame-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'"><style id="fb">html{display:none}</style><script>if(self===top){document.getElementById("fb").remove()}else{top.location=self.location}</script><!--/sec--><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Yes Coach! connector for Claude</title>
 <link rel="icon" type="image/png" href="icon-192.png">
+<script src="i18n.js"></script>
 <style>
 :root { --bg: #fff; --ink: #26358f; --soft: #56619f; --line: #c4c9e6; --card: #f4f5fc; color-scheme: light; }
 @media (prefers-color-scheme: dark) { :root { --bg: #10142b; --ink: #e3e6fa; --soft: #a1a8d4; --line: #333b6b; --card: #181d3d; color-scheme: dark; } }
@@ -9,68 +10,84 @@ main { max-width: 40rem; margin: 0 auto; padding: 2rem max(16px, env(safe-area-i
 h1, h2 { font-family: "Arial Narrow", "Roboto Condensed", sans-serif; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.15; }
 h2 { font-size: 1.1rem; margin-top: 2rem; }
 p, li { color: var(--soft); } a { color: var(--ink); }
+#langs a { display: inline-block; padding: 0.6rem 0; margin-right: 0.9rem; } #langs a[aria-current] { font-weight: 700; text-decoration: none; }
 code { background: var(--card); border: 1px solid var(--line); padding: 0.1rem 0.35rem; overflow-wrap: anywhere; color: var(--ink); }
 table { border-collapse: collapse; width: 100%; } td, th { border-top: 1px solid var(--line); padding: 0.4rem 0.5rem 0.4rem 0; text-align: left; vertical-align: top; color: var(--soft); } th { color: var(--ink); }
-</style></head><body><main>
-<p><a href="./">‹ Yes Coach!</a></p>
-<h1>Yes Coach! connector for Claude</h1>
-<p>Connect your own Claude to your Yes Coach! account. Claude can read your plan, your logged sessions and your notes, change your plan, and log what you eat, so you can ask "what is my training plan today?", "make Thursday lighter on the shoulder" or say "2 slices of bread with egg, cheese and mustard" and see it in the app straight away.</p>
+</style></head><body><main><p><a href="./">‹ Yes Coach!</a></p>
+<p id="langs" translate="no" hidden></p>
+<h1 data-t>Yes Coach! connector for Claude</h1>
+<p data-t>Connect your own Claude to your Yes Coach! account. Claude can read your plan, your logged sessions and your notes, change your plan, and log what you eat, so you can ask "what is my training plan today?", "make Thursday lighter on the shoulder" or say "2 slices of bread with egg, cheese and mustard" and see it in the app straight away.</p>
 
-<h2>What you need</h2>
-<ul><li>A Yes Coach! account (<a href="./">create one</a>, free).</li>
-<li>A Claude account. Free, Pro and Max add the connector themselves (Free allows one custom connector). On Team and Enterprise, an Owner adds it once for the organization and each member then connects with their own Yes Coach! login.</li></ul>
+<h2 data-t>What you need</h2>
+<ul><li data-t>A Yes Coach! account (<a href="./">create one</a>, free).</li>
+<li data-t>A Claude account. Free, Pro and Max add the connector themselves (Free allows one custom connector). On Team and Enterprise, an Owner adds it once for the organization and each member then connects with their own Yes Coach! login.</li></ul>
 
-<h2>Connect</h2>
+<h2 data-t>Connect</h2>
 <ol>
-<li>In Claude, open <b>Customize</b>, then <b>Connectors</b>, then <b>Add custom connector</b>.</li>
-<li>Name: <code>Yes Coach!</code>. Server URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. If asked how Claude identifies itself, choose <b>Register automatically</b>.</li>
-<li>Click <b>Add</b>, then <b>Connect</b>. A Yes Coach! page opens. Sign in with your Yes Coach! email and password.</li>
-<li>Read what the app may do, then click <b>Allow</b>.</li>
-<li>Ask Claude: "What is in my Yes Coach! plan?"</li>
+<li data-t>In Claude, open <b>Customize</b>, then <b>Connectors</b>, then <b>Add custom connector</b>.</li>
+<li data-t>Name: <code>Yes Coach!</code>. Server URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. If asked how Claude identifies itself, choose <b>Register automatically</b>.</li>
+<li data-t>Click <b>Add</b>, then <b>Connect</b>. A Yes Coach! page opens. Sign in with your Yes Coach! email and password.</li>
+<li data-t>Read what the app may do, then click <b>Allow</b>.</li>
+<li data-t>Ask Claude: "What is in my Yes Coach! plan?"</li>
 </ol>
-<p>In Claude Code: <code>claude mcp add --transport http yes-coach https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code></p>
+<p data-t>In Claude Code: <code>claude mcp add --transport http yes-coach https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code></p>
 
-<h2>What Claude can do</h2>
+<h2 data-t>What Claude can do</h2>
 <table>
-<tr><th>Tool</th><th>What it does</th></tr>
-<tr><td>Get overview</td><td>Your profile, weekly schedule, training days and when each was last trained, the day the app offers next, last sessions, notes waiting.</td></tr>
-<tr><td>Get training plan</td><td>Every training day with exercises, sets, reps, starting load, rest and notes.</td></tr>
-<tr><td>List exercises</td><td>Your exercises and how each is counted (kg, machine pin, bodyweight, assisted, minutes).</td></tr>
-<tr><td>Get logged sessions</td><td>Your logged sets per session, newest first, optionally between two dates.</td></tr>
-<tr><td>Add sets to the log</td><td>Adds done sets to a day, for one exercise or a whole workout you tell it, for when something was not logged or was logged under the wrong exercise. Sets cannot be edited afterwards.</td></tr>
-<tr><td>Remove sets from the log</td><td>Takes sets out of a day's log, by set or all sets of one exercise. They leave your history and Progress.</td></tr>
-<tr><td>Get exercise history</td><td>How one exercise went over time: best working set per session.</td></tr>
-<tr><td>Get notes</td><td>Notes you wrote during sessions.</td></tr>
-<tr><td>Create exercise</td><td>Adds an exercise that is not in your list yet.</td></tr>
-<tr><td>Save training day</td><td>Creates a training day or replaces the exercise list of an existing one.</td></tr>
-<tr><td>Edit training day</td><td>Changes one day without sending it whole: rename it, add, remove, replace or change an exercise. The rest of the day stays. The answer holds the day as it was, so the change can be undone.</td></tr>
-<tr><td>Set weekly schedule</td><td>Chooses which days are in the week and when. The app keeps your previous schedule so you can undo it, and Claude gets it back too.</td></tr>
-<tr><td>Answer note</td><td>Writes a reply under one of your notes.</td></tr>
-<tr><td>Search foods</td><td>Finds foods in the Dutch (NEVO) and international (USDA) tables the app uses, with nutrients per 100 g and the portions each comes in, such as a slice or a piece.</td></tr>
-<tr><td>Get food day</td><td>What you ate on one day, the day's totals and your daily targets. Entries you noted with "I ate something" show up as still to fill in, so you can ask Claude what you forgot.</td></tr>
-<tr><td>Log meals</td><td>Saves meals to your food log. Claude picks the foods and amounts; the app reads calories, protein, carbs and fat from its own tables, so Claude does not make the numbers up. A meal with several foods is one entry with its items inside. Foods you log are remembered, so the next "kaas" finds your cheese first.</td></tr>
-<tr><td>Get my foods</td><td>The foods you logged before, most used first, with the words you use for them and your own portion sizes, plus the meals you saved.</td></tr>
-<tr><td>Save custom food</td><td>Saves a food that is not in the tables, such as something home-made or a branded product, with the calories, protein, carbs and fat per 100 g or 100 ml from its package. Claude asks you for those numbers; it does not guess them. The food then comes first in searches and can be logged by grams or portion. You can also create one yourself in the app, under Food.</td></tr>
-<tr><td>Save my food</td><td>Remembers which food you mean by a word, and your own portion sizes (your slice of bread is 40 g, for example). Claude uses them the next time.</td></tr>
-<tr><td>Save meal</td><td>Saves a meal you eat often, from what you tell Claude or from something you already logged, so you can log it again with one tap or by name.</td></tr>
-<tr><td>Remove saved food or meal</td><td>Forgets a remembered food or removes a saved meal, when you ask. Entries already in your food log stay.</td></tr>
-<tr><td>Remove food entry</td><td>Removes one entry from your food log, when you ask or when Claude logged it by mistake.</td></tr>
+<tr><th data-t>Tool</th><th data-t>What it does</th></tr>
+<tr><td>Get overview</td><td data-t>Your profile, weekly schedule, training days and when each was last trained, the day the app offers next, last sessions, notes waiting.</td></tr>
+<tr><td>Get training plan</td><td data-t>Every training day with exercises, sets, reps, starting load, rest and notes.</td></tr>
+<tr><td>List exercises</td><td data-t>Your exercises and how each is counted (kg, machine pin, bodyweight, assisted, minutes).</td></tr>
+<tr><td>Get logged sessions</td><td data-t>Your logged sets per session, newest first, optionally between two dates.</td></tr>
+<tr><td>Add sets to the log</td><td data-t>Adds done sets to a day, for one exercise or a whole workout you tell it, for when something was not logged or was logged under the wrong exercise. Sets cannot be edited afterwards.</td></tr>
+<tr><td>Remove sets from the log</td><td data-t>Takes sets out of a day's log, by set or all sets of one exercise. They leave your history and Progress.</td></tr>
+<tr><td>Get exercise history</td><td data-t>How one exercise went over time: best working set per session.</td></tr>
+<tr><td>Get notes</td><td data-t>Notes you wrote during sessions.</td></tr>
+<tr><td>Create exercise</td><td data-t>Adds an exercise that is not in your list yet.</td></tr>
+<tr><td>Save training day</td><td data-t>Creates a training day or replaces the exercise list of an existing one.</td></tr>
+<tr><td>Edit training day</td><td data-t>Changes one day without sending it whole: rename it, add, remove, replace or change an exercise. The rest of the day stays. The answer holds the day as it was, so the change can be undone.</td></tr>
+<tr><td>Set weekly schedule</td><td data-t>Chooses which days are in the week and when. The app keeps your previous schedule so you can undo it, and Claude gets it back too.</td></tr>
+<tr><td>Answer note</td><td data-t>Writes a reply under one of your notes.</td></tr>
+<tr><td>Search foods</td><td data-t>Finds foods in the Dutch (NEVO) and international (USDA) tables the app uses, with nutrients per 100 g and the portions each comes in, such as a slice or a piece.</td></tr>
+<tr><td>Get food day</td><td data-t>What you ate on one day, the day's totals and your daily targets. Entries you noted with "I ate something" show up as still to fill in, so you can ask Claude what you forgot.</td></tr>
+<tr><td>Log meals</td><td data-t>Saves meals to your food log. Claude picks the foods and amounts; the app reads calories, protein, carbs and fat from its own tables, so Claude does not make the numbers up. A meal with several foods is one entry with its items inside. Foods you log are remembered, so the next "kaas" finds your cheese first.</td></tr>
+<tr><td>Get my foods</td><td data-t>The foods you logged before, most used first, with the words you use for them and your own portion sizes, plus the meals you saved.</td></tr>
+<tr><td>Save custom food</td><td data-t>Saves a food that is not in the tables, such as something home-made or a branded product, with the calories, protein, carbs and fat per 100 g or 100 ml from its package. Claude asks you for those numbers; it does not guess them. The food then comes first in searches and can be logged by grams or portion. You can also create one yourself in the app, under Food.</td></tr>
+<tr><td>Save my food</td><td data-t>Remembers which food you mean by a word, and your own portion sizes (your slice of bread is 40 g, for example). Claude uses them the next time.</td></tr>
+<tr><td>Save meal</td><td data-t>Saves a meal you eat often, from what you tell Claude or from something you already logged, so you can log it again with one tap or by name.</td></tr>
+<tr><td>Remove saved food or meal</td><td data-t>Forgets a remembered food or removes a saved meal, when you ask. Entries already in your food log stay.</td></tr>
+<tr><td>Remove food entry</td><td data-t>Removes one entry from your food log, when you ask or when Claude logged it by mistake.</td></tr>
 </table>
-<p>Claude usually asks you before it changes anything, depending on your Claude settings.</p>
+<p data-t>Claude usually asks you before it changes anything, depending on your Claude settings.</p>
 
-<h2>What it can not do</h2>
-<ul><li>Edit a set you logged, or delete a whole session. It can remove a set and add the right one.</li>
-<li>Delete your plan, exercises or account, or touch your feedback tickets: the connector has no tool for that. Food entries and sets are what it can remove, one at a time. The database also blocks deleting rows for connected apps.</li>
-<li>Be read only. What you allow is everything listed on the sign-in page, including replacing the exercises in a training day.</li></ul>
+<h2 data-t>What it can not do</h2>
+<ul><li data-t>Edit a set you logged, or delete a whole session. It can remove a set and add the right one.</li>
+<li data-t>Delete your plan, exercises or account, or touch your feedback tickets: the connector has no tool for that. Food entries and sets are what it can remove, one at a time. The database also blocks deleting rows for connected apps.</li>
+<li data-t>Be read only. What you allow is everything listed on the sign-in page, including replacing the exercises in a training day.</li></ul>
 
-<h2>Disconnect</h2>
-<p>In Yes Coach!: Settings, Connected AI apps, Disconnect. The app loses access straight away. You can also remove the connector in Claude.</p>
+<h2 data-t>Disconnect</h2>
+<p data-t>In Yes Coach!: Settings, Connected AI apps, Disconnect. The app loses access straight away. You can also remove the connector in Claude.</p>
 
-<h2>Privacy</h2>
-<p>What Claude reads is sent to Claude and handled under Anthropic's terms. Yes Coach! stores nothing extra for the connector. See the <a href="privacy.html">privacy page</a>.</p>
+<h2 data-t>Privacy</h2>
+<p data-t>What Claude reads is sent to Claude and handled under Anthropic's terms. Yes Coach! stores nothing extra for the connector. See the <a href="privacy.html">privacy page</a>.</p>
 
-<h2>Help</h2>
-<p>Something not working? Write to <span id="contact"></span>, or use the Feedback tab in the app.</p>
+<h2 data-t>Help</h2>
+<p data-t>Something not working? Write to <span id="contact"></span>, or use the Feedback tab in the app.</p>
 <script src="config.js"></script>
-<script>document.getElementById('contact').textContent = (window.YC_CONFIG && window.YC_CONFIG.contactEmail) || 'the app owner';</script>
+<script>
+(function () {
+  var fill = function () { document.getElementById('contact').textContent = (window.YC_CONFIG && window.YC_CONFIG.contactEmail) || 'the app owner'; };
+  fill(); document.addEventListener('yc-i18n', fill);
+  var I = window.YC_I18N, box = document.getElementById('langs');
+  if (!I || !box) return;
+  box.hidden = false;
+  I.langs.forEach(function (l) {
+    var a = document.createElement('a');
+    a.href = '#'; a.lang = l.code; a.textContent = l.name;
+    if (l.code === I.current()) a.setAttribute('aria-current', 'true');
+    a.addEventListener('click', function (e) { e.preventDefault(); I.set(l.code); });
+    box.append(a, ' ');
+  });
+})();
+</script>
 </main></body></html>

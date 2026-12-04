@@ -17,8 +17,9 @@ sync_plancheck.sync()
 head = '''<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png?v=3">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=3">
+<meta name="theme-color" content="#10142b" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#26358f">
-<script>try{var t=JSON.parse(localStorage.getItem('yc-theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=JSON.parse(localStorage.getItem('yc-theme'));if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.content=t==='dark'?'#10142b':'#26358f';m.removeAttribute('media')})}}catch(e){}</script>
 <script src="i18n.js?v=@V@"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Yes Coach">
@@ -87,7 +88,7 @@ def harden(html, connect, cap=False):
     html = re.sub(r'<!--sec-->.*?<!--/sec-->', '', html, flags=re.S)
     scripts = [m.group(1) for m in re.finditer(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', html + GUARD, re.S)]
     hashes = ' '.join("'sha256-%s'" % base64.b64encode(hashlib.sha256(t.encode()).digest()).decode() for t in scripts)
-    policy = "default-src 'none'; script-src 'self' %s%s; frame-src%s; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src %s; base-uri 'none'; object-src 'none'; form-action 'self'" % (hashes, CF, CF or " 'none'", "'self' " + SB + " " + SB.replace('https://', 'wss://') + CF if connect else "'none'")
+    policy = "default-src 'none'; script-src 'self' %s%s; frame-src%s; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src %s; base-uri 'none'; object-src 'none'; form-action 'self'" % (hashes, CF, CF or " 'none'", "'self' " + SB + " " + SB.replace('https://', 'wss://') + CF if connect else "'self'")
     block = '<!--sec--><meta http-equiv="Content-Security-Policy" content="%s">%s<!--/sec-->' % (policy, GUARD)
     return once(html, '<meta charset="utf-8">', '<meta charset="utf-8">' + block)
 out = harden(out, True, True)

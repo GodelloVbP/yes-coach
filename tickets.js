@@ -1,4 +1,4 @@
-// Feedback & Requests: a tab where users send a bug, an idea or feedback, follow it, and get told when it is done.
+// Feedback: a tab where users send a bug, an idea or feedback, follow it, and get told when it is done.
 // The owner sees and answers every ticket in the same tab. Web only: it needs the account (window.YC_API from web.js).
 // Everything a user typed is shown with textContent, never as HTML.
 (() => {
