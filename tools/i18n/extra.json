@@ -11171,18 +11171,25 @@
   "es": "El enlace de tu correo de confirmación inicia tu sesión. Un enlace ya usado o caducado lo dice, con un botón para volver a enviar el correo. La pantalla de nueva contraseña ya no se queda colgada.",
   "it": "Il link nell’email di conferma ti fa accedere subito. Un link già usato o scaduto lo dice, con un pulsante per inviare di nuovo l’email. La schermata della nuova password non si blocca più."
  },
- "Exercise names are translated by default in German, French, Spanish and Italian; Dutch keeps the English names. Your own choice under Languages still wins. German says Training everywhere.": {
-  "nl": "Oefeningsnamen worden standaard vertaald in het Duits, Frans, Spaans en Italiaans; het Nederlands houdt de Engelse namen. Je eigen keuze bij Talen gaat nog steeds voor.",
-  "de": "Übungsnamen werden auf Deutsch, Französisch, Spanisch und Italienisch jetzt standardmäßig übersetzt; Niederländisch behält die englischen Namen. Deine eigene Wahl unter Sprachen gilt weiterhin. Auf Deutsch heißt es jetzt überall Training.",
-  "fr": "Les noms d’exercices sont traduits par défaut en allemand, français, espagnol et italien ; le néerlandais garde les noms anglais. Ton propre choix dans Langues reste prioritaire.",
-  "es": "Los nombres de los ejercicios se traducen por defecto en alemán, francés, español e italiano; el neerlandés mantiene los nombres en inglés. Tu propia elección en Idiomas sigue mandando.",
-  "it": "I nomi degli esercizi sono tradotti di default in tedesco, francese, spagnolo e italiano; l’olandese mantiene i nomi inglesi. La tua scelta in Lingue vale sempre."
- },
  "Feedback speaks as one person, and the home page shows the app as it is now.": {
   "nl": "Feedback spreekt als één persoon, en de startpagina laat de app zien zoals hij nu is.",
   "de": "Feedback spricht als eine Person, und die Startseite zeigt die App, wie sie jetzt ist.",
   "fr": "Les retours parlent d’une seule voix, et la page d’accueil montre l’appli telle qu’elle est aujourd’hui.",
   "es": "Comentarios habla como una sola persona, y la página de inicio muestra la app tal como es ahora.",
   "it": "Feedback parla come una sola persona, e la pagina iniziale mostra l’app com’è adesso."
+ },
+ "In German the app now says Training everywhere instead of mixing in Workout.": {
+  "nl": "In het Duits zegt de app nu overal Training in plaats van soms Workout.",
+  "de": "Auf Deutsch heißt es jetzt überall Training statt mal Training, mal Workout.",
+  "fr": "En allemand, l’appli dit maintenant partout Training au lieu de mélanger avec Workout.",
+  "es": "En alemán la app dice ahora Training en todas partes, sin mezclarlo con Workout.",
+  "it": "In tedesco l’app ora dice ovunque Training invece di alternarlo con Workout."
+ },
+ "Exercise search works in your language: Brust, Kreuzheben, chest and deadlift all find the right exercises, with or without accents.": {
+  "nl": "Oefeningen zoeken werkt in je eigen taal: borst, schouders, chest en deadlift vinden allemaal de juiste oefeningen, met of zonder accenten.",
+  "de": "Die Übungssuche funktioniert auf Deutsch: Brust, Kreuzheben, chest und deadlift finden alle die richtigen Übungen, mit oder ohne Umlaute.",
+  "fr": "La recherche d’exercices marche dans ta langue : pectoraux, soulevé de terre, chest et deadlift trouvent tous les bons exercices, avec ou sans accents.",
+  "es": "La búsqueda de ejercicios funciona en tu idioma: pecho, peso muerto, chest y deadlift encuentran los ejercicios correctos, con o sin tildes.",
+  "it": "La ricerca degli esercizi funziona nella tua lingua: petto, stacco, chest e deadlift trovano tutti gli esercizi giusti, con o senza accenti."
  }
 }

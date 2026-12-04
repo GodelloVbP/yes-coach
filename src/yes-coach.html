@@ -2039,6 +2039,14 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     return date + '~' + tpl;
   };
   const exName = (id) => (S.exercises[id] ? S.exercises[id].name : id.replace(/-/g, ' '));
+  // exercise search matches the English words and the ones on screen, accents and ß ignored: "brust", "Kreuzheben" and "deadlift" all work in German
+  const foldQ = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
+  const exHay = (name, parts) => {
+    const I = window.YC_I18N, out = [name];
+    if (I && I.exAlt) out.push(I.exAlt(name) || '');
+    parts.forEach((p) => { if (!p) return; out.push(p); if (I && I.t) String(p).split(/,\s*|\s*·\s*/).forEach((x) => out.push(I.t(x) || '')); });
+    return foldQ(out.join(' '));
+  };
   const isDone = (st) => st && st.done !== false;
   const hasDone = (s) => Object.values((s && s.sets) || {}).some(isDone);
   const showRir = () => !!(S.root && S.root.settings && S.root.settings.show_rir);
@@ -2162,7 +2170,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   [$('#mark'), $('#mark2')].forEach((m) => m.addEventListener('click', () => { setView('home'); window.scrollTo({ top: 0 }); }));
   // ---- Home: the logo, how many people use Yes Coach!, and what changed lately (newest first)
   const CHANGELOG = [
-    ['4 Dec 2026', "Opens with no signal", ["If you opened the app online before, it now opens with no signal: it shows your training and keeps the sets you log until the signal is back. Online it always loads the newest version first.", "Opening the link in your confirmation email signs you in. A link that was used already or has expired says so, with a button to send the email again. The new-password screen no longer gets stuck.", "Exercise names are translated by default in German, French, Spanish and Italian; Dutch keeps the English names. Your own choice under Languages still wins. German says Training everywhere.", "Feedback speaks as one person, and the home page shows the app as it is now."]],
+    ['4 Dec 2026', "Opens with no signal", ["If you opened the app online before, it now opens with no signal: it shows your training and keeps the sets you log until the signal is back. Online it always loads the newest version first.", "Opening the link in your confirmation email signs you in. A link that was used already or has expired says so, with a button to send the email again. The new-password screen no longer gets stuck.", "Exercise search works in your language: Brust, Kreuzheben, chest and deadlift all find the right exercises, with or without accents.", "In German the app now says Training everywhere instead of mixing in Workout.", "Feedback speaks as one person, and the home page shows the app as it is now."]],
     ['4 Dec 2026', "Easier to use, on every screen", ["With a keyboard or screen reader the menu says which page you are on, every page has a heading, and Skip to content jumps past the menu.", "More contrast in light mode, bigger touch targets for the workout date, reps, weights and links, and menu labels that fit on narrow phones.", "One + Note button per exercise, for this workout or every workout. Reps, next-day labels and plan suggestions are translated as whole sentences, and the iPhone status bar follows your theme."]],
     ['4 Dec 2026', "Your unsent sets stay yours", ["Sets that are not sent yet belong to the account that logged them. Signing in as someone else on the same phone never sends them to that account.", "Sign out warns when sets are not saved yet. If you get signed out, a bar says so, and Sign in brings you back without losing them.", "Sign-in no longer hangs on a bad connection, and a wrong password offers Forgot password?"]],
     ['4 Dec 2026', "Faster on a long log", ["Ticking a set, opening Progress and opening Settings take much less time.", "Food loads its tables before you search. If they do not load, Try again asks once more."]],
@@ -5314,12 +5322,12 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
         });
         it.append(main, go);
         list.append(it);
-        items.push({ el: it, g, hay: [r.name, r.group, r.primary, r.secondary, r.equipment, r.desc].join(' ').toLowerCase() });
+        items.push({ el: it, g, hay: exHay(r.name, [r.group, r.primary, r.secondary, r.equipment, r.desc]) });
       });
     });
     list.append(empty);
     const apply = () => {
-      const terms = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+      const terms = foldQ(search.value).split(/\s+/).filter(Boolean);
       const per = {};
       let n = 0;
       items.forEach((it) => {
@@ -6254,7 +6262,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
         if (open) enter(det);
       });
       box.append(b, det);
-      const item = { r, row: b, det, head, hay: [r.name, r.group, r.tab, r.primary, r.secondary, r.equipment].join(' ').toLowerCase() };
+      const item = { r, row: b, det, head, hay: exHay(r.name, [r.group, r.tab, r.primary, r.secondary, r.equipment]) };
       if (head) head.items.push(item);
       xlItems.push(item);
     });
@@ -6266,7 +6274,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     box.append(empty, more);
   };
   const filterXl = () => {
-    const terms = $('#xl-search').value.toLowerCase().split(/\s+/).filter(Boolean);
+    const terms = foldQ($('#xl-search').value).split(/\s+/).filter(Boolean);
     let n = 0;
     xlItems.forEach((it) => {
       const ok = (XL.tab === 'All' || it.r.tab === XL.tab) && terms.every((t) => it.hay.includes(t));
