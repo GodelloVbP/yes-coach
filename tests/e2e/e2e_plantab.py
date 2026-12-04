@@ -25,7 +25,7 @@ def cfg(page, **lists):
         t = r.fetch().text()
         for k, v in lists.items(): t = re.sub(k + r": \[[^\]]*\]", '%s: [%s]' % (k, v), t, count=1)
         r.fulfill(status=200, content_type='application/javascript', body=t)
-    page.route('**/config.js', fix)
+    page.route('**/config.js*', fix)
     page.goto(BASE); page.wait_for_selector('#today-card', timeout=8000)
 
 def to_plan(page):
