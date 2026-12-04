@@ -169,7 +169,7 @@ try:
             page.click('#wk-rows .wk-blk[data-date="2026-11-30"]'); page.wait_for_selector('#wk-sheet .wk-repeat', timeout=8000)
             page.click('#wk-sheet .wk-repeat')
             page.wait_for_selector('#f-bench_1-load', state='visible', timeout=8000)
-            check('a new workout starts today with the same exercises', page.locator('.ex:not(.off)').count() == 1 and 'Bench press' in page.inner_text('#session') and page.locator('.set:not(.set-head)').count() == 3, page.locator('.set:not(.set-head)').count())
+            check('a new workout starts today with the same exercises', page.locator('.ex:not(.off)').count() == 1 and 'bench press' in page.inner_text('#session').lower() and page.locator('.set:not(.set-head)').count() == 3, page.locator('.set:not(.set-head)').count())
             check('named like the day it repeats', 'push day' in page.inner_text('#sb-day').lower(), page.inner_text('#sb-day'))
         errs = session(pw, be, ALICE, s6, width=390, clock=CLOCK); check('no page errors (repeat)', not errs, errs)
 

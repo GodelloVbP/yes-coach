@@ -5,7 +5,7 @@ HERE = pathlib.Path(__file__).parent
 build = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%MZ')  # sent along with every ticket
 ver = re.sub(r'\D', '', build)  # ?v= on every local script, style, table and dictionary: a new release is new addresses, so old and new files never mix
 src = (HERE / 'src' / 'yes-coach.html').read_text()
-brand = re.search(r'<h1 class="brand">.*?</h1>', src, re.S).group(0)
+brand = re.search(r'<div class="brand">.*?</div>', src, re.S).group(0).replace('<div class="brand">', '<h1 class="brand">').replace('</div>', '</h1>')  # the sign-in page is its own page: the logo is its h1
 # the exercise library as a file of its own, for the connector's plan check (it cannot read the page)
 import json, sys
 _lib = json.loads(re.search(r'const LIB = (\[.*?\]);\n', src).group(1))
@@ -23,7 +23,8 @@ head = '''<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=3">
 <meta name="theme-color" content="#10142b" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#26358f">
-<script>try{var t=JSON.parse(localStorage.getItem('yc-theme'));if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.content=t==='dark'?'#10142b':'#26358f';m.removeAttribute('media')})}}catch(e){}</script>
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>try{var t=JSON.parse(localStorage.getItem('yc-theme')),d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').content=d?'black':'default';if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.content=t==='dark'?'#10142b':'#26358f';m.removeAttribute('media')})}}catch(e){}</script>
 <script src="i18n.js?v=@V@"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Yes Coach">

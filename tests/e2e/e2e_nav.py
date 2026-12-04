@@ -9,7 +9,7 @@ FIT = """() => [...document.querySelectorAll('.mainnav .tab:not([hidden]):not(.t
   const s = t.querySelector('span'); const r = document.createRange(); r.selectNodeContents(s);
   return { label: s.textContent.trim(), text: r.getBoundingClientRect().width, tab: t.getBoundingClientRect().width }; })"""
 for lang in ('en', 'nl', 'de', 'fr', 'es', 'it'):
-    for w in (360, 390, 430):
+    for w in (320, 360, 390, 430):
         def run(page):
             page.wait_for_selector('#tab-feedback:not([hidden])', state='attached'); page.wait_for_timeout(500)
             t = page.evaluate(FIT)
@@ -23,7 +23,7 @@ def en(page):
     check('Feedback label', page.inner_text('#tab-feedback span').strip().lower() == 'feedback')
     check('the tab is named by its visible text, for a screen reader and voice control', page.get_attribute('#tab-feedback', 'aria-label') is None)
     page.click('#tab-feedback'); page.wait_for_selector('#tk', state='visible')
-    check('one tap opens the request form', page.get_attribute('#tab-feedback', 'aria-selected') == 'true' and page.is_visible('#tk'))
+    check('one tap opens the request form', page.get_attribute('#tab-feedback', 'aria-current') == 'page' and page.is_visible('#tk'))
     check('the orange marker sits on Feedback', page.evaluate("getComputedStyle(document.querySelector('#tab-feedback'), '::after').content") != 'none')
 errs = session(pw, Backend(), ALICE, en, width=390); check('no page errors', not errs, errs)
 check('nothing left the machine', not EXTERNAL, EXTERNAL[:3])

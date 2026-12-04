@@ -16,9 +16,10 @@
   --line: #c4c9e6;       /* decorative rules only */
   --faint: #eceef8;
   --pop: #ff8a65;
+  --pop-text: #e5532a; /* orange as text on white: 3.7:1 (large text needs 3) */
   --on-pop: #26358f;
   --warn: #b3261e;
-  --good: #1f7a50;
+  --good: #1a6f47; /* 5.0:1 on its own 14% tint */
   --sbar: #ffffff;
   --logo-bar: #26358f;
   --c-back: #6f3aa8; --c-chest: #0b7285; --c-shoulders: #1f93a6; --c-arms: #9a6dd1; --c-legs: #2e7d5b; --c-core: #b0457a; --c-other: #5c6378;
@@ -33,7 +34,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #10142b; --paper: #10142b; --ink: #e3e6fa; --ink-soft: #a1a8d4; --ctl: #6873b6; --line: #333b6b; --faint: #1a2044;
-    --pop: #ff8a65; --on-pop: #10142b; --warn: #ff6b5e; --good: #4cc38a; --sbar: #1a2044; --logo-bar: #8f9cff;
+    --pop: #ff8a65; --pop-text: #ff8a65; --on-pop: #10142b; --warn: #ff6b5e; --good: #4cc38a; --sbar: #1a2044; --logo-bar: #8f9cff;
     --c-back: #c6a4f5; --c-chest: #4fd1e0; --c-shoulders: #9ee8f0; --c-arms: #e0c8ff; --c-legs: #6cc69a; --c-core: #f29ac4; --c-other: #a1a8d4;
     --on-g: #10142b; --flat: #f2b155;
     --blk-a: #161b3a; --blk-b: #1f1a33;
@@ -42,7 +43,7 @@
 }
 :root[data-theme="dark"] {
   --bg: #10142b; --paper: #10142b; --ink: #e3e6fa; --ink-soft: #a1a8d4; --ctl: #6873b6; --line: #333b6b; --faint: #1a2044;
-  --pop: #ff8a65; --on-pop: #10142b; --warn: #ff6b5e; --good: #4cc38a; --sbar: #1a2044; --logo-bar: #8f9cff;
+  --pop: #ff8a65; --pop-text: #ff8a65; --on-pop: #10142b; --warn: #ff6b5e; --good: #4cc38a; --sbar: #1a2044; --logo-bar: #8f9cff;
   --c-back: #c6a4f5; --c-chest: #4fd1e0; --c-shoulders: #9ee8f0; --c-arms: #e0c8ff; --c-legs: #6cc69a; --c-core: #f29ac4; --c-other: #a1a8d4;
   --on-g: #10142b; --flat: #f2b155;
   --blk-a: #161b3a; --blk-b: #1f1a33;
@@ -110,7 +111,7 @@ html { scroll-padding-top: calc(var(--stick-h, 56px) + 0.75rem); scrollbar-gutte
 .mark { width: 34px; height: 26px; flex: none; }
 @media (max-width: 439px) { .mark { width: 28px; height: 22px; } .ab-in { gap: 0.625rem; } }
 .tab { background: none; border: 0; border-bottom: 3px solid transparent; min-height: 44px; padding: 0 0.125rem; font-size: var(--t3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; }
-.tab[aria-selected="true"], .tab[aria-pressed="true"], .tab[aria-checked="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.tab[aria-selected="true"], .tab[aria-current="page"], .tab[aria-pressed="true"], .tab[aria-checked="true"] { color: var(--ink); border-bottom-color: var(--ink); }
 
 /* ---- main navigation: a bottom bar on phones, a sidebar on wide screens. One angled frame primitive for everything that is a rectangle in the app's style. ---- */
 :root { --nav-h: 52px; --nav-safe: calc(env(safe-area-inset-bottom, 0px) * 0.5); --side-w: 15rem; } /* half the home-indicator space is enough under the buttons */
@@ -124,9 +125,10 @@ html { scroll-padding-top: calc(var(--stick-h, 56px) + 0.75rem); scrollbar-gutte
 .mainnav .tab { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: var(--nav-h); padding: 0 0.125rem; border: 0; font-size: 0.8125rem; letter-spacing: 0.05em; font-weight: 700; color: var(--ink-soft); isolation: isolate; }
 /* six entries share the bar: the labels shrink with the screen so the longest words (Fortschritt, Entraînement) still fit */
 @media (max-width: 63.99rem) { .mainnav .tab { font-size: clamp(0.625rem, 2.7vw, 0.8125rem); letter-spacing: 0.02em; } }
+@media (max-width: 339px) { .mainnav .tab { font-size: 0.5625rem; letter-spacing: 0; } } /* 320 px: French, Italian and German labels stay inside their tab */
 .mainnav .tab svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.mainnav .tab[aria-selected="true"], .mainnav .tab.in-more { color: var(--ink); }
-.mainnav .tab[aria-selected="true"]::after, .mainnav .tab.in-more::after { content: ''; position: absolute; top: -2px; left: 22%; right: 22%; height: 2px; background: var(--pop); transform: skewX(-14deg); }
+.mainnav .tab[aria-current="page"], .mainnav .tab.in-more { color: var(--ink); }
+.mainnav .tab[aria-current="page"]::after, .mainnav .tab.in-more::after { content: ''; position: absolute; top: -2px; left: 22%; right: 22%; height: 2px; background: var(--pop); transform: skewX(-14deg); }
 .tab-sub { display: none !important; }
 .nav-dot { display: none; position: absolute; top: 9px; left: calc(50% + 9px); width: 10px; height: 10px; border-radius: 50%; background: var(--pop); border: 2px solid var(--paper); }
 .mainnav:has(#tab-feedback.tk-dot) .nav-dot { display: block; }
@@ -141,7 +143,7 @@ body:not(.in-session) .restbar { bottom: calc(var(--nav-h) + var(--nav-safe)); p
   .nav-mark { display: inline-flex; align-self: flex-start; margin: 0 0 16px 4px; }
   .mainnav .tab { flex: none; flex-direction: row; justify-content: flex-start; gap: 14px; width: 100%; min-height: 48px; padding: 0 20px; font-size: 1.125rem; text-align: left; }
   .mainnav .tab::after { display: none !important; }
-  .mainnav .tab[aria-selected="true"]::before, .mainnav .tab.in-more::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(-14deg); background: var(--faint); border: 2px solid var(--ink); }
+  .mainnav .tab[aria-current="page"]::before, .mainnav .tab.in-more::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(-14deg); background: var(--faint); border: 2px solid var(--ink); }
   .nav-dot { top: 12px; left: 38px; }
   body .restbar, body:not(.in-session) .restbar { left: var(--side-w); bottom: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
 }
@@ -247,7 +249,7 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 @media (max-width: 430px) { .sb-back-t { display: none; } .sb-back { min-width: 44px; font-size: var(--t4); line-height: 1; } }
 .sb-mid { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.5rem; }
 .sb-day { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
-.sb-date { flex: none; min-height: 32px; padding: 0 0.625rem; border: 2px solid var(--ctl); border-radius: 999px; background: none; color: var(--ink); font-size: var(--t2); font-weight: 700; letter-spacing: 0.04em; cursor: pointer; white-space: nowrap; }
+.sb-date { flex: none; min-height: 44px; padding: 0 0.625rem; border: 2px solid var(--ctl); border-radius: 999px; background: none; color: var(--ink); font-size: var(--t2); font-weight: 700; letter-spacing: 0.04em; cursor: pointer; white-space: nowrap; }
 .sb-date.past { border-color: var(--ink); background: var(--faint); }
 .sb-count { flex: none; font-size: var(--t3); font-weight: 700; font-variant-numeric: tabular-nums; min-width: 2.75rem; text-align: right; }
 .sb-count.rest { color: var(--ink); }
@@ -373,7 +375,8 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 .ex-stick-t { display: none; width: 100%; box-sizing: border-box; min-height: 5.5rem; max-height: 50vh; resize: vertical; font: inherit; font-size: var(--t3); line-height: 1.45; color: var(--ink); background: transparent; border: 0; padding: 0.75rem; }
 .ex-stick.on .ex-stick-t { display: block; }
 .ex-stick-t:focus { outline: 2px solid var(--ink); outline-offset: -2px; }
-.ex-stick-add { min-height: 44px; padding: 0; font-size: var(--t2); }
+.ex-note-pick { display: flex; gap: 0.5rem; flex-wrap: wrap; padding-top: 0.5rem; }
+.ex-note-pick[hidden] { display: none; }
 /* which note belongs to what: orange = the exercise, every workout; outlined = the exercise, this workout only; solid blue = the whole workout */
 .nt-tag { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.375rem; font-size: var(--t1); font-weight: 600; color: var(--ink-soft); line-height: 1.3; }
 .nt-tag .chip { flex: none; }
@@ -411,6 +414,8 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 .fld:focus-within { border-bottom-color: var(--ink); box-shadow: 0 1px 0 var(--ink); }
 .fld input { font-family: var(--f-head); font-size: var(--t4); font-weight: 700; width: 2.6ch; max-width: 100%; min-width: 1.6ch; background: transparent; border: 0; color: var(--ink); padding: 0.25rem 0 0.125rem; font-variant-numeric: tabular-nums; appearance: textfield; -moz-appearance: textfield; }
 .fld input:focus { outline: none; }
+.set:not(.run) .fld input { min-width: 2.75rem; } /* the number itself is a 44 px target; its label already was */
+.note a.link, .hm-p a.link { display: inline-flex; align-items: center; min-height: 44px; }
 .fld input::placeholder { color: var(--ink-soft); font-family: var(--f-body); font-size: var(--t3); font-style: italic; font-weight: 500; opacity: 1; }
 .fld small { font-size: var(--t2); font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
 .fld.sug input { color: var(--ink-soft); font-weight: 600; }
@@ -821,6 +826,10 @@ body.typing .restbar { display: none; }
 .ex-effort .eff-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .ex-effort button.eff { min-height: 2.75rem; padding: 0 1rem; cursor: pointer; }
 .ex-effort button.eff[aria-pressed="true"] { background: var(--pop); color: var(--on-pop, #000); }
+.skip-link { position: absolute; left: 0.5rem; top: -4rem; z-index: 100; background: var(--bg); color: var(--ink); border: 2px solid var(--ink); padding: 0.75rem 1rem; min-height: 44px; font-weight: 700; }
+.skip-link:focus { top: 0.5rem; }
+body.signed-out .skip-link { display: none; }
+main:focus { outline: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .hm { padding-block: 0.75rem 3rem; display: flex; flex-direction: column; gap: 1rem; max-width: 64rem; }
 .hm .brand svg { width: min(100%, 20rem); }
@@ -840,7 +849,7 @@ body:not(.signed-out) .hm-bar { display: none; }
 .hm-hero .foot-row { width: 100%; }
 .hm-hero .skew.big { min-height: 64px; width: min(100%, 22rem); }
 .hm-h { display: flex; flex-direction: column; align-items: center; margin: 0.5rem 0 0; font-family: var(--f-head); font-weight: 800; text-transform: uppercase; font-size: clamp(2rem, 9vw, 3.5rem); line-height: 1.05; text-align: center; }
-.hm-h span:last-child { color: var(--pop); }
+.hm-h span:last-child { color: var(--pop-text); }
 .hm-shots { list-style: none; margin: 0.5rem 0; padding: 0 0 0.5rem; display: grid; grid-auto-flow: column; grid-auto-columns: min(72%, 17rem); gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; justify-content: start; }
 .hm-shots li { scroll-snap-align: center; }
 .hm-shots figure { margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
@@ -920,6 +929,7 @@ body.fin-open { overflow: hidden; }
 .pw-days { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.25rem 0.375rem; }
 .pw-days .pk-chip { min-width: 3.5rem; }
 .pw-mode { margin-top: -0.25rem; }
+.pw-mode-note { margin-top: -0.25rem; }
 .pw-set > .lab { margin-top: 0.5rem; }
 .pw-note { padding: 0.5rem 0.75rem; background: var(--faint); border-left: 3px solid var(--ctl); font-weight: 500; }
 .pw-board { display: flex; flex-direction: column; border-top: 2px solid var(--ink); }
@@ -1206,7 +1216,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
   .skew:not([disabled]):not(.pop):hover { background-color: var(--faint); }
   .pill:hover, .pk-chip:hover { border-color: var(--ink); }
   .pk-chip:not([aria-pressed="true"]):not([aria-checked="true"]):hover { background-color: var(--faint); }
-  .tab:not([aria-selected="true"]):not([aria-pressed="true"]):not([aria-checked="true"]):hover { color: var(--ink); border-bottom-color: var(--ctl); }
+  .tab:not([aria-selected="true"]):not([aria-current="page"]):not([aria-pressed="true"]):not([aria-checked="true"]):hover { color: var(--ink); border-bottom-color: var(--ctl); }
   .set-tog:hover, summary:hover, .mark-btn:hover, .sb-more:hover, .sb-back:hover { background-color: var(--hover); }
   .arrow:not(:disabled):hover { background-color: var(--faint); border-color: var(--ink); }
   .link:hover, .textbtn:hover { text-decoration-thickness: 2px; }
@@ -1254,6 +1264,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
 }
 </style>
 
+<a class="skip-link" href="#main" id="skip-link">Skip to content</a>
 <div class="stick" id="stick">
   <div class="savebar" id="savebar" hidden role="status" aria-live="polite"><div class="in"><span id="save-text"></span><button type="button" id="save-retry" hidden>Retry</button></div></div>
   <header class="appbar" id="appbar">
@@ -1287,18 +1298,19 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
 </div>
 <div class="resume in" id="resume" hidden><button type="button" class="resume-btn" id="resume-btn"><span id="resume-text"></span><b>Resume</b></button><button type="button" class="resume-fin" id="resume-fin">Finish workout</button></div>
 
-<nav class="mainnav" role="tablist" aria-label="View" id="tabs-nav">
+<nav class="mainnav" aria-label="View" id="tabs-nav">
     <button type="button" class="mark-btn nav-mark" id="mark2" aria-label="Yes Coach! home"><svg class="mark" viewBox="0 0 52 40" aria-hidden="true"><g transform="translate(8 0) skewX(-14)"><rect x="0" y="12" width="7" height="16" fill="var(--logo-bar)"/><rect x="9" y="2" width="9" height="36" fill="var(--logo-bar)"/><rect x="20" y="12" width="7" height="16" fill="#ff8a65"/><rect x="29" y="2" width="9" height="36" fill="var(--logo-bar)"/></g></svg></button>
-    <button class="tab" role="tab" type="button" id="tab-train" data-view="train" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg><span>Train</span></button>
-    <button class="tab" role="tab" type="button" id="tab-plan" data-view="plan" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Plan</span></button>
-    <button class="tab" role="tab" type="button" id="tab-progress" data-view="progress" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Progress</span></button>
-    <button class="tab" role="tab" type="button" id="tab-food" data-view="food" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg><span>Food</span></button>
-    <button class="tab" role="tab" type="button" id="tab-feedback" data-view="feedback" aria-selected="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M12 7.5v5M9.5 10h5"/></svg><span>Feedback</span><i class="nav-dot" aria-hidden="true"></i></button>
-    <button class="tab" role="tab" type="button" id="tab-settings" data-view="settings" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>More</span></button>
-    <button class="tab tab-sub" role="tab" type="button" id="tab-exercises" data-view="exercises" aria-selected="false">Exercises</button>
+    <button class="tab" type="button" id="tab-train" data-view="train" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg><span>Train</span></button>
+    <button class="tab" type="button" id="tab-plan" data-view="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Plan</span></button>
+    <button class="tab" type="button" id="tab-progress" data-view="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Progress</span></button>
+    <button class="tab" type="button" id="tab-food" data-view="food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg><span>Food</span></button>
+    <button class="tab" type="button" id="tab-feedback" data-view="feedback" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M12 7.5v5M9.5 10h5"/></svg><span>Feedback</span><i class="nav-dot" aria-hidden="true"></i></button>
+    <button class="tab" type="button" id="tab-settings" data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>More</span></button>
+    <button class="tab tab-sub" type="button" id="tab-exercises" data-view="exercises">Exercises</button>
   </nav>
 
-<main>
+<main id="main">
+  <h1 class="sr-only" id="page-h1" hidden></h1>
   <div class="view" id="v-home" hidden>
     <section class="hm in" aria-labelledby="h-home">
       <div class="hm-bar">
@@ -1318,7 +1330,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
         <div class="foot-row hm-login"><button class="skew big" type="button" id="hm-login"><span>Sign in</span></button></div>
         <p class="hm-users" id="hm-users" hidden></p>
       </div>
-      <ul class="hm-shots" aria-label="Screenshots">
+      <ul class="hm-shots" aria-label="Screenshots" tabindex="0">
         <li><figure><img src="shots/log.webp" width="585" height="1266" loading="lazy" decoding="async" alt="Logging a set, with last time's weight and the suggested next weight"><figcaption>Log a set</figcaption></figure></li>
         <li><figure><img src="shots/train.webp" width="585" height="1266" loading="lazy" decoding="async" alt="The week as seven blocks, with today's training day ready to start"><figcaption>Your week at a glance.</figcaption></figure></li>
         <li><figure><img src="shots/finish.webp" width="585" height="1266" loading="lazy" decoding="async" alt="The finish screen: time, working sets, volume and new personal records"><figcaption>Finish a workout</figcaption></figure></li>
@@ -1365,7 +1377,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
       <div id="wiz"></div>
     </section>
     <section class="home in" id="pickday" hidden aria-label="Train">
-      <h1 class="brand">
+      <div class="brand">
         <svg viewBox="0 0 264 68" role="img" aria-label="Yes Coach!" xmlns="http://www.w3.org/2000/svg">
           <g transform="translate(18 2) skewX(-14)">
             <rect x="0" y="20" width="12" height="24" fill="var(--logo-bar)"/>
@@ -1376,7 +1388,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
             <text class="logo-t" x="124" y="42" text-anchor="middle" fill="#26358f">YES COACH !</text>
           </g>
         </svg>
-      </h1>
+      </div>
       <div class="today blk" id="today-card" aria-live="polite"></div>
       <div class="unfinished" id="unfinished"></div>
       <div class="week blk" id="week">
@@ -2124,12 +2136,16 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   const setView = (v) => {
     if (S.view !== v) { hideToast(); enter($('#v-' + v), 0, 0); } // switching tabs only fades in: the page must not slide or jump
     S.view = v;
-    $$('[data-view]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+    $$('[data-view]').forEach((b) => { if (b.dataset.view === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     [$('#mark'), $('#mark2')].forEach((m) => { if (v === 'home') m.setAttribute('aria-current', 'page'); else m.removeAttribute('aria-current'); });
     $('#tab-settings').classList.toggle('in-more', v === 'exercises' || v === 'news');
     VIEWS.forEach((x) => { $('#v-' + x).hidden = x !== v; });
-    const cur = $('[data-view][aria-selected="true"]');
+    const cur = $('[data-view][aria-current="page"]');
     $('#menu-cur').textContent = cur ? cur.getAttribute('aria-label') || cur.textContent.trim() : '';
+    // every view has one h1 (the page title, for screen readers only); Home has its own
+    const h1 = $('#page-h1');
+    h1.hidden = v === 'home';
+    h1.textContent = v === 'news' ? "What's new" : $('#menu-cur').textContent;
     if (v === 'feedback' && window.YC_FEEDBACK) window.YC_FEEDBACK.show(); // the web app fills this view (tickets.js)
     if (v === 'home') renderHome();
     if (v === 'news') renderNews();
@@ -2142,6 +2158,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (S.ready) paintChrome();
   };
   $$('[data-view]').forEach((b) => b.addEventListener('click', () => { setView(b.dataset.view); window.scrollTo({ top: 0 }); }));
+  $('#skip-link').addEventListener('click', (e) => { e.preventDefault(); const m = $('#main'); m.tabIndex = -1; m.focus(); });
   [$('#mark'), $('#mark2')].forEach((m) => m.addEventListener('click', () => { setView('home'); window.scrollTo({ top: 0 }); }));
   // ---- Home: the logo, how many people use Yes Coach!, and what changed lately (newest first)
   const CHANGELOG = [
@@ -2522,6 +2539,15 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     };
   };
   const T = (x) => (window.YC_I18N && window.YC_I18N.t(x)) || x;
+  // a reps value ("8 to 12", "10 per leg", "max") in the person's language; anything else (8-12, 30 s, 5 min) stays as typed
+  const repsText = (r) => {
+    const x = String(r == null || r === '' ? '?' : r).trim();
+    if (x === 'max') return T('max');
+    let m = x.match(/^(.+) (per leg|per side|per arm|each|rolls)$/);
+    if (m) return T('{0} ' + m[2]).replace('{0}', repsText(m[1]));
+    m = x.match(/^(\d+) to (\d+)$/);
+    return m ? T('{0} to {1}').replace('{0}', m[1]).replace('{1}', m[2]) : x;
+  };
   const shareData = (sum) => {
     const lang = window.YC_I18N ? window.YC_I18N.current() : 'en';
     let date = sum.date;
@@ -4006,9 +4032,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     ta.value = ex.my_note || '';
     ta.placeholder = 'Seat, grip, position: it stays here every time.';
     ta.setAttribute('aria-label', 'Exercise note for ' + (ex.name || exId) + ', shown in every workout');
-    const add = plainBtn('textbtn ex-stick-add', '+ Note for ' + (ex.name || exId), null, () => { box.classList.add('on'); ta.focus(); });
-    add.id = 'stick-add-' + exId;
-    const sync = () => { box.classList.toggle('on', !!ta.value.trim() || document.activeElement === ta); add.hidden = box.classList.contains('on'); };
+    const sync = () => box.classList.toggle('on', !!ta.value.trim() || document.activeElement === ta);
     const save = () => {
       stickTimers[exId] = null;
       const v = ta.value.trim().slice(0, 1500);
@@ -4018,7 +4042,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     ta.addEventListener('input', () => { growBox(ta); clearTimeout(stickTimers[exId]); stickTimers[exId] = setTimeout(save, 700); });
     ta.addEventListener('focus', sync);
     ta.addEventListener('blur', () => { if (stickTimers[exId]) { clearTimeout(stickTimers[exId]); save(); } sync(); });
-    box.append(noteTag('Exercise note', 'Stays with ' + (ex.name || exId) + ', shown in every workout', 'every'), ta, add);
+    box.append(noteTag('Exercise note', 'Stays with ' + (ex.name || exId) + ', shown in every workout', 'every'), ta);
     sync();
     requestAnimationFrame(() => { if (ta.value) growBox(ta); });
     return box;
@@ -4094,7 +4118,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       const p = prefill(item, 1);
       const at = p.load != null ? num(p.load) + (uw ? ' ' + uw : '') : item.target ? withUnit(item.target, uw) : '';
       const tv = h('div', 'eb-v eb-target');
-      tv.append(h('b', '', item.sets + ' × ' + (item.reps || '?')));
+      tv.append(h('b', '', item.sets + ' × ' + repsText(item.reps)));
       if (at) tv.append(' @ ', h('b', '', at));
       cap.append(ebRow('Target', tv));
     }
@@ -4221,8 +4245,11 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       enter(row);
     });
     const less = plainBtn('icon boxed', '−', 'Remove the last set of ' + ex.name, () => removeLastSet(item));
-    const noteBtn = plainBtn('icon boxed', '✎', 'Note about ' + ex.name);
-    noteBtn.title = 'Note about ' + ex.name + ', this workout only';
+    // one entry for both kinds of note; it asks which (this workout only, or every workout)
+    const noteBtn = btn('skew small ex-note-btn', '+ Note', 'Note about ' + ex.name);
+    noteBtn.setAttribute('aria-expanded', 'false');
+    const notePick = h('div', 'ex-note-pick');
+    notePick.hidden = true;
     const warm = btn('skew small ex-warm', '+ Warm-up');
     warm.addEventListener('click', () => { if (warmRows(item).length) removeWarmups(item); else if (addWarmups(item)) { renderItems(); paintSession(); } });
     acts.append(more, warm, less, noteBtn);
@@ -4282,10 +4309,15 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     moreBtn.setAttribute('aria-expanded', 'false');
     moreBtn.addEventListener('click', () => { const on = moreBox.hidden; setOpen(moreBtn, moreBox, on); if (!on) { msBox.hidden = true; msBtn.setAttribute('aria-expanded', 'false'); } });
     acts.append(moreBtn);
-    wrap.append(acts, moreBox, msBox);
+    wrap.append(acts, notePick, moreBox, msBox);
     if (plBox) wrap.append(plBox);
     const nb = buildNote(item.ex, ex.name, false);
-    noteBtn.addEventListener('click', () => { nb.open = true; syncNoteOpen(item.ex); nb.ta.focus(); });
+    const pickThis = btn('skew small', 'This workout', 'Note about ' + ex.name + ', this workout only');
+    const pickEvery = btn('skew small', 'Every workout', 'Exercise note for ' + ex.name + ', shown in every workout');
+    notePick.append(pickThis, pickEvery);
+    noteBtn.addEventListener('click', () => setOpen(noteBtn, notePick, notePick.hidden));
+    pickThis.addEventListener('click', () => { setOpen(noteBtn, notePick, false); nb.open = true; syncNoteOpen(item.ex); nb.ta.focus(); });
+    pickEvery.addEventListener('click', () => { setOpen(noteBtn, notePick, false); const st = $('#stick-' + item.ex); st.closest('.ex-stick').classList.add('on'); st.focus(); });
     wrap.append(nb.el);
     R.items[item.ex] = Object.assign(R.items[item.ex] || {}, { el: wrap, item, noteBtn, fill, why, last });
     return wrap;
@@ -5162,7 +5194,6 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const show = box.open || !!n || !!box.ta.value.trim();
     box.el.hidden = !show;
     const it = R && R.items[key];
-    if (it && it.noteBtn) it.noteBtn.hidden = show;
   };
   const paintNotes = () => {
     if (!S.active) return;
@@ -5335,6 +5366,10 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       $('#pickday').hidden = false;
       renderPicker();
       renderWeek();
+      // no training days: the card above says so and offers the way forward, so the empty week and month stay out of sight
+      const noDays = !templatesSorted().length;
+      $('#week').hidden = noDays;
+      $('#ahead').hidden = noDays;
     }
     wakeLock(!!S.active && !S.away);
   };
@@ -5515,7 +5550,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       const top = 18;
       const W = 7 * cell + 6 * gap;
       const H = top + weeks * (cell + gap) - gap;
-      svg = d3.select(box).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img');
+      svg = d3.select(box).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'group');
       WEEKDAY_INITIALS().forEach((t, i) => svg.append('text').attr('x', i * (cell + gap) + cell / 2).attr('y', 12).attr('text-anchor', 'middle').text(t));
       for (let w = 0; w < weeks; w += 1) for (let d = 0; d < 7; d += 1) cellAt(addDays(start, w * 7 + d), d * (cell + gap), top + w * (cell + gap), cell);
     } else {
@@ -5527,7 +5562,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       const top = 16;
       const W = left + weeks * (cell + gap) - gap;
       const H = top + 7 * (cell + gap) - gap;
-      svg = d3.select(box).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img');
+      svg = d3.select(box).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'group');
       if (left) [[WEEKDAY_INITIALS()[0], 0], [WEEKDAY_INITIALS()[2], 2], [WEEKDAY_INITIALS()[4], 4]].forEach(([t, i]) => svg.append('text').attr('x', 0).attr('y', top + i * (cell + gap) + cell / 2 + 4).text(t));
       let lastLab = -99;
       for (let w = 0; w < weeks; w += 1) {
@@ -6110,11 +6145,12 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const box = $('#xr-list');
     box.replaceChildren();
     $('#xr-note').textContent = !basis ? 'Log a workout or create a plan to see suggestions.'
-      : cards.length ? 'Based on ' + basis + '.' : 'No suggestions based on ' + basis + '.';
+      : basis === 'your plan' ? (cards.length ? 'Based on your plan.' : 'No suggestions based on your plan.') // whole sentences: German needs a different case after "based on"
+        : cards.length ? 'Based on your last 4 weeks.' : 'No suggestions based on your last 4 weeks.';
     cards.forEach(({ why, l }) => {
       const c = h('div', 'xr-card');
       c.dataset.g = LIB_GROUP[l.group] || l.group;
-      c.append(h('span', 'xr-why', why), h('span', 'xr-name', l.name), h('span', 'note', l.primary + ' · ' + l.equipment + ' · ' + l.sets + ' × ' + l.reps), addToDayRow({ lib: l, id: null, name: l.name, group: l.group }));
+      c.append(h('span', 'xr-why', why), h('span', 'xr-name', l.name), h('span', 'note', l.primary + ' · ' + l.equipment + ' · ' + l.sets + ' × ' + repsText(l.reps)), addToDayRow({ lib: l, id: null, name: l.name, group: l.group }));
       box.append(c);
     });
   };
@@ -6206,7 +6242,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
         const open = det.hidden;
         if (open && !det.childElementCount) {
           det.append(h('p', '', r.desc));
-          if (r.lib) det.append(h('p', 'note', 'Main ' + r.primary + (r.secondary && r.secondary !== 'none' ? ' · Also ' + r.secondary : '') + ' · Start with ' + r.lib.sets + ' × ' + r.lib.reps));
+          if (r.lib) det.append(h('p', 'note', 'Main ' + r.primary + (r.secondary && r.secondary !== 'none' ? ' · Also ' + r.secondary : '') + ' · Start with ' + r.lib.sets + ' × ' + repsText(r.lib.reps)));
           if (r.id && r.n) { const pts = bestSeries(r.id); if (pts.length) det.append(h('p', 'note', 'Your latest best set: ' + pts[pts.length - 1].label + ' (' + dm(pts[pts.length - 1].date) + '), ' + plural(r.n, 'workout') + '.')); }
           det.append(addToDayRow(r));
           if (r.id) det.append(mergeRow(r.id));
@@ -8271,8 +8307,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       const ch = [];
       d.items.forEach((it) => {
         const o = bi.get(it.ex);
-        if (!o) ch.push('+ ' + planExName(it.ex) + ' ' + it.sets + ' × ' + it.reps);
-        else if (String(o.sets) !== String(it.sets) || String(o.reps) !== String(it.reps) || String(o.target || '') !== String(it.target || '')) ch.push(planExName(it.ex) + ' ' + o.sets + ' × ' + o.reps + (o.target ? ' @ ' + o.target : '') + ' → ' + it.sets + ' × ' + it.reps + (it.target ? ' @ ' + it.target : ''));
+        if (!o) ch.push('+ ' + planExName(it.ex) + ' ' + it.sets + ' × ' + repsText(it.reps));
+        else if (String(o.sets) !== String(it.sets) || String(o.reps) !== String(it.reps) || String(o.target || '') !== String(it.target || '')) ch.push(planExName(it.ex) + ' ' + o.sets + ' × ' + repsText(o.reps) + (o.target ? ' @ ' + o.target : '') + ' → ' + it.sets + ' × ' + repsText(it.reps) + (it.target ? ' @ ' + it.target : ''));
       });
       b.items.forEach((it) => { if (!ni.has(it.ex)) ch.push('− ' + planExName(it.ex)); });
       if (ch.length) out.push(d.name + ': ' + ch.join('; '));
@@ -9086,7 +9122,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       head.lastChild.setAttribute('aria-hidden', 'true');
       const ul = h('ul', 'wz-items');
       ul.hidden = !W.openDays[di];
-      d.items.forEach((x) => { ul.append(h('li', '', planExName(x.ex) + ' · ' + x.sets + ' × ' + x.reps + (x.target && /^[\d.,\s]+$/.test(x.target) ? ' @ ' + x.target + ' kg' : ''))); });
+      d.items.forEach((x) => { ul.append(h('li', '', planExName(x.ex) + ' · ' + x.sets + ' × ' + repsText(x.reps) + (x.target && /^[\d.,\s]+$/.test(x.target) ? ' @ ' + x.target + ' kg' : ''))); });
       head.addEventListener('click', () => { W.openDays[di] = !W.openDays[di]; ul.hidden = !W.openDays[di]; head.setAttribute('aria-expanded', String(!!W.openDays[di])); });
       it.append(head, ul);
       list.append(it);
@@ -10251,7 +10287,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   const exLine = (it) => {
     const e = S.exercises[it.ex] || { name: exName(it.ex) };
     const tgt = it.target ? withUnit(it.target, unitWord(e)) : '';
-    return [e.name, it.sets + ' × ' + (it.reps || '?') + (tgt ? ' · ' + tgt : '')];
+    return [e.name, it.sets + ' × ' + repsText(it.reps) + (tgt ? ' · ' + tgt : '')];
   };
   // one training day as a card: name, its exercises, and what you can do with it here
   // The same workout twice in a row in the order (the wrap from the last back to the first does not count: the days you train
@@ -10460,7 +10496,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
         : per && per > on.length ? plural(per, 'workout') + ' a week, but only ' + plural(on.length, 'day') + ' you can train. Pick more days or fewer workouts.' : '';
       if (perNote) set.append(h('p', 'note pw-per-note', perNote));
     }
-    set.append(h('span', 'lab', 'If you miss a day'), radioTabs('If you miss a day', [['fixed', 'Skip it'], ['rotation', 'Move to next day']], m.mode, (k) => switchMode(schedModel(), k), 'pw-mode'));
+    set.append(h('span', 'lab', 'If you miss a day'), radioTabs('If you miss a day', [['fixed', 'Skip it'], ['rotation', 'Move to next day']], m.mode, (k) => switchMode(schedModel(), k), 'pw-mode'), h('p', 'note pw-mode-note', m.mode === 'fixed' ? 'Workouts stay on their weekday. A missed one is skipped.' : 'Workouts follow in order. A missed one moves to your next training day.'));
     box.append(set);
     const ch = weekChanges();
     if (ch.length) {
@@ -10491,7 +10527,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       const ahead = plannedFor(mondayOf(today()), activeSchedule()).concat(plannedFor(addDays(mondayOf(today()), 7), activeSchedule())).filter((p) => p.date >= today());
       m.rotation.forEach((id, i) => {
         const next = ahead.find((p) => p.idx === i);
-        board.append(dayCard(id, String(i + 1) + (next ? ' · next ' + isoDow(next.date) + ' ' + dm(next.date) : ''), (menu) => {
+        board.append(dayCard(id, String(i + 1) + (next ? ' ' + T('· next {0} {1}').replace('{0}', isoDow(next.date)).replace('{1}', dm(next.date)) : ''), (menu) => {
           const move = (j) => { const mm = schedModel(); const x = mm.rotation.splice(i, 1)[0]; mm.rotation.splice(j, 0, x); saveSched(mm); };
           const swap = h('select', 'sel');
           swap.setAttribute('aria-label', 'Change number ' + (i + 1) + ' in your order to another day');
@@ -11430,6 +11466,9 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   const themeNow = () => { const t = local.get('yc-theme'); return t === 'light' || t === 'dark' ? t : 'auto'; };
   const applyTheme = (t) => {
     if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+    // the iPhone status bar follows too: black over the dark page, the light one over the light page
+    const sbs = document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]');
+    if (sbs) sbs.content = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'black' : 'default';
     // the browser bar follows the choice; on Auto it follows the phone's own light or dark (first meta: dark, only with the dark media query; second: light)
     document.querySelectorAll('meta[name=theme-color]').forEach((m, i) => {
       if (t === 'light' || t === 'dark') { m.content = t === 'dark' ? '#10142b' : '#26358f'; m.removeAttribute('media'); } else { m.content = i ? '#26358f' : '#10142b'; if (!i) m.setAttribute('media', '(prefers-color-scheme: dark)'); }

@@ -39,8 +39,8 @@ try:
             check('the edit is saved on the exercise', (doc(be, 'yc/exercises/legext') or {}).get('my_note') == 'Seat on 4. Knee in line with the pivot. Slow down.', doc(be, 'yc/exercises/legext'))
             # the other exercise has none: it offers to add one, closed
             page.locator('.fchip', has_text='Pull-up').click(); page.wait_for_timeout(300)
-            check('an exercise without a note offers to add one, closed', page.locator('#stick-pullup').is_hidden() and page.is_visible('#stick-add-pullup'))
-            page.click('#stick-add-pullup'); page.fill('#stick-pullup', 'Full hang, chin over the bar'); page.locator('#stick-pullup').blur(); page.wait_for_timeout(600)
+            check('an exercise without a note offers to add one, closed', page.locator('#stick-pullup').is_hidden() and page.locator('.ex:visible').get_by_role('button', name='Note about Pull-up').is_visible())
+            page.locator('.ex:visible').get_by_role('button', name='Note about Pull-up').click(); page.locator('.ex:visible').get_by_role('button', name='Exercise note for Pull-up').click(); page.fill('#stick-pullup', 'Full hang, chin over the bar'); page.locator('#stick-pullup').blur(); page.wait_for_timeout(600)
             check('a new note is saved on blur', (doc(be, 'yc/exercises/pullup') or {}).get('my_note') == 'Full hang, chin over the bar')
             # emptying it removes it
             page.locator('.fchip', has_text='Leg extension').click(); page.wait_for_timeout(300)
@@ -74,7 +74,7 @@ try:
         be = Backend(); seed(be)
         def s4(page):
             start(page)
-            page.locator('.ex').first.get_by_role('button', name='Note about Leg extension').click()
+            page.locator('.ex').first.get_by_role('button', name='Note about Leg extension').click(); page.locator('.ex').first.get_by_role('button', name='Note about Leg extension, this workout only').click()
             page.wait_for_selector('.nt-text', state='visible'); page.wait_for_timeout(300)
             h = page.locator('.nt-text').first.bounding_box()['height']
             check('the session note box is at least 100 px tall', h >= 100, h)
@@ -111,7 +111,8 @@ try:
             check('German: Satz, Zuletzt, Wdh., kg', heads == ['Satz', 'Zuletzt', 'Wdh.', 'kg'], heads)
             check('German: the step reads Schritt', page.inner_text('.ex-sug-step').strip().lower().startswith('schritt 2,5'), page.inner_text('.ex-sug-step'))
             page.locator('.fchip').nth(1).click(); page.wait_for_timeout(300)
-            check('German: the add-note link is translated', 'Notiz für Pull-up' in page.inner_text('#stick-add-pullup'), page.inner_text('#stick-add-pullup'))
+            page.locator('.ex:visible .ex-note-btn').click(); pick = page.locator('.ex:visible .ex-note-pick').inner_text().lower()
+            check('German: the note button and its two choices are translated', page.locator('.ex:visible .ex-note-btn').inner_text().lower() == '+ notiz' and 'jedes training' in pick and 'dieses training' in pick, [page.locator('.ex:visible .ex-note-btn').inner_text(), pick])
         errs = session(pw, be, ALICE, s7, width=390, lang='de'); check('no page errors (German)', not errs, errs)
 finally:
     server.terminate()

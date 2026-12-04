@@ -6467,13 +6467,6 @@
   "fr": "Les suggestions augmentent de cette valeur. Prends le plus petit palier de ta salle.",
   "it": "I suggerimenti salgono di questo valore. Usa il salto più piccolo della tua palestra."
  },
- "+ Note for {0}": {
-  "nl": "+ Notitie voor {0}",
-  "es": "+ Nota para {0}",
-  "de": "+ Notiz für {0}",
-  "fr": "+ Note pour {0}",
-  "it": "+ Nota per {0}"
- },
  "Seat, grip, position: it stays here every time.": {
   "nl": "Zitting, grip, houding: het blijft hier elke keer staan.",
   "es": "Asiento, agarre, posición: se queda aquí cada vez.",
@@ -10170,13 +10163,6 @@
   "fr": "Tes données sont stockées chez Supabase, le service de base de données sur lequel tourne Yes Coach!. Chaque compte ne peut lire que ses propres données ; c’est la base de données elle-même qui l’impose. La personne qui gère Yes Coach! peut lire les messages que tu envoies, y compris le prénom et l’e-mail de connexion enregistrés avec eux pour savoir à qui nous parlons, et rien d’autre de ce que tu saisis. Tes données ne sont ni vendues, ni partagées, ni utilisées pour la publicité, et il n’y a aucun outil d’analyse ni traceur tiers.",
   "it": "I tuoi dati sono conservati presso Supabase, il servizio di database su cui funziona Yes Coach!. Ogni account può leggere solo i propri dati; lo garantisce il database stesso. Chi gestisce Yes Coach! può leggere i messaggi che invii, compresi il nome e l’e-mail di accesso salvati insieme per sapere con chi parliamo, e nient’altro di ciò che inserisci. I tuoi dati non sono venduti, condivisi né usati per la pubblicità, e non ci sono analisi o tracker di terze parti."
  },
- "If you connect Strava, the workouts you post (their name, time and the exercises and sets in the description) are sent to Strava and handled under Strava's own privacy terms. Yes Coach! asks only for permission to add activities, not to read yours. You can disconnect in Settings, Strava, and in Strava under Settings, My Apps.": {
-  "nl": "Als je Strava koppelt, gaan de trainingen die je plaatst (naam, tijd en de oefeningen en sets in de beschrijving) naar Strava en vallen ze onder de eigen privacyvoorwaarden van Strava. Yes Coach! vraagt alleen toestemming om activiteiten toe te voegen, niet om de jouwe te lezen. Je kunt loskoppelen bij Instellingen, Strava, en in Strava onder Instellingen, Mijn apps.",
-  "es": "Si conectas Strava, los entrenamientos que publicas (su nombre, hora y los ejercicios y series en la descripción) se envían a Strava y se rigen por las condiciones de privacidad de Strava. Yes Coach! solo pide permiso para añadir actividades, no para leer las tuyas. Puedes desconectar en Ajustes, Strava, y en Strava en Ajustes, Mis aplicaciones.",
-  "de": "Wenn du Strava verbindest, werden die Trainings, die du postest (Name, Zeit sowie die Übungen und Sätze in der Beschreibung), an Strava gesendet und unterliegen den Datenschutzbedingungen von Strava. Yes Coach! bittet nur um die Erlaubnis, Aktivitäten hinzuzufügen, nicht, deine zu lesen. Du kannst unter Einstellungen, Strava trennen und in Strava unter Einstellungen, Meine Apps.",
-  "fr": "Si tu connectes Strava, les séances que tu publies (leur nom, l’heure et les exercices et séries dans la description) sont envoyées à Strava et relèvent des conditions de confidentialité de Strava. Yes Coach! demande seulement l’autorisation d’ajouter des activités, pas de lire les tiennes. Tu peux te déconnecter dans Réglages, Strava, et dans Strava sous Réglages, Mes applications.",
-  "it": "Se colleghi Strava, gli allenamenti che pubblichi (nome, ora ed esercizi e serie nella descrizione) vengono inviati a Strava e seguono le condizioni sulla privacy di Strava. Yes Coach! chiede solo il permesso di aggiungere attività, non di leggere le tue. Puoi scollegare in Impostazioni, Strava, e in Strava sotto Impostazioni, Le mie app."
- },
  "If you switch on the rest alert, the push service of your phone's maker or browser (such as Apple, Google or Mozilla) delivers the notification. It receives an empty message and the address of your device, nothing about your workout.": {
   "nl": "Als je de rustmelding aanzet, bezorgt de pushdienst van de maker van je telefoon of browser (zoals Apple, Google of Mozilla) de melding. Die krijgt een leeg bericht en het adres van je apparaat, niets over je training.",
   "es": "Si activas el aviso de descanso, el servicio push del fabricante de tu teléfono o de tu navegador (como Apple, Google o Mozilla) entrega la notificación. Recibe un mensaje vacío y la dirección de tu dispositivo, nada sobre tu entrenamiento.",
@@ -10205,26 +10191,12 @@
   "fr": "Yes Coach! n’envoie jamais tes données à un service d’IA de lui-même. Quand tu demandes un plan ou un bilan à une IA, l’appli prépare le texte et tu le colles toi-même dans la discussion d’IA de ton choix.",
   "it": "Yes Coach! non invia mai i tuoi dati a un servizio di IA da solo. Quando chiedi a un’IA un piano o una revisione, l’app prepara il testo e lo incolli tu stesso in una chat di IA a tua scelta."
  },
- "You can also connect your own AI app, such as Claude, to your account. You do that yourself and it asks you first on a screen that says what it can do. A connected app can read your plan, log, notes and the details in About you, and can change your training days, weekly schedule and exercises, answer your notes, log meals and remove food entries, add sets to your log and remove sets from it, and remember your foods, portion sizes and saved meals. It can not edit a set you logged, delete a whole session or anything else, read tickets or delete your account; the database enforces this. What it reads is then handled by that AI under its own privacy terms, not ours. You can disconnect it any time in Settings, Connected AI apps, and it loses access straight away.": {
-  "nl": "Je kunt ook je eigen AI-app, zoals Claude, aan je account koppelen. Dat doe je zelf en de app vraagt het je eerst op een scherm dat zegt wat hij mag. Een gekoppelde app kan je plan, logboek, notities en de gegevens bij Over jou lezen, en kan je trainingsdagen, weekschema en oefeningen aanpassen, je notities beantwoorden, maaltijden loggen en eetregels verwijderen, sets aan je logboek toevoegen en eruit verwijderen, en je producten, portiegroottes en opgeslagen maaltijden onthouden. Hij kan geen gelogde set bewerken, geen hele training verwijderen of iets anders doen, geen berichten lezen en je account niet verwijderen; de database dwingt dit af. Wat hij leest, wordt daarna door die AI verwerkt onder zijn eigen privacyvoorwaarden, niet de onze. Je kunt hem op elk moment loskoppelen bij Instellingen, Gekoppelde AI-apps, en hij verliest meteen toegang.",
-  "es": "También puedes conectar tu propia app de IA, como Claude, a tu cuenta. Lo haces tú y te pregunta antes en una pantalla que dice lo que puede hacer. Una app conectada puede leer tu plan, registro, notas y los datos de Sobre ti, y puede cambiar tus días de entrenamiento, calendario semanal y ejercicios, responder a tus notas, registrar comidas y quitar entradas de comida, añadir series a tu registro y quitarlas, y recordar tus alimentos, tamaños de ración y comidas guardadas. No puede editar una serie registrada, borrar un entrenamiento entero ni nada más, leer mensajes ni eliminar tu cuenta; lo garantiza la base de datos. Lo que lee lo trata después esa IA con sus propias condiciones de privacidad, no las nuestras. Puedes desconectarla en cualquier momento en Ajustes, Apps de IA conectadas, y pierde el acceso al instante.",
-  "de": "Du kannst auch deine eigene KI-App, etwa Claude, mit deinem Konto verbinden. Das machst du selbst, und sie fragt dich vorher auf einem Bildschirm, der sagt, was sie darf. Eine verbundene App kann deinen Plan, dein Protokoll, deine Notizen und die Angaben bei Über dich lesen und kann deine Trainingstage, deinen Wochenplan und deine Übungen ändern, deine Notizen beantworten, Mahlzeiten eintragen und Ernährungseinträge entfernen, Sätze in dein Protokoll eintragen und daraus entfernen sowie sich deine Lebensmittel, Portionsgrößen und gespeicherten Mahlzeiten merken. Sie kann keinen eingetragenen Satz bearbeiten, kein ganzes Training löschen oder sonst etwas tun, keine Nachrichten lesen und dein Konto nicht löschen; die Datenbank erzwingt das. Was sie liest, wird danach von dieser KI nach ihren eigenen Datenschutzbedingungen behandelt, nicht nach unseren. Du kannst sie jederzeit unter Einstellungen, Verbundene KI-Apps trennen, und sie verliert sofort den Zugriff.",
-  "fr": "Tu peux aussi connecter ta propre appli d’IA, comme Claude, à ton compte. C’est toi qui le fais, et elle te demande d’abord sur un écran qui dit ce qu’elle peut faire. Une appli connectée peut lire ton plan, ton journal, tes notes et les infos de À propos de toi, et peut modifier tes jours d’entraînement, ton programme de la semaine et tes exercices, répondre à tes notes, enregistrer des repas et retirer des entrées alimentaires, ajouter des séries à ton journal et en retirer, et mémoriser tes aliments, tailles de portion et repas enregistrés. Elle ne peut pas modifier une série enregistrée, supprimer une séance entière ni rien d’autre, lire des messages ou supprimer ton compte ; la base de données l’impose. Ce qu’elle lit est ensuite traité par cette IA selon ses propres conditions de confidentialité, pas les nôtres. Tu peux la déconnecter à tout moment dans Réglages, Applis d’IA connectées, et elle perd l’accès immédiatement.",
-  "it": "Puoi anche collegare al tuo account una tua app di IA, come Claude. Lo fai tu e ti chiede prima, in una schermata che dice cosa può fare. Un’app collegata può leggere il tuo piano, il registro, le note e i dati in Su di te, e può cambiare i tuoi giorni di allenamento, il programma settimanale e gli esercizi, rispondere alle tue note, registrare pasti e rimuovere voci del diario alimentare, aggiungere serie al registro e rimuoverle, e ricordare i tuoi alimenti, le dimensioni delle porzioni e i pasti salvati. Non può modificare una serie registrata, eliminare un intero allenamento o altro, leggere messaggi né eliminare il tuo account; lo garantisce il database. Ciò che legge viene poi trattato da quell’IA con le sue condizioni sulla privacy, non le nostre. Puoi scollegarla in qualsiasi momento in Impostazioni, App AI collegate, e perde subito l’accesso."
- },
  "Deleting your data": {
   "nl": "Je gegevens verwijderen",
   "es": "Eliminar tus datos",
   "de": "Deine Daten löschen",
   "fr": "Supprimer tes données",
   "it": "Eliminare i tuoi dati"
- },
- "Settings, Delete my account removes your account and all your data for good, including the tickets you sent. You can download a full backup first.": {
-  "nl": "Instellingen, Mijn account verwijderen haalt je account en al je gegevens voorgoed weg, ook de berichten die je stuurde. Je kunt eerst een volledige back-up downloaden.",
-  "es": "Ajustes, Eliminar mi cuenta borra para siempre tu cuenta y todos tus datos, incluidos los mensajes que enviaste. Antes puedes descargar una copia de seguridad completa.",
-  "de": "Einstellungen, Mein Konto löschen entfernt dein Konto und alle deine Daten endgültig, auch die Nachrichten, die du gesendet hast. Vorher kannst du ein vollständiges Backup herunterladen.",
-  "fr": "Réglages, Supprimer mon compte supprime définitivement ton compte et toutes tes données, y compris les messages que tu as envoyés. Tu peux d’abord télécharger une sauvegarde complète.",
-  "it": "Impostazioni, Elimina il mio account rimuove per sempre il tuo account e tutti i tuoi dati, compresi i messaggi che hai inviato. Prima puoi scaricare un backup completo."
  },
  "Contact": {
   "nl": "Contact",
@@ -10974,5 +10946,138 @@
   "fr": "Les aliments de la table néerlandaise ont maintenant des noms en français, et tu peux chercher en français.",
   "es": "Los alimentos de la tabla neerlandesa tienen ahora nombres en español, y puedes buscar en español.",
   "it": "Gli alimenti della tabella olandese ora hanno nomi in italiano, e puoi cercare in italiano."
+ },
+ "If you connect Strava, the workouts you post (their name, time and the exercises and sets in the description) are sent to Strava and handled under Strava's own privacy terms. Yes Coach! asks only for permission to add activities, not to read yours. You can disconnect under More, Strava, and in Strava under Settings, My Apps.": {
+  "nl": "Als je Strava koppelt, gaan de trainingen die je plaatst (naam, tijd en de oefeningen en sets in de beschrijving) naar Strava en vallen ze onder de eigen privacyvoorwaarden van Strava. Yes Coach! vraagt alleen toestemming om activiteiten toe te voegen, niet om de jouwe te lezen. Je kunt loskoppelen bij Meer, Strava, en in Strava onder Instellingen, Mijn apps.",
+  "es": "Si conectas Strava, los entrenamientos que publicas (su nombre, hora y los ejercicios y series en la descripción) se envían a Strava y se rigen por las condiciones de privacidad de Strava. Yes Coach! solo pide permiso para añadir actividades, no para leer las tuyas. Puedes desconectar en Más, Strava, y en Strava en Ajustes, Mis aplicaciones.",
+  "de": "Wenn du Strava verbindest, werden die Trainings, die du postest (Name, Zeit sowie die Übungen und Sätze in der Beschreibung), an Strava gesendet und unterliegen den Datenschutzbedingungen von Strava. Yes Coach! bittet nur um die Erlaubnis, Aktivitäten hinzuzufügen, nicht, deine zu lesen. Du kannst unter Mehr, Strava trennen und in Strava unter Einstellungen, Meine Apps.",
+  "fr": "Si tu connectes Strava, les séances que tu publies (leur nom, l’heure et les exercices et séries dans la description) sont envoyées à Strava et relèvent des conditions de confidentialité de Strava. Yes Coach! demande seulement l’autorisation d’ajouter des activités, pas de lire les tiennes. Tu peux te déconnecter dans Plus, Strava, et dans Strava sous Réglages, Mes applications.",
+  "it": "Se colleghi Strava, gli allenamenti che pubblichi (nome, ora ed esercizi e serie nella descrizione) vengono inviati a Strava e seguono le condizioni sulla privacy di Strava. Yes Coach! chiede solo il permesso di aggiungere attività, non di leggere le tue. Puoi scollegare in Altro, Strava, e in Strava sotto Impostazioni, Le mie app."
+ },
+ "You can also connect your own AI app, such as Claude, to your account. You do that yourself and it asks you first on a screen that says what it can do. A connected app can read your plan, log, notes and the details in About you, and can change your training days, weekly schedule and exercises, answer your notes, log meals and remove food entries, add sets to your log and remove sets from it, and remember your foods, portion sizes and saved meals. It can not edit a set you logged, delete a whole session or anything else, read tickets or delete your account; the database enforces this. What it reads is then handled by that AI under its own privacy terms, not ours. You can disconnect it any time in More, Connected AI apps, and it loses access straight away.": {
+  "nl": "Je kunt ook je eigen AI-app, zoals Claude, aan je account koppelen. Dat doe je zelf en de app vraagt het je eerst op een scherm dat zegt wat hij mag. Een gekoppelde app kan je plan, logboek, notities en de gegevens bij Over jou lezen, en kan je trainingsdagen, weekschema en oefeningen aanpassen, je notities beantwoorden, maaltijden loggen en eetregels verwijderen, sets aan je logboek toevoegen en eruit verwijderen, en je producten, portiegroottes en opgeslagen maaltijden onthouden. Hij kan geen gelogde set bewerken, geen hele training verwijderen of iets anders doen, geen berichten lezen en je account niet verwijderen; de database dwingt dit af. Wat hij leest, wordt daarna door die AI verwerkt onder zijn eigen privacyvoorwaarden, niet de onze. Je kunt hem op elk moment loskoppelen bij Meer, Gekoppelde AI-apps, en hij verliest meteen toegang.",
+  "es": "También puedes conectar tu propia app de IA, como Claude, a tu cuenta. Lo haces tú y te pregunta antes en una pantalla que dice lo que puede hacer. Una app conectada puede leer tu plan, registro, notas y los datos de Sobre ti, y puede cambiar tus días de entrenamiento, calendario semanal y ejercicios, responder a tus notas, registrar comidas y quitar entradas de comida, añadir series a tu registro y quitarlas, y recordar tus alimentos, tamaños de ración y comidas guardadas. No puede editar una serie registrada, borrar un entrenamiento entero ni nada más, leer mensajes ni eliminar tu cuenta; lo garantiza la base de datos. Lo que lee lo trata después esa IA con sus propias condiciones de privacidad, no las nuestras. Puedes desconectarla en cualquier momento en Más, Apps de IA conectadas, y pierde el acceso al instante.",
+  "de": "Du kannst auch deine eigene KI-App, etwa Claude, mit deinem Konto verbinden. Das machst du selbst, und sie fragt dich vorher auf einem Bildschirm, der sagt, was sie darf. Eine verbundene App kann deinen Plan, dein Protokoll, deine Notizen und die Angaben bei Über dich lesen und kann deine Trainingstage, deinen Wochenplan und deine Übungen ändern, deine Notizen beantworten, Mahlzeiten eintragen und Ernährungseinträge entfernen, Sätze in dein Protokoll eintragen und daraus entfernen sowie sich deine Lebensmittel, Portionsgrößen und gespeicherten Mahlzeiten merken. Sie kann keinen eingetragenen Satz bearbeiten, kein ganzes Training löschen oder sonst etwas tun, keine Nachrichten lesen und dein Konto nicht löschen; die Datenbank erzwingt das. Was sie liest, wird danach von dieser KI nach ihren eigenen Datenschutzbedingungen behandelt, nicht nach unseren. Du kannst sie jederzeit unter Mehr, Verbundene KI-Apps trennen, und sie verliert sofort den Zugriff.",
+  "fr": "Tu peux aussi connecter ta propre appli d’IA, comme Claude, à ton compte. C’est toi qui le fais, et elle te demande d’abord sur un écran qui dit ce qu’elle peut faire. Une appli connectée peut lire ton plan, ton journal, tes notes et les infos de À propos de toi, et peut modifier tes jours d’entraînement, ton programme de la semaine et tes exercices, répondre à tes notes, enregistrer des repas et retirer des entrées alimentaires, ajouter des séries à ton journal et en retirer, et mémoriser tes aliments, tailles de portion et repas enregistrés. Elle ne peut pas modifier une série enregistrée, supprimer une séance entière ni rien d’autre, lire des messages ou supprimer ton compte ; la base de données l’impose. Ce qu’elle lit est ensuite traité par cette IA selon ses propres conditions de confidentialité, pas les nôtres. Tu peux la déconnecter à tout moment dans Plus, Applis d’IA connectées, et elle perd l’accès immédiatement.",
+  "it": "Puoi anche collegare al tuo account una tua app di IA, come Claude. Lo fai tu e ti chiede prima, in una schermata che dice cosa può fare. Un’app collegata può leggere il tuo piano, il registro, le note e i dati in Su di te, e può cambiare i tuoi giorni di allenamento, il programma settimanale e gli esercizi, rispondere alle tue note, registrare pasti e rimuovere voci del diario alimentare, aggiungere serie al registro e rimuoverle, e ricordare i tuoi alimenti, le dimensioni delle porzioni e i pasti salvati. Non può modificare una serie registrata, eliminare un intero allenamento o altro, leggere messaggi né eliminare il tuo account; lo garantisce il database. Ciò che legge viene poi trattato da quell’IA con le sue condizioni sulla privacy, non le nostre. Puoi scollegarla in qualsiasi momento in Altro, App AI collegate, e perde subito l’accesso."
+ },
+ "More, Delete my account removes your account and all your data for good, including the tickets you sent. You can download a full backup first.": {
+  "nl": "Meer, Mijn account verwijderen haalt je account en al je gegevens voorgoed weg, ook de berichten die je stuurde. Je kunt eerst een volledige back-up downloaden.",
+  "es": "Más, Eliminar mi cuenta borra para siempre tu cuenta y todos tus datos, incluidos los mensajes que enviaste. Antes puedes descargar una copia de seguridad completa.",
+  "de": "Mehr, Mein Konto löschen entfernt dein Konto und alle deine Daten endgültig, auch die Nachrichten, die du gesendet hast. Vorher kannst du ein vollständiges Backup herunterladen.",
+  "fr": "Plus, Supprimer mon compte supprime définitivement ton compte et toutes tes données, y compris les messages que tu as envoyés. Tu peux d’abord télécharger une sauvegarde complète.",
+  "it": "Altro, Elimina il mio account rimuove per sempre il tuo account e tutti i tuoi dati, compresi i messaggi che hai inviato. Prima puoi scaricare un backup completo."
+ },
+ "Skip to content": {
+  "nl": "Naar de inhoud",
+  "de": "Zum Inhalt springen",
+  "fr": "Aller au contenu",
+  "es": "Saltar al contenido",
+  "it": "Vai al contenuto"
+ },
+ "+ Note": {
+  "nl": "+ Notitie",
+  "de": "+ Notiz",
+  "fr": "+ Note",
+  "es": "+ Nota",
+  "it": "+ Nota"
+ },
+ "Every workout": {
+  "nl": "Elke training",
+  "de": "Jedes Training",
+  "fr": "Chaque séance",
+  "es": "Cada entrenamiento",
+  "it": "Ogni allenamento"
+ },
+ "{0} to {1}": {
+  "nl": "{0} tot {1}",
+  "de": "{0} bis {1}",
+  "fr": "{0} à {1}",
+  "es": "{0} a {1}",
+  "it": "{0} a {1}"
+ },
+ "{0} per leg": {
+  "nl": "{0} per been",
+  "de": "{0} pro Bein",
+  "fr": "{0} par jambe",
+  "es": "{0} por pierna",
+  "it": "{0} per gamba"
+ },
+ "{0} per side": {
+  "nl": "{0} per kant",
+  "de": "{0} pro Seite",
+  "fr": "{0} par côté",
+  "es": "{0} por lado",
+  "it": "{0} per lato"
+ },
+ "{0} per arm": {
+  "nl": "{0} per arm",
+  "de": "{0} pro Arm",
+  "fr": "{0} par bras",
+  "es": "{0} por brazo",
+  "it": "{0} per braccio"
+ },
+ "{0} each": {
+  "nl": "{0} per stuk",
+  "de": "{0} je",
+  "fr": "{0} chacun",
+  "es": "{0} cada uno",
+  "it": "{0} ciascuno"
+ },
+ "{0} rolls": {
+  "nl": "{0} rollen",
+  "de": "{0} Rollen",
+  "fr": "{0} roulements",
+  "es": "{0} rodadas",
+  "it": "{0} rotolate"
+ },
+ "max": {
+  "nl": "max",
+  "de": "max",
+  "fr": "max",
+  "es": "máx",
+  "it": "max"
+ },
+ "Based on your plan.": {
+  "nl": "Op basis van je plan.",
+  "de": "Basierend auf deinem Plan.",
+  "fr": "D’après ton plan.",
+  "es": "Según tu plan.",
+  "it": "In base al tuo piano."
+ },
+ "No suggestions based on your plan.": {
+  "nl": "Geen suggesties op basis van je plan.",
+  "de": "Keine Vorschläge basierend auf deinem Plan.",
+  "fr": "Aucune suggestion d’après ton plan.",
+  "es": "Sin sugerencias según tu plan.",
+  "it": "Nessun suggerimento in base al tuo piano."
+ },
+ "Based on your last 4 weeks.": {
+  "nl": "Op basis van je laatste 4 weken.",
+  "de": "Basierend auf deinen letzten 4 Wochen.",
+  "fr": "D’après tes 4 dernières semaines.",
+  "es": "Según tus últimas 4 semanas.",
+  "it": "In base alle tue ultime 4 settimane."
+ },
+ "No suggestions based on your last 4 weeks.": {
+  "nl": "Geen suggesties op basis van je laatste 4 weken.",
+  "de": "Keine Vorschläge basierend auf deinen letzten 4 Wochen.",
+  "fr": "Aucune suggestion d’après tes 4 dernières semaines.",
+  "es": "Sin sugerencias según tus últimas 4 semanas.",
+  "it": "Nessun suggerimento in base alle tue ultime 4 settimane."
+ },
+ "Workouts stay on their weekday. A missed one is skipped.": {
+  "nl": "Trainingen blijven op hun weekdag. Een gemiste training wordt overgeslagen.",
+  "de": "Trainings bleiben an ihrem Wochentag. Ein verpasstes wird übersprungen.",
+  "fr": "Les séances restent sur leur jour de la semaine. Une séance manquée est sautée.",
+  "es": "Los entrenamientos se quedan en su día de la semana. Si te saltas uno, se omite.",
+  "it": "Gli allenamenti restano nel loro giorno della settimana. Uno saltato viene omesso."
+ },
+ "Workouts follow in order. A missed one moves to your next training day.": {
+  "nl": "Trainingen volgen op volgorde. Een gemiste training schuift door naar je volgende trainingsdag.",
+  "de": "Trainings folgen der Reihe nach. Ein verpasstes rückt auf deinen nächsten Trainingstag.",
+  "fr": "Les séances se suivent dans l’ordre. Une séance manquée passe à ton prochain jour d’entraînement.",
+  "es": "Los entrenamientos siguen en orden. Uno que te saltes pasa a tu próximo día de entrenamiento.",
+  "it": "Gli allenamenti seguono l’ordine. Uno saltato passa al tuo prossimo giorno di allenamento."
  }
 }
