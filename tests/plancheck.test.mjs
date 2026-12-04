@@ -55,6 +55,16 @@ ok(!codes(r).includes('pull_push') && !codes(r).includes('consecutive'), 'balanc
 r = PC.check({ perWeek: 2, days: [upperA, lowerA, upperB, lowerB] }, ctx());
 ok(r.weekly.chest.sessions === 1 && (codes(r).includes('vol_low') || codes(r).includes('vol_low_time')), 'four days done twice a week halves the volume: ' + JSON.stringify(r.weekly.chest));
 
+// a muscle under its range is a warn (a suggestion), also when the sessions are full: never hidden as info above a red muscle; it names the range
+ok(r.findings.filter((f) => f.code === 'vol_low' || f.code === 'vol_low_time').every((f) => f.level === 'warn'), 'under-range muscles are warn, not info');
+ok(/^Chest [\d.]+ sets a week, range \d+ to \d+\.$/.test(PC.check({ perWeek: 2, days: [upperA, lowerA, upperB, lowerB] }, ctx()).findings.find((f) => /^Chest/.test(f.text) && f.code.startsWith('vol_low')).text.replace(/, but your sessions are full\./, '.')), 'the finding says the muscle, the sets and the range');
+const fullDay = { name: 'Full', items: Array.from({ length: 12 }, () => it('Barbell bench press', 3, '8 to 12', 90)) };
+r = PC.check({ perWeek: 1, days: [fullDay] }, ctx({ length: 'short' }));
+ok(!r.findings.some((f) => f.code === 'vol_low_time' && f.level === 'info'), 'a full day does not turn a low muscle into info');
+// an exercise id that is not in the list carries its day, so the app can say "in Upper A: an exercise that was deleted"
+r = PC.check({ perWeek: 1, days: [{ name: 'Upper A', items: [it('l9999', 3, '8 to 12')] }] }, ctx());
+ok(r.findings.some((f) => f.code === 'unknown' && f.args[1] === 'Upper A'), 'an unknown exercise names its day');
+
 // only upper body: the must-haves are missing
 r = PC.check({ perWeek: 2, days: [upperA, upperB] }, ctx());
 ok(codes(r, 'error').filter((c) => c === 'missing').length === 2 && r.findings[0].level === 'error', 'no squat and no hinge are errors, listed first: ' + r.findings.map((f) => f.text).join(' | '));

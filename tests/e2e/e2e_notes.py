@@ -98,7 +98,7 @@ try:
         be.docs.append({'path': 'yc', 'data': {'app': 'yes-coach', 'schema': 1, 'intro_seen': True}})
         def s6(page):
             page.evaluate("document.querySelector('#tab-exercises').click()"); page.wait_for_selector('#xl-new', timeout=8000)
-            page.click('#xl-new'); page.fill('#xl-f-name', 'Hack squat sled'); page.select_option('#xl-f-unit', 'kg'); page.fill('#xl-f-inc', '2.3')
+            page.click('#xl-new'); page.fill('#xl-f-name', 'Hack squat sled'); page.select_option('#xl-f-group', 'Quads'); page.select_option('#xl-f-unit', 'kg'); page.fill('#xl-f-inc', '2.3')
             page.click('#xl-form button[type=submit]')
             check('the step is saved with the new exercise', until(lambda: any(d['path'].startswith('yc/exercises/') and d['data'].get('inc') == 2.3 for d in be.docs)), [d['data'] for d in be.docs if d['path'].startswith('yc/exercises/')])
         errs = session(pw, be, ALICE, s6, width=390); check('no page errors (new exercise step)', not errs, errs)

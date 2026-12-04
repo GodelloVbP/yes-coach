@@ -46,10 +46,13 @@ def today_run(page):
     check("the AI's plan is checked: no press, row or hinge is shown", 'Plan check' in ck and 'No hinge' in ck and '+' in ck, ck)
     check('a single number of reps on a weighted lift becomes a range', 'Squat · 3 × 6 to 10' in page.text_content('#wiz'), page.text_content('#wiz')[:600])
     check('one tap sends the findings back to the AI', page.is_visible('#wz-fix'))
+    n0 = page.locator('#wiz .wz-check li').count()
+    page.click('#wiz .wz-more-li button'); page.wait_for_timeout(200)
+    check('+N more is a working control: it shows the rest', page.locator('#wiz .wz-check li').count() > n0, (n0, page.locator('#wiz .wz-check li').count()))
     ch = page.get_by_role('radiogroup', name='First workout')
     check('preview: First workout, Today picked', ch.get_by_role('radio', name='Today').get_attribute('aria-checked') == 'true')
     note = page.text_content('#wiz')
-    check('preview: says Full A today, then the other days', 'First workout: Full A, Sat 7 Nov.' in note and 'Training days: Sat, Mon, Wed.' in note and 'Missed workouts move to your next training day.' in note, note[:400])
+    check('preview: says Full A today, then the other days', 'First workout: Full A, Sat 7 Nov.' in note and 'Training days: Sat, Mon, Wed.' in note and 'Missed workouts move' not in note, note[:400])
     page.click('#wz-start')
     check('saved: Train opens on Full A today', until(lambda: page.is_visible('#btn-start') and 'Full A' in page.text_content('#btn-start')))
     check('saved: no rest day on day one', 'Rest day' not in page.text_content('#today-card'))
@@ -149,6 +152,7 @@ session(pw, be, ALICE, local_run, width=390, clock=SAT)
 be = Backend()
 def home4_run(page):
     to_preview(page, ai=False, picks=(2, 1))   # 4 days, at home
+    page.get_by_role('button', name='Workout length').click()  # the length is behind Change
     page.get_by_role('radiogroup', name='Workout length').get_by_role('radio', name='45 min').click(); page.wait_for_timeout(200)
     txt = page.text_content('#wiz')
     check('local: 4 days is upper and lower body', all(x in txt for x in ('Upper A', 'Lower A', 'Upper B', 'Lower B')), txt[:300])

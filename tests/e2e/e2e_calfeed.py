@@ -14,7 +14,7 @@ def seed(be):
             {'ex': 'bench', 'order': 1, 'sets': 3, 'reps': '8 to 12', 'target': '60', 'target_at': '2026-10-01', 'rest_s': 90, 'note': None}]}})
 
 def only(page, who):
-    page.route('**/config.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=re.sub(r"planCheckOnly: \[[^\]]*\]", 'planCheckOnly: [%s]' % who, r.fetch().text(), count=1)))
+    page.route('**/config.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=re.sub(r"calendarFeedOnly: \[[^\]]*\]", 'calendarFeedOnly: [%s]' % who, r.fetch().text(), count=1)))
 
 def open_panel(page, sel):
     page.goto(BASE); page.wait_for_selector('#btn-cal', timeout=8000)
@@ -34,7 +34,7 @@ try:
         # 1. not on the list: only the file
         be = Backend(); seed(be)
         def s1(page):
-            open_panel(page, '#cal-file')
+            only(page, "'bob@example.com'"); open_panel(page, '#cal-file')
             check('not on the list: no calendar link, the file stays', page.locator('#cal-sub').count() == 0 and page.locator('#cal-file').count() == 1)
             check('the length is a number of minutes, not a short list', page.get_attribute('#cal-len', 'type') == 'number')
         errs = session(pw, be, ALICE, s1, width=390); check('no page errors (hidden)', not errs, errs)
