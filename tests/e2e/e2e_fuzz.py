@@ -36,7 +36,7 @@ os.makedirs(SHOTS, exist_ok=True)
 TODAY = datetime.date.today()
 def D(n): return (TODAY - datetime.timedelta(days=n)).isoformat()
 WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-ALLOWED_HOSTS = ('localhost', 'fonts.googleapis.com', 'fonts.gstatic.com', 'challenges.cloudflare.com', 'qazvzhhoalkyyasakphs.supabase.co')
+ALLOWED_HOSTS = ('localhost', 'fonts.googleapis.com', 'fonts.gstatic.com', 'challenges.cloudflare.com', 'qazvzhhoalkyyasakphs.supabase.co', 'www.youtube-nocookie.com')
 DENY = re.compile(r"sign.?out|log.?out|abmelden|ausloggen|déconnect|desconect|cerrar sesi|disconnetti|uitloggen|"
                   r"(delete|remove|erase|wipe|löschen|entfernen|supprimer|eliminar|elimina|verwijder)\w*\s.*(account|konto|compte|cuenta|everything|all my data|alle|alles|tout|todo|tutto)|"
                   r"delete.?my|reset.?all|\bm-delete\b|signout|logout|delacc", re.I)
