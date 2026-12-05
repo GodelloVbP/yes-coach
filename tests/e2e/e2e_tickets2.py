@@ -42,7 +42,7 @@ try:
             got['text'] = page.evaluate('navigator.clipboard.readText()')
         errs = session(pw, be, OWNER, s8b)
         t = got.get('text', '')
-        check('copy has the shown ticket, name, text, thread, device', all(x in t for x in ('Finish button', 'Sanne', 'Please add a finish workout button.', 'We wrote: Do you mean on the Train screen?', 'Sanne wrote: Yes, at the bottom.', 'installed app')), t)
+        check('copy has the shown ticket, name, text, thread, device', all(x in t for x in ('Finish button', 'Sanne', 'Please add a finish workout button.', 'I wrote: Do you mean on the Train screen?', 'Sanne wrote: Yes, at the bottom.', 'installed app')), t)
         check('copy leaves out email and closed tickets', 'example.com' not in t and 'Closed one' not in t, t)
         check('no page errors (copy)', not errs, errs)
 

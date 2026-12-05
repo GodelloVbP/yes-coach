@@ -10,6 +10,7 @@
     get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } },
     set(v) { try { localStorage.setItem(KEY, v); } catch (e) { /* private mode: the choice lasts until the page closes */ } },
   };
+  const exAlt = {}; // English exercise name -> its name in this language
   const exercisesOn = () => { try { return localStorage.getItem(EX_KEY) === '1'; } catch (e) { return false; } };
   // small inline flags (emoji flags do not show on Windows)
   const NS = 'http://www.w3.org/2000/svg';
@@ -276,7 +277,8 @@
     fetch('i18n/' + lang + '.json' + (v ? '?v=' + v : '')).then((r) => (r.ok ? r.json() : {})).then((d) => {
       d = d || {};
       // exercise names stay in English unless asked for: most people know an exercise by its English name
-      if (!exercisesOn() && Array.isArray(d.__names)) d.__names.forEach((n) => { delete d[n]; });
+      // the translated names are kept aside for search either way: "Kreuzheben" finds the deadlift while it is shown in English
+      if (Array.isArray(d.__names)) d.__names.forEach((n) => { if (d[n]) exAlt[n] = d[n]; if (!exercisesOn()) delete d[n]; });
       build(d);
       // translate what is already on the page now; the rest follows when the page is complete
       if (document.body && !BLOCKS) { walk(document.documentElement); reveal(); }
@@ -331,6 +333,7 @@
     langs: LANGS.map(([code, name, english]) => ({ code, name, english })),
     current: () => lang,
     exercises: exercisesOn,
+    exAlt: (n) => exAlt[n] || null,
     setExercises: (on) => { try { localStorage.setItem(EX_KEY, on ? '1' : '0'); } catch (e) { /* private mode */ } if (lang !== 'en') location.reload(); },
     t: (x) => translate(String(x)),
     dec: (s) => decFix(String(s)),

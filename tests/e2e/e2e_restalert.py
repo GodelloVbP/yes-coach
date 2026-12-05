@@ -126,7 +126,7 @@ try:
         def s8(page):
             res = page.evaluate("""async () => { const r = await navigator.serviceWorker.register('sw.js'); const reg = await navigator.serviceWorker.ready; return { scope: r.scope.endsWith('/'), active: !!reg.active }; }""")
             check('sw.js registers and activates', res == {'scope': True, 'active': True}, res)
-        errs = session(pw, be, ALICE, s8, width=390, csp=True); check('no policy violations or page errors (service worker)', not errs, errs)
+        errs = session(pw, be, ALICE, s8, width=390, csp=True, sw=True); check('no policy violations or page errors (service worker)', not errs, errs)
 finally:
     server.terminate()
 done()

@@ -88,6 +88,22 @@ try:
             open_settings(page); page.wait_for_selector('#lang', state='visible')
             check('in English the switch is not shown', not vis(page, '#lang-ex-row'))
         errs = session(pw, be, ALICE, en, width=390, lang='en'); check('no page errors (English)', not errs, errs)
+        # ---- search finds an exercise by its English and its translated words, whatever the switch says (a German typing Brust or Kreuzheben)
+        for ex_on in (None, '1'):
+            be = Backend(); seed(be)
+            def de_search(page, ex_on=ex_on):
+                page.goto(BASE)
+                if ex_on: page.evaluate("localStorage.setItem('yc-lang-ex', '1')"); page.goto(BASE)
+                page.wait_for_timeout(600)
+                page.click('#tab-settings'); page.click('#more-exercises'); page.wait_for_selector('#xl-search', state='visible', timeout=8000); page.wait_for_timeout(400)
+                def n(q):
+                    page.fill('#xl-search', q); page.wait_for_timeout(250)
+                    return int((page.inner_text('#xl-count').strip() or '0').split()[0])
+                tag = 'German, names ' + ('translated' if ex_on else 'English')
+                check(tag + ': "Kreuzheben" and "deadlift" find the same exercises', n('kreuzheben') == n('deadlift') > 0, (n('kreuzheben'), n('deadlift')))
+                check(tag + ': "Brust" finds the chest exercises, as "chest" does', n('brust') == n('chest') > 0, (n('brust'), n('chest')))
+                check(tag + ': accents can be left out ("bankdrucken")', n('bankdrucken') == n('bankdrücken') > 0, (n('bankdrucken'), n('bankdrücken')))
+            errs = session(pw, be, ALICE, de_search, width=390, lang='de'); check('no page errors (German search)', not errs, errs)
         check('no outside requests', not EXTERNAL, EXTERNAL)
 finally:
     server.terminate()

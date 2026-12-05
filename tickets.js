@@ -42,14 +42,14 @@
   const isFinal = (t) => t.status === 'resolved' || t.status === 'declined';
   const statusLabel = (t) => (t.status === 'resolved'
     ? { built: 'Built', fixed: 'Fixed', thanks: 'Thank you!' }[t.outcome]
-    : { open: 'Received', needs_info: 'We have a question', planned: 'Planned', declined: 'Not planned' }[t.status]);
-  // the pop-up when a ticket is done: what you sent, what we did with it, our note if any, a thank you
+    : { open: 'Received', needs_info: 'I have a question', planned: 'Planned', declined: 'Not planned' }[t.status]);
+  // the pop-up when a ticket is done: what you sent, what I did with it, my note if any, a thank you
   const KIND = { feature: 'feature request', bug: 'bug report', feedback: 'feedback' };
   const POPUP_LABEL = { feature: 'Your request', bug: 'Your bug report', feedback: 'Your feedback' };
   const VERB = { built: 'built', fixed: 'fixed', thanks: 'read' };
   const verdict = (t) => (t.status === 'resolved'
-    ? 'Yes Coach! ' + (VERB[t.outcome] || 'handled') + ' your ' + KIND[t.type] + ' "' + t.title + '".'
-    : 'We decided not to go ahead with your ' + KIND[t.type] + ' "' + t.title + '".');
+    ? 'I ' + (VERB[t.outcome] || 'handled') + ' your ' + KIND[t.type] + ' "' + t.title + '".'
+    : 'I decided not to go ahead with your ' + KIND[t.type] + ' "' + t.title + '".');
   const thanksLine = (t) => (t.status === 'declined' ? 'Sorry about that. You are welcome to send a new one. ' : '') + 'Thank you for contributing.';
   const problem = (e) => (e.code === 'unavailable' ? 'No connection. Try again when you are online.'
     : /too_many_tickets/.test(e.message) ? 'Daily limit of 5 reached. Try again tomorrow.'
@@ -149,7 +149,7 @@
       ev.preventDefault();
       if (title.value.trim().length < 3) { msg.textContent = 'Add a short title.'; title.focus(); return; }
       if (text.value.trim().length < 10) { msg.textContent = 'Write at least 10 characters.'; text.focus(); return; }
-      if (!name.value.trim()) { msg.textContent = 'Add your first name, so we can thank you.'; name.focus(); return; }
+      if (!name.value.trim()) { msg.textContent = 'Add your first name, so I can thank you.'; name.focus(); return; }
       go.disabled = true;
       msg.textContent = 'Sending…';
       try {
@@ -163,7 +163,7 @@
     });
     const row = h('div', 'foot-row');
     row.append(go, textBtn('Cancel', () => { form.hidden = true; if (form.onClose) form.onClose(); }));
-    form.append(field('In a few words', title), field('Tell us more', text), field('Your first name', name),
+    form.append(field('In a few words', title), field('Tell me more', text), field('Your first name', name),
       h('p', 'note tk-priv', 'Sent with it: your first name, sign-in email, app version and device. Never your training data.'), row, msg);
     form.setKind = (k) => { if (!TYPES[k]) return; kind = k; form.setAttribute('aria-label', TYPES[k]); text.placeholder = HINT[k]; if (form.onKind) form.onKind(k); };
     form.prefill = (k, ttl) => { form.setKind(k); if (ttl && !title.value) title.value = ttl; };
@@ -223,7 +223,7 @@
     $('#tk-count').textContent = mine.length ? String(mine.length) : '';
     $('#tk-mine').hidden = !mine.length && !loadFailed;
   };
-  // a dot on the tab when we are waiting for an answer
+  // a dot on the tab when I am waiting for an answer
   const paintDot = () => {
     const ask = mine.some((t) => t.status === 'needs_info');
     const tab = $('#tab-feedback');
@@ -406,7 +406,7 @@
       lines.push('Title: ' + t.title, 'Text: ' + t.body);
       const dev = [c.installed ? 'installed app' : 'browser', c.screen, c.ua].filter(Boolean).join(', ');
       if (dev) lines.push('Device: ' + dev);
-      msgs.filter((m) => m.ticket_id === t.id).forEach((m) => lines.push((m.author === 'admin' ? 'We wrote: ' : (t.first_name || 'User') + ' wrote: ') + m.body));
+      msgs.filter((m) => m.ticket_id === t.id).forEach((m) => lines.push((m.author === 'admin' ? 'I wrote: ' : (t.first_name || 'User') + ' wrote: ') + m.body));
       if (t.resolution_note) lines.push('Closing note: ' + t.resolution_note);
       lines.push('');
     });
@@ -458,7 +458,7 @@
   };
   // the top block: pick what you want to send, and the form opens under your choice
   const buildIntro = () => {
-    const sec = section('tk', 'Send us something');
+    const sec = section('tk', 'Send me something');
     const state = liveNote();
     const form = newForm(() => { form.hidden = true; paintTiles(); state.textContent = 'Sent. Thank you! You can follow it below.'; refresh(true); });
     const tiles = h('div', 'tk-types');
@@ -480,9 +480,9 @@
     sec.append(h('p', 'tk-lead', 'Built by one person. You hear back when it is built or fixed.'), tiles, state, form);
     return sec;
   };
-  // a question from us waits at the top, open
+  // a question from me waits at the top, open
   const buildAsk = () => {
-    const sec = section('tk-ask', 'We have a question');
+    const sec = section('tk-ask', 'I have a question');
     sec.hidden = true;
     const list = h('div', 'tk-list');
     list.id = 'tk-ask-list';

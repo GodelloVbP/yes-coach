@@ -15,7 +15,7 @@ class Flaky(Backend):
 
 TODAY = datetime.date.today()
 ISO = TODAY.isoformat()
-BACK = (TODAY - datetime.timedelta(days=5)).isoformat()
+BACK = (TODAY - datetime.timedelta(days=7)).isoformat()  # the same weekday last week: always the week before, whatever today is
 WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][TODAY.weekday()]
 # the week tests run on a fixed Wednesday
 WED = datetime.date(2026, 12, 2)
@@ -178,7 +178,7 @@ try:
         def s7(page):
             page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000); page.wait_for_timeout(500)
             note = page.inner_text('#today-card .note')
-            check('French: no English "last" in the Today card', not re.search(r'\blast\b', note, re.I) and 'Dernière fois' in note, note)
+            check('French: no English "last" in the Today card', not re.search(r'\blast\b', note, re.I) and 'Dernière fois' in note, repr(note) + ' || ' + page.inner_text('#today-card')[:300])
         errs = session(pw, be, ALICE, s7, width=360, lang='fr'); check('no page errors (fr)', not errs, errs)
         be = Backend(); seed(be)
         def s8(page):

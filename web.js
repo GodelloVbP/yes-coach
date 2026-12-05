@@ -5,7 +5,20 @@
   const cfg = window.YC_CONFIG || {};
   window.YC_WEB = true;
   const $ = (s) => document.querySelector(s);
-  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  // The link in the confirmation and reset emails comes back here as #access_token=... (implicit flow: it works on any device, because the link
+  // itself carries the session; PKCE would need the browser that signed up) or, when it is used up or expired, as #error=...&error_description=...
+  // Supabase signs the person in from the first and clears the address bar; the second it leaves in place, so it is read and removed here.
+  let linkError = false;
+  let recoveryLink = false; // the reset link: the new-password form must be up before anything else signs the person in
+  try {
+    const q = new URLSearchParams(location.hash.replace(/^#/, '') + '&' + location.search.replace(/^\?/, ''));
+    recoveryLink = q.get('type') === 'recovery' && !!q.get('access_token');
+    if (q.get('error') || q.get('error_description') || q.get('error_code')) {
+      linkError = true;
+      history.replaceState(null, '', location.pathname);
+    }
+  } catch (e) { /* no address bar to read: nothing to do */ }
+  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { flowType: 'implicit', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   // visible text goes through the same dictionary as the rest of the app; {0}, {1} are filled in first so a whole sentence is looked up
   const t = (s, ...a) => {
     let o = String(s);
@@ -49,6 +62,7 @@
   let queued = false;
   let changed = new Set(); // paths written since the last round; null means anything may have changed
   const notify = (p) => {
+    if (uid) mirrorSoon();
     if (p === undefined) changed = null; else if (changed) changed.add(p);
     if (queued) return;
     queued = true;
@@ -72,6 +86,8 @@
   const renew = () => renewing || (renewing = sb.auth.refreshSession().then((r) => !r.error && !!(r.data && r.data.session), () => false).finally(() => { renewing = null; }));
   const call = async (q) => {
     // a query is lazy: re-running it after a renewed token sends it again with the new token
+    // no signal: say so at once instead of letting the client retry for half a minute
+    if (!navigator.onLine) throw asError(new TypeError('Failed to fetch (offline)'));
     const once = async () => { let res; try { res = await q; } catch (e) { return { error: e }; } return res; };
     let res = await once();
     if (res.error && asError(res.error).code === 'auth') {
@@ -81,7 +97,75 @@
     if (lost) { lost = false; window.dispatchEvent(new Event('yc-auth')); } // the token works again
     return res.data;
   };
+  // The last copy of this person's rows is kept on the device (the Cache API, apart from the cache of the app files), so the app can open with no signal.
+  // Only the rows of the signed-in person; it is removed on sign out and when the account is deleted.
+  const MIRROR = 'yc-data';
+  const mirrorKey = () => new Request('docs-' + uid);
+  let mirrorTimer = null;
+  const saveMirror = () => {
+    clearTimeout(mirrorTimer);
+    mirrorTimer = null;
+    if (!uid || !window.caches) return;
+    const rows = [];
+    cache.forEach((d, p) => rows.push({ path: p, data: d }));
+    caches.open(MIRROR).then((c) => c.put(mirrorKey(), new Response(JSON.stringify(rows)))).catch(() => {});
+  };
+  const mirrorSoon = () => { if (!mirrorTimer && window.caches) mirrorTimer = setTimeout(saveMirror, 4000); };
+  const loadMirror = async () => {
+    if (!window.caches) return false;
+    try {
+      const r = await (await caches.open(MIRROR)).match(mirrorKey());
+      const rows = r ? await r.json() : null;
+      if (!Array.isArray(rows) || !rows.length) return false;
+      rows.forEach((x) => { if (x && typeof x.path === 'string') cache.set(x.path, x.data); });
+      notify();
+      return true;
+    } catch (e) { return false; }
+  };
+  // Writes other than a workout's sets (those have the app's own queue): the plan, the week, exercises, notes, food. With no signal they are kept here,
+  // per account, in the order they were made, and sent when the signal is back; until then the change shows from the cache, and a resync keeps it.
+  const OUTBOX = () => 'yc-outbox-' + uid;
+  let outbox = [];
+  const loadOutbox = () => { try { outbox = JSON.parse(localStorage.getItem(OUTBOX()) || '[]') || []; } catch (e) { outbox = []; } };
+  const saveOutbox = () => { try { if (outbox.length) localStorage.setItem(OUTBOX(), JSON.stringify(outbox)); else localStorage.removeItem(OUTBOX()); } catch (e) { /* private mode: kept until the page closes */ } };
+  const boxed = (p) => !/^(yc\/)?sessions\//.test(p); // yc/sessions/<date> has the app's own queue
+  const sendOp = (o) => (o.op === 'set' ? call(sb.from('docs').upsert({ user_id: uid, path: o.p, data: o.d, updated_at: new Date().toISOString() }, { onConflict: 'user_id,path' }))
+    : o.op === 'update' ? call(sb.rpc('yc_update', { p_path: o.p, p_patch: o.d })).then((d) => { if (!outbox.some((x) => x.p === o.p)) { cache.set(o.p, d); notify(o.p); } })
+    : call(sb.from('docs').delete().eq('path', o.p)));
+  const applyOp = (o) => {
+    if (o.op === 'set') cache.set(o.p, clone(o.d));
+    else if (o.op === 'update') { if (cache.has(o.p)) cache.set(o.p, merge(clone(cache.get(o.p)), clone(o.d))); }
+    else cache.delete(o.p);
+    notify(o.p);
+  };
+  let flushing = null;
+  const flush = () => flushing || (flushing = (async () => {
+    while (outbox.length) {
+      try { await sendOp(outbox[0]); } catch (e) {
+        const c = asError(e).code;
+        if (c === 'unavailable' || c === 'auth') return false; // no signal or no token: try again later, in the same order
+        console.error('A change kept on this phone was refused and is dropped', outbox[0].p, e); // it would never go through, and would hold up the rest
+      }
+      outbox.shift(); saveOutbox();
+    }
+    return true;
+  })().finally(() => { flushing = null; }));
+  // a write: sent now, or kept for later when there is no signal (or older ones are still waiting, so the order holds)
+  const write = async (o) => {
+    if (boxed(o.p) && outbox.length) { outbox.push(o); saveOutbox(); flush(); return; }
+    try { await sendOp(o); } catch (e) {
+      if (boxed(o.p) && asError(e).code === 'unavailable') { outbox.push(o); saveOutbox(); return; }
+      resync().catch(() => {}); throw e;
+    }
+  };
+  window.YC_OUTBOX = () => outbox.length;
+  const wipeMirror = () => (window.caches ? caches.delete(MIRROR).catch(() => {}) : Promise.resolve());
   const resync = async () => {
+    // a session that could not be renewed offline must not read as an empty account: without a token the server answers with no rows at all
+    if (!navigator.onLine) { const e = new Error('Offline'); e.code = 'unavailable'; throw e; } // the client would retry its token for half a minute
+    const sess = await sb.auth.getSession();
+    if (!sess.data || !sess.data.session) { const e = new Error('No session'); e.code = 'unavailable'; throw e; }
+    if (outbox.length) await flush();
     const rows = [];
     for (let from = 0; ; from += 1000) {
       const page = await call(sb.from('docs').select('path,data').order('path').range(from, from + 999));
@@ -92,8 +176,10 @@
     const old = new Map(cache);
     cache.clear();
     rows.forEach((r) => cache.set(r.path, r.data));
+    outbox.forEach((o) => applyOp(o)); // changes still waiting stay what the person sees
     old.forEach((d, p) => { if (!cache.has(p)) notify(p); });
     cache.forEach((d, p) => { if (!old.has(p) || JSON.stringify(old.get(p)) !== JSON.stringify(d)) notify(p); });
+    saveMirror();
   };
   const listen = (kind, path, cb, onErr) => { const l = { kind, path, cb, onErr }; subs.add(l); setTimeout(() => fire(l), 0); return () => subs.delete(l); };
   const docRef = (full) => {
@@ -107,16 +193,16 @@
       set: async (d) => {
         cache.set(p, clone(d));
         notify(p);
-        try { await call(sb.from('docs').upsert({ user_id: uid, path: p, data: d, updated_at: new Date().toISOString() }, { onConflict: 'user_id,path' })); } catch (e) { resync().catch(() => {}); throw e; }
+        await write({ op: 'set', p, d: clone(d) });
       },
       update: async (patch) => {
         if (cache.has(p)) { cache.set(p, merge(clone(cache.get(p)), clone(patch))); notify(p); }
-        try { const d = await call(sb.rpc('yc_update', { p_path: p, p_patch: patch })); cache.set(p, d); } catch (e) { resync().catch(() => {}); throw e; }
+        await write({ op: 'update', p, d: clone(patch) });
       },
       delete: async () => {
         cache.delete(p);
         notify(p);
-        try { await call(sb.from('docs').delete().eq('path', p)); } catch (e) { resync().catch(() => {}); throw e; }
+        await write({ op: 'delete', p });
       },
       onSnapshot: (cb, onErr) => listen('doc', p, cb, onErr),
       collection: (name) => colRef(full + '/' + name),
@@ -131,7 +217,7 @@
       })
       .subscribe();
     // catch up after the phone slept or lost signal
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') resync().catch(() => {}); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') resync().catch(() => {}); else if (mirrorTimer) saveMirror(); });
     window.addEventListener('online', () => resync().catch(() => {}));
   };
 
@@ -162,7 +248,7 @@
   };
 
   // ------------------------------------------------------------------ sign-in screen
-  let mode = 'in'; // in | up | reset | newpass
+  let mode = recoveryLink ? 'newpass' : 'in'; // in | up | reset | newpass
   const COPY = {
     in: { h: 'Sign in', go: 'Sign in', alt: 'New here? Create an account' },
     up: { h: 'Create your account', go: 'Create account', alt: 'Have an account? Sign in' },
@@ -220,6 +306,11 @@
   });
   $('#au-resend').addEventListener('click', async () => {
     const b = $('#au-resend');
+    const typed = $('#au-email').value.trim();
+    if (!sentTo || (typed && typed !== sentTo)) {
+      if (!/^\S+@\S+\.\S+$/.test(typed)) { say('Enter your email address.', true); $('#au-email').focus(); return; }
+      sentTo = typed;
+    }
     b.disabled = true;
     say('One moment…');
     let res;
@@ -286,7 +377,7 @@
     if (mode === 'up' && !(res.data && res.data.session)) {
       mode = 'in'; paint();
       sentTo = em;
-      say('We sent a confirmation link to ' + em + '. Open it, then sign in here.', false, true);
+      say('A confirmation link was sent to ' + em + '. Open it and you are signed in.', false, true);
       $('#au-resend').hidden = false;
       return;
     }
@@ -320,9 +411,13 @@
       return box;
     };
     const close = () => { const box = $('#acct-ask'); box.replaceChildren(); box.className = ''; box.removeAttribute('role'); };
-    const signOut = async () => { await sb.auth.signOut(); location.reload(); };
+    const signOut = async () => { await sb.auth.signOut(); await wipeMirror(); location.reload(); };
     $('#acct-out').addEventListener('click', () => {
       const n = window.YC_PENDING ? window.YC_PENDING() : 0;
+      if (!n && outbox.length) { // plan or food changes made with no signal: they stay on this phone under this account
+        ask({ label: t('Sign out'), text: t('Some changes are not saved yet. Sign out anyway? They stay on this phone and are sent when you sign in again.'), yes: t('Sign out anyway'), keep: t('Stay signed in'), onYes: signOut, onKeep: close, yesId: 'acct-out-yes' });
+        return;
+      }
       if (!n) { signOut(); return; }
       // unsent sets stay on this phone under this account and are sent when it signs in again
       ask({
@@ -344,7 +439,7 @@
           busy = true;
           box.go.disabled = true;
           $('#acct-msg').textContent = t('Deleting…');
-          try { await call(sb.rpc('delete_me')); await sb.auth.signOut(); location.reload(); } catch (e) { busy = false; box.go.disabled = false; $('#acct-msg').textContent = t('Account not deleted: {0}', e.message); }
+          try { await call(sb.rpc('delete_me')); outbox = []; saveOutbox(); await sb.auth.signOut(); await wipeMirror(); location.reload(); } catch (e) { busy = false; box.go.disabled = false; $('#acct-msg').textContent = t('Account not deleted: {0}', e.message); }
         },
       });
       // a short lock: a double-tap cannot reach Delete everything
@@ -375,12 +470,38 @@
     started = true;
     uid = user.id;
     email = user.email || '';
+    loadOutbox();
     document.body.classList.remove('signed-out', 'authing');
     $('#auth').hidden = true;
-    try { await resync(); } catch (e) { /* the app shows what it can; writes retry */ }
+    // the first copy of the rows comes from the server; when it does not answer within a few seconds (no signal, a bad line) the copy of the last visit
+    // is used, and the server's answer replaces it when it arrives. The app queues writes and retries them.
+    const first = await Promise.race([resync().then(() => true, () => false), new Promise((r) => setTimeout(() => r(false), 5000))]);
+    if (!first && !cache.size && await loadMirror()) outbox.forEach((o) => applyOp(o));
     startSync();
     accountSection();
     resolveSignedIn();
+    setTimeout(warm, 8000);
+  };
+  // Files the app loads only when they are first needed, stored now while there is signal so they are there offline too: the charts, the dictionary of
+  // the person's language and, for someone who logs food, the food tables. Only on a working line and not in data saver mode; each once per release.
+  const warm = async () => {
+    if (!window.caches || !navigator.onLine || (navigator.connection && navigator.connection.saveData)) return;
+    const v = ((document.querySelector('meta[name="yc-build"]') || {}).content || '').replace(/\D/g, '');
+    if (!v) return;
+    const lang = (document.documentElement.lang || 'en').slice(0, 2);
+    const files = ['vendor/d3.min.js'];
+    if (lang !== 'en') files.push('i18n/' + lang + '.json');
+    if ([...cache.keys()].some((p) => /^(yc\/)?food\//.test(p))) {
+      files.push(...(window.YC_FOOD_FILES || ['foods-nevo.json', 'foods-usda.json', 'portions-nevo.json']));
+      if (['de', 'fr', 'es', 'it'].includes(lang)) files.push('foods-names-' + lang + '.json');
+    }
+    try {
+      const c = await caches.open('yc-app');
+      for (const f of files) {
+        const u = new URL(f + '?v=' + v, location.href).href;
+        if (!(await c.match(u))) { const r = await fetch(u); if (r.ok) await c.put(u, r); }
+      }
+    } catch (e) { /* not stored: it is fetched when it is first needed, as before */ }
   };
   const openSignIn = () => { mode = 'in'; paint(); document.body.classList.add('signed-out'); openAuth(); $('#au-email').focus(); };
   window.YC_LOST = () => lost;
@@ -390,7 +511,7 @@
     if (event === 'SIGNED_OUT') {
       if (!started) return;
       // signed out in another tab, or the token could not be renewed: unsent sets stay; with none, go back to the start
-      if (window.YC_PENDING && window.YC_PENDING()) authLost(); else location.reload();
+      if ((window.YC_PENDING && window.YC_PENDING()) || outbox.length) authLost(); else wipeMirror().then(() => location.reload());
       return;
     }
     if (session && started) {
@@ -406,8 +527,26 @@
     }
     if (session && mode !== 'newpass') start(session.user);
   });
-  sb.auth.getSession().then(({ data }) => {
+  // the person stored on this device, for an opening with no signal when the saved token has run out and cannot be renewed yet
+  const storedUser = () => {
+    try { const k = Object.keys(localStorage).find((x) => /^sb-.+-auth-token$/.test(x)); const s = k && JSON.parse(localStorage.getItem(k)); return s && s.user && s.user.id && s.refresh_token ? s.user : null; } catch (e) { return null; }
+  };
+  if (!navigator.onLine && storedUser()) start(storedUser()); // no signal: do not wait for the client to try renewing an old token
+  sb.auth.getSession().then(({ data, error }) => {
     if (data && data.session && mode !== 'newpass') start(data.session.user);
-    else if (!started) { $('#auth').hidden = false; paint(); }
+    else if (!started) {
+      const u = storedUser();
+      if (u && mode !== 'newpass' && !linkError && (!navigator.onLine || (error && asError(error).code === 'unavailable'))) start(u); // no signal: the app opens on the last copy of the data, the token is renewed when the signal is back
+      else {
+        $('#auth').hidden = false; paint();
+        if (linkError) { // an email link that was used already (mail scanners open links too) or has expired
+          mode = 'in'; paint(); openAuth();
+          say('That link no longer works. It may have been used already, so try signing in. Otherwise send the email again, or use Forgot password.', true);
+          $('#au-resend').hidden = false;
+        }
+      }
+    }
   });
+  // the service worker (sw.js) lets the app open with no signal; it is also what shows the rest alert
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 })();

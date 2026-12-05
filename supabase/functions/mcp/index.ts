@@ -16,7 +16,7 @@ type Json = any;
 
 const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']; // the newest first: it is what a client asking for an unknown version is answered with
 // The build stamp in serverInfo.version, so the owner can see which code is live. Set it to the date of the change and a counter whenever this file changes.
-const VERSION = '2026-12-04.1';
+const VERSION = '2026-12-04.2';
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const KINDS = ['Push', 'Pull', 'Legs', 'Other'];
 const UNITS = ['kg', 'bw', 'stack', 'assist', 'min'];
@@ -1429,7 +1429,8 @@ const withOwn = (fdb: FoodDb, mine: Mine[]): FoodDb => {
   return { ...fdb, byKey };
 };
 const loadMine = async (db: Db): Promise<Mine[]> => (await db.list('yc/myfoods/', { limit: MINE_READ })).map((r) => toMine(idOf(r.path), r.data)).filter(Boolean) as Mine[];
-const mineMatches = (m: Mine, toks: string[]): boolean => toks.every((t) => m.ws.some((w) => w.startsWith(t)));
+// a word they used, or the end of a Dutch compound in the food's name ("brood" finds their Meergranenbrood), as the table search does
+const mineMatches = (m: Mine, toks: string[]): boolean => toks.every((t) => m.ws.some((w) => w.startsWith(t) || (t.length >= 4 && w.length > t.length && w.endsWith(t))));
 // the words to add to what a food already has: new ones only, up to the cap
 const newWords = (old: Mine | undefined, words: Iterable<string>): Record<string, number> => {
   const out: Record<string, number> = {};
@@ -2103,7 +2104,12 @@ const TOOLS: Tool[] = [
         const own = m ? Object.entries(m.portions).map(([label, grams]) => ({ label, grams, yours: true })) : [];
         // one portion per label (the first is the everyday one), the unit only when it is not grams, and where the sizes come from once per reply
         const labels = new Set<string>();
-        const portions = [...own, ...pt.list].filter((x) => !labels.has(fold(x.label)) && !!labels.add(fold(x.label))).slice(0, most);
+        // the sizes people say (a bag, a large cookie) always stay in, or "half a bag" has no bag to point at; the rest fills up to most, at least two
+        const all = [...own, ...pt.list].filter((x) => !labels.has(fold(x.label)) && !!labels.add(fold(x.label)));
+        const must = new Set(pt.extras.map((x) => fold(x.label)));
+        const kept = (x: Json) => !!x.yours || must.has(fold(x.label));
+        let room = Math.max(2, most - all.filter(kept).length);
+        const portions = all.filter((x) => kept(x) || room-- > 0);
         const rough = !/^RIVM/.test(pt.source) && pt.list.length > 0;
         if (pt.list.length) sources.add(rough ? 'rough' : 'rivm');
         return { food: foodKey(it.src, it.ref), name: it.name, ...(it.alt ? { english: it.alt } : {}), type: it.type, ...(stateOf(it) ? { state: stateOf(it) } : {}), ...(it.unit && it.unit !== 'g' ? { unit: it.unit } : {}), per_100: macros(per(it, 100), cal), portions, ...(own.length ? { portions_are: 'the person\'s own portion sizes first' } : {}), ...(rough ? { rough_portions: true } : {}), ...(pt.sizes ? { size_varies: pt.sizes + ' Without a size from the person, one short question settles it; otherwise it stays an estimate.' } : {}), ...(m ? { yours: true, times_logged: m.n, said: Object.keys(m.aka) } : {}) };
