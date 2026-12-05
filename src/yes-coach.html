@@ -800,6 +800,7 @@ body.typing .restbar { display: none; }
 .wz-day[data-k] { border-left: 6px solid var(--g); padding-left: 10px; }
 .wz-day .ed-top { justify-content: flex-start; gap: 0.75rem; flex-wrap: wrap; }
 .wz-dayhead { display: flex; flex-wrap: nowrap !important; align-items: center; gap: 0.5rem !important; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.wz-dayhead .ed-name { flex: 0 0 auto; max-width: 60%; min-width: 0; overflow-wrap: break-word; } /* the name keeps its words and the focus takes the squeeze; a long name wraps between words, and only a word longer than its space breaks */
 .wz-dayhead .wz-focus { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wz-dayhead .wz-count { flex: none; }
 .wz-dayhead .p-caret { flex: none; width: 0.5rem; height: 0.5rem; border-color: var(--ink-soft); border-width: 0 2px 2px 0; }
