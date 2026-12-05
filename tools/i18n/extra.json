@@ -7370,13 +7370,6 @@
   "fr": "Masquer les séries par muscle",
   "it": "Nascondi serie per muscolo"
  },
- "Hard sets a week, and the range that suits you. A set for two muscles counts for both, a helping muscle as half.": {
-  "nl": "Zware sets per week, en wat bij jou past. Een set voor twee spieren telt voor allebei, een helpende spier voor de helft.",
-  "es": "Series duras por semana y el rango que te va bien. Una serie para dos músculos cuenta para ambos; un músculo que ayuda, como media.",
-  "de": "Harte Sätze pro Woche und der Bereich, der zu dir passt. Ein Satz für zwei Muskeln zählt für beide, ein helfender Muskel zur Hälfte.",
-  "fr": "Séries difficiles par semaine, et la fourchette qui te convient. Une série pour deux muscles compte pour les deux, un muscle qui aide pour moitié.",
-  "it": "Serie impegnative a settimana e l'intervallo adatto a te. Una serie per due muscoli conta per entrambi, un muscolo di supporto per metà."
- },
  "Fix my plan": {
   "nl": "Verbeter mijn schema",
   "es": "Corregir mi plan",
@@ -12577,5 +12570,33 @@
   "de": "Übungsvideos kommen von YouTube, über die datenschutzfreundlichere Adresse youtube-nocookie.com. Von YouTube wird nichts geladen, bis du bei einer Übung auf Ansehen, wie es geht tippst. Dann lädt der Videoplayer von YouTube, das deine IP-Adresse und Browserdaten sieht, und es gilt die eigene <a href=\"https://policies.google.com/privacy\">Datenschutzerklärung</a> von YouTube. Die Videos stammen von Andrew Kwong (DeltaBolic).",
   "fr": "Les vidéos d’exercices viennent de YouTube, par son adresse à confidentialité renforcée youtube-nocookie.com. Rien n’est chargé depuis YouTube avant que tu touches Voir comment faire sous un exercice. Le lecteur se charge alors depuis YouTube, qui voit ton adresse IP et des informations sur ton navigateur, et la <a href=\"https://policies.google.com/privacy\">politique de confidentialité</a> de YouTube s’applique. Les vidéos sont d’Andrew Kwong (DeltaBolic).",
   "it": "I video degli esercizi arrivano da YouTube, tramite il suo indirizzo con privacy avanzata youtube-nocookie.com. Da YouTube non si carica nulla finché non tocchi Guarda come si fa sotto un esercizio. Allora il lettore si carica da YouTube, che vede il tuo indirizzo IP e i dati del browser, e si applica l’<a href=\"https://policies.google.com/privacy\">informativa sulla privacy</a> di YouTube. I video sono di Andrew Kwong (DeltaBolic)."
+ },
+ "Working sets per week for each muscle, {0}.": {
+  "nl": "Werksets per week per spier, {0}.",
+  "es": "Series de trabajo por semana para cada músculo, {0}.",
+  "de": "Arbeitssätze pro Woche für jeden Muskel, {0}.",
+  "fr": "Séries de travail par semaine pour chaque muscle, {0}.",
+  "it": "Serie allenanti a settimana per ogni muscolo, {0}."
+ },
+ "The grey numbers are what to aim for. Red means fewer than that.": {
+  "nl": "De grijze getallen zijn waar je op mikt. Rood betekent minder dan dat.",
+  "es": "Los números grises son tu objetivo. El rojo significa menos que eso.",
+  "de": "Die grauen Zahlen sind dein Ziel. Rot heißt weniger als das.",
+  "fr": "Les chiffres gris sont ton objectif. Le rouge veut dire moins que ça.",
+  "it": "I numeri grigi sono l'obiettivo. Il rosso vuol dire meno di così."
+ },
+ "A set counts fully for the muscle it is meant for, and half for a muscle that helps, like your triceps in a chest press.": {
+  "nl": "Een set telt helemaal voor de spier waar hij voor is, en half voor een spier die meehelpt, zoals je triceps bij een chest press.",
+  "es": "Una serie cuenta entera para el músculo al que va dirigida y la mitad para un músculo que ayuda, como el tríceps en un press de pecho.",
+  "de": "Ein Satz zählt voll für den Muskel, für den er gedacht ist, und halb für einen Muskel, der mithilft, wie der Trizeps beim Brustdrücken.",
+  "fr": "Une série compte entière pour le muscle visé, et pour moitié pour un muscle qui aide, comme les triceps au développé à la machine.",
+  "it": "Una serie conta intera per il muscolo a cui è destinata, e metà per un muscolo che aiuta, come i tricipiti in una chest press."
+ },
+ "Working sets per week for each muscle, and the range to aim for.": {
+  "nl": "Werksets per week per spier, en het bereik om op te mikken.",
+  "es": "Series de trabajo por semana para cada músculo y el rango objetivo.",
+  "de": "Arbeitssätze pro Woche für jeden Muskel und der Zielbereich.",
+  "fr": "Séries de travail par semaine pour chaque muscle, et la fourchette visée.",
+  "it": "Serie allenanti a settimana per ogni muscolo e l'intervallo da puntare."
  }
 }

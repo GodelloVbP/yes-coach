@@ -235,12 +235,13 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 @media (min-width: 64rem) {
   #session.focus { display: grid; grid-template-columns: 23rem minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
   #session.focus > .ahead { grid-column: 1 / -1; grid-row: 1; }
-  #session.focus .chips-wrap { grid-column: 1; grid-row: 2; position: sticky; top: 0; padding: 1rem 1rem 0 0.75rem; border-right: 1px solid var(--line); }
+  #session.focus .chips-wrap { grid-column: 1; grid-row: 2 / span 2; position: sticky; top: 0; padding: 1rem 1rem 0 0.75rem; border-right: 1px solid var(--line); }
   #session.focus .chips { display: flex; flex-direction: column; gap: 0.5rem; }
   #session.focus .fchip { width: calc(100% - 1rem); max-width: none; margin-inline: 0.5rem; min-height: 60px; }
   #session.focus .focus-toggle { display: none; }
-  #session.focus .sess-body { grid-column: 2; grid-row: 2 / span 2; max-width: none; margin: 0; padding: 1rem 2.5rem 2rem; }
-  #session.focus .sess-foot { grid-column: 1; grid-row: 3; position: static; max-width: none; margin: 0; padding: 1rem 1rem 2rem 1.25rem; border-top: 0; border-right: 1px solid var(--line); min-height: 0; }
+  #session.focus .sess-body { grid-column: 2; grid-row: 2; max-width: none; margin: 0; padding: 1rem 2.5rem 1rem; }
+  /* the notes and Finish sit under the exercises: the left column is the sticky list alone, so nothing scrolls under it */
+  #session.focus .sess-foot { grid-column: 2; grid-row: 3; position: static; max-width: none; margin: 0; padding: 0 2.5rem 2rem; border-top: 0; min-height: 0; }
   #session.focus .ex .ex-name { font-size: var(--t5); }
   #session.focus .set { min-height: 64px; }
 }
@@ -1039,7 +1040,7 @@ html:has(body.signed-out #v-home:not([hidden])) { scroll-padding-top: 4.5rem; } 
 .hm-whyblk h2 { margin: 0 0 0.25rem; font-family: var(--f-head); font-weight: 800; text-transform: uppercase; font-size: clamp(1.75rem, 6vw, 2.5rem); line-height: 1; border: 0; padding: 0; }
 .hm-whyblk p { margin: 0; font-size: var(--t3); font-weight: 500; line-height: 1.5; max-width: 34rem; }
 .hm .hm-whyblk .foot-row { justify-content: flex-start; margin-top: 0.5rem; }
-@container hm (min-width: 48rem) { .hm-why { grid-template-columns: 1fr 1fr; align-items: start; } .hm-whyblk { padding: 2.5rem; } .hm-whyblk .foot-row .skew.big { width: auto; flex: 0 1 auto; padding-inline: 2.5rem; } }
+@container hm (min-width: 48rem) { .hm-why { grid-template-columns: 1fr 1fr; align-items: stretch; } .hm-whyblk { padding: 2.5rem; } .hm-whyblk .foot-row .skew.big { width: auto; flex: 0 1 auto; padding-inline: 2.5rem; } }
 .hm-panel { display: flex; flex-direction: column; gap: 0.625rem; padding: 0.875rem 1rem; background: var(--faint); border-left: 4px solid var(--pop); }
 .hm-panel[hidden] { display: none; }
 .hm-panel ol { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.375rem; font-weight: 500; }
@@ -6089,7 +6090,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   // how each measure is judged: the number that counts, which way is better, and how a change is written
   const PERF = {
     bw: { val: (p) => p.reps, lower: false, delta: (a, b) => b - a, unit: ' reps', flat: 0.5 },
-    assist: { val: (p) => p.load, lower: true, delta: (a, b) => b - a, get unit() { return ' ' + KG() + ' assist'; }, flat: 0.5 },
+    assist: { val: (p) => p.load, lower: true, delta: (a, b) => b - a, get unit() { return ' ' + KG(); }, flat: 0.5 }, // less help is better; the arrow and colour say so, the word would break the badge
     est: { val: (p) => p.est, lower: false, delta: (a, b) => ((b - a) / a) * 100, unit: '%', flat: 1 },
   };
   const perfOf = (unit) => PERF[unit] || PERF.est;
@@ -6544,7 +6545,9 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     if (!have.length) return;
     // a week is counted from the first logged week when that is later than the start of the period, as the headline counts do
     const weeks = Math.max(1, (dayNum(today()) - dayNum(first > from ? first : from || first)) / 7);
-    $('#mus-note').textContent = 'Hard sets a week, ' + rangeWord() + '. A helping muscle counts half.';
+    // in plain words: what the number is, what the grey range and the red mean, and why a set can count half
+    $('#mus-note').replaceChildren(h('span', '', 'Working sets per week for each muscle, ' + rangeWord() + '.'), ' ', h('span', '', 'The grey numbers are what to aim for. Red means fewer than that.'), ' ',
+      h('span', '', 'A set counts fully for the muscle it is meant for, and half for a muscle that helps, like your triceps in a chest press.'));
     const p = profile();
     const band = PC.bandsFor(p.experience, p.goal);
     have.sort((a, b) => total[b] - total[a]).forEach((k) => {
@@ -11172,7 +11175,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     mus.setAttribute('aria-expanded', String(!!S.planCheckMus));
     card.append(mus);
     if (S.planCheckMus) {
-      card.append(h('p', 'note', 'Hard sets a week, and the range that suits you. A set for two muscles counts for both, a helping muscle as half.'));
+      card.append(h('p', 'note', 'Working sets per week for each muscle, and the range to aim for.'), h('p', 'note', 'A set counts fully for the muscle it is meant for, and half for a muscle that helps, like your triceps in a chest press.'));
       const ul = h('ul', 'pc-mus');
       PC.MAJOR.concat(PC.SMALL).forEach((m) => {
         const b = PC.MAJOR.includes(m) ? r.bands.major : r.bands.small;
