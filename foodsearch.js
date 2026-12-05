@@ -17,19 +17,21 @@ const isDrink = (it) => !/poeder|powder/.test(fold(it.name + ' ' + (it.alt || ''
 
 // names in the person's language (foods-names-<lang>.json: { lang, names: { NEVO ref: [name, search words] }, useg: { US name part: translation } }).
 // A US name is a comma list ("Beef, brisket, raw"): each part is translated on its own (the English part where there is none) and joined again.
-const usdaName = (name, useg) => {
+// a part is translated once, so its capital is wherever it first stood: the name starts with a capital, and in French, Spanish and Italian a later part
+// starts small ("Salami, cuit, dinde") unless its first word is a brand or a short form in capitals (German nouns keep theirs)
+const usdaName = (name, useg, lang) => {
   let any = false;
   const parts = String(name).split(',').map((p) => p.trim()).filter(Boolean).map((p) => { const t = useg[p.toLowerCase()]; if (typeof t === 'string' && t.trim()) { any = true; return t.trim(); } return p; });
   if (!any) return '';
-  const s = parts.join(', ');
-  return s.charAt(0).toUpperCase() + s.slice(1);
+  const small = lang === 'fr' || lang === 'es' || lang === 'it';
+  return parts.map((p, i) => (i === 0 ? p.charAt(0).toUpperCase() + p.slice(1) : small && !/^\p{Lu}[\p{Lu}\d'&.-]+\b/u.test(p) ? p.charAt(0).toLowerCase() + p.slice(1) : p)).join(', ');
 };
 // sets loc (the name to show), w3 and wsyn3 (its words and search words) and l3 (the language) on a table food that has a name in that language
 const localize = (it, doc) => {
   if (!doc || !doc.lang || !it) return it;
   let l = null;
   if (it.src === 'nevo' && doc.names) l = doc.names[it.ref];
-  else if (it.src === 'usda' && doc.useg) { const n = usdaName(it.name, doc.useg); if (n) l = [n, '']; }
+  else if (it.src === 'usda' && doc.useg) { const n = usdaName(it.name, doc.useg, doc.lang); if (n) l = [n, '']; }
   if (!l || !l[0]) return it;
   it.loc = l[0];
   it.w3 = wordsOf(String(l[0]).replace(/(\p{L})-(\p{L})/gu, '$1$2'));

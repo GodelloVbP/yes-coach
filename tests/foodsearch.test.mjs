@@ -210,6 +210,11 @@ const FR = real('fr'), DE = real('de'), ES = real('es'), IT = real('it');
   ok(F.search(d, 'beef brisket', { limit: 8 }).foods.some((f) => f.ref === '168607'), 'and the English words still do');
   ok(F.search(d, 'chicken breast', { limit: 3 }).foods.every((f) => /poulet/i.test(f.loc || '')), 'English "chicken breast" for a French speaker: the chicken, shown in French');
   ok(F.localize({ src: 'usda', ref: '1', name: 'Beef, raw', w: [] }, { lang: 'fr', names: {} }).loc === undefined, 'without useg nothing changes');
+{ const useg = { salami: 'Salami', cooked: 'cuit', turkey: 'Dinde', beef: 'bœuf', raw: 'cru', kellogg: 'KELLOGG' };
+  ok(F.localize({ src: 'usda', ref: '1', name: 'Salami, cooked, turkey', w: [] }, { lang: 'fr', names: {}, useg }).loc === 'Salami, cuit, dinde', 'French US name: a later part starts small');
+  ok(F.localize({ src: 'usda', ref: '1', name: 'Beef, raw', w: [] }, { lang: 'fr', names: {}, useg }).loc === 'Bœuf, cru', 'and the first part starts with a capital');
+  ok(F.localize({ src: 'usda', ref: '1', name: 'Salami, cooked, turkey', w: [] }, { lang: 'de', names: {}, useg: { salami: 'Salami', cooked: 'gekocht', turkey: 'Pute' } }).loc === 'Salami, gekocht, Pute', 'German nouns keep their capital');
+  ok(F.localize({ src: 'usda', ref: '1', name: 'Cereals, KELLOGG', w: [] }, { lang: 'fr', names: {}, useg: { cereals: 'Céréales', kellogg: 'KELLOGG' } }).loc === 'Céréales, KELLOGG', 'a brand in capitals stays'); }
 }
 
 // ---- the connector carries the same code
