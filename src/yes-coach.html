@@ -896,7 +896,7 @@ html:has(body.signed-out #v-home:not([hidden])) { scroll-padding-top: 4.5rem; } 
 .hm-phone::before { right: -4px; top: 24%; height: 11%; }
 .hm-phone::after { left: -4px; top: 19%; height: 7%; box-shadow: 0 calc(7% + 2.75rem) 0 #3c4157; }
 .hm-phone img { display: block; width: 100%; height: auto; border-radius: 37px; background: var(--faint); }
-.hm-stage .hm-phone img { padding-top: 9.5%; background: var(--sb-img) top / 100% auto no-repeat, var(--sb-bg); } /* a status bar with the time, the camera and the battery above the screenshot */
+.hm-phone img { padding-top: 9.5%; background: var(--sb-img) top / 100% auto no-repeat, var(--sb-bg); } /* a status bar with the time, the camera and the battery above the screenshot */
 .hm-stage .hm-phone { position: absolute; width: 56%; }
 .hm-front { left: 8%; top: 0; z-index: 2; transform: rotate(-4deg); }
 .hm-back { right: 4%; top: 6%; z-index: 1; transform: rotate(6deg); opacity: 0.92; }
@@ -914,11 +914,8 @@ html:has(body.signed-out #v-home:not([hidden])) { scroll-padding-top: 4.5rem; } 
 .hm-feat { position: relative; display: grid; grid-template-columns: 1fr; gap: 1.75rem; align-items: center; padding: 2rem 1.25rem; background: var(--blk-a); border-radius: var(--hm-r); }
 .hm-feat:nth-child(2) { background: var(--blk-b); }
 /* each panel shows the part of its screen it talks about: the sets, the chart, the day's food */
-.hm-crop { aspect-ratio: 585 / 940; }
-.hm-crop img { width: 100%; height: 100%; object-fit: cover; }
-.hm-c1 img { object-position: 50% 92%; }
-.hm-c2 img, .hm-c3 img { object-position: 50% 0; }
-.hm-feat .hm-phone { width: min(70%, 17rem); margin-inline: auto; }
+.hm-feat { overflow: hidden; padding-bottom: 0; }
+.hm-feat .hm-phone { width: min(72%, 16rem); height: 24rem; margin: 0 auto; align-self: end; border-bottom-left-radius: 0; border-bottom-right-radius: 0; clip-path: inset(-60px -60px 0 -60px); } /* the whole phone, rising out of the panel's bottom edge */
 .hm-ftext { display: flex; flex-direction: column; gap: 0.625rem; }
 .hm-ftext h3, .hm-ai h2, .hm-end h2 { margin: 0; font-family: var(--f-head); font-weight: 800; text-transform: uppercase; font-size: clamp(2rem, 7vw, 3rem); line-height: 1; border: 0; padding: 0; }
 .hm-ftext p:not(.hm-kicker), .hm-ai p:not(.hm-kicker), .hm-end p { margin: 0; font-size: var(--t3); font-weight: 500; line-height: 1.45; max-width: 32rem; }
@@ -965,10 +962,11 @@ html:has(body.signed-out #v-home:not([hidden])) { scroll-padding-top: 4.5rem; } 
   .hm-strip li { grid-column: span 3; flex-direction: column; align-items: center; text-align: center; }
   .hm-strip li:nth-child(n+5) { grid-column: span 4; }
   .hm-strip .hm-ic { width: 1.75rem; height: 1.75rem; padding: 0.75rem; stroke-width: 1.6; }
-  .hm-feat { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2.5rem; padding: 2.5rem 3rem; }
+  .hm-feat { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2.5rem; padding: 2.5rem 3rem 0; }
   .hm-feat:nth-child(odd) .hm-phone { order: -1; }
   .hm-feat:nth-child(odd) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-  .hm-feat .hm-phone { width: 100%; max-width: 17rem; }
+  .hm-feat .hm-phone { width: 100%; max-width: 16.5rem; height: 26rem; }
+  .hm-feat .hm-ftext { padding-bottom: 2.5rem; }
   .hm-free-blk { grid-template-columns: auto 1fr; padding: 2rem 2.5rem; }
   .hm-ai { padding: 2.5rem; }
 }
@@ -1511,15 +1509,15 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
       <ul class="hm-shots" aria-label="Screenshots">
         <li class="hm-feat rv">
           <div class="hm-ftext"><p class="hm-kicker">Train</p><h3>Log a set with one tap</h3><p>Last time's sets and a suggested next weight sit next to every set. The rest timer, plates and warm-ups are built in.</p></div>
-          <figure class="hm-phone hm-crop hm-c1"><img src="shots/workout.webp" data-shot="workout" width="585" height="1266" loading="lazy" decoding="async" alt="Logging a set in the middle of a workout, with last time's weight and the suggested next weight"></figure>
+          <figure class="hm-phone"><img src="shots/workout.webp" data-shot="workout" width="585" height="1266" loading="lazy" decoding="async" alt="Logging a set in the middle of a workout, with last time's weight and the suggested next weight"></figure>
         </li>
         <li class="hm-feat rv">
           <div class="hm-ftext"><p class="hm-kicker">Progress</p><h3>Track progress for every lift</h3><p>A chart for every lift, your best sets, hard sets per muscle each week, and your body weight.</p></div>
-          <figure class="hm-phone hm-crop hm-c2"><img src="shots/progress.webp" data-shot="progress" width="585" height="1266" loading="lazy" decoding="async" alt="The Progress screen: a chart of the bench press going up over three months, with the best lifts listed above it"></figure>
+          <figure class="hm-phone"><img src="shots/progress.webp" data-shot="progress" width="585" height="1266" loading="lazy" decoding="async" alt="The Progress screen: a chart of the bench press going up over three months, with the best lifts listed above it"></figure>
         </li>
         <li class="hm-feat rv">
           <div class="hm-ftext"><p class="hm-kicker">Food</p><h3>Food without the busywork</h3><p>Search the Dutch and US food tables in your own language, or type “half a bag of crisps”. Your protein target follows your weight.</p></div>
-          <figure class="hm-phone hm-crop hm-c3"><img src="shots/food.webp" data-shot="food" width="585" height="1266" loading="lazy" decoding="async" alt="The Food screen: today's calories and protein, with the meals eaten so far"></figure>
+          <figure class="hm-phone"><img src="shots/food.webp" data-shot="food" width="585" height="1266" loading="lazy" decoding="async" alt="The Food screen: today's calories and protein, with the meals eaten so far"></figure>
         </li>
       </ul>
       <div class="hm-ai rv">
