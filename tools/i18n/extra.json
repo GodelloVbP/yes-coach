@@ -12612,5 +12612,12 @@
   "de": "+ Aufwärmen fügt jetzt einen Satz hinzu: die Hälfte deines Arbeitsgewichts für 8 Wiederholungen, mindestens die leere Stange. Hat eine frühere Übung heute dieselben Muskeln schon trainiert, gibt es kein Aufwärmen.",
   "fr": "+ Échauffement ajoute maintenant une série : la moitié de ta charge de travail pour 8 répétitions, au moins la barre à vide. Si un exercice précédent aujourd'hui a déjà fait travailler les mêmes muscles, pas d'échauffement.",
   "it": "+ Riscaldamento ora aggiunge una serie: metà del tuo peso di lavoro per 8 ripetizioni, almeno il bilanciere scarico. Se un esercizio precedente oggi ha già allenato gli stessi muscoli, niente riscaldamento."
+ },
+ "The undo was not saved. Check your connection.": {
+  "nl": "Het ongedaan maken is niet opgeslagen. Controleer je verbinding.",
+  "es": "No se guardó la acción de deshacer. Revisa tu conexión.",
+  "de": "Das Rückgängigmachen wurde nicht gespeichert. Prüfe deine Verbindung.",
+  "fr": "L'annulation n'a pas été enregistrée. Vérifie ta connexion.",
+  "it": "L'annullamento non è stato salvato. Controlla la connessione."
  }
 }

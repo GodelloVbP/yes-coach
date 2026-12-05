@@ -8610,7 +8610,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   // for an unknown app, Claude reads the header and a few rows and names the columns; the rows are then read here
   const mapColumns = async (table) => {
     const sample = table.slice(0, 16).map((r) => r.join(' | ')).join('\n');
-    const m = await askCoach('This is the start of a workout log exported from a fitness app, one row per set, columns separated by |. Name the column that holds each field, using the exact header text, or null when there is none.\n\n' + sample + '\n\nAnswer with JSON only: {"date": header, "workout": header or null, "exercise": header, "set": header or null, "set_type": header or null, "weight_kg": header or null, "weight_lbs": header or null, "reps": header, "seconds": header or null}', 'quick');
+    const m = (await askCoach('This is the start of a workout log exported from a fitness app, one row per set, columns separated by |. Name the column that holds each field, using the exact header text, or null when there is none.\n\n' + sample + '\n\nAnswer with JSON only: {"date": header, "workout": header or null, "exercise": header, "set": header or null, "set_type": header or null, "weight_kg": header or null, "weight_lbs": header or null, "reps": header, "seconds": header or null}', 'quick')) || {};
     const exact = (v) => (v ? new RegExp('^' + String(v).trim().toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$') : /^$^/);
     return { date: exact(m.date), workout: exact(m.workout), ex: exact(m.exercise), set: exact(m.set), kind: exact(m.set_type), kg: exact(m.weight_kg), lb: exact(m.weight_lbs), reps: exact(m.reps), secs: exact(m.seconds) };
   };
@@ -9178,10 +9178,13 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     await saveRoot(Object.assign({ schedule: { enabled: true, mode: 'rotation', days: [...plan.weekdays].sort((a, b) => WEEKDAYS.indexOf(a) - WEEKDAYS.indexOf(b)), rotation: ids, per_week: plan.weekdays.length }, profile: W.profile, intro_seen: true }, S.root && S.root.intro_seen ? {} : { ask_cal: true }, prev ? { schedule_before: prev } : {}));
     await saveHistory(rows, exIds, step);
   };
+  // a day's second workout is stored as date~template, so the keys are not the dates
+  const datesWithSessions = () => new Set(Object.keys(S.sessions).map(dateOf));
   // the imported sessions, one per date; dates that already have a session are left alone. Returns how many were written.
   const saveHistory = async (rows, exIds, step) => {
     const byDate = d3.group(rows, (r) => r.date);
-    const dates = [...byDate.keys()].filter((d) => !S.sessions[d]).sort();
+    const have = datesWithSessions();
+    const dates = [...byDate.keys()].filter((d) => !have.has(d)).sort();
     for (const [k, date] of dates.entries()) {
       const rs = byDate.get(date);
       const sets = {};
@@ -9306,13 +9309,12 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     trialChecked = true;
     const d = readTrial();
     if (!d) return;
-    dropTrial();
     if (W && W.trial) { W = null; S.wiz = false; }
-    if (templatesSorted().length || !d.plan) return;
-    W = Object.assign(trialWizard(d), { trial: false });
+    if (templatesSorted().length || !d.plan) { dropTrial(); return; }
+    W = Object.assign(trialWizard(d), { trial: false, fromTrial: true });
     W.profile = Object.assign({}, profile(), W.profile);
     try { W.plan = cleanPlan(d.plan); } catch (e) { W.plan = null; }
-    if (!W.plan) { W = null; return; }
+    if (!W.plan) { W = null; dropTrial(); return; }
     S.wiz = true;
     saveAndClose();
   };
@@ -9375,7 +9377,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     W.failed = null;
     W.ctl = new AbortController();
     try {
-      if (W.src !== 'none' && W.file && !W.rows && !(window.YC_WEB && W.src === 'other')) { wizStep('busy', 'Reading your ' + optName(WIZ_SOURCES, W.src) + ' export…'); W.rows = await parseExport(W.file, W.src); }
+      await readRows();
       if (!(window.claude && window.claude.use)) { wizStep(window.YC_WEB ? 'manual' : 'error', window.YC_WEB ? '' : COACH_ERRORS.unavailable); return; } // no AI in this page: straight to the copy-and-paste step
       wizStep('busy', W.chat.length ? 'Claude is changing the plan…' : 'Claude is building your plan…');
       let plan = cleanPlan(await askCoach(planPrompt()));
@@ -9402,13 +9404,14 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     try {
       await savePlan((i, total) => { W.msg = 'Saving your history: ' + i + ' of ' + total + ' workouts…'; const m = $('#wiz .wz-msg'); if (m) m.textContent = W.msg; });
       const first = W.adjust ? '' : W.plan.days[0].name + ' is up first ' + (W.start ? 'tomorrow' : 'today') + '.';
+      if (W.fromTrial) dropTrial(); // kept until the save worked, so a failed save is tried again on the next visit
       const before = W.before;
       const adj = W.adjust;
       const undoAdj = W.undoAdjust;
       W.undoAdjust = null;
       closeWizard();
       if (adj) { goPlan('list'); showToast('Plan updated.', undoAdj ? () => { undoAdj().then(() => { renderEditor(); renderTrain(); }, () => showToast('The undo was not saved. Check your connection.', null)); } : null); return; }
-      showToast('Plan saved. ' + first, before ? () => { saveRoot({ schedule: before }); renderTrain(); } : null);
+      showToast('Plan saved. ' + first, before ? () => { saveRoot({ schedule: before }).catch(() => showToast('The undo was not saved. Check your connection.', null)); renderTrain(); } : null);
     } catch (e) {
       W.failed = 'save';
       wizStep('error', 'Saving stopped part way (' + ((e && (e.message || e.code)) || 'unknown error') + '). Check your connection and press Try again. Nothing is saved twice.');
@@ -9428,7 +9431,6 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       wizStep('error', 'Restoring stopped part way (' + ((e && (e.message || e.code)) || 'unknown error') + '). Press Back and Restore my data again. Nothing is restored twice.');
     }
   };
-  const readWizProfile = () => { if (W.f) { Object.assign(W.profile, readProfile(W.f)); W.notes = W.f.notes.value; exportCtx = W.notes; } };
   const renderWizard = (force) => {
     const box = $('#wiz');
     const shown = W.step + ':' + (W.imp ? 'imp' : W.q);
@@ -9511,7 +9513,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
             const file = inp.files && inp.files[0];
             if (!file) return;
             const rd = new FileReader();
-            rd.onload = () => { W.file = { name: file.name, text: String(rd.result) }; W.rows = null; const k = readBackup(W.file.text) ? 'backup' : detectImport(W.file.text); if (k && WIZ_SOURCES.some(([x]) => x === k)) W.src = k; renderWizard(true); };
+            rd.onload = () => { if (!W) return; W.file = { name: file.name, text: String(rd.result) }; W.rows = null; const k = readBackup(W.file.text) ? 'backup' : detectImport(W.file.text); if (k && WIZ_SOURCES.some(([x]) => x === k)) W.src = k; renderWizard(true); };
             rd.readAsText(file);
           });
           const row = h('div', 'ex-acts');
@@ -9764,7 +9766,8 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     if (W.file && !W.rows) box.append(h('p', 'note', 'Only the plan is saved. The history in this file is not imported.'));
     if (W.rows) {
       const n = new Set(W.rows.map((r) => r.date)).size;
-      const skipped = [...new Set(W.rows.map((r) => r.date))].filter((d) => S.sessions[d]).length;
+      const have = datesWithSessions();
+      const skipped = [...new Set(W.rows.map((r) => r.date))].filter((d) => have.has(d)).length;
       box.append(h('p', 'note', 'Also imports ' + plural(n - skipped, 'workout') + ' of history' + (skipped ? ' (' + skipped + ' dates you already have are skipped)' : '') + '. Weights are saved in kg.'));
     }
     if (W.adjust) box.append(h('p', 'note', 'Your logged workouts stay as they are. You can bring back the old week from Plan.'));
@@ -9774,7 +9777,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     ta.rows = 2;
     ta.placeholder = 'Want something different? For example: no barbell squats, more arms, my right shoulder hurts.';
     ta.setAttribute('aria-label', 'What to change in the plan');
-    const change = btn('skew small', W.local && !W.chat.length ? 'Change the plan' : 'Change the plan');
+    const change = btn('skew small', 'Change the plan');
     change.id = 'wz-ai';
     change.addEventListener('click', () => {
       const ask = ta.value.trim();
@@ -10354,6 +10357,18 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     row.append(go, no, how);
     card.append(row, h('p', 'note', 'Not now hides this for 2 weeks.'), rule);
   };
+  // the tappable day button shared by the week strip and the month grid
+  const dayBlock = (d, { done, planned, open }, cls, extra) => {
+    const isDone = done.length > 0 && !planned.length;
+    const first = done[0] ? done[0].template : (planned[0] ? planned[0].tpl : (open[0] ? open[0].template : null));
+    const b = h('button', cls + ' angled' + (isDone ? ' done' : '') + (d === today() ? ' is-today' : '') + extra);
+    b.type = 'button';
+    b.dataset.date = d;
+    if (first && S.templates[first]) b.dataset.k = kindKey(first);
+    b.setAttribute('aria-label', dayAria(d, done, planned, open));
+    b.append(h('span', 'n', String(Number(d.slice(8)))), h('span', 'm', isDone ? '✓' : (planned.length ? '•' : '') + (open.length ? '…' : '')));
+    return b;
+  };
   const renderWeek = () => {
     if (!S.weekStart) S.weekStart = mondayOf(today());
     const ws = S.weekStart;
@@ -10376,17 +10391,9 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     dates.forEach((d) => {
       const col = h('div', 'wk-day' + (d === today() ? ' is-today' : ''));
       col.dataset.date = d;
-      const done = byDate[d].done, planned = byDate[d].planned;
-      const open = byDate[d].open;
-      const first = done[0] ? done[0].template : (planned[0] ? planned[0].tpl : (open[0] ? open[0].template : null));
-      const isDone = done.length > 0 && !planned.length;
-      const b = h('button', 'wk-blk angled' + (isDone ? ' done' : '') + (d === today() ? ' is-today' : '') + (warnDays.has(d) ? ' warn' : '') + (planned.length ? ' drag' : ''));
-      b.type = 'button';
-      b.dataset.date = d;
-      if (first && S.templates[first]) b.dataset.k = kindKey(first);
+      const planned = byDate[d].planned;
+      const b = dayBlock(d, byDate[d], 'wk-blk', (warnDays.has(d) ? ' warn' : '') + (planned.length ? ' drag' : ''));
       b.setAttribute('aria-pressed', String(d === S.wkSel));
-      b.setAttribute('aria-label', dayAria(d, done, planned, open));
-      b.append(h('span', 'n', String(Number(d.slice(8)))), h('span', 'm', isDone ? '✓' : (planned.length ? '•' : '') + (open.length ? '…' : '')));
       b.addEventListener('click', () => { if (b.dataset.dragged) { delete b.dataset.dragged; return; } S.wkSel = d; renderWeek(); const bb = $('#wk-rows .wk-blk[data-date="' + d + '"]'); if (bb) bb.focus(); });
       if (planned.length) b.addEventListener('pointerdown', (ev) => startDrag(ev, b, ws, planned[0].key, d));
       col.append(h('span', 'wk-wd', isoDow(d)), b);
@@ -10428,16 +10435,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       for (let i = 0; i < 7; i += 1) {
         const d = addDays(ws, i);
         if (d.slice(0, 7) !== mo) { grid.append(h('span', 'mo-blank')); continue; }
-        const done = byDate[d].done, planned = byDate[d].planned;
-        const isDone = done.length > 0 && !planned.length;
-        const open = byDate[d].open;
-        const k = done[0] ? done[0].template : (planned[0] ? planned[0].tpl : (open[0] ? open[0].template : null));
-        const b = h('button', 'mo-blk angled' + (isDone ? ' done' : '') + (d === today() ? ' is-today' : ''));
-        b.type = 'button';
-        b.dataset.date = d;
-        if (k && S.templates[k]) b.dataset.k = kindKey(k);
-        b.setAttribute('aria-label', dayAria(d, done, planned, open));
-        b.append(h('span', 'n', String(Number(d.slice(8)))), h('span', 'm', isDone ? '✓' : (planned.length ? '•' : '') + (open.length ? '…' : '')));
+        const b = dayBlock(d, byDate[d], 'mo-blk', '');
         b.addEventListener('click', () => { S.weekStart = mondayOf(d); S.wkSel = d; renderWeek(); const top = $('#week'); if (top) top.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
         grid.append(b);
       }
@@ -10517,29 +10515,8 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   $('#wk-prev').addEventListener('click', () => stepWeek(-1));
   $('#wk-next').addEventListener('click', () => stepWeek(1));
 
-  // remove buttons sit at the far end of a row and need a second tap
-  const armedRemove = (label, onRemove, rerender) => {
-    const b = plainBtn('icon danger', '✕', 'Remove ' + label);
-    let armed = false;
-    let t = 0;
-    b.addEventListener('click', () => {
-      if (!armed) {
-        armed = true;
-        b.textContent = 'Remove?';
-        b.classList.add('armed');
-        b.setAttribute('aria-label', 'Tap again to remove ' + label);
-        t = setTimeout(() => { armed = false; b.textContent = '✕'; b.classList.remove('armed'); b.setAttribute('aria-label', 'Remove ' + label); }, 4000);
-        return;
-      }
-      clearTimeout(t);
-      onRemove();
-      if (rerender) rerender();
-    });
-    return b;
-  };
   // "Remove Push day from your week": one tap, with an Undo, since the day itself and its exercises stay in Plan
   const removeFromWeek = (name, onRemove, onUndo) => plainBtn('pw-mi danger', 'Remove ' + name + ' from your week', null, () => { onRemove(); showToast(name + ' is out of your week. It stays under Not in your week.', onUndo); });
-  const arrowBtn = (glyph, label, disabled, fn) => { const b = plainBtn('icon boxed', glyph, label, fn); b.disabled = disabled; return b; };
   const scheduleSummary = (sc = activeSchedule(), tpls = S.templates) => {
     const nm = (id) => (tpls[id] ? tpls[id].name : null);
     if (!sc || !sc.enabled) return 'Each training day stays on its own weekday.';
@@ -10670,6 +10647,12 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       if (feed && !calFeed.loaded) { box.append(text('Loading…')); calLoad().then(() => { if (!box.hidden) paint(); }); return; }
       const on = feed && !!calFeed.row;
       const finish = (...kids) => { box.append(...kids, msg); };
+      const lenOf = (du) => {
+        const min = Number(du.value);
+        if (min >= 15 && min <= 480) return min;
+        msg.textContent = 'Length has to be 15 to 480 minutes.';
+        return 0;
+      };
       // ---- a file, once (and the only thing for an account without the link)
       if (step === 'file' || !feed || calFeed.err) {
         const wk = h('select'); wk.id = 'cal-weeks';
@@ -10681,8 +10664,8 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
         const go = btn('skew pop', 'Download calendar file');
         go.id = 'cal-file';
         go.addEventListener('click', async () => {
-          const min = Number(du.value);
-          if (!(min >= 15 && min <= 480)) { msg.textContent = 'Length has to be 15 to 480 minutes.'; return; }
+          const min = lenOf(du);
+          if (!min) return;
           const { text: ics, n } = buildIcs(Number(wk.value), tm.value || '18:00', min);
           if (!n) { msg.textContent = 'No planned days left in that range.'; return; }
           msg.textContent = await download('yes-coach-schedule.ics', ics, plural(n, 'training day') + ' in the file. Open it to add them to Apple Calendar, Google Calendar or Outlook.');
@@ -10726,13 +10709,15 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
         const next = btn('skew pop', on ? 'Save' : 'Next');
         next.id = 'cal-next';
         next.addEventListener('click', async () => {
-          const min = Number(du.value);
-          if (!(min >= 15 && min <= 480)) { msg.textContent = 'Length has to be 15 to 480 minutes.'; return; }
+          const min = lenOf(du);
+          if (!min) return;
           draft = { time: tm.value || '18:00', min: Math.round(min) };
           if (!on) { step = 'pick'; paint(); return; }
-          const row = Object.assign({}, calFeed.row, { prefs: draft });
+          const prev = calFeed.row;
+          const row = Object.assign({}, prev, { prefs: draft });
           calFeed.row = row;
-          try { await calStore(Object.assign({}, row, { ics: calBuild().text })); calMsg = 'Saved. Your calendar picks it up within a few hours.'; step = 'home'; } catch (e) { msg.textContent = 'Not saved. Check your connection.'; return; }
+          next.disabled = true;
+          try { await calStore(Object.assign({}, row, { ics: calBuild().text })); calMsg = 'Saved. Your calendar picks it up within a few hours.'; step = 'home'; } catch (e) { calFeed.row = prev; next.disabled = false; msg.textContent = 'Not saved. Check your connection.'; return; }
           paint();
         });
         finish(text('When do you train?', 'lab'), grid, next, goBack('home'));
@@ -11721,15 +11706,17 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     $('#strava-auto-row').hidden = !on;
     $('#set-strava-auto').checked = stravaAuto();
   };
+  const saveSetting = (key, value) => saveRoot({ settings: Object.assign({}, (S.root && S.root.settings) || {}, { [key]: value }) }).catch(() => {});
   $('#strava-connect').addEventListener('click', async () => {
     const b = $('#strava-connect'), st = $('#strava-state');
     b.disabled = true;
-    const ok = await window.YC_STRAVA.connect();
+    let ok = false;
+    try { ok = await window.YC_STRAVA.connect(); } catch (e) { ok = false; }
     if (!ok) { b.disabled = false; st.textContent = 'Could not reach Strava. Try again.'; }
   });
-  $('#strava-off').addEventListener('click', async () => { $('#strava-off').disabled = true; await window.YC_STRAVA.disconnect(); $('#strava-off').disabled = false; paintStrava(); });
+  $('#strava-off').addEventListener('click', async () => { $('#strava-off').disabled = true; try { await window.YC_STRAVA.disconnect(); } catch (e) { /* still connected: the status below says so */ } $('#strava-off').disabled = false; paintStrava(); });
   $('#set-strava-auto').addEventListener('change', () => {
-    saveRoot({ settings: Object.assign({}, (S.root && S.root.settings) || {}, { strava_auto: $('#set-strava-auto').checked }) }).catch(() => {});
+    saveSetting('strava_auto', $('#set-strava-auto').checked);
   });
   // back from Strava: the address says how it went
   const stravaReturn = () => {
@@ -11755,9 +11742,10 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     const P = window.YC_PUSH, cb = $('#set-push'), note = $('#push-note');
     if (!P) return;
     note.hidden = true;
-    if (!cb.checked) { await P.disable(); return; }
+    if (!cb.checked) { try { await P.disable(); } catch (e) { /* the status is read again on the next visit */ } return; }
     cb.disabled = true;
-    const r = await P.enable();
+    let r;
+    try { r = await P.enable(); } catch (e) { r = { ok: false }; }
     cb.disabled = false;
     cb.checked = !!r.ok;
     if (!r.ok) { note.hidden = false; note.textContent = r.reason === 'blocked' ? 'Notifications are blocked for this app. Allow them in your device settings, then switch this on.' : r.reason === 'dismissed' ? 'Not switched on, because notifications were not allowed.' : 'Could not switch this on. Try again.'; }
@@ -11775,14 +11763,14 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   const paintSettings = () => { paintWunit(); if (S.view === 'settings') paintPush(); if (!pushSynced && window.YC_PUSH) { pushSynced = true; window.YC_PUSH.sync(); } const cb = $('#set-rir'); cb.checked = showRir(); $('#set-prog').checked = progOn(); $('#set-cal').checked = showCal(); if (S.view === 'settings') { paintMe(); if (!$('#set-plates').contains(document.activeElement)) buildPlateSettings(); } };
   $('#set-cal').addEventListener('change', () => { setShowCal($('#set-cal').checked); });
   $('#set-claude-ask').addEventListener('change', () => {
-    saveRoot({ settings: Object.assign({}, (S.root && S.root.settings) || {}, { claude_ask: $('#set-claude-ask').checked }) }).catch(() => {});
+    saveSetting('claude_ask', $('#set-claude-ask').checked);
   });
   $('#set-prog').addEventListener('change', () => {
-    saveRoot({ settings: Object.assign({}, (S.root && S.root.settings) || {}, { progress_suggest: $('#set-prog').checked }) }).catch(() => {});
+    saveSetting('progress_suggest', $('#set-prog').checked);
     if (R) paintSession();
   });
   $('#set-rir').addEventListener('change', () => {
-    saveRoot({ settings: Object.assign({}, (S.root && S.root.settings) || {}, { show_rir: $('#set-rir').checked }) }).catch(() => {});
+    saveSetting('show_rir', $('#set-rir').checked);
     if (R) R.sig = '';
   });
 
@@ -11955,7 +11943,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     { key: 'activity', label: 'Daily life outside training', opts: ACTIVITY, line: (v) => ACTIVITY_LINE[v] || '' },
   ];
   const profile = () => (S.root && S.root.profile) || {};
-  const profileLine = (p = profile()) => { return PROFILE.filter((f) => p[f.key]).map((f) => f.line(p[f.key])).join(', '); };
+  const profileLine = (p = profile()) => PROFILE.filter((f) => p[f.key]).map((f) => f.line(p[f.key])).join(', ');
   const profileFields = (box, prefix, withNotes, skip = [], p = profile(), notes = exportCtx) => {
     box.replaceChildren();
     const f = {};
@@ -12006,7 +11994,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     const save = () => {
       clearTimeout(meTimer);
       $('#me-state').textContent = 'Saving…';
-      meTimer = setTimeout(() => { const pr = readProfile(meF); logProfileWeight(pr); saveRoot({ profile: pr }).then(() => { $('#me-state').textContent = 'Saved'; }); paintExport(); paintImport(); }, 600);
+      meTimer = setTimeout(() => { const pr = readProfile(meF); logProfileWeight(pr); saveRoot({ profile: pr }).then(() => { $('#me-state').textContent = 'Saved'; }, () => { $('#me-state').textContent = 'Not saved. Check your connection.'; }); paintExport(); paintImport(); }, 600);
     };
     PROFILE.forEach((d) => meF[d.key] && meF[d.key].addEventListener(d.opts ? 'change' : 'input', save));
   };
@@ -12273,10 +12261,9 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     local.set('yc-view', null);
     // signed in: straight to Train. The landing page is for people without an account (the web build shows it until they sign in).
     let hasAccount = true;
-    let fromLanding = false;
     try { hasAccount = !window.YC_WEB || Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch (e) { hasAccount = !window.YC_WEB; }
     const hashView = location.hash.slice(1); // index.html#progress opens that page; #home opens the landing page
-    fromLanding = !hasAccount;
+    const fromLanding = !hasAccount;
     // a visitor who was looking at the plan they built without an account comes back to it
     const trial = !hasAccount && window.YC_WEB && !VIEWS.includes(hashView) && (readTrial() || {}).open;
     if (trial) openTrial();
@@ -12286,7 +12273,8 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     if (a && a.date && a.tpl) S.active = a;
     let db = null, user = null;
     try { [db, user, dlCap] = await Promise.all([window.claude.use('db'), window.claude.use('user'), window.claude.use('downloads')]); } catch (e) { db = null; }
-    const uid = user ? await user.id() : null;
+    let uid = null;
+    try { uid = user ? await user.id() : null; } catch (e) { uid = null; }
     if (!db || !uid) { fail('Your training data is not available here. Sign in to claude.ai first. Already signed in? This account can only view Yes Coach. Ask the owner to invite you as Editor in Share.'); return; }
     S.db = db;
     S.uid = uid;
