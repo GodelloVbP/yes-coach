@@ -11447,9 +11447,9 @@
  "Build my plan first": {
   "nl": "Eerst mijn plan maken",
   "de": "Erst meinen Plan erstellen",
-  "fr": "D’abord créer mon programme",
+  "fr": "Créer d'abord mon programme",
   "es": "Crear mi plan primero",
-  "it": "Prima crea il mio piano"
+  "it": "Crea prima il mio piano"
  },
  "See my plan": {
   "nl": "Mijn plan bekijken",
@@ -11570,13 +11570,6 @@
   "es": "Gratis, para siempre",
   "it": "Gratis, per sempre"
  },
- "I swapped the overhead press for the landmine press on Push day and kept the rest. You can undo it in the app.": {
-  "nl": "Ik heb op Push-dag de overhead press vervangen door de landmine press en de rest gelaten. Je kunt het in de app ongedaan maken.",
-  "de": "Ich habe am Push-Tag Overhead press durch Landmine press ersetzt und den Rest gelassen. Du kannst es in der App rückgängig machen.",
-  "fr": "J'ai remplacé l'overhead press par le landmine press le jour Push et gardé le reste. Tu peux l'annuler dans l'appli.",
-  "es": "He cambiado el overhead press por el landmine press el día Push y he dejado el resto. Puedes deshacerlo en la app.",
-  "it": "Ho sostituito l'overhead press con il landmine press nel giorno Push e lasciato il resto. Puoi annullarlo nell'app."
- },
  "Is it really free?": {
   "nl": "Is het echt gratis?",
   "de": "Ist es wirklich kostenlos?",
@@ -11600,17 +11593,10 @@
  },
  "Log a set with one tap": {
   "nl": "Log een set met één tik",
-  "de": "Ein Satz, ein Tipp",
+  "de": "Ein Tipp pro Satz",
   "fr": "Une série, un seul geste",
   "es": "Registra una serie con un toque",
   "it": "Registra una serie con un tocco"
- },
- "My right shoulder hurts. Can you change this week?": {
-  "nl": "Mijn rechterschouder doet pijn. Kun je deze week aanpassen?",
-  "de": "Meine rechte Schulter tut weh. Kannst du diese Woche anpassen?",
-  "fr": "J'ai mal à l'épaule droite. Tu peux adapter cette semaine ?",
-  "es": "Me duele el hombro derecho. ¿Puedes cambiar esta semana?",
-  "it": "Mi fa male la spalla destra. Puoi cambiare questa settimana?"
  },
  "New best": {
   "nl": "Nieuw record",
@@ -11642,7 +11628,7 @@
  },
  "No. It runs in your browser. Put it on your home screen and it opens like an app.": {
   "nl": "Nee. Het draait in je browser. Zet het op je beginscherm en het opent als een app.",
-  "de": "Nein. Es läuft im Browser. Leg es auf deinen Startbildschirm, dann öffnet es sich wie eine App.",
+  "de": "Nein. Es läuft im Browser. Leg es auf deinen Home-Bildschirm, dann öffnet es sich wie eine App.",
   "fr": "Non. Elle tourne dans ton navigateur. Ajoute-la à ton écran d'accueil et elle s'ouvre comme une appli.",
   "es": "No. Funciona en tu navegador. Ponla en tu pantalla de inicio y se abre como una app.",
   "it": "No. Funziona nel browser. Mettila nella schermata Home e si apre come un'app."
@@ -11656,7 +11642,7 @@
  },
  "Put it on your home screen from the browser. It opens like an app.": {
   "nl": "Zet het vanuit de browser op je beginscherm. Het opent als een app.",
-  "de": "Leg es aus dem Browser auf deinen Startbildschirm. Es öffnet sich wie eine App.",
+  "de": "Leg es aus dem Browser auf deinen Home-Bildschirm. Es öffnet sich wie eine App.",
   "fr": "Ajoute-la à ton écran d'accueil depuis le navigateur. Elle s'ouvre comme une appli.",
   "es": "Ponla en tu pantalla de inicio desde el navegador. Se abre como una app.",
   "it": "Mettila nella schermata Home dal browser. Si apre come un'app."
@@ -11814,5 +11800,26 @@
   "fr": "C'est fait. Le jour Push est maintenant le vendredi, et le reste de ta semaine ne change pas. Tu peux l'annuler dans l'appli.",
   "es": "Hecho. El día Push ahora es el viernes y el resto de tu semana sigue igual. Puedes deshacerlo en la app.",
   "it": "Fatto. Il giorno Push ora è venerdì e il resto della settimana resta uguale. Puoi annullarlo nell'app."
+ },
+ "Build my plan": {
+  "nl": "Maak mijn schema",
+  "de": "Plan erstellen",
+  "fr": "Créer mon programme",
+  "es": "Crear mi plan",
+  "it": "Crea il mio piano"
+ },
+ "Pick your goal and the days you train. You get a full week, with weights to start from.": {
+  "nl": "Kies je doel en de dagen dat je traint. Je krijgt een hele week, met gewichten om mee te beginnen.",
+  "de": "Wähle dein Ziel und deine Trainingstage. Du bekommst eine ganze Woche, mit Gewichten für den Start.",
+  "fr": "Choisis ton objectif et tes jours d'entraînement. Tu obtiens une semaine complète, avec des charges pour commencer.",
+  "es": "Elige tu objetivo y los días que entrenas. Recibes una semana completa, con pesos para empezar.",
+  "it": "Scegli il tuo obiettivo e i giorni in cui ti alleni. Ricevi una settimana completa, con i pesi per iniziare."
+ },
+ "€0": {
+  "nl": "€ 0",
+  "de": "0 €",
+  "fr": "0 €",
+  "es": "0 €",
+  "it": "0 €"
  }
 }

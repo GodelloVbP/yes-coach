@@ -861,8 +861,12 @@ body:not(.signed-out) .hm-bar { display: none; }
 body.signed-out .hm-bar { position: sticky; top: 0; z-index: 30; margin-inline: -16px; padding-inline: 16px; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid transparent; transition: border-color 0.2s; }
 body.signed-out .hm-bar.stuck { border-bottom-color: var(--line); }
 .hm-barend { display: flex; align-items: center; gap: 0.75rem; }
-.hm-barcta { min-height: 40px; opacity: 0; transform: skewX(-14deg) translateY(-6px); pointer-events: none; transition: opacity 0.2s, transform 0.2s; }
+.hm-barcta { min-height: 40px; white-space: nowrap; opacity: 0; transform: skewX(-14deg) translateY(-6px); pointer-events: none; transition: opacity 0.2s, transform 0.2s; }
 .hm-bar.stuck .hm-barcta { opacity: 1; transform: skewX(-14deg); pointer-events: auto; }
+html:has(body.signed-out #v-home:not([hidden])) { scroll-padding-top: 4.5rem; } /* keyboard focus never lands under the sticky bar */
+.hm-bar:not(.stuck) .hm-barcta { position: absolute; visibility: hidden; } /* takes no room in the bar until it shows */
+@container hm (max-width: 29.99rem) { .hm-bar.stuck .hm-chip { display: none; } }
+@container hm (max-width: 21rem) { .hm .hm-eyebrow { font-size: 0.75rem; letter-spacing: 0.02em; padding-inline: 0.625rem; } } /* the longest line (Italian) stays on one line at 320 px */ /* narrow: the stuck bar has room for the logo and the button only; the language is at the top */
 .hm-hero { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr; gap: 2rem; align-items: center; padding-block: 1rem 1.5rem; }
 .hm-hero::before { content: ''; position: absolute; z-index: -1; inset: -2rem -16px 0; background:
   radial-gradient(closest-side at 72% 50%, color-mix(in srgb, var(--pop) 20%, transparent), transparent);
@@ -871,7 +875,7 @@ body.signed-out .hm-bar.stuck { border-bottom-color: var(--line); }
 .hm-copy .brand svg { width: min(100%, 16rem); }
 :root[data-theme="dark"] .hm { --hm-coral: var(--pop-text); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hm { --hm-coral: var(--pop-text); } }
-.hm-eyebrow { margin: 0; display: inline-flex; padding: 0.3rem 0.875rem; font-family: var(--f-head); font-size: clamp(0.8125rem, 3.6vw, 1rem); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; color: var(--ink); background: color-mix(in srgb, var(--paper) 70%, transparent); border: 1.5px solid var(--line); border-radius: 999px; }
+.hm-eyebrow { margin: 0; display: inline-flex; padding: 0.3rem 0.875rem; font-family: var(--f-head); font-size: clamp(0.8125rem, 3.6vw, 1rem); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; text-wrap: balance; justify-content: center; color: var(--ink); background: color-mix(in srgb, var(--paper) 70%, transparent); border: 1.5px solid var(--line); border-radius: 999px; }
 .hm-h { display: flex; flex-direction: column; margin: 0; font-family: var(--f-head); font-weight: 800; text-transform: uppercase; font-size: clamp(2.25rem, 10vw, 4.5rem); line-height: 0.95; letter-spacing: -0.005em; }
 .hm-h span:last-child { color: var(--pop-text); }
 .hm-tag { margin: 0; font-size: var(--t3); font-weight: 500; line-height: 1.4; text-wrap: balance; max-width: 32rem; }
@@ -904,7 +908,7 @@ body.signed-out .hm-bar.stuck { border-bottom-color: var(--line); }
 /* each panel shows the part of its screen it talks about: the sets, the chart, the day's food */
 .hm-crop { aspect-ratio: 585 / 940; }
 .hm-crop img { width: 100%; height: 100%; object-fit: cover; }
-.hm-c1 img { object-position: 50% 100%; }
+.hm-c1 img { object-position: 50% 92%; }
 .hm-c2 img, .hm-c3 img { object-position: 50% 0; }
 .hm-feat .hm-phone { width: min(70%, 17rem); margin-inline: auto; }
 .hm-ftext { display: flex; flex-direction: column; gap: 0.625rem; }
@@ -913,6 +917,7 @@ body.signed-out .hm-bar.stuck { border-bottom-color: var(--line); }
 .hm-kicker { margin: 0; font-family: var(--f-head); font-weight: 700; font-size: var(--t2); text-transform: uppercase; letter-spacing: 0.12em; color: var(--hm-coral); }
 .hm-ai { display: grid; grid-template-columns: 1fr; gap: 1.75rem; margin-top: 1.5rem; padding: 2rem 1.25rem; color: #eef0ff; background: radial-gradient(30rem 20rem at 100% 0%, rgba(255, 138, 101, 0.28), transparent 70%), linear-gradient(160deg, #26358f, #10142b); border-radius: var(--hm-r); }
 .hm-ai h2 { color: #fff; }
+.hm-aitext { display: flex; flex-direction: column; gap: 0.625rem; }
 :root[data-theme="dark"] .hm-ai { border: 1px solid var(--line); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hm-ai { border: 1px solid var(--line); } }
 .hm-ai .hm-kicker { color: #ffb59c; }
@@ -960,6 +965,7 @@ body.signed-out .hm-bar.stuck { border-bottom-color: var(--line); }
   .hm-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @container hm (min-width: 60rem) {
+  .hm-h { font-size: clamp(2.5rem, 5.4cqi, 4.5rem); } /* in two columns the headline gets about half the width */
   .hm-hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 3rem; padding-block: 2.5rem 3rem; min-height: min(46rem, calc(100vh - 56px)); }
   .hm-copy { align-items: flex-start; text-align: left; }
   .hm-ctas { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; }
@@ -1021,7 +1027,8 @@ body.fin-open { overflow: hidden; }
 .ydlg { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(10, 14, 40, 0.55); }
 .ydlg .confirm { width: min(100%, 26rem); background: var(--paper); border: 2px solid var(--ink); }
 .hm .foot-row { justify-content: center; }
-.hm > h2 { margin-top: 1rem; border-bottom: 2px solid var(--ink); padding-bottom: 0.375rem; }
+.hm > h2, .hm-free-blk h2 { margin: 3rem 0 1rem; font-family: var(--f-head); font-weight: 800; text-transform: uppercase; font-size: clamp(1.75rem, 6vw, 2.5rem); line-height: 1; border: 0; padding: 0; }
+.hm-free-blk h2 { margin: 0 0 0.75rem; }
 .changelog { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .cl-item { padding-block: 0.875rem; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 0.25rem; }
 .cl-older summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-family: var(--f-head); font-size: var(--t3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -1422,7 +1429,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
       <div class="hm-bar">
         <span class="hm-logo" id="hm-logo" aria-hidden="true"></span>
         <div class="hm-barend">
-          <button class="skew pop small hm-barcta hm-login" type="button" data-go="hm-trial" tabindex="-1" aria-hidden="true"><span>Build my plan first</span></button>
+          <button class="skew pop small hm-barcta hm-login" type="button" data-go="hm-trial" data-short="1" tabindex="-1" aria-hidden="true"><span>Build my plan</span></button>
           <button class="hm-chip" type="button" id="hm-chip" aria-expanded="false" aria-controls="hm-lang-wrap" title="Language" hidden></button>
         </div>
         <div class="hm-pop" id="hm-lang-wrap" hidden>
@@ -1445,13 +1452,14 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
           <p class="hm-users" id="hm-users" hidden></p>
         </div>
         <div class="hm-stage" aria-hidden="true">
-          <div class="hm-phone hm-back"><img src="shots/progress.webp" data-shot="progress" width="585" height="1266" decoding="async" alt=""></div>
-          <div class="hm-phone hm-front"><img src="shots/workout.webp" data-shot="workout" width="585" height="1266" decoding="async" fetchpriority="high" alt=""></div>
+          <div class="hm-phone hm-back"><img data-shot="progress" width="585" height="1266" decoding="async" alt=""></div>
+          <div class="hm-phone hm-front"><img data-shot="workout" width="585" height="1266" decoding="async" fetchpriority="high" alt=""></div>
           <div class="hm-float hm-f1"><span class="hm-fl">Suggested next weight</span><b>75 kg × 8</b></div>
           <div class="hm-float hm-f2"><span class="hm-fl">New best</span><b>72.5 kg × 8</b></div>
         </div>
+        <script>(function(){var t=document.documentElement.dataset.theme,d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.querySelectorAll('.hm-stage img[data-shot]').forEach(function(i){i.src='shots/'+i.dataset.shot+(d?'-dark':'')+'.webp'})})()</script>
       </div>
-      <ul class="hm-strip" aria-label="Free and private">
+      <ul class="hm-strip">
         <li><svg class="hm-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg><span>Free, forever</span></li>
         <li><svg class="hm-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg><span>No ads</span></li>
         <li><svg class="hm-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>No tracking</span></li>
@@ -1463,15 +1471,15 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
       <ul class="hm-shots" aria-label="Screenshots">
         <li class="hm-feat rv">
           <div class="hm-ftext"><p class="hm-kicker">Train</p><h3>Log a set with one tap</h3><p>Last time's sets and a suggested next weight sit next to every set. The rest timer, plates and warm-ups are built in.</p></div>
-          <figure class="hm-phone hm-crop hm-c1"><img src="shots/workout.webp" data-shot="workout" width="585" height="1266" loading="lazy" decoding="async" alt="Logging a set in the middle of a workout, with last time's weight and the suggested next weight"><figcaption class="sr-only">Log a set</figcaption></figure>
+          <figure class="hm-phone hm-crop hm-c1"><img src="shots/workout.webp" data-shot="workout" width="585" height="1266" loading="lazy" decoding="async" alt="Logging a set in the middle of a workout, with last time's weight and the suggested next weight"></figure>
         </li>
         <li class="hm-feat rv">
           <div class="hm-ftext"><p class="hm-kicker">Progress</p><h3>Track progress for every lift</h3><p>A chart for every lift, your best sets, hard sets per muscle each week, and your body weight.</p></div>
-          <figure class="hm-phone hm-crop hm-c2"><img src="shots/progress.webp" data-shot="progress" width="585" height="1266" loading="lazy" decoding="async" alt="The Progress screen: a chart of the bench press going up over three months, with the best lifts listed above it"><figcaption class="sr-only">See your progress.</figcaption></figure>
+          <figure class="hm-phone hm-crop hm-c2"><img src="shots/progress.webp" data-shot="progress" width="585" height="1266" loading="lazy" decoding="async" alt="The Progress screen: a chart of the bench press going up over three months, with the best lifts listed above it"></figure>
         </li>
         <li class="hm-feat rv">
           <div class="hm-ftext"><p class="hm-kicker">Food</p><h3>Food without the busywork</h3><p>Search the Dutch and US food tables in your own language, or type “half a bag of crisps”. Your protein target follows your weight.</p></div>
-          <figure class="hm-phone hm-crop hm-c3"><img src="shots/food.webp" data-shot="food" width="585" height="1266" loading="lazy" decoding="async" alt="The Food screen: today's calories and protein, with the meals eaten so far"><figcaption class="sr-only">Track your food</figcaption></figure>
+          <figure class="hm-phone hm-crop hm-c3"><img src="shots/food.webp" data-shot="food" width="585" height="1266" loading="lazy" decoding="async" alt="The Food screen: today's calories and protein, with the meals eaten so far"></figure>
         </li>
       </ul>
       <div class="hm-ai rv">
@@ -1493,7 +1501,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
         <li><h3>No app store</h3><p>Put it on your home screen from the browser. It opens like an app.</p></li>
       </ul>
       <div class="hm-free-blk rv">
-        <p class="hm-zero" translate="no">€0</p>
+        <p class="hm-zero">€0</p>
         <div>
           <h2>Free and private</h2>
           <ul class="hm-checks">
@@ -1518,7 +1526,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
       </div>
       <div class="hm-end rv hm-login">
         <h2>Build a plan in three questions</h2>
-        <p>Answer three questions and get a plan that fits your week.</p>
+        <p>Pick your goal and the days you train. You get a full week, with weights to start from.</p>
         <div class="hm-ctas">
           <div class="foot-row"><button class="skew pop big" type="button" data-go="hm-trial"><span>Build my plan first</span></button></div>
           <div class="foot-row"><button class="skew big" type="button" data-go="hm-signup"><span>Create an account</span></button></div>
@@ -2978,16 +2986,25 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     document.querySelectorAll('#v-home img[data-shot]').forEach((i) => { const want = 'shots/' + i.dataset.shot + (dark ? '-dark' : '') + '.webp'; if (i.getAttribute('src') !== want) i.setAttribute('src', want); });
   }
   try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintShots); } catch (e) { /* old Safari */ }
-  function syncGo() { document.querySelectorAll('#v-home [data-go]').forEach((b) => { const t = document.getElementById(b.dataset.go); if (t && b.firstElementChild && t.textContent.trim()) b.firstElementChild.textContent = t.textContent.trim(); }); }
-  // the bar's Create an account shows once the hero's buttons have scrolled away; sections come in as they reach the screen
+  function syncGo() {
+    document.querySelectorAll('#v-home [data-go]').forEach((b) => {
+      const t = document.getElementById(b.dataset.go);
+      if (!t || !b.firstElementChild) return;
+      if (b.dataset.short) { const d = readTrial(); b.firstElementChild.textContent = d && d.plan ? 'See my plan' : 'Build my plan'; return; } // the bar has room for a short label only
+      if (t.textContent.trim()) b.firstElementChild.textContent = t.textContent.trim();
+    });
+  }
+  // the bar's Build my plan shows once the hero's buttons have scrolled away; sections come in as they reach the screen
   if ('IntersectionObserver' in window) {
     const bar = $('#v-home .hm-bar'), barCta = $('#v-home .hm-barcta'), ctas = $('#v-home .hm-hero .hm-ctas');
-    new IntersectionObserver(([e]) => {
-      const away = (!e.isIntersecting && e.boundingClientRect.top < 0) || document.activeElement === barCta; // never hide it while it has focus
+    const stick = (gone) => {
+      const away = gone || document.activeElement === barCta; // never hide it while it has focus
       bar.classList.toggle('stuck', away);
       barCta.tabIndex = away ? 0 : -1;
       if (away) barCta.removeAttribute('aria-hidden'); else barCta.setAttribute('aria-hidden', 'true');
-    }, { rootMargin: '-' + Math.round(bar.offsetHeight || 56) + 'px 0px 0px 0px' }).observe(ctas); // under the bar counts as gone
+    };
+    new IntersectionObserver(([e]) => stick(!e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: '-' + Math.round(bar.offsetHeight || 56) + 'px 0px 0px 0px' }).observe(ctas); // under the bar counts as gone
+    barCta.addEventListener('focusout', () => setTimeout(() => stick(ctas.getBoundingClientRect().bottom <= bar.offsetHeight)));
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
       document.querySelectorAll('#v-home .rv').forEach((el) => { if (el.getClientRects().length && el.getBoundingClientRect().top < innerHeight) el.classList.add('seen'); seen.observe(el); });
@@ -9115,6 +9132,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     $('#intro').hidden = false;
     renderWizard(true);
     window.scrollTo({ top: 0 });
+    const hd = $('#intro').querySelector('h1, h2, h3'); // the button that opened it is gone: focus goes to the builder's heading
+    if (hd) { hd.tabIndex = -1; hd.focus({ preventScroll: true }); }
   };
   const closeTrial = () => {
     if (W && W.trial) { saveTrial(false); W = null; }
@@ -9127,6 +9146,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     b.closest('.foot-row').hidden = !window.YC_WEB;
     const d = readTrial();
     b.firstChild.textContent = d && d.plan ? 'See my plan' : 'Build my plan first';
+    $('#v-home .hm-try').hidden = !!(d && d.plan); // the plan is already built
   };
   if (window.YC_WEB) {
     window.YC_HOME = closeTrial; // Back to the home page on the sign-in form

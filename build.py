@@ -41,7 +41,7 @@ body.signed-out #stick, body.signed-out #resume, body.signed-out #restbar, body.
 body.signed-out { padding: 0 !important; }
 body.signed-out .wz-sticky { bottom: 0; } /* the plan built before an account: no tab bar under it */
 body.signed-out.authing main, body.signed-out:not(.authing) #auth { display: none !important; }
-body:not(.signed-out) .hm-login, body.signed-out #hm-trainrow, body.signed-out #hm-claude, body.signed-out #hm-claude-panel, body.signed-out #hm-ticket { display: none !important; }
+body:not(.signed-out) .hm-login, body.signed-out #hm-trainrow, body.signed-out #hm-claude, body.signed-out #hm-claude-panel, body.signed-out #hm-ticket, body.signed-out #hm-fb { display: none !important; }
 .auth { padding-block: 2rem 3rem; display: flex; flex-direction: column; gap: 1rem; max-width: 26rem; }
 .auth h2 { font-size: var(--t4); }
 .au-form { display: flex; flex-direction: column; gap: 0.875rem; }

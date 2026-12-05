@@ -85,6 +85,27 @@ with sync_playwright() as pw:
     ok(pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), 'desktop: no sideways page scroll')
     br.close()
 
+    # ---- second review round: the Feedback text has no button signed out; the stuck bar stays one line; dark mode fetches only dark shots; tablet hero clear of the strip
+    for lang in ('en', 'nl', 'fr'):
+        br, pg, log = make(pw); pg.set_viewport_size({'width': 360, 'height': 740}); pg.add_init_script("localStorage.setItem('yc-lang', '%s')" % lang)
+        pg.goto(BASE); pg.wait_for_selector('#hm-login', state='visible'); pg.wait_for_timeout(500)
+        ok(pg.evaluate("getComputedStyle(document.querySelector('#hm-fb')).display") == 'none', '%s: signed out, no Feedback heading without its button' % lang)
+        top = pg.evaluate("document.querySelector('.hm-bar').getBoundingClientRect().height")
+        pg.evaluate("document.querySelector('.hm-ai').scrollIntoView()"); pg.wait_for_timeout(500)
+        r = pg.evaluate("(() => { const b = document.querySelector('.hm-bar').getBoundingClientRect(), c = document.querySelector('.hm-barcta').getBoundingClientRect(), l = document.querySelector('#hm-logo').getBoundingClientRect(); return [b.height, c.height, c.left - l.right]; })()")
+        ok(top <= 56 and r[0] <= 56 and r[1] <= 44 and r[2] > 0, '%s at 360: the bar stays one line and clear of the logo, before and after it sticks: %s %s' % (lang, top, r))
+        br.close()
+    br, pg, log = make(pw); pg.set_viewport_size({'width': 1280, 'height': 860}); pg.add_init_script("localStorage.setItem('yc-theme', '\"dark\"')")
+    shots = []; pg.on('request', lambda r: shots.append(r.url.split('/shots/')[1]) if '/shots/' in r.url else None)
+    pg.goto(BASE); pg.wait_for_selector('#hm-login', state='visible'); pg.wait_for_timeout(600)
+    ok(shots and all(x.endswith('-dark.webp') for x in shots), 'dark mode: only the dark screenshots are fetched: %s' % shots)
+    br.close()
+    for w in (600, 820, 1000):
+        br, pg, log = make(pw); pg.set_viewport_size({'width': w, 'height': 900}); pg.goto(BASE); pg.wait_for_selector('#hm-login', state='visible'); pg.wait_for_timeout(500)
+        g = pg.evaluate("(() => { const ph = Math.max(...[...document.querySelectorAll('.hm-stage .hm-phone, .hm-stage .hm-float')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect().bottom)); return [Math.round(ph), Math.round(document.querySelector('.hm-strip').getBoundingClientRect().top)]; })()")
+        ok(g[0] <= g[1], 'at %d px the hero phones end above the strip: %s' % (w, g))
+        br.close()
+
     # ---- signed in: the changelog lives under More
     br, pg, log = make(pw, signed_in=True); pg.goto(BASE); pg.wait_for_timeout(1500)
     pg.click('#tab-settings'); pg.wait_for_selector('#more-news', state='visible')
