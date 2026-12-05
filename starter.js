@@ -63,6 +63,7 @@
     5: 'Upper and lower body, then push, pull and legs: {0} days a week.', 6: 'Push, pull and legs, twice: {0} days a week.', 7: 'Push, pull and legs twice, and an easy day: 7 days a week.',
   };
   var COUNT = { short: 4, medium: 6, long: 8 };
+  var LIMIT_MIN = { short: 45, medium: 60, long: 90 };
   var MAIN = /Main$/;
 
   var NICE = [3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50];
@@ -125,7 +126,7 @@
       // fit the session: fewer isolation sets first, then drop the last exercises (never the first two)
       var day = { name: d[0], kind: d[1], focus: d[2], items: items };
       if (env.minutes && key !== 'easy') {
-        var limit = { short: 45, medium: 60, long: 90 }[p.session_length] || 60;
+        var limit = LIMIT_MIN[p.session_length] || 60;
         var guard = 0;
         var group = function (x) { var pt = env.describe(env.lib.get(x.ex)).pattern; return pt === 'hpush' || pt === 'vpush' ? 'push' : pt === 'hpull' || pt === 'vpull' ? 'pull' : pt; };
         var needed = function (x) { var g = group(x); return /^(knee|hinge|push|pull)$/.test(g) && items.filter(function (o) { return group(o) === g; }).length === 1; };
@@ -152,7 +153,7 @@
   // bring each muscle into its weekly range: take sets away where there are too many (isolation first), add sets where there are too few
   // and the day has time left. Glutes and core get plenty from the big lifts and are left alone.
   function balance(plan, p, env) {
-    var limit = { short: 45, medium: 60, long: 90 }[p.session_length] || 60;
+    var limit = LIMIT_MIN[p.session_length] || 60;
     var skip = { glutes: 1, core: 1, front_delts: 1 };
     var stuck = {};
     for (var guard = 0; guard < 80; guard += 1) {

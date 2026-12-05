@@ -270,12 +270,12 @@ const PLANCHECK: any = (() => { const module: any = { exports: {} };
     return '';
   }
 
-  // everything the check needs about one exercise. ex: { name, group, category, unit, primary, secondary, shoulder, library }
   // the muscles of a compound lift of your own, from its movement
   var PATTERN_MUSCLES = {
     knee: { quads: 1, glutes: 0.5 }, hinge: { hamstrings: 1, glutes: 1 }, hpush: { chest: 1, triceps: 0.5, front_delts: 0.5 },
     vpush: { front_delts: 1, side_delts: 0.5, triceps: 0.5 }, hpull: { back: 1, biceps: 0.5, rear_delts: 0.5 }, vpull: { back: 1, biceps: 0.5 },
   };
+  // everything the check needs about one exercise. ex: { name, group, category, unit, primary, secondary, shoulder, library }
   function describe(ex) {
     if (!ex) return { name: '', pattern: '', role: 'isolation', muscles: {}, estimated: false, unknown: true, shoulder: '', unit: 'kg', warmupName: false };
     var name = String(ex.name || '');
@@ -301,8 +301,9 @@ const PLANCHECK: any = (() => { const module: any = { exports: {} };
   function repsInfo(text) {
     var t = String(text == null ? '' : text).toLowerCase();
     var timed = /\d\s*(s|sec|secs|seconds|min|mins|minutes)\b/.test(t);
-    return { range: /\d+(\.\d+)?\s*(-|–|—|to)\s*\d+/.test(t), max: /max|amrap/.test(t), timed: timed, perSide: /per (arm|leg|side)|each (arm|leg|side)|per kant|per been|per arm/.test(t),
-      minutes: (t.match(/(\d+(\.\d+)?)\s*(min|mins|minutes)\b/) || [])[1] ? Number(t.match(/(\d+(\.\d+)?)\s*(min|mins|minutes)\b/)[1]) : null };
+    var mins = t.match(/(\d+(\.\d+)?)\s*(min|mins|minutes)\b/);
+    return { range: /\d+(\.\d+)?\s*(-|–|—|to)\s*\d+/.test(t), max: /max|amrap/.test(t), timed: timed, perSide: /per (arm|leg|side)|each (arm|leg|side)|per kant|per been/.test(t),
+      minutes: mins ? Number(mins[1]) : null };
   }
 
   var BANDS = { 'new': { major: [6, 10], small: [3, 8] }, some: { major: [10, 16], small: [6, 10] }, years: { major: [12, 20], small: [8, 14] } };
@@ -432,7 +433,7 @@ const PLANCHECK: any = (() => { const module: any = { exports: {} };
       var b = MAJOR.indexOf(m) >= 0 ? bands.major : bands.small;
       var s = r1(weekly[m].sets);
       if (s < b[0]) add('warn', full ? 'vol_low_time' : 'vol_low', [MUSCLE_NAME[m], s, b[0], b[1]]);
-      else if (s > b[1] * 1.25 && m !== 'glutes') add('info', 'vol_high', [MUSCLE_NAME[m], s, b[1]]); // more keeps helping a little; recovery, not growth, is the limit // glutes get counted in full from every squat and hinge
+      else if (s > b[1] * 1.25 && m !== 'glutes') add('info', 'vol_high', [MUSCLE_NAME[m], s, b[1]]); // more keeps helping a little; recovery, not growth, is the limit. Glutes are skipped: they get full credit from every squat and hinge
     });
     if (pushSets > pullSets * 1.1 + 1) add('warn', 'pull_push', [r1(pushSets), r1(pullSets)]);
     // what they log against what the plan is set for (ctx.actualPerWeek: sessions a week over the last weeks)
@@ -1009,7 +1010,8 @@ const VARIANT = ['zoete', 'sweet', 'zetmeel', 'starch', 'meel', 'flour', 'sap', 
   'suss', 'starke', 'mehl', 'saft', 'pulver', 'douce', 'fecule', 'farine', 'poudre', 'dulce', 'boniato', 'almidon', 'harina', 'zumo', 'jugo', 'polvo', 'dolce', 'amido', 'farina', 'succo', 'polvere'];
 const searchOne = (db, q, limit, type = '') => {
   const typed = wordsOf(q);
-  const toks = typed.filter((t) => !STOP.includes(t)).length ? typed.filter((t) => !STOP.includes(t)) : typed; // "coffee with milk": the little words are not searched for
+  const content = typed.filter((t) => !STOP.includes(t));
+  const toks = content.length ? content : typed; // "coffee with milk": the little words are not searched for
   if (!toks.length) return [];
   const starts = (ws, t) => ws.some((w) => w.startsWith(t) || (SAME[t] || []).some((x) => w.startsWith(x)));
   const inside = (ws, t) => ws.some((w) => w.startsWith(t) || (w.length > t.length && w.endsWith(t)) || (SAME[t] || []).some((x) => w.startsWith(x))); // or the end of a Dutch compound: "brood" in "tarwebrood"
@@ -1069,7 +1071,7 @@ const searchOne = (db, q, limit, type = '') => {
     for (const w of PROCESSED) if (ws.includes(w) && !toks.includes(w)) sc -= 3;
     if (it.src === 'usda' && /\b[A-Z]{3,}\b/.test(it.name)) sc -= 4;
     if (ws.includes('whole') && !toks.includes('whole')) sc += 2;
-    // F-04: the food that was typed comes first, in its plain form
+    // the food that was typed comes first, in its plain form
     const said = (w) => toks.some((t) => w === t || w.startsWith(t) || (t.length >= 4 && w.endsWith(t)) || (SAME[t] || []).some((x) => w.startsWith(x)));
     if (toks.length > 1 && it.src === 'usda' && ws[0] && !said(ws[0])) sc -= 6; // "brown rice cooked" is rice, not a pork sausage with rice
     for (const w of PREPARED) if (ws.includes(w) && !NOT.includes(ws[ws.indexOf(w) - 1]) && !toks.some((t) => t === w || (SAME[t] || []).includes(w))) sc -= 8; // "non cuites" is raw
@@ -1239,7 +1241,7 @@ const searchFoods = (db, q, limit, type = '') => {
   if (!o) return out;
   // the closest word for every typed word first, then the second and third closest for one word at a time
   const tries = [o.bad.map(([i, l]) => [i, l[0]])];
-  o.bad.forEach(([i, l], k) => l.slice(1).forEach((w) => tries.push(o.bad.map(([j, m], kk) => [j, kk === k ? w : m[0]]))));
+  o.bad.forEach(([, l], k) => l.slice(1).forEach((w) => tries.push(o.bad.map(([j, m], kk) => [j, kk === k ? w : m[0]]))));
   for (const t of tries) {
     const toks = o.toks.slice();
     t.forEach(([i, w]) => { toks[i] = w; });
@@ -1277,15 +1279,14 @@ const mainWord = (q) => {
   const head = before.length ? before[before.length - 1] : cut === 0 ? core[0] : forms.length ? forms[forms.length - 1] : core[0]; // no kind-of-food word: the first word, a list starts with the main food
   return { all, core, head, hi: core.indexOf(head) };
 };
-// "almond milk", "oat drink": a plant-based version of a dairy food. The tables have none, and plain milk (or a chocolate with almonds) has other
-// numbers: a food counts only when its name says the words together
-// one word for it: "Hafermilch", "sojamelk", "amandeldrink"
+// "almond milk", "oat drink": a plant-based version of a dairy food. Plain milk (or a chocolate with almonds) has other numbers, so a food counts
+// only when its name says the words together, also as one word: "Hafermilch", "sojamelk", "amandeldrink"
 const PLANT_WORD = new RegExp('\\b(' + Object.keys(PLANT_STEM).join('|') + ')(milch|melk|milk|drink|drank|joghurt|yoghurt)\\b', 'g');
 // Italian "latte di riso" is rice milk; a latte on its own stays the coffee ("oat milk latte")
 const plantPhrase = (q) => { const m = mainWord(fold(q).replace(PLANT_WORD, '$1 $2').replace(/\blatte (?:di |d )?(riso|soia|mandorla|avena|cocco)\b/g, 'milk $1')); return m && DAIRY.includes(singular(m.head)) && m.core.some((w) => SUBSTITUTE.includes(singular(w))) ? m.core.join(' ') : null; };
 const sayPhrase = (f, phrase) => { const n = fold(f.name + ' ' + (f.alt || '')); return n.includes(phrase) || n.includes(phrase.split(' ').reverse().join(' ')) || /haverdrank|amandeldrank|sojadrank|kokosdrank|rijstdrank|plantaardig/.test(n); };
-// the table's own plant drinks and plant yoghurts for a plant phrase: "oat milk" is "Drink haver-", "soy yoghurt" the soya yoghurt alternative; unsweetened and plain first
-// the foods for a plant phrase: a food named by the very words first ("coconut milk" is Kokosmelk, for cooking), then the table's plant drinks or yoghurts
+// the foods for a plant phrase: a food named by the very words first ("coconut milk" is Kokosmelk, for cooking), then the table's own plant drinks
+// and yoghurts ("oat milk" is "Drink haver-", "soy yoghurt" the soya yoghurt alternative; unsweetened and plain first)
 const plantFirst = (db, foods, plant, limit) => {
   const named = foods.filter((f) => fold(f.name + ' ' + (f.alt || '')).includes(plant));
   const own = plantFoods(db, plant).filter((f) => !named.includes(f));
@@ -1359,6 +1360,8 @@ const measureScore = (m, type, g) => {
   return 5;
 };
 // household amounts people say that the RIVM table does not list for these foods: a bowl of cereal, a plate of pasta, a whole pizza, a beer; they come first
+const FRIES = /^(frites|friet)(?!.*(onbereid|diepvries))/;
+const BEER = /^(bier|beer)\b/;
 const EXTRA_PORTIONS = [
   [/\b(cornflake|ontbijtgranen|cereal|rice krispies)/, 'kom (bowl)', 40],
   [/^(muesli|granola)|krokante|crunchy muesli/, 'kom (bowl)', 60],
@@ -1368,11 +1371,11 @@ const EXTRA_PORTIONS = [
   [/(couscous|quinoa|bulgur).*(gekookt|boiled|cooked)/, 'bord (plate)', 200],
   [/^pizza\b/, 'hele pizza (whole)', 400],
   [/bolognese/, 'bord (plate)', 400],
-  [/^(frites|friet)(?!.*(onbereid|diepvries))/, 'klein (small)', 110],
-  [/^(frites|friet)(?!.*(onbereid|diepvries))/, 'middel (medium)', 175],
-  [/^(frites|friet)(?!.*(onbereid|diepvries))/, 'groot (large)', 270],
-  [/^(bier|beer)\b/, 'glas (glass)', 250],
-  [/^(bier|beer)\b/, 'flesje (bottle)', 300],
+  [FRIES, 'klein (small)', 110],
+  [FRIES, 'middel (medium)', 175],
+  [FRIES, 'groot (large)', 270],
+  [BEER, 'glas (glass)', 250],
+  [BEER, 'flesje (bottle)', 300],
 ];
 const NOT_EXTRA = /reep|bar\b|saus|sauce|deeg|dough|crust|bodem/;
 // foods that come in very different sizes, with the sizes people actually say (Dutch and English): "half a bag of chips" is the portion "zak (bag)" with count 0.5
@@ -1488,8 +1491,7 @@ const stateOf = (it) => {
     }
     am.rest = words.slice(i).join(' ');
     if (!am.rest) return null;
-    if (am.grams == null && am.count == null && !am.size && !am.unit) return null;
-    // "a" alone is only a count when something follows it as an amount word ("a large cookie", "a bag of crisps"): "a" before a plain food is one
+    if (am.grams == null && am.count == null && !am.size && !am.unit) return null; // "a" before a plain food is no amount
     return am;
   };
   // a size word that is part of the name ("Petits pois", "Petit pain") is not an amount: only a size was read, and a food's name starts with it
@@ -1512,7 +1514,6 @@ const stateOf = (it) => {
       const sized = pool.filter((x) => test(x, SIZE_RE[am.size]));
       if (sized.length || am.unit) pool = sized;
       else pool = list.filter((x) => test(x, SIZE_RE[am.size]));
-      if (!pool.length && !am.unit) pool = [];
     } else if (am.unit) {
       const plain = pool.filter((x) => !/klein|small|groot|grote|large|middel|medium/.test(fold(x.label)));
       if (plain.length) pool = plain;
