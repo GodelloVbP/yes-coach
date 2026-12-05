@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     ok(pg.evaluate("[...document.querySelectorAll('h1')].filter(e => e.checkVisibility()).every(e => e.classList.contains('hm-h')) && document.querySelector('#hm-brand').tagName === 'P'"), 'the headline is the h1, the brand is not a heading')
     ok(pg.is_visible('#hm-trial') and 'already have an account' in pg.inner_text('.hm-signin').lower(), 'hero: Build my plan first, and Sign in under "Already have an account?"')
     ok(pg.evaluate("document.querySelector('.hm-stage').getAttribute('aria-hidden') === 'true'"), 'hero: the two phones are decoration for a screen reader (the screenshots below carry the alt text)')
-    ok(pg.locator('.hm-strip li').count() == 6, 'a strip of six promises under the hero')
+    ok(pg.locator('.hm-strip li').count() == 7, 'a strip of seven promises under the hero')
     ok(pg.is_visible('#hm-signup') and 'create an account' in pg.inner_text('#hm-signup').lower(), 'hero: Create an account')
     ok(pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), 'phone: no sideways page scroll')
     imgs = pg.evaluate("[...document.querySelectorAll('.hm-shots img')].map(i => ({src: i.getAttribute('src'), alt: i.alt, w: i.naturalWidth}))")
@@ -78,11 +78,22 @@ with sync_playwright() as pw:
     ok(pg.get_attribute('.hm-barcta', 'aria-hidden') is None and pg.evaluate("getComputedStyle(document.querySelector('.hm-barcta')).opacity") == '1' and pg.evaluate("document.querySelector('.hm-bar').getBoundingClientRect().top") == 0, 'scrolled past the hero: the bar stays on top with Build my plan first')
     ok(pg.get_attribute('.hm-barcta', 'data-go') == 'hm-trial', 'the bar button opens the plan, not sign-up')
     ok(pg.evaluate("[...document.querySelectorAll('#v-home .rv')].filter(e => e.getBoundingClientRect().bottom < innerHeight && e.getBoundingClientRect().top > 0).every(e => e.classList.contains('seen'))"), 'sections on screen have come in')
-    ok(pg.locator('.hm-faq details').count() == 6 and pg.locator('.hm-faq details[open]').count() == 0, 'six questions, all closed')
+    ok(pg.locator('.hm-faq details').count() == 4 and pg.locator('.hm-faq details[open]').count() == 0, 'four questions, all closed')
     pg.click('.hm-faq summary >> nth=0'); ok(pg.is_visible('.hm-faq details >> nth=0 >> p'), 'a tap opens the answer')
     pg.click('.hm-end [data-go="hm-signup"]'); pg.wait_for_timeout(400)
     ok(pg.is_visible('#auth') or pg.is_visible('.au-form'), 'the last Create an account opens sign-up')
     ok(pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), 'desktop: no sideways page scroll')
+    br.close()
+
+    # ---- the comparison table, the why panels and the home screen button
+    br, pg, log = make(pw); pg.set_viewport_size({'width': 390, 'height': 844}); pg.goto(BASE); pg.wait_for_selector('#hm-login', state='visible'); pg.wait_for_timeout(500)
+    ok(pg.evaluate("document.querySelectorAll('.hm-cmp tbody tr').length") >= 20 and pg.get_attribute('.hm-cmp', 'tabindex') == '0' and pg.get_attribute('.hm-cmp', 'role') == 'region', 'comparison: a table in a focusable region')
+    ok(pg.evaluate("(() => { const c = document.querySelector('.hm-cmp'); return c.scrollWidth > c.clientWidth && document.documentElement.scrollWidth <= innerWidth; })()"), 'comparison: on a phone the table scrolls inside its box, not the page')
+    ok(pg.evaluate("[...document.querySelectorAll('.hm-cmp .cm-not th[scope=row]')].map(t => t.textContent)").__contains__('Apple Watch app'), 'comparison: says what we do not have yet')
+    ok(pg.is_visible('#hm-install') and pg.evaluate("document.querySelector('#hm-install').closest('#hm-why-app') !== null"), 'the home screen button sits in Why not an app')
+    pg.locator('#hm-install').scroll_into_view_if_needed(); pg.click('#hm-install'); pg.wait_for_timeout(300)
+    ok(pg.is_visible('#hm-install-panel') and pg.locator('#hm-install-panel li').count() >= 2, 'the home screen button shows the steps where the browser cannot install in one tap')
+    ok(pg.locator('.hm-faq details').count() == 4, 'the free and the app question moved into their own panels')
     br.close()
 
     # ---- second review round: the Feedback text has no button signed out; the stuck bar stays one line; dark mode fetches only dark shots; tablet hero clear of the strip

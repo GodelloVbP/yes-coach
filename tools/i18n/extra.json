@@ -11821,5 +11821,327 @@
   "fr": "0 €",
   "es": "0 €",
   "it": "0 €"
+ },
+ "Why is it free?": {
+  "nl": "Waarom is het gratis?",
+  "de": "Warum ist es kostenlos?",
+  "fr": "Pourquoi c'est gratuit ?",
+  "es": "¿Por qué es gratis?",
+  "it": "Perché è gratis?"
+ },
+ "I built Yes Coach! because I was fed up with fitness apps pushing me onto expensive subscriptions. For software.": {
+  "nl": "Ik heb Yes Coach! gemaakt omdat ik er klaar mee was dat elke fitnessapp me een duur abonnement wilde aansmeren. Voor software.",
+  "de": "Ich habe Yes Coach! gebaut, weil ich es satt hatte, dass jede Fitness-App mich in ein teures Abo drängen wollte. Für Software.",
+  "fr": "J'ai créé Yes Coach! parce que j'en avais assez des applis de fitness qui me poussaient vers des abonnements chers. Pour un logiciel.",
+  "es": "Creé Yes Coach! porque estaba harto de que las apps de fitness me empujaran a suscripciones caras. Por un software.",
+  "it": "Ho creato Yes Coach! perché ero stufo delle app di fitness che mi spingevano verso abbonamenti costosi. Per un software."
+ },
+ "You pay every year and you still don't own the app. The price can go up, the company can stop updating it, or it stops working on your next phone. Your training history goes with it.": {
+  "nl": "Je betaalt elk jaar en de app is nog steeds niet van jou. De prijs kan omhoog, het bedrijf kan stoppen met updates, of de app werkt niet meer op je volgende telefoon. Je trainingsgeschiedenis gaat dan mee.",
+  "de": "Du zahlst jedes Jahr und die App gehört dir trotzdem nicht. Der Preis kann steigen, die Firma kann keine Updates mehr bringen, oder die App läuft auf deinem nächsten Handy nicht mehr. Dein Trainingsverlauf ist dann mit weg.",
+  "fr": "Tu paies chaque année et l'appli ne t'appartient toujours pas. Le prix peut augmenter, l'entreprise peut arrêter les mises à jour, ou l'appli ne marche plus sur ton prochain téléphone. Ton historique part avec.",
+  "es": "Pagas cada año y la app sigue sin ser tuya. El precio puede subir, la empresa puede dejar de actualizarla o deja de funcionar en tu próximo móvil. Tu historial de entrenamiento se va con ella.",
+  "it": "Paghi ogni anno e l'app non è comunque tua. Il prezzo può salire, l'azienda può smettere di aggiornarla, oppure non funziona più sul tuo prossimo telefono. Il tuo storico di allenamento se ne va con lei."
+ },
+ "So Yes Coach! is free. No ads, no paid version, and your log is yours: export it any time.": {
+  "nl": "Dus is Yes Coach! gratis. Geen advertenties, geen betaalde versie, en je logboek is van jou: exporteer het wanneer je wilt.",
+  "de": "Deshalb ist Yes Coach! kostenlos. Keine Werbung, keine Bezahlversion, und dein Protokoll gehört dir: exportiere es jederzeit.",
+  "fr": "Alors Yes Coach! est gratuit. Pas de pub, pas de version payante, et ton journal t'appartient : exporte-le quand tu veux.",
+  "es": "Por eso Yes Coach! es gratis. Sin anuncios, sin versión de pago, y tu registro es tuyo: expórtalo cuando quieras.",
+  "it": "Per questo Yes Coach! è gratis. Niente pubblicità, nessuna versione a pagamento, e il tuo diario è tuo: esportalo quando vuoi."
+ },
+ "Why not an app from the store?": {
+  "nl": "Waarom geen app uit de store?",
+  "de": "Warum keine App aus dem Store?",
+  "fr": "Pourquoi pas une appli du store ?",
+  "es": "¿Por qué no una app de la tienda?",
+  "it": "Perché non un'app dallo store?"
+ },
+ "An app from a store gets more access to your phone than a website does, and many apps use that to collect data. We don't collect or sell your data, so we don't need that access.": {
+  "nl": "Een app uit een store krijgt meer toegang tot je telefoon dan een website, en veel apps gebruiken dat om gegevens te verzamelen. Wij verzamelen en verkopen je gegevens niet, dus die toegang hebben we niet nodig.",
+  "de": "Eine App aus dem Store bekommt mehr Zugriff auf dein Handy als eine Website, und viele Apps nutzen das, um Daten zu sammeln. Wir sammeln und verkaufen deine Daten nicht, also brauchen wir diesen Zugriff nicht.",
+  "fr": "Une appli du store a plus d'accès à ton téléphone qu'un site web, et beaucoup d'applis s'en servent pour collecter des données. Nous ne collectons ni ne vendons tes données, donc nous n'avons pas besoin de cet accès.",
+  "es": "Una app de la tienda tiene más acceso a tu móvil que una web, y muchas apps lo usan para recopilar datos. Nosotros no recopilamos ni vendemos tus datos, así que no necesitamos ese acceso.",
+  "it": "Un'app dallo store ha più accesso al tuo telefono di un sito web, e molte app lo usano per raccogliere dati. Noi non raccogliamo né vendiamo i tuoi dati, quindi quell'accesso non ci serve."
+ },
+ "It also runs on anything with a browser: phone, tablet or laptop, with the same account and the same log.": {
+  "nl": "Het werkt ook op alles met een browser: telefoon, tablet of laptop, met hetzelfde account en hetzelfde logboek.",
+  "de": "Es läuft außerdem auf allem mit einem Browser: Handy, Tablet oder Laptop, mit demselben Konto und demselben Protokoll.",
+  "fr": "Il marche aussi sur tout ce qui a un navigateur : téléphone, tablette ou ordinateur, avec le même compte et le même journal.",
+  "es": "Además funciona en cualquier cosa con navegador: móvil, tablet o portátil, con la misma cuenta y el mismo registro.",
+  "it": "Funziona anche su qualsiasi cosa con un browser: telefono, tablet o portatile, con lo stesso account e lo stesso diario."
+ },
+ "No download and no app store. Put it on your home screen and it opens full screen like any other app, also without signal.": {
+  "nl": "Geen download en geen app store. Zet het op je beginscherm en het opent schermvullend zoals elke andere app, ook zonder bereik.",
+  "de": "Kein Download und kein App Store. Leg es auf deinen Home-Bildschirm, dann öffnet es sich im Vollbild wie jede andere App, auch ohne Empfang.",
+  "fr": "Pas de téléchargement ni d'App Store. Mets-le sur ton écran d'accueil et il s'ouvre en plein écran comme n'importe quelle appli, même sans réseau.",
+  "es": "Sin descargas ni tienda de apps. Ponlo en tu pantalla de inicio y se abre a pantalla completa como cualquier otra app, también sin cobertura.",
+  "it": "Niente download e niente app store. Mettilo nella schermata Home e si apre a schermo intero come qualsiasi altra app, anche senza segnale."
+ },
+ "Your data is yours alone": {
+  "nl": "Je gegevens zijn alleen van jou",
+  "de": "Deine Daten gehören nur dir",
+  "fr": "Tes données n'appartiennent qu'à toi",
+  "es": "Tus datos son solo tuyos",
+  "it": "I tuoi dati sono solo tuoi"
+ },
+ "2 free": {
+  "nl": "2 gratis",
+  "de": "2 kostenlos",
+  "fr": "2 gratuites",
+  "es": "2 gratis",
+  "it": "2 gratis"
+ },
+ "3 free": {
+  "nl": "3 gratis",
+  "de": "3 kostenlos",
+  "fr": "3 gratuites",
+  "es": "3 gratis",
+  "it": "3 gratis"
+ },
+ "4 free": {
+  "nl": "4 gratis",
+  "de": "4 kostenlos",
+  "fr": "4 gratuites",
+  "es": "4 gratis",
+  "it": "4 gratis"
+ },
+ "3 sessions free": {
+  "nl": "3 sessies gratis",
+  "de": "3 Einheiten kostenlos",
+  "fr": "3 séances gratuites",
+  "es": "3 sesiones gratis",
+  "it": "3 sessioni gratis"
+ },
+ "Apple Health and Health Connect": {
+  "nl": "Apple Gezondheid en Health Connect",
+  "de": "Apple Health und Health Connect",
+  "fr": "Apple Santé et Health Connect",
+  "es": "Apple Salud y Health Connect",
+  "it": "Apple Salute e Health Connect"
+ },
+ "Apple Watch app": {
+  "nl": "App voor Apple Watch",
+  "de": "App für die Apple Watch",
+  "fr": "Appli Apple Watch",
+  "es": "App para Apple Watch",
+  "it": "App per Apple Watch"
+ },
+ "Builds a plan for you": {
+  "nl": "Maakt een schema voor je",
+  "de": "Erstellt dir einen Plan",
+  "fr": "Crée ton programme",
+  "es": "Te crea un plan",
+  "it": "Ti crea un piano"
+ },
+ "Charts of your full history": {
+  "nl": "Grafieken van je hele geschiedenis",
+  "de": "Diagramme deines ganzen Verlaufs",
+  "fr": "Graphiques de tout ton historique",
+  "es": "Gráficos de todo tu historial",
+  "it": "Grafici di tutto il tuo storico"
+ },
+ "Checked on 5 Dec 2026 on each app's own website and in the Dutch App Store. Prices are the lowest yearly price listed; apps change, so check before you buy. Fitbod is not in the table: we could not check its website.": {
+  "nl": "Gecontroleerd op 5 dec 2026 op de eigen website van elke app en in de Nederlandse App Store. Prijzen zijn de laagste jaarprijs die vermeld staat; apps veranderen, dus kijk het na voordat je koopt. Fitbod staat er niet in: we konden de website niet controleren.",
+  "de": "Geprüft am 5. Dez. 2026 auf der Website jeder App und im niederländischen App Store. Preise sind der niedrigste angegebene Jahrespreis; Apps ändern sich, prüf es also vor dem Kauf. Fitbod fehlt in der Tabelle: wir konnten die Website nicht prüfen.",
+  "fr": "Vérifié le 5 déc. 2026 sur le site de chaque appli et dans l'App Store néerlandais. Les prix sont le prix annuel le plus bas affiché ; les applis changent, vérifie avant d'acheter. Fitbod n'est pas dans le tableau : nous n'avons pas pu vérifier son site.",
+  "es": "Comprobado el 5 dic 2026 en la web de cada app y en la App Store de Países Bajos. Los precios son el precio anual más bajo publicado; las apps cambian, compruébalo antes de comprar. Fitbod no está en la tabla: no pudimos comprobar su web.",
+  "it": "Verificato il 5 dic 2026 sul sito di ogni app e nell'App Store olandese. I prezzi sono il prezzo annuale più basso indicato; le app cambiano, quindi verifica prima di comprare. Fitbod non è in tabella: non abbiamo potuto verificare il suo sito."
+ },
+ "Checks the balance of your week": {
+  "nl": "Controleert de balans van je week",
+  "de": "Prüft die Balance deiner Woche",
+  "fr": "Vérifie l'équilibre de ta semaine",
+  "es": "Revisa el equilibrio de tu semana",
+  "it": "Controlla l'equilibrio della tua settimana"
+ },
+ "Connect Claude": {
+  "nl": "Claude koppelen",
+  "de": "Claude verbinden",
+  "fr": "Connecter Claude",
+  "es": "Conectar Claude",
+  "it": "Collegare Claude"
+ },
+ "Exercise videos": {
+  "nl": "Oefenvideo's",
+  "de": "Übungsvideos",
+  "fr": "Vidéos d'exercices",
+  "es": "Vídeos de ejercicios",
+  "it": "Video degli esercizi"
+ },
+ "Follow friends": {
+  "nl": "Vrienden volgen",
+  "de": "Freunden folgen",
+  "fr": "Suivre des amis",
+  "es": "Seguir a amigos",
+  "it": "Seguire gli amici"
+ },
+ "Food and macro logging": {
+  "nl": "Eten en macro's bijhouden",
+  "de": "Essen und Makros erfassen",
+  "fr": "Suivi des repas et des macros",
+  "es": "Registro de comida y macros",
+  "it": "Registro di cibo e macro"
+ },
+ "Free": {
+  "nl": "Gratis",
+  "de": "Kostenlos",
+  "fr": "Gratuit",
+  "es": "Gratis",
+  "it": "Gratis"
+ },
+ "Free for 14 days": {
+  "nl": "14 dagen gratis",
+  "de": "14 Tage kostenlos",
+  "fr": "Gratuit sur 14 jours",
+  "es": "Gratis 14 días",
+  "it": "Gratis per 14 giorni"
+ },
+ "Free for 3 months": {
+  "nl": "3 maanden gratis",
+  "de": "3 Monate kostenlos",
+  "fr": "Gratuit sur 3 mois",
+  "es": "Gratis 3 meses",
+  "it": "Gratis per 3 mesi"
+ },
+ "In the App Store and Google Play": {
+  "nl": "In de App Store en Google Play",
+  "de": "Im App Store und bei Google Play",
+  "fr": "Sur l'App Store et Google Play",
+  "es": "En App Store y Google Play",
+  "it": "Su App Store e Google Play"
+ },
+ "Log sets, reps and weight": {
+  "nl": "Sets, herhalingen en gewicht loggen",
+  "de": "Sätze, Wiederholungen und Gewicht erfassen",
+  "fr": "Noter séries, répétitions et charge",
+  "es": "Registrar series, repeticiones y peso",
+  "it": "Registrare serie, ripetizioni e peso"
+ },
+ "Next to the paid apps": {
+  "nl": "Naast de betaalde apps",
+  "de": "Im Vergleich zu den Bezahl-Apps",
+  "fr": "Face aux applis payantes",
+  "es": "Frente a las apps de pago",
+  "it": "Accanto alle app a pagamento"
+ },
+ "No": {
+  "nl": "Nee",
+  "de": "Nein",
+  "fr": "Non",
+  "es": "No",
+  "it": "No"
+ },
+ "Not stated": {
+  "nl": "Niet vermeld",
+  "de": "Nicht angegeben",
+  "fr": "Non indiqué",
+  "es": "No indicado",
+  "it": "Non indicato"
+ },
+ "Paid": {
+  "nl": "Betaald",
+  "de": "Kostenpflichtig",
+  "fr": "Payant",
+  "es": "De pago",
+  "it": "A pagamento"
+ },
+ "Pounds (lbs)": {
+  "nl": "Ponden (lbs)",
+  "de": "Pfund (lbs)",
+  "fr": "Livres (lbs)",
+  "es": "Libras (lbs)",
+  "it": "Libbre (lbs)"
+ },
+ "Rest timer": {
+  "nl": "Rusttimer",
+  "de": "Pausentimer",
+  "fr": "Minuteur de repos",
+  "es": "Temporizador de descanso",
+  "it": "Timer di recupero"
+ },
+ "Routines": {
+  "nl": "Routines",
+  "de": "Routinen",
+  "fr": "Routines",
+  "es": "Rutinas",
+  "it": "Routine"
+ },
+ "Unlimited": {
+  "nl": "Onbeperkt",
+  "de": "Unbegrenzt",
+  "fr": "Illimité",
+  "es": "Ilimitadas",
+  "it": "Illimitate"
+ },
+ "Warm-up sets worked out for you": {
+  "nl": "Opwarmsets voor je uitgerekend",
+  "de": "Aufwärmsätze für dich berechnet",
+  "fr": "Séries d'échauffement calculées pour toi",
+  "es": "Series de calentamiento calculadas para ti",
+  "it": "Serie di riscaldamento calcolate per te"
+ },
+ "What we don't have yet. We'll get to it.": {
+  "nl": "Wat we nog niet hebben. Daar komen we aan toe.",
+  "de": "Was wir noch nicht haben. Kommt noch.",
+  "fr": "Ce que nous n'avons pas encore. Ça viendra.",
+  "es": "Lo que aún no tenemos. Llegaremos.",
+  "it": "Quello che non abbiamo ancora. Ci arriveremo."
+ },
+ "What you get for free here, and what the others charge for.": {
+  "nl": "Wat je hier gratis krijgt, en waar de anderen voor laten betalen.",
+  "de": "Was du hier kostenlos bekommst, und wofür die anderen Geld verlangen.",
+  "fr": "Ce que tu as gratuitement ici, et ce que les autres font payer.",
+  "es": "Lo que tienes gratis aquí, y lo que los demás cobran.",
+  "it": "Cosa hai gratis qui, e cosa fanno pagare gli altri."
+ },
+ "Works in the browser": {
+  "nl": "Werkt in de browser",
+  "de": "Läuft im Browser",
+  "fr": "Marche dans le navigateur",
+  "es": "Funciona en el navegador",
+  "it": "Funziona nel browser"
+ },
+ "Yes": {
+  "nl": "Ja",
+  "de": "Ja",
+  "fr": "Oui",
+  "es": "Sí",
+  "it": "Sì"
+ },
+ "kg only": {
+  "nl": "alleen kg",
+  "de": "nur kg",
+  "fr": "kg seulement",
+  "es": "solo kg",
+  "it": "solo kg"
+ },
+ "€26.49 a year": {
+  "nl": "€ 26,49 per jaar",
+  "de": "26,49 € pro Jahr",
+  "fr": "26,49 € par an",
+  "es": "26,49 € al año",
+  "it": "26,49 € all'anno"
+ },
+ "from €24.49 a year": {
+  "nl": "vanaf € 24,49 per jaar",
+  "de": "ab 24,49 € pro Jahr",
+  "fr": "dès 24,49 € par an",
+  "es": "desde 24,49 € al año",
+  "it": "da 24,49 € all'anno"
+ },
+ "from €74.99 a year": {
+  "nl": "vanaf € 74,99 per jaar",
+  "de": "ab 74,99 € pro Jahr",
+  "fr": "dès 74,99 € par an",
+  "es": "desde 74,99 € al año",
+  "it": "da 74,99 € all'anno"
+ },
+ "Price": {
+  "nl": "Prijs",
+  "de": "Preis",
+  "fr": "Prix",
+  "es": "Precio",
+  "it": "Prezzo"
  }
 }
