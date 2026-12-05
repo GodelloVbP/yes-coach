@@ -179,7 +179,12 @@ class Fuzz:
         view = r['view']
         for kind, msg in self.events: self.problem(kind, view, msg)
         self.events = []
-        if r['sw'] > r['iw'] + 1: self.problem('overflow', view, 'scrollWidth %d > %d (%s)' % (r['sw'], r['iw'], r['wide']))
+        if r['sw'] > r['iw'] + 1:
+            # a view sliding in is briefly wider: only a width that stays counts
+            self.page.wait_for_timeout(600)
+            try: r2 = self.page.evaluate(JS_CHECK)
+            except Exception: r2 = r
+            if r2['sw'] > r2['iw'] + 1: self.problem('overflow', r2['view'], 'scrollWidth %d > %d (%s)' % (r2['sw'], r2['iw'], r2['wide']))
         for b in r['bad']: self.problem('text', view, b)
         while self.ext_seen < len(self.ext):
             u = self.ext[self.ext_seen]; self.ext_seen += 1

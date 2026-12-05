@@ -1146,7 +1146,7 @@ body.fin-open { overflow: hidden; }
 .fd-msplit { display: flex; justify-content: space-between; gap: 1rem; padding-top: 0.625rem; border-top: 1px solid var(--line); font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .fd-msplit b { color: var(--ink); font-family: var(--f-head); font-size: var(--t3); margin-left: 0.5rem; }
 .fd-bar.p i { background: var(--good); }
-.fd-hits { display: flex; flex-direction: column; border: 2px solid var(--ctl); margin-top: -0.5rem; background: var(--paper); }
+.fd-hits { display: flex; flex-direction: column; border: 2px solid var(--ctl); margin-top: -0.5rem; background: var(--paper); overflow-wrap: anywhere; } /* a typed word with no spaces must not push the page wider */
 .fd-state { padding: 0.625rem 0.75rem; margin: 0; font-weight: 600; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
 .fd-state p { margin: 0; }
 .fd-hit { display: flex; flex-direction: column; align-items: flex-start; gap: 0.125rem; width: 100%; padding: 0.5rem 0.75rem; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; color: var(--ink); cursor: pointer; font: inherit; }
