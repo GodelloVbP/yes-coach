@@ -9502,7 +9502,6 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       wizStep('error', 'Restoring stopped part way (' + ((e && (e.message || e.code)) || 'unknown error') + '). Press Back and Restore my data again. Nothing is restored twice.');
     }
   };
-  const readWizProfile = () => { if (W.f) { Object.assign(W.profile, readProfile(W.f)); W.notes = W.f.notes.value; exportCtx = W.notes; } };
   const renderWizard = (force) => {
     const box = $('#wiz');
     const shown = W.step + ':' + (W.imp ? 'imp' : W.q);
@@ -10399,6 +10398,18 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     row.append(go, no, how);
     card.append(row, h('p', 'note', 'Not now hides this for 2 weeks.'), rule);
   };
+  // the tappable day button shared by the week strip and the month grid
+  const dayBlock = (d, { done, planned, open }, cls, extra) => {
+    const isDone = done.length > 0 && !planned.length;
+    const first = done[0] ? done[0].template : (planned[0] ? planned[0].tpl : (open[0] ? open[0].template : null));
+    const b = h('button', cls + ' angled' + (isDone ? ' done' : '') + (d === today() ? ' is-today' : '') + extra);
+    b.type = 'button';
+    b.dataset.date = d;
+    if (first && S.templates[first]) b.dataset.k = kindKey(first);
+    b.setAttribute('aria-label', dayAria(d, done, planned, open));
+    b.append(h('span', 'n', String(Number(d.slice(8)))), h('span', 'm', isDone ? '✓' : (planned.length ? '•' : '') + (open.length ? '…' : '')));
+    return b;
+  };
   const renderWeek = () => {
     if (!S.weekStart) S.weekStart = mondayOf(today());
     const ws = S.weekStart;
@@ -10421,17 +10432,9 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     dates.forEach((d) => {
       const col = h('div', 'wk-day' + (d === today() ? ' is-today' : ''));
       col.dataset.date = d;
-      const done = byDate[d].done, planned = byDate[d].planned;
-      const open = byDate[d].open;
-      const first = done[0] ? done[0].template : (planned[0] ? planned[0].tpl : (open[0] ? open[0].template : null));
-      const isDone = done.length > 0 && !planned.length;
-      const b = h('button', 'wk-blk angled' + (isDone ? ' done' : '') + (d === today() ? ' is-today' : '') + (warnDays.has(d) ? ' warn' : '') + (planned.length ? ' drag' : ''));
-      b.type = 'button';
-      b.dataset.date = d;
-      if (first && S.templates[first]) b.dataset.k = kindKey(first);
+      const planned = byDate[d].planned;
+      const b = dayBlock(d, byDate[d], 'wk-blk', (warnDays.has(d) ? ' warn' : '') + (planned.length ? ' drag' : ''));
       b.setAttribute('aria-pressed', String(d === S.wkSel));
-      b.setAttribute('aria-label', dayAria(d, done, planned, open));
-      b.append(h('span', 'n', String(Number(d.slice(8)))), h('span', 'm', isDone ? '✓' : (planned.length ? '•' : '') + (open.length ? '…' : '')));
       b.addEventListener('click', () => { if (b.dataset.dragged) { delete b.dataset.dragged; return; } S.wkSel = d; renderWeek(); const bb = $('#wk-rows .wk-blk[data-date="' + d + '"]'); if (bb) bb.focus(); });
       if (planned.length) b.addEventListener('pointerdown', (ev) => startDrag(ev, b, ws, planned[0].key, d));
       col.append(h('span', 'wk-wd', isoDow(d)), b);
@@ -10473,16 +10476,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       for (let i = 0; i < 7; i += 1) {
         const d = addDays(ws, i);
         if (d.slice(0, 7) !== mo) { grid.append(h('span', 'mo-blank')); continue; }
-        const done = byDate[d].done, planned = byDate[d].planned;
-        const isDone = done.length > 0 && !planned.length;
-        const open = byDate[d].open;
-        const k = done[0] ? done[0].template : (planned[0] ? planned[0].tpl : (open[0] ? open[0].template : null));
-        const b = h('button', 'mo-blk angled' + (isDone ? ' done' : '') + (d === today() ? ' is-today' : ''));
-        b.type = 'button';
-        b.dataset.date = d;
-        if (k && S.templates[k]) b.dataset.k = kindKey(k);
-        b.setAttribute('aria-label', dayAria(d, done, planned, open));
-        b.append(h('span', 'n', String(Number(d.slice(8)))), h('span', 'm', isDone ? '✓' : (planned.length ? '•' : '') + (open.length ? '…' : '')));
+        const b = dayBlock(d, byDate[d], 'mo-blk', '');
         b.addEventListener('click', () => { S.weekStart = mondayOf(d); S.wkSel = d; renderWeek(); const top = $('#week'); if (top) top.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
         grid.append(b);
       }
@@ -10562,29 +10556,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   $('#wk-prev').addEventListener('click', () => stepWeek(-1));
   $('#wk-next').addEventListener('click', () => stepWeek(1));
 
-  // remove buttons sit at the far end of a row and need a second tap
-  const armedRemove = (label, onRemove, rerender) => {
-    const b = plainBtn('icon danger', '✕', 'Remove ' + label);
-    let armed = false;
-    let t = 0;
-    b.addEventListener('click', () => {
-      if (!armed) {
-        armed = true;
-        b.textContent = 'Remove?';
-        b.classList.add('armed');
-        b.setAttribute('aria-label', 'Tap again to remove ' + label);
-        t = setTimeout(() => { armed = false; b.textContent = '✕'; b.classList.remove('armed'); b.setAttribute('aria-label', 'Remove ' + label); }, 4000);
-        return;
-      }
-      clearTimeout(t);
-      onRemove();
-      if (rerender) rerender();
-    });
-    return b;
-  };
   // "Remove Push day from your week": one tap, with an Undo, since the day itself and its exercises stay in Plan
   const removeFromWeek = (name, onRemove, onUndo) => plainBtn('pw-mi danger', 'Remove ' + name + ' from your week', null, () => { onRemove(); showToast(name + ' is out of your week. It stays under Not in your week.', onUndo); });
-  const arrowBtn = (glyph, label, disabled, fn) => { const b = plainBtn('icon boxed', glyph, label, fn); b.disabled = disabled; return b; };
   const scheduleSummary = (sc = activeSchedule(), tpls = S.templates) => {
     const nm = (id) => (tpls[id] ? tpls[id].name : null);
     if (!sc || !sc.enabled) return 'Each training day stays on its own weekday.';
