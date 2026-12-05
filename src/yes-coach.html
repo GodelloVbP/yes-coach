@@ -2080,6 +2080,21 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     return box;
   };
 
+  // A confirm panel as a modal: Escape or a tap outside keeps things as they are; Yes closes it first. cls adds classes to the backdrop.
+  const confirmDialog = (cfg, cls = '') => {
+    const wrap = h('div', 'ydlg' + cls);
+    const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    const box = confirmBox(Object.assign({}, cfg, { onYes: () => { close(); cfg.onYes(); }, onKeep: close }));
+    box.setAttribute('aria-modal', 'true');
+    wrap.append(box);
+    wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) close(); });
+    document.addEventListener('keydown', onKey);
+    document.body.append(wrap);
+    box.go.focus();
+    return box;
+  };
+
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -2150,7 +2165,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   };
   // ---- two exercises that are the same one (an import under another name, a library copy): everything moves to one
   // Logged sets keep the measure they were logged in. Sets that differ from the measure chosen stay in the log but are not compared.
-  const mergeScope = (from, to) => {
+  const mergeScope = (from) => {
     const sessions = Object.entries(S.sessions).filter(([, d]) => Object.values(d.sets || {}).some((st) => st && st.ex === from && !st.removed));
     const sets = sessions.reduce((n, [, d]) => n + Object.values(d.sets || {}).filter((st) => st && st.ex === from && !st.removed).length, 0);
     const days = Object.entries(S.templates).filter(([, t]) => (t.items || []).some((it) => it.ex === from));
@@ -2160,7 +2175,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   const mergeExercise = async (from, to, measure) => {
     const a = S.exercises[from], b = S.exercises[to];
     if (!a || !b || from === to) throw new Error('bad merge');
-    const sc = mergeScope(from, to);
+    const sc = mergeScope(from);
     for (const [id, d0] of sc.sessions) {
       const doc = clone(d0);
       delete doc._local;
@@ -2831,27 +2846,16 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   // after a finished day: offer the review in the user's own Claude (only when a Claude is connected)
   const askClaudeReview = (day) => {
     const prompt = reviewPrompt(day);
-    const wrap = h('div', 'ydlg');
-    const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); };
-    const onKey = (e) => { if (e.key === 'Escape') close(); };
-    const box = confirmBox({
+    confirmDialog({
       label: 'Send workout to Claude',
-      text: '' + day.name + ' is saved. Claude reads it through your connector and replies in a new chat.',
+      text: day.name + ' is saved. Claude reads it through your connector and replies in a new chat.',
       yes: 'Send to Claude', keep: 'Not now', yesId: 'claude-review-go',
       onYes: async () => {
         // Land on Train first: opening Claude can take the page out of sight, and the person must come back to the week, not to a blank page
-        close();
         backToTrain();
         await openInClaude(prompt);
       },
-      onKeep: close,
     });
-    box.setAttribute('aria-modal', 'true');
-    wrap.append(box);
-    wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) close(); });
-    document.addEventListener('keydown', onKey);
-    document.body.append(wrap);
-    box.go.focus();
   };
 
   // ---- the finished day: the numbers, the records, and a picture to share
@@ -2930,7 +2934,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     unsaved.setAttribute('role', 'status');
     const paintUnsaved = () => { unsaved.hidden = !(pendingCount() && hasError()); unsaved.textContent = unsaved.hidden ? '' : 'Not saved yet. Kept on this phone, saved when the signal is back.'; };
     paintUnsaved();
-    const unsavedTimer = setInterval(paintUnsaved, 1500);
+    // something else may remove this screen (backToTrain): stop polling and listening then
+    const unsavedTimer = setInterval(() => { if (wrap.isConnected) paintUnsaved(); else { clearInterval(unsavedTimer); document.removeEventListener('keydown', onKey); } }, 1500);
     inn.append(unsaved);
     const tiles = h('div', 'fin-tiles');
     const tile = (big, label) => { const t = h('div', 'fin-t angled'); t.append(h('b', '', big), h('span', '', label)); tiles.append(t); };
@@ -3270,23 +3275,20 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       const nx = nextPlannedDay();
       if (nx) box.append(h('p', 'note next-up', 'Next: ' + S.templates[nx.tpl].name + ', ' + isoDow(nx.date)));
       // everything for today's finished workout in one place, two by two: look back, Claude, another workout, delete (the week below no longer repeats it)
-      const isDone = () => !!box.querySelector('.t-head.done');
+      const stillShown = () => !!box.querySelector('.t-head.done');
       const grid = h('div', 'today-grid');
       if (t) {
         const look = btn('skew small', 'Look back or correct');
         look.id = 'btn-look';
         look.addEventListener('click', () => openSession(s.date, s.template));
-        grid.append(look);
-      }
-      if (t) {
         const del = btn('skew small', 'Delete workout');
         del.id = 'btn-delete-day';
         del.addEventListener('click', () => askDeleteSession(sidOf(s), s.template));
-        grid.append(del);
+        grid.append(look, del);
       }
       box.append(grid);
-      addClaudeButton(grid, { name: dayName, date: s.date }, 'btn-claude-day', isDone);
-      addStravaButton(box, sidOf(s), isDone);
+      addClaudeButton(grid, { name: dayName, date: s.date }, 'btn-claude-day', stillShown);
+      addStravaButton(box, sidOf(s), stillShown);
       return;
     }
     if (td.open.length) {
@@ -3620,52 +3622,31 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const name = (t && t.name) || (doc && doc.label) || 'this workout';
     const date = dateOf(sid);
     const n = doc ? setsDone(doc) : 0;
-    const wrap = h('div', 'ydlg');
-    const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); };
-    const onKey = (e) => { if (e.key === 'Escape') close(); };
-    const box = confirmBox({
+    confirmDialog({
       label: 'Confirm deleting ' + name,
       text: 'Delete ' + name + ' from ' + isoDow(date) + ' ' + dm(date) + '? ' + (n ? (n === 1 ? '1 logged set goes' : n + ' logged sets go') + ' with it. ' : 'Nothing is logged in it. ') + 'You can undo it right after.',
       yes: 'Delete', keep: 'Keep', danger: true, yesId: 'delete-day-go',
-      onYes: () => { close(); deleteSession(sid, tpl); },
-      onKeep: close,
+      onYes: () => deleteSession(sid, tpl),
     });
-    box.setAttribute('aria-modal', 'true');
-    wrap.append(box);
-    wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) close(); });
-    document.addEventListener('keydown', onKey);
-    document.body.append(wrap);
-    box.go.focus();
   };
   // Finish asks first: one tap by mistake would end the workout and open the finish screen
   const askFinish = () => {
     if (!S.active || document.querySelector('.fin-ask')) return;
     const left = R ? Math.max(0, R.total - R.done) : 0;
-    const wrap = h('div', 'ydlg fin-ask');
-    const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); };
-    const onKey = (e) => { if (e.key === 'Escape') close(); };
     // no set ticked: there is nothing to save, so finishing is not offered
     const nothing = !setsDone(S.sessions[SID()]);
-    const box = nothing ? confirmBox({
+    const box = nothing ? confirmDialog({
       label: 'Nothing to save',
       text: 'Nothing to save. No set is ticked in this workout.',
       yes: 'Delete workout', keep: 'Keep going', danger: true, yesId: 'finish-delete',
-      onYes: () => { close(); deleteSession(SID(), S.active.tpl); },
-      onKeep: close,
-    }) : confirmBox({
+      onYes: () => deleteSession(SID(), S.active.tpl),
+    }, ' fin-ask') : confirmDialog({
       label: 'Confirm finishing the workout',
       text: 'Are you sure you are done with your workout?',
       yes: 'Yes, finish', keep: 'Keep going', yesId: 'finish-go',
-      onYes: () => { close(); finishSession(); },
-      onKeep: close,
-    });
+      onYes: finishSession,
+    }, ' fin-ask');
     if (left && !nothing) box.insertBefore(h('p', 'note', left === 1 ? '1 set is not done yet.' : left + ' sets are not done yet.'), box.lastChild);
-    box.setAttribute('aria-modal', 'true');
-    wrap.append(box);
-    wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) close(); });
-    document.addEventListener('keydown', onKey);
-    document.body.append(wrap);
-    box.go.focus();
   };
   const finishSession = () => {
     const a = S.active;
@@ -3863,9 +3844,9 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (d && d.kind) return d.kind;
     return st && !st.removed && st.kind ? st.kind : item.kind || 'work';
   };
-  // Which working set a row is: warm-up rows in front do not count, so row 4 after three warm-ups is working set 1.
   // a warm-up row: not counted in the progress numbers (a whole exercise planned as a warm-up still counts)
   const isWarmRow = (item, key) => item.kind !== 'warmup' && kindAt(item, key) === 'warmup';
+  // Which working set a row is: warm-up rows in front do not count, so row 4 after three warm-ups is working set 1.
   const workIndex = (item, n) => {
     if (item.kind === 'warmup') return n;
     let w = n;
@@ -4288,8 +4269,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const pickTarget = () => {
       const rows = Object.values(R.sets).filter((r) => r.item.ex === item.ex && r.load).sort((a, b) => a.n - b.n);
       const open = rows.find((r) => !isDone(storedSet(r.key)) && (r.load.value || r.load.placeholder));
-      const row = open || rows.slice().reverse().find((r) => r.load.value) || rows[0] || null;
-      return row;
+      return open || rows.slice().reverse().find((r) => r.load.value) || rows[0] || null;
     };
     let target = null;
     const draw = (total) => {
@@ -4566,7 +4546,6 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     brief.append(whyRow);
     if (item.note) brief.append(ebRow('Cue', h('div', 'eb-v ex-tip', item.note)));
     wrap.append(brief, stepBox);
-    // red X, top right: remove this exercise from today only, after a confirm
     // rare actions sit behind one quiet "…" (as on the Plan screen): move up, move down, remove from today
     const ctl = h('div', 'ex-ctl');
     const exMenu = h('div', 'pw-menu ex-menu');
@@ -4717,7 +4696,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (rid && !sessionItems().some((i) => i.ex === rid)) {
       const rev = btn('skew small', 'Reverse grip');
       rev.classList.add('rev-grip');
-      rev.setAttribute('aria-label', 'Add a reverse-grip card for ' + ex.name + '');
+      rev.setAttribute('aria-label', 'Add a reverse-grip card for ' + ex.name);
       rev.addEventListener('click', async () => {
         rev.disabled = true;
         let id = null;
@@ -4779,8 +4758,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   const buildSetHead = (item, unit, ex) => {
     const run = unit === 'min' && isRun(item.ex);
     const one = !run && (unit === 'min' || unit === 'bw');
-    const rir = showRir() && unit !== 'min';
     if (run) return null; // runs keep their own layout
+    const rir = showRir() && unit !== 'min';
     const row = h('div', 'set-head' + (one ? ' one' : '') + (rir ? ' rir' : ''));
     row.setAttribute('aria-hidden', 'true');
     row.append(h('span', '', 'Set'), h('span', '', 'Last'));
@@ -5141,8 +5120,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       // a done set needs its reps: put the old value back
       if (before) optimistic(date, key, before);
       if (R && R.sid === date) paintSession();
-      if (before) showToast('Add reps, or untick the set.', null);
-      if (before) return;
+      if (before) { showToast('Add reps, or untick the set.', null); return; }
     }
     const upd = { reps: st.reps == null ? null : st.reps, load: st.load == null ? null : st.load, minutes: st.minutes == null ? null : st.minutes, at: Date.now() };
     if (st.rir !== undefined) upd.rir = st.rir;
@@ -5210,7 +5188,6 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const ds = draftsFor(date);
     const hadDraft = ds[key] ? clone(ds[key]) : null;
     const hadStored = !!(st && !st.removed && hasValues(st));
-    const prevCount = cur;
     if (ds[key]) { delete ds[key]; saveDrafts(); }
     if (st && !st.removed) {
       queueWrite(date, { sets: { [key]: { done: false, removed: true, at: Date.now() } } }, [key]);
@@ -5224,7 +5201,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       showToast('Removed set ' + cur + ' of ' + exName(item.ex) + '.', () => {
         if (hadDraft) { draftsFor(date)[key] = hadDraft; saveDrafts(); }
         if (st && !st.removed) { queueWrite(date, { sets: { [key]: { removed: false, at: Date.now() } } }, [key]); optimistic(date, key, { removed: false }); }
-        setRows(item, prevCount);
+        setRows(item, cur);
         if (R) { renderItems(); paintSession(); }
       });
     }
@@ -5340,8 +5317,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (refs.diff) {
       // how much more or less than the same set last time, so a jump is plain in the row itself
       const now = parseNum(refs.load.value.trim() === '' && refs.load.dataset.clr !== undefined ? refs.load.dataset.clr : refs.load.value);
-      const d = !on && lastSt && lastSt.load != null && now != null ? Math.round((now - wN(lastSt.load, refs.unit)) * 100) / 100 : 0;
-      const txt = d ? (d > 0 ? '+' : '−') + num(Math.abs(d)) : '';
+      const diff = !on && lastSt && lastSt.load != null && now != null ? Math.round((now - wN(lastSt.load, refs.unit)) * 100) / 100 : 0;
+      const txt = diff ? (diff > 0 ? '+' : '−') + num(Math.abs(diff)) : '';
       if (refs.diff.textContent !== txt) refs.diff.textContent = txt;
       refs.diff.hidden = !txt;
     }
