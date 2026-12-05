@@ -1019,6 +1019,7 @@ html:has(body.signed-out #v-home:not([hidden])) { scroll-padding-top: 4.5rem; } 
 .hm-cmp .cm-n::before { content: "✕"; color: var(--ink-soft); }
 .hm-cmp .cm-n, .hm-cmp .cm-u { color: var(--ink-soft); font-weight: 500; }
 .hm-cmp .cm-u::before { content: "–"; }
+.hm-cmp td.cm-y:nth-child(2) { white-space: normal; min-width: 9rem; }
 :root[data-theme="dark"] .hm-cmp .cm-y::before { color: #5fd08f; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hm-cmp .cm-y::before { color: #5fd08f; } }
 .hm-cmp .cm-not th[colspan] { padding-top: 1.5rem; font-family: var(--f-head); font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; color: var(--pop-text); position: sticky; left: 0; background: var(--blk-a); }
@@ -1560,6 +1561,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
             <tr><th scope="row">Connect Claude</th><td class="cm-y">Yes</td><td class="cm-y">Free</td><td class="cm-u">Not stated</td><td class="cm-p">Paid</td></tr>
             <tr><th scope="row">Works offline</th><td class="cm-y">Yes</td><td class="cm-y">Yes</td><td class="cm-y">Yes</td><td class="cm-y">Yes</td></tr>
             <tr><th scope="row">Works in the browser</th><td class="cm-y">Yes</td><td class="cm-y">Yes</td><td class="cm-n">No</td><td class="cm-y">Yes</td></tr>
+            <tr><th scope="row">How you get it</th><td class="cm-y">Open the link, nothing to download</td><td class="cm-v">App Store, Google Play, web</td><td class="cm-v">App Store, Google Play</td><td class="cm-v">App Store, Google Play, web</td></tr>
             <tr><th scope="row">No ads</th><td class="cm-y">Yes</td><td class="cm-y">Yes</td><td class="cm-y">Yes</td><td class="cm-u">Not stated</td></tr>
           </tbody>
           <tbody class="cm-not">
@@ -1568,8 +1570,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
             <tr><th scope="row">Apple Health and Health Connect</th><td class="cm-n">No</td><td class="cm-y">Yes</td><td class="cm-y">Yes</td><td class="cm-y">Free</td></tr>
             <tr><th scope="row">Exercise videos</th><td class="cm-n">No</td><td class="cm-y">Free</td><td class="cm-y">Free</td><td class="cm-y">Free</td></tr>
             <tr><th scope="row">Pounds (lbs)</th><td class="cm-n">kg only</td><td class="cm-y">Yes</td><td class="cm-y">Yes</td><td class="cm-u">Not stated</td></tr>
-            <tr><th scope="row">Follow friends</th><td class="cm-n">No</td><td class="cm-y">Free</td><td class="cm-u">Not stated</td><td class="cm-y">Free</td></tr>
-            <tr><th scope="row">In the App Store and Google Play</th><td class="cm-n">No</td><td class="cm-y">Yes</td><td class="cm-y">Yes</td><td class="cm-y">Yes</td></tr>
+            <tr><th scope="row">Follow friends</th><td class="cm-n">Not for now</td><td class="cm-y">Free</td><td class="cm-u">Not stated</td><td class="cm-y">Free</td></tr>
             <tr><th scope="row">Languages</th><td class="cm-v">6</td><td class="cm-v">16</td><td class="cm-v">11</td><td class="cm-v">6</td></tr>
           </tbody>
         </table>

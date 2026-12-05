@@ -12004,13 +12004,6 @@
   "es": "Gratis 3 meses",
   "it": "Gratis per 3 mesi"
  },
- "In the App Store and Google Play": {
-  "nl": "In de App Store en Google Play",
-  "de": "Im App Store und bei Google Play",
-  "fr": "Sur l'App Store et Google Play",
-  "es": "En App Store y Google Play",
-  "it": "Su App Store e Google Play"
- },
  "Log sets, reps and weight": {
   "nl": "Sets, herhalingen en gewicht loggen",
   "de": "Sätze, Wiederholungen und Gewicht erfassen",
@@ -12143,5 +12136,40 @@
   "fr": "Prix",
   "es": "Precio",
   "it": "Prezzo"
+ },
+ "Not for now": {
+  "nl": "Voorlopig niet",
+  "de": "Vorerst nicht",
+  "fr": "Pas pour l'instant",
+  "es": "Por ahora no",
+  "it": "Per ora no"
+ },
+ "How you get it": {
+  "nl": "Hoe je het krijgt",
+  "de": "So bekommst du es",
+  "fr": "Comment l'obtenir",
+  "es": "Cómo conseguirla",
+  "it": "Come averla"
+ },
+ "Open the link, nothing to download": {
+  "nl": "Open de link, niets te downloaden",
+  "de": "Link öffnen, nichts herunterladen",
+  "fr": "Ouvre le lien, rien à télécharger",
+  "es": "Abre el enlace, nada que descargar",
+  "it": "Apri il link, niente da scaricare"
+ },
+ "App Store, Google Play": {
+  "nl": "App Store, Google Play",
+  "de": "App Store, Google Play",
+  "fr": "App Store, Google Play",
+  "es": "App Store, Google Play",
+  "it": "App Store, Google Play"
+ },
+ "App Store, Google Play, web": {
+  "nl": "App Store, Google Play, web",
+  "de": "App Store, Google Play, Web",
+  "fr": "App Store, Google Play, web",
+  "es": "App Store, Google Play, web",
+  "it": "App Store, Google Play, web"
  }
 }
