@@ -94,12 +94,12 @@
     return '';
   }
 
-  // everything the check needs about one exercise. ex: { name, group, category, unit, primary, secondary, shoulder, library }
   // the muscles of a compound lift of your own, from its movement
   var PATTERN_MUSCLES = {
     knee: { quads: 1, glutes: 0.5 }, hinge: { hamstrings: 1, glutes: 1 }, hpush: { chest: 1, triceps: 0.5, front_delts: 0.5 },
     vpush: { front_delts: 1, side_delts: 0.5, triceps: 0.5 }, hpull: { back: 1, biceps: 0.5, rear_delts: 0.5 }, vpull: { back: 1, biceps: 0.5 },
   };
+  // everything the check needs about one exercise. ex: { name, group, category, unit, primary, secondary, shoulder, library }
   function describe(ex) {
     if (!ex) return { name: '', pattern: '', role: 'isolation', muscles: {}, estimated: false, unknown: true, shoulder: '', unit: 'kg', warmupName: false };
     var name = String(ex.name || '');
@@ -125,8 +125,9 @@
   function repsInfo(text) {
     var t = String(text == null ? '' : text).toLowerCase();
     var timed = /\d\s*(s|sec|secs|seconds|min|mins|minutes)\b/.test(t);
-    return { range: /\d+(\.\d+)?\s*(-|–|—|to)\s*\d+/.test(t), max: /max|amrap/.test(t), timed: timed, perSide: /per (arm|leg|side)|each (arm|leg|side)|per kant|per been|per arm/.test(t),
-      minutes: (t.match(/(\d+(\.\d+)?)\s*(min|mins|minutes)\b/) || [])[1] ? Number(t.match(/(\d+(\.\d+)?)\s*(min|mins|minutes)\b/)[1]) : null };
+    var mins = t.match(/(\d+(\.\d+)?)\s*(min|mins|minutes)\b/);
+    return { range: /\d+(\.\d+)?\s*(-|–|—|to)\s*\d+/.test(t), max: /max|amrap/.test(t), timed: timed, perSide: /per (arm|leg|side)|each (arm|leg|side)|per kant|per been/.test(t),
+      minutes: mins ? Number(mins[1]) : null };
   }
 
   var BANDS = { 'new': { major: [6, 10], small: [3, 8] }, some: { major: [10, 16], small: [6, 10] }, years: { major: [12, 20], small: [8, 14] } };
@@ -256,7 +257,7 @@
       var b = MAJOR.indexOf(m) >= 0 ? bands.major : bands.small;
       var s = r1(weekly[m].sets);
       if (s < b[0]) add('warn', full ? 'vol_low_time' : 'vol_low', [MUSCLE_NAME[m], s, b[0], b[1]]);
-      else if (s > b[1] * 1.25 && m !== 'glutes') add('info', 'vol_high', [MUSCLE_NAME[m], s, b[1]]); // more keeps helping a little; recovery, not growth, is the limit // glutes get counted in full from every squat and hinge
+      else if (s > b[1] * 1.25 && m !== 'glutes') add('info', 'vol_high', [MUSCLE_NAME[m], s, b[1]]); // more keeps helping a little; recovery, not growth, is the limit. Glutes are skipped: they get full credit from every squat and hinge
     });
     if (pushSets > pullSets * 1.1 + 1) add('warn', 'pull_push', [r1(pushSets), r1(pullSets)]);
     // what they log against what the plan is set for (ctx.actualPerWeek: sessions a week over the last weeks)

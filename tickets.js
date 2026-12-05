@@ -41,7 +41,7 @@
   ];
   const isFinal = (t) => t.status === 'resolved' || t.status === 'declined';
   const statusLabel = (t) => (t.status === 'resolved'
-    ? { built: 'Built', fixed: 'Fixed', thanks: 'Thank you!' }[t.outcome]
+    ? { built: 'Built', fixed: 'Fixed', thanks: 'Thank you!' }[t.outcome] || 'Resolved'
     : { open: 'Received', needs_info: 'I have a question', planned: 'Planned', declined: 'Not planned' }[t.status]);
   // the pop-up when a ticket is done: what you sent, what I did with it, my note if any, a thank you
   const KIND = { feature: 'feature request', bug: 'bug report', feedback: 'feedback' };
@@ -480,6 +480,18 @@
     sec.append(h('p', 'tk-lead', 'Built by one person. You hear back when it is built or fixed.'), tiles, state, form);
     return sec;
   };
+  // the group of finished tickets, folded; paintClosed fills it. Ids: <id>, <id>-sum, <id>-list
+  const closedBox = (id) => {
+    const box = h('details', 'tk-closed');
+    box.id = id;
+    box.hidden = true;
+    const sum = h('summary');
+    sum.id = id + '-sum';
+    const list = h('div', 'tk-list');
+    list.id = id + '-list';
+    box.append(sum, list);
+    return box;
+  };
   // a question from me waits at the top, open
   const buildAsk = () => {
     const sec = section('tk-ask', 'I have a question');
@@ -514,15 +526,7 @@
       grp.append(h('h3', 'tk-group-h', g.title), list);
       sec.append(grp);
     });
-    const closed = h('details', 'tk-closed');
-    closed.id = 'tk-closed';
-    closed.hidden = true;
-    const cs = h('summary');
-    cs.id = 'tk-closed-sum';
-    const cl = h('div', 'tk-list');
-    cl.id = 'tk-closed-list';
-    closed.append(cs, cl);
-    sec.append(closed);
+    sec.append(closedBox('tk-closed'));
     return sec;
   };
   // the extra bar for the owner: every ticket, to read, answer and close
@@ -537,14 +541,7 @@
     sum.id = 'tk-admin-sum';
     const list = h('div', 'tk-list');
     list.id = 'tk-admin-list';
-    const closed = h('details', 'tk-closed');
-    closed.id = 'tk-admin-closed';
-    closed.hidden = true;
-    const cs = h('summary');
-    cs.id = 'tk-admin-closed-sum';
-    const cl = h('div', 'tk-list');
-    cl.id = 'tk-admin-closed-list';
-    closed.append(cs, cl);
+    const closed = closedBox('tk-admin-closed');
     const body = h('div', 'tk-bar-body');
     const copyNote = liveNote();
     const copyBox = textarea(6, 200000);
