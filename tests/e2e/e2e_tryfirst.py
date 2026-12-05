@@ -75,7 +75,7 @@ try:
     check('the plan has the 4 days asked for', days(page) == 4, days(page))
     page.locator('#wiz .wz-dayhead').first.click()
     first = page.locator('#wiz .wz-day').first.inner_text()
-    check('a day opens to its exercises with sets and reps', ' × ' in first and page.locator('#wiz .wz-day').first.locator('li').count() >= 3, first)
+    check('a day opens to its exercises with sets and reps', ' reps each' in first and 'Trains: ' in first and page.locator('#wiz .wz-day').first.locator('li').count() >= 3, first)
     txt = page.inner_text('#wiz')
     check('the plan says it is kept in this browser', 'Kept in this browser only' in txt and 'Training days:' in txt, txt[:300])
     check('one action to keep it: Create an account, and Change my answers', page.is_visible('#wz-keep') and page.is_visible('#wz-change') and page.locator('#wz-start').count() == 0 and page.locator('.wz-aibox').count() == 0)

@@ -5,6 +5,7 @@
   const cfg = window.YC_CONFIG || {};
   window.YC_WEB = true;
   const $ = (s) => document.querySelector(s);
+  const EMAIL_RE = /^\S+@\S+\.\S+$/;
   // The link in the confirmation and reset emails comes back here as #access_token=... (implicit flow: it works on any device, because the link
   // itself carries the session; PKCE would need the browser that signed up) or, when it is used up or expired, as #error=...&error_description=...
   // Supabase signs the person in from the first and clears the address bar; the second it leaves in place, so it is read and removed here.
@@ -56,7 +57,7 @@
     if (l.kind === 'doc') { const d = cache.get(l.path); l.cb({ exists: d !== undefined, data: () => clone(d) }); return; }
     const pre = l.path + '/';
     const docs = [];
-    cache.forEach((d, p) => { if (p.startsWith(pre) && !p.slice(pre.length).includes('/')) docs.push({ id: p.slice(pre.length), data: () => clone(d) }); });
+    cache.forEach((d, p) => { if (touches(l, p)) docs.push({ id: p.slice(pre.length), data: () => clone(d) }); });
     l.cb({ docs });
   };
   let queued = false;
@@ -88,7 +89,7 @@
     // a query is lazy: re-running it after a renewed token sends it again with the new token
     // no signal: say so at once instead of letting the client retry for half a minute
     if (!navigator.onLine) throw asError(new TypeError('Failed to fetch (offline)'));
-    const once = async () => { let res; try { res = await q; } catch (e) { return { error: e }; } return res; };
+    const once = async () => { try { return await q; } catch (e) { return { error: e }; } };
     let res = await once();
     if (res.error && asError(res.error).code === 'auth') {
       if (await renew()) res = await once(); else authLost();
@@ -313,7 +314,7 @@
     const b = $('#au-resend');
     const typed = $('#au-email').value.trim();
     if (!sentTo || (typed && typed !== sentTo)) {
-      if (!/^\S+@\S+\.\S+$/.test(typed)) { say('Enter your email address.', true); $('#au-email').focus(); return; }
+      if (!EMAIL_RE.test(typed)) { say('Enter your email address.', true); $('#au-email').focus(); return; }
       sentTo = typed;
     }
     b.disabled = true;
@@ -332,7 +333,7 @@
     ev.preventDefault();
     const em = $('#au-email').value.trim();
     const pw = $('#au-pass').value;
-    if (mode !== 'newpass' && !/^\S+@\S+\.\S+$/.test(em)) { say('Enter your email address.', true); $('#au-email').focus(); return; }
+    if (mode !== 'newpass' && !EMAIL_RE.test(em)) { say('Enter your email address.', true); $('#au-email').focus(); return; }
     if (mode !== 'reset' && pw.length < 8) { say('Use a password of at least 8 characters.', true); $('#au-pass').focus(); return; }
     const go = $('#au-go');
     go.disabled = true;
@@ -409,8 +410,7 @@
     // a question under the buttons, in the app's own confirm panel
     const ask = (opts) => {
       const box = $('#acct-ask');
-      const make = window.YC_CONFIRM;
-      make(opts, box);
+      window.YC_CONFIRM(opts, box);
       box.className = 'confirm';
       box.scrollIntoView({ block: 'nearest' });
       return box;
@@ -419,17 +419,12 @@
     const signOut = async () => { await sb.auth.signOut(); await wipeMirror(); location.reload(); };
     $('#acct-out').addEventListener('click', () => {
       const n = window.YC_PENDING ? window.YC_PENDING() : 0;
-      if (!n && outbox.length) { // plan or food changes made with no signal: they stay on this phone under this account
-        ask({ label: t('Sign out'), text: t('Some changes are not saved yet. Sign out anyway? They stay on this phone and are sent when you sign in again.'), yes: t('Sign out anyway'), keep: t('Stay signed in'), onYes: signOut, onKeep: close, yesId: 'acct-out-yes' });
-        return;
-      }
-      if (!n) { signOut(); return; }
-      // unsent sets stay on this phone under this account and are sent when it signs in again
-      ask({
-        label: t('Sign out'),
-        text: n === 1 ? t('1 set is not saved yet. Sign out anyway? It stays on this phone and is sent when you sign in again.') : t('{0} sets are not saved yet. Sign out anyway? They stay on this phone and are sent when you sign in again.', n),
-        yes: t('Sign out anyway'), keep: t('Stay signed in'), onYes: signOut, onKeep: close, yesId: 'acct-out-yes',
-      });
+      if (!n && !outbox.length) { signOut(); return; }
+      // unsent sets, or plan and food changes made with no signal: they stay on this phone under this account and are sent when it signs in again
+      const text = !n ? 'Some changes are not saved yet. Sign out anyway? They stay on this phone and are sent when you sign in again.'
+        : n === 1 ? '1 set is not saved yet. Sign out anyway? It stays on this phone and is sent when you sign in again.'
+        : '{0} sets are not saved yet. Sign out anyway? They stay on this phone and are sent when you sign in again.';
+      ask({ label: t('Sign out'), text: t(text, n), yes: t('Sign out anyway'), keep: t('Stay signed in'), onYes: signOut, onKeep: close, yesId: 'acct-out-yes' });
     });
     let busy = false;
     $('#acct-del').addEventListener('click', () => {

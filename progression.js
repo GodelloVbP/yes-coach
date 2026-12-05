@@ -65,6 +65,11 @@
     return best;
   }
 
+  // History is kept in kg, so a log made in kg and read in lb gives steps like 5.51 (2.5 kg).
+  // Pounds come in these steps; take the nearest.
+  var LB_STEPS = [1, 2.5, 5, 7.5, 10, 12.5, 15, 20, 25];
+  function lbStep(g) { return LB_STEPS.reduce(function (b, x) { return Math.abs(x - g) < Math.abs(b - g) ? x : b; }); }
+
   // The step and where it comes from: 'set' (the person's own), 'log' (learned from what they lifted) or 'usual' (the kind of equipment).
   function resolveInc(ex, loads) {
     ex = ex || {};
@@ -72,6 +77,7 @@
     var usual = defaultInc(ex);
     var unit = ex.unit || 'kg';
     var learned = unit === 'kg' || unit === 'stack' || unit === 'assist' ? learnInc(loads, usual) : null;
+    if (learned != null && ex.lb && unit !== 'stack') learned = lbStep(learned);
     return learned != null ? { inc: learned, from: 'log' } : { inc: usual, from: 'usual' };
   }
 

@@ -2967,13 +2967,6 @@
   "fr": "jambes, épaules, tirage",
   "it": "gambe, spalle, lat machine"
  },
- "lunge, chest, row": {
-  "nl": "lunge, borst, roeien",
-  "es": "zancada, pecho, remo",
-  "de": "Ausfallschritt, Brust, Rudern",
-  "fr": "fente, pectoraux, rowing",
-  "it": "affondo, petto, rematore"
- },
  "chest, back, shoulders": {
   "nl": "borst, rug, schouders",
   "es": "pecho, espalda, hombros",
@@ -6712,13 +6705,6 @@
   "fr": "Impossible de connecter Strava ({0}). Réessaie.",
   "it": "Impossibile collegare Strava ({0}). Riprova."
  },
- "Remove warm-ups": {
-  "nl": "Opwarmsets weg",
-  "es": "Quitar calentamiento",
-  "de": "Aufwärmsätze weg",
-  "fr": "Retirer l’échauffement",
-  "it": "Togli riscaldamento"
- },
  "Remove this set": {
   "nl": "Deze set weghalen",
   "es": "Quitar esta serie",
@@ -7376,13 +7362,6 @@
   "de": "Sätze pro Muskel ausblenden",
   "fr": "Masquer les séries par muscle",
   "it": "Nascondi serie per muscolo"
- },
- "Hard sets a week, and the range that suits you. A set for two muscles counts for both, a helping muscle as half.": {
-  "nl": "Zware sets per week, en wat bij jou past. Een set voor twee spieren telt voor allebei, een helpende spier voor de helft.",
-  "es": "Series duras por semana y el rango que te va bien. Una serie para dos músculos cuenta para ambos; un músculo que ayuda, como media.",
-  "de": "Harte Sätze pro Woche und der Bereich, der zu dir passt. Ein Satz für zwei Muskeln zählt für beide, ein helfender Muskel zur Hälfte.",
-  "fr": "Séries difficiles par semaine, et la fourchette qui te convient. Une série pour deux muscles compte pour les deux, un muscle qui aide pour moitié.",
-  "it": "Serie impegnative a settimana e l'intervallo adatto a te. Una serie per due muscoli conta per entrambi, un muscolo di supporto per metà."
  },
  "Fix my plan": {
   "nl": "Verbeter mijn schema",
@@ -12409,5 +12388,236 @@
   "de": "Kostenlos und ohne Limits: Pausentimer, Scheiben, Steigerung, unbegrenzte Pläne und Verlauf. Gewichte in kg oder lb.",
   "fr": "Gratuit et sans limites : minuteur de repos, disques, progression, programmes et historique illimités. Charges en kg ou en lb.",
   "it": "Gratis e senza limiti: timer di recupero, dischi, progressione, piani e cronologia illimitati. Pesi in kg o lb."
+ },
+ "With Claude connected, say what you ate or send a photo of your plate. It logs the meal for you.": {
+  "nl": "Met Claude gekoppeld zeg je wat je at, of stuur je een foto van je bord. Claude logt de maaltijd voor je.",
+  "es": "Con Claude conectado, di lo que comiste o manda una foto de tu plato. Registra la comida por ti.",
+  "de": "Mit verbundenem Claude sagst du, was du gegessen hast, oder schickst ein Foto deines Tellers. Claude trägt die Mahlzeit für dich ein.",
+  "fr": "Avec Claude connecté, dis ce que tu as mangé ou envoie une photo de ton assiette. Il note le repas pour toi.",
+  "it": "Con Claude collegato, di' cosa hai mangiato o manda una foto del piatto. Registra il pasto per te."
+ },
+ "Other AI food trackers let the AI guess the calories. This one has strict rules and is calibrated on real food databases: it's more accurate than any other AI tracker.": {
+  "nl": "Andere AI-voedingsapps laten de AI de calorieën raden. Deze heeft strikte regels en is afgestemd op echte voedingsdatabases: nauwkeuriger dan elke andere AI-tracker.",
+  "es": "Otros contadores de comida con IA dejan que la IA adivine las calorías. Este tiene reglas estrictas y está calibrado con bases de datos de alimentos reales: es más preciso que cualquier otro contador con IA.",
+  "de": "Andere KI-Ernährungstracker lassen die KI die Kalorien raten. Dieser hat strenge Regeln und ist an echten Nährwertdatenbanken kalibriert: genauer als jeder andere KI-Tracker.",
+  "fr": "Les autres suivis alimentaires par IA laissent l'IA deviner les calories. Celui-ci a des règles strictes et est calibré sur de vraies bases de données alimentaires : plus précis que tout autre suivi par IA.",
+  "it": "Altri tracker alimentari con IA lasciano che l'IA indovini le calorie. Questo ha regole precise ed è calibrato su vere banche dati alimentari: più preciso di qualsiasi altro tracker con IA."
+ },
+ "legs, chest and back": {
+  "nl": "benen, borst en rug",
+  "es": "piernas, pecho y espalda",
+  "de": "Beine, Brust und Rücken",
+  "fr": "jambes, pectoraux et dos",
+  "it": "gambe, petto e schiena"
+ },
+ "legs, back and shoulders": {
+  "nl": "benen, rug en schouders",
+  "es": "piernas, espalda y hombros",
+  "de": "Beine, Rücken und Schultern",
+  "fr": "jambes, dos et épaules",
+  "it": "gambe, schiena e spalle"
+ },
+ "front and back of the legs": {
+  "nl": "voor- en achterkant van de benen",
+  "es": "parte delantera y trasera de las piernas",
+  "de": "Vorder- und Rückseite der Beine",
+  "fr": "avant et arrière des jambes",
+  "it": "parte anteriore e posteriore delle gambe"
+ },
+ "legs, glutes and calves": {
+  "nl": "benen, billen en kuiten",
+  "es": "piernas, glúteos y gemelos",
+  "de": "Beine, Po und Waden",
+  "fr": "jambes, fessiers et mollets",
+  "it": "gambe, glutei e polpacci"
+ },
+ "How this plan works": {
+  "nl": "Zo werkt dit schema",
+  "es": "Así funciona este plan",
+  "de": "So funktioniert dieser Plan",
+  "fr": "Comment marche ce programme",
+  "it": "Come funziona questo piano"
+ },
+ "{0} workouts a week. Each one trains your whole body, so every muscle gets worked a few times a week. That is what makes it stronger.": {
+  "nl": "{0} trainingen per week. Elke training traint je hele lichaam, dus elke spier komt een paar keer per week aan bod. Daar wordt hij sterker van.",
+  "es": "{0} entrenamientos a la semana. Cada uno trabaja todo el cuerpo, así que cada músculo se entrena varias veces por semana. Eso es lo que lo hace más fuerte.",
+  "de": "{0} Trainings pro Woche. Jedes trainiert deinen ganzen Körper, so kommt jeder Muskel mehrmals pro Woche dran. Davon wird er stärker.",
+  "fr": "{0} séances par semaine. Chacune fait travailler tout le corps, donc chaque muscle travaille plusieurs fois par semaine. C'est ce qui le rend plus fort.",
+  "it": "{0} allenamenti a settimana. Ognuno allena tutto il corpo, così ogni muscolo lavora più volte a settimana. È questo che lo rende più forte."
+ },
+ "{0} workouts a week. Each day trains part of your body, so every muscle gets two days a week. That is what makes it stronger.": {
+  "nl": "{0} trainingen per week. Elke dag traint een deel van je lichaam, dus elke spier komt twee dagen per week aan bod. Daar wordt hij sterker van.",
+  "es": "{0} entrenamientos a la semana. Cada día trabaja una parte del cuerpo, así que cada músculo se entrena dos días por semana. Eso es lo que lo hace más fuerte.",
+  "de": "{0} Trainings pro Woche. Jeder Tag trainiert einen Teil deines Körpers, so kommt jeder Muskel an zwei Tagen pro Woche dran. Davon wird er stärker.",
+  "fr": "{0} séances par semaine. Chaque jour fait travailler une partie du corps, donc chaque muscle travaille deux jours par semaine. C'est ce qui le rend plus fort.",
+  "it": "{0} allenamenti a settimana. Ogni giorno allena una parte del corpo, così ogni muscolo lavora due giorni a settimana. È questo che lo rende più forte."
+ },
+ "Most exercises are on machines. A machine guides the movement, so you can learn it safely and put your effort into the muscle.": {
+  "nl": "De meeste oefeningen zijn op machines. Een machine leidt de beweging, dus je leert hem veilig en steekt je kracht in de spier.",
+  "es": "La mayoría de los ejercicios son en máquinas. La máquina guía el movimiento, así que lo aprendes con seguridad y pones el esfuerzo en el músculo.",
+  "de": "Die meisten Übungen sind an Geräten. Ein Gerät führt die Bewegung, so lernst du sie sicher und steckst deine Kraft in den Muskel.",
+  "fr": "La plupart des exercices se font sur machine. La machine guide le mouvement, tu l'apprends donc en sécurité et tu mets ton effort dans le muscle.",
+  "it": "La maggior parte degli esercizi è alle macchine. La macchina guida il movimento, così lo impari in sicurezza e metti lo sforzo nel muscolo."
+ },
+ "When you reach the top of the reps on every set, the app suggests a little more weight for next time.": {
+  "nl": "Haal je het hoogste aantal reps in elke set, dan stelt de app de volgende keer iets meer gewicht voor.",
+  "es": "Cuando llegas al máximo de repeticiones en cada serie, la app te sugiere un poco más de peso para la próxima vez.",
+  "de": "Schaffst du in jedem Satz die obere Wiederholungszahl, schlägt die App beim nächsten Mal etwas mehr Gewicht vor.",
+  "fr": "Quand tu atteins le haut de la fourchette de répétitions à chaque série, l'app propose un peu plus de charge la fois suivante.",
+  "it": "Quando raggiungi il massimo delle ripetizioni in ogni serie, l'app ti suggerisce un po' più di peso per la volta dopo."
+ },
+ "Tap a day to see its exercises and how to do them.": {
+  "nl": "Tik op een dag om de oefeningen te zien en hoe je ze doet.",
+  "es": "Toca un día para ver sus ejercicios y cómo hacerlos.",
+  "de": "Tippe auf einen Tag, um seine Übungen zu sehen und wie sie gehen.",
+  "fr": "Touche un jour pour voir ses exercices et comment les faire.",
+  "it": "Tocca un giorno per vedere i suoi esercizi e come farli."
+ },
+ "Trains: {0}": {
+  "nl": "Traint: {0}",
+  "es": "Trabaja: {0}",
+  "de": "Trainiert: {0}",
+  "fr": "Travaille : {0}",
+  "it": "Allena: {0}"
+ },
+ "{0} sets, {1} reps each": {
+  "nl": "{0} sets, elk {1} reps",
+  "es": "{0} series, de {1} repeticiones cada una",
+  "de": "{0} Sätze, je {1} Wiederholungen",
+  "fr": "{0} séries de {1} répétitions chacune",
+  "it": "{0} serie, da {1} ripetizioni ciascuna"
+ },
+ "One set of {1} reps": {
+  "nl": "Eén set van {1} reps",
+  "es": "Una serie de {1} repeticiones",
+  "de": "Ein Satz mit {1} Wiederholungen",
+  "fr": "Une série de {1} répétitions",
+  "it": "Una serie da {1} ripetizioni"
+ },
+ "Start light. Pick a weight where the last two reps are hard but still neat.": {
+  "nl": "Begin licht. Kies een gewicht waarbij de laatste twee reps zwaar zijn maar nog netjes gaan.",
+  "es": "Empieza ligero. Elige un peso con el que las dos últimas repeticiones cuesten pero salgan limpias.",
+  "de": "Fang leicht an. Nimm ein Gewicht, bei dem die letzten zwei Wiederholungen schwer, aber noch sauber sind.",
+  "fr": "Commence léger. Choisis une charge où les deux dernières répétitions sont dures mais encore propres.",
+  "it": "Inizia leggero. Scegli un peso con cui le ultime due ripetizioni sono dure ma ancora pulite."
+ },
+ "A set is a number of lifts in a row, called reps. “3 sets, 10 reps each” means: lift 10 times, rest, and do that 3 times.": {
+  "nl": "Een set is een aantal herhalingen achter elkaar, reps genoemd. “3 sets, elk 10 reps” betekent: 10 keer tillen, rusten, en dat 3 keer.",
+  "es": "Una serie es un número de levantamientos seguidos, llamados repeticiones. “3 series, de 10 repeticiones cada una” significa: levanta 10 veces, descansa y hazlo 3 veces.",
+  "de": "Ein Satz ist eine Anzahl Wiederholungen am Stück. „3 Sätze, je 10 Wiederholungen“ heißt: 10-mal heben, Pause, und das 3-mal.",
+  "fr": "Une série, c'est un nombre de répétitions d'affilée. « 3 séries de 10 répétitions chacune » veut dire : soulever 10 fois, se reposer, et faire ça 3 fois.",
+  "it": "Una serie è un numero di sollevamenti di fila, detti ripetizioni. “3 serie, da 10 ripetizioni ciascuna” significa: solleva 10 volte, riposa e fallo 3 volte."
+ },
+ "Watch how to do it": {
+  "nl": "Bekijk hoe het moet",
+  "es": "Ver cómo se hace",
+  "de": "Ansehen, wie es geht",
+  "fr": "Voir comment faire",
+  "it": "Guarda come si fa"
+ },
+ "Exercise video": {
+  "nl": "Oefenvideo",
+  "es": "Vídeo del ejercicio",
+  "de": "Übungsvideo",
+  "fr": "Vidéo de l’exercice",
+  "it": "Video dell’esercizio"
+ },
+ "Video:": {
+  "nl": "Video:",
+  "es": "Vídeo:",
+  "de": "Video:",
+  "fr": "Vidéo :",
+  "it": "Video:"
+ },
+ "For 47 exercises": {
+  "nl": "Voor 47 oefeningen",
+  "es": "Para 47 ejercicios",
+  "de": "Für 47 Übungen",
+  "fr": "Pour 47 exercices",
+  "it": "Per 47 esercizi"
+ },
+ "47 exercises now have a short video on how to do them, from Andrew Kwong's YouTube channel DeltaBolic. In a workout open How to do it, or tap the exercise on Exercises, then tap Watch how to do it.": {
+  "nl": "47 oefeningen hebben nu een korte video over hoe je ze doet, van het YouTube-kanaal DeltaBolic van Andrew Kwong. Open in een training Zo voer je het uit, of tik op de oefening bij Oefeningen, en tik dan op Bekijk hoe het moet.",
+  "es": "47 ejercicios tienen ahora un vídeo corto sobre cómo hacerlos, del canal de YouTube DeltaBolic de Andrew Kwong. En un entrenamiento abre Cómo se hace, o toca el ejercicio en Ejercicios, y luego toca Ver cómo se hace.",
+  "de": "47 Übungen haben jetzt ein kurzes Video, wie sie gehen, vom YouTube-Kanal DeltaBolic von Andrew Kwong. Öffne im Training So geht es oder tippe unter Übungen auf die Übung, dann auf Ansehen, wie es geht.",
+  "fr": "47 exercices ont maintenant une courte vidéo qui montre comment les faire, de la chaîne YouTube DeltaBolic d’Andrew Kwong. Pendant une séance, ouvre Comment le faire, ou touche l’exercice dans Exercices, puis touche Voir comment faire.",
+  "it": "47 esercizi ora hanno un breve video su come farli, dal canale YouTube DeltaBolic di Andrew Kwong. In un allenamento apri Come si fa, oppure tocca l’esercizio in Esercizi, poi tocca Guarda come si fa."
+ },
+ "Nothing is loaded from YouTube until you tap. The video then plays from youtube-nocookie.com, and YouTube's privacy policy applies to it.": {
+  "nl": "Er wordt niets van YouTube geladen tot je tikt. De video speelt dan af vanaf youtube-nocookie.com, en daarvoor geldt het privacybeleid van YouTube.",
+  "es": "No se carga nada de YouTube hasta que tocas. El vídeo se reproduce entonces desde youtube-nocookie.com, y se aplica la política de privacidad de YouTube.",
+  "de": "Von YouTube wird nichts geladen, bis du tippst. Das Video läuft dann über youtube-nocookie.com, und es gilt die Datenschutzerklärung von YouTube.",
+  "fr": "Rien n’est chargé depuis YouTube avant que tu touches. La vidéo se lit alors depuis youtube-nocookie.com, et la politique de confidentialité de YouTube s’applique.",
+  "it": "Da YouTube non si carica nulla finché non tocchi. Il video viene poi riprodotto da youtube-nocookie.com e si applica l’informativa sulla privacy di YouTube."
+ },
+ "Fonts and charts are served from the same site, and there are no analytics, trackers or ads. Apart from exercise videos (below), the one other website involved is Cloudflare Turnstile, a bot check that loads only on the sign-in screen (and the screen where you approve a connection), before you are signed in. Cloudflare sees your IP address and browser details when it runs; once you are signed in, it is not loaded. Pages carry a content security policy that only allows the app's own code, its connection to the Supabase database, on those two screens Turnstile, and in the app YouTube's video player.": {
+  "nl": "Lettertypen en grafieken komen van dezelfde site en er zijn geen analysetools, trackers of advertenties. Naast de oefenvideo’s (hieronder) is de enige andere website die meedoet Cloudflare Turnstile, een botcontrole die alleen op het inlogscherm laadt (en op het scherm waar je een koppeling goedkeurt), voordat je bent ingelogd. Cloudflare ziet je IP-adres en browsergegevens als de controle draait; zodra je bent ingelogd wordt hij niet geladen. Pagina’s hebben een contentbeveiligingsbeleid dat alleen de eigen code van de app, de verbinding met de Supabase-database, op die twee schermen Turnstile en in de app de videospeler van YouTube toestaat.",
+  "es": "Las fuentes y los gráficos se sirven desde el mismo sitio y no hay analíticas, rastreadores ni anuncios. Aparte de los vídeos de ejercicios (abajo), el único otro sitio web implicado es Cloudflare Turnstile, una comprobación contra bots que se carga solo en la pantalla de inicio de sesión (y en la pantalla donde apruebas una conexión), antes de que hayas iniciado sesión. Cloudflare ve tu dirección IP y datos del navegador cuando se ejecuta; una vez iniciada la sesión, no se carga. Las páginas llevan una política de seguridad de contenido que solo permite el código propio de la app, su conexión con la base de datos de Supabase, en esas dos pantallas Turnstile y, en la app, el reproductor de vídeo de YouTube.",
+  "de": "Schriften und Diagramme kommen von derselben Seite, und es gibt keine Analysen, Tracker oder Werbung. Neben den Übungsvideos (unten) ist die einzige andere beteiligte Website Cloudflare Turnstile, eine Bot-Prüfung, die nur auf dem Anmeldebildschirm (und dem Bildschirm, auf dem du eine Verbindung bestätigst) lädt, bevor du angemeldet bist. Cloudflare sieht deine IP-Adresse und Browserdaten, wenn sie läuft; sobald du angemeldet bist, wird sie nicht geladen. Die Seiten tragen eine Content Security Policy, die nur den eigenen Code der App, ihre Verbindung zur Supabase-Datenbank, auf diesen beiden Bildschirmen Turnstile und in der App den Videoplayer von YouTube erlaubt.",
+  "fr": "Les polices et les graphiques viennent du même site, et il n’y a ni analyse, ni traceur, ni publicité. À part les vidéos d’exercices (ci-dessous), le seul autre site impliqué est Cloudflare Turnstile, une vérification anti-robots qui ne se charge que sur l’écran de connexion (et l’écran où tu approuves une connexion), avant que tu sois connecté. Cloudflare voit ton adresse IP et des informations sur ton navigateur quand elle s’exécute ; une fois connecté, elle n’est pas chargée. Les pages portent une politique de sécurité du contenu qui n’autorise que le code propre de l’appli, sa connexion à la base de données Supabase, sur ces deux écrans Turnstile et, dans l’appli, le lecteur vidéo de YouTube.",
+  "it": "Font e grafici sono serviti dallo stesso sito e non ci sono analisi, tracker o pubblicità. A parte i video degli esercizi (sotto), l’unico altro sito coinvolto è Cloudflare Turnstile, un controllo anti-bot che si carica solo nella schermata di accesso (e in quella in cui approvi un collegamento), prima che tu abbia effettuato l’accesso. Cloudflare vede il tuo indirizzo IP e i dati del browser quando funziona; dopo l’accesso non viene caricato. Le pagine hanno una content security policy che consente solo il codice dell’app, il suo collegamento al database Supabase, in quelle due schermate Turnstile e, nell’app, il lettore video di YouTube."
+ },
+ "Exercise videos come from YouTube, through its privacy-enhanced address youtube-nocookie.com. Nothing is loaded from YouTube until you tap Watch how to do it under an exercise. Then the video player loads from YouTube, which sees your IP address and browser details, and YouTube's own <a href=\"https://policies.google.com/privacy\">privacy policy</a> applies. The videos are made by Andrew Kwong (DeltaBolic).": {
+  "nl": "Oefenvideo’s komen van YouTube, via het privacyvriendelijkere adres youtube-nocookie.com. Er wordt niets van YouTube geladen tot je bij een oefening op Bekijk hoe het moet tikt. Dan laadt de videospeler van YouTube, dat je IP-adres en browsergegevens ziet, en geldt het eigen <a href=\"https://policies.google.com/privacy\">privacybeleid</a> van YouTube. De video’s zijn gemaakt door Andrew Kwong (DeltaBolic).",
+  "es": "Los vídeos de ejercicios vienen de YouTube, a través de su dirección con privacidad mejorada youtube-nocookie.com. No se carga nada de YouTube hasta que tocas Ver cómo se hace en un ejercicio. Entonces el reproductor se carga desde YouTube, que ve tu dirección IP y datos del navegador, y se aplica la propia <a href=\"https://policies.google.com/privacy\">política de privacidad</a> de YouTube. Los vídeos son de Andrew Kwong (DeltaBolic).",
+  "de": "Übungsvideos kommen von YouTube, über die datenschutzfreundlichere Adresse youtube-nocookie.com. Von YouTube wird nichts geladen, bis du bei einer Übung auf Ansehen, wie es geht tippst. Dann lädt der Videoplayer von YouTube, das deine IP-Adresse und Browserdaten sieht, und es gilt die eigene <a href=\"https://policies.google.com/privacy\">Datenschutzerklärung</a> von YouTube. Die Videos stammen von Andrew Kwong (DeltaBolic).",
+  "fr": "Les vidéos d’exercices viennent de YouTube, par son adresse à confidentialité renforcée youtube-nocookie.com. Rien n’est chargé depuis YouTube avant que tu touches Voir comment faire sous un exercice. Le lecteur se charge alors depuis YouTube, qui voit ton adresse IP et des informations sur ton navigateur, et la <a href=\"https://policies.google.com/privacy\">politique de confidentialité</a> de YouTube s’applique. Les vidéos sont d’Andrew Kwong (DeltaBolic).",
+  "it": "I video degli esercizi arrivano da YouTube, tramite il suo indirizzo con privacy avanzata youtube-nocookie.com. Da YouTube non si carica nulla finché non tocchi Guarda come si fa sotto un esercizio. Allora il lettore si carica da YouTube, che vede il tuo indirizzo IP e i dati del browser, e si applica l’<a href=\"https://policies.google.com/privacy\">informativa sulla privacy</a> di YouTube. I video sono di Andrew Kwong (DeltaBolic)."
+ },
+ "Working sets per week for each muscle, {0}.": {
+  "nl": "Werksets per week per spier, {0}.",
+  "es": "Series de trabajo por semana para cada músculo, {0}.",
+  "de": "Arbeitssätze pro Woche für jeden Muskel, {0}.",
+  "fr": "Séries de travail par semaine pour chaque muscle, {0}.",
+  "it": "Serie allenanti a settimana per ogni muscolo, {0}."
+ },
+ "The grey numbers are what to aim for. Red means fewer than that.": {
+  "nl": "De grijze getallen zijn waar je op mikt. Rood betekent minder dan dat.",
+  "es": "Los números grises son tu objetivo. El rojo significa menos que eso.",
+  "de": "Die grauen Zahlen sind dein Ziel. Rot heißt weniger als das.",
+  "fr": "Les chiffres gris sont ton objectif. Le rouge veut dire moins que ça.",
+  "it": "I numeri grigi sono l'obiettivo. Il rosso vuol dire meno di così."
+ },
+ "A set counts fully for the muscle it is meant for, and half for a muscle that helps, like your triceps in a chest press.": {
+  "nl": "Een set telt helemaal voor de spier waar hij voor is, en half voor een spier die meehelpt, zoals je triceps bij een chest press.",
+  "es": "Una serie cuenta entera para el músculo al que va dirigida y la mitad para un músculo que ayuda, como el tríceps en un press de pecho.",
+  "de": "Ein Satz zählt voll für den Muskel, für den er gedacht ist, und halb für einen Muskel, der mithilft, wie der Trizeps beim Brustdrücken.",
+  "fr": "Une série compte entière pour le muscle visé, et pour moitié pour un muscle qui aide, comme les triceps au développé à la machine.",
+  "it": "Una serie conta intera per il muscolo a cui è destinata, e metà per un muscolo che aiuta, come i tricipiti in una chest press."
+ },
+ "Working sets per week for each muscle, and the range to aim for.": {
+  "nl": "Werksets per week per spier, en het bereik om op te mikken.",
+  "es": "Series de trabajo por semana para cada músculo y el rango objetivo.",
+  "de": "Arbeitssätze pro Woche für jeden Muskel und der Zielbereich.",
+  "fr": "Séries de travail par semaine pour chaque muscle, et la fourchette visée.",
+  "it": "Serie allenanti a settimana per ogni muscolo e l'intervallo da puntare."
+ },
+ "Remove warm-up": {
+  "nl": "Opwarmset weg",
+  "es": "Quitar calentamiento",
+  "de": "Aufwärmsatz weg",
+  "fr": "Retirer l’échauffement",
+  "it": "Togli riscaldamento"
+ },
+ "One warm-up set": {
+  "nl": "Eén opwarmset",
+  "es": "Una serie de calentamiento",
+  "de": "Ein Aufwärmsatz",
+  "fr": "Une série d'échauffement",
+  "it": "Una serie di riscaldamento"
+ },
+ "+ Warm-up now adds one set: half your working weight for 8 reps, at least the empty bar. If an earlier exercise today already worked the same muscles, there is no warm-up.": {
+  "nl": "+ Opwarmen voegt nu één set toe: de helft van je werkgewicht voor 8 reps, minstens de lege stang. Heeft een eerdere oefening vandaag dezelfde spieren al getraind, dan is er geen opwarmset.",
+  "es": "+ Calentamiento ahora añade una serie: la mitad de tu peso de trabajo para 8 repeticiones, como mínimo la barra vacía. Si un ejercicio anterior de hoy ya trabajó los mismos músculos, no hay calentamiento.",
+  "de": "+ Aufwärmen fügt jetzt einen Satz hinzu: die Hälfte deines Arbeitsgewichts für 8 Wiederholungen, mindestens die leere Stange. Hat eine frühere Übung heute dieselben Muskeln schon trainiert, gibt es kein Aufwärmen.",
+  "fr": "+ Échauffement ajoute maintenant une série : la moitié de ta charge de travail pour 8 répétitions, au moins la barre à vide. Si un exercice précédent aujourd'hui a déjà fait travailler les mêmes muscles, pas d'échauffement.",
+  "it": "+ Riscaldamento ora aggiunge una serie: metà del tuo peso di lavoro per 8 ripetizioni, almeno il bilanciere scarico. Se un esercizio precedente oggi ha già allenato gli stessi muscoli, niente riscaldamento."
+ },
+ "The undo was not saved. Check your connection.": {
+  "nl": "Het ongedaan maken is niet opgeslagen. Controleer je verbinding.",
+  "es": "No se guardó la acción de deshacer. Revisa tu conexión.",
+  "de": "Das Rückgängigmachen wurde nicht gespeichert. Prüfe deine Verbindung.",
+  "fr": "L'annulation n'a pas été enregistrée. Vérifie ta connexion.",
+  "it": "L'annullamento non è stato salvato. Controlla la connessione."
  }
 }

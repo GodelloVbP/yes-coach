@@ -8,11 +8,11 @@
   // per place, per slot: library exercises in order of preference; a "new:" list comes first for people new to training
   var SLOTS = {
     gym: {
-      kneeMain: { new: ['l43'], any: ['l42', 'l43'] }, kneeSec: { new: ['l48', 'l46'], any: ['l46', 'l44', 'l47'] }, kneeIso: { any: ['l45'] },
-      hingeMain: { any: ['l50', 'l53'] }, hingeSec: { any: ['l53', 'l19'] }, legcurl: { any: ['l51', 'l52'] }, legcurl2: { any: ['l52', 'l51'] },
-      hpushMain: { new: ['l01'], any: ['l04', 'l01'] }, hpushSec: { any: ['l02', 'l01'] }, chestIso: { any: ['l05', 'l072'] }, vpush: { new: ['l21'], any: ['l20', 'l21'] },
-      hpull: { any: ['l14', 'l13'] }, hpull2: { any: ['l16', 'l17'] }, vpull: { any: ['l10'] }, vpull2: { any: ['l116', 'l10'] },
-      side: { any: ['l22', 'l132'] }, rear: { any: ['l25', 'l24'] }, biceps: { any: ['l30', 'l34'] }, biceps2: { any: ['l31', 'l33'] },
+      kneeMain: { new: ['l43'], any: ['l42', 'l43'] }, kneeSec: { new: ['l43', 'l45'], any: ['l46', 'l44', 'l47'] }, kneeIso: { any: ['l45'] },
+      hingeMain: { new: ['l19'], any: ['l50', 'l53'] }, hingeSec: { new: ['l52', 'l19'], any: ['l53', 'l19'] }, legcurl: { new: ['l52'], any: ['l51', 'l52'] }, legcurl2: { any: ['l52', 'l51'] },
+      hpushMain: { new: ['l01'], any: ['l04', 'l01'] }, hpushSec: { new: ['l075', 'l01'], any: ['l02', 'l01'] }, chestIso: { any: ['l05', 'l072'] }, vpush: { new: ['l21'], any: ['l20', 'l21'] },
+      hpull: { any: ['l14', 'l13'] }, hpull2: { new: ['l13', 'l110', 'l14'], any: ['l16', 'l17'] }, vpull: { any: ['l10'] }, vpull2: { new: ['l10', 'l104'], any: ['l116', 'l10'] },
+      side: { new: ['l132'], any: ['l22', 'l132'] }, rear: { new: ['l24'], any: ['l25', 'l24'] }, biceps: { any: ['l30', 'l34'] }, biceps2: { any: ['l31', 'l33'] },
       triceps: { any: ['l36', 'l37'] }, triceps2: { any: ['l38', 'l39'] }, calves: { any: ['l55', 'l56'] }, calves2: { any: ['l56', 'l55'] },
       core: { any: ['l58', 'l62'] }, core2: { any: ['l60', 'l63'] }, easy: { any: ['l292'] },
     },
@@ -38,20 +38,20 @@
 
   // the days: slots in order of importance, so a short session keeps the big lifts
   var DAYS = {
-    full: ['Full body', 'Other', 'squat, press, row', ['kneeMain', 'hpushMain', 'hpull', 'hingeMain', 'vpull', 'vpush', 'side', 'core']],
-    fullA: ['Full body A', 'Other', 'squat, press, row', ['kneeMain', 'hpushMain', 'hpull', 'hingeSec', 'side', 'triceps', 'calves', 'core']],
-    fullB: ['Full body B', 'Other', 'legs, shoulders, pull-down', ['hingeMain', 'vpull', 'vpush', 'kneeSec', 'legcurl', 'biceps', 'rear', 'core2']],
-    fullC: ['Full body C', 'Other', 'lunge, chest, row', ['kneeSec', 'hpushSec', 'hpull2', 'hingeMain', 'vpull2', 'side', 'triceps2', 'rear', 'core']],
+    full: ['Full body', 'Other', 'legs, chest and back', ['kneeMain', 'hpushMain', 'hpull', 'hingeMain', 'vpull', 'vpush', 'side', 'core']],
+    fullA: ['Full body A', 'Other', 'legs, chest and back', ['kneeMain', 'hpushMain', 'hpull', 'hingeSec', 'side', 'triceps', 'calves', 'core']],
+    fullB: ['Full body B', 'Other', 'legs, back and shoulders', ['hingeMain', 'vpull', 'vpush', 'kneeSec', 'legcurl', 'biceps', 'rear', 'core2']],
+    fullC: ['Full body C', 'Other', 'legs, chest and back', ['kneeSec', 'hpushSec', 'hpull2', 'hingeMain', 'vpull2', 'side', 'triceps2', 'rear', 'core']],
     upperA: ['Upper A', 'Other', 'chest, back, shoulders', ['hpushMain', 'hpull', 'vpush', 'vpull', 'side', 'triceps', 'biceps', 'rear']],
-    lowerA: ['Lower A', 'Legs', 'squat, hinge', ['kneeMain', 'hingeMain', 'legcurl', 'kneeIso', 'calves', 'core']],
+    lowerA: ['Lower A', 'Legs', 'front and back of the legs', ['kneeMain', 'hingeMain', 'legcurl', 'kneeIso', 'calves', 'core']],
     upperB: ['Upper B', 'Other', 'chest, back, arms', ['vpull2', 'hpushSec', 'hpull2', 'side', 'rear', 'biceps2', 'triceps2', 'chestIso']],
     lowerB: ['Lower B', 'Legs', 'legs, glutes', ['hingeSec', 'kneeSec', 'legcurl2', 'kneeIso', 'calves2', 'core2']],
     push: ['Push', 'Push', 'chest, shoulders, triceps', ['hpushMain', 'vpush', 'hpushSec', 'chestIso', 'side', 'triceps', 'triceps2']],
     pull: ['Pull', 'Pull', 'back, rear delts, biceps', ['vpull', 'hpull', 'hpull2', 'rear', 'biceps', 'core', 'calves']],
-    legs: ['Legs', 'Legs', 'squat, hinge, calves', ['kneeMain', 'hingeMain', 'kneeSec', 'legcurl', 'kneeIso', 'calves', 'core2']],
+    legs: ['Legs', 'Legs', 'legs, glutes and calves', ['kneeMain', 'hingeMain', 'kneeSec', 'legcurl', 'kneeIso', 'calves', 'core2']],
     pushB: ['Push B', 'Push', 'shoulders, chest, triceps', ['vpush', 'hpushSec', 'hpushMain', 'chestIso', 'side', 'triceps2', 'triceps']],
     pullB: ['Pull B', 'Pull', 'back, rear delts, biceps', ['hpull2', 'vpull2', 'hpull', 'rear', 'biceps2', 'core2', 'calves2']],
-    legsB: ['Legs B', 'Legs', 'hinge, lunge, calves', ['hingeMain', 'kneeSec', 'legcurl2', 'kneeIso', 'hingeSec', 'calves2', 'core']],
+    legsB: ['Legs B', 'Legs', 'legs, glutes and calves', ['hingeMain', 'kneeSec', 'legcurl2', 'kneeIso', 'hingeSec', 'calves2', 'core']],
     easy: ['Easy day', 'Other', 'walk or cycle', ['easy']],
   };
   var SPLITS = {
@@ -63,6 +63,7 @@
     5: 'Upper and lower body, then push, pull and legs: {0} days a week.', 6: 'Push, pull and legs, twice: {0} days a week.', 7: 'Push, pull and legs twice, and an easy day: 7 days a week.',
   };
   var COUNT = { short: 4, medium: 6, long: 8 };
+  var LIMIT_MIN = { short: 45, medium: 60, long: 90 };
   var MAIN = /Main$/;
 
   var NICE = [3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50];
@@ -125,7 +126,7 @@
       // fit the session: fewer isolation sets first, then drop the last exercises (never the first two)
       var day = { name: d[0], kind: d[1], focus: d[2], items: items };
       if (env.minutes && key !== 'easy') {
-        var limit = { short: 45, medium: 60, long: 90 }[p.session_length] || 60;
+        var limit = LIMIT_MIN[p.session_length] || 60;
         var guard = 0;
         var group = function (x) { var pt = env.describe(env.lib.get(x.ex)).pattern; return pt === 'hpush' || pt === 'vpush' ? 'push' : pt === 'hpull' || pt === 'vpull' ? 'pull' : pt; };
         var needed = function (x) { var g = group(x); return /^(knee|hinge|push|pull)$/.test(g) && items.filter(function (o) { return group(o) === g; }).length === 1; };
@@ -152,7 +153,7 @@
   // bring each muscle into its weekly range: take sets away where there are too many (isolation first), add sets where there are too few
   // and the day has time left. Glutes and core get plenty from the big lifts and are left alone.
   function balance(plan, p, env) {
-    var limit = { short: 45, medium: 60, long: 90 }[p.session_length] || 60;
+    var limit = LIMIT_MIN[p.session_length] || 60;
     var skip = { glutes: 1, core: 1, front_delts: 1 };
     var stuck = {};
     for (var guard = 0; guard < 80; guard += 1) {

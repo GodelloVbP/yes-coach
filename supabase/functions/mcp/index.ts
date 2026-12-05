@@ -16,7 +16,7 @@ type Json = any;
 
 const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']; // the newest first: it is what a client asking for an unknown version is answered with
 // The build stamp in serverInfo.version, so the owner can see which code is live. Set it to the date of the change and a counter whenever this file changes.
-const VERSION = '2026-12-05.4';
+const VERSION = '2026-12-05.5';
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const KINDS = ['Push', 'Pull', 'Legs', 'Other'];
 const UNITS = ['kg', 'bw', 'stack', 'assist', 'min'];
@@ -270,12 +270,12 @@ const PLANCHECK: any = (() => { const module: any = { exports: {} };
     return '';
   }
 
-  // everything the check needs about one exercise. ex: { name, group, category, unit, primary, secondary, shoulder, library }
   // the muscles of a compound lift of your own, from its movement
   var PATTERN_MUSCLES = {
     knee: { quads: 1, glutes: 0.5 }, hinge: { hamstrings: 1, glutes: 1 }, hpush: { chest: 1, triceps: 0.5, front_delts: 0.5 },
     vpush: { front_delts: 1, side_delts: 0.5, triceps: 0.5 }, hpull: { back: 1, biceps: 0.5, rear_delts: 0.5 }, vpull: { back: 1, biceps: 0.5 },
   };
+  // everything the check needs about one exercise. ex: { name, group, category, unit, primary, secondary, shoulder, library }
   function describe(ex) {
     if (!ex) return { name: '', pattern: '', role: 'isolation', muscles: {}, estimated: false, unknown: true, shoulder: '', unit: 'kg', warmupName: false };
     var name = String(ex.name || '');
@@ -301,8 +301,9 @@ const PLANCHECK: any = (() => { const module: any = { exports: {} };
   function repsInfo(text) {
     var t = String(text == null ? '' : text).toLowerCase();
     var timed = /\d\s*(s|sec|secs|seconds|min|mins|minutes)\b/.test(t);
-    return { range: /\d+(\.\d+)?\s*(-|–|—|to)\s*\d+/.test(t), max: /max|amrap/.test(t), timed: timed, perSide: /per (arm|leg|side)|each (arm|leg|side)|per kant|per been|per arm/.test(t),
-      minutes: (t.match(/(\d+(\.\d+)?)\s*(min|mins|minutes)\b/) || [])[1] ? Number(t.match(/(\d+(\.\d+)?)\s*(min|mins|minutes)\b/)[1]) : null };
+    var mins = t.match(/(\d+(\.\d+)?)\s*(min|mins|minutes)\b/);
+    return { range: /\d+(\.\d+)?\s*(-|–|—|to)\s*\d+/.test(t), max: /max|amrap/.test(t), timed: timed, perSide: /per (arm|leg|side)|each (arm|leg|side)|per kant|per been/.test(t),
+      minutes: mins ? Number(mins[1]) : null };
   }
 
   var BANDS = { 'new': { major: [6, 10], small: [3, 8] }, some: { major: [10, 16], small: [6, 10] }, years: { major: [12, 20], small: [8, 14] } };
@@ -432,7 +433,7 @@ const PLANCHECK: any = (() => { const module: any = { exports: {} };
       var b = MAJOR.indexOf(m) >= 0 ? bands.major : bands.small;
       var s = r1(weekly[m].sets);
       if (s < b[0]) add('warn', full ? 'vol_low_time' : 'vol_low', [MUSCLE_NAME[m], s, b[0], b[1]]);
-      else if (s > b[1] * 1.25 && m !== 'glutes') add('info', 'vol_high', [MUSCLE_NAME[m], s, b[1]]); // more keeps helping a little; recovery, not growth, is the limit // glutes get counted in full from every squat and hinge
+      else if (s > b[1] * 1.25 && m !== 'glutes') add('info', 'vol_high', [MUSCLE_NAME[m], s, b[1]]); // more keeps helping a little; recovery, not growth, is the limit. Glutes are skipped: they get full credit from every squat and hinge
     });
     if (pushSets > pullSets * 1.1 + 1) add('warn', 'pull_push', [r1(pushSets), r1(pullSets)]);
     // what they log against what the plan is set for (ctx.actualPerWeek: sessions a week over the last weeks)
@@ -540,6 +541,11 @@ const PROGRESSION: any = (() => { const module: any = { exports: {} };
     return best;
   }
 
+  // History is kept in kg, so a log made in kg and read in lb gives steps like 5.51 (2.5 kg).
+  // Pounds come in these steps; take the nearest.
+  var LB_STEPS = [1, 2.5, 5, 7.5, 10, 12.5, 15, 20, 25];
+  function lbStep(g) { return LB_STEPS.reduce(function (b, x) { return Math.abs(x - g) < Math.abs(b - g) ? x : b; }); }
+
   // The step and where it comes from: 'set' (the person's own), 'log' (learned from what they lifted) or 'usual' (the kind of equipment).
   function resolveInc(ex, loads) {
     ex = ex || {};
@@ -547,6 +553,7 @@ const PROGRESSION: any = (() => { const module: any = { exports: {} };
     var usual = defaultInc(ex);
     var unit = ex.unit || 'kg';
     var learned = unit === 'kg' || unit === 'stack' || unit === 'assist' ? learnInc(loads, usual) : null;
+    if (learned != null && ex.lb && unit !== 'stack') learned = lbStep(learned);
     return learned != null ? { inc: learned, from: 'log' } : { inc: usual, from: 'usual' };
   }
 
@@ -902,7 +909,7 @@ const setLine = (st: Json): string => {
 };
 const sessionOut = (path: string, s: Json, ex: Record<string, Json>, days: Record<string, Json>, detail = false): Json => {
   const by: Record<string, Json[]> = {};
-  Object.entries(s.sets || {}).filter(([, st]) => isDone(st as Json) && !(st as Json).removed).sort((a: Json, b: Json) => (a[1].order || 0) - (b[1].order || 0)).forEach(([key, st]: [string, Json]) => { (by[st.ex] = by[st.ex] || []).push({ ...st, _key: key }); });
+  Object.entries(s.sets || {}).filter(([, st]) => isDone(st as Json)).sort((a: Json, b: Json) => (a[1].order || 0) - (b[1].order || 0)).forEach(([key, st]: [string, Json]) => { (by[st.ex] = by[st.ex] || []).push({ ...st, _key: key }); });
   return {
     session_id: idOf(path), date: s.date, label: s.label || '', day: s.template && days[s.template] ? days[s.template].name : null, finished: !!s.finished_at, note: s.note || null,
     exercises: Object.entries(by).map(([id, sets]) => ({
@@ -911,13 +918,17 @@ const sessionOut = (path: string, s: Json, ex: Record<string, Json>, days: Recor
     })),
   };
 };
-// the best working set of one session for one exercise (Epley estimate for loaded lifts)
+// the best working set of one session for one exercise (Epley estimate for lifts in kg; a pin number or assistance is not a weight lifted)
 const bestSet = (sets: Json[], unit: string): Json | null => {
-  const work = sets.filter((st) => isDone(st) && isWork(st) && st.reps != null);
+  const timed = unit === 'min';
+  const work = sets.filter((st) => isDone(st) && isWork(st) && (timed ? st.minutes != null : st.reps != null));
   if (!work.length) return null;
-  const score = (st: Json) => (unit === 'bw' ? st.reps : unit === 'assist' ? -(st.load || 0) : (st.load || 0) * (1 + st.reps / 30));
+  if (timed) return { minutes: work.reduce((m, st) => Math.max(m, st.minutes), 0) };
+  // as the app: reps count up to 15 (past that a set says little about strength), equal assistance goes by reps
+  const est = (st: Json) => Math.round((st.load || 0) * (1 + Math.min(st.reps || 0, 15) / 30) * 10) / 10;
+  const score = (st: Json) => (unit === 'bw' ? st.reps : unit === 'assist' ? -(st.load || 0) * 1000 + (st.reps || 0) : est(st));
   const b = work.reduce((a, c) => (score(c) > score(a) ? c : a));
-  return { load: b.load ?? null, reps: b.reps, estimated_1rm: unit === 'kg' || unit === 'stack' ? Math.round((b.load || 0) * (1 + b.reps / 30) * 10) / 10 : null };
+  return { load: b.load ?? null, reps: b.reps, estimated_1rm: unit === 'kg' ? est(b) : null };
 };
 
 // ---------------------------------------------------------------- food: the same tables the app searches
@@ -1001,7 +1012,8 @@ const VARIANT = ['zoete', 'sweet', 'zetmeel', 'starch', 'meel', 'flour', 'sap', 
   'suss', 'starke', 'mehl', 'saft', 'pulver', 'douce', 'fecule', 'farine', 'poudre', 'dulce', 'boniato', 'almidon', 'harina', 'zumo', 'jugo', 'polvo', 'dolce', 'amido', 'farina', 'succo', 'polvere'];
 const searchOne = (db, q, limit, type = '') => {
   const typed = wordsOf(q);
-  const toks = typed.filter((t) => !STOP.includes(t)).length ? typed.filter((t) => !STOP.includes(t)) : typed; // "coffee with milk": the little words are not searched for
+  const content = typed.filter((t) => !STOP.includes(t));
+  const toks = content.length ? content : typed; // "coffee with milk": the little words are not searched for
   if (!toks.length) return [];
   const starts = (ws, t) => ws.some((w) => w.startsWith(t) || (SAME[t] || []).some((x) => w.startsWith(x)));
   const inside = (ws, t) => ws.some((w) => w.startsWith(t) || (w.length > t.length && w.endsWith(t)) || (SAME[t] || []).some((x) => w.startsWith(x))); // or the end of a Dutch compound: "brood" in "tarwebrood"
@@ -1061,7 +1073,7 @@ const searchOne = (db, q, limit, type = '') => {
     for (const w of PROCESSED) if (ws.includes(w) && !toks.includes(w)) sc -= 3;
     if (it.src === 'usda' && /\b[A-Z]{3,}\b/.test(it.name)) sc -= 4;
     if (ws.includes('whole') && !toks.includes('whole')) sc += 2;
-    // F-04: the food that was typed comes first, in its plain form
+    // the food that was typed comes first, in its plain form
     const said = (w) => toks.some((t) => w === t || w.startsWith(t) || (t.length >= 4 && w.endsWith(t)) || (SAME[t] || []).some((x) => w.startsWith(x)));
     if (toks.length > 1 && it.src === 'usda' && ws[0] && !said(ws[0])) sc -= 6; // "brown rice cooked" is rice, not a pork sausage with rice
     for (const w of PREPARED) if (ws.includes(w) && !NOT.includes(ws[ws.indexOf(w) - 1]) && !toks.some((t) => t === w || (SAME[t] || []).includes(w))) sc -= 8; // "non cuites" is raw
@@ -1231,7 +1243,7 @@ const searchFoods = (db, q, limit, type = '') => {
   if (!o) return out;
   // the closest word for every typed word first, then the second and third closest for one word at a time
   const tries = [o.bad.map(([i, l]) => [i, l[0]])];
-  o.bad.forEach(([i, l], k) => l.slice(1).forEach((w) => tries.push(o.bad.map(([j, m], kk) => [j, kk === k ? w : m[0]]))));
+  o.bad.forEach(([, l], k) => l.slice(1).forEach((w) => tries.push(o.bad.map(([j, m], kk) => [j, kk === k ? w : m[0]]))));
   for (const t of tries) {
     const toks = o.toks.slice();
     t.forEach(([i, w]) => { toks[i] = w; });
@@ -1269,15 +1281,14 @@ const mainWord = (q) => {
   const head = before.length ? before[before.length - 1] : cut === 0 ? core[0] : forms.length ? forms[forms.length - 1] : core[0]; // no kind-of-food word: the first word, a list starts with the main food
   return { all, core, head, hi: core.indexOf(head) };
 };
-// "almond milk", "oat drink": a plant-based version of a dairy food. The tables have none, and plain milk (or a chocolate with almonds) has other
-// numbers: a food counts only when its name says the words together
-// one word for it: "Hafermilch", "sojamelk", "amandeldrink"
+// "almond milk", "oat drink": a plant-based version of a dairy food. Plain milk (or a chocolate with almonds) has other numbers, so a food counts
+// only when its name says the words together, also as one word: "Hafermilch", "sojamelk", "amandeldrink"
 const PLANT_WORD = new RegExp('\\b(' + Object.keys(PLANT_STEM).join('|') + ')(milch|melk|milk|drink|drank|joghurt|yoghurt)\\b', 'g');
 // Italian "latte di riso" is rice milk; a latte on its own stays the coffee ("oat milk latte")
 const plantPhrase = (q) => { const m = mainWord(fold(q).replace(PLANT_WORD, '$1 $2').replace(/\blatte (?:di |d )?(riso|soia|mandorla|avena|cocco)\b/g, 'milk $1')); return m && DAIRY.includes(singular(m.head)) && m.core.some((w) => SUBSTITUTE.includes(singular(w))) ? m.core.join(' ') : null; };
 const sayPhrase = (f, phrase) => { const n = fold(f.name + ' ' + (f.alt || '')); return n.includes(phrase) || n.includes(phrase.split(' ').reverse().join(' ')) || /haverdrank|amandeldrank|sojadrank|kokosdrank|rijstdrank|plantaardig/.test(n); };
-// the table's own plant drinks and plant yoghurts for a plant phrase: "oat milk" is "Drink haver-", "soy yoghurt" the soya yoghurt alternative; unsweetened and plain first
-// the foods for a plant phrase: a food named by the very words first ("coconut milk" is Kokosmelk, for cooking), then the table's plant drinks or yoghurts
+// the foods for a plant phrase: a food named by the very words first ("coconut milk" is Kokosmelk, for cooking), then the table's own plant drinks
+// and yoghurts ("oat milk" is "Drink haver-", "soy yoghurt" the soya yoghurt alternative; unsweetened and plain first)
 const plantFirst = (db, foods, plant, limit) => {
   const named = foods.filter((f) => fold(f.name + ' ' + (f.alt || '')).includes(plant));
   const own = plantFoods(db, plant).filter((f) => !named.includes(f));
@@ -1351,6 +1362,8 @@ const measureScore = (m, type, g) => {
   return 5;
 };
 // household amounts people say that the RIVM table does not list for these foods: a bowl of cereal, a plate of pasta, a whole pizza, a beer; they come first
+const FRIES = /^(frites|friet)(?!.*(onbereid|diepvries))/;
+const BEER = /^(bier|beer)\b/;
 const EXTRA_PORTIONS = [
   [/\b(cornflake|ontbijtgranen|cereal|rice krispies)/, 'kom (bowl)', 40],
   [/^(muesli|granola)|krokante|crunchy muesli/, 'kom (bowl)', 60],
@@ -1360,11 +1373,11 @@ const EXTRA_PORTIONS = [
   [/(couscous|quinoa|bulgur).*(gekookt|boiled|cooked)/, 'bord (plate)', 200],
   [/^pizza\b/, 'hele pizza (whole)', 400],
   [/bolognese/, 'bord (plate)', 400],
-  [/^(frites|friet)(?!.*(onbereid|diepvries))/, 'klein (small)', 110],
-  [/^(frites|friet)(?!.*(onbereid|diepvries))/, 'middel (medium)', 175],
-  [/^(frites|friet)(?!.*(onbereid|diepvries))/, 'groot (large)', 270],
-  [/^(bier|beer)\b/, 'glas (glass)', 250],
-  [/^(bier|beer)\b/, 'flesje (bottle)', 300],
+  [FRIES, 'klein (small)', 110],
+  [FRIES, 'middel (medium)', 175],
+  [FRIES, 'groot (large)', 270],
+  [BEER, 'glas (glass)', 250],
+  [BEER, 'flesje (bottle)', 300],
 ];
 const NOT_EXTRA = /reep|bar\b|saus|sauce|deeg|dough|crust|bodem/;
 // foods that come in very different sizes, with the sizes people actually say (Dutch and English): "half a bag of chips" is the portion "zak (bag)" with count 0.5
@@ -1480,8 +1493,7 @@ const stateOf = (it) => {
     }
     am.rest = words.slice(i).join(' ');
     if (!am.rest) return null;
-    if (am.grams == null && am.count == null && !am.size && !am.unit) return null;
-    // "a" alone is only a count when something follows it as an amount word ("a large cookie", "a bag of crisps"): "a" before a plain food is one
+    if (am.grams == null && am.count == null && !am.size && !am.unit) return null; // "a" before a plain food is no amount
     return am;
   };
   // a size word that is part of the name ("Petits pois", "Petit pain") is not an amount: only a size was read, and a food's name starts with it
@@ -1504,7 +1516,6 @@ const stateOf = (it) => {
       const sized = pool.filter((x) => test(x, SIZE_RE[am.size]));
       if (sized.length || am.unit) pool = sized;
       else pool = list.filter((x) => test(x, SIZE_RE[am.size]));
-      if (!pool.length && !am.unit) pool = [];
     } else if (am.unit) {
       const plain = pool.filter((x) => !/klein|small|groot|grote|large|middel|medium/.test(fold(x.label)));
       if (plain.length) pool = plain;
@@ -1541,7 +1552,7 @@ const stateOf = (it) => {
 return module.exports; })();
 // FOODSEARCH END
 // matching, ranking, portions and amounts: one module for the app and the connector
-const { fold, singular, wordsOf, isDrink, searchOne, searchFoods, looser, plantPhrase, plantFirst, sayPhrase, portionsOf, stateOf, search: foodSearch, amountIn, localize } = FOODSEARCH;
+const { fold, wordsOf, isDrink, searchFoods, looser, plantPhrase, plantFirst, portionsOf, stateOf, amountIn, localize } = FOODSEARCH;
 const foodKey = (src: string, ref: Json): string => src + ':' + ref;
 const realDate = (v: Json): boolean => isDate(v) && !Number.isNaN(Date.parse(v + 'T00:00:00Z')) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
 // today in the person's own time zone, which the app saves in root.settings.tz when it is opened. Until then it is not known,
@@ -1646,6 +1657,8 @@ const foodDayOut = (date: string, doc: Json, root: Json) => {
     ...(cal ? {} : { note: 'Calories are hidden for this person: leave them out of your answer.' }),
   };
 };
+// the day's totals without its entries, for an answer that already lists the entries it touched
+const daySummary = (day: ReturnType<typeof foodDayOut>) => { const { entries, ...rest } = day; return { ...rest, entries_today: entries.length }; };
 
 // ---------------------------------------------------------------- one food in an entry, and the person's own foods and meals
 // An item is what an entry and a saved meal keep for one food. The nutrients are worked out once, from the tables.
@@ -1716,6 +1729,20 @@ const newWords = (old: Mine | undefined, words: Iterable<string>): Record<string
 const upsertMine = (db: Db, id: string, food: string, name: string, patch: Json, old?: Mine): Promise<Json> =>
   (old ? Promise.resolve() : db.ensure('yc/myfoods/' + id, { food, name, aka: {}, n: 0, last: 0, portions: {} }))
     .then(() => db.patch('yc/myfoods/' + id, { food, name, ...patch, ...(old ? {} : { gone: null }) }));
+// the words and portion sizes a person gives for a food, checked against what it already has
+const wordsAndPortions = (old: Mine | undefined, said: Json, given: Json): { aka: Record<string, number>; portions: Record<string, number> } => {
+  const aka = newWords(old, (Array.isArray(said) ? said.slice(0, 6) : []).map(sayOf));
+  const portions: Record<string, number> = {};
+  const have = old ? Object.keys(old.portions).length : 0;
+  for (const x of Array.isArray(given) ? given.slice(0, 6) : []) {
+    const label = str(x && x.label, 30);
+    const grams = round1(Number(x && x.grams));
+    if (!label || !(grams > 0) || grams > 5000) fail('A portion needs a name and grams between 0.1 and 5000.');
+    if (!(old && label in old.portions) && !(label in portions) && have + Object.keys(portions).length >= PORTIONS_MAX) fail('A food can have at most ' + PORTIONS_MAX + ' portion sizes.');
+    portions[label] = grams;
+  }
+  return { aka, portions };
+};
 // a food gets remembered when it is logged: how often, the words the person used for it, and (below) their portion sizes
 const learn = async (db: Db, mine: Mine[], uses: Map<string, { name: string; said: Set<string>; times: number }>): Promise<void> => {
   const have = new Map(mine.map((m) => [m.food, m]));
@@ -1739,7 +1766,6 @@ const toSaved = (id: string, d: Json): Saved | null => {
 const loadMeals = async (db: Db): Promise<Saved[]> => (await db.list('yc/meals/', { limit: SAVED_READ })).map((r) => toSaved(idOf(r.path), r.data)).filter(Boolean) as Saved[];
 const savedOut = (m: Saved, cal: boolean) => ({ id: m.id, name: m.name, times_logged: m.n, items: m.items.map(itemOut), ...macros(sumItems(m.items), cal) });
 
-// one food of a meal as the AI gave it (a food id, and grams or a portion), checked against the tables and the person's own portion sizes
 // A food by the word the person used, without a search in between. It is taken only when there is no doubt: the one food of
 // their own that the word fits (or the one they call exactly that), else the one food in the tables with exactly that name.
 // Anything else gives the few closest foods back, so nothing is logged under a guess.
@@ -1758,6 +1784,7 @@ const foodByName = (tables: FoodDb, fdb: FoodDb, mine: Mine[], said: string): { 
   const seen = new Set<string>();
   return { options: [...yours.map((m) => fdb.byKey.get(m.food) as Food), ...hits].filter((f) => { const k = foodKey(f.src, f.ref); return !seen.has(k) && !!seen.add(k); }).slice(0, 4) };
 };
+// one food of a meal as the AI gave it (a food id, and grams or a portion), checked against the tables and the person's own portion sizes
 const resolveItem = (fdb: FoodDb, mineBy: Map<string, Mine>, it: Json): { item: Item; said: string } => {
   if (!it || typeof it !== 'object' || (!it.food && !it.name)) fail('Each food needs a name or a "food" id, and grams or a portion.');
   const key = str(it.food, 40);
@@ -1920,8 +1947,9 @@ const writeDay = async (db: Db, id: string, was: Json | null, doc: Json): Promis
     if (!got || got.name !== doc.name || (got.items || []).map((x: Json) => x.ex).join() !== doc.items.map((x: Json) => x.ex).join()) fail('Another day was created at the same moment. Try again.');
   }
 };
+const libraryOf = async (ctx: Ctx): Promise<Library> => (ctx.library ? ctx.library() : { byId: new Map(), byName: new Map() });
 const dayResult = async (c: PlanCtx, ctx: Ctx, id: string, doc: Json, weights: Json[], more: Json): Promise<Json> => {
-  const chk = planCheckOut(c.root, { ...c.days, [id]: doc }, c.ex, ctx && ctx.library ? await ctx.library() : { byId: new Map(), byName: new Map() });
+  const chk = planCheckOut(c.root, { ...c.days, [id]: doc }, c.ex, await libraryOf(ctx));
   return { saved: true, day: dayOut(id, doc, c.ex, inWeek(c.root), c.w), ...more, ...(weights.length ? { weights } : {}), ...(chk ? { plan_check: chk } : {}) };
 };
 
@@ -1953,7 +1981,7 @@ const TOOLS: Tool[] = [
       const [root, ex, days] = await Promise.all([db.get('yc'), loadExercises(db), loadDays(db)]);
       const week = inWeek(root);
       const w = await loadWeights(db, root, ex);
-      const chk = planCheckOut(root, days, ex, ctx.library ? await ctx.library() : { byId: new Map(), byName: new Map() });
+      const chk = planCheckOut(root, days, ex, await libraryOf(ctx));
       return { schedule: readSchedule(root, days), days: byOrder(days).map((id) => dayOut(id, days[id], ex, week, w)), ...(chk ? { check: chk } : {}) };
     },
   },
@@ -1989,19 +2017,19 @@ const TOOLS: Tool[] = [
   {
     name: 'get_exercise_history', title: 'Get exercise history', annotations: RO,
     inputSchema: obj({ exercise_id: { type: 'string' }, limit: { type: 'integer', description: 'Sessions, newest first. Default 20, most 60.' } }, ['exercise_id']),
-    description: 'How one exercise went over time: per session the best working set (load, reps, estimated one-rep max for loaded lifts) and the number of working sets.',
+    description: 'How one exercise went over time: per session the best working set (load, reps, estimated one-rep max for lifts in kg; minutes for exercises counted in minutes) and the number of working sets.',
     run: async (db, a) => {
       const id = str(a.exercise_id, 80);
       const ex = await loadExercises(db);
       if (!ex[id]) fail('Unknown exercise_id "' + id + '". Call list_exercises.');
       const unit = ex[id].unit || 'kg';
       const rows = await db.list('yc/sessions/', { desc: true, limit: 200 });
-      const out: Json[] = [];
+      const out: Json[] = [], limit = int(a.limit, 1, 60, 20);
       for (const r of rows) {
         const sets = Object.values(r.data.sets || {}).filter((st: Json) => st.ex === id);
         const best = bestSet(sets as Json[], unit);
         if (best) out.push({ date: r.data.date, working_sets: (sets as Json[]).filter((st) => isDone(st) && isWork(st)).length, best });
-        if (out.length >= int(a.limit, 1, 60, 20)) break;
+        if (out.length >= limit) break;
       }
       return { exercise: ex[id].name, unit, sessions: out };
     },
@@ -2054,12 +2082,12 @@ const TOOLS: Tool[] = [
       if (!name) fail('Give the day a name.');
       if (!Array.isArray(a.exercises) || !a.exercises.length) fail('A day needs at least one exercise.');
       if (a.exercises.length > 12) fail('A day holds at most 12 exercises and ' + a.exercises.length + ' were sent. Nothing was saved; split it into two days or drop some.');
-      const c: PlanCtx = { root, ex, days, w: await loadWeights(db, root, ex) };
-      const weights: Json[] = [];
-      const items = a.exercises.map((it: Json, k: number) => buildItem(c, it, k, str(a.id, 40), weights));
-      tidyGroups(items);
       let id = str(a.id, 40);
       if (id && !days[id]) fail('Unknown day id "' + id + '". Call get_plan, or leave id out to create a new day.');
+      const c: PlanCtx = { root, ex, days, w: await loadWeights(db, root, ex) };
+      const weights: Json[] = [];
+      const items = a.exercises.map((it: Json, k: number) => buildItem(c, it, k, id, weights));
+      tidyGroups(items);
       if (!id) { let n = 1; while (days['day-' + n]) n += 1; id = 'day-' + n; }
       const old = days[id] || { order: Object.values(days).reduce((m: number, d: Json) => (d.adhoc ? m : Math.max(m, d.order || 0)), 0) + 1 };
       const doc = { ...old, name, kind: KINDS.includes(a.kind) ? a.kind : old.kind || 'Other', focus: str(a.focus, 80, old.focus || ''), items };
@@ -2202,7 +2230,7 @@ const TOOLS: Tool[] = [
       if (!note) fail('Unknown note_id. Call get_notes.');
       const reply = str(a.reply, 1500);
       if (!reply) fail('Write a reply.');
-      await db.put(path, { ...note, reply, status: 'seen' });
+      await db.patch(path, { reply, status: 'seen' }); // merged, so an edit the app saved meanwhile stays
       return { saved: true };
     },
   },
@@ -2467,15 +2495,14 @@ const TOOLS: Tool[] = [
       const date = a.date || localToday(root) || fail(NO_TZ);
       foodDate(date, root);
       const rid = str(a.request_id, 80);
+      const cal = caloriesShown(root);
       const path = 'yc/food/' + date;
       const old = a.date ? early : await db.get(path);
       // the same request_id again is a retry: what it saved is read back and nothing is added
       if (rid) {
         const earlier = foodEntries(old).filter(([, e]) => e.request_id === rid);
         if (earlier.length) {
-          const cal0 = caloriesShown(root);
-          const { entries: _x, ...dayTotals } = foodDayOut(date, old, root);
-          return { already_saved: true, note: 'This request_id was saved before. Nothing was added.', saved: earlier.map(([id, e]) => entryOut(id, e, cal0)), day: { ...dayTotals, entries_today: foodEntries(old).length } };
+          return { already_saved: true, note: 'This request_id was saved before. Nothing was added.', saved: earlier.map(([id, e]) => entryOut(id, e, cal)), day: daySummary(foodDayOut(date, old, root)) };
         }
       }
       const mineBy = new Map(mine.map((m) => [m.food, m]));
@@ -2484,7 +2511,6 @@ const TOOLS: Tool[] = [
       const note = (i: Item, said: string) => { const k = foodKey(i.src, i.ref); if (!fdb.byKey.has(k)) return; // only foods the tables know are remembered
          const u = uses.get(k) || { name: i.name, said: new Set<string>(), times: 0 }; u.times += 1; if (said) u.said.add(said); uses.set(k, u); };
       // foods given by name: each is looked up once, and the ones that need choosing come back together
-      const cal = caloriesShown(root);
       const named = new Map<Json, Json>();
       // a name is looked up in the person's language too (the names file of their language, as search_foods does)
       const lang = a.meals.some((m: Json) => m && Array.isArray(m.items) && m.items.some((it: Json) => it && !it.food && it.name)) ? langOf(root) : '';
@@ -2533,10 +2559,8 @@ const TOOLS: Tool[] = [
       try {
         await Promise.all([mineRead ? learn(db, mine, uses) : Promise.resolve(), ...[...usedSaved.values()].map((u) => db.patch('yc/meals/' + u.sm.id, { n: u.sm.n + u.times, last: Date.now() }))]);
       } catch (e) { /* ignored */ }
-      const day = foodDayOut(date, after, root);
       // the day's other entries are not repeated here: the totals say where the day stands
-      const { entries: _all, ...dayTotals } = day;
-      return { saved: Object.entries(add).map(([id, e]) => entryOut(id, e, cal)), ...(matched.length ? { matched } : {}), day: { ...dayTotals, entries_today: (_all || []).length } };
+      return { saved: Object.entries(add).map(([id, e]) => entryOut(id, e, cal)), ...(matched.length ? { matched } : {}), day: daySummary(foodDayOut(date, after, root)) };
     },
   },
   {
@@ -2568,16 +2592,7 @@ const TOOLS: Tool[] = [
       const food = key.startsWith('own:') ? (old && old.own && old.food === key ? ownFood(old) : undefined) : fdb.byKey.get(key);
       if (!food) fail('Unknown food "' + key + '". Use the "food" value of a search result, like "nevo:123".');
       if (!old && (await loadMine(db)).length >= MINE_MAX) fail('The list of remembered foods is full.');
-      const aka = newWords(old, (Array.isArray(a.said) ? a.said.slice(0, 6) : []).map(sayOf));
-      const portions: Record<string, number> = {};
-      const have = old ? Object.keys(old.portions).length : 0;
-      for (const x of Array.isArray(a.portions) ? a.portions.slice(0, 6) : []) {
-        const label = str(x && x.label, 30);
-        const grams = round1(Number(x && x.grams));
-        if (!label || !(grams > 0) || grams > 5000) fail('A portion needs a name and grams between 0.1 and 5000.');
-        if (!(old && label in old.portions) && !(label in portions) && have + Object.keys(portions).length >= PORTIONS_MAX) fail('A food can have at most ' + PORTIONS_MAX + ' portion sizes.');
-        portions[label] = grams;
-      }
+      const { aka, portions } = wordsAndPortions(old, a.said, a.portions);
       const after = await upsertMine(db, id, key, food.name, { aka, portions }, old);
       return { saved: { food: key, name: food.name, said: Object.keys(numMap(after && after.aka, AKA_MAX, 40)), portions: numMap(after && after.portions, PORTIONS_MAX, 30) } };
     },
@@ -2612,16 +2627,7 @@ const TOOLS: Tool[] = [
       const id = myId(food);
       const old = toMine(id, await db.get('yc/myfoods/' + id)) || undefined;
       if (!old && (await loadMine(db)).length >= MINE_MAX) fail('The list of the person\'s foods is full.');
-      const aka = newWords(old, (Array.isArray(a.said) ? a.said.slice(0, 6) : []).map(sayOf));
-      const portions: Record<string, number> = {};
-      const have = old ? Object.keys(old.portions).length : 0;
-      for (const x of Array.isArray(a.portions) ? a.portions.slice(0, 6) : []) {
-        const label = str(x && x.label, 30);
-        const grams = round1(Number(x && x.grams));
-        if (!label || !(grams > 0) || grams > 5000) fail('A portion needs a name and an amount between 0.1 and 5000.');
-        if (!(old && label in old.portions) && !(label in portions) && have + Object.keys(portions).length >= PORTIONS_MAX) fail('A food can have at most ' + PORTIONS_MAX + ' portion sizes.');
-        portions[label] = grams;
-      }
+      const { aka, portions } = wordsAndPortions(old, a.said, a.portions);
       const source = sourceOf(a.source);
       await upsertMine(db, id, food, name, { aka, portions, own, source: source || null }, old); // new numbers carry their own source: an old one is dropped
       // calories that do not fit the macros usually mean a per-serving number slipped in; saved all the same, with a note to check it

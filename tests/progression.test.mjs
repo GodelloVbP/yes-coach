@@ -146,6 +146,10 @@ t('where the step comes from', () => {
   assert.deepEqual(P.resolveInc({ unit: 'kg' }, [40, 40]), { inc: 2.5, from: 'usual' });
   assert.deepEqual(P.resolveInc({ unit: 'stack' }, [5, 5, 6, 6]), { inc: 1, from: 'log' });
   assert.deepEqual(P.resolveInc({ unit: 'bw' }, [5, 5, 6, 6]), { inc: 2.5, from: 'usual' });
+  // a log made in kg, read in lb: 57.5 and 60 kg become 126.77 and 132.28 lb, a gap of 5.51
+  assert.deepEqual(P.resolveInc({ unit: 'kg', lb: true }, [126.77, 126.77, 132.28, 132.28]), { inc: 5, from: 'log' });
+  assert.deepEqual(P.resolveInc({ unit: 'kg', lb: true }, [100, 100, 102.5, 102.5]), { inc: 2.5, from: 'log' });
+  assert.deepEqual(P.resolveInc({ unit: 'assist', lb: true }, [22.05, 22.05, 33.07, 33.07]), { inc: 10, from: 'log' });
 });
 t('big jumps: more reps first, about 1 per 3% above 10%, at most 4; only ranges on kg and assistance', () => {
   assert.equal(P.bigJumpReps('kg', { mode: 'range', lo: 8, hi: 12 }, 2.5, 60), 0); // 4%: a normal step
