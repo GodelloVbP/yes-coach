@@ -12417,11 +12417,11 @@
   "fr": "Avec Claude connecté, dis ce que tu as mangé ou envoie une photo de ton assiette. Il note le repas pour toi.",
   "it": "Con Claude collegato, di' cosa hai mangiato o manda una foto del piatto. Registra il pasto per te."
  },
- "Most AI food trackers let the AI guess the calories. Here the AI only names the food and how much. The calories and protein come from the food tables.": {
-  "nl": "De meeste AI-voedingsapps laten de AI de calorieën raden. Hier noemt de AI alleen het eten en hoeveel. De calorieën en eiwitten komen uit de voedingstabellen.",
-  "es": "La mayoría de los contadores con IA dejan que la IA adivine las calorías. Aquí la IA solo dice el alimento y la cantidad. Las calorías y la proteína salen de las tablas de alimentos.",
-  "de": "Die meisten KI-Ernährungstracker lassen die KI die Kalorien raten. Hier nennt die KI nur das Essen und die Menge. Kalorien und Eiweiß kommen aus den Nährwerttabellen.",
-  "fr": "La plupart des suivis alimentaires par IA laissent l'IA deviner les calories. Ici, l'IA donne seulement l'aliment et la quantité. Les calories et les protéines viennent des tables nutritionnelles.",
-  "it": "La maggior parte dei tracker alimentari con IA lascia che l'IA indovini le calorie. Qui l'IA indica solo il cibo e la quantità. Calorie e proteine vengono dalle tabelle alimentari."
+ "Other AI food trackers let the AI guess the calories. Here the AI follows strict rules: it names the food and how much, and the calories and protein come from the official Dutch and US food tables. That makes it more accurate than AI trackers that guess.": {
+  "nl": "Andere AI-voedingsapps laten de AI de calorieën raden. Hier volgt de AI strikte regels: hij noemt het eten en hoeveel, en de calorieën en eiwitten komen uit de officiële Nederlandse en Amerikaanse voedingstabellen. Daardoor is het nauwkeuriger dan AI-apps die raden.",
+  "es": "Otros contadores de comida con IA dejan que la IA adivine las calorías. Aquí la IA sigue reglas estrictas: dice el alimento y la cantidad, y las calorías y la proteína salen de las tablas oficiales de alimentos de Países Bajos y EE. UU. Por eso es más preciso que los contadores con IA que adivinan.",
+  "de": "Andere KI-Ernährungstracker lassen die KI die Kalorien raten. Hier folgt die KI strengen Regeln: Sie nennt das Essen und die Menge, und Kalorien und Eiweiß kommen aus den offiziellen niederländischen und US-Nährwerttabellen. Deshalb ist es genauer als KI-Tracker, die raten.",
+  "fr": "Les autres suivis alimentaires par IA laissent l'IA deviner les calories. Ici, l'IA suit des règles strictes : elle donne l'aliment et la quantité, et les calories et les protéines viennent des tables nutritionnelles officielles néerlandaise et américaine. C'est donc plus précis que les suivis par IA qui devinent.",
+  "it": "Altri tracker alimentari con IA lasciano che l'IA indovini le calorie. Qui l'IA segue regole precise: indica il cibo e la quantità, e calorie e proteine vengono dalle tabelle alimentari ufficiali olandese e statunitense. Per questo è più preciso dei tracker con IA che tirano a indovinare."
  }
 }
