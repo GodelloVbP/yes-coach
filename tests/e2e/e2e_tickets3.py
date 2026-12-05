@@ -1,5 +1,5 @@
 """End-to-end check, part of the old tickets file: Plan day in the week, Home invitation, finishing asks about Claude, Progress axis, security policy, languages. The real built app in headless Chrome, Supabase faked in memory."""
-import subprocess, time, datetime, json
+import subprocess, time, datetime, json, re
 from playwright.sync_api import sync_playwright
 from harness import *
 from harness import EXTERNAL
@@ -79,7 +79,8 @@ try:
             page.keyboard.press('Escape')
             page.click('#ed-delete'); check('first tap asks again', 'tap again' in page.inner_text('#ed-delete').lower())
             page.click('#ed-delete'); page.wait_for_selector('.pw-top')
-            check('second tap deletes the day', docdata(be, 'yc/templates/pull') is None and 'pull' not in page.inner_text('#editor').lower())
+            left = [l for l in page.inner_text('#editor').splitlines() if re.search(r'\bpull\b(?![-\w])', l, re.I)]  # the plan check may say "pull-up"; the day's name is gone
+            check('second tap deletes the day', docdata(be, 'yc/templates/pull') is None and not left, left)
         errs = session(pw, be, ALICE, plan_week, width=390); check('no page errors (plan week)', not errs, errs)
 
         be = plan_be('rotation')
