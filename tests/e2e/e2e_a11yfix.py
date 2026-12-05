@@ -65,7 +65,7 @@ try:
         def home(page):
             page.click('#mark'); page.wait_for_selector('.hm-shots', state='visible', timeout=5000)
             page.evaluate("document.documentElement.dataset.theme = 'light'")
-            check('A-04: the screenshot strip takes focus', page.get_attribute('.hm-shots', 'tabindex') == '0')
+            check('A-04: the screenshots do not scroll sideways, so there is nothing to reach by keyboard', page.evaluate("(() => { const e = document.querySelector('.hm-shots'); return e.scrollWidth <= e.clientWidth + 1; })()"))
             col = page.evaluate("getComputedStyle(document.querySelector('.hm-h span:last-child')).color")
             check('A-04: the orange hero line meets 3:1 in light mode', page.evaluate(CR, [col, '#ffffff']) >= 3, col)
             check('A-07: Home keeps its own h1 only', page.evaluate("[...document.querySelectorAll('h1')].filter((e) => e.checkVisibility()).length") == 1 and page.is_visible('#hm-brand'))

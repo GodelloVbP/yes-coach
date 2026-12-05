@@ -967,9 +967,9 @@
  },
  "Suggested next weight": {
   "nl": "Voorgesteld volgend gewicht",
-  "es": "Próximo peso sugerido",
   "de": "Vorgeschlagenes nächstes Gewicht",
   "fr": "Prochain poids suggéré",
+  "es": "Siguiente peso sugerido",
   "it": "Prossimo peso suggerito"
  },
  "Each exercise now shows the weight to try next, worked out from your last sessions. When every set reached the reps, it goes up a step.": {
@@ -5272,9 +5272,9 @@
  },
  "Six languages": {
   "nl": "Zes talen",
-  "es": "Seis idiomas",
   "de": "Sechs Sprachen",
   "fr": "Six langues",
+  "es": "Seis idiomas",
   "it": "Sei lingue"
  },
  "Small · ~10 g": {
@@ -11485,5 +11485,292 @@
   "fr": "Si tu crées un programme avant d’avoir un compte, tes réponses et le programme restent dans ce navigateur seulement et ne sont envoyés nulle part tant que tu n’as pas créé de compte.",
   "es": "Si creas un plan antes de tener una cuenta, tus respuestas y el plan se quedan solo en este navegador y no se envían a ningún sitio hasta que crees una cuenta.",
   "it": "Se crei un piano prima di avere un account, le tue risposte e il piano restano solo in questo browser e non vengono inviati da nessuna parte finché non crei un account."
+ },
+ "A chart for every lift, your best sets, hard sets per muscle each week, and your body weight.": {
+  "nl": "Een grafiek per oefening, je beste sets, zware sets per spier per week en je lichaamsgewicht.",
+  "de": "Ein Diagramm für jede Übung, deine besten Sätze, harte Sätze pro Muskel und Woche und dein Körpergewicht.",
+  "fr": "Un graphique par exercice, tes meilleures séries, les séries difficiles par muscle chaque semaine et ton poids.",
+  "es": "Un gráfico por ejercicio, tus mejores series, las series duras por músculo cada semana y tu peso corporal.",
+  "it": "Un grafico per ogni esercizio, le tue serie migliori, le serie impegnative per muscolo ogni settimana e il tuo peso corporeo."
+ },
+ "Already have an account?": {
+  "nl": "Heb je al een account?",
+  "de": "Schon ein Konto?",
+  "fr": "Tu as déjà un compte ?",
+  "es": "¿Ya tienes cuenta?",
+  "it": "Hai già un account?"
+ },
+ "Answer three questions and get a plan that fits your week.": {
+  "nl": "Beantwoord drie vragen en krijg een plan dat in je week past.",
+  "de": "Beantworte drei Fragen und bekomm einen Plan, der in deine Woche passt.",
+  "fr": "Réponds à trois questions et reçois un programme adapté à ta semaine.",
+  "es": "Responde tres preguntas y obtén un plan que encaja en tu semana.",
+  "it": "Rispondi a tre domande e ricevi un piano adatto alla tua settimana."
+ },
+ "Can I bring my history from another app?": {
+  "nl": "Kan ik mijn geschiedenis uit een andere app meenemen?",
+  "de": "Kann ich meinen Verlauf aus einer anderen App mitnehmen?",
+  "fr": "Puis-je importer mon historique d'une autre appli ?",
+  "es": "¿Puedo traer mi historial de otra app?",
+  "it": "Posso portare la mia cronologia da un'altra app?"
+ },
+ "Claude connects directly. With any other AI chat, you copy your log in and paste the answer back.": {
+  "nl": "Claude koppel je direct. Bij elke andere AI-chat kopieer je je logboek erin en plak je het antwoord terug.",
+  "de": "Claude verbindest du direkt. Bei jedem anderen KI-Chat kopierst du dein Protokoll hinein und fügst die Antwort wieder ein.",
+  "fr": "Claude se connecte directement. Avec tout autre chat d'IA, tu copies ton journal et tu recolles la réponse.",
+  "es": "Claude se conecta directamente. Con cualquier otro chat de IA, copias tu registro y pegas la respuesta de vuelta.",
+  "it": "Claude si collega direttamente. Con qualsiasi altra chat IA copi il tuo registro e incolli di nuovo la risposta."
+ },
+ "Connect Claude and ask it to review your week, move a day or log what you ate. It reads your log, changes your plan when you ask, and every change can be undone.": {
+  "nl": "Koppel Claude en vraag het je week te bekijken, een dag te verplaatsen of te loggen wat je at. Het leest je logboek, past je plan aan als je dat vraagt, en elke wijziging kun je ongedaan maken.",
+  "de": "Verbinde Claude und bitte es, deine Woche durchzugehen, einen Tag zu verschieben oder einzutragen, was du gegessen hast. Es liest dein Protokoll, ändert deinen Plan, wenn du es willst, und jede Änderung lässt sich rückgängig machen.",
+  "fr": "Connecte Claude et demande-lui de revoir ta semaine, de déplacer un jour ou de noter ce que tu as mangé. Il lit ton journal, modifie ton programme quand tu le demandes, et chaque changement peut être annulé.",
+  "es": "Conecta Claude y pídele que revise tu semana, mueva un día o apunte lo que comiste. Lee tu registro, cambia tu plan cuando se lo pides y cada cambio se puede deshacer.",
+  "it": "Collega Claude e chiedigli di rivedere la tua settimana, spostare un giorno o registrare cosa hai mangiato. Legge il tuo registro, cambia il piano quando lo chiedi e ogni modifica si può annullare."
+ },
+ "Do I need an account?": {
+  "nl": "Heb ik een account nodig?",
+  "de": "Brauche ich ein Konto?",
+  "fr": "Ai-je besoin d'un compte ?",
+  "es": "¿Necesito una cuenta?",
+  "it": "Mi serve un account?"
+ },
+ "Does it work in the gym with no signal?": {
+  "nl": "Werkt het in de sportschool zonder bereik?",
+  "de": "Funktioniert es im Studio ohne Empfang?",
+  "fr": "Ça marche à la salle sans réseau ?",
+  "es": "¿Funciona en el gimnasio sin cobertura?",
+  "it": "Funziona in palestra senza campo?"
+ },
+ "Export any time": {
+  "nl": "Altijd te exporteren",
+  "de": "Jederzeit exportieren",
+  "fr": "Export à tout moment",
+  "es": "Exporta cuando quieras",
+  "it": "Esporta quando vuoi"
+ },
+ "Food without the busywork": {
+  "nl": "Eten bijhouden zonder gedoe",
+  "de": "Ernährung ohne Aufwand",
+  "fr": "La nutrition sans corvée",
+  "es": "Comida sin complicaciones",
+  "it": "Alimentazione senza fatica"
+ },
+ "Free · No ads · No tracking": {
+  "nl": "Gratis · Geen reclame · Geen tracking",
+  "de": "Kostenlos · Keine Werbung · Kein Tracking",
+  "fr": "Gratuit · Sans pub · Sans pistage",
+  "es": "Gratis · Sin anuncios · Sin rastreo",
+  "it": "Gratis · Niente pubblicità · Nessun tracciamento"
+ },
+ "Free, forever": {
+  "nl": "Voor altijd gratis",
+  "de": "Für immer kostenlos",
+  "fr": "Gratuit, pour toujours",
+  "es": "Gratis, para siempre",
+  "it": "Gratis, per sempre"
+ },
+ "I swapped the overhead press for the landmine press on Push day and kept the rest. You can undo it in the app.": {
+  "nl": "Ik heb op Push-dag de overhead press vervangen door de landmine press en de rest gelaten. Je kunt het in de app ongedaan maken.",
+  "de": "Ich habe am Push-Tag Overhead press durch Landmine press ersetzt und den Rest gelassen. Du kannst es in der App rückgängig machen.",
+  "fr": "J'ai remplacé l'overhead press par le landmine press le jour Push et gardé le reste. Tu peux l'annuler dans l'appli.",
+  "es": "He cambiado el overhead press por el landmine press el día Push y he dejado el resto. Puedes deshacerlo en la app.",
+  "it": "Ho sostituito l'overhead press con il landmine press nel giorno Push e lasciato il resto. Puoi annullarlo nell'app."
+ },
+ "Is it really free?": {
+  "nl": "Is het echt gratis?",
+  "de": "Ist es wirklich kostenlos?",
+  "fr": "C'est vraiment gratuit ?",
+  "es": "¿De verdad es gratis?",
+  "it": "È davvero gratis?"
+ },
+ "Is there an app in the App Store?": {
+  "nl": "Staat er een app in de App Store?",
+  "de": "Gibt es eine App im App Store?",
+  "fr": "Y a-t-il une appli dans l'App Store ?",
+  "es": "¿Hay una app en la App Store?",
+  "it": "C'è un'app nell'App Store?"
+ },
+ "Last time's sets and a suggested next weight sit next to every set. The rest timer, plates and warm-ups are built in.": {
+  "nl": "Je sets van vorige keer en een voorgesteld volgend gewicht staan naast elke set. Rusttimer, schijven en opwarmsets zitten erin.",
+  "de": "Die Sätze vom letzten Mal und ein vorgeschlagenes nächstes Gewicht stehen neben jedem Satz. Pausentimer, Scheiben und Aufwärmsätze sind eingebaut.",
+  "fr": "Les séries de la dernière fois et un poids suivant suggéré s'affichent à côté de chaque série. Le minuteur de repos, les disques et l'échauffement sont intégrés.",
+  "es": "Las series de la última vez y un peso siguiente sugerido aparecen junto a cada serie. El temporizador de descanso, los discos y el calentamiento vienen incluidos.",
+  "it": "Le serie dell'ultima volta e un prossimo peso suggerito sono accanto a ogni serie. Timer di recupero, dischi e riscaldamento sono già inclusi."
+ },
+ "Log a set with one tap": {
+  "nl": "Log een set met één tik",
+  "de": "Ein Satz, ein Tipp",
+  "fr": "Une série, un seul geste",
+  "es": "Registra una serie con un toque",
+  "it": "Registra una serie con un tocco"
+ },
+ "My right shoulder hurts. Can you change this week?": {
+  "nl": "Mijn rechterschouder doet pijn. Kun je deze week aanpassen?",
+  "de": "Meine rechte Schulter tut weh. Kannst du diese Woche anpassen?",
+  "fr": "J'ai mal à l'épaule droite. Tu peux adapter cette semaine ?",
+  "es": "Me duele el hombro derecho. ¿Puedes cambiar esta semana?",
+  "it": "Mi fa male la spalla destra. Puoi cambiare questa settimana?"
+ },
+ "New best": {
+  "nl": "Nieuw record",
+  "de": "Neue Bestleistung",
+  "fr": "Nouveau record",
+  "es": "Nuevo récord",
+  "it": "Nuovo record"
+ },
+ "No ads": {
+  "nl": "Geen reclame",
+  "de": "Keine Werbung",
+  "fr": "Sans pub",
+  "es": "Sin anuncios",
+  "it": "Niente pubblicità"
+ },
+ "No app store": {
+  "nl": "Geen app store",
+  "de": "Kein App Store",
+  "fr": "Pas d'App Store",
+  "es": "Sin tienda de apps",
+  "it": "Niente app store"
+ },
+ "No tracking": {
+  "nl": "Geen tracking",
+  "de": "Kein Tracking",
+  "fr": "Sans pistage",
+  "es": "Sin rastreo",
+  "it": "Nessun tracciamento"
+ },
+ "No. It runs in your browser. Put it on your home screen and it opens like an app.": {
+  "nl": "Nee. Het draait in je browser. Zet het op je beginscherm en het opent als een app.",
+  "de": "Nein. Es läuft im Browser. Leg es auf deinen Startbildschirm, dann öffnet es sich wie eine App.",
+  "fr": "Non. Elle tourne dans ton navigateur. Ajoute-la à ton écran d'accueil et elle s'ouvre comme une appli.",
+  "es": "No. Funciona en tu navegador. Ponla en tu pantalla de inicio y se abre como una app.",
+  "it": "No. Funziona nel browser. Mettila nella schermata Home e si apre come un'app."
+ },
+ "Opens with no signal, keeps your sets and sends them when the signal is back.": {
+  "nl": "Opent zonder bereik, bewaart je sets en verstuurt ze als er weer bereik is.",
+  "de": "Öffnet sich ohne Empfang, behält deine Sätze und sendet sie, sobald der Empfang zurück ist.",
+  "fr": "S'ouvre sans réseau, garde tes séries et les envoie quand le réseau revient.",
+  "es": "Se abre sin cobertura, guarda tus series y las envía cuando vuelve la señal.",
+  "it": "Si apre senza campo, conserva le tue serie e le invia quando torna il segnale."
+ },
+ "Put it on your home screen from the browser. It opens like an app.": {
+  "nl": "Zet het vanuit de browser op je beginscherm. Het opent als een app.",
+  "de": "Leg es aus dem Browser auf deinen Startbildschirm. Es öffnet sich wie eine App.",
+  "fr": "Ajoute-la à ton écran d'accueil depuis le navigateur. Elle s'ouvre comme une appli.",
+  "es": "Ponla en tu pantalla de inicio desde el navegador. Se abre como una app.",
+  "it": "Mettila nella schermata Home dal browser. Si apre come un'app."
+ },
+ "Questions": {
+  "nl": "Vragen",
+  "de": "Fragen",
+  "fr": "Questions",
+  "es": "Preguntas",
+  "it": "Domande"
+ },
+ "Search the Dutch and US food tables in your own language, or type “half a bag of crisps”. Your protein target follows your weight.": {
+  "nl": "Zoek in de Nederlandse en Amerikaanse voedingstabellen in je eigen taal, of typ “een halve zak chips”. Je eiwitdoel volgt je gewicht.",
+  "de": "Durchsuche die niederländische und die US-Nährwerttabelle in deiner Sprache, oder tipp „eine halbe Tüte Chips“. Dein Eiweißziel folgt deinem Gewicht.",
+  "fr": "Cherche dans les tables nutritionnelles néerlandaise et américaine dans ta langue, ou tape « un demi-paquet de chips ». Ton objectif de protéines suit ton poids.",
+  "es": "Busca en las tablas de alimentos holandesa y estadounidense en tu idioma, o escribe “medio paquete de patatas fritas”. Tu objetivo de proteína sigue tu peso.",
+  "it": "Cerca nelle tabelle alimentari olandese e statunitense nella tua lingua, oppure scrivi “mezzo sacchetto di patatine”. Il tuo obiettivo di proteine segue il tuo peso."
+ },
+ "See every lift go up": {
+  "nl": "Zie elke oefening vooruitgaan",
+  "de": "Sieh jede Übung nach oben gehen",
+  "fr": "Regarde chaque exercice progresser",
+  "es": "Mira cómo sube cada ejercicio",
+  "it": "Guarda ogni esercizio salire"
+ },
+ "Spots what your week is missing, such as rows or pull-ups, before you start.": {
+  "nl": "Ziet wat je week mist, zoals roeien of pull-ups, voordat je begint.",
+  "de": "Erkennt, was deiner Woche fehlt, etwa Rudern oder Klimmzüge, bevor du anfängst.",
+  "fr": "Repère ce qui manque à ta semaine, comme le rowing ou les tractions, avant que tu commences.",
+  "es": "Detecta lo que le falta a tu semana, como remos o dominadas, antes de empezar.",
+  "it": "Individua cosa manca alla tua settimana, come rematori o trazioni, prima che tu inizi."
+ },
+ "Talk to your training": {
+  "nl": "Praat met je training",
+  "de": "Sprich mit deinem Training",
+  "fr": "Parle à ton entraînement",
+  "es": "Habla con tu entrenamiento",
+  "it": "Parla con il tuo allenamento"
+ },
+ "To save your training, yes. You can build your plan first and make an account when you like it.": {
+  "nl": "Om je training te bewaren wel. Je kunt eerst je plan maken en een account aanmaken als het je bevalt.",
+  "de": "Um dein Training zu speichern, ja. Du kannst erst deinen Plan erstellen und ein Konto anlegen, wenn er dir gefällt.",
+  "fr": "Pour enregistrer ton entraînement, oui. Tu peux d'abord créer ton programme et ouvrir un compte s'il te plaît.",
+  "es": "Para guardar tu entrenamiento, sí. Puedes crear primero tu plan y abrir una cuenta cuando te guste.",
+  "it": "Per salvare il tuo allenamento, sì. Puoi prima creare il tuo piano e fare un account quando ti piace."
+ },
+ "Which AI can I use?": {
+  "nl": "Welke AI kan ik gebruiken?",
+  "de": "Welche KI kann ich nutzen?",
+  "fr": "Quelle IA puis-je utiliser ?",
+  "es": "¿Qué IA puedo usar?",
+  "it": "Quale IA posso usare?"
+ },
+ "Works offline": {
+  "nl": "Werkt offline",
+  "de": "Funktioniert offline",
+  "fr": "Marche hors ligne",
+  "es": "Funciona sin conexión",
+  "it": "Funziona offline"
+ },
+ "Works with Claude, or copy your log into any AI chat.": {
+  "nl": "Werkt met Claude, of kopieer je logboek naar elke AI-chat.",
+  "de": "Funktioniert mit Claude, oder kopier dein Protokoll in einen beliebigen KI-Chat.",
+  "fr": "Marche avec Claude, ou copie ton journal dans n'importe quel chat d'IA.",
+  "es": "Funciona con Claude, o copia tu registro en cualquier chat de IA.",
+  "it": "Funziona con Claude, oppure copia il tuo registro in qualsiasi chat IA."
+ },
+ "Yes. Every feature is free, with no ads and no premium version.": {
+  "nl": "Ja. Elke functie is gratis, zonder reclame en zonder premiumversie.",
+  "de": "Ja. Jede Funktion ist kostenlos, ohne Werbung und ohne Premiumversion.",
+  "fr": "Oui. Chaque fonction est gratuite, sans pub et sans version premium.",
+  "es": "Sí. Todas las funciones son gratis, sin anuncios y sin versión premium.",
+  "it": "Sì. Ogni funzione è gratis, senza pubblicità e senza versione premium."
+ },
+ "Yes. Import the export file from Strong, Hevy or FitNotes.": {
+  "nl": "Ja. Importeer het exportbestand van Strong, Hevy of FitNotes.",
+  "de": "Ja. Importier die Exportdatei aus Strong, Hevy oder FitNotes.",
+  "fr": "Oui. Importe le fichier d'export de Strong, Hevy ou FitNotes.",
+  "es": "Sí. Importa el archivo de exportación de Strong, Hevy o FitNotes.",
+  "it": "Sì. Importa il file di esportazione da Strong, Hevy o FitNotes."
+ },
+ "Yes. Once you have opened it online, it opens with no signal and sends your sets when the signal is back.": {
+  "nl": "Ja. Als je het één keer online hebt geopend, opent het zonder bereik en verstuurt het je sets als er weer bereik is.",
+  "de": "Ja. Wenn du es einmal online geöffnet hast, öffnet es sich ohne Empfang und sendet deine Sätze, sobald der Empfang zurück ist.",
+  "fr": "Oui. Une fois ouverte en ligne, elle s'ouvre sans réseau et envoie tes séries quand le réseau revient.",
+  "es": "Sí. Una vez abierta con conexión, se abre sin cobertura y envía tus series cuando vuelve la señal.",
+  "it": "Sì. Dopo averla aperta online una volta, si apre senza campo e invia le tue serie quando torna il segnale."
+ },
+ "Your own AI coach": {
+  "nl": "Je eigen AI-coach",
+  "de": "Dein eigener KI-Coach",
+  "fr": "Ton propre coach IA",
+  "es": "Tu propio coach de IA",
+  "it": "Il tuo coach IA"
+ },
+ "Your plan in a minute": {
+  "nl": "Je plan in een minuut",
+  "de": "Dein Plan in einer Minute",
+  "fr": "Ton programme en une minute",
+  "es": "Tu plan en un minuto",
+  "it": "Il tuo piano in un minuto"
+ },
+ "A new front page": {
+  "nl": "Een nieuwe voorpagina",
+  "de": "Eine neue Startseite",
+  "fr": "Une nouvelle page d'accueil",
+  "es": "Una nueva página de inicio",
+  "it": "Una nuova pagina iniziale"
+ },
+ "The front page shows the app on two phones, what each screen does, how your own AI fits in, and answers to the common questions. It works on any screen size, in light and dark.": {
+  "nl": "De voorpagina laat de app zien op twee telefoons, wat elk scherm doet, hoe je eigen AI erbij past, en antwoorden op de vaakste vragen. Hij werkt op elk schermformaat, licht en donker.",
+  "de": "Die Startseite zeigt die App auf zwei Handys, was jeder Bildschirm macht, wie deine eigene KI dazupasst, und Antworten auf die häufigsten Fragen. Sie funktioniert auf jeder Bildschirmgröße, hell und dunkel.",
+  "fr": "La page d'accueil montre l'appli sur deux téléphones, ce que fait chaque écran, la place de ta propre IA, et répond aux questions fréquentes. Elle marche sur tous les écrans, en clair et en sombre.",
+  "es": "La página de inicio muestra la app en dos móviles, lo que hace cada pantalla, cómo encaja tu propia IA y responde a las preguntas frecuentes. Funciona en cualquier tamaño de pantalla, en claro y oscuro.",
+  "it": "La pagina iniziale mostra l'app su due telefoni, cosa fa ogni schermata, come si inserisce la tua IA e risponde alle domande più comuni. Funziona su ogni schermo, in chiaro e in scuro."
  }
 }
