@@ -16,7 +16,7 @@ type Json = any;
 
 const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']; // the newest first: it is what a client asking for an unknown version is answered with
 // The build stamp in serverInfo.version, so the owner can see which code is live. Set it to the date of the change and a counter whenever this file changes.
-const VERSION = '2026-12-05.1';
+const VERSION = '2026-12-05.3';
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const KINDS = ['Push', 'Pull', 'Legs', 'Other'];
 const UNITS = ['kg', 'bw', 'stack', 'assist', 'min'];
@@ -26,7 +26,7 @@ const GROUPS = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Other'];
 
 const INSTRUCTIONS = [
   'Yes Coach! is a workout tracker. These tools read the signed-in person\'s own plan, log, notes and food log, and change their plan. Plan changes show up in their app at once.',
-  'Reading: get_overview gives the profile, the schedule, the day the app offers next and the latest sessions; get_plan every training day with weights and a check of the week; get_sessions and get_exercise_history the log; list_exercises the exercise ids.',
+  'Reading: get_overview gives the profile, the logged body weight, the schedule, the day the app offers next and the latest sessions; get_plan every training day with weights and a check of the week; get_sessions and get_exercise_history the log; list_exercises the exercise ids.',
   'Changing the plan: edit_training_day changes one day, save_training_day replaces a day, set_schedule sets the week. Each answers with previous, which sent back to the same tool undoes the change.',
   'Logging: add_sets logs a workout under the names the person says. A set cannot be edited: remove_sets takes the set_ids that add_sets and get_sessions detail give, then add the right one. Food: search_foods, log_meals, get_food_day, remove_food_entry; the app reads nutrients from its tables, so only foods and amounts are given.',
   'Measured and estimated: loads and reps in the log are measured. Estimated one-rep maxes, suggested weights and food amounts marked estimated are estimates.',
@@ -785,6 +785,27 @@ const LIB_DUMBBELL = new Set('l02 l03 l16 l20 l22 l24 l26 l27 l30 l31 l32 l39 l4
 const LIB_CABLE = new Set('l06 l07 l10 l14 l18 l23 l25 l28 l29 l34 l36 l37 l38 l54 l60 l61 l072 l073 l074 l104 l105 l106 l107 l134 l135 l136 l140 l154 l155 l160 l161 l170 l171 l172 l174 l224 l231 l232 l256'.split(' '));
 const LIB_BARBELL = new Set('l04 l27 l29 l33 l40 l42 l50 l53 l067 l068 l088 l092 l093 l094 l096 l098 l099 l120 l121 l124 l125 l128 l129 l131 l148 l149 l153 l157 l162 l164 l175 l177 l179 l180 l181 l185 l186 l187 l188 l193 l195 l197 l211 l213 l214 l216 l217 l221 l257 l271 l272 l273 l274 l276 l277'.split(' '));
 const OVERVIEW_SESSIONS = 100; // how far back get_overview looks for when each day was last trained
+// Body weight: the app keeps one document per day, yc/body/<date> = { kg }; the latest is also the profile's weight_kg.
+// The change is worked out as on the app's Progress page: the latest against the entry nearest to 28 days before it (3 to 5 weeks back),
+// else against the oldest entry of the last 3 weeks that is at least a week old; since says which.
+const BODY_READ = 60;
+const dayNo = (d: string): number => Date.parse(d + 'T00:00:00Z') / 864e5;
+const bodyOut = (rows: { path: string; data: Json }[]): Json | null => {
+  const log = rows.map((r) => ({ date: idOf(r.path), kg: r.data && r.data.kg }))
+    .filter((e) => isDate(e.date) && typeof e.kg === 'number' && Number.isFinite(e.kg) && e.kg > 0)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  if (!log.length) return null;
+  const last = log[log.length - 1];
+  const ago = (e: { date: string }) => dayNo(last.date) - dayNo(e.date);
+  let base: { date: string; kg: number } | null = null;
+  for (const e of log) { const d = ago(e); if (d >= 21 && d <= 35 && (!base || Math.abs(d - 28) < Math.abs(ago(base) - 28))) base = e; }
+  if (!base) base = log.find((e) => ago(e) >= 7 && ago(e) < 21) || null;
+  return {
+    latest_kg: last.kg, date: last.date,
+    ...(base ? { change_kg: Math.round((last.kg - base.kg) * 10) / 10, since: base.date } : {}),
+    recent: log.filter((e) => ago(e) <= 83).slice(-12).reverse(),
+  };
+};
 const SESSIONS_BUDGET = 40000; // characters of one get_sessions answer with detail
 const STEP_SESSIONS = 60; // how far back the log is read for the step and the last weight
 const round2 = (x: number): number => Math.round(x * 100) / 100;
@@ -1655,9 +1676,9 @@ const dayResult = async (c: PlanCtx, ctx: Ctx, id: string, doc: Json, weights: J
 const TOOLS: Tool[] = [
   {
     name: 'get_overview', title: 'Get overview', annotations: RO, inputSchema: obj({}),
-    description: 'The person\'s profile, weekly schedule, training days (with last_trained), next_day (the day the app offers next, and why), the last 5 sessions and how many notes wait for an answer.',
+    description: 'The person\'s profile, body_weight (the latest logged weight and its date, the change over about 4 weeks since the date given, and up to 12 entries of the last 12 weeks, newest first), weekly schedule, training days (with last_trained), next_day (the day the app offers next, and why), the last 5 sessions and how many notes wait for an answer.',
     run: async (db) => {
-      const [root, ex, days, rows, notes] = await Promise.all([db.get('yc'), loadExercises(db), loadDays(db), db.list('yc/sessions/', { desc: true, limit: OVERVIEW_SESSIONS }), db.list('yc/notes/', { desc: true, limit: 100 })]);
+      const [root, ex, days, rows, notes, body] = await Promise.all([db.get('yc'), loadExercises(db), loadDays(db), db.list('yc/sessions/', { desc: true, limit: OVERVIEW_SESSIONS }), db.list('yc/notes/', { desc: true, limit: 100 }), db.list('yc/body/', { desc: true, limit: BODY_READ })]);
       const week = inWeek(root);
       const recent = rows.slice(0, 5);
       // oldest first, with the day each session belongs to: for last_trained and for the day the app offers next
@@ -1665,7 +1686,7 @@ const TOOLS: Tool[] = [
       const trained: Record<string, string> = {};
       logged.forEach((s) => { if (s.done && s.template) trained[s.template] = s.date; });
       return {
-        profile: profileOut(root), schedule: readSchedule(root, days), next_day: nextDay(root, days, logged, todayOf(root)),
+        profile: profileOut(root), body_weight: bodyOut(body), schedule: readSchedule(root, days), next_day: nextDay(root, days, logged, todayOf(root)),
         training_days: byOrder(days).map((id) => ({ id, name: days[id].name, kind: days[id].kind || 'Other', exercises: (days[id].items || []).length, in_week: week.has(id), last_trained: trained[id] || null })),
         recent_sessions: recent.map((r) => { const s = sessionOut(r.path, r.data, ex, days, true); return { date: s.date, label: s.label, day: s.day, exercises: s.exercises.length, sets: s.exercises.reduce((n: number, e: Json) => n + e.sets.length, 0) }; }),
         notes_waiting: notes.filter((n) => (n.data.status || 'new') === 'new' && !n.data.reply).length,

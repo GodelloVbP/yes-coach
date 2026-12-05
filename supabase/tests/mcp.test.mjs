@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHandler } from '../functions/mcp/index.ts';
 
-const USERS = { 'tok.anna.x': 'u-anna', 'tok.ben.x': 'u-ben', 'tok.cleo.x': 'u-cleo', 'tok.dina.x': 'u-dina' };
+const USERS = { 'tok.anna.x': 'u-anna', 'tok.ben.x': 'u-ben', 'tok.cleo.x': 'u-cleo', 'tok.dina.x': 'u-dina', 'tok.eve.x': 'u-eve' };
 const rows = []; // {user_id, path, data, updated_at}
 const seed = (u, path, data) => rows.push({ user_id: u, path, data, updated_at: 'x' });
 let authCalls = 0;
@@ -1366,6 +1366,40 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   ok(Array.isArray(arr.body.result.structuredContent.items), 'a list result is wrapped in an object for structuredContent');
   const bad = await rpc(T, 'tools/call', { name: 'get_plan', arguments: 'x' });
   ok(bad.body.result.isError && bad.body.result.structuredContent === undefined, 'an error has no structuredContent');
+}
+
+// ---- body weight: get_overview reads yc/body/<date> = { kg }, the latest, the change over about 4 weeks and recent entries; nothing writes it
+{
+  const A2 = 'u-anna', E = 'u-eve';
+  seed(A2, 'yc/body/' + daysAgo(40), { kg: 86 });
+  seed(A2, 'yc/body/' + daysAgo(30), { kg: 85 });
+  seed(A2, 'yc/body/' + daysAgo(2), { kg: 83.4 });
+  seed(A2, 'yc/body/' + daysAgo(1), { kg: 83 });
+  seed(A2, 'yc/body/notadate', { kg: 70 }); // not a day: left out
+  seed(A2, 'yc/body/' + daysAgo(3), { kg: 'heavy' }); // not a number: left out
+  seed('u-ben', 'yc/body/' + daysAgo(1), { kg: 99 });
+  const o = (await call('tok.anna.x', 'get_overview')).json;
+  const bw = o.body_weight;
+  ok(bw && bw.latest_kg === 83 && bw.date === daysAgo(1), 'overview: the latest weight and its date: ' + JSON.stringify(bw));
+  ok(bw.change_kg === -2 && bw.since === daysAgo(30), 'overview: the change against the entry nearest to 4 weeks before the latest: ' + JSON.stringify(bw));
+  ok(bw.recent.length === 4 && bw.recent[0].date === daysAgo(1) && bw.recent[3].kg === 86 && !JSON.stringify(bw).includes('heavy'), 'overview: recent entries newest first, bad ones left out');
+  ok(!JSON.stringify(o.body_weight).includes('99'), 'overview: no weight of another person');
+  ok((await call('tok.ben.x', 'get_overview')).json.body_weight.latest_kg === 99, 'overview: each person their own');
+  // only two weeks of entries: the change says since when
+  seed(E, 'yc', { profile: { weight_kg: 60 } });
+  seed(E, 'yc/body/' + daysAgo(15), { kg: 61.5 });
+  seed(E, 'yc/body/' + daysAgo(0), { kg: 60.2 });
+  const ev = (await call('tok.eve.x', 'get_overview')).json.body_weight;
+  ok(ev.change_kg === -1.3 && ev.since === daysAgo(15), 'overview: fewer than 3 weeks logged: the change since the oldest entry a week or more back: ' + JSON.stringify(ev));
+  rows.splice(rows.findIndex((r) => r.user_id === E && r.path === 'yc/body/' + daysAgo(15)), 1);
+  const one = (await call('tok.eve.x', 'get_overview')).json.body_weight;
+  ok(one.latest_kg === 60.2 && one.change_kg === undefined && one.since === undefined, 'overview: one recent entry: no change');
+  rows.splice(0, rows.length, ...rows.filter((r) => !(r.user_id === E && r.path.startsWith('yc/body/'))));
+  ok((await call('tok.eve.x', 'get_overview')).json.body_weight === undefined, 'overview: none logged: no body_weight');
+  const init = (await rpc('tok.anna.x', 'initialize', {})).body.result.instructions;
+  ok(/body weight/.test(init), 'the instructions say get_overview has the body weight');
+  const tools = (await rpc('tok.anna.x', 'tools/list')).body.result.tools;
+  ok(!tools.some((t) => /body|weight/.test(t.name)), 'no tool writes body weight');
 }
 
 console.log(n + ' checks passed');
