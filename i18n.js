@@ -133,7 +133,7 @@
   };
   // numbers glued to a unit ("40 kg assist × 8", "40 pin × 8", "40 kg/side × 8"): when nothing else but numbers and symbols is left,
   // the unit words are translated in place, from the same dictionary
-  const UNIT_PHRASES = ['kg of assistance', 'kg per side', 'kg total', 'kg assist', 'kg/side', 'pin', 'reps', 'rep'];
+  const UNIT_PHRASES = ['kg of assistance', 'kg per side', 'kg total', 'kg assist', 'kg/side', 'lb of assistance', 'lb per side', 'lb total', 'lb assist', 'lb/side', 'pin', 'reps', 'rep'];
   const unitRe = new RegExp('(?<![A-Za-z])(' + UNIT_PHRASES.map(esc).join('|') + ')(?![A-Za-z])', 'g');
   const withUnits = (s) => {
     const found = s.match(unitRe);

@@ -180,4 +180,17 @@ t('bodyweight under 5 reps twice: the assisted version is named', () => {
   assert.equal(S({ unit: 'bw', reps: '5 to 8', history: [two[0]] }).reason, P.REASONS.bw_up); // once is not twice
   assert.equal(S({ unit: 'bw', reps: '5 to 8', history: [two[0], H('2026-10-30', [null, null], [5, 4])] }).reason, P.REASONS.bw_up);
 });
+t('pounds: usual lb steps, and the suggestion snaps to lb', () => {
+  assert.equal(P.defaultInc({ unit: 'kg', equipment: 'Barbell', lb: true }), 5); // two 2.5 lb plates
+  assert.equal(P.defaultInc({ unit: 'kg', equipment: 'Barbell', lb: true, minPlate: 1.25 }), 2.5);
+  assert.equal(P.defaultInc({ unit: 'kg', equipment: 'Dumbbell', lb: true }), 5);
+  assert.equal(P.defaultInc({ unit: 'kg', equipment: 'Cable', lb: true }), 5);
+  assert.equal(P.defaultInc({ unit: 'assist', lb: true }), 10);
+  assert.equal(P.defaultInc({ unit: 'stack', lb: true }), 1); // a pin is a pin
+  assert.equal(P.stepFor(5, true), 2.5);
+  const up = S({ inc: 5, uw: 'lb', lb: true, history: [H('2026-11-02', [135, 135, 135], 8)] });
+  assert.equal(up.load, 140); assert.equal(up.reason, '+5 lb: all 3 sets reached 8 last time');
+  const off = S({ inc: 5, uw: 'lb', lb: true, today: '2026-12-20', history: [H('2026-11-02', [135, 135, 135], 8)] });
+  assert.equal(off.load, 122.5); // 90% of 135, to 2.5 lb
+});
 console.log('progression ok,', n, 'groups');

@@ -48,7 +48,7 @@
     return lines;
   }
 
-  /* data: { title, date (already formatted), minutes (number or null), sets, volume (kg or null),
+  /* data: { title, date (already formatted), minutes (number or null), sets, volume (in unit, or null), unit ('kg' or 'lb'; kg when left out),
              lines: [{ name, detail, sets, pr }], note, words: { time, sets, volume, pr, more, tagline } }
      opts: { weights: bool, note: bool }
      Up to 6 exercises (4 with a note) are a list with large type. More are two columns of tiles, each with the best set and the number of
@@ -93,7 +93,7 @@
       var stats = [];
       if (data.minutes != null) stats.push([duration(data.minutes), wd.time || 'Time']);
       stats.push([String(data.sets), wd.sets || 'Sets']);
-      if (opts.weights !== false && data.volume != null) stats.push([Math.round(data.volume).toLocaleString('en').replace(/,/g, ' ') + ' kg', wd.volume || 'Volume']);
+      if (opts.weights !== false && data.volume != null) stats.push([Math.round(data.volume).toLocaleString('en').replace(/,/g, ' ') + ' ' + (data.unit === 'lb' ? 'lb' : 'kg'), wd.volume || 'Volume']);
       var gap = 24, sw = (W - 2 * PAD - gap * (stats.length - 1)) / stats.length;
       stats.forEach(function (st, i) {
         var x = PAD + i * (sw + gap);
