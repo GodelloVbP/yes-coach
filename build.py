@@ -14,9 +14,16 @@ sys.path.insert(0, str(HERE / 'tools'))
 import sync_plancheck
 sync_plancheck.sync()
 # the Dutch foods' names in other languages (tools/food_i18n/<lang>.json, checked by tools/food_i18n/check.py): one small file per language, loaded only in that language
+# The US foods' names are comma lists ("Beef, brisket, raw"): when tools/food_i18n/usda_<lang>.json (checked by usda_check.py) is there, its
+# translated parts go in the same file under "useg" ({english part in lower case: translation}); the app and the connector join them (foodsearch.js localize).
+_usda_parts = {s['s'].lower() for s in json.loads((HERE / 'tools' / 'food_i18n' / 'usda_source.json').read_text())}
 for _f in sorted((HERE / 'tools' / 'food_i18n').glob('??.json')):
     _names = json.loads(_f.read_text())
-    (HERE / ('foods-names-%s.json' % _f.stem)).write_text(json.dumps({'v': 1, 'lang': _f.stem, 'names': {k: [v[0].strip(), v[1].strip()] for k, v in _names.items()}}, separators=(',', ':'), ensure_ascii=False))
+    _doc = {'v': 1, 'lang': _f.stem, 'names': {k: [v[0].strip(), v[1].strip()] for k, v in _names.items()}}
+    _seg = HERE / 'tools' / 'food_i18n' / ('usda_%s.json' % _f.stem)
+    if _seg.exists():
+        _doc['useg'] = {k.lower(): v.strip() for k, v in json.loads(_seg.read_text()).items() if isinstance(v, str) and v.strip() and k.lower() in _usda_parts}
+    (HERE / ('foods-names-%s.json' % _f.stem)).write_text(json.dumps(_doc, separators=(',', ':'), ensure_ascii=False))
 
 head = '''<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png?v=3">
@@ -32,6 +39,7 @@ head = '''<link rel="manifest" href="manifest.webmanifest">
 <style>
 body.signed-out #stick, body.signed-out #resume, body.signed-out #restbar, body.signed-out #tabs-nav { display: none !important; }
 body.signed-out { padding: 0 !important; }
+body.signed-out .wz-sticky { bottom: 0; } /* the plan built before an account: no tab bar under it */
 body.signed-out.authing main, body.signed-out:not(.authing) #auth { display: none !important; }
 body:not(.signed-out) .hm-login, body.signed-out #hm-trainrow, body.signed-out #hm-claude, body.signed-out #hm-claude-panel, body.signed-out #hm-ticket { display: none !important; }
 .auth { padding-block: 2rem 3rem; display: flex; flex-direction: column; gap: 1rem; max-width: 26rem; }

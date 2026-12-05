@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHandler } from '../functions/mcp/index.ts';
 
-const USERS = { 'tok.anna.x': 'u-anna', 'tok.ben.x': 'u-ben', 'tok.cleo.x': 'u-cleo', 'tok.dina.x': 'u-dina' };
+const USERS = { 'tok.anna.x': 'u-anna', 'tok.ben.x': 'u-ben', 'tok.cleo.x': 'u-cleo', 'tok.dina.x': 'u-dina', 'tok.eve.x': 'u-eve' };
 const rows = []; // {user_id, path, data, updated_at}
+const SITE = {}; // files of the app's site to serve instead of the real ones (a test fixture), by path
 const seed = (u, path, data) => rows.push({ user_id: u, path, data, updated_at: 'x' });
 let authCalls = 0;
 
@@ -21,6 +22,7 @@ const mock = http.createServer((req, res) => {
   req.on('data', (c) => (buf += c));
   req.on('end', () => setTimeout(() => {
     if (url.pathname.startsWith('/site/')) { // the app's own site: the food tables
+      if (SITE[url.pathname.slice(6)]) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(SITE[url.pathname.slice(6)]); }
       try { const b = readFileSync(new URL('../../' + url.pathname.slice(6), import.meta.url)); res.writeHead(200, { 'content-type': 'application/json' }); return res.end(b); } catch (e) { return send(404, {}); }
     }
     if (url.pathname === '/auth/v1/user') { authCalls += 1; return uid ? send(200, { id: uid }) : send(401, { msg: 'bad' }); }
@@ -346,9 +348,9 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
       const cooked = await search('rice cooked', 3);
       ok(/^Rijst witte gekookt/.test(cooked.results[0].name), 'cooked finds boiled and gekookt: ' + cooked.results.map((x) => x.name));
       const almond = await search('almond milk', 4);
-      ok(almond.results.length > 0 && almond.results.every((x) => /almond milk/i.test(x.name)), 'almond milk finds almond milk, not a chocolate with almonds: ' + almond.results.map((x) => x.name));
+      ok(almond.results.length > 0 && almond.results.every((x) => /almond milk|^Drink amandel-/i.test(x.name)), 'almond milk finds almond milk and the almond drinks, not a chocolate with almonds: ' + almond.results.map((x) => x.name));
       const plant = await call(T, 'search_foods', { query: 'oat milk' });
-      ok(plant.json.results.length === 0 && /save_custom_food/.test(plant.json.note), 'oat milk is not in the tables: it says so, with the way out, instead of offering porridge or cow milk: ' + plant.json.note);
+      ok(plant.json.results.length > 0 && plant.json.results.every((x) => /^Drink haver-/.test(x.name)) && /z suiker$/.test(plant.json.results[0].name), 'oat milk finds the oat drinks, unsweetened first, not porridge or cow milk: ' + plant.json.results.map((x) => x.name));
       ok((await call(T, 'search_foods', { query: 'oat milk latte' })).json.results.every((x) => /latte|coffee|koffie/i.test(x.name + ' ' + (x.english || ''))), 'but a latte with oat milk still finds the latte');
       const kept = await search('banana bread slice', 3);
       ok(/^Bananenbrood/.test(kept.results[0].name) && !kept.not_matched, 'a portion word (slice) is not a missing word');
@@ -410,6 +412,50 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   r = await search('zzzzqqqq');
   ok(r.results.length === 0 && /Nothing matched/.test(r.note), 'nothing found says so');
   ok((await call(T, 'search_foods', { query: '  ' })).err, 'empty query rejected');
+
+  // a word one letter off is read as the closest word, and the reply says so; only when nothing matched as typed
+  r = await search('chiken breast', 4);
+  ok(r.results.length > 0 && /^Kipfilet/.test(r.results[0].name) && /"chiken"/.test(r.note) && /"chicken breast"/.test(r.note) && /closest spelling/.test(r.note), 'chiken breast: the chicken fillet, and the note says which words were read: ' + r.note);
+  ok(!(await search('kipfilet', 4)).note, 'a word that is found has no spelling note');
+  // dish words and other languages' words for common foods
+  ok(/^Spaghetti bolognese/.test((await search('spaghetti bolognese', 6)).results[0].name) && (await search('spaghetti bolognese', 6)).results.some((x) => /^Saus bolognese/.test(x.name)), 'spaghetti bolognese: the dish and its parts');
+  ok((await search('Erdnussbutter', 3)).results[0].name === 'Pindakaas' && /^Frites bereid gem/.test((await search('Pommes', 3)).results[0].name), 'Erdnussbutter is peanut butter, Pommes are fries');
+  // amounts in other languages are set aside before the search
+  ok(/^Chips/.test((await search('een halve zak chips', 3)).results[0].name) && /^Tarwestokbrood/.test((await search('une demi baguette', 3)).results[0].name), 'een halve zak chips and une demi baguette are searched as chips and baguette');
+
+  // the person's language (root.settings.lang, saved by the app): the names in it are searched and shown next to the Dutch one
+  {
+    const root = rows.find((x) => x.user_id === A && x.path === 'yc').data;
+    const before = JSON.stringify(await search('beurre', 8));
+    root.settings.lang = 'fr';
+    let f = await search('beurre', 8);
+    ok(['Boter gezouten', 'Boter ongezouten'].includes(f.results[0].name) && /^Beurre/.test(f.results[0].french) && f.results.findIndex((x) => x.name === 'Boter chocolade-') > 1, 'French: "beurre" is butter, shown in French next to the Dutch name: ' + f.results.slice(0, 4).map((x) => x.french + ' / ' + x.name));
+    ok(JSON.stringify(f).length < 1.2 * Math.max(before.length, 4000), 'the French names add little to the reply: ' + JSON.stringify(f).length + ' characters');
+    f = await search('pâtes', 4);
+    ok(f.results.every((x) => /^Pâtes /.test(x.french)), 'French "pâtes": pasta, not pâté: ' + f.results.map((x) => x.french));
+    ok((await search('pâté', 2)).results.every((x) => /^Pâté /.test(x.french)), 'French "pâté": pâté');
+    f = await search('kipfilet', 3);
+    ok(f.results.length && f.results.every((x) => /poulet/i.test(x.french || '')), 'the Dutch word still works and shows the French name');
+    f = await search('deux tranches de pain', 3);
+    ok(f.results.length && /^Pain/.test(f.results[0].french), 'French amounts are set aside: ' + f.results.map((x) => x.french));
+    // a name in the person's language is enough for log_meals when it is exactly one food's name
+    seed('u-eve', 'yc', { app: 'yes-coach', settings: { tz: 'Europe/Paris', lang: 'fr' } });
+    const lg = await call('tok.eve.x', 'log_meals', { date: daysAgo(3), meals: [{ items: [{ name: 'Beurre salé', grams: 10 }] }] });
+    ok(!lg.err && lg.json.matched[0].food === 'nevo:879', 'log_meals takes the exact French name: ' + lg.text.slice(0, 200));
+    // US foods: their names are composed from the translated parts in the same file (useg)
+    root.settings.lang = 'it';
+    const it = JSON.parse(readFileSync(new URL('../../foods-names-it.json', import.meta.url), 'utf8'));
+    SITE['foods-names-it.json'] = JSON.stringify({ ...it, useg: { chicken: 'Pollo', 'broilers or fryers': 'polli da carne', breast: 'petto', 'meat only': 'solo carne', cooked: 'cotto', roasted: 'arrosto' } });
+    const fresh = createHandler({ url: base, anonKey: 'anon', publicUrl: PUB, siteUrl: base + '/site/' }); // its own copy of the files, read again
+    f = JSON.parse((await (await fresh(new Request(PUB, { method: 'POST', headers: { authorization: 'Bearer ' + T }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'search_foods', arguments: { query: 'petto di pollo arrosto', limit: 8 } } }) }))).json()).result.content[0].text);
+    ok(f.results.some((x) => x.food === 'usda:171477' && x.italian === 'Pollo, polli da carne, petto, solo carne, cotto, arrosto' && x.name === 'Chicken, broilers or fryers, breast, meat only, cooked, roasted'), 'Italian: a US food is found by its composed Italian name and shows it: ' + f.results.map((x) => x.food + ' ' + (x.italian || x.name)).join(' | '));
+    delete SITE['foods-names-it.json'];
+    // without a saved language: a word that is in no table is looked up in the other languages' names
+    delete root.settings.lang;
+    f = await search('Kräuterbutter', 3);
+    ok(f.results.length && f.results.every((x) => x.german && /Kräuterbutter/.test(x.german)) && /german name/.test(f.note), 'no language saved: a German word is found by its German name, and the note says so: ' + JSON.stringify(f).slice(0, 200));
+    ok(!(await search('kaas', 3)).results.some((x) => x.german || x.french), 'and an ordinary search shows no other language');
+  }
   const pick = async (q) => (await search(q, 1)).results[0];
   const bread = await pick('tarwebrood bruin'), egg = await pick('ei gekookt'), cheese = await pick('kaas goudse 48+'), mustard = await pick('mosterd');
   ok([bread, egg, cheese, mustard].every(Boolean) && /snee|stuk/i.test(bread.portions[0].label), 'the everyday portion of bread comes first: ' + JSON.stringify(bread.portions[0]));
@@ -1366,6 +1412,40 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   ok(Array.isArray(arr.body.result.structuredContent.items), 'a list result is wrapped in an object for structuredContent');
   const bad = await rpc(T, 'tools/call', { name: 'get_plan', arguments: 'x' });
   ok(bad.body.result.isError && bad.body.result.structuredContent === undefined, 'an error has no structuredContent');
+}
+
+// ---- body weight: get_overview reads yc/body/<date> = { kg }, the latest, the change over about 4 weeks and recent entries; nothing writes it
+{
+  const A2 = 'u-anna', E = 'u-eve';
+  seed(A2, 'yc/body/' + daysAgo(40), { kg: 86 });
+  seed(A2, 'yc/body/' + daysAgo(30), { kg: 85 });
+  seed(A2, 'yc/body/' + daysAgo(2), { kg: 83.4 });
+  seed(A2, 'yc/body/' + daysAgo(1), { kg: 83 });
+  seed(A2, 'yc/body/notadate', { kg: 70 }); // not a day: left out
+  seed(A2, 'yc/body/' + daysAgo(3), { kg: 'heavy' }); // not a number: left out
+  seed('u-ben', 'yc/body/' + daysAgo(1), { kg: 99 });
+  const o = (await call('tok.anna.x', 'get_overview')).json;
+  const bw = o.body_weight;
+  ok(bw && bw.latest_kg === 83 && bw.date === daysAgo(1), 'overview: the latest weight and its date: ' + JSON.stringify(bw));
+  ok(bw.change_kg === -2 && bw.since === daysAgo(30), 'overview: the change against the entry nearest to 4 weeks before the latest: ' + JSON.stringify(bw));
+  ok(bw.recent.length === 4 && bw.recent[0].date === daysAgo(1) && bw.recent[3].kg === 86 && !JSON.stringify(bw).includes('heavy'), 'overview: recent entries newest first, bad ones left out');
+  ok(!JSON.stringify(o.body_weight).includes('99'), 'overview: no weight of another person');
+  ok((await call('tok.ben.x', 'get_overview')).json.body_weight.latest_kg === 99, 'overview: each person their own');
+  // only two weeks of entries: the change says since when
+  seed(E, 'yc', { profile: { weight_kg: 60 } });
+  seed(E, 'yc/body/' + daysAgo(15), { kg: 61.5 });
+  seed(E, 'yc/body/' + daysAgo(0), { kg: 60.2 });
+  const ev = (await call('tok.eve.x', 'get_overview')).json.body_weight;
+  ok(ev.change_kg === -1.3 && ev.since === daysAgo(15), 'overview: fewer than 3 weeks logged: the change since the oldest entry a week or more back: ' + JSON.stringify(ev));
+  rows.splice(rows.findIndex((r) => r.user_id === E && r.path === 'yc/body/' + daysAgo(15)), 1);
+  const one = (await call('tok.eve.x', 'get_overview')).json.body_weight;
+  ok(one.latest_kg === 60.2 && one.change_kg === undefined && one.since === undefined, 'overview: one recent entry: no change');
+  rows.splice(0, rows.length, ...rows.filter((r) => !(r.user_id === E && r.path.startsWith('yc/body/'))));
+  ok((await call('tok.eve.x', 'get_overview')).json.body_weight === undefined, 'overview: none logged: no body_weight');
+  const init = (await rpc('tok.anna.x', 'initialize', {})).body.result.instructions;
+  ok(/body weight/.test(init), 'the instructions say get_overview has the body weight');
+  const tools = (await rpc('tok.anna.x', 'tools/list')).body.result.tools;
+  ok(!tools.some((t) => /body|weight/.test(t.name)), 'no tool writes body weight');
 }
 
 console.log(n + ' checks passed');

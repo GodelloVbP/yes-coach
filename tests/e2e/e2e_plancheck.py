@@ -1,5 +1,5 @@
 """The plan check on the Plan page: minutes, findings with errors first, sets per muscle, and Fix my plan only when something is plainly wrong.
-While it is new, config.js planCheckOnly names who sees it."""
+config.js planCheckOnly can still limit who sees it; the shipped list is empty, so everyone does."""
 import re, subprocess, time, datetime
 from playwright.sync_api import sync_playwright
 from harness import *
@@ -33,11 +33,11 @@ GOOD = [('a', [('squat', 3), ('bench', 3), ('row', 3)]), ('b', [('rdl', 3), ('be
 server = serve()
 try:
     with sync_playwright() as pw:
-        # 1. the shipped config names only the owner: someone else does not see it
+        # 1. the shipped config opens it to everyone (owner, 5 Dec): any account sees it
         be = Backend(); seed(be, BAD)
         def s1(page):
             to_plan(page)
-            check('not on the list: no plan check', page.locator('#plan-check').count() == 0)
+            check('open to everyone: the plan check shows', page.locator('#plan-check').count() == 1)
         errs = session(pw, be, ALICE, s1, width=390); check('no page errors (hidden)', not errs, errs)
 
         # 2. on the list: the card, errors first, Fix my plan opens the adjust screen with the findings filled in

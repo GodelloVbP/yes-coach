@@ -496,7 +496,17 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 .seg-scroll::-webkit-scrollbar { display: none; }
 .seg-scroll .seg-b { flex: none; padding-inline: 0.875rem; }
 .seg-scroll .seg-b[data-g][aria-checked="true"] { background: var(--g); color: var(--on-g); }
-.p-filters[hidden], .p-grid[hidden] { display: none; }
+.p-filters[hidden], .p-grid[hidden], #ptabs[hidden], #p-body-sec[hidden], #bw-stats[hidden], #bw-all[hidden] { display: none; }
+/* body weight: today's weight and Save on one line, the entries as rows with Edit and Delete */
+.bw-form { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem 0.75rem; }
+.bw-form .ed-f { width: 11rem; }
+.bw-form .ed-f input { font-variant-numeric: tabular-nums; }
+#bw-msg:empty, #bw-note:empty { display: none; }
+#bw-msg.bad { color: var(--ink); font-weight: 600; }
+.bw-list { list-style: none; margin: 0; padding: 0; }
+.bw-list li { display: flex; align-items: center; gap: 0 0.5rem; border-bottom: 1px solid var(--line); min-height: 44px; }
+.bw-list li .bw-d { flex: 1 1 auto; min-width: 0; }
+.bw-list li b { white-space: nowrap; margin-right: 0.25rem; font-variant-numeric: tabular-nums; }
 .prow .p-ch-per { display: block; font-size: var(--t1); font-weight: 500; opacity: 0.8; }
 .p-best { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0; }
 .p-more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--ink-soft); font-weight: 600; }
@@ -800,6 +810,7 @@ body.typing .restbar { display: none; }
 .wz-day[data-k] { border-left: 6px solid var(--g); padding-left: 10px; }
 .wz-day .ed-top { justify-content: flex-start; gap: 0.75rem; flex-wrap: wrap; }
 .wz-dayhead { display: flex; flex-wrap: nowrap !important; align-items: center; gap: 0.5rem !important; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.wz-dayhead .ed-name { flex: 0 0 auto; max-width: 60%; min-width: 0; overflow-wrap: break-word; } /* the name keeps its words and the focus takes the squeeze; a long name wraps between words, and only a word longer than its space breaks */
 .wz-dayhead .wz-focus { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wz-dayhead .wz-count { flex: none; }
 .wz-dayhead .p-caret { flex: none; width: 0.5rem; height: 0.5rem; border-color: var(--ink-soft); border-width: 0 2px 2px 0; }
@@ -1327,6 +1338,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
         <p class="hm-tag hm-free">Free, with no limits: rest timer, plates, progression, unlimited plans and history. Weights are in kg.</p>
         <div class="foot-row" id="hm-trainrow"><button class="skew pop big" type="button" id="hm-train"><span>Today's training</span></button></div>
         <div class="foot-row hm-login"><button class="skew pop big" type="button" id="hm-signup"><span>Create an account</span></button></div>
+        <div class="foot-row hm-login"><button class="skew big" type="button" id="hm-trial"><span>Build my plan first</span></button></div>
         <div class="foot-row hm-login"><button class="skew big" type="button" id="hm-login"><span>Sign in</span></button></div>
         <p class="hm-users" id="hm-users" hidden></p>
       </div>
@@ -1424,6 +1436,19 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
       </div>
       <p class="p-total" id="take">Loading your progress…</p>
       <div class="p-tiles" id="p-tiles" hidden></div>
+      <section class="p-sec blk" aria-labelledby="h-body" id="p-body-sec" hidden>
+        <div class="p-head"><h2 id="h-body">Body weight</h2></div>
+        <form class="bw-form" id="bw-form" novalidate>
+          <label class="ed-f"><span class="lab" id="bw-lab">Today's weight (kg)</span><input id="bw-kg" inputmode="decimal" autocomplete="off" placeholder="kg" aria-describedby="bw-msg"></label>
+          <button class="skew small pop" type="submit" id="bw-save"><span>Save</span></button>
+          <button class="textbtn" type="button" id="bw-cancel" hidden>Cancel</button>
+        </form>
+        <p class="note" id="bw-msg" aria-live="polite"></p>
+        <div class="p-best" id="bw-stats" hidden></div>
+        <p class="note" id="bw-note"></p>
+        <div class="chart" id="bw-chart" hidden></div>
+        <details class="p-more" id="bw-all" hidden><summary id="bw-all-sum">All entries</summary><ul class="bw-list" id="bw-list"></ul></details>
+      </section>
       <div class="p-grid" id="p-grid">
         <section class="p-sec blk" aria-labelledby="h-plist">
           <div class="p-head"><h2 id="h-plist">Your lifts</h2><span class="p-count" id="plist-count"></span></div>
@@ -1896,8 +1921,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   // ------------------------------------------------------------------ state
   const S = {
     db: null, uid: null, rootRef: null, ready: false, failed: false,
-    root: null, exercises: {}, templates: {}, sessions: {}, notes: {}, meals: {}, myfoods: {},
-    loaded: { root: false, exercises: false, templates: false, sessions: false, notes: false, weeks: false, food: false, meals: false, myfoods: false },
+    root: null, exercises: {}, templates: {}, sessions: {}, notes: {}, meals: {}, myfoods: {}, body: {},
+    loaded: { root: false, exercises: false, templates: false, sessions: false, notes: false, weeks: false, food: false, meals: false, myfoods: false, body: false },
     weeks: {}, editing: null, metric: 'load', weekStart: null,
     active: null, // {date, tpl}
     view: 'train', ptab: 'All', range: 30, picked: null, away: false, food: {}, fday: null, frange: 30, fmetric: 'kcal',
@@ -2170,6 +2195,9 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   [$('#mark'), $('#mark2')].forEach((m) => m.addEventListener('click', () => { setView('home'); window.scrollTo({ top: 0 }); }));
   // ---- Home: the logo, how many people use Yes Coach!, and what changed lately (newest first)
   const CHANGELOG = [
+    ['5 Dec 2026', "Body weight, and your plan before an account", ["Log your weight on Progress: one entry a day, a chart and the change over four weeks. About you and your protein target use the latest weight.", "On the home page, Build my plan first answers the first questions and shows your plan without an account. Make an account and that plan is yours. Nothing is sent before then.", "Day names in your first plan no longer break in the middle of a word."]],
+    ['5 Dec 2026', "Food search in every language", ["Amounts work in every language: “een halve zak chips”, “zwei Scheiben Brot”, “un demi-paquet de chips”.", "A typo still finds the food, and dishes such as spaghetti bolognese, fries or porridge find what is in them.", "French beurre finds butter first, and pâtes finds pasta, not pâté.", "Oat, soy, almond, rice and coconut drinks and soy yoghurt are found when you type oat milk, Hafermilch or lait de soja.", "In German, French, Spanish and Italian the US foods have names in your language too."]],
+    ['5 Dec 2026', "Plan check for everyone", ["The plan check, Fix my plan and the easier week are open to everyone. Fix my plan can be undone."]],
     ['4 Dec 2026', "Opens with no signal", ["If you opened the app online before, it now opens with no signal: it shows your training and keeps the sets you log until the signal is back. Online it always loads the newest version first.", "Changes made with no signal, to your plan, week, notes, settings or food, are kept on this phone and sent when the signal is back.", "Opening the link in your confirmation email signs you in. A link that was used already or has expired says so, with a button to send the email again. The new-password screen no longer gets stuck.", "Exercise search works in your language: Brust, Kreuzheben, chest and deadlift all find the right exercises, with or without accents.", "In German the app now says Training everywhere instead of mixing in Workout.", "Feedback speaks as one person, and the home page shows the app as it is now."]],
     ['4 Dec 2026', "Easier to use, on every screen", ["With a keyboard or screen reader the menu says which page you are on, every page has a heading, and Skip to content jumps past the menu.", "More contrast in light mode, bigger touch targets for the workout date, reps, weights and links, and menu labels that fit on narrow phones.", "One + Note button per exercise, for this workout or every workout. Reps, next-day labels and plan suggestions are translated as whole sentences, and the iPhone status bar follows your theme."]],
     ['4 Dec 2026', "Your unsent sets stay yours", ["Sets that are not sent yet belong to the account that logged them. Signing in as someone else on the same phone never sends them to that account.", "Sign out warns when sets are not saved yet. If you get signed out, a bar says so, and Sign in brings you back without losing them.", "Sign-in no longer hangs on a bad connection, and a wrong password offers Forgot password?"]],
@@ -2741,6 +2769,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     paintHomeLang();
     popLang(false);
     $('#hm-ticket').hidden = !window.YC_FEEDBACK;
+    paintTrialBtn();
     // the counter only shows once it is a number worth showing (userCounterMin in config.js)
     const users = $('#hm-users');
     const min = Number((window.YC_CONFIG || {}).userCounterMin);
@@ -2771,6 +2800,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   };
   $('#news-back').addEventListener('click', () => { setView('settings'); window.scrollTo({ top: 0 }); });
   $('#hm-train').addEventListener('click', () => { setView('train'); window.scrollTo({ top: 0 }); });
+  $('#hm-trial').addEventListener('click', () => openTrial());
   document.addEventListener('touchstart', () => {}, { passive: true }); // lets iOS show the :active press states
   // the pressed look of every button stays at least 160 ms, so a quick tap shows it too
   const pressedAt = new Map();
@@ -5764,8 +5794,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
 
   // A line chart that stays readable with any number of sessions: a real time axis, a dashed trend line, value labels
   // only on the latest and the best point, and one touch area that snaps to the nearest session.
-  const lineChart = (box, pts, { name, lower, tip }) => {
-    if (!d3.select) return later(lineChart, box, pts, { name, lower, tip });
+  const lineChart = (box, pts, { name, lower, tip, nobest }) => {
+    if (!d3.select) return later(lineChart, box, pts, { name, lower, tip, nobest });
     const H = 230, mt = 28, mb = 26, mr = 12;
     const svg = chartSvg(box, H, [name].concat(pts.map((p) => 'On ' + fmtDay(parse(p.date)) + ': ' + p.label)).join('; '));
     const W = Math.max(box.clientWidth, 260);
@@ -5796,7 +5826,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const last = pts[n - 1];
     const best = pts.reduce((a, c) => ((lower ? c.top < a.top : c.top > a.top) ? c : a));
     const labels = [last];
-    if (best !== last && Math.abs(at(best) - at(last)) > measure(svg.node(), [best.label, last.label]) + 12) labels.push(best);
+    if (!nobest && best !== last && Math.abs(at(best) - at(last)) > measure(svg.node(), [best.label, last.label]) + 12) labels.push(best);
     svg.append('g').selectAll('text').data(labels).join('text').attr('class', 'val-lab').attr('x', at).attr('y', (p) => y(p.top) - 10)
       .attr('text-anchor', (p) => anchorAt(svg, at(p), p.label, 0, W)).text((p) => p.label);
     const focus = svg.append('g').attr('class', 'focus').attr('pointer-events', 'none').style('display', 'none');
@@ -5934,11 +5964,13 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (S.view !== 'progress') return;
     paintRange();
     if (!(S.loaded.sessions && S.loaded.exercises)) { $('#take').textContent = 'Loading your progress…'; return; }
+    renderBody();
     const rows = flatten();
     paintPtabs(rows);
     // before the first logged set there is one message and nothing to filter or chart
     const none = !rows.some(isWork);
-    $('.p-filters').hidden = none;
+    $('.p-filters').hidden = none && !bodyLog().length; // body weight alone still has a period to pick, but no body parts
+    $('#ptabs').hidden = none;
     $('#p-grid').hidden = none;
     if (none) { const t = $('#p-tiles'); t.replaceChildren(); t.hidden = true; $('#take').textContent = 'Nothing logged yet. Progress shows up after your first ticked set.'; return; }
     const lifts = progressRows(rangeFrom());
@@ -5948,6 +5980,116 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     drawMuscles();
     drawTables(rows);
   };
+  // ---- body weight: yc/body/<date> = { kg }, one per day, kg only (the app has no pounds). Logging is where About you gets its weight:
+  // the latest entry is written to root.profile.weight_kg, so food targets, protein per kg and the text for an AI use it, and a weight typed in About you is today's entry.
+  const BODY_MIN = 25, BODY_MAX = 400;
+  const bodyRef = (date) => S.rootRef.collection('body').doc(date);
+  const bodyLog = () => Object.entries(S.body || {}).filter(([d, b]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && b && typeof b.kg === 'number' && Number.isFinite(b.kg) && b.kg > 0)
+    .map(([date, b]) => ({ date, kg: b.kg })).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  // a typed weight: comma or dot, one decimal, 25 to 400 kg; NaN when it is not one
+  const bodyKg = (v) => { const t = String(v == null ? '' : v).trim().replace(',', '.'); if (!/^\d+(\.\d*)?$/.test(t)) return NaN; const n = Math.round(Number(t) * 10) / 10; return n >= BODY_MIN && n <= BODY_MAX ? n : NaN; };
+  // the change over about 4 weeks: the latest against the entry nearest to 28 days before it, 3 to 5 weeks back; with none there, against the oldest
+  // entry of the last 3 weeks that is at least a week old (and it says since when). The connector works it out the same way.
+  const bodyTrend = (log = bodyLog()) => {
+    if (!log.length) return null;
+    const last = log[log.length - 1];
+    const ago = (e) => dayNum(last.date) - dayNum(e.date);
+    let base = null;
+    log.forEach((e) => { const d = ago(e); if (d >= 21 && d <= 35 && (!base || Math.abs(d - 28) < Math.abs(ago(base) - 28))) base = e; });
+    const four = !!base;
+    if (!base) base = log.find((e) => ago(e) >= 7 && ago(e) < 21) || null;
+    return { last, base, four, change: base ? Math.round((last.kg - base.kg) * 10) / 10 : null };
+  };
+  // the latest entry stands in About you; with no entries left, the weight there stays as it was
+  const bodyToProfile = () => {
+    const log = bodyLog();
+    if (!log.length || !S.rootRef) return;
+    const kg = log[log.length - 1].kg;
+    if (Number(profile().weight_kg) === kg) return;
+    saveRoot({ profile: Object.assign({}, profile(), { weight_kg: kg }) }).catch(() => {});
+  };
+  const saveBody = (date, kg) => {
+    S.body[date] = { kg };
+    bodyRef(date).set({ kg }).catch(() => showToast('Not saved. Check your connection.', null));
+    bodyToProfile();
+    renderBody();
+  };
+  const removeBody = (date) => {
+    const was = S.body[date];
+    if (!was) return;
+    delete S.body[date];
+    bodyRef(date).delete().catch(() => showToast('Not removed. Check your connection.', null));
+    bodyToProfile();
+    renderBody();
+    showToast('Weight of ' + dm(date) + ' removed.', () => saveBody(date, was.kg));
+  };
+  // About you: a weight the person changes there is today's entry too (called before the profile is saved)
+  const logProfileWeight = (p) => {
+    const kg = bodyKg(p && p.weight_kg);
+    if (!Number.isFinite(kg) || !S.rootRef || kg === bodyKg(profile().weight_kg)) return;
+    const log = bodyLog();
+    if (log.length && log[log.length - 1].kg === kg && log[log.length - 1].date === today()) return;
+    S.body[today()] = { kg };
+    bodyRef(today()).set({ kg }).catch(() => {});
+  };
+  let bwEdit = null; // the date being edited; null: today
+  let bwDirty = false; // typed in and not saved: a sync does not overwrite it
+  const bwSay = (msg, bad) => { const m = $('#bw-msg'); m.textContent = msg; m.classList.toggle('bad', !!bad); };
+  const bwMode = (date) => {
+    bwEdit = date && date !== today() ? date : null;
+    bwDirty = false;
+    $('#bw-lab').textContent = bwEdit ? 'Weight on ' + fmtLong(parse(bwEdit)) + ' (kg)' : 'Today\'s weight (kg)';
+    $('#bw-cancel').hidden = !bwEdit;
+    const cur = S.body[bwEdit || today()];
+    $('#bw-kg').value = cur && typeof cur.kg === 'number' ? num(cur.kg) : '';
+  };
+  const renderBody = () => {
+    const sec = $('#p-body-sec');
+    if (!S.loaded.body || !S.rootRef) { sec.hidden = true; return; }
+    sec.hidden = false;
+    if (bwEdit && !S.body[bwEdit]) bwMode(null); // the entry being edited was removed elsewhere
+    if (!bwDirty && document.activeElement !== $('#bw-kg')) bwMode(bwEdit);
+    const log = bodyLog();
+    const stats = $('#bw-stats');
+    const box = $('#bw-chart');
+    const note = $('#bw-note');
+    stats.replaceChildren();
+    box.replaceChildren();
+    note.textContent = '';
+    $('#bw-all').hidden = !log.length;
+    if (!log.length) { stats.hidden = true; box.hidden = true; note.textContent = 'Log your weight here to see how it changes.'; $('#bw-list').replaceChildren(); return; }
+    const tr = bodyTrend(log);
+    const stat = (big, label) => { const w = h('span', 'p-st'); const b = h('b', '', big); b.append(h('small', '', 'kg')); w.append(b, h('span', '', label)); stats.append(w); };
+    stat(num(tr.last.kg), tr.last.date === today() ? 'Today' : 'Latest, ' + dm(tr.last.date));
+    if (tr.base) stat(signed(tr.change), tr.four ? 'Past 4 weeks' : 'Since ' + dm(tr.base.date));
+    stats.hidden = false;
+    const from = rangeFrom();
+    const pts = log.filter((e) => !from || e.date >= from).map((e) => ({ date: e.date, top: e.kg, label: num(e.kg) + ' kg' }));
+    box.hidden = pts.length < 2;
+    if (pts.length < 2) note.textContent = pts.length ? 'One entry in this period. A chart needs two.' : 'No entries in this period.';
+    else lineChart(box, pts, { name: 'Body weight', nobest: true, tip: (p) => [{ text: num(p.top) + ' kg' }] });
+    $('#bw-all-sum').textContent = 'All entries (' + log.length + ')';
+    $('#bw-list').replaceChildren(...log.slice(-120).reverse().map((e) => {
+      const li = h('li');
+      li.dataset.date = e.date;
+      li.append(h('span', 'bw-d', fmtLong(parse(e.date))), h('b', '', num(e.kg) + ' kg'),
+        plainBtn('textbtn bw-edit', 'Edit', 'Edit the weight of ' + dm(e.date), () => { bwMode(e.date); bwSay(''); const i = $('#bw-kg'); i.focus(); i.select(); }),
+        plainBtn('textbtn bw-del', 'Delete', 'Delete the weight of ' + dm(e.date), () => { if (bwEdit === e.date) bwMode(null); removeBody(e.date); }));
+      return li;
+    }));
+  };
+  $('#bw-kg').addEventListener('input', () => { bwDirty = true; bwSay(''); });
+  $('#bw-cancel').addEventListener('click', () => { bwMode(null); bwSay(''); renderBody(); });
+  $('#bw-form').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    if (!S.rootRef) return;
+    const kg = bodyKg($('#bw-kg').value);
+    if (!Number.isFinite(kg)) { bwSay('Enter a weight between ' + BODY_MIN + ' and ' + BODY_MAX + ' kg.', true); $('#bw-kg').focus(); return; }
+    const date = bwEdit || today();
+    saveBody(date, kg);
+    bwMode(null);
+    bwSay(date === today() ? 'Saved for today.' : 'Saved for ' + dm(date) + '.');
+  });
   // ---- hard sets per muscle per week from what you logged: the counting of the plan check (plancheck.js), a set is 1 for the muscles it mainly trains and 0.5 for the ones it helps; warm-ups are left out
   const drawMuscles = () => {
     const PC = window.YC_PLANCHECK;
@@ -6843,16 +6985,15 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const items = [];
     const srcs = new Set();
     let portie = null;
+    const localFood = (it) => (loc && loc.names && window.YC_FOODSEARCH ? window.YC_FOODSEARCH.localize(it, loc) : it);
     docs.filter(Boolean).forEach((d) => {
       if (d.src === 'portie') { portie = d.p; return; }
       srcs.add(d.src);
       if (d.src === 'nevo') d.foods.forEach(([ref, nl, en, syn, g, kcal, p, c, f, unit, sug, fib]) => {
-        const it = { src: 'nevo', ref, name: nl, alt: en, type: d.groups[g], kcal, p, c, f, unit, sug, fib, w: wordsOf(nl), wsyn: wordsOf(syn), w2: wordsOf(en) };
-        const l = loc && loc.names && loc.names[ref];
-        if (l) { it.loc = l[0]; it.w3 = wordsOf(l[0].replace(/(\p{L})-(\p{L})/gu, '$1$2')); it.wsyn3 = wordsOf(l[1] || ''); it.l3 = loc.lang; }
-        items.push(it);
+        items.push(localFood({ src: 'nevo', ref, name: nl, alt: en, type: d.groups[g], kcal, p, c, f, unit, sug, fib, w: wordsOf(nl), wsyn: wordsOf(syn), w2: wordsOf(en) }));
       });
-      else d.foods.forEach(([ref, name, g, kcal, p, c, f, sug, fib]) => items.push({ src: 'usda', ref, name, alt: '', type: d.groups[g], kcal, p, c, f, unit: 'g', sug, fib, w: wordsOf(name), wsyn: [], w2: [] }));
+      // a US name is its parts, each translated (loc.useg), joined again: "Beef, brisket, raw" is "Bœuf, poitrine, cru"
+      else d.foods.forEach(([ref, name, g, kcal, p, c, f, sug, fib]) => items.push(localFood({ src: 'usda', ref, name, alt: '', type: d.groups[g], kcal, p, c, f, unit: 'g', sug, fib, w: wordsOf(name), wsyn: [], w2: [] })));
     });
     items.forEach(shortName);
     items.forEach((it) => {
@@ -6915,7 +7056,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   };
   // { leaders: the foods, the almost-identical ones folded behind the best, missing: words no food had, plant, amount }
   const searchFoods = (q) => {
-    if (!FS || !FDB) return { leaders: [], missing: [], plant: null, amount: null };
+    if (!FS || !FDB) return { leaders: [], missing: [], plant: null, amount: null, fixed: null };
     const r = FS.search(FDB, q, { limit: 40 });
     // foods that only differ in how the table describes them ("Ei kippen- rauw gem", "Ei kippen- scharrel rauw") are one choice: the best ranked leads, the rest wait behind it
     const leaders = [];
@@ -6927,7 +7068,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     });
     // what was said with the food ("half a bag of crisps") becomes the amount the card opens with
     if (r.amount) leaders.forEach((l) => { l.amt = FS.amountFor(FDB, l.it, r.amount); });
-    return { leaders, missing: r.missing, plant: r.plant, amount: r.amount };
+    return { leaders, missing: r.missing, plant: r.plant, amount: r.amount, fixed: r.fixed };
   };
   // the same food for a person: same name stem and the same numbers per 100 g or ml (within 5%), so there is nothing to choose between them
   const stemOf = (it) => (it.stem != null ? it.stem : (it.stem = wordsOf(it.name).slice(0, it.src === 'usda' ? 2 : 1).join(' ')));
@@ -7489,6 +7630,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     }
     // the words no food had: these foods are close, not exact
     if (db.length && found.missing.length) box.insertBefore(h('p', 'fd-state fd-missing', T('Not matched: {0}').replace('{0}', found.missing.join(', '))), box.querySelector('.fd-hit:not(.fd-meal)'));
+    // a word one letter off ("chiken") was read as the closest word in the names: say which, so a wrong guess is seen
+    else if (db.length && found.fixed) box.insertBefore(h('p', 'fd-state fd-missing fd-fixed', T('Showing foods for “{0}”').replace('{0}', found.fixed.q)), box.querySelector('.fd-hit:not(.fd-meal)'));
     if (!db.length && found.plant && !meals.length && !remembered.length && !mine.length) box.append(h('p', 'fd-state', T('Plant versions of milk and yoghurt are not in the tables.')));
     else if (!db.length && !meals.length && !remembered.length && !mine.length) box.append(h('p', 'fd-state', 'No food found for “' + q.trim() + '”'));
     ownRows(box, q, true);
@@ -7751,6 +7894,15 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       if (tg.kcal || tg.protein) out.push('- Targets: ' + [tg.kcal ? tg.kcal + ' kcal' : '', tg.protein ? tg.protein + ' g protein' : ''].filter(Boolean).join(', ') + ' a day.');
       out.push('');
     }
+    const blog = bodyLog();
+    if (blog.length) {
+      const tr = bodyTrend(blog);
+      out.push('## Body weight', '');
+      out.push('- Latest ' + num(tr.last.kg) + ' kg on ' + tr.last.date + (tr.base ? '; ' + (tr.change > 0 ? '+' : '') + num(tr.change) + ' kg since ' + tr.base.date + (tr.four ? ' (about 4 weeks)' : '') : '') + '.');
+      const recent = blog.filter((e) => e.date >= addDays(today(), -83)).slice(-30);
+      if (recent.length > 1) out.push('- Logged weights, past 12 weeks, oldest first: ' + recent.map((e) => e.date + ' ' + num(e.kg)).join(', ') + ' (kg).');
+      out.push('');
+    }
     const pr = progressRows('').filter((r) => r.sessions >= 2);
     if (pr.length) {
       const recent = new Map(progressRows(addDays(today(), -91)).map((r) => [r.id, r]));
@@ -7940,7 +8092,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   $('#ex-csv').addEventListener('click', async () => flash($('#ex-state'), await download(exportName('csv'), buildCsv())));
   $('#ex-json').addEventListener('click', () => {
     const strip = (m) => { const o = {}; Object.keys(m).forEach((k) => { const d = Object.assign({}, m[k]); delete d._local; o[k] = d; }); return o; };
-    const backup = { app: 'yes-coach', schema: 1, exported_at: new Date().toISOString(), root: S.root, exercises: S.exercises, templates: S.templates, sessions: strip(S.sessions), notes: S.notes, weeks: S.weeks, food: S.food, meals: S.meals, myfoods: S.myfoods };
+    const backup = { app: 'yes-coach', schema: 1, exported_at: new Date().toISOString(), root: S.root, exercises: S.exercises, templates: S.templates, sessions: strip(S.sessions), notes: S.notes, weeks: S.weeks, food: S.food, meals: S.meals, myfoods: S.myfoods, body: S.body };
     download(exportName('json'), JSON.stringify(backup, null, 1)).then((m) => flash($('#bk-state'), m));
   });
 
@@ -8617,6 +8769,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       // match each new day to a current one by name, then by place; the rest become new days
       const ids = matchDays(plan.days);
       const slots = slotsOf(ids.map((id, i) => id || 'new:' + i)).order; // before the new days get their ids
+      const tplBefore = clone(S.templates); // for Undo: the days as they were, and which ones are new
       for (const [i, d] of plan.days.entries()) {
         // a target that did not change keeps its date, so the next-weight rule keeps working from the log
         const was = ids[i] && S.templates[ids[i]] ? S.templates[ids[i]].items || [] : [];
@@ -8637,6 +8790,15 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
         : { enabled: true, mode: 'rotation', days: [...wd].sort((a, b) => WEEKDAYS.indexOf(a) - WEEKDAYS.indexOf(b)), rotation: slots.map((k) => ids[k]), per_week: before && before.per_week && [...(before.days || [])].sort().join() === [...wd].sort().join() ? before.per_week : wd.length };
       W.before = before;
       await saveRoot(Object.assign({ schedule: sched }, before ? { schedule_before: before } : {}));
+      // Undo puts every day it touched back as it was, removes the days it added, and restores the week
+      const touched = [...new Set(ids)];
+      W.undoAdjust = async () => {
+        for (const id of touched) {
+          if (tplBefore[id]) { S.templates[id] = tplBefore[id]; await S.rootRef.collection('templates').doc(id).set(tplBefore[id]); }
+          else { delete S.templates[id]; await S.rootRef.collection('templates').doc(id).delete(); }
+        }
+        await saveRoot({ schedule: before });
+      };
       return;
     }
     const ts = templatesSorted();
@@ -8657,6 +8819,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     }
     const prev = S.root && S.root.schedule && S.root.schedule.enabled && !W.before ? clone(S.root.schedule) : null;
     if (prev) W.before = prev;
+    logProfileWeight(W.profile);
     await saveRoot(Object.assign({ schedule: { enabled: true, mode: 'rotation', days: [...plan.weekdays].sort((a, b) => WEEKDAYS.indexOf(a) - WEEKDAYS.indexOf(b)), rotation: ids, per_week: plan.weekdays.length }, profile: W.profile, intro_seen: true }, S.root && S.root.intro_seen ? {} : { ask_cal: true }, prev ? { schedule_before: prev } : {}));
     await saveHistory(rows, exIds, step);
   };
@@ -8699,6 +8862,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   const hashText = (t) => { let x = 5381; for (let i = 0; i < t.length; i += 1) x = ((x << 5) + x + t.charCodeAt(i)) | 0; return x; };
   const saveDraft = () => {
     if (!W || W.adjust) return;
+    if (W.trial) { saveTrial(true); return; }
     const keep = !W.file && ['preview', 'manual'].includes(W.step);
     const pr = {};
     ['days_per_week', 'where', 'experience', 'session_length'].forEach((k) => { if (W.profile[k] != null) pr[k] = W.profile[k]; });
@@ -8726,6 +8890,74 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     window.scrollTo({ top: 0 });
   };
   const closeWizard = () => { W = null; S.wiz = false; dropDraft(); renderTrain(); window.scrollTo({ top: 0 }); };
+  // ---- Build my plan first (web, signed out): the same questions and the same plan, made in this browser with no account. Nothing is sent:
+  // the answers and the plan are kept in localStorage (yc-trial), so a reload or a later visit on this device keeps them. After sign-up or
+  // sign-in on this device, an account with no training days takes them as its plan (adoptTrial); an account with a plan keeps its own.
+  const TRIAL = 'yc-trial';
+  const TRIAL_OK = { days_per_week: [2, 3, 4, 5, 6], where: ['gym', 'home', 'bodyweight'], experience: ['new', 'some', 'years'], session_length: ['short', 'medium', 'long'] };
+  const readTrial = () => { try { const d = JSON.parse(localStorage.getItem(TRIAL) || 'null'); return d && typeof d === 'object' && !Array.isArray(d) ? d : null; } catch (e) { return null; } };
+  const dropTrial = () => { try { localStorage.removeItem(TRIAL); } catch (e) { /* nothing kept */ } };
+  const saveTrial = (open) => {
+    const pr = {};
+    Object.keys(TRIAL_OK).forEach((k) => { if (W.profile[k] != null) pr[k] = W.profile[k]; });
+    const plan = W.plan ? { summary: W.plan.summary, weekdays: W.plan.weekdays, days: W.plan.days } : null;
+    try { localStorage.setItem(TRIAL, JSON.stringify({ v: 1, open, q: W.q, step: W.step === 'preview' && plan ? 'preview' : 'start', profile: pr, plan })); } catch (e) { /* private mode: kept until the page closes */ }
+  };
+  // a start screen from what was kept; only answers the questions offer are taken
+  const trialWizard = (d) => {
+    const w = { trial: true, adjust: false, local: true, q: Math.min(2, Math.max(0, Number(d.q) || 0)), imp: false, ask: '', fix: null, start: 0, step: 'start', src: 'none', file: null, rows: null, plan: null, chat: [], msg: '', profile: {}, notes: '' };
+    Object.entries(TRIAL_OK).forEach(([k, ok]) => { if (d.profile && ok.includes(d.profile[k])) w.profile[k] = d.profile[k]; });
+    return w;
+  };
+  const openTrial = () => {
+    const d = readTrial() || {};
+    W = trialWizard(d);
+    if (d.plan) {
+      try { W.plan = cleanPlan(d.plan); } catch (e) { W.plan = null; } // its weekdays turn to start today
+      if (W.plan && d.step === 'preview') W.step = 'preview';
+    }
+    S.wiz = false;
+    setView('train');
+    ['#train-loading', '#pickday', '#session'].forEach((x) => { $(x).hidden = true; });
+    $('#intro').hidden = false;
+    renderWizard(true);
+    window.scrollTo({ top: 0 });
+  };
+  const closeTrial = () => {
+    if (W && W.trial) { saveTrial(false); W = null; }
+    $('#intro').hidden = true;
+    setView('home');
+    window.scrollTo({ top: 0 });
+  };
+  const paintTrialBtn = () => {
+    const b = $('#hm-trial');
+    b.closest('.foot-row').hidden = !window.YC_WEB;
+    const d = readTrial();
+    b.firstChild.textContent = d && d.plan ? 'See my plan' : 'Build my plan first';
+  };
+  if (window.YC_WEB) {
+    window.YC_HOME = closeTrial; // Back to the home page on the sign-in form
+    // signed in: the visitor's screen goes; the account's own data decides what shows next
+    window.addEventListener('yc-start', () => { if (W && W.trial) { W = null; $('#intro').hidden = true; $('#train-loading').hidden = false; } });
+  }
+  // After sign-up or sign-in: a plan built before the account is saved as its plan when it has no training days yet, and then forgotten here.
+  // Judged on the server's rows only (an empty copy while the line is slow is not a new account).
+  let trialChecked = false;
+  const adoptTrial = () => {
+    if (trialChecked || !window.YC_WEB || (window.YC_SYNCED && !window.YC_SYNCED())) return;
+    trialChecked = true;
+    const d = readTrial();
+    if (!d) return;
+    dropTrial();
+    if (W && W.trial) { W = null; S.wiz = false; }
+    if (templatesSorted().length || !d.plan) return;
+    W = Object.assign(trialWizard(d), { trial: false });
+    W.profile = Object.assign({}, profile(), W.profile);
+    try { W.plan = cleanPlan(d.plan); } catch (e) { W.plan = null; }
+    if (!W.plan) { W = null; return; }
+    S.wiz = true;
+    saveAndClose();
+  };
   const chipRow = (label, opts, value, onPick) => {
     const box = h('div', 'wz-q');
     const row = h('div', 'sm-days');
@@ -8772,7 +9004,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       wizStep('saving', 'Saving your history…');
       const exIds = await resolveHistory(W.rows, {});
       const n = await saveHistory(W.rows, exIds, (i, total) => { const m = $('#wiz .wz-msg'); if (m) m.textContent = 'Saving your history: ' + i + ' of ' + total + ' workouts…'; });
-      if (!(S.root && S.root.intro_seen)) await saveRoot({ profile: W.profile, intro_seen: true, ask_cal: true });
+      if (!(S.root && S.root.intro_seen)) { logProfileWeight(W.profile); await saveRoot({ profile: W.profile, intro_seen: true, ask_cal: true }); }
       closeWizard();
       showToast('Imported ' + plural(n, 'workout') + '.', null);
     } catch (e) {
@@ -8814,8 +9046,10 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       const first = W.adjust ? '' : W.plan.days[0].name + ' is up first ' + (W.start ? 'tomorrow' : 'today') + '.';
       const before = W.before;
       const adj = W.adjust;
+      const undoAdj = W.undoAdjust;
+      W.undoAdjust = null;
       closeWizard();
-      if (adj) { goPlan('list'); showToast('Plan updated.', null); return; }
+      if (adj) { goPlan('list'); showToast('Plan updated.', undoAdj ? () => { undoAdj().then(() => { renderEditor(); renderTrain(); }, () => showToast('The undo was not saved. Check your connection.', null)); } : null); return; }
       showToast('Plan saved. ' + first, before ? () => { saveRoot({ schedule: before }); renderTrain(); } : null);
     } catch (e) {
       W.failed = 'save';
@@ -8845,7 +9079,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     W.shown = shown;
     saveDraft();
     box.replaceChildren();
-    $('#h-intro').textContent = { manual: 'Ask your AI', start: W.adjust ? 'Adjust my plan' : S.root && S.root.intro_seen ? 'Build my plan' : 'Welcome to Yes Coach!', busy: 'Your plan', saving: 'Your plan', error: 'That did not work', preview: 'Your plan' }[W.step];
+    $('#h-intro').textContent = { manual: 'Ask your AI', start: W.adjust ? 'Adjust my plan' : W.trial || (S.root && S.root.intro_seen) ? 'Build my plan' : 'Welcome to Yes Coach!', busy: 'Your plan', saving: 'Your plan', error: 'That did not work', preview: 'Your plan' }[W.step];
     const p = W.profile;
     if (W.step === 'start' && W.adjust) {
       const who = window.YC_WEB ? 'Your AI' : 'Claude';
@@ -8893,12 +9127,12 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       return;
     }
     if (W.step === 'start') {
-      const skip = () => { if (!(S.root && S.root.intro_seen)) saveRoot({ profile: W.profile, intro_seen: true, ask_cal: true }); closeWizard(); };
+      const skip = () => { if (!(S.root && S.root.intro_seen)) { logProfileWeight(W.profile); saveRoot({ profile: W.profile, intro_seen: true, ask_cal: true }); } closeWizard(); };
       const top = h('div', 'wz-top');
       const dots = h('div', 'wz-dots');
       dots.setAttribute('aria-hidden', 'true');
       if (!W.imp) [0, 1, 2].forEach((i) => dots.append(h('span', i <= W.q ? 'on' : '')));
-      top.append(dots, plainBtn('textbtn wz-skip', S.wiz ? 'Cancel' : 'I will build my own', null, skip));
+      top.append(dots, W.trial ? plainBtn('textbtn wz-skip', 'Back to the home page', null, closeTrial) : plainBtn('textbtn wz-skip', S.wiz ? 'Cancel' : 'I will build my own', null, skip));
       box.append(top);
       if (W.imp) {
         // coming from another app: the history answers the questions
@@ -8979,7 +9213,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       fr.append(go);
       if (W.q > 0) fr.append(backBtn('Back', () => { W.q -= 1; renderWizard(true); }));
       box.append(fr);
-      if (W.q === 0) {
+      if (W.trial) box.append(h('p', 'note', 'No account needed. Your answers stay in this browser.'));
+      else if (W.q === 0) {
         const imp = plainBtn('textbtn wz-implink', 'Coming from Strong, Hevy or FitNotes? Import your history', null, () => { W.imp = true; renderWizard(true); });
         imp.id = 'wz-import';
         box.append(imp);
@@ -9107,7 +9342,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
         renderWizard(true);
       }));
     }
-    if (!W.adjust) {
+    if (W.trial) box.append(h('p', 'note', 'Training days: ' + plan.weekdays.join(', ') + '.')); // the first workout is the day the account starts
+    else if (!W.adjust) {
       box.append(chipRow('First workout', [[0, 'Today'], [1, 'Tomorrow']], W.start || 0, (v) => {
         if ((W.start || 0) === v) return;
         W.start = v;
@@ -9168,6 +9404,21 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       const a = h('a', 'link', 'How to connect');
       a.href = 'connect.html';
       ai.append(h('p', 'note', 'Using Claude? Connect it once to change your plan and log food without copying.'), a);
+    }
+    if (W.trial) {
+      // no account yet: keep it by making one (the same form and check as Create an account), or change the answers
+      box.append(h('p', 'note', 'Kept in this browser only, until you create an account.'));
+      const keep = btn('skew pop big', 'Create an account to keep it');
+      keep.id = 'wz-keep';
+      keep.addEventListener('click', () => { saveTrial(true); if (window.YC_OPEN_AUTH) window.YC_OPEN_AUTH('up'); });
+      const fr = h('div', 'foot-row wz-sticky');
+      const again = backBtn('Change my answers', () => wizStep('start'));
+      again.id = 'wz-change';
+      fr.append(keep, again);
+      const home = plainBtn('textbtn', 'Back to the home page', null, closeTrial);
+      home.id = 'wz-home';
+      box.append(fr, home);
+      return;
     }
     box.append(ai);
     const start = btn('skew ' + (lost ? '' : 'pop ') + 'big', W.adjust ? 'Apply changes' : 'Start training');
@@ -11164,7 +11415,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   $('#toast-x').addEventListener('click', hideToast);
 
   // ------------------------------------------------------------------ restore a backup: adds what is missing, never overwrites
-  const KINDS_RESTORE = ['exercises', 'templates', 'notes', 'weeks', 'food', 'meals', 'myfoods'];
+  const KINDS_RESTORE = ['exercises', 'templates', 'notes', 'weeks', 'food', 'meals', 'myfoods', 'body'];
   let restorePlan = null;
   const planRestore = (bk) => {
     const plan = { docs: [], sessions: [], sessionSets: [], counts: {} };
@@ -11228,11 +11479,11 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (msg) box.append(h('p', 'note sm-msg', msg));
     if (!plan) return;
     const c = plan.counts;
-    const adds = c.sessions + c.sets + c.exercises + c.templates + c.notes + c.weeks + c.root + (c.food || 0) + (c.foodEntries || 0) + (c.meals || 0) + (c.myfoods || 0);
+    const adds = c.sessions + c.sets + c.exercises + c.templates + c.notes + c.weeks + c.root + (c.food || 0) + (c.foodEntries || 0) + (c.meals || 0) + (c.myfoods || 0) + (c.body || 0);
     const planChange = plan.days.length + (plan.schedule ? 1 : 0);
     if (!adds && !planChange) { box.append(h('p', 'note', 'Nothing to restore. This backup is already here.')); return; }
-    const parts = [[c.sessions, 'workout'], [c.sets, 'set', ' in existing workouts'], [c.exercises, 'exercise'], [c.templates, 'training day'], [c.notes, 'note'], [c.weeks, 'week plan'], [c.food || 0, 'day', ' of food'], [c.meals || 0, 'saved meal'], [c.myfoods || 0, 'remembered food'], [c.foodEntries || 0, 'food entry', ' in existing days'], [c.root, 'setting']]
-      .filter(([n]) => n).map(([n, w, tail]) => (w === 'food entry' ? n + (n === 1 ? ' food entry' : ' food entries') : plural(n, w)) + (tail || ''));
+    const parts = [[c.sessions, 'workout'], [c.sets, 'set', ' in existing workouts'], [c.exercises, 'exercise'], [c.templates, 'training day'], [c.notes, 'note'], [c.weeks, 'week plan'], [c.food || 0, 'day', ' of food'], [c.meals || 0, 'saved meal'], [c.myfoods || 0, 'remembered food'], [c.body || 0, 'weight entry'], [c.foodEntries || 0, 'food entry', ' in existing days'], [c.root, 'setting']]
+      .filter(([n]) => n).map(([n, w, tail]) => (/ entry$/.test(w) ? plural(n, w, w.replace(/y$/, 'ies')) : plural(n, w)) + (tail || ''));
     if (adds) box.append(h('p', '', 'This backup adds: ' + parts.join(', ') + '.'));
     let withPlan = null;
     if (planChange) {
@@ -11355,7 +11606,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const save = () => {
       clearTimeout(meTimer);
       $('#me-state').textContent = 'Saving…';
-      meTimer = setTimeout(() => { saveRoot({ profile: readProfile(meF) }).then(() => { $('#me-state').textContent = 'Saved'; }); paintExport(); paintImport(); }, 600);
+      meTimer = setTimeout(() => { const pr = readProfile(meF); logProfileWeight(pr); saveRoot({ profile: pr }).then(() => { $('#me-state').textContent = 'Saved'; }); paintExport(); paintImport(); }, 600);
     };
     PROFILE.forEach((d) => meF[d.key] && meF[d.key].addEventListener(d.opts ? 'change' : 'input', save));
   };
@@ -11377,7 +11628,9 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     let tz = '';
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { tz = ''; }
     const st = S.root.settings || {};
-    const patch = { settings: Object.assign({}, st, tz ? { tz } : {}) };
+    // and the app's language, so a connected AI searches and shows the foods' names in it too
+    const lang = window.YC_I18N ? window.YC_I18N.current() : '';
+    const patch = { settings: Object.assign({}, st, tz ? { tz } : {}, lang ? { lang } : {}) };
     migratePerWeek(patch);
     const sd = scheduleDays(patch.schedule || S.root.schedule);
     if (sd && Number(profile().days_per_week) !== sd) patch.profile = Object.assign({}, profile(), { days_per_week: sd });
@@ -11394,6 +11647,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     S.ready = Object.values(S.loaded).every(Boolean);
     if (!S.ready) return;
     if (!resumed) { resumed = true; resumeQueue(); }
+    adoptTrial();
     syncTz();
     syncCalFeed();
     renderTrain();
@@ -11622,7 +11876,10 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     try { hasAccount = !window.YC_WEB || Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch (e) { hasAccount = !window.YC_WEB; }
     const hashView = location.hash.slice(1); // index.html#progress opens that page; #home opens the landing page
     fromLanding = !hasAccount;
-    setView(VIEWS.includes(hashView) ? hashView : hasAccount ? 'train' : 'home');
+    // a visitor who was looking at the plan they built without an account comes back to it
+    const trial = !hasAccount && window.YC_WEB && !VIEWS.includes(hashView) && (readTrial() || {}).open;
+    if (trial) openTrial();
+    else setView(VIEWS.includes(hashView) ? hashView : hasAccount ? 'train' : 'home');
     stravaReturn();
     const a = local.get('yc-active');
     if (a && a.date && a.tpl) S.active = a;
@@ -11643,7 +11900,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       S.loaded.root = true;
       refresh();
     }, onErr);
-    ['exercises', 'templates', 'notes', 'weeks', 'food', 'meals', 'myfoods'].forEach((k) => {
+    ['exercises', 'templates', 'notes', 'weeks', 'food', 'meals', 'myfoods', 'body'].forEach((k) => {
       S.rootRef.collection(k).onSnapshot((snap) => { S[k] = toMap(snap); S.loaded[k] = true; refresh(); }, onErr);
     });
     S.rootRef.collection('sessions').onSnapshot((snap) => {

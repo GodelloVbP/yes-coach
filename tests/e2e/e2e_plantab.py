@@ -184,6 +184,23 @@ try:
             check('Start training is in view without scrolling to the end', page.evaluate("document.querySelector('#wz-start').getBoundingClientRect().bottom") <= 900, page.evaluate("document.querySelector('#wz-start').getBoundingClientRect().bottom"))
             check('and the bar is sticky', page.evaluate("getComputedStyle(document.querySelector('#wz-start').closest('.wz-sticky')).position") == 'sticky')
         errs = session(pw, be, ALICE, s9, width=390); check('no page errors (preview)', not errs, errs)
+
+        # 9. German day names are long ("Ganzkörper A"): a name breaks between words, never inside one
+        be = Backend()
+        def s10(page):
+            page.wait_for_selector('#wz-go', timeout=8000)
+            for _ in range(3):
+                until(lambda: page.is_visible('#wz-go')); page.click('#wz-go'); page.wait_for_timeout(150)
+            until(lambda: page.is_visible('#wiz .wz-dayhead'), 6)
+            broken = page.evaluate('''() => [...document.querySelectorAll('#wiz .wz-dayhead .ed-name')].filter((el) => {
+              const r = document.createRange(); const tn = el.firstChild; if (!tn) return false;
+              const words = tn.textContent.split(/\\s+/); let i = 0;
+              return words.some((w) => { const at = tn.textContent.indexOf(w, i); i = at + w.length; r.setStart(tn, at); r.setEnd(tn, at + w.length); return r.getClientRects().length > 1; });
+            }).map((el) => el.textContent)''')
+            names = page.eval_on_selector_all('#wiz .wz-dayhead .ed-name', 'els => els.map(e => e.textContent)')
+            check('German day names do not break inside a word', names and not broken, (names, broken))
+        errs = session(pw, be, ALICE, s10, width=390, lang='de'); check('no page errors (German preview)', not errs, errs)
+        errs = session(pw, be, ALICE, s10, width=320, lang='de'); check('no page errors (German preview, 320)', not errs, errs)
 finally:
     server.terminate()
 done()

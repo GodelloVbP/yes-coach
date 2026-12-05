@@ -15,7 +15,7 @@ try:
             p.on('pageerror', lambda e: errs.append(str(e)))
             p.goto('http://localhost:%d/%s' % (PORT, path)); p.wait_for_timeout(900)
             return ctx, p, errs
-        cases = (('privacy.html', 'de', 'Datenschutz', 'Daten', 23), ('privacy.html', 'fr', 'Confidentialité', 'données', 23),
+        cases = (('privacy.html', 'de', 'Datenschutz', 'Daten', 24), ('privacy.html', 'fr', 'Confidentialité', 'données', 24),
                  ('connect.html', 'nl', 'Yes Coach! koppeling voor Claude', 'Koppelen', 49), ('connect.html', 'es', 'Conector de Yes Coach! para Claude', 'Conectar', 49),
                  ('connect.html', 'it', 'Connettore Yes Coach! per Claude', 'Collegare', 49))
         for page, lang, h1, frag, n in cases:
