@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><!--sec--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-aB47pDTB0z88e9Gf3Ekt2wqkT3Y+XRVbgqcqX0iyQHY=' 'sha256-YgQmMjtXTH0U/PSobfGg36ezQEQ6uWZQGqPjxWfiG7k=' 'sha256-UaOiAgiHcQ7x4EQKvykwSMsY0quxl7Im31UDko+J9wE=' 'sha256-ZyZNGR+nEc0DUB53SbvsNFEFxSOh4Lv+NGlyllmUKuE=' 'sha256-wIOtMU0BZJosjHnYbzYWBft2EK9cnS4dh4hqfq6HXZ8=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'self' https://qazvzhhoalkyyasakphs.supabase.co wss://qazvzhhoalkyyasakphs.supabase.co https://challenges.cloudflare.com; base-uri 'none'; object-src 'none'; form-action 'self'"><style id="fb">html{display:none}</style><script>if(self===top){document.getElementById("fb").remove()}else{top.location=self.location}</script><!--/sec--><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><!--sec--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-aB47pDTB0z88e9Gf3Ekt2wqkT3Y+XRVbgqcqX0iyQHY=' 'sha256-YgQmMjtXTH0U/PSobfGg36ezQEQ6uWZQGqPjxWfiG7k=' 'sha256-UaOiAgiHcQ7x4EQKvykwSMsY0quxl7Im31UDko+J9wE=' 'sha256-n913WPIKI8GhWXcxzVWfH5PJTzKLpg4If/md/E942uo=' 'sha256-wIOtMU0BZJosjHnYbzYWBft2EK9cnS4dh4hqfq6HXZ8=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'self' https://qazvzhhoalkyyasakphs.supabase.co wss://qazvzhhoalkyyasakphs.supabase.co https://challenges.cloudflare.com; base-uri 'none'; object-src 'none'; form-action 'self'"><style id="fb">html{display:none}</style><script>if(self===top){document.getElementById("fb").remove()}else{top.location=self.location}</script><!--/sec--><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Yes Coach!</title>
 <meta name="yc-build" content="2026-12-05 16:40Z">
 <link rel="manifest" href="manifest.webmanifest">
@@ -2706,9 +2706,15 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     })();
     return CONN.p;
   };
-  const copyPlain = async (text, field) => {
+  // Copy text. When the browser blocks the clipboard, put it in `field` (if given), show and select it, so it can also be copied by hand.
+  const copyText = async (text, field) => {
     try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fall back below */ }
-    try { if (field) field.select(); return document.execCommand('copy'); } catch (e) { return false; }
+    if (!field) return false;
+    field.hidden = false;
+    if (field.value !== text) field.value = text;
+    field.focus();
+    field.select();
+    try { return document.execCommand('copy'); } catch (e) { return false; }
   };
   // Opens Claude with a request. A real link click (target _blank) is what home-screen web apps handle best; window.open is dropped by some of them.
   // The request is also copied, for when the chat opens empty.
@@ -2722,7 +2728,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       document.body.append(a); a.click(); a.remove();
       opened = true;
     } catch (e) { /* the copied request below still works */ }
-    const ok = await copyPlain(prompt);
+    const ok = await copyText(prompt);
     showToast(ok ? (opened ? 'Opening Claude. Request copied: paste it if the chat is empty.' : 'The request is copied. Paste it in Claude.') : 'Opening Claude.', null);
   };
   const paintHomeConn = async () => {
@@ -2739,7 +2745,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     inp.type = 'text'; inp.readOnly = true; inp.value = url;
     inp.setAttribute('aria-label', 'Connector address');
     const cp = btn('skew small', 'Copy address');
-    cp.addEventListener('click', async () => { cp.firstChild.textContent = (await copyPlain(url, inp)) ? 'Copied' : 'Press and hold the address'; });
+    cp.addEventListener('click', async () => { cp.firstChild.textContent = (await copyText(url, inp)) ? 'Copied' : 'Press and hold the address'; });
     const row = h('div', 'foot-row');
     row.append(inp, cp);
     const open = h('a', 'link', 'Open Claude connectors');
@@ -2764,7 +2770,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     let copied = false;
     if (!c.apps.length) {
       try { window.open(CONNECTORS_URL, '_blank', 'noopener,noreferrer'); } catch (e) { /* the link in the panel does the same */ }
-      copied = await copyPlain(connectUrl());
+      copied = await copyText(connectUrl());
     }
     fillClaudePanel(copied);
     p.hidden = false;
@@ -8480,16 +8486,6 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     clearTimeout(exTimer);
     exTimer = setTimeout(() => { exTimer = 0; if (S.view === 'settings') buildExportNow(); }, 300);
   };
-  // copy text; when the browser blocks the clipboard, put the text in `ta` and select it so it can be copied by hand
-  const copyText = async (text, ta) => {
-    try { await navigator.clipboard.writeText(text); return true; } catch (e) {
-      ta.hidden = false;
-      if (ta.value !== text) ta.value = text;
-      ta.focus();
-      ta.select();
-      try { return document.execCommand('copy'); } catch (e2) { return false; }
-    }
-  };
   const COPIED = 'Copied. Paste it into your chat or message.';
   const COPY_BLOCKED = 'Copying is blocked here. Select the text below and copy it.';
   // save a file through the page's download permission; resolves to the line to show
@@ -9703,7 +9699,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       sayText.append(sayWho, ' ', saySent);
       const sayCopy = btn('skew small', 'Copy this sentence');
       say.append(sayText, sayCopy);
-      sayCopy.addEventListener('click', async () => { sayCopy.firstChild.textContent = (await copyPlain(sayText.dataset.s)) ? 'Copied' : 'Select the sentence and copy it'; });
+      sayCopy.addEventListener('click', async () => { sayCopy.firstChild.textContent = (await copyText(sayText.dataset.s)) ? 'Copied' : 'Select the sentence and copy it'; });
       const fail = (code) => { const [m, sentence] = ANSWER_ERRORS[code]; why.textContent = m; sayText.dataset.s = sentence; saySent.textContent = sentence; say.hidden = false; sayCopy.firstChild.textContent = 'Copy this sentence'; ans.focus(); };
       use.addEventListener('click', () => {
         const r = readAnswer(ans.value);
@@ -12138,7 +12134,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     $('#conn').hidden = false;
     const url = connectUrl();
     $('#conn-url').value = url;
-    $('#conn-copy').onclick = async () => { $('#conn-state').textContent = (await copyPlain(url, $('#conn-url'))) ? 'Copied.' : 'Press and hold the address to copy it.'; };
+    $('#conn-copy').onclick = async () => { $('#conn-state').textContent = (await copyText(url, $('#conn-url'))) ? 'Copied.' : 'Press and hold the address to copy it.'; };
     const sb = window.YC_API.sb;
     const box = $('#conn-list');
     $('#conn-ask-row').hidden = !c.apps.length;
