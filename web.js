@@ -86,6 +86,8 @@
   const renew = () => renewing || (renewing = sb.auth.refreshSession().then((r) => !r.error && !!(r.data && r.data.session), () => false).finally(() => { renewing = null; }));
   const call = async (q) => {
     // a query is lazy: re-running it after a renewed token sends it again with the new token
+    // no signal: say so at once instead of letting the client retry for half a minute
+    if (!navigator.onLine) throw asError(new TypeError('Failed to fetch (offline)'));
     const once = async () => { let res; try { res = await q; } catch (e) { return { error: e }; } return res; };
     let res = await once();
     if (res.error && asError(res.error).code === 'auth') {
@@ -120,12 +122,50 @@
       return true;
     } catch (e) { return false; }
   };
+  // Writes other than a workout's sets (those have the app's own queue): the plan, the week, exercises, notes, food. With no signal they are kept here,
+  // per account, in the order they were made, and sent when the signal is back; until then the change shows from the cache, and a resync keeps it.
+  const OUTBOX = () => 'yc-outbox-' + uid;
+  let outbox = [];
+  const loadOutbox = () => { try { outbox = JSON.parse(localStorage.getItem(OUTBOX()) || '[]') || []; } catch (e) { outbox = []; } };
+  const saveOutbox = () => { try { if (outbox.length) localStorage.setItem(OUTBOX(), JSON.stringify(outbox)); else localStorage.removeItem(OUTBOX()); } catch (e) { /* private mode: kept until the page closes */ } };
+  const boxed = (p) => !/^(yc\/)?sessions\//.test(p); // yc/sessions/<date> has the app's own queue
+  const sendOp = (o) => (o.op === 'set' ? call(sb.from('docs').upsert({ user_id: uid, path: o.p, data: o.d, updated_at: new Date().toISOString() }, { onConflict: 'user_id,path' }))
+    : o.op === 'update' ? call(sb.rpc('yc_update', { p_path: o.p, p_patch: o.d })).then((d) => { if (!outbox.some((x) => x.p === o.p)) { cache.set(o.p, d); notify(o.p); } })
+    : call(sb.from('docs').delete().eq('path', o.p)));
+  const applyOp = (o) => {
+    if (o.op === 'set') cache.set(o.p, clone(o.d));
+    else if (o.op === 'update') { if (cache.has(o.p)) cache.set(o.p, merge(clone(cache.get(o.p)), clone(o.d))); }
+    else cache.delete(o.p);
+    notify(o.p);
+  };
+  let flushing = null;
+  const flush = () => flushing || (flushing = (async () => {
+    while (outbox.length) {
+      try { await sendOp(outbox[0]); } catch (e) {
+        const c = asError(e).code;
+        if (c === 'unavailable' || c === 'auth') return false; // no signal or no token: try again later, in the same order
+        console.error('A change kept on this phone was refused and is dropped', outbox[0].p, e); // it would never go through, and would hold up the rest
+      }
+      outbox.shift(); saveOutbox();
+    }
+    return true;
+  })().finally(() => { flushing = null; }));
+  // a write: sent now, or kept for later when there is no signal (or older ones are still waiting, so the order holds)
+  const write = async (o) => {
+    if (boxed(o.p) && outbox.length) { outbox.push(o); saveOutbox(); flush(); return; }
+    try { await sendOp(o); } catch (e) {
+      if (boxed(o.p) && asError(e).code === 'unavailable') { outbox.push(o); saveOutbox(); return; }
+      resync().catch(() => {}); throw e;
+    }
+  };
+  window.YC_OUTBOX = () => outbox.length;
   const wipeMirror = () => (window.caches ? caches.delete(MIRROR).catch(() => {}) : Promise.resolve());
   const resync = async () => {
     // a session that could not be renewed offline must not read as an empty account: without a token the server answers with no rows at all
     if (!navigator.onLine) { const e = new Error('Offline'); e.code = 'unavailable'; throw e; } // the client would retry its token for half a minute
     const sess = await sb.auth.getSession();
     if (!sess.data || !sess.data.session) { const e = new Error('No session'); e.code = 'unavailable'; throw e; }
+    if (outbox.length) await flush();
     const rows = [];
     for (let from = 0; ; from += 1000) {
       const page = await call(sb.from('docs').select('path,data').order('path').range(from, from + 999));
@@ -136,6 +176,7 @@
     const old = new Map(cache);
     cache.clear();
     rows.forEach((r) => cache.set(r.path, r.data));
+    outbox.forEach((o) => applyOp(o)); // changes still waiting stay what the person sees
     old.forEach((d, p) => { if (!cache.has(p)) notify(p); });
     cache.forEach((d, p) => { if (!old.has(p) || JSON.stringify(old.get(p)) !== JSON.stringify(d)) notify(p); });
     saveMirror();
@@ -152,16 +193,16 @@
       set: async (d) => {
         cache.set(p, clone(d));
         notify(p);
-        try { await call(sb.from('docs').upsert({ user_id: uid, path: p, data: d, updated_at: new Date().toISOString() }, { onConflict: 'user_id,path' })); } catch (e) { resync().catch(() => {}); throw e; }
+        await write({ op: 'set', p, d: clone(d) });
       },
       update: async (patch) => {
         if (cache.has(p)) { cache.set(p, merge(clone(cache.get(p)), clone(patch))); notify(p); }
-        try { const d = await call(sb.rpc('yc_update', { p_path: p, p_patch: patch })); cache.set(p, d); } catch (e) { resync().catch(() => {}); throw e; }
+        await write({ op: 'update', p, d: clone(patch) });
       },
       delete: async () => {
         cache.delete(p);
         notify(p);
-        try { await call(sb.from('docs').delete().eq('path', p)); } catch (e) { resync().catch(() => {}); throw e; }
+        await write({ op: 'delete', p });
       },
       onSnapshot: (cb, onErr) => listen('doc', p, cb, onErr),
       collection: (name) => colRef(full + '/' + name),
@@ -373,6 +414,10 @@
     const signOut = async () => { await sb.auth.signOut(); await wipeMirror(); location.reload(); };
     $('#acct-out').addEventListener('click', () => {
       const n = window.YC_PENDING ? window.YC_PENDING() : 0;
+      if (!n && outbox.length) { // plan or food changes made with no signal: they stay on this phone under this account
+        ask({ label: t('Sign out'), text: t('Some changes are not saved yet. Sign out anyway? They stay on this phone and are sent when you sign in again.'), yes: t('Sign out anyway'), keep: t('Stay signed in'), onYes: signOut, onKeep: close, yesId: 'acct-out-yes' });
+        return;
+      }
       if (!n) { signOut(); return; }
       // unsent sets stay on this phone under this account and are sent when it signs in again
       ask({
@@ -394,7 +439,7 @@
           busy = true;
           box.go.disabled = true;
           $('#acct-msg').textContent = t('Deleting…');
-          try { await call(sb.rpc('delete_me')); await sb.auth.signOut(); await wipeMirror(); location.reload(); } catch (e) { busy = false; box.go.disabled = false; $('#acct-msg').textContent = t('Account not deleted: {0}', e.message); }
+          try { await call(sb.rpc('delete_me')); outbox = []; saveOutbox(); await sb.auth.signOut(); await wipeMirror(); location.reload(); } catch (e) { busy = false; box.go.disabled = false; $('#acct-msg').textContent = t('Account not deleted: {0}', e.message); }
         },
       });
       // a short lock: a double-tap cannot reach Delete everything
@@ -425,15 +470,38 @@
     started = true;
     uid = user.id;
     email = user.email || '';
+    loadOutbox();
     document.body.classList.remove('signed-out', 'authing');
     $('#auth').hidden = true;
     // the first copy of the rows comes from the server; when it does not answer within a few seconds (no signal, a bad line) the copy of the last visit
     // is used, and the server's answer replaces it when it arrives. The app queues writes and retries them.
     const first = await Promise.race([resync().then(() => true, () => false), new Promise((r) => setTimeout(() => r(false), 5000))]);
-    if (!first && !cache.size) await loadMirror();
+    if (!first && !cache.size && await loadMirror()) outbox.forEach((o) => applyOp(o));
     startSync();
     accountSection();
     resolveSignedIn();
+    setTimeout(warm, 8000);
+  };
+  // Files the app loads only when they are first needed, stored now while there is signal so they are there offline too: the charts, the dictionary of
+  // the person's language and, for someone who logs food, the food tables. Only on a working line and not in data saver mode; each once per release.
+  const warm = async () => {
+    if (!window.caches || !navigator.onLine || (navigator.connection && navigator.connection.saveData)) return;
+    const v = ((document.querySelector('meta[name="yc-build"]') || {}).content || '').replace(/\D/g, '');
+    if (!v) return;
+    const lang = (document.documentElement.lang || 'en').slice(0, 2);
+    const files = ['vendor/d3.min.js'];
+    if (lang !== 'en') files.push('i18n/' + lang + '.json');
+    if ([...cache.keys()].some((p) => /^(yc\/)?food\//.test(p))) {
+      files.push(...(window.YC_FOOD_FILES || ['foods-nevo.json', 'foods-usda.json', 'portions-nevo.json']));
+      if (['de', 'fr', 'es', 'it'].includes(lang)) files.push('foods-names-' + lang + '.json');
+    }
+    try {
+      const c = await caches.open('yc-app');
+      for (const f of files) {
+        const u = new URL(f + '?v=' + v, location.href).href;
+        if (!(await c.match(u))) { const r = await fetch(u); if (r.ok) await c.put(u, r); }
+      }
+    } catch (e) { /* not stored: it is fetched when it is first needed, as before */ }
   };
   const openSignIn = () => { mode = 'in'; paint(); document.body.classList.add('signed-out'); openAuth(); $('#au-email').focus(); };
   window.YC_LOST = () => lost;
@@ -443,7 +511,7 @@
     if (event === 'SIGNED_OUT') {
       if (!started) return;
       // signed out in another tab, or the token could not be renewed: unsent sets stay; with none, go back to the start
-      if (window.YC_PENDING && window.YC_PENDING()) authLost(); else wipeMirror().then(() => location.reload());
+      if ((window.YC_PENDING && window.YC_PENDING()) || outbox.length) authLost(); else wipeMirror().then(() => location.reload());
       return;
     }
     if (session && started) {

@@ -144,7 +144,7 @@ try:
         def plan_de(page):
             page.click('#tab-plan'); page.wait_for_selector('.pw-mode', timeout=8000); page.wait_for_timeout(500)
             txt = page.inner_text('#editor')
-            check('F-31: de: the day header says "als Nächstes", not "next"', 'als nächstes fr' in txt.lower() and ' · next ' not in txt.lower(), txt[:400])
+            check('F-31: de: the day header says "als Nächstes", not "next"', ('als nächstes ' + ['mo', 'di', 'mi', 'do', 'fr', 'sa', 'so'][TD.weekday()]) in txt.lower() and ' · next ' not in txt.lower(), txt[:400])
             check('F-31: de: reps ranges, per leg and max are German', '8 bis 12' in txt and '10 pro Bein' in txt and '× max' in txt and '8 to 12' not in txt and 'per leg' not in txt, txt[:600])
             page.click('#tab-settings'); page.click('#more-exercises'); page.wait_for_selector('#xr-note', timeout=8000); page.wait_for_timeout(500)
             note = page.inner_text('#xr-note')

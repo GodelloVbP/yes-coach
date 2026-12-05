@@ -11191,5 +11191,19 @@
   "fr": "La recherche d’exercices marche dans ta langue : pectoraux, soulevé de terre, chest et deadlift trouvent tous les bons exercices, avec ou sans accents.",
   "es": "La búsqueda de ejercicios funciona en tu idioma: pecho, peso muerto, chest y deadlift encuentran los ejercicios correctos, con o sin tildes.",
   "it": "La ricerca degli esercizi funziona nella tua lingua: petto, stacco, chest e deadlift trovano tutti gli esercizi giusti, con o senza accenti."
+ },
+ "Some changes are not saved yet. Sign out anyway? They stay on this phone and are sent when you sign in again.": {
+  "nl": "Sommige wijzigingen zijn nog niet opgeslagen. Toch uitloggen? Ze blijven op deze telefoon en worden verstuurd als je weer inlogt.",
+  "de": "Einige Änderungen sind noch nicht gespeichert. Trotzdem abmelden? Sie bleiben auf diesem Handy und werden gesendet, wenn du dich wieder anmeldest.",
+  "fr": "Certaines modifications ne sont pas encore enregistrées. Te déconnecter quand même ? Elles restent sur ce téléphone et sont envoyées quand tu te reconnectes.",
+  "es": "Algunos cambios aún no se han guardado. ¿Cerrar sesión de todos modos? Se quedan en este teléfono y se envían cuando vuelvas a iniciar sesión.",
+  "it": "Alcune modifiche non sono ancora salvate. Uscire comunque? Restano su questo telefono e vengono inviate quando accedi di nuovo."
+ },
+ "Changes made with no signal, to your plan, week, notes, settings or food, are kept on this phone and sent when the signal is back.": {
+  "nl": "Wijzigingen zonder bereik, aan je plan, week, notities, instellingen of eten, blijven op deze telefoon en worden verstuurd als er weer bereik is.",
+  "de": "Änderungen ohne Empfang, an Plan, Woche, Notizen, Einstellungen oder Essen, bleiben auf diesem Handy und werden gesendet, sobald wieder Empfang da ist.",
+  "fr": "Les modifications faites sans réseau, à ton plan, ta semaine, tes notes, tes réglages ou tes repas, restent sur ce téléphone et sont envoyées au retour du réseau.",
+  "es": "Los cambios hechos sin cobertura, en tu plan, semana, notas, ajustes o comidas, se quedan en este teléfono y se envían cuando vuelve la señal.",
+  "it": "Le modifiche fatte senza campo, al piano, alla settimana, alle note, alle impostazioni o ai pasti, restano su questo telefono e vengono inviate quando torna il segnale."
  }
 }

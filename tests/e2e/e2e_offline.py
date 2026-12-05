@@ -1,6 +1,6 @@
 """Opening the app with no signal: the service worker answers from its copy of the last visit only when the network fails, the app reaches Train with the
 person's last rows (also when the saved token has run out), and a new release is picked up on the next online load, with the old files dropped."""
-import re, shutil, tempfile, datetime, pathlib
+import time, re, shutil, tempfile, datetime, pathlib
 from playwright.sync_api import sync_playwright
 from harness import *
 
@@ -75,6 +75,26 @@ try:
             page.evaluate("window.dispatchEvent(new Event('online'))")
             check('back online: the set is sent', until(lambda: any(d['path'] == 'yc/sessions/' + T and 'bench_1' in json.dumps(d['data']) for d in be.docs), 15))
             check('and the bar is gone', until(lambda: not page.is_visible('#savebar')))
+            # a change that is not a set (here a setting; the plan, the week, notes and food go the same way) made offline is kept, survives a reload, and is sent later
+            ctx.set_offline(True); ctx.route(SUPA + '/**', off)
+            root = lambda: next(d['data'] for d in be.docs if d['path'] == 'yc')
+            page.evaluate("document.getElementById('tab-settings').click()"); page.wait_for_selector('#set-cal', state='attached'); page.wait_for_timeout(300)
+            was = page.is_checked('#set-cal')
+            t0 = time.time(); page.evaluate("document.getElementById('set-cal').click()")
+            check('offline: a setting change is kept on the phone', until(lambda: 'show_calories' in (page.evaluate("Object.keys(localStorage).filter((k) => k.startsWith('yc-outbox-')).map((k) => localStorage.getItem(k)).join('')") or ''), 10))
+            check('offline: that takes no half minute of retries', time.time() - t0 < 8, time.time() - t0)
+            check('offline: nothing says it was not saved', 'not saved' not in page.inner_text('body').lower())
+            page.goto(BASE); train_ok('offline, after the change')
+            page.evaluate("document.getElementById('tab-settings').click()"); page.wait_for_selector('#set-cal', state='attached')
+            check('offline, after a reload: the change still shows', until(lambda: page.is_checked('#set-cal') == (not was), 15))
+            check('the server does not have it yet', bool((root().get('settings') or {}).get('show_calories')) == was)
+            ctx.unroute(SUPA + '/**', off); ctx.set_offline(False)
+            page.evaluate("window.dispatchEvent(new Event('online'))")
+            check('back online: the change is sent', until(lambda: bool((root().get('settings') or {}).get('show_calories')) == (not was), 30), root().get('settings'))
+            check('and nothing waits any more', until(lambda: not page.evaluate("Object.keys(localStorage).some((k) => k.startsWith('yc-outbox-'))"), 10))
+            check('and it still shows after the resync', page.is_checked('#set-cal') == (not was))
+            # files that load only when needed are stored while there is signal: the charts
+            check('the chart library is stored ahead, for offline', until(lambda: any('d3.min.js' in u for u in keys(page)), 20), [u for u in keys(page) if 'vendor' in u])
             ctx.set_offline(True); ctx.route(SUPA + '/**', off)
             # ---- 4. offline, the saved token has run out and cannot be renewed
             ctx.add_init_script("(() => { if (navigator.onLine) return; const k = 'sb-qazvzhhoalkyyasakphs-auth-token'; const s = JSON.parse(localStorage.getItem(k)); s.expires_at = 1; localStorage.setItem(k, JSON.stringify(s)); })()")
