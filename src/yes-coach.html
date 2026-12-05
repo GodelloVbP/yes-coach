@@ -1328,6 +1328,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
         <p class="hm-tag hm-free">Free, with no limits: rest timer, plates, progression, unlimited plans and history. Weights are in kg.</p>
         <div class="foot-row" id="hm-trainrow"><button class="skew pop big" type="button" id="hm-train"><span>Today's training</span></button></div>
         <div class="foot-row hm-login"><button class="skew pop big" type="button" id="hm-signup"><span>Create an account</span></button></div>
+        <div class="foot-row hm-login"><button class="skew big" type="button" id="hm-trial"><span>Build my plan first</span></button></div>
         <div class="foot-row hm-login"><button class="skew big" type="button" id="hm-login"><span>Sign in</span></button></div>
         <p class="hm-users" id="hm-users" hidden></p>
       </div>
@@ -2743,6 +2744,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     paintHomeLang();
     popLang(false);
     $('#hm-ticket').hidden = !window.YC_FEEDBACK;
+    paintTrialBtn();
     // the counter only shows once it is a number worth showing (userCounterMin in config.js)
     const users = $('#hm-users');
     const min = Number((window.YC_CONFIG || {}).userCounterMin);
@@ -2773,6 +2775,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   };
   $('#news-back').addEventListener('click', () => { setView('settings'); window.scrollTo({ top: 0 }); });
   $('#hm-train').addEventListener('click', () => { setView('train'); window.scrollTo({ top: 0 }); });
+  $('#hm-trial').addEventListener('click', () => openTrial());
   document.addEventListener('touchstart', () => {}, { passive: true }); // lets iOS show the :active press states
   // the pressed look of every button stays at least 160 ms, so a quick tap shows it too
   const pressedAt = new Map();
@@ -8711,6 +8714,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   const hashText = (t) => { let x = 5381; for (let i = 0; i < t.length; i += 1) x = ((x << 5) + x + t.charCodeAt(i)) | 0; return x; };
   const saveDraft = () => {
     if (!W || W.adjust) return;
+    if (W.trial) { saveTrial(true); return; }
     const keep = !W.file && ['preview', 'manual'].includes(W.step);
     const pr = {};
     ['days_per_week', 'where', 'experience', 'session_length'].forEach((k) => { if (W.profile[k] != null) pr[k] = W.profile[k]; });
@@ -8738,6 +8742,74 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     window.scrollTo({ top: 0 });
   };
   const closeWizard = () => { W = null; S.wiz = false; dropDraft(); renderTrain(); window.scrollTo({ top: 0 }); };
+  // ---- Build my plan first (web, signed out): the same questions and the same plan, made in this browser with no account. Nothing is sent:
+  // the answers and the plan are kept in localStorage (yc-trial), so a reload or a later visit on this device keeps them. After sign-up or
+  // sign-in on this device, an account with no training days takes them as its plan (adoptTrial); an account with a plan keeps its own.
+  const TRIAL = 'yc-trial';
+  const TRIAL_OK = { days_per_week: [2, 3, 4, 5, 6], where: ['gym', 'home', 'bodyweight'], experience: ['new', 'some', 'years'], session_length: ['short', 'medium', 'long'] };
+  const readTrial = () => { try { const d = JSON.parse(localStorage.getItem(TRIAL) || 'null'); return d && typeof d === 'object' && !Array.isArray(d) ? d : null; } catch (e) { return null; } };
+  const dropTrial = () => { try { localStorage.removeItem(TRIAL); } catch (e) { /* nothing kept */ } };
+  const saveTrial = (open) => {
+    const pr = {};
+    Object.keys(TRIAL_OK).forEach((k) => { if (W.profile[k] != null) pr[k] = W.profile[k]; });
+    const plan = W.plan ? { summary: W.plan.summary, weekdays: W.plan.weekdays, days: W.plan.days } : null;
+    try { localStorage.setItem(TRIAL, JSON.stringify({ v: 1, open, q: W.q, step: W.step === 'preview' && plan ? 'preview' : 'start', profile: pr, plan })); } catch (e) { /* private mode: kept until the page closes */ }
+  };
+  // a start screen from what was kept; only answers the questions offer are taken
+  const trialWizard = (d) => {
+    const w = { trial: true, adjust: false, local: true, q: Math.min(2, Math.max(0, Number(d.q) || 0)), imp: false, ask: '', fix: null, start: 0, step: 'start', src: 'none', file: null, rows: null, plan: null, chat: [], msg: '', profile: {}, notes: '' };
+    Object.entries(TRIAL_OK).forEach(([k, ok]) => { if (d.profile && ok.includes(d.profile[k])) w.profile[k] = d.profile[k]; });
+    return w;
+  };
+  const openTrial = () => {
+    const d = readTrial() || {};
+    W = trialWizard(d);
+    if (d.plan) {
+      try { W.plan = cleanPlan(d.plan); } catch (e) { W.plan = null; } // its weekdays turn to start today
+      if (W.plan && d.step === 'preview') W.step = 'preview';
+    }
+    S.wiz = false;
+    setView('train');
+    ['#train-loading', '#pickday', '#session'].forEach((x) => { $(x).hidden = true; });
+    $('#intro').hidden = false;
+    renderWizard(true);
+    window.scrollTo({ top: 0 });
+  };
+  const closeTrial = () => {
+    if (W && W.trial) { saveTrial(false); W = null; }
+    $('#intro').hidden = true;
+    setView('home');
+    window.scrollTo({ top: 0 });
+  };
+  const paintTrialBtn = () => {
+    const b = $('#hm-trial');
+    b.closest('.foot-row').hidden = !window.YC_WEB;
+    const d = readTrial();
+    b.firstChild.textContent = d && d.plan ? 'See my plan' : 'Build my plan first';
+  };
+  if (window.YC_WEB) {
+    window.YC_HOME = closeTrial; // Back to the home page on the sign-in form
+    // signed in: the visitor's screen goes; the account's own data decides what shows next
+    window.addEventListener('yc-start', () => { if (W && W.trial) { W = null; $('#intro').hidden = true; $('#train-loading').hidden = false; } });
+  }
+  // After sign-up or sign-in: a plan built before the account is saved as its plan when it has no training days yet, and then forgotten here.
+  // Judged on the server's rows only (an empty copy while the line is slow is not a new account).
+  let trialChecked = false;
+  const adoptTrial = () => {
+    if (trialChecked || !window.YC_WEB || (window.YC_SYNCED && !window.YC_SYNCED())) return;
+    trialChecked = true;
+    const d = readTrial();
+    if (!d) return;
+    dropTrial();
+    if (W && W.trial) { W = null; S.wiz = false; }
+    if (templatesSorted().length || !d.plan) return;
+    W = Object.assign(trialWizard(d), { trial: false });
+    W.profile = Object.assign({}, profile(), W.profile);
+    try { W.plan = cleanPlan(d.plan); } catch (e) { W.plan = null; }
+    if (!W.plan) { W = null; return; }
+    S.wiz = true;
+    saveAndClose();
+  };
   const chipRow = (label, opts, value, onPick) => {
     const box = h('div', 'wz-q');
     const row = h('div', 'sm-days');
@@ -8859,7 +8931,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     W.shown = shown;
     saveDraft();
     box.replaceChildren();
-    $('#h-intro').textContent = { manual: 'Ask your AI', start: W.adjust ? 'Adjust my plan' : S.root && S.root.intro_seen ? 'Build my plan' : 'Welcome to Yes Coach!', busy: 'Your plan', saving: 'Your plan', error: 'That did not work', preview: 'Your plan' }[W.step];
+    $('#h-intro').textContent = { manual: 'Ask your AI', start: W.adjust ? 'Adjust my plan' : W.trial || (S.root && S.root.intro_seen) ? 'Build my plan' : 'Welcome to Yes Coach!', busy: 'Your plan', saving: 'Your plan', error: 'That did not work', preview: 'Your plan' }[W.step];
     const p = W.profile;
     if (W.step === 'start' && W.adjust) {
       const who = window.YC_WEB ? 'Your AI' : 'Claude';
@@ -8912,7 +8984,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       const dots = h('div', 'wz-dots');
       dots.setAttribute('aria-hidden', 'true');
       if (!W.imp) [0, 1, 2].forEach((i) => dots.append(h('span', i <= W.q ? 'on' : '')));
-      top.append(dots, plainBtn('textbtn wz-skip', S.wiz ? 'Cancel' : 'I will build my own', null, skip));
+      top.append(dots, W.trial ? plainBtn('textbtn wz-skip', 'Back to the home page', null, closeTrial) : plainBtn('textbtn wz-skip', S.wiz ? 'Cancel' : 'I will build my own', null, skip));
       box.append(top);
       if (W.imp) {
         // coming from another app: the history answers the questions
@@ -8993,7 +9065,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       fr.append(go);
       if (W.q > 0) fr.append(backBtn('Back', () => { W.q -= 1; renderWizard(true); }));
       box.append(fr);
-      if (W.q === 0) {
+      if (W.trial) box.append(h('p', 'note', 'No account needed. Your answers stay in this browser.'));
+      else if (W.q === 0) {
         const imp = plainBtn('textbtn wz-implink', 'Coming from Strong, Hevy or FitNotes? Import your history', null, () => { W.imp = true; renderWizard(true); });
         imp.id = 'wz-import';
         box.append(imp);
@@ -9121,7 +9194,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
         renderWizard(true);
       }));
     }
-    if (!W.adjust) {
+    if (W.trial) box.append(h('p', 'note', 'Training days: ' + plan.weekdays.join(', ') + '.')); // the first workout is the day the account starts
+    else if (!W.adjust) {
       box.append(chipRow('First workout', [[0, 'Today'], [1, 'Tomorrow']], W.start || 0, (v) => {
         if ((W.start || 0) === v) return;
         W.start = v;
@@ -9182,6 +9256,21 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       const a = h('a', 'link', 'How to connect');
       a.href = 'connect.html';
       ai.append(h('p', 'note', 'Using Claude? Connect it once to change your plan and log food without copying.'), a);
+    }
+    if (W.trial) {
+      // no account yet: keep it by making one (the same form and check as Create an account), or change the answers
+      box.append(h('p', 'note', 'Kept in this browser only, until you create an account.'));
+      const keep = btn('skew pop big', 'Create an account to keep it');
+      keep.id = 'wz-keep';
+      keep.addEventListener('click', () => { saveTrial(true); if (window.YC_OPEN_AUTH) window.YC_OPEN_AUTH('up'); });
+      const fr = h('div', 'foot-row wz-sticky');
+      const again = backBtn('Change my answers', () => wizStep('start'));
+      again.id = 'wz-change';
+      fr.append(keep, again);
+      const home = plainBtn('textbtn', 'Back to the home page', null, closeTrial);
+      home.id = 'wz-home';
+      box.append(fr, home);
+      return;
     }
     box.append(ai);
     const start = btn('skew ' + (lost ? '' : 'pop ') + 'big', W.adjust ? 'Apply changes' : 'Start training');
@@ -11408,6 +11497,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     S.ready = Object.values(S.loaded).every(Boolean);
     if (!S.ready) return;
     if (!resumed) { resumed = true; resumeQueue(); }
+    adoptTrial();
     syncTz();
     syncCalFeed();
     renderTrain();
@@ -11636,7 +11726,10 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     try { hasAccount = !window.YC_WEB || Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch (e) { hasAccount = !window.YC_WEB; }
     const hashView = location.hash.slice(1); // index.html#progress opens that page; #home opens the landing page
     fromLanding = !hasAccount;
-    setView(VIEWS.includes(hashView) ? hashView : hasAccount ? 'train' : 'home');
+    // a visitor who was looking at the plan they built without an account comes back to it
+    const trial = !hasAccount && window.YC_WEB && !VIEWS.includes(hashView) && (readTrial() || {}).open;
+    if (trial) openTrial();
+    else setView(VIEWS.includes(hashView) ? hashView : hasAccount ? 'train' : 'home');
     stravaReturn();
     const a = local.get('yc-active');
     if (a && a.date && a.tpl) S.active = a;

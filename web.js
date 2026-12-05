@@ -138,6 +138,8 @@
     else cache.delete(o.p);
     notify(o.p);
   };
+  let synced = false; // the server's rows have been read at least once since sign-in
+  window.YC_SYNCED = () => synced;
   let flushing = null;
   const flush = () => flushing || (flushing = (async () => {
     while (outbox.length) {
@@ -179,6 +181,7 @@
     outbox.forEach((o) => applyOp(o)); // changes still waiting stay what the person sees
     old.forEach((d, p) => { if (!cache.has(p)) notify(p); });
     cache.forEach((d, p) => { if (!old.has(p) || JSON.stringify(old.get(p)) !== JSON.stringify(d)) notify(p); });
+    if (!synced) { synced = true; notify(); } // the first answer of the server: the app may now tell a new account from a slow line
     saveMirror();
   };
   const listen = (kind, path, cb, onErr) => { const l = { kind, path, cb, onErr }; subs.add(l); setTimeout(() => fire(l), 0); return () => subs.delete(l); };
@@ -291,9 +294,11 @@
   };
   $('#hm-login').addEventListener('click', () => { mode = 'in'; paint(); openAuth(); $('#au-email').focus(); });
   $('#hm-signup').addEventListener('click', () => { mode = 'up'; paint(); openAuth(); $('#au-email').focus(); });
+  // Create an account to keep it, under the plan built before an account
+  window.YC_OPEN_AUTH = (m) => { mode = m === 'in' ? 'in' : 'up'; paint(); openAuth(); $('#au-email').focus(); };
   $('#au-back').addEventListener('click', () => {
     if (started) { document.body.classList.remove('signed-out', 'authing'); $('#auth').hidden = true; } // back to the app, the waiting sets and the bar
-    else document.body.classList.remove('authing');
+    else { document.body.classList.remove('authing'); if (window.YC_HOME) window.YC_HOME(); } // from the plan built before an account too: Home
     window.scrollTo({ top: 0 });
   });
   $('#au-alt').addEventListener('click', () => { mode = mode === 'in' ? 'up' : 'in'; paint(); });
@@ -473,6 +478,7 @@
     loadOutbox();
     document.body.classList.remove('signed-out', 'authing');
     $('#auth').hidden = true;
+    window.dispatchEvent(new Event('yc-start'));
     // the first copy of the rows comes from the server; when it does not answer within a few seconds (no signal, a bad line) the copy of the last visit
     // is used, and the server's answer replaces it when it arrives. The app queues writes and retries them.
     const first = await Promise.race([resync().then(() => true, () => false), new Promise((r) => setTimeout(() => r(false), 5000))]);
