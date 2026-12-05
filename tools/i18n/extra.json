@@ -10359,13 +10359,6 @@
   "fr": "Par exemple : 2.5",
   "it": "Per esempio: 2.5"
  },
- "Free, with no limits: rest timer, plates, progression, unlimited plans and history. Weights are in kg.": {
-  "nl": "Gratis en zonder limieten: rusttimer, schijven, progressie, onbeperkte schema's en geschiedenis. Gewichten zijn in kg.",
-  "es": "Gratis y sin límites: temporizador de descanso, discos, progresión, planes e historial ilimitados. Los pesos son en kg.",
-  "de": "Kostenlos und ohne Limits: Pausentimer, Scheiben, Steigerung, unbegrenzte Pläne und Verlauf. Gewichte sind in kg.",
-  "fr": "Gratuit et sans limites : minuteur de repos, disques, progression, programmes et historique illimités. Les charges sont en kg.",
-  "it": "Gratis e senza limiti: timer di recupero, dischi, progressione, piani e cronologia illimitati. I pesi sono in kg."
- },
  "How it works": {
   "nl": "Hoe het werkt",
   "es": "Cómo funciona",
@@ -11563,13 +11556,6 @@
   "es": "Gratis · Sin anuncios · Sin rastreo",
   "it": "Gratis · Niente pubblicità · Nessun tracciamento"
  },
- "Free, forever": {
-  "nl": "Voor altijd gratis",
-  "de": "Für immer kostenlos",
-  "fr": "Gratuit, pour toujours",
-  "es": "Gratis, para siempre",
-  "it": "Gratis, per sempre"
- },
  "Is it really free?": {
   "nl": "Is het echt gratis?",
   "de": "Ist es wirklich kostenlos?",
@@ -12004,13 +11990,6 @@
   "es": "Gratis 3 meses",
   "it": "Gratis per 3 mesi"
  },
- "In the App Store and Google Play": {
-  "nl": "In de App Store en Google Play",
-  "de": "Im App Store und bei Google Play",
-  "fr": "Sur l'App Store et Google Play",
-  "es": "En App Store y Google Play",
-  "it": "Su App Store e Google Play"
- },
  "Log sets, reps and weight": {
   "nl": "Sets, herhalingen en gewicht loggen",
   "de": "Sätze, Wiederholungen und Gewicht erfassen",
@@ -12109,13 +12088,6 @@
   "es": "Sí",
   "it": "Sì"
  },
- "kg only": {
-  "nl": "alleen kg",
-  "de": "nur kg",
-  "fr": "kg seulement",
-  "es": "solo kg",
-  "it": "solo kg"
- },
  "€26.49 a year": {
   "nl": "€ 26,49 per jaar",
   "de": "26,49 € pro Jahr",
@@ -12143,5 +12115,299 @@
   "fr": "Prix",
   "es": "Precio",
   "it": "Prezzo"
+ },
+ "Not for now": {
+  "nl": "Voorlopig niet",
+  "de": "Vorerst nicht",
+  "fr": "Pas pour l'instant",
+  "es": "Por ahora no",
+  "it": "Per ora no"
+ },
+ "How you get it": {
+  "nl": "Hoe je het krijgt",
+  "de": "So bekommst du es",
+  "fr": "Comment l'obtenir",
+  "es": "Cómo conseguirla",
+  "it": "Come averla"
+ },
+ "Open the link, nothing to download": {
+  "nl": "Open de link, niets te downloaden",
+  "de": "Link öffnen, nichts herunterladen",
+  "fr": "Ouvre le lien, rien à télécharger",
+  "es": "Abre el enlace, nada que descargar",
+  "it": "Apri il link, niente da scaricare"
+ },
+ "App Store, Google Play": {
+  "nl": "App Store, Google Play",
+  "de": "App Store, Google Play",
+  "fr": "App Store, Google Play",
+  "es": "App Store, Google Play",
+  "it": "App Store, Google Play"
+ },
+ "App Store, Google Play, web": {
+  "nl": "App Store, Google Play, web",
+  "de": "App Store, Google Play, Web",
+  "fr": "App Store, Google Play, web",
+  "es": "App Store, Google Play, web",
+  "it": "App Store, Google Play, web"
+ },
+ "lb total": {
+  "nl": "lb totaal",
+  "es": "lb en total",
+  "de": "lb gesamt",
+  "fr": "lb au total",
+  "it": "lb in totale"
+ },
+ "lb per side": {
+  "nl": "lb per kant",
+  "es": "lb por lado",
+  "de": "lb pro Seite",
+  "fr": "lb par côté",
+  "it": "lb per lato"
+ },
+ "lb of assistance": {
+  "nl": "lb assistentie",
+  "es": "lb de asistencia",
+  "de": "lb Unterstützung",
+  "fr": "lb d’assistance",
+  "it": "lb di assistenza"
+ },
+ "lb assist": {
+  "nl": "lb assistentie",
+  "es": "lb de asistencia",
+  "de": "lb Unterstützung",
+  "fr": "lb assist.",
+  "it": "lb assistenza"
+ },
+ "lb/side": {
+  "nl": "lb/kant",
+  "es": "lb/lado",
+  "de": "lb/Seite",
+  "fr": "lb/côté",
+  "it": "lb/lato"
+ },
+ "lb of assistance, lower is better": {
+  "nl": "lb assistentie, lager is beter",
+  "es": "lb de asistencia, menos es mejor",
+  "de": "lb Unterstützung, weniger ist besser",
+  "fr": "lb d’assistance, moins = mieux",
+  "it": "lb di assistenza, meno è meglio"
+ },
+ "lb total (both dumbbells, bar counted)": {
+  "nl": "lb totaal (beide dumbbells, stang meegeteld)",
+  "es": "lb en total (ambas mancuernas, barra incluida)",
+  "de": "lb gesamt (beide Kurzhanteln, Stange mitgezählt)",
+  "fr": "lb au total (deux haltères, barre comprise)",
+  "it": "lb totali (entrambi i manubri, barra inclusa)"
+ },
+ "lb per side or per arm": {
+  "nl": "lb per kant of per arm",
+  "es": "lb por lado o por brazo",
+  "de": "lb pro Seite oder pro Arm",
+  "fr": "lb par côté ou par bras",
+  "it": "lb per lato o per braccio"
+ },
+ "Assistance in lb (lower is better)": {
+  "nl": "Assistentie in lb (lager is beter)",
+  "es": "Asistencia en lb (menos es mejor)",
+  "de": "Unterstützung in lb (weniger ist besser)",
+  "fr": "Assistance en lb (moins = mieux)",
+  "it": "Assistenza in lb (meno è meglio)"
+ },
+ "Pin is the weight shown on a machine's weight stack. Pin sets count in the volume like lb.": {
+  "nl": "Pin is het gewicht dat op het gewichtsblok van een machine staat. Pin-sets tellen mee in het volume, net als lb.",
+  "es": "Pin es el peso que marca la pila de pesas de una máquina. Las series por pin cuentan en el volumen igual que los lb.",
+  "de": "Pin ist das Gewicht, das am Gewichtsblock einer Maschine steht. Pin-Sätze zählen im Volumen wie lb.",
+  "fr": "Le cran est le poids indiqué sur le bloc de poids d’une machine. Les séries au cran comptent dans le volume comme des lb.",
+  "it": "Pin è il peso indicato sul blocco pesi di una macchina. Le serie a pin contano nel volume come i lb."
+ },
+ "Weight in lb": {
+  "nl": "Gewicht in lb",
+  "es": "Peso en lb",
+  "de": "Gewicht in lb",
+  "fr": "Charge en lb",
+  "it": "Peso in lb"
+ },
+ "Assistance in lb": {
+  "nl": "Assistentie in lb",
+  "es": "Asistencia en lb",
+  "de": "Unterstützung in lb",
+  "fr": "Assistance en lb",
+  "it": "Assistenza in lb"
+ },
+ "Switch to lb": {
+  "nl": "Wissel naar lb",
+  "es": "Cambiar a lb",
+  "de": "Auf lb wechseln",
+  "fr": "Passer en lb",
+  "it": "Passa a lb"
+ },
+ "Total load (lb)": {
+  "nl": "Totaal gewicht (lb)",
+  "es": "Carga total (lb)",
+  "de": "Gesamtgewicht (lb)",
+  "fr": "Charge totale (lb)",
+  "it": "Carico totale (lb)"
+ },
+ "Lighter than the {0} lb bar.": {
+  "nl": "Lichter dan de stang van {0} lb.",
+  "es": "Más ligero que la barra de {0} lb.",
+  "de": "Leichter als die {0}-lb-Stange.",
+  "fr": "Plus léger que la barre de {0} lb.",
+  "it": "Più leggero del bilanciere da {0} lb."
+ },
+ "{0} lb bar + 2 × {1} lb = {2} lb.": {
+  "nl": "Stang van {0} lb + 2 × {1} lb = {2} lb.",
+  "es": "Barra de {0} lb + 2 × {1} lb = {2} lb.",
+  "de": "{0}-lb-Stange + 2 × {1} lb = {2} lb.",
+  "fr": "Barre de {0} lb + 2 × {1} lb = {2} lb.",
+  "it": "Bilanciere da {0} lb + 2 × {1} lb = {2} lb."
+ },
+ "Cannot build {0} lb with your plates. Nearest loads:": {
+  "nl": "Met jouw schijven kun je {0} lb niet maken. Dichtstbijzijnde gewichten:",
+  "es": "Con tus discos no se puede cargar {0} lb. Cargas más cercanas:",
+  "de": "Mit deinen Scheiben lassen sich {0} lb nicht laden. Nächste Gewichte:",
+  "fr": "Avec tes disques, impossible de charger {0} lb. Charges les plus proches :",
+  "it": "Con i tuoi dischi non puoi caricare {0} lb. Carichi più vicini:"
+ },
+ "Use {0} lb": {
+  "nl": "Gebruik {0} lb",
+  "es": "Usar {0} lb",
+  "de": "{0} lb nehmen",
+  "fr": "Utiliser {0} lb",
+  "it": "Usa {0} lb"
+ },
+ "Add warm-up sets automatically from 90 lb": {
+  "nl": "Voeg vanaf 90 lb automatisch opwarmsets toe",
+  "es": "Añadir series de calentamiento automáticamente desde 90 lb",
+  "de": "Ab 90 lb automatisch Aufwärmsätze hinzufügen",
+  "fr": "Ajouter automatiquement des séries d’échauffement dès 90 lb",
+  "it": "Aggiungi automaticamente serie di riscaldamento da 90 lb"
+ },
+ "A higher estimated max than ever: {0} lb, up from {1} lb ({2}).": {
+  "nl": "Een hoger geschat maximum dan ooit: {0} lb, van {1} lb ({2}).",
+  "es": "Un máximo estimado más alto que nunca: {0} lb, antes {1} lb ({2}).",
+  "de": "Ein höheres geschätztes Maximum als je: {0} lb, vorher {1} lb ({2}).",
+  "fr": "Un max estimé plus haut que jamais : {0} lb, contre {1} lb ({2}).",
+  "it": "Un massimale stimato più alto di sempre: {0} lb, da {1} lb ({2})."
+ },
+ "Today's weight (lb)": {
+  "nl": "Gewicht vandaag (lb)",
+  "es": "Peso de hoy (lb)",
+  "de": "Gewicht heute (lb)",
+  "fr": "Poids du jour (lb)",
+  "it": "Peso di oggi (lb)"
+ },
+ "Weight on {0} (lb)": {
+  "nl": "Gewicht op {0} (lb)",
+  "es": "Peso del {0} (lb)",
+  "de": "Gewicht am {0} (lb)",
+  "fr": "Poids du {0} (lb)",
+  "it": "Peso del {0} (lb)"
+ },
+ "Enter a weight between 55 and 880 lb.": {
+  "nl": "Vul een gewicht tussen 55 en 880 lb in.",
+  "es": "Introduce un peso entre 55 y 880 lb.",
+  "de": "Gib ein Gewicht zwischen 55 und 880 lb ein.",
+  "fr": "Saisis un poids entre 55 et 880 lb.",
+  "it": "Inserisci un peso tra 55 e 880 lb."
+ },
+ "Weight (lb)": {
+  "nl": "Gewicht (lb)",
+  "es": "Peso (lb)",
+  "de": "Gewicht (lb)",
+  "fr": "Charge (lb)",
+  "it": "Peso (lb)"
+ },
+ "Weight unit": {
+  "nl": "Gewichtseenheid",
+  "es": "Unidad de peso",
+  "de": "Gewichtseinheit",
+  "fr": "Unité de poids",
+  "it": "Unità di peso"
+ },
+ "Weights show and are typed in this unit. Your log is kept in kg and does not change.": {
+  "nl": "Gewichten zie en typ je in deze eenheid. Je logboek blijft in kg bewaard en verandert niet.",
+  "es": "Los pesos se muestran y se escriben en esta unidad. Tu registro se guarda en kg y no cambia.",
+  "de": "Gewichte werden in dieser Einheit angezeigt und eingegeben. Dein Protokoll bleibt in kg gespeichert und ändert sich nicht.",
+  "fr": "Les charges s’affichent et se saisissent dans cette unité. Ton journal reste en kg et ne change pas.",
+  "it": "I pesi si vedono e si scrivono in questa unità. Il tuo registro resta in kg e non cambia."
+ },
+ "Weights in pounds": {
+  "nl": "Gewichten in pounds",
+  "es": "Pesos en libras",
+  "de": "Gewichte in Pfund",
+  "fr": "Charges en livres",
+  "it": "Pesi in libbre"
+ },
+ "Settings, Logging: pick kg or lb. Sets, last time, suggested weights, warm-ups, the plate calculator, records, charts, body weight, your plan and the share picture then show lb.": {
+  "nl": "Instellingen, Loggen: kies kg of lb. Sets, vorige keer, voorgestelde gewichten, opwarmsets, de schijvenrekenaar, records, grafieken, lichaamsgewicht, je schema en de deelafbeelding tonen dan lb.",
+  "es": "Ajustes, Registro: elige kg o lb. Las series, la última vez, los pesos sugeridos, el calentamiento, la calculadora de discos, los récords, los gráficos, el peso corporal, tu plan y la imagen para compartir se muestran entonces en lb.",
+  "de": "Einstellungen, Eintragen: wähle kg oder lb. Sätze, letztes Mal, vorgeschlagene Gewichte, Aufwärmsätze, der Scheibenrechner, Rekorde, Diagramme, Körpergewicht, dein Plan und das Teilen-Bild zeigen dann lb.",
+  "fr": "Réglages, Enregistrement : choisis kg ou lb. Les séries, la dernière fois, les charges proposées, l’échauffement, le calculateur de disques, les records, les graphiques, le poids du corps, ton programme et l’image à partager s’affichent alors en lb.",
+  "it": "Impostazioni, Registrazione: scegli kg o lb. Serie, ultima volta, pesi suggeriti, riscaldamento, calcolo dei dischi, record, grafici, peso corporeo, il tuo piano e l’immagine da condividere mostrano allora lb."
+ },
+ "Your log stays in kg, so switching back and forth changes nothing. A weight you type in lb shows the same next time.": {
+  "nl": "Je logboek blijft in kg, dus heen en weer wisselen verandert niets. Een gewicht dat je in lb typt, zie je de volgende keer precies zo terug.",
+  "es": "Tu registro sigue en kg, así que cambiar de una a otra no cambia nada. Un peso que escribes en lb se ve igual la próxima vez.",
+  "de": "Dein Protokoll bleibt in kg, Hin- und Herwechseln ändert also nichts. Ein Gewicht, das du in lb eingibst, steht beim nächsten Mal genauso da.",
+  "fr": "Ton journal reste en kg : passer de l’un à l’autre ne change rien. Une charge saisie en lb s’affiche pareil la fois suivante.",
+  "it": "Il tuo registro resta in kg, quindi passare dall’uno all’altro non cambia nulla. Un peso scritto in lb si vede uguale la volta dopo."
+ },
+ "In lb the plate calculator uses 45, 35, 25, 10, 5 and 2.5 lb plates and a 45 lb bar, and barbells and dumbbells go up by 5 lb.": {
+  "nl": "In lb gebruikt de schijvenrekenaar schijven van 45, 35, 25, 10, 5 en 2.5 lb en een stang van 45 lb, en stangen en dumbbells gaan omhoog met 5 lb.",
+  "es": "En lb, la calculadora de discos usa discos de 45, 35, 25, 10, 5 y 2.5 lb y una barra de 45 lb, y barras y mancuernas suben de 5 en 5 lb.",
+  "de": "In lb nutzt der Scheibenrechner Scheiben mit 45, 35, 25, 10, 5 und 2.5 lb und eine 45-lb-Stange, und Langhanteln und Kurzhanteln steigen um 5 lb.",
+  "fr": "En lb, le calculateur de disques utilise des disques de 45, 35, 25, 10, 5 et 2.5 lb et une barre de 45 lb, et barres et haltères montent de 5 lb.",
+  "it": "In lb il calcolo dei dischi usa dischi da 45, 35, 25, 10, 5 e 2.5 lb e un bilanciere da 45 lb, e bilancieri e manubri salgono di 5 lb."
+ },
+ "A higher estimated max than ever: {0} pin, up from {1} pin ({2}).": {
+  "nl": "Een hoger geschat maximum dan ooit: {0} pin, van {1} pin ({2}).",
+  "es": "Un máximo estimado más alto que nunca: {0} clavija, antes {1} clavija ({2}).",
+  "de": "Ein höheres geschätztes Maximum als je: {0} Pin, vorher {1} Pin ({2}).",
+  "fr": "Un max estimé plus haut que jamais : {0} cran, contre {1} cran ({2}).",
+  "it": "Un massimale stimato più alto di sempre: {0} pin, da {1} pin ({2})."
+ },
+ "Free. No premium plan.": {
+  "nl": "Gratis. Geen premium-abonnement.",
+  "es": "Gratis. Sin plan premium.",
+  "de": "Kostenlos. Kein Premium-Abo.",
+  "fr": "Gratuit. Pas d'offre premium.",
+  "it": "Gratis. Nessun piano premium."
+ },
+ "Unlimited routines": {
+  "nl": "Onbeperkte routines",
+  "es": "Rutinas ilimitadas",
+  "de": "Unbegrenzte Routinen",
+  "fr": "Routines illimitées",
+  "it": "Routine illimitate"
+ },
+ "Charts for your full history": {
+  "nl": "Grafieken van je hele geschiedenis",
+  "es": "Gráficas de todo tu historial",
+  "de": "Diagramme für deinen ganzen Verlauf",
+  "fr": "Courbes sur tout ton historique",
+  "it": "Grafici di tutta la tua cronologia"
+ },
+ "No ads. No tracking. Export anytime.": {
+  "nl": "Geen advertenties. Geen tracking. Altijd te exporteren.",
+  "es": "Sin anuncios. Sin rastreo. Exporta cuando quieras.",
+  "de": "Keine Werbung. Kein Tracking. Jederzeit exportieren.",
+  "fr": "Pas de pub. Pas de pistage. Export à tout moment.",
+  "it": "Niente pubblicità. Niente tracciamento. Esporta quando vuoi."
+ },
+ "Suggested today": {
+  "nl": "Voorstel vandaag",
+  "es": "Sugerido hoy",
+  "de": "Vorschlag heute",
+  "fr": "Suggéré aujourd'hui",
+  "it": "Suggerito oggi"
+ },
+ "Free, with no limits: rest timer, plates, progression, unlimited plans and history. Weights in kg or lb.": {
+  "nl": "Gratis en zonder limieten: rusttimer, schijven, progressie, onbeperkte schema's en geschiedenis. Gewichten in kg of lb.",
+  "es": "Gratis y sin límites: temporizador de descanso, discos, progresión, planes e historial ilimitados. Pesos en kg o lb.",
+  "de": "Kostenlos und ohne Limits: Pausentimer, Scheiben, Steigerung, unbegrenzte Pläne und Verlauf. Gewichte in kg oder lb.",
+  "fr": "Gratuit et sans limites : minuteur de repos, disques, progression, programmes et historique illimités. Charges en kg ou en lb.",
+  "it": "Gratis e senza limiti: timer di recupero, dischi, progressione, piani e cronologia illimitati. Pesi in kg o lb."
  }
 }

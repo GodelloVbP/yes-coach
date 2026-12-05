@@ -156,11 +156,11 @@ try:
             check('with a shoulder note the flags show', 'Shoulder:' in page.inner_text('#xl-list'))
         errs = session(pw, be, ALICE, s7, width=390); check('no page errors (shoulder)', not errs, errs)
 
-        # 7. the landing page says what is free and that weights are in kg
+        # 7. the landing page says what is free and that weights are in kg or lb
         be = Backend(); seed(be)
         def s8(page):
             t = page.inner_text('.hm-free')
-            check('the landing line names what is free', all(x in t for x in ('rest timer', 'plates', 'progression', 'unlimited')) and 'Weights are in kg' in t, t)
+            check('the landing line names what is free', all(x in t for x in ('rest timer', 'plates', 'progression', 'unlimited')) and 'Weights in kg or lb' in t, t)
         errs = session(pw, be, ALICE, s8, width=390, home=True); check('no page errors (landing)', not errs, errs)
 
         # 8. the first run: no "Days a week" note, a short preview with one-line days and the action within reach, the length behind Change

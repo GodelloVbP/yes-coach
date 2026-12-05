@@ -1,7 +1,7 @@
 // Plate maths. Run: node tests/plates.test.mjs
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-const { plan, PLATES, BARS, warmups } = createRequire(import.meta.url)('../plates.js');
+const { plan, PLATES, BARS, PLATES_LB, BARS_LB, warmups } = createRequire(import.meta.url)('../plates.js');
 let n = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); n += 1; };
 const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n += 1; };
@@ -57,4 +57,14 @@ eq(ramp('x', 20), '', 'junk gives none');
 eq(warmups(100, 20, true).map((w) => w.load + 'x' + w.reps).join(' '), '60x5 80x2', 'short ramp: two sets, no bar');
 eq(warmups(40, 20, true).map((w) => w.load + 'x' + w.reps).join(' '), '25x5 32.5x2', 'short ramp at 40 kg');
 ok(warmups(200, 20).every((w, i, a) => !i || w.load > a[i - 1].load), 'always climbing');
+// pounds: lb plates and bars, the same maths
+eq(PLATES_LB, [45, 35, 25, 10, 5, 2.5], 'lb plates');
+eq(BARS_LB, [45, 35, 25, 15], 'lb bars');
+eq(plan(225, 45, PLATES_LB).side, [45, 45], '225 lb on a 45 lb bar: two 45s a side');
+eq(plan(185, 45, PLATES_LB).side, [45, 25], '185 lb: 45 + 25 a side');
+eq(plan(140, 45, PLATES_LB).side, [45, 2.5], '140 lb: 45 + 2.5 a side');
+const lb = plan(137, 45, PLATES_LB);
+ok(!lb.exact && lb.lower.total === 135 && lb.upper.total === 140, '137 lb: nearest 135 and 140');
+eq(warmups(225, 45, false, true).map((w) => w.load + 'x' + w.reps).join(' '), '45x10 115x5 160x3 190x1', 'lb ramp rounds to 5 lb');
+eq(warmups(85, 45, false, true), [], 'under 90 lb: none');
 console.log(n + ' checks passed');
