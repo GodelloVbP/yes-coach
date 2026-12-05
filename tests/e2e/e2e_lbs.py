@@ -13,7 +13,7 @@ BACK = (datetime.date.today() - datetime.timedelta(days=5)).isoformat()
 OLD = (datetime.date.today() - datetime.timedelta(days=12)).isoformat()
 K135 = 135 * LB  # what an earlier session typed in lb left in the log
 
-def seed(be, unit=None):
+def seed(be, unit=None, row_kg=None):
     root = {'app': 'yes-coach', 'schema': 1, 'intro_seen': True}
     if unit: root['settings'] = {'weight_unit': unit}
     be.docs.append({'path': 'yc', 'data': root})
@@ -23,10 +23,16 @@ def seed(be, unit=None):
     it = lambda ex, o, n: {'ex': ex, 'order': o, 'sets': n, 'reps': '8', 'target': '', 'target_at': OLD, 'rest_s': 90, 'note': None}
     be.docs.append({'path': 'yc/templates/pull', 'data': {'name': 'Pull day', 'order': 1, 'kind': 'Pull', 'focus': 'Back', 'weekday': wd, 'items': [it('row', 1, 3), it('pd', 2, 1)]}})
     be.docs.append({'path': 'yc/sessions/' + OLD, 'data': {'date': OLD, 'template': 'pull', 'sets': {
-        'row_%d' % (i + 1): {'ex': 'row', 'n': i + 1, 'kind': 'work', 'reps': 6, 'load': K135, 'done': True, 'at': i + 1} for i in range(3)}}})
-    sets = {'row_%d' % (i + 1): {'ex': 'row', 'n': i + 1, 'kind': 'work', 'reps': 8, 'load': K135, 'done': True, 'at': i + 1} for i in range(3)}
+        'row_%d' % (i + 1): {'ex': 'row', 'n': i + 1, 'kind': 'work', 'reps': 6, 'load': row_kg or K135, 'done': True, 'at': i + 1} for i in range(3)}}})
+    sets = {'row_%d' % (i + 1): {'ex': 'row', 'n': i + 1, 'kind': 'work', 'reps': 8, 'load': row_kg or K135, 'done': True, 'at': i + 1} for i in range(3)}
     sets['pd_1'] = {'ex': 'pd', 'n': 1, 'kind': 'work', 'reps': 8, 'load': 7, 'done': True, 'at': 9}
     be.docs.append({'path': 'yc/sessions/' + BACK, 'data': {'date': BACK, 'template': 'pull', 'sets': sets}})
+
+def add_today(be, loads, body=None):
+    # a workout already logged today (the scenarios do not hand state to each other: the runner may split them over workers)
+    be.docs.append({'path': 'yc/sessions/' + TODAY, 'data': {'date': TODAY, 'template': 'pull', 'sets': {
+        k: {'ex': k.split('_')[0], 'n': int(k.split('_')[1]), 'kind': 'work', 'reps': 8, 'load': v, 'done': True, 'at': 1, 'unit': 'kg:total'} for k, v in loads.items()}}})
+    if body: be.docs.append({'path': 'yc/body/' + TODAY, 'data': {'kg': body}})
 
 def doc(be, path): return next((d['data'] for d in be.docs if d['path'] == path), None)
 def root(be): return doc(be, 'yc') or {}
@@ -105,6 +111,7 @@ try:
         errs = session(pw, be, ALICE, s1, width=390); check('no page errors (lb on, logging)', not errs, errs)
         check('the earlier sessions are untouched', logged(be) == before)
 
+        be = Backend(); seed(be, unit='lb'); add_today(be, {'row_1': K135, 'row_2': 140 * LB})
         def s2(page):
             page.goto(BASE); page.wait_for_selector('#tab-train', timeout=8000)
             reopen(page)
@@ -135,6 +142,8 @@ try:
             check('About you keeps the exact kg', until(lambda: abs((root(be).get('profile') or {}).get('weight_kg', 0) - 180 * LB) < 1e-6), root(be).get('profile'))
         errs = session(pw, be, ALICE, s2, width=390); check('no page errors (after reload)', not errs, errs)
 
+        be = Backend(); seed(be, unit='lb'); add_today(be, {'row_1': 145 * LB, 'row_2': 140 * LB}, body=180 * LB)
+        before = logged(be)
         def s3(page):
             page.goto(BASE); page.wait_for_selector('#tab-settings', timeout=8000)
             stored_before = {k: dict(v) for k, v in ((doc(be, 'yc/sessions/' + TODAY) or {}).get('sets') or {}).items()}
@@ -174,6 +183,23 @@ try:
             check('finish: the volume is in lb', any('1 350 lb' in t or '1350 lb' in t for t in tiles), tiles)
             check('finish: the record is in lb', '135 lb' in page.inner_text('.fin'), page.inner_text('.fin'))
         errs = session(pw, be, ALICE, s4, width=390); check('no page errors (drafts, finish)', not errs, errs)
+
+        # ---- a kg history in lb: last time is the honest 132.3, the step up lands on a loadable 140; a pin record says pin
+        be = Backend(); seed(be, unit='lb', row_kg=60)
+        def s6(page):
+            page.goto(BASE); open_day(page)
+            check('last time stays the conversion of 60 kg', '3 × 8 @ 132.3 lb' in page.inner_text('.ex:not(.off) .ex-brief'), page.inner_text('.ex:not(.off) .ex-brief'))
+            v = page.input_value('#f-row_1-load')
+            check('the step up is a multiple of 5 lb (140)', v == '140' and float(v) % 5 == 0, v)
+            page.locator('.set:has(#f-row_1-load) .set-tick').click()
+            check('ticked as it is, it stores exactly 140 lb', until(lambda: abs((stored(be, 'row_1').get('load') or 0) - 140 * LB) < 1e-6), stored(be, 'row_1'))
+            page.click('.fchip >> nth=1'); page.wait_for_selector('#f-pd_1-load', state='visible')
+            page.fill('#f-pd_1-load', '9'); page.fill('#f-pd_1-reps', '8')
+            page.locator('.set:has(#f-pd_1-load) .set-tick').click()
+            check('a pin record is shown', until(lambda: page.locator('.ex:not(.off) .ex-pr').is_visible()))
+            pr = page.inner_text('.ex:not(.off) .ex-pr')
+            check('a pin record speaks of pin, not lb or kg', 'pin' in pr.lower() and ' lb' not in pr and ' kg' not in pr, pr)
+        errs = session(pw, be, ALICE, s6, width=390); check('no page errors (kg history in lb)', not errs, errs)
 
         # ---- lb chosen on another device, in German: the words stay lb
         be = Backend(); seed(be, unit='lb')

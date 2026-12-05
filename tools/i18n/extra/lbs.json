@@ -208,5 +208,12 @@
   "de": "In lb nutzt der Scheibenrechner Scheiben mit 45, 35, 25, 10, 5 und 2.5 lb und eine 45-lb-Stange, und Langhanteln und Kurzhanteln steigen um 5 lb.",
   "fr": "En lb, le calculateur de disques utilise des disques de 45, 35, 25, 10, 5 et 2.5 lb et une barre de 45 lb, et barres et haltères montent de 5 lb.",
   "it": "In lb il calcolo dei dischi usa dischi da 45, 35, 25, 10, 5 e 2.5 lb e un bilanciere da 45 lb, e bilancieri e manubri salgono di 5 lb."
+ },
+ "A higher estimated max than ever: {0} pin, up from {1} pin ({2}).": {
+  "nl": "Een hoger geschat maximum dan ooit: {0} pin, van {1} pin ({2}).",
+  "es": "Un máximo estimado más alto que nunca: {0} clavija, antes {1} clavija ({2}).",
+  "de": "Ein höheres geschätztes Maximum als je: {0} Pin, vorher {1} Pin ({2}).",
+  "fr": "Un max estimé plus haut que jamais : {0} cran, contre {1} cran ({2}).",
+  "it": "Un massimale stimato più alto di sempre: {0} pin, da {1} pin ({2})."
  }
 }

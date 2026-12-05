@@ -3913,6 +3913,16 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   const sugOffFor = (item) => !!(local.get('yc-nosug') || {})[sugKey(item)];
   // The weight step of an exercise and where it comes from: your own setting ('set'), the smallest jump between weights you have
   // used in your last 60 sessions ('log'), or the smallest usual jump for the equipment ('usual'). Nobody is asked.
+  // In lb a weight the app makes up (a suggestion, a starting weight) lands on a load that exists in lb: a multiple of the exercise's
+  // usual lb step (two of the smallest lb plates on a bar, 5 lb dumbbells and cables), or of the person's own step when one is set.
+  // o: { inc (lb), unit, load_basis, equipment }
+  const lbGrid = (o) => {
+    const P = window.YC_PROGRESSION;
+    const plates = typeof plateCfg === 'function' && PL() ? plateCfg().plates : [];
+    return P ? P.defaultInc(Object.assign({ lb: true, minPlate: plates.length ? Math.min(...plates) : null }, o)) : 5;
+  };
+  // a made-up lb number onto that grid: up rounds up, down rounds down (so a step is never lost), else the nearest
+  const onGrid = (v, grid, dir) => { const q = v / grid; const n = dir > 0 ? Math.ceil(q - 1e-9) : dir < 0 ? Math.floor(q + 1e-9) : Math.round(q); return Math.round(n * grid * 100) / 100; };
   // In lb the step is in lb too: an own step (stored in kg) as shown, the log's loads as shown, the usual lb jumps and the lb plates.
   const incInfo = (exId) => {
     const ck = 'inc|' + exId + '|' + KG();
@@ -3952,6 +3962,13 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       }
       r = P.suggest({ unit: e.unit || 'kg', reps: item.reps, sets: item.sets, inc: incFor(item.ex), uw: unitWord(e), today: S.active.date, target: item.target, targetAt: item.target_at, history, lb: lbsOn() && isMass(e.unit) });
       if (r && lbsOn() && isMass(e.unit)) {
+        // a new weight (up or down) goes onto the lb grid; the same weight as last time stays what was logged
+        if (r.load != null && r.lastLoad != null && r.load !== r.lastLoad) {
+          const lib = libOfEx(item.ex);
+          const grid = lbGrid({ inc: Number(e.inc) > 0 ? wN(e.inc, e.unit) : null, unit: e.unit, load_basis: e.load_basis, equipment: lib && lib.equipment });
+          const g = onGrid(r.load, grid, r.load > r.lastLoad ? 1 : -1);
+          r = Object.assign({}, r, { load: g === r.lastLoad ? r.load : g });
+        }
         const back = (v) => (v == null ? v : wIn(v, e.unit, ...kgs));
         r = Object.assign({}, r, { load: back(r.load), lastLoad: back(r.lastLoad), delta: (r.delta || 0) * LB });
       }
@@ -8974,6 +8991,16 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     if (m) return lbsOn() ? [kgText(Number(m[1]) * LB), null] : [String(Math.round(Number(m[1]) * 0.45359237 * 2) / 2), 'lb']; // in lb it shows as written
     return ['', 'drop'];
   };
+  // in lb, a weight an AI made up goes onto the exercise's lb grid (kept as its exact kg); a target the plan already has stays as it is
+  const lbTarget = (t, id) => {
+    const u = planUnitOf(id);
+    if (!lbsOn() || !isMass(u) || !/^\d+(\.\d+)?$/.test(String(t))) return t;
+    if (Object.values(S.templates).some((x) => ((x && x.items) || []).some((i) => String(i.target == null ? '' : i.target) === String(t)))) return t;
+    const own = String(id).startsWith('ex:') ? S.exercises[String(id).slice(3)] || {} : {};
+    const l = String(id).startsWith('ex:') ? libOfEx(String(id).slice(3)) : LIB_BY_ID.get(String(id));
+    const grid = lbGrid({ inc: Number(own.inc) > 0 ? wN(own.inc, u) : null, unit: u, load_basis: own.load_basis, equipment: l && l.equipment });
+    return kgText(onGrid(Number(t) / LB, grid, 0) * LB);
+  };
   const cleanPlan = (p) => {
     const dropped = [];
     const notes = [];
@@ -8988,7 +9015,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
         if (!ex) { if (raw != null && raw !== '') dropped.push(String(raw).slice(0, 40)); return null; }
         return Object.assign({}, it, { ex });
       }).filter(Boolean).slice(0, 10).map((it) => {
-        const [target, what] = cleanLoad(it.target);
+        const [target0, what] = cleanLoad(it.target);
+        const target = lbTarget(target0, it.ex);
         if (what === 'lb') notes.push(planExName(it.ex) + ': ' + String(it.target).trim() + ' is about ' + target + ' kg.');
         else if (what === 'drop') notes.push(planExName(it.ex) + ': the weight "' + String(it.target).slice(0, 20) + '" is not a number in kg, so it is left empty.');
         return {
@@ -9117,7 +9145,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
           // the low end of the planned reps with about 2 in reserve, from the best estimated 1RM, to the nearest 2.5 kg (5 lb for someone
           // who counts in pounds, kept as its exact kg so it shows as that round number)
           const w0 = st && st.best && !noLoad(l) && /^\d/.test(it.reps) && !/\bs\b/.test(it.reps) ? Math.max(0, st.best / (1 + (planReps(it.reps) + 2) / 30)) : null;
-          const target = w0 == null ? '' : lbsOn() && isMass(libUnit(l)) ? kgText(Math.round(w0 / LB / 5) * 5 * LB) : String(Math.round(w0 / 2.5) * 2.5);
+          const target = w0 == null ? '' : lbsOn() && isMass(libUnit(l)) ? kgText(onGrid(w0 / LB, lbGrid({ unit: libUnit(l), equipment: l.equipment }), 0) * LB) : String(Math.round(w0 / 2.5) * 2.5);
           return { ex: id, sets: it.sets, reps: it.reps, target, rest_s: it.rest_s,
             note: it.role !== 'cardio' && !target && !noLoad(l) ? 'First time: pick a weight you could lift 2 or 3 more times than the reps.' : null };
         });
@@ -9905,7 +9933,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
         if (!es.length || st.load == null || st.reps == null) return null;
         const old = es.reduce((a, p) => (p.v > a.v ? p : a));
         const now = epley(st.load, st.reps);
-        beat = 'A higher estimated max than ever: ' + w(now) + ' ' + KG() + ', up from ' + w(old.v) + ' ' + KG() + ' (' + dm(old.date) + ').';
+        const mw = e.unit === 'stack' ? 'pin' : KG(); // a pin number is not a weight
+        beat = 'A higher estimated max than ever: ' + w(now) + ' ' + mw + ', up from ' + w(old.v) + ' ' + mw + ' (' + dm(old.date) + ').';
         size = grade((now - old.v) / Math.max(1, old.v));
       }
     }
