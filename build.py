@@ -96,15 +96,17 @@ out = out.replace('@V@', ver)
 cfg = (HERE / 'config.js').read_text()
 SB = re.search(r"supabaseUrl: '([^']+)'", cfg).group(1)
 GUARD = '<style id="fb">html{display:none}</style><script>if(self===top){document.getElementById("fb").remove()}else{top.location=self.location}</script>'
-def harden(html, connect, cap=False):
+def harden(html, connect, cap=False, frames=''):
+    # frames: other sites a page may show in a frame, on top of Turnstile (the app: YouTube's privacy-enhanced player, loaded only when you tap a video)
     CF = ' https://challenges.cloudflare.com' if cap else ''
+    FR = CF + frames
     html = re.sub(r'<!--sec-->.*?<!--/sec-->', '', html, flags=re.S)
     scripts = [m.group(1) for m in re.finditer(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', html + GUARD, re.S)]
     hashes = ' '.join("'sha256-%s'" % base64.b64encode(hashlib.sha256(t.encode()).digest()).decode() for t in scripts)
-    policy = "default-src 'none'; script-src 'self' %s%s; frame-src%s; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src %s; base-uri 'none'; object-src 'none'; form-action 'self'" % (hashes, CF, CF or " 'none'", "'self' " + SB + " " + SB.replace('https://', 'wss://') + CF if connect else "'self'")
+    policy = "default-src 'none'; script-src 'self' %s%s; frame-src%s; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src %s; base-uri 'none'; object-src 'none'; form-action 'self'" % (hashes, CF, FR or " 'none'", "'self' " + SB + " " + SB.replace('https://', 'wss://') + CF if connect else "'self'")
     block = '<!--sec--><meta http-equiv="Content-Security-Policy" content="%s">%s<!--/sec-->' % (policy, GUARD)
     return once(html, '<meta charset="utf-8">', '<meta charset="utf-8">' + block)
-out = harden(out, True, True)
+out = harden(out, True, True, ' https://www.youtube-nocookie.com')
 for page, connect in (('consent.html', True), ('connect.html', False), ('privacy.html', False)):
     f = HERE / page
     f.write_text(harden(f.read_text(), connect, page == 'consent.html'))
