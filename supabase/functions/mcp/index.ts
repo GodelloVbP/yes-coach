@@ -924,9 +924,11 @@ const bestSet = (sets: Json[], unit: string): Json | null => {
   const work = sets.filter((st) => isDone(st) && isWork(st) && (timed ? st.minutes != null : st.reps != null));
   if (!work.length) return null;
   if (timed) return { minutes: work.reduce((m, st) => Math.max(m, st.minutes), 0) };
-  const score = (st: Json) => (unit === 'bw' ? st.reps : unit === 'assist' ? -(st.load || 0) : (st.load || 0) * (1 + st.reps / 30));
+  // as the app: reps count up to 15 (past that a set says little about strength), equal assistance goes by reps
+  const est = (st: Json) => Math.round((st.load || 0) * (1 + Math.min(st.reps || 0, 15) / 30) * 10) / 10;
+  const score = (st: Json) => (unit === 'bw' ? st.reps : unit === 'assist' ? -(st.load || 0) * 1000 + (st.reps || 0) : est(st));
   const b = work.reduce((a, c) => (score(c) > score(a) ? c : a));
-  return { load: b.load ?? null, reps: b.reps, estimated_1rm: unit === 'kg' ? Math.round((b.load || 0) * (1 + b.reps / 30) * 10) / 10 : null };
+  return { load: b.load ?? null, reps: b.reps, estimated_1rm: unit === 'kg' ? est(b) : null };
 };
 
 // ---------------------------------------------------------------- food: the same tables the app searches
