@@ -4,6 +4,7 @@ Run it from the repo root after `python3 tools/i18n/make_dicts.py && python3 bui
 
     YC_PORT=9911 python3 tools/shots/make_landing_shots.py                # writes shots/workout.webp, progress.webp, food.webp
     YC_PORT=9911 python3 tools/shots/make_landing_shots.py --out /tmp/x   # write somewhere else
+    YC_PORT=9911 python3 tools/shots/make_landing_shots.py --dark         # the dark theme: workout-dark.webp, progress-dark.webp, food-dark.webp
 
 Besides the WebP files it writes preview.png (the three side by side) and _<name>.png into the output folder; delete those
 when writing into shots/. Needs Playwright and Pillow. The app runs in headless Chrome at 390 px wide, device scale factor 2,
@@ -70,20 +71,26 @@ def seed(be):
     ent = {'e%d' % i: {'name': n, 'kcal': k, 'p': p, 'c': c, 'f': f, 'at': t + i, 'g': g, 'u': 'g'} for i, (n, k, p, c, f, g) in enumerate(FOOD)}
     be.docs.append({'path': 'yc/food/' + ISO, 'data': {'date': ISO, 'entries': ent}})
 
+SUFFIX = ['']
 def grab(page, name, out, shots):
     page.wait_for_timeout(600)
+    name = name + SUFFIX[0]
     img = Image.open(io.BytesIO(page.screenshot(type='png'))).convert('RGB').resize((W, H), Image.LANCZOS)
     img.save(out / (name + '.webp'), 'WEBP', quality=82, method=6)
     shots[name] = img
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--out', default=str(REPO / 'shots')); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('--out', default=str(REPO / 'shots')); ap.add_argument('--dark', action='store_true'); a = ap.parse_args()
+    if a.dark: SUFFIX[0] = '-dark'
+    def theme(page):  # the app's own theme setting, as Settings sets it
+        if a.dark: page.evaluate("localStorage.setItem('yc-theme', 'dark'); document.documentElement.dataset.theme = 'dark'")
     out = pathlib.Path(a.out); out.mkdir(parents=True, exist_ok=True)
     shots = {}
     srv = serve()
     try:
         with sync_playwright() as pw:
             def scenario(page):
+                theme(page)
                 page.add_style_tag(content=STYLE)
                 page.wait_for_selector('text=Start Push day', timeout=8000)
                 page.click('text=Start Push day')
@@ -95,10 +102,11 @@ def main():
                 page.evaluate('window.scrollTo(0,0)')
                 grab(page, 'workout', out, shots)
             def rest(page):  # a quiet account without a workout open, so no resume banner sits on top
+                theme(page)
                 page.add_style_tag(content=STYLE)
                 page.click('#tab-progress'); page.wait_for_selector('#plist .prow', timeout=8000)
                 page.click('text=3M'); page.locator('#plist .prow', has_text='Bench press').click(); page.wait_for_timeout(800)
-                page.evaluate("() => { document.querySelector('.p-best').scrollIntoView({block: 'start'}); window.scrollBy(0, -490); }")
+                page.evaluate("() => { document.querySelector('#h-plist').scrollIntoView({block: 'start'}); window.scrollBy(0, -8); }")  # Your lifts under the header, the chart below
                 grab(page, 'progress', out, shots)
                 page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
                 grab(page, 'food', out, shots)
@@ -109,9 +117,9 @@ def main():
     finally:
         srv.terminate()
     prev = Image.new('RGB', (W * 3 + 40, H), 'white')
-    for i, k in enumerate(('workout', 'progress', 'food')):
+    for i, k in enumerate(k + SUFFIX[0] for k in ('workout', 'progress', 'food')):
         if k in shots: prev.paste(shots[k], (i * (W + 20), 0))
-    prev.save(out / 'preview.png')
+    prev.save(out / ('preview%s.png' % SUFFIX[0]))
     for p in sorted(out.glob('*.webp')): print(p.name, p.stat().st_size)
 
 if __name__ == '__main__': main()

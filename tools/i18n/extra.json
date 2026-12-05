@@ -1289,24 +1289,24 @@
  },
  "Log your sets.": {
   "nl": "Log je sets.",
-  "es": "Registra tus series.",
-  "de": "Trage deine Sätze ein.",
+  "es": "Anota tus series.",
+  "de": "Sätze erfassen.",
   "fr": "Note tes séries.",
-  "it": "Registra le tue serie."
+  "it": "Segna le serie."
  },
  "Plan your week.": {
   "nl": "Plan je week.",
-  "es": "Planifica tu semana.",
-  "de": "Plane deine Woche.",
+  "es": "Planea tu semana.",
+  "de": "Woche planen.",
   "fr": "Planifie ta semaine.",
   "it": "Pianifica la settimana."
  },
  "See your progress.": {
   "nl": "Zie je voortgang.",
   "es": "Mira tu progreso.",
-  "de": "Sieh deinen Fortschritt.",
+  "de": "Fortschritt sehen.",
   "fr": "Vois ta progression.",
-  "it": "Guarda i tuoi progressi."
+  "it": "Guarda i progressi."
  },
  "Free, no ads, on every device. It suggests your next weight, and your own AI can coach you.": {
   "nl": "Gratis, zonder advertenties, op elk apparaat. Het stelt je volgende gewicht voor en je eigen AI kan je coachen.",
@@ -9801,9 +9801,9 @@
  },
  "What it does": {
   "nl": "Wat het doet",
-  "es": "Qué hace",
-  "de": "Was es tut",
-  "fr": "Ce qu’il fait",
+  "de": "Was es kann",
+  "fr": "Ce qu'elle fait",
+  "es": "Lo que hace",
   "it": "Cosa fa"
  },
  "Your profile, weekly schedule, training days and when each was last trained, the day the app offers next, last sessions, notes waiting.": {
@@ -11772,5 +11772,47 @@
   "fr": "La page d'accueil montre l'appli sur deux téléphones, ce que fait chaque écran, la place de ta propre IA, et répond aux questions fréquentes. Elle marche sur tous les écrans, en clair et en sombre.",
   "es": "La página de inicio muestra la app en dos móviles, lo que hace cada pantalla, cómo encaja tu propia IA y responde a las preguntas frecuentes. Funciona en cualquier tamaño de pantalla, en claro y oscuro.",
   "it": "La pagina iniziale mostra l'app su due telefoni, cosa fa ogni schermata, come si inserisce la tua IA e risponde alle domande più comuni. Funziona su ogni schermo, in chiaro e in scuro."
+ },
+ "Answer three questions and see your plan before you make an account.": {
+  "nl": "Beantwoord drie vragen en zie je plan voordat je een account maakt.",
+  "de": "Beantworte drei Fragen und sieh deinen Plan, bevor du ein Konto anlegst.",
+  "fr": "Réponds à trois questions et vois ton programme avant de créer un compte.",
+  "es": "Responde tres preguntas y mira tu plan antes de crear una cuenta.",
+  "it": "Rispondi a tre domande e vedi il tuo piano prima di creare un account."
+ },
+ "Track progress for every lift": {
+  "nl": "Volg je voortgang per oefening",
+  "de": "Verfolge den Fortschritt jeder Übung",
+  "fr": "Suis ta progression sur chaque exercice",
+  "es": "Sigue tu progreso en cada ejercicio",
+  "it": "Segui i progressi di ogni esercizio"
+ },
+ "Build a plan in three questions": {
+  "nl": "Een plan in drie vragen",
+  "de": "Ein Plan in drei Fragen",
+  "fr": "Un programme en trois questions",
+  "es": "Un plan en tres preguntas",
+  "it": "Un piano in tre domande"
+ },
+ "Review your training with Claude": {
+  "nl": "Bespreek je training met Claude",
+  "de": "Geh dein Training mit Claude durch",
+  "fr": "Fais le point sur ton entraînement avec Claude",
+  "es": "Revisa tu entrenamiento con Claude",
+  "it": "Rivedi il tuo allenamento con Claude"
+ },
+ "Move Push day to Friday this week.": {
+  "nl": "Zet Push-dag deze week op vrijdag.",
+  "de": "Leg den Push-Tag diese Woche auf Freitag.",
+  "fr": "Mets le jour Push au vendredi cette semaine.",
+  "es": "Pasa el día Push al viernes esta semana.",
+  "it": "Sposta il giorno Push a venerdì questa settimana."
+ },
+ "Done. Push day is on Friday now, and the rest of your week stays the same. You can undo it in the app.": {
+  "nl": "Gedaan. Push-dag staat nu op vrijdag en de rest van je week blijft hetzelfde. Je kunt het in de app ongedaan maken.",
+  "de": "Erledigt. Der Push-Tag ist jetzt am Freitag, der Rest deiner Woche bleibt gleich. Du kannst es in der App rückgängig machen.",
+  "fr": "C'est fait. Le jour Push est maintenant le vendredi, et le reste de ta semaine ne change pas. Tu peux l'annuler dans l'appli.",
+  "es": "Hecho. El día Push ahora es el viernes y el resto de tu semana sigue igual. Puedes deshacerlo en la app.",
+  "it": "Fatto. Il giorno Push ora è venerdì e il resto della settimana resta uguale. Puoi annullarlo nell'app."
  }
 }

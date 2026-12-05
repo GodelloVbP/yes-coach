@@ -68,7 +68,7 @@ try:
             check('A-04: the screenshots do not scroll sideways, so there is nothing to reach by keyboard', page.evaluate("(() => { const e = document.querySelector('.hm-shots'); return e.scrollWidth <= e.clientWidth + 1; })()"))
             col = page.evaluate("getComputedStyle(document.querySelector('.hm-h span:last-child')).color")
             check('A-04: the orange hero line meets 3:1 in light mode', page.evaluate(CR, [col, '#ffffff']) >= 3, col)
-            check('A-07: Home keeps its own h1 only', page.evaluate("[...document.querySelectorAll('h1')].filter((e) => e.checkVisibility()).length") == 1 and page.is_visible('#hm-brand'))
+            check('A-07: Home keeps its own h1 only', page.evaluate("[...document.querySelectorAll('h1')].filter((e) => e.checkVisibility()).length") == 1 and page.evaluate("[...document.querySelectorAll('h1')].filter((e) => e.checkVisibility()).every((e) => e.classList.contains('hm-h'))") and page.is_visible('#hm-brand'))
         errs = session(pw, be, ALICE, home, width=390, home=True); check('no page errors (home)', not errs, errs)
 
         be = Backend(); seed(be)
