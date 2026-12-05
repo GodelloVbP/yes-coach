@@ -25,8 +25,13 @@ ok(/^Aardappelen rauw/.test(top('aardappel')[0]), 'aardappel: the potato, not sw
 ok(/^Aardappelen rauw/.test(top('potato')[0]), 'potato: the potato, not sweet potato: ' + top('potato', 3));
 ok(!/sausage/i.test(top('brown rice cooked', 2).join('|')), 'brown rice cooked: no sausage in the first two: ' + top('brown rice cooked', 3));
 ok(/^Rijst zilvervlies/.test(top('brown rice cooked')[0]), 'brown rice cooked: brown rice first');
-// a plant milk is not in the tables: no goat milk or porridge in its place
-{ const r = F.search(db, 'oat milk', { limit: 8 }); ok(r.foods.length === 0 && r.plant, 'oat milk finds nothing and says it is a plant version: ' + r.foods.map((f) => f.name)); }
+// a plant milk finds the table's plant drinks, unsweetened first: no goat milk or porridge in its place, in any language and as one word
+for (const [q, re] of [['oat milk', /^Drink haver-/], ['Hafermilch', /^Drink haver-/], ['sojamelk', /^Drink soja-/], ['lait de soja', /^Drink soja-/], ['leche de almendra', /^Drink amandel-/], ['latte di riso', /^Drink rijst-/], ['rice milk', /^Drink rijst-|rice milk/], ['soy yoghurt', /^Plantaardig alternatief voor .*yoghurt obv soja/], ['yaourt au soja', /^Plantaardig alternatief voor .*yoghurt obv soja/]]) {
+  const r = F.search(db, q, { limit: 8 });
+  ok(r.plant && r.foods.length && r.foods.every((f) => re.test(f.name)) && / z suiker|unsweetened/.test(r.foods[0].name), q + ': the plant version, unsweetened first: ' + r.foods.map((f) => f.name));
+}
+ok(top('coconut milk')[0] === 'Kokosmelk', 'coconut milk: the cooking coconut milk first, then the drinks: ' + top('coconut milk', 3));
+ok(top('melk')[0] === 'Melk halfvolle' && top('Milch')[0] === 'Melk halfvolle', 'plain milk is still cow milk');
 // "haverdrank" is one letter off the table's "haverdrink" (NEVO now has an oat drink): the oat drink, and still no goat milk or porridge
 { const r = F.search(db, 'haverdrank', { limit: 8 }); ok(r.foods.length > 0 && r.foods.every((f) => /^Drink haver/.test(f.name)) && r.fixed && r.fixed.q === 'haverdrink', 'haverdrank: read as haverdrink, the oat drink only: ' + r.foods.map((f) => f.name) + ' ' + JSON.stringify(r.fixed)); }
 ok(/^Melk/.test(top('milk')[0] || top('melk')[0]), 'plain milk is still found');

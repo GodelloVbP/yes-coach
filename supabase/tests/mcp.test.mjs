@@ -348,9 +348,9 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
       const cooked = await search('rice cooked', 3);
       ok(/^Rijst witte gekookt/.test(cooked.results[0].name), 'cooked finds boiled and gekookt: ' + cooked.results.map((x) => x.name));
       const almond = await search('almond milk', 4);
-      ok(almond.results.length > 0 && almond.results.every((x) => /almond milk/i.test(x.name)), 'almond milk finds almond milk, not a chocolate with almonds: ' + almond.results.map((x) => x.name));
+      ok(almond.results.length > 0 && almond.results.every((x) => /almond milk|^Drink amandel-/i.test(x.name)), 'almond milk finds almond milk and the almond drinks, not a chocolate with almonds: ' + almond.results.map((x) => x.name));
       const plant = await call(T, 'search_foods', { query: 'oat milk' });
-      ok(plant.json.results.length === 0 && /save_custom_food/.test(plant.json.note), 'oat milk is not in the tables: it says so, with the way out, instead of offering porridge or cow milk: ' + plant.json.note);
+      ok(plant.json.results.length > 0 && plant.json.results.every((x) => /^Drink haver-/.test(x.name)) && /z suiker$/.test(plant.json.results[0].name), 'oat milk finds the oat drinks, unsweetened first, not porridge or cow milk: ' + plant.json.results.map((x) => x.name));
       ok((await call(T, 'search_foods', { query: 'oat milk latte' })).json.results.every((x) => /latte|coffee|koffie/i.test(x.name + ' ' + (x.english || ''))), 'but a latte with oat milk still finds the latte');
       const kept = await search('banana bread slice', 3);
       ok(/^Bananenbrood/.test(kept.results[0].name) && !kept.not_matched, 'a portion word (slice) is not a missing word');

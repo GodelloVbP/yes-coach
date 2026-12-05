@@ -981,11 +981,12 @@ const NOT = ['non', 'niet', 'nicht', 'no', 'not', 'sin', 'senza'];
 const OF = ['de', 'd', 'du', 'des', 'di', 'del', 'della', 'dello', 'dei', 'degli', 'delle'];
 // the words of a name as written (lower case, accents kept)
 const rawWords = (t) => String(t).normalize('NFC').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-// the first words of the names in the person's language: the foods that exist on their own ("Cacao en poudre", "Cacahuètes")
+// the first words of the Dutch table's names in the person's language: the foods that exist on their own ("Cacao en poudre", "Cacahuètes"); not the US names, whose
+// long lists ("Blé, dur") would make "Pain de blé" a bread named after another food
 const HEADS = typeof WeakMap === 'function' ? new WeakMap() : null;
 const headsOf = (db) => {
   let h = HEADS ? HEADS.get(db.items) : null;
-  if (!h) { h = new Set(); for (const it of db.items) if (it.w3 && it.w3[0]) h.add(it.w3[0]); if (HEADS) HEADS.set(db.items, h); }
+  if (!h) { h = new Set(); for (const it of db.items) if (it.src === 'nevo' && it.w3 && it.w3[0]) h.add(it.w3[0]); if (HEADS) HEADS.set(db.items, h); }
   return h;
 };
 // the first halves of compounds in a NEVO name: "Boter chocolade-" has "chocolade"
@@ -1242,10 +1243,14 @@ const searchFoods = (db, q, limit, type = '') => {
 const PORTIONISH = ['slice', 'piece', 'bit', 'bowl', 'cup', 'glass', 'handful', 'portion', 'small', 'medium', 'large', 'big', 'half', 'whole', 'plakje', 'stuk', 'stukje', 'schaaltje', 'kom', 'kopje', 'beker', 'glas', 'portie', 'klein', 'groot', 'halve', 'hele'];
 // words for a kind of food or dish: when one is in the query, that is what was eaten, and the other words describe it or sit next to it
 const FORMS = ['cookie', 'biscuit', 'cake', 'pie', 'tart', 'soup', 'stew', 'sandwich', 'wrap', 'burger', 'bar', 'shake', 'smoothie', 'latte', 'cappuccino', 'coffee', 'tea', 'juice', 'bread', 'muffin', 'brownie', 'croissant', 'pizza', 'salad', 'pasta', 'curry', 'roll', 'bun', 'sauce', 'dip', 'spread', 'yoghurt', 'yogurt', 'porridge', 'pancake', 'waffle', 'noodle', 'omelette', 'kebab', 'taco', 'burrito', 'sushi', 'dessert', 'snack', 'cracker', 'cereal', 'granola', 'drink', 'beer', 'wine',
-  'milk', 'melk', 'koek', 'koekje', 'taart', 'soep', 'broodje', 'tosti', 'reep', 'sap', 'salade', 'saus', 'pannenkoek', 'wafel', 'vla', 'pap', 'ijs', 'drank', 'bier', 'wijn', 'frites', 'friet'];
-// "almond milk", "oat drink": a plant-based version of a dairy food. The tables have none, and plain milk has other numbers, so it finds nothing
-const SUBSTITUTE = ['oat', 'almond', 'soy', 'soya', 'coconut', 'plant', 'vegan', 'rice', 'haver', 'amandel', 'soja', 'kokos', 'plantaardig', 'plantaardige'];
-const DAIRY = ['milk', 'drink', 'yoghurt', 'yogurt', 'cream', 'cheese', 'butter', 'melk', 'drank', 'kaas', 'boter', 'room', 'vla'];
+  'milk', 'melk', 'milch', 'lait', 'leche', 'joghurt', 'yaourt', 'yogur', 'koek', 'koekje', 'taart', 'soep', 'broodje', 'tosti', 'reep', 'sap', 'salade', 'saus', 'pannenkoek', 'wafel', 'vla', 'pap', 'ijs', 'drank', 'bier', 'wijn', 'frites', 'friet'];
+// "almond milk", "oat drink": a plant-based version of a dairy food. Plain milk has other numbers, so only the plant drinks and plant yoghurts count
+const SUBSTITUTE = ['oat', 'almond', 'soy', 'soya', 'coconut', 'plant', 'vegan', 'rice', 'haver', 'amandel', 'soja', 'kokos', 'rijst', 'plantaardig', 'plantaardige',
+  'hafer', 'mandel', 'reis', 'avoine', 'amande', 'riz', 'avena', 'almendra', 'arroz', 'mandorla', 'riso', 'cocco', 'coco', 'soia'];
+// the plant in the Dutch table's names ("Drink haver- z suiker", "Plantaardig alternatief voor yoghurt obv soja")
+const PLANT_STEM = { oat: 'haver', haver: 'haver', hafer: 'haver', avoine: 'haver', avena: 'haver', almond: 'amandel', amandel: 'amandel', mandel: 'amandel', amande: 'amandel', almendra: 'amandel', mandorla: 'amandel',
+  soy: 'soja', soya: 'soja', soja: 'soja', soia: 'soja', coconut: 'kokos', kokos: 'kokos', cocco: 'kokos', coco: 'kokos', rice: 'rijst', rijst: 'rijst', reis: 'rijst', riz: 'rijst', arroz: 'rijst', riso: 'rijst' };
+const DAIRY = ['milk', 'drink', 'yoghurt', 'yogurt', 'cream', 'cheese', 'butter', 'melk', 'drank', 'kaas', 'boter', 'room', 'vla', 'milch', 'lait', 'leche', 'joghurt', 'yaourt', 'yogur'];
 const CONNECTORS = ['met', 'zonder', 'van', 'in', 'uit', 'op', 'with', 'without', 'from', 'on'];
 // the words of a query without the little words and the portion words, and which of them is the food that was eaten
 const mainWord = (q) => {
@@ -1260,8 +1265,33 @@ const mainWord = (q) => {
 };
 // "almond milk", "oat drink": a plant-based version of a dairy food. The tables have none, and plain milk (or a chocolate with almonds) has other
 // numbers: a food counts only when its name says the words together
-const plantPhrase = (q) => { const m = mainWord(q); return m && DAIRY.includes(singular(m.head)) && m.core.some((w) => SUBSTITUTE.includes(singular(w))) ? m.core.join(' ') : null; };
+// one word for it: "Hafermilch", "sojamelk", "amandeldrink"
+const PLANT_WORD = new RegExp('\\b(' + Object.keys(PLANT_STEM).join('|') + ')(milch|melk|milk|drink|drank|joghurt|yoghurt)\\b', 'g');
+// Italian "latte di riso" is rice milk; a latte on its own stays the coffee ("oat milk latte")
+const plantPhrase = (q) => { const m = mainWord(fold(q).replace(PLANT_WORD, '$1 $2').replace(/\blatte (?:di |d )?(riso|soia|mandorla|avena|cocco)\b/g, 'milk $1')); return m && DAIRY.includes(singular(m.head)) && m.core.some((w) => SUBSTITUTE.includes(singular(w))) ? m.core.join(' ') : null; };
 const sayPhrase = (f, phrase) => { const n = fold(f.name + ' ' + (f.alt || '')); return n.includes(phrase) || n.includes(phrase.split(' ').reverse().join(' ')) || /haverdrank|amandeldrank|sojadrank|kokosdrank|rijstdrank|plantaardig/.test(n); };
+// the table's own plant drinks and plant yoghurts for a plant phrase: "oat milk" is "Drink haver-", "soy yoghurt" the soya yoghurt alternative; unsweetened and plain first
+// the foods for a plant phrase: a food named by the very words first ("coconut milk" is Kokosmelk, for cooking), then the table's plant drinks or yoghurts
+const plantFirst = (db, foods, plant, limit) => {
+  const named = foods.filter((f) => fold(f.name + ' ' + (f.alt || '')).includes(plant));
+  const own = plantFoods(db, plant).filter((f) => !named.includes(f));
+  return named.length || own.length ? named.concat(own).slice(0, limit) : foods.filter((f) => sayPhrase(f, plant));
+};
+const YOG = ['yoghurt', 'yogurt', 'joghurt', 'yaourt', 'yogur'];
+const plantFoods = (db, phrase) => {
+  const ws = phrase.split(' ').map(singular);
+  const stems = [...new Set(ws.map((w) => PLANT_STEM[w]).filter(Boolean))];
+  const yog = ws.some((w) => YOG.includes(w));
+  if (!stems.length && !ws.some((w) => /^(plant|vegan|plantaardige?)$/.test(w))) return [];
+  const hit = db.items.filter((f) => {
+    if (f.src !== 'nevo') return false;
+    const n = fold(f.name);
+    const kind = yog ? /^plantaardig alternatief voor (vruchten-\/vanille)?yoghurt\b/.test(n) : /^drink (haver|amandel|soja|kokos|rijst)-/.test(n);
+    return kind && (!stems.length || stems.some((st) => n.includes(st)));
+  });
+  const rank = (f) => { const n = fold(f.name); return (/\bm suiker|vruchten|vanille/.test(n) ? 2 : 0) + (/verrijkt/.test(n) ? 1 : 0) + (/alpro|groeidrink|light/.test(n) ? 3 : 0); };
+  return hit.sort((a, b) => rank(a) - rank(b) || a.name.length - b.name.length);
+};
 const looser = (db, q, limit, type = '') => {
   const m = mainWord(q);
   if (!m || m.all.length < 2 || m.all.length > 6 || plantPhrase(q)) return null;
@@ -1487,7 +1517,7 @@ const stateOf = (it) => {
     let foods = searchFoods(db, text, limit, o.type || '');
     const fixed = foods.fixed || null;
     const plant = plantPhrase(text);
-    if (plant) foods = foods.filter((f) => sayPhrase(f, plant));
+    if (plant) foods = plantFirst(db, foods, plant, limit);
     // "a large cookie", "half a bag of crisps": the foods that have that size or unit come first (a cookie that comes in sizes before a fortune cookie)
     if (am && (am.size || am.unit) && foods.length > 1) {
       const real = (f) => { const x = amountFor(db, f, am); return !!x && !/^(small|medium|large)$/.test(x.portion); };
@@ -1498,14 +1528,14 @@ const stateOf = (it) => {
     return { foods: foods, missing: missing, words: words, plant: plant, amount: am, text: text, fixed: (foods.length && !missing.length && fixed) || null };
   };
 
-  var api = { fold: fold, singular: singular, wordsOf: wordsOf, isDrink: isDrink, searchOne: searchOne, searchFoods: searchFoods, aliasFor: aliasFor, mainWord: mainWord, plantPhrase: plantPhrase, sayPhrase: sayPhrase, looser: looser, search: search, parseAmount: parseAmount, amountIn: amountIn, localize: localize, spellOptions: spellOptions, editDistance: editDistance, amountFor: amountFor, englishPart: englishPart, portionsOf: portionsOf, stateOf: stateOf, measureScore: measureScore, SIZES: SIZES, STOP: STOP, ALIASES: ALIASES, LADDERS: LADDERS };
+  var api = { fold: fold, singular: singular, wordsOf: wordsOf, isDrink: isDrink, searchOne: searchOne, searchFoods: searchFoods, aliasFor: aliasFor, mainWord: mainWord, plantPhrase: plantPhrase, sayPhrase: sayPhrase, plantFoods: plantFoods, plantFirst: plantFirst, looser: looser, search: search, parseAmount: parseAmount, amountIn: amountIn, localize: localize, spellOptions: spellOptions, editDistance: editDistance, amountFor: amountFor, englishPart: englishPart, portionsOf: portionsOf, stateOf: stateOf, measureScore: measureScore, SIZES: SIZES, STOP: STOP, ALIASES: ALIASES, LADDERS: LADDERS };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.YC_FOODSEARCH = api;
 })(typeof window !== 'undefined' ? window : this);
 return module.exports; })();
 // FOODSEARCH END
 // matching, ranking, portions and amounts: one module for the app and the connector
-const { fold, singular, wordsOf, isDrink, searchOne, searchFoods, looser, plantPhrase, sayPhrase, portionsOf, stateOf, search: foodSearch, amountIn, localize } = FOODSEARCH;
+const { fold, singular, wordsOf, isDrink, searchOne, searchFoods, looser, plantPhrase, plantFirst, sayPhrase, portionsOf, stateOf, search: foodSearch, amountIn, localize } = FOODSEARCH;
 const foodKey = (src: string, ref: Json): string => src + ':' + ref;
 const realDate = (v: Json): boolean => isDate(v) && !Number.isNaN(Date.parse(v + 'T00:00:00Z')) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
 // today in the person's own time zone, which the app saves in root.settings.tz when it is opened. Until then it is not known,
@@ -2373,7 +2403,8 @@ const TOOLS: Tool[] = [
           if (r.length) { found = r; other = l; break; }
         }
         const fixed = found.fixed;
-        const hits = found.filter((it: Food) => !taken.has(foodKey(it.src, it.ref)) && (!plant || sayPhrase(it, plant))).slice(0, limit - yours.length);
+        if (plant) found = plantFirst(tables, found, plant, limit + taken.size);
+        const hits = found.filter((it: Food) => !taken.has(foodKey(it.src, it.ref))).slice(0, limit - yours.length);
         if (!yours.length && !hits.length) {
           const l = looser(tables, said, limit, x.type);
           if (l) return { results: l.foods.map((it) => out(it)), ...(l.missing.length ? { not_matched: l.missing } : {}), note: 'Nothing matched every word; these match "' + l.words + '"' + (l.missing.length ? ', not "' + l.missing.join('", "') + '"' : '') + '. They are the closest foods, not an exact match. ' + (l.missing.length ? 'If ' + (l.missing.length > 1 ? 'those words are' : 'that word is') + ' another food in the dish (a topping, a drink, a filling), search it and log it as its own item; if it only describes the same food, pick the closest one and take its portion, not a different food. ' : '') + 'The portions shown are for the food as listed.' };
