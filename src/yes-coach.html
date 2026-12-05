@@ -373,7 +373,7 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 .ex-lastnote .chip { margin-right: 0.25rem; border-color: var(--line); color: var(--ink-soft); }
 #session.focus .set.run { grid-template-columns: 2.5rem 3rem repeat(2, minmax(0, 1fr)) 3.5rem; }
 .run-extra { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.25rem 1rem; padding-left: 3.25rem; }
-.run-extra .fld { flex: 0 0 auto; min-width: 6rem; }
+.run-extra .fld { flex: 0 0 auto; min-width: 6rem; max-width: 100%; } /* the box grows with what is typed: keep it on screen */
 .run-where { display: inline-flex; border: 2px solid var(--ctl); }
 .run-where button { min-height: 44px; padding: 0 0.875rem; background: none; border: 0; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
 .run-where button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
