@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHandler } from '../functions/mcp/index.ts';
 
-const USERS = { 'tok.anna.x': 'u-anna', 'tok.ben.x': 'u-ben', 'tok.cleo.x': 'u-cleo', 'tok.dina.x': 'u-dina', 'tok.eve.x': 'u-eve' };
+const USERS = { 'tok.anna.x': 'u-anna', 'tok.ben.x': 'u-ben', 'tok.cleo.x': 'u-cleo', 'tok.dina.x': 'u-dina', 'tok.eve.x': 'u-eve', 'tok.finn.x': 'u-finn' };
 const rows = []; // {user_id, path, data, updated_at}
 const SITE = {}; // files of the app's site to serve instead of the real ones (a test fixture), by path
 const seed = (u, path, data) => rows.push({ user_id: u, path, data, updated_at: 'x' });
@@ -1446,6 +1446,58 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   ok(/body weight/.test(init), 'the instructions say get_overview has the body weight');
   const tools = (await rpc('tok.anna.x', 'tools/list')).body.result.tools;
   ok(!tools.some((t) => /body|weight/.test(t.name)), 'no tool writes body weight');
+}
+
+// ---- review pass: ids that are not ours, paging by date, a second session on one date, schedule and day names
+{
+  const T = 'tok.finn.x', F = 'u-finn';
+  seed(F, 'yc', { app: 'yes-coach', schedule: { enabled: false }, settings: { tz: 'UTC' } });
+  seed(F, 'yc/exercises/bench', ex('Bench press', 'Chest'));
+  seed(F, 'yc/templates/day-1', { name: 'Push', order: 1, kind: 'Push', focus: '', items: [{ ex: 'bench', order: 1, sets: 3, reps: '8', target: '', rest_s: 90, note: null }] });
+  seed(F, 'yc/templates/day-2', { name: 'Pull', order: 2, kind: 'Pull', focus: '', items: [{ ex: 'bench', order: 1, sets: 3, reps: '8', target: '', rest_s: 90, note: null }] });
+  let r = await call(T, 'add_sets', { date: '2026-02-01', exercise: 'constructor', sets: [{ reps: 5, load: 50 }] });
+  ok(r.err && /No exercise is called/.test(r.text), 'an exercise id that is an object property is unknown: ' + r.text);
+  r = await call(T, 'edit_training_day', { day_id: 'toString', rename: 'X' });
+  ok(r.err && /Unknown day id/.test(r.text), 'a day id that is an object property is unknown');
+  r = await call(T, 'create_exercise', { name: 'Constructor' });
+  ok(!r.err && r.json.id === 'constructor' && r.json.created, 'an exercise may be called constructor: ' + r.text);
+  // dates that do not exist
+  r = await call(T, 'get_sessions', { from: '2026-02-30' });
+  ok(r.err && /real day/.test(r.text), 'get_sessions: impossible from date refused: ' + r.text);
+  r = await call(T, 'get_notes', { date: '2026-13-01' });
+  ok(r.err && /real day/.test(r.text), 'get_notes: impossible date refused');
+  // paging with detail never skips or repeats a session that shares a date
+  const set = { a: { ex: 'bench', n: 1, order: 1, kind: 'work', reps: 5, load: 50, done: true } };
+  for (let d = 20; d >= 7; d -= 1) seed(F, 'yc/sessions/2026-03-' + String(d).padStart(2, '0'), { date: '2026-03-' + String(d).padStart(2, '0'), template: 'day-1', sets: set });
+  seed(F, 'yc/sessions/2026-03-06', { date: '2026-03-06', template: 'day-1', sets: set });
+  seed(F, 'yc/sessions/2026-03-06~day-2', { date: '2026-03-06', template: 'day-2', sets: set });
+  seed(F, 'yc/sessions/2026-03-05', { date: '2026-03-05', template: 'day-1', sets: set });
+  const p1 = (await call(T, 'get_sessions', { limit: 60, detail: true })).json;
+  const note = p1[p1.length - 1].note;
+  const to = (note.match(/to: (\d{4}-\d{2}-\d{2})/) || [])[1];
+  ok(p1.length === 15 && to === '2026-03-06', 'page one stops before the shared date and names it: ' + p1.length + ' ' + note);
+  const p2 = (await call(T, 'get_sessions', { limit: 60, detail: true, to })).json;
+  const ids = [...p1.slice(0, -1), ...p2].map((x) => x.session_id);
+  ok(ids.length === 17 && new Set(ids).size === 17 && ids.includes('2026-03-06~day-2') && ids.includes('2026-03-06'), 'both pages together hold every session once: ' + ids.length);
+  // a session_id alone names the date; a day that is not the one already logged is a second session
+  r = await call(T, 'add_sets', { session_id: '2026-02-10~day-2', exercise: 'bench', sets: [{ reps: 5, load: 40 }] });
+  ok(!r.err && r.json.session.session_id === '2026-02-10~day-2' && r.json.session.date === '2026-02-10', 'add_sets: session_id without date: ' + r.text);
+  r = await call(T, 'add_sets', { date: '2026-02-11', day_id: 'day-1', exercise: 'bench', sets: [{ reps: 5, load: 40 }] });
+  ok(!r.err && r.json.session.session_id === '2026-02-11', 'add_sets: first session of the date');
+  r = await call(T, 'add_sets', { date: '2026-02-11', day_id: 'day-2', exercise: 'bench', sets: [{ reps: 6, load: 40 }] });
+  ok(!r.err && r.json.session.session_id === '2026-02-11~day-2' && r.json.session.day === 'Pull', 'add_sets: another day on the same date is a second session: ' + r.text);
+  r = await call(T, 'add_sets', { date: '2026-02-11', day_id: 'day-1', exercise: 'bench', sets: [{ reps: 7, load: 40 }] });
+  ok(!r.err && r.json.session.session_id === '2026-02-11' && r.json.session.exercises[0].sets.split(',').length === 2, 'add_sets: the first day goes on in its own session');
+  // schedule
+  r = await call(T, 'set_schedule', { mode: 'rotation', weekdays: ['Mon', 'Wed'], day_ids: ['day-1', 'day-2'], sessions_per_week: 4 });
+  ok(r.err && /only 2 weekdays/.test(r.text) && !rows.some((x) => x.user_id === F && x.path === 'yc' && x.data.schedule.enabled), 'set_schedule: more sessions than weekdays refused, nothing saved: ' + r.text);
+  // a retry of a new day does not make a second one
+  r = await call(T, 'save_training_day', { name: 'Legs', exercises: [{ exercise_id: 'bench', sets: 3, reps: '5' }] });
+  ok(!r.err && r.json.created, 'a new day');
+  r = await call(T, 'save_training_day', { name: 'legs', exercises: [{ exercise_id: 'bench', sets: 3, reps: '5' }] });
+  ok(r.err && /already exists \(id day-3\)/.test(r.text) && !rows.some((x) => x.user_id === F && x.path === 'yc/templates/day-4'), 'save_training_day: same name again is refused with the id: ' + r.text);
+  r = await call(T, 'save_meal', { name: 'x', items: [{ food: '' }] });
+  ok(r.err && /like "nevo:123"/.test(r.text), 'a food without an id says what to send: ' + r.text);
 }
 
 console.log(n + ' checks passed');
