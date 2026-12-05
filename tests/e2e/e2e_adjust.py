@@ -66,6 +66,12 @@ try:
             check('an unchanged target keeps its date', item(be, 'day-a', 'bench').get('target_at') == OLD, item(be, 'day-a', 'bench'))
             check('a changed target gets today', item(be, 'day-b', 'squat').get('target_at') == TODAY and str(item(be, 'day-b', 'squat').get('target')) == '85', item(be, 'day-b', 'squat'))
             check('the new hinge is in Day B', any(it['ex'] not in EX for it in doc(be, 'yc/templates/day-b')['items']), doc(be, 'yc/templates/day-b')['items'])
+            # Undo on the toast puts the days and the week back as they were
+            check('the toast offers Undo', until(lambda: page.is_visible('#toast button:has-text("Undo")'), 5), page.inner_text('#toast') if page.locator('#toast').count() else '')
+            page.click('#toast button:has-text("Undo")')
+            check('undo: the changed target is back', until(lambda: str(item(be, 'day-b', 'squat').get('target')) != '85', 8), item(be, 'day-b', 'squat'))
+            check('undo: the new hinge is gone from Day B', until(lambda: all(it['ex'] in EX for it in doc(be, 'yc/templates/day-b')['items']), 8), doc(be, 'yc/templates/day-b')['items'])
+            check('undo: the week is back', until(lambda: root()['schedule'].get('rotation') == ['day-a', 'day-b', 'day-a', 'day-c'], 8), root()['schedule'])
         errs = session(pw, be, ALICE, s1, width=390); check('no page errors', not errs, errs)
 finally:
     server.terminate()
