@@ -12409,5 +12409,19 @@
   "de": "Kostenlos und ohne Limits: Pausentimer, Scheiben, Steigerung, unbegrenzte Pläne und Verlauf. Gewichte in kg oder lb.",
   "fr": "Gratuit et sans limites : minuteur de repos, disques, progression, programmes et historique illimités. Charges en kg ou en lb.",
   "it": "Gratis e senza limiti: timer di recupero, dischi, progressione, piani e cronologia illimitati. Pesi in kg o lb."
+ },
+ "With Claude connected, say what you ate or send a photo of your plate. It logs the meal for you.": {
+  "nl": "Met Claude gekoppeld zeg je wat je at, of stuur je een foto van je bord. Claude logt de maaltijd voor je.",
+  "es": "Con Claude conectado, di lo que comiste o manda una foto de tu plato. Registra la comida por ti.",
+  "de": "Mit verbundenem Claude sagst du, was du gegessen hast, oder schickst ein Foto deines Tellers. Claude trägt die Mahlzeit für dich ein.",
+  "fr": "Avec Claude connecté, dis ce que tu as mangé ou envoie une photo de ton assiette. Il note le repas pour toi.",
+  "it": "Con Claude collegato, di' cosa hai mangiato o manda una foto del piatto. Registra il pasto per te."
+ },
+ "Most AI food trackers let the AI guess the calories. Here the AI only names the food and how much. The calories and protein come from the food tables.": {
+  "nl": "De meeste AI-voedingsapps laten de AI de calorieën raden. Hier noemt de AI alleen het eten en hoeveel. De calorieën en eiwitten komen uit de voedingstabellen.",
+  "es": "La mayoría de los contadores con IA dejan que la IA adivine las calorías. Aquí la IA solo dice el alimento y la cantidad. Las calorías y la proteína salen de las tablas de alimentos.",
+  "de": "Die meisten KI-Ernährungstracker lassen die KI die Kalorien raten. Hier nennt die KI nur das Essen und die Menge. Kalorien und Eiweiß kommen aus den Nährwerttabellen.",
+  "fr": "La plupart des suivis alimentaires par IA laissent l'IA deviner les calories. Ici, l'IA donne seulement l'aliment et la quantité. Les calories et les protéines viennent des tables nutritionnelles.",
+  "it": "La maggior parte dei tracker alimentari con IA lascia che l'IA indovini le calorie. Qui l'IA indica solo il cibo e la quantità. Calorie e proteine vengono dalle tabelle alimentari."
  }
 }
