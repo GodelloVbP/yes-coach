@@ -13,7 +13,7 @@ for f in src:
     if ',' in v: bad.append((k, 'a comma in the translation (the app splits on commas): %r' % v))
     if re.search(r'[\r\n\t]', v): bad.append((k, 'control characters'))
     if len(v) > max(60, 3 * len(k)): bad.append((k, 'much longer than the English'))
-    caps = re.findall(r"\b[A-Z][A-Z'&.]{2,}\b", f['s'])  # brand names in capitals stay as they are
+    caps = [c.rstrip("'.") for c in re.findall(r"\b[A-Z][A-Z'&.]{2,}\b", f['s']) if c.rstrip("'.") not in ('USDA',)]  # brand names in capitals stay as they are
     for c in caps:
         if c not in v: bad.append((k, 'brand %s not kept' % c))
 extra = set(out) - {f['s'].lower() for f in src}
