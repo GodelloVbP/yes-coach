@@ -44,7 +44,7 @@ def today_run(page):
     to_preview(page)
     ck = page.text_content('#wiz .wz-check') if page.locator('#wiz .wz-check').count() else ''
     check("the AI's plan is checked: no press, row or hinge is shown", 'Plan check' in ck and 'No hinge' in ck and '+' in ck, ck)
-    check('a single number of reps on a weighted lift becomes a range', 'Squat · 3 × 6 to 10' in page.text_content('#wiz'), page.text_content('#wiz')[:600])
+    check('a single number of reps on a weighted lift becomes a range', 'Squat3 sets, 6 to 10 reps each' in page.text_content('#wiz'), page.text_content('#wiz')[:600])
     check('one tap sends the findings back to the AI', page.is_visible('#wz-fix'))
     n0 = page.locator('#wiz .wz-check li').count()
     page.click('#wiz .wz-more-li button'); page.wait_for_timeout(200)
@@ -225,7 +225,8 @@ def setup_run(page):
     page.locator('#wiz .wz-opt').nth(0).click()  # new to it: builds
     check('setup: the last answer builds the plan', until(lambda: page.is_visible('#wz-start'), 4))
     txt = page.text_content('#wiz')
-    check('new lifter: goblet squat instead of the barbell squat', 'Goblet squat' in txt and 'Barbell bench press' not in txt, txt[:500])
+    check('new lifter: machines, not the barbell squat, goblet squat or Romanian deadlift', 'Leg press' in txt and not any(x in txt for x in ('Barbell bench press', 'Goblet squat', 'Romanian deadlift')), txt[:500])
+    check('new lifter: the plan says how it works', 'How this plan works' in txt and 'Most exercises are on machines' in txt, txt[:500])
     check('5 days: upper and lower body, then push, pull and legs', all(x in txt for x in ('Upper A', 'Lower A', 'Push', 'Pull', 'Legs')), txt[:500])
     page.get_by_role('button', name='Change my answers').click()
     check('preview: Change my answers goes back to the questions', until(lambda: page.is_visible('#wz-qh')))
