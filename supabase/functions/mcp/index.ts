@@ -505,20 +505,23 @@ const PROGRESSION: any = (() => { const module: any = { exports: {} };
   var fill = function (tpl, args) { return tpl.replace(/\{(\d)\}/g, function (_, i) { return args[Number(i)]; }); };
 
   // The step for one exercise: an own setting wins, else the smallest usual jump for the kind of equipment.
-  // ex: { inc, unit, load_basis, equipment, name, group, minPlate }. minPlate: the smallest plate the person has (a bar goes up by two of them).
+  // ex: { inc, unit, load_basis, equipment, name, group, minPlate, lb }. minPlate: the smallest plate the person has (a bar goes up by two of them).
+  // lb: the person works in pounds, and every number here (inc, minPlate, the loads) is in lb: dumbbells and cables go by 5 lb,
+  // a bar by two of the smallest plates (2.5 lb, so 5), assistance by 10.
   function defaultInc(ex) {
     ex = ex || {};
     var own = Number(ex.inc);
     if (own > 0) return own;
-    var plate = Number(ex.minPlate) > 0 ? Number(ex.minPlate) : 1.25;
+    var lb = !!ex.lb;
+    var plate = Number(ex.minPlate) > 0 ? Number(ex.minPlate) : lb ? 2.5 : 1.25;
     if (ex.unit === 'stack') return 1;
-    if (ex.unit === 'assist') return 5;
+    if (ex.unit === 'assist') return lb ? 10 : 5;
     if (ex.unit === 'kg' && ex.load_basis === 'per_side') return plate;
     var eq = String(ex.equipment || '');
-    if (/dumbbell|kettlebell/i.test(eq)) return 2;
-    if (/cable/i.test(eq)) return 2.5;
+    if (/dumbbell|kettlebell/i.test(eq)) return lb ? 5 : 2;
+    if (/cable/i.test(eq)) return lb ? 5 : 2.5;
     if (BARBELL.test(eq)) return round2(plate * 2);
-    return INC_DEFAULT;
+    return lb ? 5 : INC_DEFAULT;
   }
 
   // The step the log shows: the smallest gap between two neighbouring weights that were each used for two sets or more.
@@ -561,8 +564,8 @@ const PROGRESSION: any = (() => { const module: any = { exports: {} };
     return { mode: 'fixed', n: nums[0] };
   }
 
-  // the smallest weight step the suggestion is rounded to
-  function stepFor(inc) { return inc >= 2.5 ? 1.25 : inc >= 2 ? 1 : inc; }
+  // the smallest weight step the suggestion is rounded to (in lb: half of a 5 lb step)
+  function stepFor(inc, lb) { return lb ? (inc >= 5 ? 2.5 : inc >= 2 ? 1 : inc) : inc >= 2.5 ? 1.25 : inc >= 2 ? 1 : inc; }
   function snap(x, step) { return round2(Math.round(x / step) * step); }
 
   // extra reps before a jump that is more than 10% of the load
@@ -596,7 +599,8 @@ const PROGRESSION: any = (() => { const module: any = { exports: {} };
        reps:    the plan's reps text
        sets:    planned number of sets
        inc:     step for one jump (see defaultInc)
-       uw:      unit word shown after a weight ("kg", "pin")
+       uw:      unit word shown after a weight ("kg", "pin", "lb")
+       lb:      true when every load here (history, inc) is in pounds
        today:   'YYYY-MM-DD'
        target, targetAt: the plan's own target and the day it was set
        history: sessions of this exercise, newest first: [{ date, sets: [{ n, load, reps, rir, kind }] }]
@@ -650,7 +654,7 @@ const PROGRESSION: any = (() => { const module: any = { exports: {} };
     }).filter(function (s) { return s.sets.length; });
     if (!sess.length) return null;
     var inc = Number(input.inc) > 0 ? Number(input.inc) : INC_DEFAULT;
-    var step = stepFor(inc);
+    var step = stepFor(inc, !!input.lb);
     var atOrAbove = function (s, L) { return s.sets.filter(function (x) { return assist ? x.load <= L : x.load >= L; }); };
     var lowTarget = plan.mode === 'range' ? plan.lo : plan.mode === 'fixed' ? plan.n : 0;
     var L = modeLoad(sess[0].sets, assist);
