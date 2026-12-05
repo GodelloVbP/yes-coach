@@ -2967,13 +2967,6 @@
   "fr": "jambes, épaules, tirage",
   "it": "gambe, spalle, lat machine"
  },
- "lunge, chest, row": {
-  "nl": "lunge, borst, roeien",
-  "es": "zancada, pecho, remo",
-  "de": "Ausfallschritt, Brust, Rudern",
-  "fr": "fente, pectoraux, rowing",
-  "it": "affondo, petto, rematore"
- },
  "chest, back, shoulders": {
   "nl": "borst, rug, schouders",
   "es": "pecho, espalda, hombros",
@@ -12423,5 +12416,110 @@
   "de": "Andere KI-Ernährungstracker lassen die KI die Kalorien raten. Dieser hat strenge Regeln und ist an echten Nährwertdatenbanken kalibriert: genauer als jeder andere KI-Tracker.",
   "fr": "Les autres suivis alimentaires par IA laissent l'IA deviner les calories. Celui-ci a des règles strictes et est calibré sur de vraies bases de données alimentaires : plus précis que tout autre suivi par IA.",
   "it": "Altri tracker alimentari con IA lasciano che l'IA indovini le calorie. Questo ha regole precise ed è calibrato su vere banche dati alimentari: più preciso di qualsiasi altro tracker con IA."
+ },
+ "legs, chest and back": {
+  "nl": "benen, borst en rug",
+  "es": "piernas, pecho y espalda",
+  "de": "Beine, Brust und Rücken",
+  "fr": "jambes, pectoraux et dos",
+  "it": "gambe, petto e schiena"
+ },
+ "legs, back and shoulders": {
+  "nl": "benen, rug en schouders",
+  "es": "piernas, espalda y hombros",
+  "de": "Beine, Rücken und Schultern",
+  "fr": "jambes, dos et épaules",
+  "it": "gambe, schiena e spalle"
+ },
+ "front and back of the legs": {
+  "nl": "voor- en achterkant van de benen",
+  "es": "parte delantera y trasera de las piernas",
+  "de": "Vorder- und Rückseite der Beine",
+  "fr": "avant et arrière des jambes",
+  "it": "parte anteriore e posteriore delle gambe"
+ },
+ "legs, glutes and calves": {
+  "nl": "benen, billen en kuiten",
+  "es": "piernas, glúteos y gemelos",
+  "de": "Beine, Po und Waden",
+  "fr": "jambes, fessiers et mollets",
+  "it": "gambe, glutei e polpacci"
+ },
+ "How this plan works": {
+  "nl": "Zo werkt dit schema",
+  "es": "Así funciona este plan",
+  "de": "So funktioniert dieser Plan",
+  "fr": "Comment marche ce programme",
+  "it": "Come funziona questo piano"
+ },
+ "{0} workouts a week. Each one trains your whole body, so every muscle gets worked a few times a week. That is what makes it stronger.": {
+  "nl": "{0} trainingen per week. Elke training traint je hele lichaam, dus elke spier komt een paar keer per week aan bod. Daar wordt hij sterker van.",
+  "es": "{0} entrenamientos a la semana. Cada uno trabaja todo el cuerpo, así que cada músculo se entrena varias veces por semana. Eso es lo que lo hace más fuerte.",
+  "de": "{0} Trainings pro Woche. Jedes trainiert deinen ganzen Körper, so kommt jeder Muskel mehrmals pro Woche dran. Davon wird er stärker.",
+  "fr": "{0} séances par semaine. Chacune fait travailler tout le corps, donc chaque muscle travaille plusieurs fois par semaine. C'est ce qui le rend plus fort.",
+  "it": "{0} allenamenti a settimana. Ognuno allena tutto il corpo, così ogni muscolo lavora più volte a settimana. È questo che lo rende più forte."
+ },
+ "{0} workouts a week. Each day trains part of your body, so every muscle gets two days a week. That is what makes it stronger.": {
+  "nl": "{0} trainingen per week. Elke dag traint een deel van je lichaam, dus elke spier komt twee dagen per week aan bod. Daar wordt hij sterker van.",
+  "es": "{0} entrenamientos a la semana. Cada día trabaja una parte del cuerpo, así que cada músculo se entrena dos días por semana. Eso es lo que lo hace más fuerte.",
+  "de": "{0} Trainings pro Woche. Jeder Tag trainiert einen Teil deines Körpers, so kommt jeder Muskel an zwei Tagen pro Woche dran. Davon wird er stärker.",
+  "fr": "{0} séances par semaine. Chaque jour fait travailler une partie du corps, donc chaque muscle travaille deux jours par semaine. C'est ce qui le rend plus fort.",
+  "it": "{0} allenamenti a settimana. Ogni giorno allena una parte del corpo, così ogni muscolo lavora due giorni a settimana. È questo che lo rende più forte."
+ },
+ "Most exercises are on machines. A machine guides the movement, so you can learn it safely and put your effort into the muscle.": {
+  "nl": "De meeste oefeningen zijn op machines. Een machine leidt de beweging, dus je leert hem veilig en steekt je kracht in de spier.",
+  "es": "La mayoría de los ejercicios son en máquinas. La máquina guía el movimiento, así que lo aprendes con seguridad y pones el esfuerzo en el músculo.",
+  "de": "Die meisten Übungen sind an Geräten. Ein Gerät führt die Bewegung, so lernst du sie sicher und steckst deine Kraft in den Muskel.",
+  "fr": "La plupart des exercices se font sur machine. La machine guide le mouvement, tu l'apprends donc en sécurité et tu mets ton effort dans le muscle.",
+  "it": "La maggior parte degli esercizi è alle macchine. La macchina guida il movimento, così lo impari in sicurezza e metti lo sforzo nel muscolo."
+ },
+ "When you reach the top of the reps on every set, the app suggests a little more weight for next time.": {
+  "nl": "Haal je het hoogste aantal reps in elke set, dan stelt de app de volgende keer iets meer gewicht voor.",
+  "es": "Cuando llegas al máximo de repeticiones en cada serie, la app te sugiere un poco más de peso para la próxima vez.",
+  "de": "Schaffst du in jedem Satz die obere Wiederholungszahl, schlägt die App beim nächsten Mal etwas mehr Gewicht vor.",
+  "fr": "Quand tu atteins le haut de la fourchette de répétitions à chaque série, l'app propose un peu plus de charge la fois suivante.",
+  "it": "Quando raggiungi il massimo delle ripetizioni in ogni serie, l'app ti suggerisce un po' più di peso per la volta dopo."
+ },
+ "Tap a day to see its exercises and how to do them.": {
+  "nl": "Tik op een dag om de oefeningen te zien en hoe je ze doet.",
+  "es": "Toca un día para ver sus ejercicios y cómo hacerlos.",
+  "de": "Tippe auf einen Tag, um seine Übungen zu sehen und wie sie gehen.",
+  "fr": "Touche un jour pour voir ses exercices et comment les faire.",
+  "it": "Tocca un giorno per vedere i suoi esercizi e come farli."
+ },
+ "Trains: {0}": {
+  "nl": "Traint: {0}",
+  "es": "Trabaja: {0}",
+  "de": "Trainiert: {0}",
+  "fr": "Travaille : {0}",
+  "it": "Allena: {0}"
+ },
+ "{0} sets, {1} reps each": {
+  "nl": "{0} sets, elk {1} reps",
+  "es": "{0} series, de {1} repeticiones cada una",
+  "de": "{0} Sätze, je {1} Wiederholungen",
+  "fr": "{0} séries de {1} répétitions chacune",
+  "it": "{0} serie, da {1} ripetizioni ciascuna"
+ },
+ "One set of {1} reps": {
+  "nl": "Eén set van {1} reps",
+  "es": "Una serie de {1} repeticiones",
+  "de": "Ein Satz mit {1} Wiederholungen",
+  "fr": "Une série de {1} répétitions",
+  "it": "Una serie da {1} ripetizioni"
+ },
+ "Start light. Pick a weight where the last two reps are hard but still neat.": {
+  "nl": "Begin licht. Kies een gewicht waarbij de laatste twee reps zwaar zijn maar nog netjes gaan.",
+  "es": "Empieza ligero. Elige un peso con el que las dos últimas repeticiones cuesten pero salgan limpias.",
+  "de": "Fang leicht an. Nimm ein Gewicht, bei dem die letzten zwei Wiederholungen schwer, aber noch sauber sind.",
+  "fr": "Commence léger. Choisis une charge où les deux dernières répétitions sont dures mais encore propres.",
+  "it": "Inizia leggero. Scegli un peso con cui le ultime due ripetizioni sono dure ma ancora pulite."
+ },
+ "A set is a number of lifts in a row, called reps. “3 sets, 10 reps each” means: lift 10 times, rest, and do that 3 times.": {
+  "nl": "Een set is een aantal herhalingen achter elkaar, reps genoemd. “3 sets, elk 10 reps” betekent: 10 keer tillen, rusten, en dat 3 keer.",
+  "es": "Una serie es un número de levantamientos seguidos, llamados repeticiones. “3 series, de 10 repeticiones cada una” significa: levanta 10 veces, descansa y hazlo 3 veces.",
+  "de": "Ein Satz ist eine Anzahl Wiederholungen am Stück. „3 Sätze, je 10 Wiederholungen“ heißt: 10-mal heben, Pause, und das 3-mal.",
+  "fr": "Une série, c'est un nombre de répétitions d'affilée. « 3 séries de 10 répétitions chacune » veut dire : soulever 10 fois, se reposer, et faire ça 3 fois.",
+  "it": "Una serie è un numero di sollevamenti di fila, detti ripetizioni. “3 serie, da 10 ripetizioni ciascuna” significa: solleva 10 volte, riposa e fallo 3 volte."
  }
 }

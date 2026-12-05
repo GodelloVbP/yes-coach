@@ -811,7 +811,9 @@ body.typing .restbar { display: none; }
 .wz-day .ed-top { justify-content: flex-start; gap: 0.75rem; flex-wrap: wrap; }
 .wz-dayhead { display: flex; flex-wrap: nowrap !important; align-items: center; gap: 0.5rem !important; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .wz-dayhead .ed-name { flex: 0 0 auto; max-width: 60%; min-width: 0; overflow-wrap: break-word; } /* the name keeps its words and the focus takes the squeeze; a long name wraps between words, and only a word longer than its space breaks */
-.wz-dayhead .wz-focus { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wz-dayhead { flex-wrap: wrap !important; row-gap: 0 !important; padding: 0.375rem 0; }
+.wz-dayhead .wz-focus { order: 5; flex: 1 0 100%; min-width: 0; } /* what the day trains, on its own line, never cut off */
+.wz-dayhead .wz-count { margin-left: auto; }
 .wz-dayhead .wz-count { flex: none; }
 .wz-dayhead .p-caret { flex: none; width: 0.5rem; height: 0.5rem; border-color: var(--ink-soft); border-width: 0 2px 2px 0; }
 .wz-dayhead[aria-expanded="true"] .p-caret { transform: rotate(-135deg); }
@@ -821,7 +823,12 @@ body.typing .restbar { display: none; }
 @media (min-width: 64rem) { .wz-sticky { bottom: 0; } }
 .wz-err { color: var(--warn); font-weight: 600; }
 .wz-err:empty { display: none; }
-.wz-items { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.125rem; font-weight: 500; }
+.wz-items { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.625rem; font-weight: 500; }
+.wz-items li { display: flex; flex-direction: column; gap: 0.125rem; }
+.wz-exname { font-weight: 700; }
+.wz-how { margin: 0.25rem 0 0.75rem; padding: 0.875rem 1rem; border-radius: 12px; background: var(--blk-b, var(--paper)); display: flex; flex-direction: column; gap: 0.5rem; }
+.wz-how h3 { margin: 0; font-size: var(--t3); }
+.wz-how p { margin: 0; }
 .wz-items li.bad { color: var(--warn); }
 .wz-steps { margin: 0.25rem 0 0.75rem; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.25rem; }
 .wz-say { display: flex; flex-direction: column; align-items: flex-start; gap: 0.375rem; margin: 0.25rem 0 0.5rem; }
@@ -9787,6 +9794,20 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       when.append(h('p', 'note', 'First workout: ' + plan.days[0].name + ', ' + fmtLong(parse(addDays(today(), W.start || 0))) + '.'), h('p', 'note', 'Training days: ' + plan.weekdays.join(', ') + '.'));
       box.append(when);
     }
+    // for someone new to training: what the plan is and why, in plain words, before the list
+    if (W.profile && W.profile.experience === 'new' && plan.days.length) {
+      const how = h('div', 'wz-how');
+      const n = plan.days.length;
+      const full = plan.days.every((d) => /^Full body/.test(d.name));
+      how.append(h('h3', '', 'How this plan works'),
+        h('p', '', T(full ? '{0} workouts a week. Each one trains your whole body, so every muscle gets worked a few times a week. That is what makes it stronger.' : '{0} workouts a week. Each day trains part of your body, so every muscle gets two days a week. That is what makes it stronger.').replace('{0}', n)));
+      if ((W.profile.where || 'gym') === 'gym') how.append(h('p', '', 'Most exercises are on machines. A machine guides the movement, so you can learn it safely and put your effort into the muscle.'));
+      how.append(h('p', '', 'A set is a number of lifts in a row, called reps. “3 sets, 10 reps each” means: lift 10 times, rest, and do that 3 times.'),
+        h('p', '', 'Start light. Pick a weight where the last two reps are hard but still neat.'),
+        h('p', '', 'When you reach the top of the reps on every set, the app suggests a little more weight for next time.'),
+        h('p', 'note', 'Tap a day to see its exercises and how to do them.'));
+      box.append(how);
+    }
     const list = h('div', 'ed-items');
     // a day is one line (name, focus, how many exercises); a tap opens its exercises
     W.openDays = W.openDays || {};
@@ -9800,7 +9821,22 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
       head.lastChild.setAttribute('aria-hidden', 'true');
       const ul = h('ul', 'wz-items');
       ul.hidden = !W.openDays[di];
-      d.items.forEach((x) => { const u = planUnitOf(x.ex); ul.append(h('li', '', planExName(x.ex) + ' · ' + x.sets + ' × ' + repsText(x.reps) + (x.target && /^[\d.,\s]+$/.test(x.target) ? ' @ ' + tgtShow(x.target, u) + ' ' + (lbsOn() ? (isMass(u) ? 'lb' : 'pin') : 'kg') : ''))); });
+      // each exercise: its name, then sets and reps in words and what it trains; for someone new, also how to do it
+      const isNew = W.profile && W.profile.experience === 'new';
+      d.items.forEach((x) => {
+        const u = planUnitOf(x.ex);
+        const l = String(x.ex).startsWith('ex:') ? null : LIB_BY_ID.get(x.ex);
+        const r = String(x.reps == null ? '' : x.reps).trim();
+        // plain English, translated on screen like every other text (each piece in its own element, so the patterns can find it)
+        const dose = /^\d+( to \d+)?$/.test(r) ? (Number(x.sets) === 1 ? 'One set of ' + r + ' reps' : x.sets + ' sets, ' + r + ' reps each') : x.sets + ' × ' + repsText(x.reps);
+        const li = h('li', '');
+        const meta = h('span', 'note wz-dose');
+        meta.append(h('span', '', dose + (x.target && /^[\d.,\s]+$/.test(x.target) ? ' @ ' + tgtShow(x.target, u) + ' ' + (lbsOn() ? (isMass(u) ? 'lb' : 'pin') : 'kg') : '')));
+        if (l && l.primary) meta.append(document.createTextNode(' · '), h('span', '', 'Trains: ' + l.primary));
+        li.append(h('span', 'wz-exname', planExName(x.ex)), meta);
+        if (isNew && l && l.desc) li.append(h('span', 'note wz-desc', l.desc));
+        ul.append(li);
+      });
       head.addEventListener('click', () => { W.openDays[di] = !W.openDays[di]; ul.hidden = !W.openDays[di]; head.setAttribute('aria-expanded', String(!!W.openDays[di])); });
       it.append(head, ul);
       list.append(it);
