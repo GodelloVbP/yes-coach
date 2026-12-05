@@ -2522,6 +2522,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   [$('#mark'), $('#mark2')].forEach((m) => m.addEventListener('click', () => { setView('home'); window.scrollTo({ top: 0 }); }));
   // ---- Home: the logo, how many people use Yes Coach!, and what changed lately (newest first)
   const CHANGELOG = [
+    ['5 Dec 2026', "One warm-up set", ["+ Warm-up now adds one set: half your working weight for 8 reps, at least the empty bar. If an earlier exercise today already worked the same muscles, there is no warm-up."]],
     ['5 Dec 2026', "Exercise videos", ["47 exercises now have a short video on how to do them, from Andrew Kwong's YouTube channel DeltaBolic. In a workout open How to do it, or tap the exercise on Exercises, then tap Watch how to do it.", "Nothing is loaded from YouTube until you tap. The video then plays from youtube-nocookie.com, and YouTube's privacy policy applies to it."]],
     ['5 Dec 2026', "Weights in pounds", ["Settings, Logging: pick kg or lb. Sets, last time, suggested weights, warm-ups, the plate calculator, records, charts, body weight, your plan and the share picture then show lb.", "Your log stays in kg, so switching back and forth changes nothing. A weight you type in lb shows the same next time.", "In lb the plate calculator uses 45, 35, 25, 10, 5 and 2.5 lb plates and a 45 lb bar, and barbells and dumbbells go up by 5 lb."]],
     ['5 Dec 2026', "A new front page", ["The front page shows the app on two phones, what each screen does, how your own AI fits in, and answers to the common questions. It works on any screen size, in light and dark."]],
@@ -3198,7 +3199,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   const QUEUE_KEY = 'yc-queue';
   const VALUE_FIELDS = ['reps', 'load', 'minutes', 'rir', 'km', 'elev'];
   const hasValues = (d) => !!d && VALUE_FIELDS.some((f) => d[f] !== undefined);
-  // values the app filled in (a warm-up ramp) are listed in d.gen until you change them; they look like suggestions, not like your own typing
+  // values the app filled in (a warm-up) are listed in d.gen until you change them; they look like suggestions, not like your own typing
   const genHas = (d, f) => !!d && Array.isArray(d.gen) && d.gen.includes(f);
   const isGen = (d) => !!d && VALUE_FIELDS.every((f) => d[f] === undefined || genHas(d, f));
   const draftsFor = (date) => S.drafts[date] || (S.drafts[date] = {});
@@ -4399,8 +4400,8 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     wrap.append(lab, fs, h('p', 'note', 'Used by the Plates button on barbell exercises.'));
   };
 
-  // ---- warm-up sets: a ramp up to the working weight, added in front of the working sets as rows of type warm-up
-  // the working weight as shown (kg or lb): the ramp is worked out and typed in that unit, like a weight you type
+  // ---- the warm-up: one light set in front of the working sets, a row of type warm-up (plates.js warmups)
+  // the working weight as shown (kg or lb): the warm-up is worked out and typed in that unit, like a weight you type
   const warmLoad = (item) => {
     const d = draftsFor(SID())[item.ex + '_1'];
     return d && d.load !== undefined ? parseNum(d.load) : wN(prefill(item, 1).load, 'kg');
@@ -4416,7 +4417,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     const load = warmLoad(item);
     return load == null ? [] : lib.warmups(load, isBarbell(item.ex) ? barFor(item.ex) : null, warmAlready(item), lbsOn());
   };
-  // an earlier exercise today works the same body part: two warm-up sets do
+  // an earlier exercise today worked the same body part: no warm-up needed
   const warmAlready = (item) => {
     const body = (id) => groupOf((S.exercises[id] || {}).group);
     const items = sessionItems();
@@ -5436,7 +5437,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       const keys = Object.keys(R.sets).filter((k) => R.sets[k].item.ex === it.item.ex);
       it.el.classList.toggle('is-done', keys.length > 0 && keys.every((k) => isDone(storedSet(k))));
       const wb = it.el.querySelector('.ex-warm');
-      if (wb) { const rm = warmRows(it.item).length > 0; wb.hidden = !rm && !warmRamp(it.item).length; (wb.querySelector('span') || wb).textContent = rm ? 'Remove warm-ups' : '+ Warm-up'; wb.classList.toggle('rm', rm); }
+      if (wb) { const rm = warmRows(it.item).length > 0; wb.hidden = !rm && !warmRamp(it.item).length; (wb.querySelector('span') || wb).textContent = rm ? 'Remove warm-up' : '+ Warm-up'; wb.classList.toggle('rm', rm); }
       const ws = it.el.querySelector('.wstep');
       if (ws) {
         // all sets ticked: the buttons stay (switched off, under the last row) so the page does not shrink under your thumb

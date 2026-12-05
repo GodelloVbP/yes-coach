@@ -48,24 +48,17 @@
     for (var v = Math.ceil(raw); v <= MAX_SIDE; v += 1) if (t.n[v] !== Infinity) { hi = v; break; }
     return { total: total, bar: bar, below: false, exact: false, side: [], lower: lo === null ? null : build(lo), upper: hi === null ? null : build(hi) };
   }
-  // The warm-up ramp for a working load: the empty bar for 10, then 50% for 5, 70% for 3 and 85% for 1, each rounded to 2.5 kg.
-  // Under 40 kg there is nothing to warm up for. bar is null for exercises without a bar (the ramp then starts at 50%).
-  // short: the body part is warm already (an earlier exercise today worked it), so two sets do: 60% for 5 and 80% for 2.
-  // lb: the loads are in pounds; the ramp is rounded to 5 lb and starts from 90 lb.
+  // One warm-up set for a working load: half of it (at least the empty bar) for 8, rounded to 2.5 kg or 5 lb. One set is enough to
+  // groove the movement without tiring anyone; more is optional. Under 40 kg (90 lb) there is nothing to warm up for, and when the
+  // body part is warm already (short: an earlier exercise today worked it) there is no warm-up at all.
   var WARM_MIN = 40;
   var WARM_MIN_LB = 90;
   function warmups(total, bar, short, lb) {
     total = Number(total);
     var step = lb ? 5 : 2.5;
-    if (!isFinite(total) || total < (lb ? WARM_MIN_LB : WARM_MIN)) return [];
-    var out = [];
-    var take = function (load, reps) {
-      var last = out.length ? out[out.length - 1].load : 0;
-      if (load > last && load < total) out.push({ load: load, reps: reps });
-    };
-    if (!short && bar != null && Number(bar) > 0) take(Number(bar), 10);
-    (short ? [[0.6, 5], [0.8, 2]] : [[0.5, 5], [0.7, 3], [0.85, 1]]).forEach(function (s) { take(Math.round(total * s[0] / step) * step, s[1]); });
-    return out;
+    if (short || !isFinite(total) || total < (lb ? WARM_MIN_LB : WARM_MIN)) return [];
+    var load = Math.max(Math.round(total * 0.5 / step) * step, Number(bar) > 0 ? Number(bar) : 0);
+    return load > 0 && load < total ? [{ load: load, reps: 8 }] : [];
   }
   root.YC_PLATES = { PLATES: PLATES, BARS: BARS, PLATES_LB: PLATES_LB, BARS_LB: BARS_LB, plan: plan, warmups: warmups, WARM_MIN: WARM_MIN, WARM_MIN_LB: WARM_MIN_LB };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.YC_PLATES;

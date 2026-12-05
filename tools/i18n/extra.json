@@ -6705,13 +6705,6 @@
   "fr": "Impossible de connecter Strava ({0}). Réessaie.",
   "it": "Impossibile collegare Strava ({0}). Riprova."
  },
- "Remove warm-ups": {
-  "nl": "Opwarmsets weg",
-  "es": "Quitar calentamiento",
-  "de": "Aufwärmsätze weg",
-  "fr": "Retirer l’échauffement",
-  "it": "Togli riscaldamento"
- },
  "Remove this set": {
   "nl": "Deze set weghalen",
   "es": "Quitar esta serie",
@@ -12598,5 +12591,26 @@
   "de": "Arbeitssätze pro Woche für jeden Muskel und der Zielbereich.",
   "fr": "Séries de travail par semaine pour chaque muscle, et la fourchette visée.",
   "it": "Serie allenanti a settimana per ogni muscolo e l'intervallo da puntare."
+ },
+ "Remove warm-up": {
+  "nl": "Opwarmset weg",
+  "es": "Quitar calentamiento",
+  "de": "Aufwärmsatz weg",
+  "fr": "Retirer l’échauffement",
+  "it": "Togli riscaldamento"
+ },
+ "One warm-up set": {
+  "nl": "Eén opwarmset",
+  "es": "Una serie de calentamiento",
+  "de": "Ein Aufwärmsatz",
+  "fr": "Une série d'échauffement",
+  "it": "Una serie di riscaldamento"
+ },
+ "+ Warm-up now adds one set: half your working weight for 8 reps, at least the empty bar. If an earlier exercise today already worked the same muscles, there is no warm-up.": {
+  "nl": "+ Opwarmen voegt nu één set toe: de helft van je werkgewicht voor 8 reps, minstens de lege stang. Heeft een eerdere oefening vandaag dezelfde spieren al getraind, dan is er geen opwarmset.",
+  "es": "+ Calentamiento ahora añade una serie: la mitad de tu peso de trabajo para 8 repeticiones, como mínimo la barra vacía. Si un ejercicio anterior de hoy ya trabajó los mismos músculos, no hay calentamiento.",
+  "de": "+ Aufwärmen fügt jetzt einen Satz hinzu: die Hälfte deines Arbeitsgewichts für 8 Wiederholungen, mindestens die leere Stange. Hat eine frühere Übung heute dieselben Muskeln schon trainiert, gibt es kein Aufwärmen.",
+  "fr": "+ Échauffement ajoute maintenant une série : la moitié de ta charge de travail pour 8 répétitions, au moins la barre à vide. Si un exercice précédent aujourd'hui a déjà fait travailler les mêmes muscles, pas d'échauffement.",
+  "it": "+ Riscaldamento ora aggiunge una serie: metà del tuo peso di lavoro per 8 ripetizioni, almeno il bilanciere scarico. Se un esercizio precedente oggi ha già allenato gli stessi muscoli, niente riscaldamento."
  }
 }
