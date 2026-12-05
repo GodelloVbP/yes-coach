@@ -14,9 +14,16 @@ sys.path.insert(0, str(HERE / 'tools'))
 import sync_plancheck
 sync_plancheck.sync()
 # the Dutch foods' names in other languages (tools/food_i18n/<lang>.json, checked by tools/food_i18n/check.py): one small file per language, loaded only in that language
+# The US foods' names are comma lists ("Beef, brisket, raw"): when tools/food_i18n/usda_<lang>.json (checked by usda_check.py) is there, its
+# translated parts go in the same file under "useg" ({english part in lower case: translation}); the app and the connector join them (foodsearch.js localize).
+_usda_parts = {s['s'].lower() for s in json.loads((HERE / 'tools' / 'food_i18n' / 'usda_source.json').read_text())}
 for _f in sorted((HERE / 'tools' / 'food_i18n').glob('??.json')):
     _names = json.loads(_f.read_text())
-    (HERE / ('foods-names-%s.json' % _f.stem)).write_text(json.dumps({'v': 1, 'lang': _f.stem, 'names': {k: [v[0].strip(), v[1].strip()] for k, v in _names.items()}}, separators=(',', ':'), ensure_ascii=False))
+    _doc = {'v': 1, 'lang': _f.stem, 'names': {k: [v[0].strip(), v[1].strip()] for k, v in _names.items()}}
+    _seg = HERE / 'tools' / 'food_i18n' / ('usda_%s.json' % _f.stem)
+    if _seg.exists():
+        _doc['useg'] = {k.lower(): v.strip() for k, v in json.loads(_seg.read_text()).items() if isinstance(v, str) and v.strip() and k.lower() in _usda_parts}
+    (HERE / ('foods-names-%s.json' % _f.stem)).write_text(json.dumps(_doc, separators=(',', ':'), ensure_ascii=False))
 
 head = '''<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png?v=3">

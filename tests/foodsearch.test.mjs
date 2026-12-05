@@ -26,7 +26,9 @@ ok(/^Aardappelen rauw/.test(top('potato')[0]), 'potato: the potato, not sweet po
 ok(!/sausage/i.test(top('brown rice cooked', 2).join('|')), 'brown rice cooked: no sausage in the first two: ' + top('brown rice cooked', 3));
 ok(/^Rijst zilvervlies/.test(top('brown rice cooked')[0]), 'brown rice cooked: brown rice first');
 // a plant milk is not in the tables: no goat milk or porridge in its place
-for (const q of ['oat milk', 'haverdrank']) { const r = F.search(db, q, { limit: 8 }); ok(r.foods.length === 0 && (r.plant || q === 'haverdrank'), q + ' finds nothing and says it is a plant version: ' + r.foods.map((f) => f.name)); }
+{ const r = F.search(db, 'oat milk', { limit: 8 }); ok(r.foods.length === 0 && r.plant, 'oat milk finds nothing and says it is a plant version: ' + r.foods.map((f) => f.name)); }
+// "haverdrank" is one letter off the table's "haverdrink" (NEVO now has an oat drink): the oat drink, and still no goat milk or porridge
+{ const r = F.search(db, 'haverdrank', { limit: 8 }); ok(r.foods.length > 0 && r.foods.every((f) => /^Drink haver/.test(f.name)) && r.fixed && r.fixed.q === 'haverdrink', 'haverdrank: read as haverdrink, the oat drink only: ' + r.foods.map((f) => f.name) + ' ' + JSON.stringify(r.fixed)); }
 ok(/^Melk/.test(top('milk')[0] || top('melk')[0]), 'plain milk is still found');
 
 // ---- the connector's behaviour that must stay: not_matched words, English names, the brood compound
@@ -77,6 +79,132 @@ const am = (q) => { const r = F.search(db, q, { limit: 6 }); const f = r.foods[0
   ok(top(de, 'weissbrot')[0] === 'Weißbrot', 'German "weissbrot" finds Weißbrot, got ' + top(de, 'weissbrot', 3));
   const it = loc('it', { 1634: ['Petto di pollo crudo', 'pollo'], 919: ['Merluzzo nero 0', ''], 3318: ['Merluzzo nero 1', ''], 3319: ['Merluzzo nero 2', ''], 5342: ['Merluzzo nero 3', ''] });
   ok(top(it, 'pollo')[0] === 'Petto di pollo crudo', 'Italian "pollo": the chicken, not pollock (a fish whose English name starts with pollo), got ' + top(it, 'pollo', 3));
+}
+
+// ---- names in the person's language from the real files (foods-names-<lang>.json), built the way the app and the connector build them (localize)
+const real = (lang, extra) => {
+  const doc = Object.assign(read('foods-names-' + lang + '.json'), extra || {});
+  const its = items.map((i) => F.localize(Object.assign({}, i), doc));
+  return { items: its, byKey: new Map(its.map((i) => [i.src + ':' + i.ref, i])), portie: por.p, l3: lang };
+};
+const topIn = (d, q, k = 1) => F.search(d, q, { limit: 8 }).foods.slice(0, k);
+const FR = real('fr'), DE = real('de'), ES = real('es'), IT = real('it');
+
+// ---- 1. typing mistakes: a word that matches nothing is read as the closest word (one letter off, two from 8 letters), only as a fallback
+{
+  ok(F.editDistance('chiken', 'chicken', 1) === 1 && F.editDistance('chikcen', 'chicken', 1) === 1 && F.editDistance('aaardapel', 'aardappel', 2) === 2 && F.editDistance('kaas', 'vis', 1) === 2, 'edit distance: a missing letter, two swapped letters and two changes');
+  const r = F.search(db, 'chiken breast', { limit: 6 });
+  ok(r.foods.length && /^Kipfilet/.test(r.foods[0].name) && r.fixed && r.fixed.q === 'chicken breast' && r.fixed.words[0][0] === 'chiken', 'chiken breast: read as chicken breast, the chicken fillet first: ' + r.foods.map((f) => f.name) + ' ' + JSON.stringify(r.fixed));
+  for (const [q, want] of [['bananna', /^Banaan/], ['brocolli', /^Broccoli/], ['spinazei', /^Spinazie/], ['kipfillet', /^Kipfilet/], ['avocdo', /^Avocado/], ['aaardapel', /^Aardappel/]]) { const x = F.search(db, q, { limit: 4 }); ok(x.fixed && x.foods.length && want.test(x.foods[0].name), q + ': read as ' + (x.fixed && x.fixed.q) + ', got ' + x.foods.map((f) => f.name)); }
+  ok(!F.search(db, 'kipfilet', { limit: 4 }).fixed && !F.search(db, 'banaan', { limit: 4 }).fixed, 'a word that is found is never changed');
+  ok(!F.search(db, 'kaaz', { limit: 4 }).fixed, 'a word shorter than 5 letters is not guessed');
+  ok(F.search(db, 'zzzqq xxyyzz', { limit: 4 }).foods.length === 0, 'nonsense still finds nothing');
+  // only when nothing was found: "white chocolate cookie" (every word real) still goes to the closest foods with the left-out words, not a spelling guess
+  const w = F.search(db, 'white chocolate cookie', { limit: 4 });
+  ok(!w.fixed && w.missing.length, 'every word real: no spelling guess, the left-out words as before');
+  ok(F.search(FR, 'pouelt', { limit: 4 }).foods.some((f) => /poulet/i.test(f.loc || '')), 'French: a typo is read against the French names too: ' + topIn(FR, 'pouelt', 3).map((f) => f.loc || f.name));
+}
+
+// ---- 2. dish words and the same food in other languages: the food people mean
+{
+  const t1 = (q, d = db) => (topIn(d, q)[0] || {}).name || '';
+  const bol = F.search(db, 'spaghetti bolognese', { limit: 8 }).foods.map((f) => f.name);
+  ok(/^Spaghetti bolognese/.test(bol[0]) && bol.some((n) => /^Pasta witte gem gekookt/.test(n)) && bol.some((n) => /^Saus bolognese/.test(n)) && bol.some((n) => /^Gehakt runder/.test(n)), 'spaghetti bolognese: the dish, then the pasta, the sauce and the beef: ' + bol);
+  ok(F.search(db, 'spag bol', { limit: 4 }).foods.length > 0, 'spag bol too');
+  for (const q of ['fries', 'frites', 'patat', 'Pommes', 'pommes frites']) ok(/^Frites bereid gem/.test(t1(q)), q + ': the fries, got ' + t1(q));
+  for (const q of ['oatmeal', 'porridge', 'havermoutpap', 'Haferbrei']) ok(/^Pap havermout/.test(t1(q)), q + ': the porridge, got ' + t1(q));
+  for (const q of ['havermout', 'Haferflocken', "flocons d'avoine", 'copos de avena', "fiocchi d'avena"]) ok(/^Vlokken haver/.test(t1(q)), q + ': the oats, got ' + t1(q));
+  for (const q of ['yoghurt', 'yogurt', 'Joghurt', 'yaourt', 'yogur']) ok(/^Yoghurt (volle|halfvolle|magere)$/.test(t1(q)), q + ': plain yoghurt, got ' + t1(q));
+  for (const q of ['PB', 'peanut butter', 'pindakaas', 'Erdnussbutter', 'beurre de cacahuète', 'burro di arachidi', 'mantequilla de cacahuete']) ok(t1(q) === 'Pindakaas', q + ': peanut butter, got ' + t1(q));
+  for (const q of ['chicken breast', 'kipfilet', 'Hähnchenbrust', 'blanc de poulet', 'pechuga de pollo', 'petto di pollo']) ok(/^Kipfilet/.test(t1(q)), q + ': the chicken fillet, got ' + t1(q));
+  for (const q of ['Rinderhack', 'carne picada', 'viande hachée']) ok(/^Gehakt runder/.test(t1(q)), q + ': minced beef, got ' + t1(q));
+  for (const q of ['Kartoffel', 'patata']) ok(/^Aardappelen rauw/.test(t1(q)), q + ': the potato, got ' + t1(q));
+  ok(/^Kaas Goudse/.test(t1('Käse')) && /^Rijst witte gekookt/.test(t1('arroz')) && /^Ei kippen/.test(t1('huevos')), 'Käse, arroz, huevos: cheese, rice, eggs');
+  // every curated word leads somewhere: each search an entry makes finds a food
+  for (const [keys, to] of F.ALIASES) for (const q of to) ok(F.searchOne(db, q, 2).length > 0, 'the search "' + q + '" for ' + keys[0] + ' finds a food');
+  ok(F.ALIASES.length <= 80, 'the list stays small: ' + F.ALIASES.length + ' entries');
+  // a word in the person's language still means what it means there: French "pommes" are apples and potatoes, the fries come after
+  ok(!/^Frites/.test(t1('pommes', FR)) && /pomme/i.test(topIn(FR, 'pommes')[0].loc), 'French "pommes": the French foods first, got ' + topIn(FR, 'pommes', 3).map((f) => f.loc || f.name));
+}
+
+// ---- 3. a food named after another food comes after the plain one: "beurre" is butter, not cocoa butter; also in Dutch, Spanish and Italian
+{
+  const refs = (d, q, k) => topIn(d, q, k).map((f) => f.ref);
+  const b = refs(FR, 'beurre', 8);
+  ok(['879', '310'].includes(b[0]) && ['879', '310'].includes(b[1]) && b.indexOf('434') > 1, 'French "beurre": the two butters first, cocoa butter after them, got ' + topIn(FR, 'beurre', 6).map((f) => f.loc));
+  ok(b.indexOf('455') > 1, 'and peanut butter after the butter');
+  const nl = refs(db, 'boter', 6);
+  ok(['310', '879'].includes(nl[0]) && ['310', '879'].includes(nl[1]), 'Dutch "boter": the butters before "Boter chocolade-" (a compound: cocoa butter), got ' + topIn(db, 'boter', 4).map((f) => f.name));
+  ok(['310', '879'].includes(refs(ES, 'mantequilla', 2)[0]) && ['310', '879'].includes(refs(ES, 'mantequilla', 2)[1]), 'Spanish "mantequilla": butter first, got ' + topIn(ES, 'mantequilla', 4).map((f) => f.loc));
+  ok(['310', '879'].includes(refs(IT, 'burro', 2)[0]) && !refs(IT, 'burro', 2).includes('455'), 'Italian "burro": butter, not "Burro di arachidi", got ' + topIn(IT, 'burro', 4).map((f) => f.loc));
+  ok(['310', '879'].includes(refs(DE, 'butter', 1)[0]), 'German "Butter": butter, got ' + topIn(DE, 'butter', 3).map((f) => f.loc || f.name));
+  // bread named after its grain is not "named after another food": wheat bread stays among the first breads
+  ok(topIn(FR, 'pain', 4).some((f) => /^Pain de blé/.test(f.loc)), 'French "pain": "Pain de blé" (wheat bread) is still near the top, got ' + topIn(FR, 'pain', 4).map((f) => f.loc));
+  ok(/^Beurre de cacahuète/.test(topIn(FR, 'beurre de cacahuète')[0].loc), 'asked for, it comes first: beurre de cacahuète');
+}
+
+// ---- 4. accents: "pâtes" (pasta) and "pâté" fold to the same word; typed with accents, the name written the same way comes first
+{
+  const p = topIn(FR, 'pâtes', 4).map((f) => f.loc);
+  ok(p.every((n) => /^Pâtes /.test(n)), 'French "pâtes": pasta, no pâté, got ' + p);
+  const e = topIn(FR, 'pâté', 3).map((f) => f.loc);
+  ok(e.every((n) => /^Pâté /.test(n)), 'French "pâté": pâté, no pasta, got ' + e);
+  ok(topIn(FR, 'pâtes', 8).some((f) => /^Pâtes blanches crues \(non cuites\)/.test(f.loc)), '"non cuites" is raw, not cooked: white pasta is among the first');
+  ok(/^Hähnchen/.test(topIn(DE, 'hähnchen')[0].loc || ''), 'German "Hähnchen" with its umlaut: still the chicken');
+}
+
+// ---- 5. amounts said in Dutch, German, French, Spanish and Italian
+{
+  const P = (q) => { const a = F.parseAmount(q); return a && { count: a.count, unit: a.unit, size: a.size, rest: a.rest, grams: a.grams }; };
+  const same = (q, want) => { const a = P(q); ok(a && Object.keys(want).every((k) => a[k] === want[k]), q + ': ' + JSON.stringify(a) + ' should have ' + JSON.stringify(want)); };
+  same('een halve zak chips', { count: 0.5, unit: 'zak', rest: 'chips' });
+  same('halve zak chips', { count: 0.5, unit: 'zak', rest: 'chips' });
+  same('twee plakjes kaas', { count: 2, unit: 'plakje', rest: 'kaas' });
+  same('drie sneetjes brood', { count: 3, unit: 'snee', rest: 'brood' });
+  same('ein großer Keks', { count: 1, size: 'large', rest: 'keks' });
+  same('zwei Scheiben Brot', { count: 2, unit: 'slice', rest: 'brot' });
+  same('eine halbe Tüte Chips', { count: 0.5, unit: 'bag', rest: 'chips' });
+  same('drei Esslöffel Haferflocken', { count: 3, unit: 'tablespoon', rest: 'haferflocken' });
+  same('une demi baguette', { count: 0.5, rest: 'baguette' });
+  same('un demi-paquet de chips', { count: 0.5, unit: 'bag', rest: 'chips' });
+  same('deux tranches de pain', { count: 2, unit: 'slice', rest: 'pain' });
+  same('une poignée d\'amandes', { count: 1, unit: 'handful', rest: 'amandes' });
+  same('une cuillère à soupe de beurre de cacahuète', { count: 1, unit: 'tablespoon', rest: 'beurre de cacahuete' });
+  same('un grand verre de lait', { count: 1, size: 'large', unit: 'glass', rest: 'lait' });
+  same('medio paquete de patatas fritas', { count: 0.5, unit: 'bag', rest: 'patatas fritas' });
+  same('dos rebanadas de pan', { count: 2, unit: 'slice', rest: 'pan' });
+  same('una taza de leche', { count: 1, unit: 'cup', rest: 'leche' });
+  same('mezzo sacchetto di patatine', { count: 0.5, unit: 'bag', rest: 'patatine' });
+  same('due fette di pane', { count: 2, unit: 'slice', rest: 'pane' });
+  same('un bicchiere di latte', { count: 1, unit: 'glass', rest: 'latte' });
+  for (const [w, n] of [['vijf', 5], ['zehn', 10], ['sept', 7], ['nueve', 9], ['otto', 8], ['quatre', 4], ['sechs', 6], ['dieci', 10]]) same(w + ' eieren', { count: n, rest: 'eieren' });
+  same('half a bag of crisps', { count: 0.5, unit: 'bag', rest: 'crisps' });
+  same('a quarter of a pizza', { count: 0.25, rest: 'pizza' });
+  ok(F.parseAmount('kwark') === null && F.parseAmount('poulet') === null && F.parseAmount('mezzo') === null, 'no amount in a plain food, and an amount word alone is a search');
+  // the grams follow, as in English
+  const g = (d, q) => { const r = F.search(d, q, { limit: 6 }); const f = r.foods[0]; return f ? (F.amountFor(d, f, r.amount) || {}).g : null; };
+  ok(g(db, 'een halve zak chips') === 87.5 && g(db, 'medio paquete de patatas fritas') === 87.5 && g(db, 'mezzo sacchetto di patatine') === 87.5 && g(db, 'un demi-paquet de chips') === 87.5, 'half a bag of crisps in Dutch, Spanish, Italian and French: 87.5 g, as in English');
+  ok(g(DE, 'zwei Scheiben Brot') === 70 && g(FR, 'deux tranches de pain') === 70 && g(IT, 'due fette di pane') === 70, 'two slices of bread in German, French and Italian: 2 × 35 g');
+  ok(g(db, 'ein großer Keks') === 75, 'ein großer Keks: the large bakery cookie, 75 g');
+  ok(g(db, 'twee handjes noten') === 60, 'twee handjes noten: 2 × 30 g');
+  // a size word that is part of a name is not an amount: "petits pois" are peas, "un petit pain" a roll
+  { const r = F.search(FR, 'petits pois', { limit: 4 }); ok(!r.amount && /^Petits pois/.test(r.foods[0].loc), 'French "petits pois": the peas, no "small" amount, got ' + JSON.stringify(r.amount) + ' ' + (r.foods[0] || {}).loc); }
+  { const r = F.search(FR, 'un petit pain', { limit: 4 }); ok(!r.amount && /^Petit pain/.test(r.foods[0].loc), 'French "un petit pain": a roll'); }
+}
+
+// ---- 6. US foods in the person's language: each part of the name translated, joined again (foods-names-<lang>.json "useg")
+{
+  const useg = { beef: 'Bœuf', brisket: 'poitrine', whole: 'entière', 'separable lean only': 'maigre seulement', raw: 'cru', 'chicken': 'Poulet', 'broilers or fryers': 'poulets de chair', breast: 'blanc', 'meat only': 'viande seule', 'cooked': 'cuit', 'roasted': 'rôti' };
+  const d = real('fr', { useg });
+  const br = d.byKey.get('usda:168607');
+  ok(br.loc === 'Bœuf, poitrine, entière, maigre seulement, all grades, cru' && br.l3 === 'fr' && br.w3.includes('poitrine'), 'a US name is composed from its translated parts, an untranslated part stays English: ' + br.loc);
+  ok(!d.byKey.get('usda:167512').loc, 'a US food with no translated part keeps its English name only');
+  ok(d.byKey.get('usda:171477').loc === 'Poulet, poulets de chair, blanc, viande seule, cuit, rôti', 'chicken breast roasted, in French: ' + d.byKey.get('usda:171477').loc);
+  const r = F.search(d, 'poitrine de boeuf', { limit: 8 }).foods;
+  ok(r.some((f) => f.ref === '168607'), 'the French words find the US food: ' + r.map((f) => f.loc || f.name));
+  ok(F.search(d, 'beef brisket', { limit: 8 }).foods.some((f) => f.ref === '168607'), 'and the English words still do');
+  ok(F.search(d, 'chicken breast', { limit: 3 }).foods.every((f) => /poulet/i.test(f.loc || '')), 'English "chicken breast" for a French speaker: the chicken, shown in French');
+  ok(F.localize({ src: 'usda', ref: '1', name: 'Beef, raw', w: [] }, { lang: 'fr', names: {} }).loc === undefined, 'without useg nothing changes');
 }
 
 // ---- the connector carries the same code

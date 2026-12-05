@@ -6983,16 +6983,15 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     const items = [];
     const srcs = new Set();
     let portie = null;
+    const localFood = (it) => (loc && loc.names && window.YC_FOODSEARCH ? window.YC_FOODSEARCH.localize(it, loc) : it);
     docs.filter(Boolean).forEach((d) => {
       if (d.src === 'portie') { portie = d.p; return; }
       srcs.add(d.src);
       if (d.src === 'nevo') d.foods.forEach(([ref, nl, en, syn, g, kcal, p, c, f, unit, sug, fib]) => {
-        const it = { src: 'nevo', ref, name: nl, alt: en, type: d.groups[g], kcal, p, c, f, unit, sug, fib, w: wordsOf(nl), wsyn: wordsOf(syn), w2: wordsOf(en) };
-        const l = loc && loc.names && loc.names[ref];
-        if (l) { it.loc = l[0]; it.w3 = wordsOf(l[0].replace(/(\p{L})-(\p{L})/gu, '$1$2')); it.wsyn3 = wordsOf(l[1] || ''); it.l3 = loc.lang; }
-        items.push(it);
+        items.push(localFood({ src: 'nevo', ref, name: nl, alt: en, type: d.groups[g], kcal, p, c, f, unit, sug, fib, w: wordsOf(nl), wsyn: wordsOf(syn), w2: wordsOf(en) }));
       });
-      else d.foods.forEach(([ref, name, g, kcal, p, c, f, sug, fib]) => items.push({ src: 'usda', ref, name, alt: '', type: d.groups[g], kcal, p, c, f, unit: 'g', sug, fib, w: wordsOf(name), wsyn: [], w2: [] }));
+      // a US name is its parts, each translated (loc.useg), joined again: "Beef, brisket, raw" is "Bœuf, poitrine, cru"
+      else d.foods.forEach(([ref, name, g, kcal, p, c, f, sug, fib]) => items.push(localFood({ src: 'usda', ref, name, alt: '', type: d.groups[g], kcal, p, c, f, unit: 'g', sug, fib, w: wordsOf(name), wsyn: [], w2: [] })));
     });
     items.forEach(shortName);
     items.forEach((it) => {
@@ -7055,7 +7054,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
   };
   // { leaders: the foods, the almost-identical ones folded behind the best, missing: words no food had, plant, amount }
   const searchFoods = (q) => {
-    if (!FS || !FDB) return { leaders: [], missing: [], plant: null, amount: null };
+    if (!FS || !FDB) return { leaders: [], missing: [], plant: null, amount: null, fixed: null };
     const r = FS.search(FDB, q, { limit: 40 });
     // foods that only differ in how the table describes them ("Ei kippen- rauw gem", "Ei kippen- scharrel rauw") are one choice: the best ranked leads, the rest wait behind it
     const leaders = [];
@@ -7067,7 +7066,7 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     });
     // what was said with the food ("half a bag of crisps") becomes the amount the card opens with
     if (r.amount) leaders.forEach((l) => { l.amt = FS.amountFor(FDB, l.it, r.amount); });
-    return { leaders, missing: r.missing, plant: r.plant, amount: r.amount };
+    return { leaders, missing: r.missing, plant: r.plant, amount: r.amount, fixed: r.fixed };
   };
   // the same food for a person: same name stem and the same numbers per 100 g or ml (within 5%), so there is nothing to choose between them
   const stemOf = (it) => (it.stem != null ? it.stem : (it.stem = wordsOf(it.name).slice(0, it.src === 'usda' ? 2 : 1).join(' ')));
@@ -7629,6 +7628,8 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     }
     // the words no food had: these foods are close, not exact
     if (db.length && found.missing.length) box.insertBefore(h('p', 'fd-state fd-missing', T('Not matched: {0}').replace('{0}', found.missing.join(', '))), box.querySelector('.fd-hit:not(.fd-meal)'));
+    // a word one letter off ("chiken") was read as the closest word in the names: say which, so a wrong guess is seen
+    else if (db.length && found.fixed) box.insertBefore(h('p', 'fd-state fd-missing fd-fixed', T('Showing foods for “{0}”').replace('{0}', found.fixed.q)), box.querySelector('.fd-hit:not(.fd-meal)'));
     if (!db.length && found.plant && !meals.length && !remembered.length && !mine.length) box.append(h('p', 'fd-state', T('Plant versions of milk and yoghurt are not in the tables.')));
     else if (!db.length && !meals.length && !remembered.length && !mine.length) box.append(h('p', 'fd-state', 'No food found for “' + q.trim() + '”'));
     ownRows(box, q, true);
@@ -11625,7 +11626,9 @@ const LIB = [{"id":"l01","name":"Machine chest press","group":"Chest","primary":
     let tz = '';
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { tz = ''; }
     const st = S.root.settings || {};
-    const patch = { settings: Object.assign({}, st, tz ? { tz } : {}) };
+    // and the app's language, so a connected AI searches and shows the foods' names in it too
+    const lang = window.YC_I18N ? window.YC_I18N.current() : '';
+    const patch = { settings: Object.assign({}, st, tz ? { tz } : {}, lang ? { lang } : {}) };
     migratePerWeek(patch);
     const sd = scheduleDays(patch.schedule || S.root.schedule);
     if (sd && Number(profile().days_per_week) !== sd) patch.profile = Object.assign({}, profile(), { days_per_week: sd });

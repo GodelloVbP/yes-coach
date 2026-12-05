@@ -16,7 +16,7 @@ type Json = any;
 
 const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']; // the newest first: it is what a client asking for an unknown version is answered with
 // The build stamp in serverInfo.version, so the owner can see which code is live. Set it to the date of the change and a counter whenever this file changes.
-const VERSION = '2026-12-05.3';
+const VERSION = '2026-12-05.4';
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const KINDS = ['Push', 'Pull', 'Legs', 'Other'];
 const UNITS = ['kg', 'bw', 'stack', 'assist', 'min'];
@@ -917,16 +917,17 @@ const bestSet = (sets: Json[], unit: string): Json | null => {
 };
 
 // ---------------------------------------------------------------- food: the same tables the app searches
-type Food = { src: 'nevo' | 'usda' | 'own'; ref: string; name: string; alt: string; type: string; tf: string; wsyn: string[]; kcal: number; p: number; c: number; f: number; unit: 'g' | 'ml'; w: string[]; w2: string[] };
-type FoodDb = { items: Food[]; byKey: Map<string, Food>; portie: Record<string, Json[]> };
+type Food = { src: 'nevo' | 'usda' | 'own'; ref: string; name: string; alt: string; type: string; tf: string; wsyn: string[]; kcal: number; p: number; c: number; f: number; unit: 'g' | 'ml'; w: string[]; w2: string[]; loc?: string; w3?: string[]; wsyn3?: string[]; l3?: string };
+type FoodDb = { items: Food[]; byKey: Map<string, Food>; portie: Record<string, Json[]>; l3?: string | null };
 // FOODSEARCH BEGIN: a copy of foodsearch.js made by tools/sync_plancheck.py. Edit foodsearch.js, then run python3 build.py.
 const FOODSEARCH: any = (() => { const module: any = { exports: {} };
 // Food search: one matching, ranking and portion logic for the app and the connector. Pure: no page, no storage, no network.
 // The app loads it as window.YC_FOODSEARCH; the connector carries a copy (supabase/functions/mcp/index.ts, between the FOODSEARCH markers),
 // kept the same by tools/sync_plancheck.py and tests/foodsearch.test.mjs.
 // A food is { src, ref, name, alt, type, w, w2, wsyn, unit, kcal, p, c, f } (w, w2, wsyn: folded singular words of the name, the English name and the synonyms);
-// in the app a Dutch food can also carry w3 and wsyn3: the words of its name and search words in the person's language (German, French, Spanish, Italian);
-// a db is { items: [food], byKey, portie: { ref: [[measure, grams], ...] } }.
+// a table food can also carry loc, w3, wsyn3 and l3 (set by localize below, in the app and the connector): its name, the words of its name and its search words
+// in the person's language (German, French, Spanish, Italian), for the Dutch foods from foods-names-<lang>.json and for the US foods from their translated parts;
+// a db is { items: [food], byKey, portie: { ref: [[measure, grams], ...] }, l3 }.
 (function (root) {
   'use strict';
 const fold = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[œŒ]/g, 'oe').replace(/[æÆ]/g, 'ae').toLowerCase();
@@ -936,6 +937,29 @@ const wordsOf = (t) => fold(t).split(/[^a-z0-9]+/).filter(Boolean).map(singular)
 const DRINK_RE = /^(melk|milk|karnemelk|drank|drink|juice|sap|smoothie|shake|koffie|coffee|thee|tea)\b/; // the first word of the name: "Melk volle" is a drink, "Tarwebrood wit melk" is bread
 const NOT_DRINK_RE = /poeder|powder|gecondenseerd|condensed|ijs|ice cream|pudding|vla|cake|koek|bar\b|reep/;
 const isDrink = (it) => !/poeder|powder/.test(fold(it.name + ' ' + (it.alt || ''))) && (it.unit === 'ml' || it.type === 'Drinks' || it.type === 'Alcohol' || ((DRINK_RE.test(fold(it.name)) || DRINK_RE.test(fold(it.alt || ''))) && !NOT_DRINK_RE.test(fold(it.name + ' ' + (it.alt || '')))));
+
+// names in the person's language (foods-names-<lang>.json: { lang, names: { NEVO ref: [name, search words] }, useg: { US name part: translation } }).
+// A US name is a comma list ("Beef, brisket, raw"): each part is translated on its own (the English part where there is none) and joined again.
+const usdaName = (name, useg) => {
+  let any = false;
+  const parts = String(name).split(',').map((p) => p.trim()).filter(Boolean).map((p) => { const t = useg[p.toLowerCase()]; if (typeof t === 'string' && t.trim()) { any = true; return t.trim(); } return p; });
+  if (!any) return '';
+  const s = parts.join(', ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+// sets loc (the name to show), w3 and wsyn3 (its words and search words) and l3 (the language) on a table food that has a name in that language
+const localize = (it, doc) => {
+  if (!doc || !doc.lang || !it) return it;
+  let l = null;
+  if (it.src === 'nevo' && doc.names) l = doc.names[it.ref];
+  else if (it.src === 'usda' && doc.useg) { const n = usdaName(it.name, doc.useg); if (n) l = [n, '']; }
+  if (!l || !l[0]) return it;
+  it.loc = l[0];
+  it.w3 = wordsOf(String(l[0]).replace(/(\p{L})-(\p{L})/gu, '$1$2'));
+  it.wsyn3 = wordsOf(l[1] || '');
+  it.l3 = doc.lang;
+  return it;
+};
 
 // the search the app uses (every typed word starts a word of the name; short, plain, Dutch foods first), plus a second pass for
 // Dutch compound words ("brood" finds "tarwebrood") when the first pass fills fewer than the limit
@@ -952,6 +976,20 @@ const PREPARED = ['gekookt', 'boiled', 'cooked', 'gestoofd', 'stewed', 'gebakken
 // the little words for "with" that join a second food to the first in French, Spanish, Italian and German names ("riz au lait", "arroz con leche",
 // "pasta alla panna", "mit Käse"): that makes it a dish. "de" and "di" (of) do not: "Œuf de poule" is an egg
 const LINK = ['au', 'aux', 'a', 'avec', 'con', 'al', 'alla', 'ai', 'mit'];
+const NOT = ['non', 'niet', 'nicht', 'no', 'not', 'sin', 'senza'];
+// "of": "Beurre de cacao", "Huile d'olive", "Burro di arachidi", "Mantequilla de cacahuete"
+const OF = ['de', 'd', 'du', 'des', 'di', 'del', 'della', 'dello', 'dei', 'degli', 'delle'];
+// the words of a name as written (lower case, accents kept)
+const rawWords = (t) => String(t).normalize('NFC').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+// the first words of the names in the person's language: the foods that exist on their own ("Cacao en poudre", "Cacahuètes")
+const HEADS = typeof WeakMap === 'function' ? new WeakMap() : null;
+const headsOf = (db) => {
+  let h = HEADS ? HEADS.get(db.items) : null;
+  if (!h) { h = new Set(); for (const it of db.items) if (it.w3 && it.w3[0]) h.add(it.w3[0]); if (HEADS) HEADS.set(db.items, h); }
+  return h;
+};
+// the first halves of compounds in a NEVO name: "Boter chocolade-" has "chocolade"
+const modsOf = (it) => (it.mods || (it.mods = fold(it.name).split(/\s+/).slice(1).filter((w) => /[a-z]-$/.test(w)).map((w) => singular(w.replace(/[^a-z0-9]/g, '')))));
 const VARIANT = ['zoete', 'sweet', 'zetmeel', 'starch', 'meel', 'flour', 'sap', 'juice', 'poeder', 'powder',
   'suss', 'starke', 'mehl', 'saft', 'pulver', 'douce', 'fecule', 'farine', 'poudre', 'dulce', 'boniato', 'almidon', 'harina', 'zumo', 'jugo', 'polvo', 'dolce', 'amido', 'farina', 'succo', 'polvere'];
 const searchOne = (db, q, limit, type = '') => {
@@ -961,6 +999,8 @@ const searchOne = (db, q, limit, type = '') => {
   const starts = (ws, t) => ws.some((w) => w.startsWith(t) || (SAME[t] || []).some((x) => w.startsWith(x)));
   const inside = (ws, t) => ws.some((w) => w.startsWith(t) || (w.length > t.length && w.endsWith(t)) || (SAME[t] || []).some((x) => w.startsWith(x))); // or the end of a Dutch compound: "brood" in "tarwebrood"
   const tk = fold(type);
+  // words typed with accents ("pâtes", not "pâté"): a name that has them the same way comes first
+  const accented = rawWords(q).filter((t) => /[̀-ͯ]/.test(t.normalize('NFD')));
   const hits = [];
   for (const it of db.items) {
     if (tk && (it.tf || fold(it.type)) !== tk) continue;
@@ -969,7 +1009,7 @@ const searchOne = (db, q, limit, type = '') => {
     let viaSyn = false;
     let local = false;
     const w3 = it.w3 && it.w3.length ? it.w3 : null;
-    // the name in the person's language (app only) comes first: "poulet", "Hähnchen", and the end of a German compound ("brot" in "Weißbrot").
+    // the name in the person's language comes first: "poulet", "Hähnchen", and the end of a German compound ("brot" in "Weißbrot").
     // Such a food is not found by the end of a Dutch compound: "poulet" is not "Runderpoulet" (beef stew) for a French speaker
     let exactSyn = false;
     if (w3 && toks.every((t) => starts(w3, t))) { ws = w3; local = true; }
@@ -989,18 +1029,25 @@ const searchOne = (db, q, limit, type = '') => {
     else if (it.wsyn.length && toks.every((t) => starts(it.w, t) || starts(it.wsyn, t))) { ws = it.w.concat(it.wsyn); penalty = 25; viaSyn = true; }
     if (!ws) continue;
     // a food with a name in the person's language, found only by its Dutch name ("pasta" is a spread in Dutch) or by part of an English word ("pollo" in "Pollock")
-    if (!local && w3 && (ws !== it.w2 || !toks.every((t) => ws.includes(t)))) penalty += 12;
+    // (the English name of a US food is its own name)
+    if (!local && w3 && (ws !== (it.src === 'usda' ? it.w : it.w2) || !toks.every((t) => ws.includes(t)))) penalty += 12;
     let sc;
     if (local) {
+      // A US name in the person's language is its English parts translated one by one, head first ("Poulet, ground, raw"): it comes after the
+      // Dutch table's own names ("Filet de poulet cru"), as the US foods come after the Dutch ones in English.
       // French, Spanish and Italian name the food first and add to it after a little word: "Poulet cru" is chicken, "Graisse de poulet" is fat,
       // "Riz au lait" is a pudding. The first real word counts most; a word only found after it counts less; words after "de", "au", "con" that
       // were not typed make it a dish
       const real = ws.filter((w) => !STOP.includes(w));
       const first = real[0] || '';
       const hit = (w) => toks.some((t) => w.startsWith(t) || (w.length > t.length && w.endsWith(t)));
-      sc = (exactSyn ? exactSyn : first.startsWith(toks[0]) ? 20 : first.length > toks[0].length && first.endsWith(toks[0]) ? (it.l3 === 'de' ? 20 : 16) : real.some((w) => toks.includes(w)) ? 14 : real.some(hit) ? 10 : 0) + (first === toks[0] ? 5 : 0) - Math.min(12, exactSyn ? w3.filter((w) => !STOP.includes(w)).length : real.length) + 3 - penalty;
+      sc = (exactSyn ? exactSyn : first.startsWith(toks[0]) ? 20 : first.length > toks[0].length && first.endsWith(toks[0]) ? (it.l3 === 'de' ? 20 : 16) : real.some((w) => toks.includes(w)) ? 14 : real.some(hit) ? 10 : 0) + (first === toks[0] ? 5 : 0) - Math.min(12, exactSyn ? w3.filter((w) => !STOP.includes(w)).length : real.length) + (it.src === 'usda' ? -17 : 3) - penalty;
       const li = ws.findIndex((w, i) => i > 0 && LINK.includes(w));
       if (li > 0 && ws.slice(li + 1).some((w) => !STOP.includes(w) && !hit(w))) sc -= 3; // a little: "con pelle" (with skin) is not a dish
+      // the food named after another food ("Beurre de cacao", "Burro di arachidi", "Pâté de foie") is a kind of it: the plain one ("Beurre salé") first
+      const fi = ws.indexOf(first);
+      // (when that other food is a food of its own in the tables: "Pain de blé" is bread, there is no food called "blé")
+      if (fi >= 0 && hit(first) && OF.includes(ws[fi + 1])) { const next = ws.slice(fi + 2).find((w) => !STOP.includes(w)); if (next && !hit(next) && headsOf(db).has(next)) sc -= 4; }
     } else sc = (ws[0] ? (ws[0].startsWith(toks[0]) ? 20 : ws[0].length > toks[0].length && ws[0].endsWith(toks[0]) ? 16 : 0) : 0) + (ws[0] === toks[0] ? 5 : 0) - Math.min(12, ws.length) + (it.src === 'nevo' ? 3 : 0) - penalty;
     for (const t of toks) if (ws.includes(t)) sc += 3;
     for (const t of toks) if (ws.includes(t + 'je') || ws.includes(t + 'jes')) sc -= 8; // "broodje" is not "brood"
@@ -1010,8 +1057,15 @@ const searchOne = (db, q, limit, type = '') => {
     // F-04: the food that was typed comes first, in its plain form
     const said = (w) => toks.some((t) => w === t || w.startsWith(t) || (t.length >= 4 && w.endsWith(t)) || (SAME[t] || []).some((x) => w.startsWith(x)));
     if (toks.length > 1 && it.src === 'usda' && ws[0] && !said(ws[0])) sc -= 6; // "brown rice cooked" is rice, not a pork sausage with rice
-    for (const w of PREPARED) if (ws.includes(w) && !toks.some((t) => t === w || (SAME[t] || []).includes(w))) sc -= 8;
+    for (const w of PREPARED) if (ws.includes(w) && !NOT.includes(ws[ws.indexOf(w) - 1]) && !toks.some((t) => t === w || (SAME[t] || []).includes(w))) sc -= 8; // "non cuites" is raw
     for (const w of VARIANT) if ((ws.includes(w) || (w.length >= 5 && ws.some((x) => x.endsWith(w))) || (it.l3 === 'de' && w === 'suss' && ws.some((x) => x.startsWith(w)))) && !toks.includes(w)) sc -= 10; // also inside a compound (aardappelzetmeel, Süßkartoffel)
+    // NEVO writes a compound as "Boter chocolade-" (chocoladeboter, cocoa butter) and "Boter kruiden-" (herb butter): a kind of the food, after the plain one
+    if (it.src === 'nevo' && modsOf(it).some((m) => !toks.some((t) => m.startsWith(t) || t.startsWith(m)))) sc -= 2;
+    if (accented.length) {
+      const names = rawWords([it.loc, it.name, it.alt].filter(Boolean).join(' '));
+      const bare = (w) => w.replace(/s$/, '');
+      for (const t of accented) sc += names.some((w) => w.startsWith(t)) ? 6 : names.some((w) => bare(w).startsWith(bare(t))) ? 3 : 0;
+    }
     hits.push([sc, it, viaSyn]);
   }
   // with three or more real name matches the synonym ones are only noise
@@ -1019,50 +1073,78 @@ const searchOne = (db, q, limit, type = '') => {
   return (real.length >= 3 ? real : hits).sort((a, b) => b[0] - a[0]).slice(0, limit).map((h) => h[1]);
 };
 
-// what people type in English (or loosely) for foods the tables name in Dutch: the first search below is the food they most likely mean. Both copies carry this list.
+// what people type (in English, loosely, or in German, French, Spanish or Italian, for a gym and food log) for foods the tables name in Dutch:
+// the first search below is the food they most likely mean. Both copies carry this list.
 const ALIASES = [
-  [['bread', 'brood'], ['tarwebrood'], true],
-  [['wholegrain bread', 'whole grain bread', 'wholemeal bread', 'whole wheat bread', 'wholewheat bread', 'volkoren brood', 'volkorenbrood'], ['tarwebrood volkoren']],
+  [['bread', 'brood', 'brot', 'pain', 'pane'], ['tarwebrood'], true],
+  [['wholegrain bread', 'whole grain bread', 'wholemeal bread', 'whole wheat bread', 'wholewheat bread', 'volkoren brood', 'volkorenbrood', 'vollkornbrot', 'pain complet', 'pan integral', 'pane integrale'], ['tarwebrood volkoren']],
   [['brown bread', 'bruin brood', 'bruinbrood'], ['tarwebrood bruin']],
-  [['white bread', 'wit brood', 'witbrood'], ['tarwebrood wit']],
-  [['multigrain bread', 'multi grain bread', 'meergranen brood'], ['meergranenbrood']],
-  [['rye bread', 'rogge brood'], ['roggebrood']],
-  [['cheese', 'kaas', 'gouda', 'gouda cheese'], ['kaas goudse 48+'], true],
+  [['white bread', 'wit brood', 'witbrood', 'weissbrot', 'toastbrot', 'pain blanc', 'pan blanco', 'pane bianco'], ['tarwebrood wit']],
+  [['multigrain bread', 'multi grain bread', 'meergranen brood', 'mehrkornbrot'], ['meergranenbrood']],
+  [['rye bread', 'rogge brood', 'roggenbrot', 'pain de seigle'], ['roggebrood']],
+  [['cheese', 'kaas', 'gouda', 'gouda cheese', 'kase', 'fromage', 'queso', 'formaggio'], ['kaas goudse 48+'], true],
+  [['cottage cheese', 'cottage', 'huttenkase', 'fromage cottage', 'requeson', 'fiocchi di latte'], ['kaas huttenkase']],
+  [['quark', 'kwark', 'magerquark', 'fromage blanc'], ['kwark magere', 'kwark halfvolle'], true],
+  [['yoghurt', 'yogurt', 'joghurt', 'naturjoghurt', 'yaourt', 'yaourt nature', 'yogur', 'yogur natural', 'yogurt bianco'], ['yoghurt volle', 'yoghurt halfvolle', 'yoghurt magere'], true],
+  [['greek yoghurt', 'greek yogurt', 'griekse yoghurt', 'griechischer joghurt', 'yaourt grec', 'yogur griego', 'yogurt greco'], ['yoghurt griekse']],
   [['cherry tomato', 'cherry tomatoes', 'tomato cherry'], ['tomaat kers']],
   [['passata', 'tomato passata', 'sieved tomato'], ['tomaat gezeefd']],
-  [['orange juice', 'jus d orange', 'jus'], ['sap sinaasappel']],
-  [['apple juice'], ['sap appel']],
-  [['red wine'], ['wijn rode']],
-  [['white wine'], ['wijn witte droge']],
-  [['wine'], ['wijn'], true],
-  [['beer', 'pils', 'pilsner', 'lager'], ['bier pils']],
+  [['orange juice', 'jus d orange', 'jus', 'orangensaft', 'zumo de naranja', 'jugo de naranja', 'succo d arancia', 'spremuta'], ['sap sinaasappel']],
+  [['apple juice', 'apfelsaft', 'jus de pomme', 'zumo de manzana', 'succo di mela'], ['sap appel']],
+  [['red wine', 'rotwein', 'vin rouge', 'vino tinto', 'vino rosso'], ['wijn rode']],
+  [['white wine', 'weisswein', 'vin blanc', 'vino blanco', 'vino bianco'], ['wijn witte droge']],
+  [['wine', 'wein', 'vin', 'vino'], ['wijn'], true],
+  [['beer', 'pils', 'pilsner', 'lager', 'bier', 'biere', 'cerveza', 'birra'], ['bier pils']],
   [['cola', 'coca cola', 'coke', 'pepsi', 'soda', 'soft drink', 'fizzy drink'], ['frisdrank m suiker m cafeine']],
   [['diet coke', 'cola zero', 'coke zero', 'cola light'], ['frisdrank light m cafeine']],
-  [['fries', 'french fries', 'friet', 'frietjes', 'patat'], ['frites bereid gem']],
-  [['pasta', 'spaghetti', 'penne', 'macaroni', 'fusilli'], ['pasta witte gem gekookt']],
-  [['rice', 'white rice', 'rijst'], ['rijst witte gekookt']],
-  [['brown rice'], ['rijst zilvervlies gekookt']],
-  [['oatmeal', 'porridge', 'havermout pap'], ['pap havermout bereid']],
-  [['oats', 'rolled oats', 'oat flakes', 'havermout', 'haver'], ['vlokken haver']],
-  [['granola'], ['muesli krokante noten']],
+  [['wasser', 'eau', 'agua', 'acqua'], ['water gem']],
+  [['fries', 'french fries', 'friet', 'frietjes', 'patat', 'frites', 'pommes', 'pommes frites', 'patatine fritte'], ['frites bereid gem']],
+  [['patatas fritas', 'papas fritas'], ['frites bereid gem', 'chips gem']],
+  [['kartoffelchips', 'patatine', 'patatine in busta', 'patatas de bolsa', 'patatas chips'], ['chips gem']],
+  [['keks', 'kekse', 'galleta', 'biscotto', 'biscotti'], ['cookie'], true],
+  [['spaghetti bolognese', 'spaghetti bolognaise', 'spag bol', 'pasta bolognese', 'spaghetti alla bolognese', 'spaghetti a la bolognaise', 'espaguetis a la bolonesa', 'espaguetis bolonesa'], ['spaghetti bolognese', 'pasta witte gem gekookt', 'saus bolognese', 'gehakt runder rul gebakken']],
+  [['pasta', 'spaghetti', 'penne', 'macaroni', 'fusilli', 'nudeln'], ['pasta witte gem gekookt']],
+  [['rice', 'white rice', 'rijst', 'reis', 'riz', 'arroz', 'riso'], ['rijst witte gekookt']],
+  [['brown rice', 'vollkornreis', 'naturreis', 'riz complet', 'arroz integral', 'riso integrale'], ['rijst zilvervlies gekookt']],
+  [['oatmeal', 'porridge', 'havermout pap', 'havermoutpap', 'haferbrei', 'bouillie d avoine', 'gachas de avena', 'porridge d avena'], ['pap havermout bereid']],
+  [['oats', 'rolled oats', 'oat flakes', 'havermout', 'haver', 'haferflocken', 'hafer', 'flocons d avoine', 'avoine', 'avena', 'copos de avena', 'fiocchi d avena'], ['vlokken haver']],
+  [['granola', 'musli'], ['muesli krokante noten']],
   [['mayo', 'mayonnaise'], ['mayonaise']],
-  [['chicken breast', 'chicken fillet', 'kipfilet'], ['kipfilet bereid', 'kipfilet rauw']],
-  [['coffee', 'koffie'], ['koffie bereid']],
+  [['chicken breast', 'chicken fillet', 'kipfilet', 'kippenborst', 'hahnchenbrust', 'hahnchenbrustfilet', 'huhnerbrust', 'blanc de poulet', 'filet de poulet', 'escalope de poulet', 'pechuga de pollo', 'pechuga', 'petto di pollo'], ['kipfilet bereid', 'kipfilet rauw']],
+  [['minced beef', 'ground beef', 'mince', 'beef mince', 'rundergehakt', 'hackfleisch', 'rinderhack', 'viande hachee', 'steak hache', 'boeuf hache', 'carne picada', 'carne molida', 'carne macinata', 'macinato'], ['gehakt runder rauw', 'gehakt runder rul gebakken']],
+  [['steak', 'beef steak', 'biefstuk', 'rumpsteak', 'bifteck', 'filete de ternera', 'bistecca'], ['runderbiefstuk rauw', 'runderbiefstuk bereid']],
+  [['tuna', 'thunfisch', 'thon', 'atun', 'tonno'], ['tonijn in water blik', 'tonijn in olie blik'], true],
+  [['coffee', 'koffie', 'kaffee', 'cafe', 'caffe'], ['koffie bereid']],
   [['cappuccino'], ['koffie cappuccino vers']],
   [['latte', 'caffe latte', 'cafe latte', 'latte macchiato'], ['koffie latte macchiato']],
-  [['milk', 'melk'], ['melk halfvolle', 'melk volle'], true],
-  [['semi skimmed milk', 'semi-skimmed milk', 'halfvolle melk'], ['melk halfvolle']],
-  [['whole milk', 'full fat milk', 'volle melk'], ['melk volle']],
-  [['skimmed milk', 'skim milk', 'magere melk'], ['melk magere']],
-  [['greek yoghurt', 'greek yogurt', 'griekse yoghurt'], ['yoghurt griekse']],
-  [['egg', 'eggs', 'ei', 'eieren'], ['ei kippen gekookt gem', 'ei kippen gebakken', 'ei kippen rauw gem'], true],
-  [['boiled egg', 'boiled eggs', 'gekookt ei'], ['ei kippen gekookt gem']],
-  [['fried egg', 'fried eggs', 'gebakken ei', 'spiegelei'], ['ei kippen gebakken']],
-  [['pancake', 'pancakes', 'dutch pancake', 'dutch pancakes', 'pannenkoek'], ['pannenkoek huishoudelijk bereid m margarine']],
-  [['dark chocolate', 'pure chocolade'], ['chocolade puur']],
+  [['milk', 'melk', 'milch', 'lait', 'leche'], ['melk halfvolle', 'melk volle'], true],
+  [['semi skimmed milk', 'semi-skimmed milk', 'halfvolle melk', 'fettarme milch', 'lait demi ecreme', 'leche semidesnatada', 'latte parzialmente scremato'], ['melk halfvolle']],
+  [['whole milk', 'full fat milk', 'volle melk', 'vollmilch', 'lait entier', 'leche entera', 'latte intero'], ['melk volle']],
+  [['skimmed milk', 'skim milk', 'magere melk', 'magermilch', 'lait ecreme', 'leche desnatada', 'latte scremato'], ['melk magere']],
+  [['egg', 'eggs', 'ei', 'eieren', 'eier', 'oeuf', 'huevo', 'uovo', 'uova'], ['ei kippen gekookt gem', 'ei kippen gebakken', 'ei kippen rauw gem'], true],
+  [['boiled egg', 'boiled eggs', 'gekookt ei', 'gekochtes ei', 'oeuf dur', 'huevo duro', 'huevo cocido', 'uovo sodo'], ['ei kippen gekookt gem']],
+  [['fried egg', 'fried eggs', 'gebakken ei', 'spiegelei', 'oeuf au plat', 'huevo frito', 'uovo fritto'], ['ei kippen gebakken']],
+  [['scrambled eggs', 'scrambled egg', 'roerei', 'ruhrei', 'oeufs brouilles', 'huevos revueltos', 'uova strapazzate', 'omelette', 'omelet', 'omelett', 'tortilla francesa', 'frittata'], ['omelet roerei']],
+  [['pancake', 'pancakes', 'dutch pancake', 'dutch pancakes', 'pannenkoek', 'pfannkuchen', 'crepe', 'panqueque'], ['pannenkoek huishoudelijk bereid m margarine']],
+  [['dark chocolate', 'pure chocolade', 'zartbitterschokolade', 'chocolat noir', 'chocolate negro', 'cioccolato fondente'], ['chocolade puur']],
+  [['peanut butter', 'pb', 'pindakaas', 'erdnussbutter', 'erdnussmus', 'beurre de cacahuete', 'beurre de cacahouete', 'beurre d arachide', 'crema de cacahuete', 'mantequilla de cacahuete', 'mantequilla de mani', 'burro di arachidi', 'crema di arachidi'], ['pindakaas']],
+  [['peanuts', 'pinda', 'erdnusse', 'cacahuetes', 'cacahouetes', 'mani', 'arachidi'], ['pinda ongezouten', 'pinda gezouten']],
+  [['almonds', 'mandeln', 'amandes', 'almendras', 'mandorle'], ['noten amandelen']],
+  [['nuts', 'mixed nuts', 'nusse', 'noix', 'nueces', 'noci'], ['noten gemengd ongezouten', 'noten gemengd gezouten']],
+  [['potato', 'potatoes', 'kartoffel', 'kartoffeln', 'pomme de terre', 'patata', 'patate'], ['aardappelen']],
+  [['sweet potato', 'zoete aardappel', 'bataat', 'susskartoffel', 'patate douce', 'batata', 'boniato', 'patata dolce'], ['aardappel zoete rauw', 'aardappel zoete gekookt']],
+  [['banane', 'platano'], ['banaan']],
+  [['apfel', 'manzana', 'mela'], ['appel m schil']],
+  [['spinat', 'epinard', 'espinaca', 'spinaci'], ['spinazie']],
+  [['karotte', 'mohre', 'mohren', 'carotte', 'zanahoria', 'carota'], ['wortel']],
+  [['brokkoli', 'brocoli'], ['broccoli']],
+  [['hummus', 'houmous', 'humus', 'hoemoes'], ['hummus naturel']],
+  [['honig', 'miel', 'miele'], ['honing']],
+  [['olive oil', 'olijfolie', 'olivenol', 'huile d olive', 'aceite de oliva', 'olio d oliva', 'olio di oliva', 'olio extravergine'], ['olie olijf']],
+  [['rice cake', 'rice cakes', 'rijstwafel', 'reiswaffel', 'galette de riz', 'tortita de arroz', 'galletta di riso'], ['wafel rijst naturel']],
   [['whole wheat pita', 'wholegrain pita', 'volkoren pita', 'whole grain pita'], ['bread pita whole wheat']],
-  [['salmon', 'baked salmon', 'salmon fillet', 'zalm', 'zalmfilet', 'zalm gebakken'], ['salmon atlantic farmed cooked dry heat', 'zalm kweek']],
-  [['protein shake', 'protein powder', 'whey', 'whey protein', 'whey protein powder', 'eiwitpoeder', 'eiwit shake', 'proteine shake', 'proteine poeder'], ['protein powder whey based']],
+  [['salmon', 'baked salmon', 'salmon fillet', 'zalm', 'zalmfilet', 'zalm gebakken', 'lachs', 'lachsfilet', 'saumon', 'salmone'], ['salmon atlantic farmed cooked dry heat', 'zalm kweek']],
+  [['protein shake', 'protein powder', 'whey', 'whey protein', 'whey protein powder', 'eiwitpoeder', 'eiwit shake', 'proteine shake', 'proteine poeder', 'proteinshake', 'eiweissshake', 'proteinpulver', 'eiweisspulver', 'shake proteine', 'proteine en poudre', 'batido de proteinas', 'proteina en polvo', 'proteine in polvere'], ['protein powder whey based']],
   [['toast', 'toasted bread', 'geroosterd brood', 'roosterbrood'], ['tarwebrood wit', 'tarwebrood bruin']],
   [['sushi', 'maki', 'sushi roll', 'sushi salmon', 'sushi tuna', 'sushi tonijn'], ['sushi m zalm en komkommer']],
   [['tomato soup', 'tomatensoep', 'soep tomaat'], ['soup tomato canned prepared equal volume water', 'soup tomato canned prepared equal volume milk']],
@@ -1071,7 +1153,7 @@ const ALIASES = [
 ];
 const aliasFor = (q) => { const k = wordsOf(q).join(' '); const hit = ALIASES.find(([keys]) => keys.some((x) => wordsOf(x).join(' ') === k)); return hit ? { to: hit[1], more: hit[2] === true } : null; };
 // a loose word looks for the food people most likely mean; the plain search follows only for the general words (cheese, bread, milk) or when that finds nothing
-const searchFoods = (db, q, limit, type = '') => {
+const searchPlain = (db, q, limit, type = '') => {
   const al = aliasFor(q);
   if (!al) return searchOne(db, q, limit, type);
   const out = [];
@@ -1080,6 +1162,77 @@ const searchFoods = (db, q, limit, type = '') => {
   for (const query of al.to) for (const f of searchOne(db, query, limit, type)) if (!out.includes(f)) out.push(f);
   if (al.more || !out.length) for (const f of searchOne(db, q, limit, type)) if (!out.includes(f)) out.push(f); // the plain search only when the usual food is not there
   return out.slice(0, limit);
+};
+
+// ---- typing mistakes: a word of 5 letters or more that starts no word of any name ("chiken", "yoghrt") is read as the closest word that does,
+// one letter off (two from 8 letters on). Only when nothing was found as typed, so it never pushes a real match down; the result says which words were read.
+const VOCAB = typeof WeakMap === 'function' ? new WeakMap() : null;
+const vocabOf = (db) => {
+  let v = VOCAB ? VOCAB.get(db.items) : null;
+  if (v) return v;
+  const count = new Map();
+  for (const it of db.items) for (const ws of [it.w, it.w2, it.wsyn, it.w3, it.wsyn3]) if (ws) for (const w of ws) if (w.length >= 3 && !/\d/.test(w)) count.set(w, (count.get(w) || 0) + 1);
+  for (const [keys] of ALIASES) for (const k of keys) for (const w of wordsOf(k)) if (w.length >= 3 && !count.has(w)) count.set(w, 1);
+  v = { count, words: [...count.keys()] };
+  if (VOCAB) VOCAB.set(db.items, v);
+  return v;
+};
+// edit distance with a swap of two letters as one step, stopping early past max
+const editDistance = (a, b, max) => {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let p2 = null, p = [];
+  for (let j = 0; j <= b.length; j += 1) p.push(j);
+  for (let i = 1; i <= a.length; i += 1) {
+    const c = [i];
+    let low = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      let v = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (p2 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, p2[j - 2] + 1);
+      c.push(v);
+      if (v < low) low = v;
+    }
+    if (low > max) return max + 1;
+    p2 = p; p = c;
+  }
+  return p[b.length];
+};
+// the closest words for each typed word that matches nothing: { toks, bad: [[index, [replacement, ...]]] } or null
+const spellOptions = (db, q) => {
+  const toks = wordsOf(q);
+  const v = vocabOf(db);
+  const known = (t) => v.words.some((w) => w.startsWith(t) || (w.length > t.length && w.endsWith(t))) || (SAME[t] || []).some((x) => v.words.some((w) => w.startsWith(x)));
+  const bad = [];
+  toks.forEach((t, i) => {
+    if (t.length < 5 || STOP.includes(t) || /\d/.test(t) || known(t)) return;
+    const max = t.length >= 8 ? 2 : 1;
+    const best = new Map(); // replacement -> [distance, how many foods have it]
+    const add = (w, d, n) => { const o = best.get(w); if (!o || d < o[0] || (d === o[0] && n > o[1])) best.set(w, [d, n]); };
+    for (const [w, n] of v.count) {
+      if (Math.abs(w.length - t.length) <= max) { const d = editDistance(t, w, max); if (d <= max) add(w, d, n); }
+      // the start of a longer word, typed wrong ("chikc" for "chicken"): a little behind a whole word
+      if (w.length > t.length) { const p = w.slice(0, t.length); if (p !== t) { const d = editDistance(t, p, max); if (d <= max) add(p, d + 0.5, n); } }
+    }
+    const list = [...best].sort((a, b) => a[1][0] - b[1][0] || b[1][1] - a[1][1]).slice(0, 3).map(([w]) => w);
+    if (list.length) bad.push([i, list]);
+  });
+  return bad.length ? { toks, bad } : null;
+};
+const searchFoods = (db, q, limit, type = '') => {
+  const out = searchPlain(db, q, limit, type);
+  if (out.length) return out;
+  const o = spellOptions(db, q);
+  if (!o) return out;
+  // the closest word for every typed word first, then the second and third closest for one word at a time
+  const tries = [o.bad.map(([i, l]) => [i, l[0]])];
+  o.bad.forEach(([i, l], k) => l.slice(1).forEach((w) => tries.push(o.bad.map(([j, m], kk) => [j, kk === k ? w : m[0]]))));
+  for (const t of tries) {
+    const toks = o.toks.slice();
+    t.forEach(([i, w]) => { toks[i] = w; });
+    const fixedQ = toks.join(' ');
+    const r = searchPlain(db, fixedQ, limit, type);
+    if (r.length) { r.fixed = { q: fixedQ, words: t.map(([i, w]) => [o.toks[i], w]) }; return r; }
+  }
+  return out;
 };
 
 // nothing matched every word ("cake slice", "white chocolate cookie"): fewer words, but never without the thing that was eaten. That is the main
@@ -1214,8 +1367,25 @@ const stateOf = (it) => {
   return '';
 };
   // ---- amounts said with the food: "200g kipfilet", "2 eggs", "half a bag of crisps", "a large cookie", "two handfuls of nuts"
-  const COUNT_WORDS = { half: 0.5, halve: 0.5, een: 1, one: 1, a: 1, an: 1, two: 2, twee: 2, three: 3, drie: 3, four: 4, vier: 4, five: 5, vijf: 5, six: 6, zes: 6, couple: 2 };
-  const SIZE_WORDS = { small: 'small', little: 'small', klein: 'small', kleine: 'small', medium: 'medium', middel: 'medium', middelgrote: 'medium', large: 'large', big: 'large', groot: 'large', grote: 'large' };
+  // numbers as words (to ten), half and quarter, in English, Dutch, German, French, Spanish and Italian (folded: "fünf" is "funf")
+  const COUNT_WORDS = {
+    one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, couple: 2, half: 0.5, quarter: 0.25,
+    een: 1, twee: 2, drie: 3, vier: 4, vijf: 5, zes: 6, zeven: 7, acht: 8, negen: 9, tien: 10, halve: 0.5, kwart: 0.25, anderhalf: 1.5, anderhalve: 1.5,
+    eins: 1, zwei: 2, drei: 3, funf: 5, sechs: 6, sieben: 7, neun: 9, zehn: 10, halb: 0.5, halbe: 0.5, halber: 0.5, halbes: 0.5, halben: 0.5, viertel: 0.25, anderthalb: 1.5, eineinhalb: 1.5,
+    deux: 2, trois: 3, quatre: 4, cinq: 5, sept: 7, huit: 8, neuf: 9, dix: 10, demi: 0.5, demie: 0.5, moitie: 0.5, quart: 0.25,
+    dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, medio: 0.5, media: 0.5, cuarto: 0.25,
+    due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10, mezzo: 0.5, mezza: 0.5, quarto: 0.25,
+  };
+  // "a", "een", "ein", "un", "une", "uno", "una": one, unless a half follows ("een halve zak", "une demi baguette"); after a half they add nothing ("half a bag")
+  const ARTICLES = { a: 1, an: 1, een: 1, ein: 1, eine: 1, einen: 1, einem: 1, un: 1, une: 1, uno: 1, una: 1 };
+  const SIZE_WORDS = {
+    small: 'small', little: 'small', klein: 'small', kleine: 'small', kleiner: 'small', kleines: 'small', kleinen: 'small', petit: 'small', petite: 'small', petits: 'small', petites: 'small',
+    pequeno: 'small', pequena: 'small', pequenos: 'small', pequenas: 'small', piccolo: 'small', piccola: 'small', piccoli: 'small', piccole: 'small',
+    medium: 'medium', middel: 'medium', middelgrote: 'medium', middelgroot: 'medium', gemiddelde: 'medium', mittel: 'medium', mittlere: 'medium', mittlerer: 'medium', mittleres: 'medium', mittelgross: 'medium', mittelgrosse: 'medium', mittelgrosser: 'medium',
+    moyen: 'medium', moyenne: 'medium', mediano: 'medium', mediana: 'medium',
+    large: 'large', big: 'large', groot: 'large', grote: 'large', gross: 'large', grosse: 'large', grosser: 'large', grosses: 'large', grossen: 'large', grand: 'large', grande: 'large', grands: 'large', grandes: 'large', gros: 'large',
+    grandi: 'large', grosso: 'large', grossa: 'large',
+  };
   const SIZE_RE = { small: /klein|small/, medium: /middel|medium|gemiddeld/, large: /groot|grote|large/ };
   // the unit words people say (singular, folded) and what the portion labels call them (Dutch and English)
   const UNIT_WORDS = {
@@ -1226,23 +1396,49 @@ const stateOf = (it) => {
     tablespoon: /eetlepel|tablespoon/, eetlepel: /eetlepel|tablespoon/, teaspoon: /theelepel|teaspoon/, theelepel: /theelepel|teaspoon/, spoon: /lepel|spoon/, lepel: /lepel|spoon/,
     bar: /reep|bar\b/, reep: /reep|bar\b/, portion: /portie|portion/, portie: /portie|portion/,
   };
-  const FILLER = ['of', 'van'];
+  // the same units in German, French, Spanish and Italian (and Dutch plurals), singular and plural as people say them, folded
+  const UNIT_SAID = {
+    bag: 'zakken tute tuten beutel packung packchen sachet sachets paquet paquets sac bolsa bolsas bolsita paquete paquetes sacchetto sacchetti busta buste bustina pacchetto pacchetti pack packet package',
+    slice: 'scheibe scheiben schnitte schnitten tranche tranches part parts rebanada rebanadas loncha lonchas rodaja rodajas fetta fette',
+    snee: 'sneetje sneden', plak: 'plakken', stuk: 'stukken',
+    piece: 'stuck stucke stuckchen morceau morceaux piece pieces trozo trozos pieza piezas pezzo pezzi',
+    glass: 'glazen glaser verre verres vaso vasos bicchiere bicchieri',
+    cup: 'mok tasse tassen taza tazas tazza tazze',
+    bowl: 'kommen kommetje schussel schale bol bols cuenco cuencos tazon ciotola ciotole scodella',
+    plate: 'borden teller assiette assiettes plato platos piatto piatti',
+    can: 'blik dose dosen boite boites canette canettes lata latas lattina lattine',
+    bottle: 'fles flessen flasche flaschen bouteille bouteilles botella botellas bottiglia bottiglie',
+    handful: 'handvoll poignee poignees punado punados manciata manciate',
+    tablespoon: 'essloffel cucharada cucharadas cucchiaio cucchiai',
+    teaspoon: 'teeloffel cucharadita cucharaditas cucchiaino cucchiaini',
+    spoon: 'loffel cuillere cuilleres cuchara cucharas',
+    portion: 'portionen porcion porciones porzione porzioni racion raciones',
+    bar: 'repen riegel barre barres barrita barritas barretta barrette',
+  };
+  const UNIT_OF = {};
+  Object.keys(UNIT_SAID).forEach((k) => UNIT_SAID[k].split(' ').forEach((w) => { UNIT_OF[w] = k; }));
+  const unitOf = (w) => (UNIT_WORDS[w] ? w : UNIT_WORDS[singular(w)] ? singular(w) : UNIT_OF[w] || UNIT_OF[singular(w)] || null);
+  // "of": "a bag of crisps", "een zak van", "deux tranches de pain", "mezzo sacchetto di patatine", "eine Tüte voll"
+  const FILLER = ['of', 'van', 'de', 'd', 'du', 'des', 'di', 'del', 'della', 'dello', 'voll', 'vol'];
   // { rest: the food words, grams, count, size, unit } or null when no amount is said (or nothing is left to search)
   const parseAmount = (q) => {
-    let t = fold(q).replace(/,/g, '.').replace(/\s+/g, ' ').trim();
+    let t = fold(q).replace(/,/g, '.').replace(/['’]/g, ' ').replace(/([a-z])-(?=[a-z])/g, '$1 ').replace(/\s+/g, ' ').trim();
+    t = t.replace(/\bcuilleres? a (soupe|cafe|the)\b/g, (x, k) => (k === 'soupe' ? 'tablespoon' : 'teaspoon')); // "une cuillère à soupe de"
     const am = {};
     // a weight or volume anywhere: "200g kipfilet", "kipfilet 150 g", "250 ml melk"
-    const m = /(?:^|\s)(\d+(?:\.\d+)?)\s*(kg|g|gr|gram|grams|ml|cl|l)\b/.exec(t);
+    const m = /(?:^|\s)(\d+(?:\.\d+)?)\s*(kg|g|gr|gram|grams|gramm|grammes|gramos|grammi|ml|cl|l)\b/.exec(t);
     if (m) { const n = Number(m[1]); am.grams = Math.round(n * ({ kg: 1000, cl: 10, l: 1000 }[m[2]] || 1) * 10) / 10; t = (t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim(); }
     const words = t.split(' ').filter(Boolean);
-    let i = 0;
+    let i = 0, art = false;
     for (; i < words.length - 1; i += 1) { // the food is the last word at least
       const w = words[i];
+      const half = COUNT_WORDS[w] != null && COUNT_WORDS[w] < 1;
       if (am.grams == null && /^\d+(\.\d+)?$/.test(w) && am.count == null) am.count = Number(w);
       else if (am.grams == null && /^\d\/\d$/.test(w) && am.count == null) am.count = Number(w[0]) / Number(w[2]);
-      else if (am.grams == null && COUNT_WORDS[w] != null && (am.count == null || (w === 'a' && am.count === 0.5))) { if (!(w === 'a' && am.count != null)) am.count = COUNT_WORDS[w]; }
+      else if (am.grams == null && ARTICLES[w] && (am.count == null || am.count < 1)) { if (am.count == null) { am.count = 1; art = true; } } // "half a bag": the article adds nothing
+      else if (am.grams == null && COUNT_WORDS[w] != null && (am.count == null || (art && half))) { am.count = COUNT_WORDS[w]; art = false; }
       else if (SIZE_WORDS[w] && !am.size) am.size = SIZE_WORDS[w];
-      else if (UNIT_WORDS[singular(w)] && !am.unit && am.grams == null) am.unit = singular(w);
+      else if (unitOf(w) && !am.unit && am.grams == null) am.unit = unitOf(w);
       else if (FILLER.includes(w) && i > 0) continue;
       else break;
     }
@@ -1251,6 +1447,13 @@ const stateOf = (it) => {
     if (am.grams == null && am.count == null && !am.size && !am.unit) return null;
     // "a" alone is only a count when something follows it as an amount word ("a large cookie", "a bag of crisps"): "a" before a plain food is one
     return am;
+  };
+  // a size word that is part of the name ("Petits pois", "Petit pain") is not an amount: only a size was read, and a food's name starts with it
+  const amountIn = (db, q) => {
+    const am = parseAmount(q);
+    if (!am || am.grams != null || am.unit || (am.count != null && am.count !== 1) || !am.size) return am;
+    const lead = wordsOf(q).filter((w) => !ARTICLES[w])[0];
+    return searchOne(db, q, 4).some((f) => [f.loc, f.name, f.alt].some((n) => n && wordsOf(n)[0] === lead)) ? null : am;
   };
   const englishPart = (label) => { const m = /\(([^)\d]*)\)\s*$/.exec(label); return m ? m[1] : label; };
   // the grams for what was said: a weight as given, or a count of the portion the unit and size name, or of the everyday portion
@@ -1279,9 +1482,10 @@ const stateOf = (it) => {
   const search = (db, q, opts) => {
     const o = opts || {};
     const limit = o.limit || 8;
-    const am = parseAmount(q);
+    const am = amountIn(db, q);
     const text = am ? am.rest : q;
     let foods = searchFoods(db, text, limit, o.type || '');
+    const fixed = foods.fixed || null;
     const plant = plantPhrase(text);
     if (plant) foods = foods.filter((f) => sayPhrase(f, plant));
     // "a large cookie", "half a bag of crisps": the foods that have that size or unit come first (a cookie that comes in sizes before a fortune cookie)
@@ -1291,17 +1495,17 @@ const stateOf = (it) => {
     }
     let missing = [], words = '';
     if (!foods.length && !plant) { const l = looser(db, text, limit, o.type || ''); if (l) { foods = l.foods; missing = l.missing; words = l.words; } }
-    return { foods: foods, missing: missing, words: words, plant: plant, amount: am, text: text };
+    return { foods: foods, missing: missing, words: words, plant: plant, amount: am, text: text, fixed: (foods.length && !missing.length && fixed) || null };
   };
 
-  var api = { fold: fold, singular: singular, wordsOf: wordsOf, isDrink: isDrink, searchOne: searchOne, searchFoods: searchFoods, aliasFor: aliasFor, mainWord: mainWord, plantPhrase: plantPhrase, sayPhrase: sayPhrase, looser: looser, search: search, parseAmount: parseAmount, amountFor: amountFor, englishPart: englishPart, portionsOf: portionsOf, stateOf: stateOf, measureScore: measureScore, SIZES: SIZES, STOP: STOP, ALIASES: ALIASES, LADDERS: LADDERS };
+  var api = { fold: fold, singular: singular, wordsOf: wordsOf, isDrink: isDrink, searchOne: searchOne, searchFoods: searchFoods, aliasFor: aliasFor, mainWord: mainWord, plantPhrase: plantPhrase, sayPhrase: sayPhrase, looser: looser, search: search, parseAmount: parseAmount, amountIn: amountIn, localize: localize, spellOptions: spellOptions, editDistance: editDistance, amountFor: amountFor, englishPart: englishPart, portionsOf: portionsOf, stateOf: stateOf, measureScore: measureScore, SIZES: SIZES, STOP: STOP, ALIASES: ALIASES, LADDERS: LADDERS };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.YC_FOODSEARCH = api;
 })(typeof window !== 'undefined' ? window : this);
 return module.exports; })();
 // FOODSEARCH END
 // matching, ranking, portions and amounts: one module for the app and the connector
-const { fold, singular, wordsOf, isDrink, searchOne, searchFoods, looser, plantPhrase, sayPhrase, portionsOf, stateOf, search: foodSearch, parseAmount } = FOODSEARCH;
+const { fold, singular, wordsOf, isDrink, searchOne, searchFoods, looser, plantPhrase, sayPhrase, portionsOf, stateOf, search: foodSearch, amountIn, localize } = FOODSEARCH;
 const foodKey = (src: string, ref: Json): string => src + ':' + ref;
 const realDate = (v: Json): boolean => isDate(v) && !Number.isNaN(Date.parse(v + 'T00:00:00Z')) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
 // today in the person's own time zone, which the app saves in root.settings.tz when it is opened. Until then it is not known,
@@ -1357,6 +1561,18 @@ const loadFoods = async (env: Env, f: typeof fetch): Promise<FoodDb> => {
   if (!items.length) fail('The food tables could not be loaded. Try again in a minute.');
   for (const it of items) it.unit = isDrink(it) ? 'ml' : 'g';
   return { items, byKey: new Map(items.map((it) => [foodKey(it.src, it.ref), it])), portie };
+};
+
+// the foods' names in the person's language (foods-names-<lang>.json, the file the app loads in that language: the Dutch foods' names and
+// the parts of the US names): a copy of the tables that searches and shows them, made once per language. The app saves its language in root.settings.lang.
+const NAME_LANGS: Record<string, string> = { de: 'german', fr: 'french', es: 'spanish', it: 'italian' };
+const langOf = (root: Json): string => { const l = root && root.settings && typeof root.settings.lang === 'string' ? root.settings.lang.slice(0, 2) : ''; return l in NAME_LANGS ? l : ''; };
+const loadNames = async (env: Env, f: typeof fetch, tables: FoodDb, lang: string): Promise<FoodDb | null> => {
+  const r = await f(env.siteUrl.replace(/\/?$/, '/') + 'foods-names-' + lang + '.json').catch(() => null);
+  const doc = r && r.ok ? await r.json().catch(() => null) : null;
+  if (!doc || doc.lang !== lang || !doc.names) return null;
+  const items = tables.items.map((it) => { const c = localize({ ...it }, doc); return c.loc ? c : it; });
+  return { items, byKey: new Map(items.map((it) => [foodKey(it.src, it.ref), it])), portie: tables.portie, l3: lang };
 };
 
 const per = (it: Food, g: number) => { const k = g / 100; return { kcal: Math.round(it.kcal * k), p: round1(it.p * k), c: round1(it.c * k), f: round1(it.f * k) }; };
@@ -1500,7 +1716,7 @@ const foodByName = (tables: FoodDb, fdb: FoodDb, mine: Mine[], said: string): { 
   if (called.length === 1) return { key: called[0].food, options: [] };
   const hits = searchFoods(tables, said, 12);
   if (!yours.length) {
-    const exact = hits.filter((f) => fold(f.name) === q || fold(f.alt) === q);
+    const exact = hits.filter((f) => fold(f.name) === q || fold(f.alt) === q || fold(f.loc || '') === q);
     if (exact.length === 1) return { key: foodKey(exact[0].src, exact[0].ref), options: [] };
   }
   const seen = new Set<string>();
@@ -1533,7 +1749,7 @@ const resolveItem = (fdb: FoodDb, mineBy: Map<string, Mine>, it: Json): { item: 
 };
 
 // ---------------------------------------------------------------- tools
-type Ctx = { foods: () => Promise<FoodDb>; library?: () => Promise<Library> };
+type Ctx = { foods: () => Promise<FoodDb>; library?: () => Promise<Library>; names?: (lang: string) => Promise<FoodDb | null> };
 type Tool = { name: string; title: string; description: string; inputSchema: Json; annotations: Json; run: (db: Db, a: Json, ctx: Ctx) => Promise<Json> };
 // Hints say only what differs from the spec's defaults (readOnly false, destructive true, idempotent false, openWorld true): every chat carries them all
 const RO = { readOnlyHint: true, openWorldHint: false };
@@ -2104,7 +2320,7 @@ const TOOLS: Tool[] = [
   {
     name: 'search_foods', title: 'Search foods', annotations: RO,
     inputSchema: obj({
-      query: { type: 'string', description: 'One or two plain words, Dutch or English, e.g. "gouda", "brown bread". Dutch compounds work ("brood" finds "tarwebrood").' },
+      query: { type: 'string', description: 'One or two plain words, Dutch or English (or the person\'s language), e.g. "gouda", "brown bread". Dutch compounds work ("brood" finds "tarwebrood").' },
       type: { type: 'string', description: 'A food group to stay inside, as results show it, e.g. Bread, Cheese, Drinks.' },
       queries: { type: 'array', maxItems: 8, description: 'Instead of query: several searches in one go.', items: obj({ query: { type: 'string' }, type: { type: 'string' } }, ['query']) },
       limit: { type: 'integer', description: 'Per search, 1 to 15. Default 8, or 4 each for several.' },
@@ -2115,7 +2331,10 @@ const TOOLS: Tool[] = [
       if (many && a.queries.length > 8) fail('At most 8 searches at once.');
       const asked = (many ? a.queries : [{ query: a.query, type: a.type }]).map((x: Json) => ({ query: str(x && x.query, 80), type: str(x && x.type, 40) }));
       if (asked.some((x: Json) => !x.query)) fail('Give a word to search for.');
-      const [tables, root, mine] = await Promise.all([ctx.foods(), db.get('yc'), loadMine(db).catch(() => [] as Mine[])]);
+      const [plainTables, root, mine] = await Promise.all([ctx.foods(), db.get('yc'), loadMine(db).catch(() => [] as Mine[])]);
+      // in the person's language (German, French, Spanish, Italian) the names in that language are searched too, as in the app, and shown next to the Dutch one
+      const lang = langOf(root);
+      const tables = (lang && ctx.names ? await ctx.names(lang) : null) || plainTables;
       const fdb = withOwn(tables, mine);
       const cal = caloriesShown(root);
       const limit = int(a.limit, 1, 15, many ? 4 : 8);
@@ -2134,26 +2353,37 @@ const TOOLS: Tool[] = [
         const portions = all.filter((x) => kept(x) || room-- > 0);
         const rough = !/^RIVM/.test(pt.source) && pt.list.length > 0;
         if (pt.list.length) sources.add(rough ? 'rough' : 'rivm');
-        return { food: foodKey(it.src, it.ref), name: it.name, ...(it.alt ? { english: it.alt } : {}), type: it.type, ...(stateOf(it) ? { state: stateOf(it) } : {}), ...(it.unit && it.unit !== 'g' ? { unit: it.unit } : {}), per_100: macros(per(it, 100), cal), portions, ...(own.length ? { portions_are: 'the person\'s own portion sizes first' } : {}), ...(rough ? { rough_portions: true } : {}), ...(pt.sizes ? { size_varies: pt.sizes + ' Without a size from the person, one short question settles it; otherwise it stays an estimate.' } : {}), ...(m ? { yours: true, times_logged: m.n, said: Object.keys(m.aka) } : {}) };
+        return { food: foodKey(it.src, it.ref), name: it.name, ...(it.alt ? { english: it.alt } : {}), ...(it.loc && it.l3 && NAME_LANGS[it.l3] ? { [NAME_LANGS[it.l3]]: it.loc } : {}), type: it.type, ...(stateOf(it) ? { state: stateOf(it) } : {}), ...(it.unit && it.unit !== 'g' ? { unit: it.unit } : {}), per_100: macros(per(it, 100), cal), portions, ...(own.length ? { portions_are: 'the person\'s own portion sizes first' } : {}), ...(rough ? { rough_portions: true } : {}), ...(pt.sizes ? { size_varies: pt.sizes + ' Without a size from the person, one short question settles it; otherwise it stays an estimate.' } : {}), ...(m ? { yours: true, times_logged: m.n, said: Object.keys(m.aka) } : {}) };
       };
-      const one = (x: { query: string; type: string }) => {
-        const said = (parseAmount(x.query) || {}).rest || x.query; // "half a bag of crisps" is searched as "crisps"; the amount is the AI's to give
+      const one = async (x: { query: string; type: string }) => {
+        const am = amountIn(tables, x.query);
+        const said = (am && am.rest) || x.query; // "half a bag of crisps", "een halve zak chips" are searched as "crisps"; the amount is the AI's to give
         const toks = wordsOf(said);
         const yours = mine.filter((m) => mineMatches(m, toks)).map((m) => [m, fdb.byKey.get(m.food)] as [Mine, Food | undefined])
           .filter((p): p is [Mine, Food] => !!p[1] && (!x.type || fold(p[1].type) === fold(x.type)))
           .sort((p, q) => q[0].n - p[0].n || q[0].last - p[0].last).slice(0, Math.min(5, limit));
         const taken = new Set(yours.map(([m]) => m.food));
         const plant = plantPhrase(said);
-        const hits = searchFoods(tables, said, limit + taken.size, x.type).filter((it) => !taken.has(foodKey(it.src, it.ref)) && (!plant || sayPhrase(it, plant))).slice(0, limit - yours.length);
+        let found = searchFoods(tables, said, limit + taken.size, x.type);
+        let other = '';
+        // the person's language is not saved yet (the app saves it when opened): a word found in none of the tables is looked up in the other languages' names
+        if (!found.length && !lang && ctx.names) for (const l of Object.keys(NAME_LANGS)) {
+          const t = await ctx.names(l);
+          const r = t ? searchFoods(t, said, limit + taken.size, x.type).filter((it: Food) => it.loc) : [];
+          if (r.length) { found = r; other = l; break; }
+        }
+        const fixed = found.fixed;
+        const hits = found.filter((it: Food) => !taken.has(foodKey(it.src, it.ref)) && (!plant || sayPhrase(it, plant))).slice(0, limit - yours.length);
         if (!yours.length && !hits.length) {
           const l = looser(tables, said, limit, x.type);
           if (l) return { results: l.foods.map((it) => out(it)), ...(l.missing.length ? { not_matched: l.missing } : {}), note: 'Nothing matched every word; these match "' + l.words + '"' + (l.missing.length ? ', not "' + l.missing.join('", "') + '"' : '') + '. They are the closest foods, not an exact match. ' + (l.missing.length ? 'If ' + (l.missing.length > 1 ? 'those words are' : 'that word is') + ' another food in the dish (a topping, a drink, a filling), search it and log it as its own item; if it only describes the same food, pick the closest one and take its portion, not a different food. ' : '') + 'The portions shown are for the food as listed.' };
           return { results: [], note: 'Nothing matched' + (x.type ? ' in that group' : '') + '. One plain word in Dutch or English usually works. A dish made of parts (a sandwich with a topping, a latte with oat milk) is searched part by part and logged together as one meal. A product that is in neither table (a plant-based milk, a brand\'s bar) is saved from its label with save_custom_food.' };
         }
-        return { results: [...yours.map(([m, it]) => out(it, m)), ...hits.map((it) => out(it))] };
+        // a word typed one letter off ("chiken") is read as the closest word in the names, only when nothing matched as typed
+        return { results: [...yours.map(([m, it]) => out(it, m)), ...hits.map((it: Food) => out(it))], ...(fixed && hits.length ? { note: 'No food has "' + fixed.words.map((w: string[]) => w[0]).join('", "') + '"; these are for "' + fixed.q + '", the closest spelling.' } : {}), ...(other ? { note: 'Found by its ' + NAME_LANGS[other] + ' name.' } : {}) };
       };
       const hidden = cal ? {} : { calories: 'Calories are hidden for this person: leave them out of your answer.' };
-      const found = many ? { searches: asked.map((x: Json) => ({ query: x.query, ...(x.type ? { type: x.type } : {}), ...one(x) })) } : one(asked[0]);
+      const found = many ? { searches: await Promise.all(asked.map(async (x: Json) => ({ query: x.query, ...(x.type ? { type: x.type } : {}), ...(await one(x)) }))) } : await one(asked[0]);
       return { ...found, ...(sources.size ? { portions_are: 'Grams for one (ml when the food has unit ml). ' + (sources.has('rivm') ? 'RIVM household measures' : '') + (sources.size > 1 ? '; ' : '') + (sources.has('rough') ? 'with rough_portions: rough sizes for this kind of food' : '') + '.' } : {}), ...hidden };
     },
   },
@@ -2219,19 +2449,23 @@ const TOOLS: Tool[] = [
       // foods given by name: each is looked up once, and the ones that need choosing come back together
       const cal = caloriesShown(root);
       const named = new Map<Json, Json>();
+      // a name is looked up in the person's language too (the names file of their language, as search_foods does)
+      const lang = a.meals.some((m: Json) => m && Array.isArray(m.items) && m.items.some((it: Json) => it && !it.food && it.name)) ? langOf(root) : '';
+      const named0 = { tables, fdb };
+      if (lang && ctx.names) { const t = await ctx.names(lang); if (t) { named0.tables = t; named0.fdb = withOwn(t, mine); } }
       const matched: Json[] = []; // which food each name became, so the AI can tell the person
       const open: string[] = [];
       a.meals.forEach((m: Json) => (Array.isArray(m && m.items) ? m.items : []).slice(0, 12).forEach((it: Json) => {
         if (!it || typeof it !== 'object' || it.food || !str(it.name, 80)) return;
         const said = str(it.name, 80);
-        const r = foodByName(tables, fdb, mine, said);
+        const r = foodByName(named0.tables, named0.fdb, mine, said);
         if (r.key) {
           // no amount said: one everyday portion ("a banana")
           named.set(it, { ...it, food: r.key, said: it.said || said, ...(Number(it.grams) > 0 || it.portion ? {} : { portion: { count: 1 } }) });
           matched.push({ said, food: r.key, name: (fdb.byKey.get(r.key) as Food).name });
           return;
         }
-        open.push('"' + said + '": ' + (r.options.length ? r.options.map((f) => { const k = foodKey(f.src, f.ref); const own = mineBy.get(k); const ps = [...(own ? Object.entries(own.portions).map(([label, grams]) => ({ label, grams })) : []), ...portionsOf(fdb, f).list].slice(0, 3); const n100 = per(f, 100); return k + ' ' + f.name + ' (per 100 ' + f.unit + ': ' + (cal ? n100.kcal + ' kcal, ' : '') + n100.p + ' g protein)' + (ps.length ? ' [' + ps.map((x) => x.label + ' ' + x.grams + ' g').join(', ') + ']' : ''); }).join('; ') : 'nothing found, try one plain word'));
+        open.push('"' + said + '": ' + (r.options.length ? r.options.map((f) => { const k = foodKey(f.src, f.ref); const own = mineBy.get(k); const ps = [...(own ? Object.entries(own.portions).map(([label, grams]) => ({ label, grams })) : []), ...portionsOf(fdb, f).list].slice(0, 3); const n100 = per(f, 100); return k + ' ' + f.name + (f.loc ? ' / ' + f.loc : '') + ' (per 100 ' + f.unit + ': ' + (cal ? n100.kcal + ' kcal, ' : '') + n100.p + ' g protein)' + (ps.length ? ' [' + ps.map((x) => x.label + ' ' + x.grams + ' g').join(', ') + ']' : ''); }).join('; ') : 'nothing found, try one plain word'));
       }));
       if (open.length) fail('Nothing was saved. These foods need choosing: ' + open.join(' | ') + '. Send the meals again with "food" set to the right id for these; the other names can stay as they are.');
       const meals = a.meals.map((m: Json) => {
@@ -2474,7 +2708,12 @@ const rpcErr = (id: Json, code: number, message: string) => ({ jsonrpc: '2.0', i
 export const createHandler = (env: Env, f: typeof fetch = fetch) => {
   let foodsLoad: Promise<FoodDb> | null = null; // the food tables, fetched once per running copy of the function
   let libLoad: Promise<Library> | null = null;
+  const namesLoad = new Map<string, Promise<FoodDb | null>>(); // per language, loaded the first time someone with that language searches
   const ctx: Ctx = { foods: () => { if (!foodsLoad) foodsLoad = loadFoods(env, f).catch((e) => { foodsLoad = null; throw e; }); return foodsLoad; },
+    names: (lang: string) => {
+      if (!namesLoad.has(lang)) namesLoad.set(lang, ctx.foods().then((t) => loadNames(env, f, t, lang)).then((d) => { if (!d) namesLoad.delete(lang); return d; }, () => { namesLoad.delete(lang); return null; }));
+      return namesLoad.get(lang) as Promise<FoodDb | null>;
+    },
     library: () => { if (!libLoad) libLoad = loadLibrary(env, f).then((l) => { if (!l.byId.size) libLoad = null; return l; }); return libLoad; } };
   const seen = new Map<string, { id: string; until: number }>(); // token -> user, so a busy chat does not ask Supabase every time
   const who = async (token: string): Promise<string | null> => {
