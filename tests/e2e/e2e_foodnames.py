@@ -13,7 +13,10 @@ NAMES = {
            '1408': ['Bœuf en dés cru', ''], '1543': ['Bœuf en dés cuit', ''], '2909': ['Porc en dés cuit', ''], '3024': ['Porc en dés cru', '']},
     'de': {'1392': ['Hähnchenbrustfilet gegart', 'Hähnchen, Hühnerbrust'], '1634': ['Hähnchenbrustfilet roh', 'Hähnchen, Hühnerbrust'], '248': ['Weißbrot (Wasser)', 'Toastbrot'], '1': ['Kartoffeln roh', ''], '671': ['Süßkartoffel roh', '']},
 }
-def fixture(lang): return json.dumps({'v': 1, 'lang': lang, 'names': NAMES[lang]})
+# the US foods' names in the same file: each part of the English name translated (tools/food_i18n/usda_<lang>.json, built into "useg")
+USEG = {'fr': {'chicken': 'Poulet', 'broilers or fryers': 'poulets de chair', 'breast': 'blanc', 'meat only': 'viande seule', 'cooked': 'cuit', 'roasted': 'rôti'}}
+def fixture(lang): return json.dumps({'v': 1, 'lang': lang, 'names': NAMES[lang], **({'useg': USEG[lang]} if lang in USEG else {})})
+def root_doc(be): return next(d for d in be.docs if d['path'] == 'yc')['data']
 
 server = serve()
 try:
@@ -40,6 +43,9 @@ try:
             check('French: "pomme de terre" is the potato, not the sweet potato', n[:1] == ['Pommes de terre crues'], n[:4])
             n = search(page, 'kipfilet')
             check('French: the Dutch word still finds it, shown in French', 'Filet de poulet cru' in n[:3] or 'Filet de poulet cuit' in n[:3], n[:4])
+            n = search(page, 'poulet blanc rôti')
+            check('French: a US food shows its name composed from the translated parts', 'Poulet, poulets de chair, blanc, viande seule, cuit, rôti' in n, n[:6])
+            check('French: the app saves its language for the connector', until(lambda: (root_doc(be).get('settings') or {}).get('lang') == 'fr'), root_doc(be).get('settings'))
             search(page, 'poulet cuit'); page.locator('#fd-hits .fd-hit:not(.fd-new):not(.fd-more)').first.click(); page.wait_for_selector('#fd-form', state='visible')
             check('French: the card title is the French name', 'poulet' in page.inner_text('#fd-card-title').lower(), page.inner_text('#fd-card-title'))
             page.click('#fd-add')
