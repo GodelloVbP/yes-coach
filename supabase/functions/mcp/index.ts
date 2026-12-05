@@ -16,7 +16,7 @@ type Json = any;
 
 const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']; // the newest first: it is what a client asking for an unknown version is answered with
 // The build stamp in serverInfo.version, so the owner can see which code is live. Set it to the date of the change and a counter whenever this file changes.
-const VERSION = '2026-12-05.6';
+const VERSION = '2026-12-05.7';
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const KINDS = ['Push', 'Pull', 'Legs', 'Other'];
 const UNITS = ['kg', 'bw', 'stack', 'assist', 'min'];
@@ -2043,9 +2043,20 @@ const TOOLS: Tool[] = [
     description: 'Notes the person wrote to their coach during sessions, about an exercise or the whole session.',
     run: async (db, a) => {
       if (a.date != null && !realDate(a.date)) fail(DATE_ERR);
-      const rows = await db.list('yc/notes/', { desc: true, limit: 100 });
       const only = a.only_waiting !== false;
-      return rows.filter((r) => !a.date || r.data.date === a.date).filter((r) => !only || (!r.data.reply && (r.data.status || 'new') === 'new')).slice(0, int(a.limit, 1, 100, 20))
+      const want = int(a.limit, 1, 100, 20);
+      const keep = (r: Json) => (!a.date || r.data.date === a.date) && (!only || (!r.data.reply && (r.data.status || 'new') === 'new'));
+      // page back through all notes, newest first: an unanswered or dated note can sit behind many newer ones
+      const found: Json[] = [];
+      let cursor: string | undefined;
+      for (let page = 0; page < 30 && found.length < want; page += 1) {
+        const rows = await db.list('yc/notes/', { desc: true, limit: 100, ...(cursor ? { lte: cursor } : {}) });
+        const fresh = cursor ? rows.filter((r) => idOf(r.path) !== cursor) : rows;
+        found.push(...fresh.filter(keep));
+        if (rows.length < 100 || !fresh.length) break;
+        cursor = idOf(fresh[fresh.length - 1].path);
+      }
+      return found.slice(0, want)
         .map((r) => ({ note_id: idOf(r.path), date: r.data.date, about: r.data.about_label || r.data.about, text: r.data.text, status: r.data.status || 'new', reply: r.data.reply || null }));
     },
   },

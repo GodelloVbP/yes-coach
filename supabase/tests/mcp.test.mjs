@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHandler } from '../functions/mcp/index.ts';
 
-const USERS = { 'tok.anna.x': 'u-anna', 'tok.ben.x': 'u-ben', 'tok.cleo.x': 'u-cleo', 'tok.dina.x': 'u-dina', 'tok.eve.x': 'u-eve', 'tok.finn.x': 'u-finn' };
+const USERS = { 'tok.anna.x': 'u-anna', 'tok.ben.x': 'u-ben', 'tok.cleo.x': 'u-cleo', 'tok.dina.x': 'u-dina', 'tok.eve.x': 'u-eve', 'tok.finn.x': 'u-finn', 'tok.gus.x': 'u-gus' };
 const rows = []; // {user_id, path, data, updated_at}
 const SITE = {}; // files of the app's site to serve instead of the real ones (a test fixture), by path
 const seed = (u, path, data) => rows.push({ user_id: u, path, data, updated_at: 'x' });
@@ -1466,6 +1466,18 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   ok(r.err && /real day/.test(r.text), 'get_sessions: impossible from date refused: ' + r.text);
   r = await call(T, 'get_notes', { date: '2026-13-01' });
   ok(r.err && /real day/.test(r.text), 'get_notes: impossible date refused');
+  {
+    // an unanswered note behind 250 newer answered ones, and a dated note far back, are still found
+    const U = 'tok.gus.x';
+    const many = Array.from({ length: 250 }, (_, i) => ({ path: 'yc/notes/2026-11-' + String(1 + (i % 28)).padStart(2, '0') + '_x' + String(i).padStart(3, '0'), data: { date: '2026-11-01', text: 'n' + i, reply: 'ok', status: 'done' } }));
+    [...many, { path: 'yc/notes/2026-01-05_old', data: { date: '2026-01-05', text: 'old one', status: 'new' } }].forEach((x) => seed('u-gus', x.path, x.data));
+    r = await call(U, 'get_notes');
+    ok(!r.err && r.json.length === 1 && r.json[0].text === 'old one', 'get_notes: an old waiting note behind 250 answered ones: ' + r.text);
+    r = await call(U, 'get_notes', { only_waiting: false, date: '2026-01-05' });
+    ok(!r.err && r.json.length === 1, 'get_notes: a dated note far back');
+    r = await call(U, 'get_notes', { only_waiting: false, limit: 100 });
+    ok(!r.err && r.json.length === 100 && new Set(r.json.map((x) => x.note_id)).size === 100, 'get_notes: a full page, no repeats');
+  }
   // paging with detail never skips or repeats a session that shares a date
   const set = { a: { ex: 'bench', n: 1, order: 1, kind: 'work', reps: 5, load: 50, done: true } };
   for (let d = 20; d >= 7; d -= 1) seed(F, 'yc/sessions/2026-03-' + String(d).padStart(2, '0'), { date: '2026-03-' + String(d).padStart(2, '0'), template: 'day-1', sets: set });
