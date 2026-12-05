@@ -5457,12 +5457,12 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   document.addEventListener('pointerup', () => { fingerDown = false; }, true);
   document.addEventListener('pointercancel', () => { fingerDown = false; }, true);
   document.addEventListener('focusin', () => { if (fieldFocused() && !document.body.classList.contains('typing')) { clearTimeout(typingOff); document.body.classList.add('typing'); paintBar(); fitPickers(); } });
-  // where the visible screen sits against the page's bottom edge: more than 0 when it hangs below it (iOS after the keyboard), and then
-  // the bars follow it down. A nudge of the scroll lets iOS put the screen back.
   // the text size the person chose (browser or phone setting): from 140% up the layout switches to its roomier variant (.big-text)
   const syncTextSize = () => document.documentElement.classList.toggle('big-text', (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) >= 22.4);
   syncTextSize();
   window.addEventListener('resize', syncTextSize);
+  // where the visible screen sits against the page's bottom edge: more than 0 when it hangs below it (iOS after the keyboard), and then
+  // the bars follow it down. A nudge of the scroll lets iOS put the screen back.
   const vvShift = () => { const v = window.visualViewport; return v ? Math.max(0, Math.round(v.offsetTop + v.height - window.innerHeight)) : 0; };
   let vvNudge = 0;
   const syncVV = () => {
@@ -5549,7 +5549,6 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     const n = S.active ? S.notes[noteId(key)] : null;
     const show = box.open || !!n || !!box.ta.value.trim();
     box.el.hidden = !show;
-    const it = R && R.items[key];
   };
   const paintNotes = () => {
     if (!S.active) return;
@@ -5618,7 +5617,6 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     const search = h('input', 'pk-search');
     search.type = 'search';
     search.id = 'pk-search-' + Math.random().toString(36).slice(2, 7);
-    search.classList.add('pk-search');
     search.placeholder = 'Search exercises';
     search.autocomplete = 'off';
     search.setAttribute('aria-label', 'Search exercises');
@@ -5859,10 +5857,10 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     docs.sort((a, b) => done(b) - done(a));
     return docs.length ? docs[0].template : null;
   };
+  // Monday to Sunday initials in the person's language, from the dictionary's day names
+  const WEEKDAY_INITIALS = () => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => T(d).charAt(0).toUpperCase());
   // the period at a glance: a square per day, filled on days you trained (in the body part's color when a tab is picked).
   // One month shows as a calendar with dates; longer periods as a strip with a column per week.
-  // Monday to Sunday initials in the person's language: the day names come from the dictionary and the date formatting
-  const WEEKDAY_INITIALS = () => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => T(d).charAt(0).toUpperCase());
   const drawDays = (rows) => {
     if (!d3.select) return later(drawDays, rows);
     const box = $('#p-days');
@@ -6586,7 +6584,6 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   // ---- suggestions: body parts your training skips, and exercises close to the ones you do most
   const FOCUS = ['Chest', 'Back', 'Shoulders', 'Quads', 'Hamstrings and glutes', 'Biceps', 'Triceps', 'Calves', 'Core'];
   const MAJOR = new Set(['Chest', 'Back', 'Shoulders', 'Quads', 'Hamstrings and glutes']);
-  const SPLIT_BROAD = { Arms: ['Biceps', 'Triceps'], Legs: ['Quads', 'Hamstrings and glutes'] };
   const FOCUS_WORD = { Chest: 'chest', Back: 'back', Shoulders: 'shoulders', Quads: 'quads (front of the thighs)', 'Hamstrings and glutes': 'hamstrings and glutes', Biceps: 'biceps', Triceps: 'triceps', Calves: 'calves', Core: 'core' };
   const fitsWhere = (l) => {
     const w = profile().where;
@@ -6604,7 +6601,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     const since = addDays(today(), -28);
     const recent = Object.values(S.sessions).filter((s) => s.date >= since);
     let basis;
-    let weekly = {}; // sets a week per muscle
+    const weekly = {}; // sets a week per muscle
     if (recent.length >= 3) {
       basis = 'your last 4 weeks';
       recent.forEach((s) => Object.values(s.sets || {}).forEach((st) => {
@@ -6953,7 +6950,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     fill($('#fd-sug'), false);
   };
   const fdDayWord = (d) => (d === today() ? 'Today, ' : d === addDays(today(), -1) ? 'Yesterday, ' : '') + fmtLong(parse(d));
-  const addFood = async (e, date = S.fday, opts = {}) => {
+  const addFood = async (e, date = S.fday) => {
     const id = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     const entry = { name: e.name, kcal: e.kcal, p: e.p == null ? null : e.p, c: e.c == null ? null : e.c, f: e.f == null ? null : e.f, at: Date.now() };
     if (e.src) Object.assign(entry, { src: e.src, ref: e.ref, g: e.g == null ? null : e.g, u: e.u || 'g' });
@@ -6969,7 +6966,6 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       if (had) await foodRef(date).update({ entries: { [id]: entry } });
       else await foodRef(date).set({ date, entries: { [id]: entry } });
     } catch (err) { showToast('Not saved. Check your connection.', null); }
-    // only a food picked to fill in a one-tap entry replaces it; a meal, an undo or another one-tap note does not
     return id;
   };
   // take entries off a day: the doc keeps the other entries, so another phone's or the connector's new entry is not wiped
@@ -7326,17 +7322,17 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   // ---- food search: NEVO (Dutch) and USDA (international) tables, loaded the first time someone searches
   let FDB = null;
   let fdbLoad = null;
-  const FD = { pick: null, t: 0, replace: null, rough: false }; // replace: the one-tap entry being filled in, { id, date }
+  const FD = { pick: null, t: 0, rough: false };
   const foldW = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[œŒ]/g, 'oe').replace(/[æÆ]/g, 'ae').toLowerCase();
   const singular = (w) => (w.length > 4 && /(oes|ches|shes|sses|xes)$/.test(w) ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w);
   const wordsOf = (t) => foldW(t).split(/[^a-z0-9]+/).filter(Boolean).map(singular);
   // what counts as a drink, counted in millilitres (the same words as the connector)
   const DRINK_RE = /^(melk|milk|karnemelk|drank|drink|juice|sap|smoothie|shake|koffie|coffee|thee|tea)\b/; // the first word of the name: "Melk volle" is a drink, "Tarwebrood wit melk" is bread
   const NOT_DRINK_RE = /poeder|powder|gecondenseerd|condensed|ijs|ice cream|pudding|vla|cake|koek|bar\b|reep/;
-  // a failed fetch is not kept: the next search (or Try again) asks again
   // the Dutch foods' names in German, French, Spanish or Italian (tools/food_i18n): shown and searched in that language; without the file the Dutch and English names stay
   const FOOD_NAME_LANGS = ['de', 'fr', 'es', 'it'];
   const foodNamesFile = () => { const l = (document.documentElement.lang || '').slice(0, 2); return FOOD_NAME_LANGS.includes(l) ? 'foods-names-' + l + '.json' : null; };
+  // a failed fetch is not kept: the next search (or Try again) asks again
   const loadFoodDb = () => fdbLoad || (fdbLoad = Promise.all([
     Promise.all((window.YC_FOOD_FILES || ['foods-nevo.json', 'foods-usda.json', 'portions-nevo.json']).map((u) => fetch(vq(u)).then((r) => (r.ok ? r.json() : null)).catch(() => null))),
     foodNamesFile() ? fetch(vq(foodNamesFile())).then((r) => (r.ok ? r.json() : null)).catch(() => null) : null,
@@ -7346,7 +7342,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     const srcs = new Set();
     let portie = null;
     const localFood = (it) => (loc && loc.names && window.YC_FOODSEARCH ? window.YC_FOODSEARCH.localize(it, loc) : it);
-    docs.filter(Boolean).forEach((d) => {
+    docs.forEach((d) => {
       if (d.src === 'portie') { portie = d.p; return; }
       srcs.add(d.src);
       if (d.src === 'nevo') d.foods.forEach(([ref, nl, en, syn, g, kcal, p, c, f, unit, sug, fib]) => {
@@ -7757,9 +7753,10 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     const pcs = it.drink || official ? null : piecesFor(it, n);
     const slm = it.drink || pcs || official || it.src === 'own' ? null : portionsFor(it, n);
     const sz = official ? [] : sizes;
-    const start = official ? (/^4 × /.test(official[1] ? official[1][0] : '') ? official[1][1] : official[0][1]) : pcs ? pcs[0][1] : slm ? slm[1] : !it.drink ? 100 : /\b(koffie|coffee|thee|tea|espresso)\b/.test(n) ? 125 : sizes[0][0] === 'Beer glass' ? 250 : it.type === 'Alcohol' ? 125 : 200;
+    const pick = official && (official[1] && /^4 × /.test(official[1][0]) ? official[1] : official[0]); // spoon sizes start on the 4
+    const start = official ? pick[1] : pcs ? pcs[0][1] : slm ? slm[1] : !it.drink ? 100 : /\b(koffie|coffee|thee|tea|espresso)\b/.test(n) ? 125 : sizes[0][0] === 'Beer glass' ? 250 : it.type === 'Alcohol' ? 125 : 200;
     // the table sizes are Yes Coach's own guess for foods without a real portion; USDA rows say so
-    const startLabel = official ? (/^4 × /.test(official[1] ? official[1][0] : '') ? official[1][0] : official[0][0]) : pcs ? pcs[0][0] : slm ? (it.src === 'usda' ? 'Estimate' : 'Medium') : it.drink ? ((sizes.find((x) => x[1] === start) || [''])[0]) : '';
+    const startLabel = official ? pick[0] : pcs ? pcs[0][0] : slm ? (it.src === 'usda' ? 'Estimate' : 'Medium') : it.drink ? ((sizes.find((x) => x[1] === start) || [''])[0]) : '';
     return { official, pcs, slm, sz, start, startLabel };
   };
   // your own portion sizes for a food, saved by you or by the connected AI: [[name, grams], ...]
@@ -7780,38 +7777,21 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     inp.inputMode = 'decimal';
     inp.addEventListener('input', fillFromPick);
     row.append(edField('How much (' + it.u + ')', inp));
-    mineP.forEach(([l, v]) => {
-      const b = h('button', 'fd-chip mine', l + ' · ' + num(v) + ' ' + it.u);
+    const addChip = (label, v, unit, cls) => {
+      const b = h('button', 'fd-chip' + (cls ? ' ' + cls : ''), label + ' · ' + unit);
       b.type = 'button';
       b.addEventListener('click', () => { inp.value = String(v); fillFromPick(); markChip(row, b); });
       row.append(b);
-    });
-    (official || pcs || []).forEach(([l, v]) => {
-      const b = h('button', 'fd-chip', l + ' · ' + num(v) + ' ' + it.u);
-      b.type = 'button';
-      b.addEventListener('click', () => { inp.value = String(v); fillFromPick(); markChip(row, b); });
-      row.append(b);
-    });
-    if (slm) ['Small', 'Medium', 'Large'].forEach((l, i) => {
-      const b = h('button', 'fd-chip', l + ' · ' + slm[i] + ' g');
-      b.type = 'button';
-      b.addEventListener('click', () => { inp.value = String(slm[i]); fillFromPick(); markChip(row, b); });
-      row.append(b);
-    });
+    };
+    mineP.forEach(([l, v]) => addChip(l, v, num(v) + ' ' + it.u, 'mine'));
+    (official || pcs || []).forEach(([l, v]) => addChip(l, v, num(v) + ' ' + it.u));
+    if (slm) ['Small', 'Medium', 'Large'].forEach((l, i) => addChip(l, slm[i], slm[i] + ' g'));
     // foods that come in very different sizes (a cookie 15 to 75 g) list those sizes, the same ones the connector offers
     if (FS && FDB) FS.portionsOf(FDB, it).extras.forEach((x) => {
       if ($$('.fd-chip', row).some((c) => Number((c.textContent.match(/· ([\d.]+)/) || [])[1]) === x.grams)) return;
-      const b = h('button', 'fd-chip', FS.englishPart(x.label) + ' · ' + num(x.grams) + ' ' + it.u);
-      b.type = 'button';
-      b.addEventListener('click', () => { inp.value = String(x.grams); fillFromPick(); markChip(row, b); });
-      row.append(b);
+      addChip(FS.englishPart(x.label), x.grams, num(x.grams) + ' ' + it.u);
     });
-    sz.forEach(([l, v]) => {
-      const b = h('button', 'fd-chip', l + ' · ' + v + ' ml');
-      b.type = 'button';
-      b.addEventListener('click', () => { inp.value = String(v); fillFromPick(); markChip(row, b); });
-      row.append(b);
-    });
+    sz.forEach(([l, v]) => addChip(l, v, v + ' ml'));
     box.append(row);
     if (it.src === 'own') {
       const acts = h('div', 'foot-row');
@@ -8005,9 +7985,8 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     FD.t = setTimeout(() => searchNow(q), 120);
   });
   $('#fd-name').addEventListener('focus', () => { warmFoodDb(); if (!FD.quiet) showRecents(); });
-  $('#fd-name').addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeHits(); });
   document.addEventListener('pointerdown', (ev) => { if (!ev.target.closest('#fd-hits') && ev.target !== $('#fd-name')) closeHits(); });
-  $('#fd-name').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); const first = $('#fd-hits .fd-hit:not(.fd-meal):not(.fd-more)'); if (first && !$('#fd-hits').hidden) first.click(); } }); // enter picks the first food, it never logs a meal
+  $('#fd-name').addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeHits(); if (ev.key === 'Enter') { ev.preventDefault(); const first = $('#fd-hits .fd-hit:not(.fd-meal):not(.fd-more)'); if (first && !$('#fd-hits').hidden) first.click(); } }); // enter picks the first food, it never logs a meal
   $('#fd-form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     if (FD.mode === 'custom') { await saveCustomFood(); return; }
@@ -8063,7 +8042,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   }));
 
   // ---- trends: the same periods as Progress; daily bars up to 3 months, weekly averages beyond
-  const fdRangeBtns = RANGES.map(([days, label, word]) => {
+  const fdRangeBtns = RANGES.map(([days, label]) => {
     const b = plainBtn('seg-b', label, label + ', ' + RANGE_NAME[label]);
     b.setAttribute('role', 'radio');
     b.addEventListener('click', () => { S.frange = days; paintFoodTrend(); enter($('#fd-chart')); });
@@ -8126,9 +8105,8 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     const y = d3.scaleLinear([0, Math.max(d3.max(data, (d) => d.v || 0), tgt || 0) * 1.12 || 1], [H - mb, mt]).nice(4);
     const ml = yAxis(svg, y, W - mr);
     const x = d3.scaleBand(bins, [ml, W - mr]).padding(bins.length > 60 ? 0.1 : 0.25);
-    const fmt = weekly ? (b) => fmtDay(parse(b)) : (b) => fmtDay(parse(b));
     const nth = Math.max(1, Math.ceil((measure(svg.node(), ['30 Sep']) + 12) / x.step()));
-    svg.append('g').selectAll('text').data(bins.filter((b, i) => (bins.length - 1 - i) % nth === 0)).join('text').attr('x', (b) => x(b) + x.bandwidth() / 2).attr('y', H - 8).attr('text-anchor', 'middle').text(fmt);
+    svg.append('g').selectAll('text').data(bins.filter((b, i) => (bins.length - 1 - i) % nth === 0)).join('text').attr('x', (b) => x(b) + x.bandwidth() / 2).attr('y', H - 8).attr('text-anchor', 'middle').text((b) => fmtDay(parse(b)));
     data.filter((d) => d.n).forEach((d) => {
       const over = tgt && key === 'kcal' && d.v > tgt * 1.1;
       tipEvents(svg.append('rect').attr('x', x(d.bin)).attr('y', y(d.v)).attr('width', x.bandwidth()).attr('height', Math.max(1, y(0) - y(d.v))).attr('fill', over ? 'var(--pop)' : 'var(--ink)'), box,
