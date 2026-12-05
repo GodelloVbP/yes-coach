@@ -117,7 +117,8 @@
         var role = kind === 'compound' ? (MAIN.test(slot) && items.length < 2 ? 'main' : 'compound') : kind === 'core' ? 'core' : 'isolation';
         var sets = role === 'main' ? (exp === 'years' ? 4 : 3) : role === 'compound' ? 3 : role === 'core' ? 2 : (len <= 4 ? 2 : 3);
         if (n <= 2 && exp !== 'new' && role !== 'core') sets += 1; // two days a week carry the week's volume
-        var rest = role === 'main' ? (exp === 'years' ? 180 : 150) : role === 'compound' ? 120 : role === 'core' ? 45 : 60;
+        // new lifters use light loads on machines: two minutes is enough rest for the main lifts, 90 seconds for the rest
+        var rest = role === 'main' ? (exp === 'years' ? 180 : exp === 'new' ? 120 : 150) : role === 'compound' ? (exp === 'new' ? 90 : 120) : role === 'core' ? 45 : 60;
         if (where === 'bodyweight') rest = role === 'main' || role === 'compound' ? 90 : 45;
         items.push({ ex: l.id, sets: sets, reps: repsFor(l, role, slot, exp), rest_s: rest, role: role });
       });
@@ -137,9 +138,9 @@
           var cmp = items.filter(function (x) { return x.sets > 2; }).pop();
           var slow = items.filter(function (x) { return x.rest_s > 90; }).pop();
           if (iso) iso.sets -= 1;
+          else if (slow) slow.rest_s = 90; // shorter rest before a whole exercise goes
           else if (drop && items.length > 3) items.splice(items.lastIndexOf(drop), 1);
           else if (cmp) cmp.sets -= 1;
-          else if (slow) slow.rest_s = 90;
           else break;
         }
       }
