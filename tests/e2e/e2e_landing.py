@@ -91,6 +91,8 @@ with sync_playwright() as pw:
     ok(pg.evaluate("document.querySelectorAll('.hm-cmp tbody tr').length") >= 20 and pg.get_attribute('.hm-cmp', 'tabindex') == '0' and pg.get_attribute('.hm-cmp', 'role') == 'region', 'comparison: a table in a focusable region')
     ok(pg.evaluate("(() => { const c = document.querySelector('.hm-cmp'); return c.scrollWidth > c.clientWidth && document.documentElement.scrollWidth <= innerWidth; })()"), 'comparison: on a phone the table scrolls inside its box, not the page')
     ok(pg.evaluate("[...document.querySelectorAll('.hm-cmp .cm-not th[scope=row]')].map(t => t.textContent)").__contains__('Apple Watch app'), 'comparison: says what we do not have yet')
+    vrow = pg.evaluate("(() => { const th = [...document.querySelectorAll('.hm-cmp th[scope=row]')].find(t => t.textContent === 'Exercise videos'); const td = th.nextElementSibling; return { not: !!th.closest('.cm-not'), cls: td.className, text: td.textContent }; })()")
+    ok(vrow == {'not': False, 'cls': 'cm-y', 'text': 'For 47 exercises'}, 'comparison: exercise videos are in the main group, for 47 exercises: %s' % vrow)
     ok(pg.is_visible('#hm-install') and pg.evaluate("document.querySelector('#hm-install').closest('#hm-why-app') !== null"), 'the home screen button sits in Why not an app')
     pg.locator('#hm-install').scroll_into_view_if_needed(); pg.click('#hm-install'); pg.wait_for_timeout(300)
     ok(pg.is_visible('#hm-install-panel') and pg.locator('#hm-install-panel li').count() >= 2, 'the home screen button shows the steps where the browser cannot install in one tap')
