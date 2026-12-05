@@ -906,10 +906,6 @@ html:has(body.signed-out #v-home:not([hidden])) { scroll-padding-top: 4.5rem; } 
 .hm-f1 { left: 0; bottom: 18%; border-left: 4px solid var(--pop); }
 .hm-f2 { right: 0; top: 4%; border-left: 4px solid var(--good); }
 .hm-ic { width: 1.375rem; height: 1.375rem; flex: none; fill: none; stroke: var(--hm-coral); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.hm-strip .hm-ic { box-sizing: content-box; padding: 0.4375rem; border-radius: 50%; background: color-mix(in srgb, var(--pop) 20%, transparent); } /* soft round badges */
-.hm-strip { list-style: none; margin: 0; padding: 1rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.875rem 1rem; background: var(--blk-a); border-radius: var(--hm-r); }
-.hm-strip li { display: flex; align-items: center; gap: 0.625rem; font-weight: 700; font-size: var(--t2); }
-.hm-strip li:last-child { grid-column: 1 / -1; } /* seven: the last one takes the whole row on a phone */
 .hm-shots { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 1.25rem; }
 .hm-feat { position: relative; display: grid; grid-template-columns: 1fr; gap: 1.75rem; align-items: center; padding: 2rem 1.25rem; background: var(--blk-a); border-radius: var(--hm-r); }
 .hm-feat:nth-child(2) { background: var(--blk-b); }
@@ -958,10 +954,6 @@ html:has(body.signed-out #v-home:not([hidden])) { scroll-padding-top: 4.5rem; } 
   .hm-f1 { left: 2%; bottom: 10%; }
 }
 @container hm (min-width: 40rem) {
-  .hm-strip { grid-template-columns: repeat(12, minmax(0, 1fr)); padding: 1.25rem 1.5rem; } /* four on top, three below */
-  .hm-strip li { grid-column: span 3; flex-direction: column; align-items: center; text-align: center; }
-  .hm-strip li:nth-child(n+5) { grid-column: span 4; }
-  .hm-strip .hm-ic { width: 1.75rem; height: 1.75rem; padding: 0.75rem; stroke-width: 1.6; }
   .hm-feat { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2.5rem; padding: 2.5rem 3rem 0; }
   .hm-feat:nth-child(odd) .hm-phone { order: -1; }
   .hm-feat:nth-child(odd) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
@@ -999,6 +991,19 @@ html:has(body.signed-out #v-home:not([hidden])) { scroll-padding-top: 4.5rem; } 
 .hm-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
 .hm-checks li { display: flex; gap: 0.625rem; align-items: baseline; font-size: var(--t3); font-weight: 600; }
 .hm-checks li::before { content: "✓"; flex: none; font-family: var(--f-head); font-weight: 800; color: var(--pop); }
+.hm-strip { list-style: none; margin: 0; padding: 1.5rem 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem 1rem; background: var(--blk-b); border-radius: var(--hm-r); }
+.hm-strip li { display: flex; align-items: flex-start; gap: 0.5rem; font-weight: 700; font-size: var(--t2); line-height: 1.3; }
+.hm-strip .hm-lead { grid-column: 1 / -1; flex-direction: column; gap: 0.375rem; margin-bottom: 0.25rem; } /* the lead promise */
+.hm-leadh { font-family: var(--f-head); font-weight: 800; font-size: clamp(2.25rem, 10vw, 3rem); line-height: 0.95; text-transform: uppercase; color: var(--pop-text); }
+.hm-leadp { max-width: 16rem; font-weight: 600; font-size: var(--t2); color: var(--ink-soft); }
+.hm-strip .hm-ic { width: 1.25rem; height: 1.25rem; margin-top: 0.0625rem; stroke-width: 2.4; }
+@container hm (min-width: 30rem) { .hm-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.875rem 1.25rem; } }
+@container hm (min-width: 40rem) { .hm-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 1.5rem; padding: 1.75rem 2.5rem; } .hm-strip li { font-size: var(--t3); } .hm-leadp { font-size: var(--t2); } }
+@container hm (min-width: 60rem) {
+  .hm-strip { grid-template-columns: 16rem repeat(3, minmax(0, 1fr)); align-items: center; } /* lead on the left, two rows of three */
+  .hm-strip .hm-lead { grid-row: 1 / 3; grid-column: 1; align-self: stretch; justify-content: center; margin: 0 1rem 0 0; padding-right: 2rem; border-right: 1.5px solid var(--line); }
+  .hm-leadh { font-size: 2.875rem; overflow-wrap: anywhere; }
+}
 .hm-cmpintro { margin: 0 0 1rem; font-size: var(--t3); font-weight: 500; }
 .hm-cmp { overflow-x: auto; border-radius: var(--hm-r); background: var(--blk-a); }
 .hm-cmp:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
@@ -1497,13 +1502,13 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
         <script>(function(){var t=document.documentElement.dataset.theme,d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.querySelectorAll('.hm-stage img[data-shot]').forEach(function(i){i.src='shots/'+i.dataset.shot+(d?'-dark':'')+'.webp'})})()</script>
       </div>
       <ul class="hm-strip">
-        <li><svg class="hm-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v7.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V12M12 8v12.5"/><path d="M12 8C10.8 4.6 7.5 4 7.5 6.2 7.5 8 12 8 12 8zm0 0c1.2-3.4 4.5-4 4.5-1.8C16.5 8 12 8 12 8z"/></svg><span>Free, forever</span></li>
-        <li><svg class="hm-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.5 3.5l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z"/><path d="M17.5 13.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg><span>No ads</span></li>
-        <li><svg class="hm-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 10c2.2 3.2 5.1 4.8 8.5 4.8s6.3-1.6 8.5-4.8"/><path d="M6.4 13.4l-1.5 2M12 14.8v2.6M17.6 13.4l1.5 2"/></svg><span>No tracking</span></li>
-        <li><svg class="hm-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8c.8 0 1.4.7 1.4 1.5v4.9l6.8 4.1v1.9l-6.8-2.1v4.4l1.9 1.5v1.5L12 19.6l-3.3.9V19l1.9-1.5v-4.4l-6.8 2.1v-1.9l6.8-4.1V4.3c0-.8.6-1.5 1.4-1.5z"/></svg><span>Works offline</span></li>
-        <li><svg class="hm-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h9A1.5 1.5 0 0 1 15 5.5v6a1.5 1.5 0 0 1-1.5 1.5H8.5L5 16v-3h-.5A1.5 1.5 0 0 1 3 11.5z"/><path d="M18 9h1.5A1.5 1.5 0 0 1 21 10.5v6a1.5 1.5 0 0 1-1.5 1.5H19v3l-3.5-3h-5A1.5 1.5 0 0 1 9 16.5V16"/></svg><span>Six languages</span></li>
-        <li><svg class="hm-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5v10M8 9.5l4 4 4-4"/><path d="M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14"/></svg><span>Export any time</span></li>
-        <li><svg class="hm-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M12 17.2s-3.2-1.9-3.2-4a1.7 1.7 0 0 1 3.2-.8 1.7 1.7 0 0 1 3.2.8c0 2.1-3.2 4-3.2 4z"/></svg><span>Your data is yours alone</span></li>
+        <li class="hm-lead"><span class="hm-leadh">Free, forever</span><span class="hm-leadp">What the paid apps charge for, free here.</span></li>
+        <li><svg class="hm-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Suggested next weight on every set</span></li>
+        <li><svg class="hm-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>A plan built for you</span></li>
+        <li><svg class="hm-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Food and macros in the same app</span></li>
+        <li><svg class="hm-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Your own AI coach: connect Claude</span></li>
+        <li><svg class="hm-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Unlimited routines and your full history</span></li>
+        <li><svg class="hm-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>No ads, no tracking</span></li>
       </ul>
       <h2 class="sr-only">What it does</h2>
       <ul class="hm-shots" aria-label="Screenshots">

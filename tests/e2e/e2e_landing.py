@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     ok(pg.evaluate("[...document.querySelectorAll('h1')].filter(e => e.checkVisibility()).every(e => e.classList.contains('hm-h')) && document.querySelector('#hm-brand').tagName === 'P'"), 'the headline is the h1, the brand is not a heading')
     ok(pg.is_visible('#hm-trial') and 'already have an account' in pg.inner_text('.hm-signin').lower(), 'hero: Build my plan first, and Sign in under "Already have an account?"')
     ok(pg.evaluate("document.querySelector('.hm-stage').getAttribute('aria-hidden') === 'true'"), 'hero: the two phones are decoration for a screen reader (the screenshots below carry the alt text)')
-    ok(pg.locator('.hm-strip li').count() == 7, 'a strip of seven promises under the hero')
+    ok(pg.locator('.hm-strip li').count() == 7, 'under the hero: Free, forever and six things the paid apps charge for')
     ok(pg.is_visible('#hm-signup') and 'create an account' in pg.inner_text('#hm-signup').lower(), 'hero: Create an account')
     ok(pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), 'phone: no sideways page scroll')
     imgs = pg.evaluate("[...document.querySelectorAll('.hm-shots img')].map(i => ({src: i.getAttribute('src'), alt: i.alt, w: i.naturalWidth}))")

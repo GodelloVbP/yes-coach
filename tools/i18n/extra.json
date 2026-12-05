@@ -12171,5 +12171,54 @@
   "fr": "App Store, Google Play, web",
   "es": "App Store, Google Play, web",
   "it": "App Store, Google Play, web"
+ },
+ "What the paid apps charge for, free here.": {
+  "nl": "Waar de betaalde apps voor laten betalen, hier gratis.",
+  "de": "Wofür die Bezahl-Apps Geld verlangen, hier kostenlos.",
+  "fr": "Ce que les applis payantes font payer, gratuit ici.",
+  "es": "Lo que las apps de pago cobran, aquí gratis.",
+  "it": "Quello che le app a pagamento fanno pagare, qui gratis."
+ },
+ "Suggested next weight on every set": {
+  "nl": "Voorgesteld volgend gewicht bij elke set",
+  "de": "Vorgeschlagenes nächstes Gewicht bei jedem Satz",
+  "fr": "Charge suivante suggérée à chaque série",
+  "es": "Peso siguiente sugerido en cada serie",
+  "it": "Prossimo peso suggerito a ogni serie"
+ },
+ "A plan built for you": {
+  "nl": "Een schema dat voor je gemaakt wordt",
+  "de": "Ein Plan, für dich erstellt",
+  "fr": "Un programme créé pour toi",
+  "es": "Un plan hecho para ti",
+  "it": "Un piano creato per te"
+ },
+ "Food and macros in the same app": {
+  "nl": "Eten en macro's in dezelfde app",
+  "de": "Essen und Makros in derselben App",
+  "fr": "Repas et macros dans la même appli",
+  "es": "Comida y macros en la misma app",
+  "it": "Cibo e macro nella stessa app"
+ },
+ "Your own AI coach: connect Claude": {
+  "nl": "Je eigen AI-coach: koppel Claude",
+  "de": "Dein eigener KI-Coach: Claude verbinden",
+  "fr": "Ton propre coach IA : connecte Claude",
+  "es": "Tu propio coach de IA: conecta Claude",
+  "it": "Il tuo coach IA: collega Claude"
+ },
+ "Unlimited routines and your full history": {
+  "nl": "Onbeperkt routines en je hele geschiedenis",
+  "de": "Unbegrenzte Routinen und dein ganzer Verlauf",
+  "fr": "Routines illimitées et tout ton historique",
+  "es": "Rutinas ilimitadas y todo tu historial",
+  "it": "Routine illimitate e tutto il tuo storico"
+ },
+ "No ads, no tracking": {
+  "nl": "Geen advertenties, geen tracking",
+  "de": "Keine Werbung, kein Tracking",
+  "fr": "Pas de pub, pas de pistage",
+  "es": "Sin anuncios, sin rastreo",
+  "it": "Niente pubblicità, niente tracciamento"
  }
 }
