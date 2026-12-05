@@ -144,7 +144,7 @@ def local_run(page):
     page.click('#wz-start')
     check('local: Train opens on Full body A today', until(lambda: page.is_visible('#btn-start') and 'Full body A' in page.text_content('#btn-start')))
     t = tpl(be, 'day-1')
-    check('local: about 60 minutes is 5 exercises', len(t['items']) == 5, len(t['items']))
+    check('local: about 60 minutes is 6 exercises', len(t['items']) == 6, len(t['items']))
     check('local: a calibration cue on the first loaded lift', bool(t['items'][0].get('note')), t['items'][0])
     check('local: exercises created for the plan', sum(1 for d in be.docs if d['path'].startswith('yc/exercises/')) >= 10)
     check('local: 3 sessions a week', root(be)['schedule']['per_week'] == 3)
