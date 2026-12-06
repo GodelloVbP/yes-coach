@@ -376,7 +376,7 @@
         extra.textContent = t('Forgot password?');
         extra.addEventListener('click', () => { mode = 'reset'; paint(); });
       }
-      say(wrong ? 'Email or password is wrong.' : m === 'timeout' ? 'Taking long. Check your connection and try again.' : /already registered/i.test(m) ? 'That email already has an account. Sign in instead.' : /captcha/i.test(m) ? 'The human check failed. Try again.' : /rate limit/i.test(m) ? 'Too many tries. Wait a few minutes and try again.' : !navigator.onLine ? 'No connection. Try again when you are online.' : 'That did not work. Try again in a moment.', true, false, extra);
+      say(wrong ? 'That email or password is not right.' : m === 'timeout' ? 'That is taking too long. Check your connection and try again.' : /already registered/i.test(m) ? 'That email already has an account. Sign in instead.' : /captcha/i.test(m) ? 'The human check failed. Try again.' : /rate limit/i.test(m) ? 'Too many tries. Wait a few minutes and try again.' : !navigator.onLine ? 'No connection. Try again when you are online.' : 'That did not work. Try again in a moment.', true, false, extra);
       return;
     }
     if (mode === 'reset') { say('If that email has an account, a reset link is on its way.'); return; }
@@ -542,7 +542,7 @@
         $('#auth').hidden = false; paint();
         if (linkError) { // an email link that was used already (mail scanners open links too) or has expired
           mode = 'in'; paint(); openAuth();
-          say('That link no longer works. It may have been used already, so try signing in. Otherwise send the email again, or use Forgot password.', true);
+          say('That link no longer works. Try signing in. If that fails, send the email again or use Forgot password.', true);
           $('#au-resend').hidden = false;
         }
       }
