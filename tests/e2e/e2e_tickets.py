@@ -138,7 +138,7 @@ with browse() as pw:
         check('single: no arrows or counter', page.query_selector('.tk-nav') is None)
         page.click('.tk-pop >> text=Close'); page.wait_for_selector('.tk-pop', state='detached')
         until(lambda: be.tickets[0]['user_seen_at'] is not None)
-    session(pw, be, ALICE, s3c); check('single marked seen', be.tickets[0]['user_seen_at'] is not None)
+    session_ok(pw, be, s3c, 'single seen'); check('single marked seen', be.tickets[0]['user_seen_at'] is not None)
     be = Backend()
     for n in range(3): be.ticket(ALICE, title='T%d' % n, status='resolved', outcome='built', resolved_at=now())
     def s3d(page):
@@ -147,11 +147,11 @@ with browse() as pw:
         open_feedback(page)
         page.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); page.wait_for_timeout(500)
         check('skipped ones do not pop up again this visit', page.query_selector('.tk-pop') is None)
-    session(pw, be, ALICE, s3d)
+    session_ok(pw, be, s3d, 'closing early')
     check('closing early only marks the one seen', sum(1 for t in be.tickets if t['user_seen_at']) == 1, [t['user_seen_at'] for t in be.tickets])
     def s3e(page):
         page.wait_for_selector('.tk-pop'); check('the other two come back next visit', page.inner_text('.tk-count').lower() == '1 of 2', page.inner_text('.tk-count'))
-    session(pw, be, ALICE, s3e)
+    session_ok(pw, be, s3e, 'next visit')
 
     # ---- 4. contribution line and the three lists
     be = Backend()
