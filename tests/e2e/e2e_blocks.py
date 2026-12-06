@@ -1,10 +1,6 @@
 """Blocks: every function or option on a page sits in a block, and neighbouring blocks take turns between two tints."""
-import datetime, subprocess, time
 from harness import *
-from harness import EXTERNAL
 
-server = serve()
-pw = sync_playwright().start()
 SAT = datetime.datetime(2026, 11, 7, 10, 0)
 TONES = """() => [...document.querySelectorAll('.view:not([hidden]) .blk')].filter((b) => b.getClientRects().length)
   .map((b) => ({ id: b.id || b.className, tone: b.dataset.tone, bg: getComputedStyle(b).backgroundColor }))"""
@@ -33,9 +29,7 @@ def run(page):
     rows = page.evaluate("[...document.querySelectorAll('#v-settings .blk-row')].filter((r) => r.getClientRects().length).map((r) => r.dataset.tone)")
     check('More: groups take turns', 'a' in rows and 'b' in rows, rows)
     check('no sideways scroll on a phone', page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
-errs = session(pw, be, ALICE, run, width=390, clock=SAT)
-check('no page errors', not errs, errs)
-check('nothing left the machine', not EXTERNAL, EXTERNAL[:3])
-pw.stop()
-server.terminate()
+with browse() as pw:
+    session_ok(pw, be, run, width=390, clock=SAT)
+    check('nothing left the machine', not EXTERNAL, EXTERNAL[:3])
 done()
