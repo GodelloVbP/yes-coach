@@ -63,7 +63,7 @@ with browse() as pw:
 
         # Remove still works
         card = page.locator('.ex:not(.off)').first
-        if card.locator('.ex-rm').is_hidden() or card.locator('.ex-rm').count() == 0:
+        if card.locator('.ex-rm').count() == 0 or card.locator('.ex-rm').get_attribute('hidden') is not None:  # hidden while it eases shut counts as shut
             card.locator('.ex-menu-btn').click(); card.locator('.ex-x').click(); page.wait_for_selector('.ex:not(.off) .ex-rm:not([hidden])')
         card.locator('.ex-rm button:has-text("Remove")').click()
         check('Remove still removes', until(lambda: [n[:3] for n in names(page)] == ['ben', 'squ', 'cur'] and 'Removed Row' in page.inner_text('#toast-text')), names(page))
