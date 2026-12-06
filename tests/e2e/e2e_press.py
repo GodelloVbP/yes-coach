@@ -1,18 +1,11 @@
 """Pressing a button gives feedback at once: a tint and a small press on the skewed buttons (Add exercise, + Set, Next exercise, Add in the
 picker); the tint goes again after the press."""
-import datetime, subprocess, time
-from playwright.sync_api import sync_playwright
 from harness import *
 
-TD = datetime.date.today()
-WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][TD.weekday()]
-
 def seed(be):
-    be.docs.append({'path': 'yc', 'data': {'app': 'yes-coach', 'schema': 1, 'intro_seen': True}})
-    for k, nm in (('a', 'Bench press'), ('b', 'Row')):
-        be.docs.append({'path': 'yc/exercises/' + k, 'data': {'name': nm, 'group': 'Chest', 'category': 'strength', 'unit': 'kg', 'better': 'higher'}})
-    be.docs.append({'path': 'yc/templates/a', 'data': {'name': 'Upper A', 'order': 1, 'kind': 'Other', 'focus': '', 'weekday': WD, 'items': [
-        {'ex': k, 'order': i, 'sets': 2, 'reps': '10', 'target': '', 'target_at': '2026-01-01', 'rest_s': 60, 'note': None} for i, k in enumerate('ab')]}})
+    seed_root(be)
+    for k, nm in (('a', 'Bench press'), ('b', 'Row')): seed_exercise(be, k, nm)
+    seed_template(be, 'a', 'Upper A', [item(k, i, 2, '10', '2026-01-01', 60) for i, k in enumerate('ab')], kind='Other', focus='', weekday=WEEKDAY)
 
 LOOK = """(el) => { const c = getComputedStyle(el); const m = c.transform.match(/matrix\\(([^)]+)\\)/); const v = m ? m[1].split(',').map(Number) : [1, 0, 0, 1]; return { shadow: c.boxShadow, d: v[3] }; }"""
 
@@ -36,22 +29,17 @@ def quick_tap(page, loc, name):
     page.wait_for_timeout(600)
     check('%s: and it goes again' % name, page.locator('.press-ripple').count() == 0)
 
-server = serve()
-try:
-    with sync_playwright() as pw:
-        be = Backend(); seed(be)
-        def sc(page):
-            page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000); page.click('#btn-start')
-            page.wait_for_selector('#f-a_1-load', state='visible'); page.wait_for_timeout(400)
-            pressed(page, page.locator('.ex:visible .ex-actions .skew', has_text='+ Set'), '+ Set')
-            pressed(page, page.get_by_role('button', name='+ Add exercise'), 'Add exercise')
-            quick_tap(page, page.locator('.ex:visible .ex-actions .skew', has_text='+ Set'), '+ Set')
-            quick_tap(page, page.get_by_role('button', name='Note about Bench press'), '✎ note icon')
-            quick_tap(page, page.locator('#sb-more'), '⋯ menu'); page.keyboard.press('Escape')
-            pressed(page, page.locator('.focusbar .skew.next'), 'Next exercise')
-            page.get_by_role('button', name='+ Add exercise').first.click(); page.wait_for_timeout(400)
-            pressed(page, page.locator('.pk-go').first, 'Add (picker)')
-        errs = session(pw, be, ALICE, sc, width=390); check('no page errors', not errs, errs)
-finally:
-    server.terminate()
+with browse() as pw:
+    be = Backend(); seed(be)
+    def sc(page):
+        start_workout(page, 'a', settle=400)
+        pressed(page, page.locator('.ex:visible .ex-actions .skew', has_text='+ Set'), '+ Set')
+        pressed(page, page.get_by_role('button', name='+ Add exercise'), 'Add exercise')
+        quick_tap(page, page.locator('.ex:visible .ex-actions .skew', has_text='+ Set'), '+ Set')
+        quick_tap(page, page.get_by_role('button', name='Note about Bench press'), '✎ note icon')
+        quick_tap(page, page.locator('#sb-more'), '⋯ menu'); page.keyboard.press('Escape')
+        pressed(page, page.locator('.focusbar .skew.next'), 'Next exercise')
+        page.get_by_role('button', name='+ Add exercise').first.click(); page.wait_for_timeout(400)
+        pressed(page, page.locator('.pk-go').first, 'Add (picker)')
+    session_ok(pw, be, sc, width=390)
 done()

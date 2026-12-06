@@ -17,8 +17,7 @@ Problems are collected (with the action log tail and a screenshot) and the test 
   YC_FUZZ_VERBOSE=1     print the action logs even when nothing was found
   YC_FUZZ_SHOTS=dir     where screenshots go
 """
-import datetime, json, os, random, re, sys, time
-from playwright.sync_api import sync_playwright
+import os, random, re, tempfile
 import harness
 from harness import *
 
@@ -29,13 +28,10 @@ KNOWN = [
 
 SEED = int(os.environ.get('YC_FUZZ_SEED', '20260101'))
 ACTIONS = int(os.environ.get('YC_FUZZ_ACTIONS', '40'))
-SHOTS = os.environ.get('YC_FUZZ_SHOTS', '/tmp/claude-0/s/031213261083/scratchpad/fuzz')
+SHOTS = os.environ.get('YC_FUZZ_SHOTS', os.path.join(tempfile.gettempdir(), 'yc-fuzz'))
 MAX_SECS = float(os.environ.get('YC_FUZZ_MAX_SECS', '22'))  # a guard per scenario, so that a slow machine still finishes
 os.makedirs(SHOTS, exist_ok=True)
 
-TODAY = datetime.date.today()
-def D(n): return (TODAY - datetime.timedelta(days=n)).isoformat()
-WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 ALLOWED_HOSTS = ('localhost', 'fonts.googleapis.com', 'fonts.gstatic.com', 'challenges.cloudflare.com', 'qazvzhhoalkyyasakphs.supabase.co', 'www.youtube-nocookie.com')
 DENY = re.compile(r"sign.?out|log.?out|abmelden|ausloggen|déconnect|desconect|cerrar sesi|disconnetti|uitloggen|"
                   r"(delete|remove|erase|wipe|löschen|entfernen|supprimer|eliminar|elimina|verwijder)\w*\s.*(account|konto|compte|cuenta|everything|all my data|alle|alles|tout|todo|tutto)|"
@@ -47,40 +43,37 @@ VALUES = ['0', '1', '5', '8', '12', '60', '100', '-5', '-0', '99999999999', '1e9
 def seed(be, unit=None):
     settings = {'show_calories': True}
     if unit: settings['weight_unit'] = unit
-    days = [WD[TODAY.weekday()], WD[(TODAY.weekday() + 2) % 7], WD[(TODAY.weekday() + 4) % 7], WD[(TODAY.weekday() + 5) % 7]]
-    be.docs.append({'path': 'yc', 'data': {'app': 'yes-coach', 'schema': 1, 'intro_seen': True, 'settings': settings,
-        'profile': {'experience': 'some', 'session_length': 'medium', 'days_per_week': 4, 'where': 'gym'},
-        'schedule': {'enabled': True, 'mode': 'rotation', 'days': days, 'per_week': 4, 'rotation': ['push', 'pull', 'legs', 'full']}}})
+    days = [weekday_in(0), weekday_in(2), weekday_in(4), weekday_in(5)]
+    seed_root(be, settings=settings, profile={'experience': 'some', 'session_length': 'medium', 'days_per_week': 4, 'where': 'gym'},
+              schedule={'enabled': True, 'mode': 'rotation', 'days': days, 'per_week': 4, 'rotation': ['push', 'pull', 'legs', 'full']})
     exs = [('bench', 'Bench press', 'Chest', 'kg', {'load_basis': 'per_side'}), ('ohp', 'Overhead press', 'Shoulders', 'kg', {}), ('row', 'Barbell row', 'Back', 'kg', {}),
            ('lat', 'Lat machine', 'Back', 'stack', {}), ('legpress', 'Leg press', 'Legs', 'stack', {}), ('squat', 'Squat', 'Legs', 'kg', {}),
            ('dip', 'Assisted dip', 'Chest', 'assist', {}), ('pullup', 'Pull-up', 'Back', 'bw', {}), ('run', 'Easy run', 'Cardio', 'min', {}),
            ('curl', 'Dumbbell curl', 'Arms', 'kg', {'my_note': 'Elbows in. Slow down.'})]
     for k, nm, g, u, extra in exs:
-        be.docs.append({'path': 'yc/exercises/' + k, 'data': dict({'name': nm, 'group': g, 'category': 'cardio' if u == 'min' else 'strength', 'unit': u, 'better': 'lower' if u == 'assist' else 'higher'}, **extra)})
-    it = lambda ex, o, n, reps='8': {'ex': ex, 'order': o, 'sets': n, 'reps': reps, 'target': '', 'target_at': D(30), 'rest_s': 90, 'note': None}
+        seed_exercise(be, k, nm, g, u, category='cardio' if u == 'min' else 'strength', better='lower' if u == 'assist' else 'higher', **extra)
+    it = lambda ex, o, n, reps='8': item(ex, o, n, reps, days_ago(30))
     tpls = [('push', 'Push day', 'Push', 'Chest', [it('bench', 1, 3), it('ohp', 2, 3, '10'), it('dip', 3, 2)]),
             ('pull', 'Pull day', 'Pull', 'Back', [it('row', 1, 3), it('lat', 2, 3, '12'), it('pullup', 3, 2, '6'), it('curl', 4, 2, '12')]),
             ('legs', 'Leg day', 'Legs', 'Legs', [it('squat', 1, 3, '5'), it('legpress', 2, 3, '12')]),
             ('full', 'Full body', 'Other', '', [it('bench', 1, 2), it('row', 2, 2), it('squat', 3, 2), it('run', 4, 1, '20')])]
     for i, (k, nm, kind, focus, items) in enumerate(tpls):
-        be.docs.append({'path': 'yc/templates/' + k, 'data': {'name': nm, 'order': i + 1, 'kind': kind, 'focus': focus, 'weekday': days[i], 'items': items}})
+        seed_template(be, k, nm, items, order=i + 1, kind=kind, focus=focus, weekday=days[i])
     rng = random.Random(7)
     for w in range(1, 5):
         for j, (k, nm, kind, focus, items) in enumerate(tpls[:3]):
-            d = D(w * 7 - j * 2 - 1)
+            d = days_ago(w * 7 - j * 2 - 1)
             sets = {}
             for e in items:
                 ex = e['ex']; base = {'bench': 40, 'ohp': 30, 'dip': 25, 'row': 50, 'lat': 6, 'pullup': 0, 'curl': 12, 'squat': 70, 'legpress': 9}.get(ex, 20)
                 for n in range(1, e['sets'] + 1):
-                    sets['%s_%d' % (ex, n)] = {'ex': ex, 'n': n, 'order': n, 'kind': 'work', 'reps': 8 + rng.randint(0, 3), 'load': base + (4 - w) * 2.5 if ex != 'pullup' else None,
-                                                'done': True, 'at': n, 'unit': 'kg:total'}
-            be.docs.append({'path': 'yc/sessions/' + d, 'data': {'date': d, 'template': k, 'split': kind, 'label': nm, 'finished_at': 1, 'sets': sets}})
-    for n in range(0, 30, 3): be.docs.append({'path': 'yc/body/' + D(n), 'data': {'kg': round(82 - n * 0.05, 1)}})
+                    sets['%s_%d' % (ex, n)] = work_set(ex, n, 8 + rng.randint(0, 3), base + (4 - w) * 2.5 if ex != 'pullup' else None, order=n, unit='kg:total')
+            seed_session(be, d, sets, template=k, split=kind, label=nm, finished_at=1)
+    for n in range(0, 30, 3): seed_doc(be, 'yc/body/' + days_ago(n), {'kg': round(82 - n * 0.05, 1)})
     for n in (0, 1, 2, 5):
-        be.docs.append({'path': 'yc/food/' + D(n), 'data': {'date': D(n), 'entries': {
-            'a': {'name': 'Oatmeal', 'kcal': 350, 'p': 12, 'c': 60, 'f': 7, 'at': 1}, 'b': {'name': 'Chicken and rice', 'kcal': 620, 'p': 45, 'c': 70, 'f': 14, 'at': 2, 'g': 350, 'u': 'g'}}}})
-    be.docs.append({'path': 'yc/notes/%s_bench' % D(8), 'data': {'text': 'Right shoulder clicked on the last rep', 'about': 'bench', 'about_label': 'Bench press', 'date': D(8), 'at': D(8) + 'T10:00:00Z', 'status': 'new'}})
-    be.docs.append({'path': 'yc/notes/%s_squat' % D(3), 'data': {'text': 'Felt strong today', 'about': 'squat', 'about_label': 'Squat', 'date': D(3), 'at': D(3) + 'T10:00:00Z', 'status': 'new'}})
+        seed_food(be, days_ago(n), {'a': {'name': 'Oatmeal', 'kcal': 350, 'p': 12, 'c': 60, 'f': 7, 'at': 1}, 'b': {'name': 'Chicken and rice', 'kcal': 620, 'p': 45, 'c': 70, 'f': 14, 'at': 2, 'g': 350, 'u': 'g'}})
+    for n, ex, nm, text in ((8, 'bench', 'Bench press', 'Right shoulder clicked on the last rep'), (3, 'squat', 'Squat', 'Felt strong today')):
+        seed_doc(be, 'yc/notes/%s_%s' % (days_ago(n), ex), {'text': text, 'about': ex, 'about_label': nm, 'date': days_ago(n), 'at': days_ago(n) + 'T10:00:00Z', 'status': 'new'})
 
 # ---------------------------------------------------------------- in-page helpers
 JS_CANDIDATES = """() => {
@@ -411,30 +404,26 @@ def entry_signedin(fz):
         if fz.page.is_visible('#hm-train'): fz.page.click('#hm-train', timeout=1500)
     except Exception: pass
 
-server = serve()
 t_start = time.time()
-try:
-    with sync_playwright() as pw:
-        base_rng = random.Random(SEED)
-        seeds = [base_rng.randrange(1 << 30) for _ in range(8)]
-        print('fuzz seed', SEED, 'actions per scenario', ACTIONS)
+with browse() as pw:
+    base_rng = random.Random(SEED)
+    seeds = [base_rng.randrange(1 << 30) for _ in range(8)]
+    print('fuzz seed', SEED, 'actions per scenario', ACTIONS)
 
-        signed_out(pw, 'front-page-390', 390, random.Random(seeds[0]), None)
-        signed_out(pw, 'build-plan-first-390', 390, random.Random(seeds[2]), build_plan_first)
+    signed_out(pw, 'front-page-390', 390, random.Random(seeds[0]), None)
+    signed_out(pw, 'build-plan-first-390', 390, random.Random(seeds[2]), build_plan_first)
 
-        for idx, (name, width, unit, lang) in enumerate([('kg-390', 390, None, 'en'), ('kg-1280', 1280, None, 'en'), ('lb-390', 390, 'lb', 'en'), ('de-390-lb', 390, 'lb', 'de')]):
-            be = Backend(); seed(be, unit)
-            harness.EXTERNAL.clear()
-            rng = random.Random(seeds[3 + idx])
-            def scn(page, name=name, rng=rng):
-                fuzz_page(page, name, PROBLEMS, harness.EXTERNAL, rng, entry_signedin)
-            errs = session(pw, be, ALICE, scn, width=width, csp=True, lang=lang, home=True)
-            for e in errs:
-                if 'Access is denied for this document' in e: continue
-                sig = ('csp | boot | ' if e.startswith('CSP') else 'pageerror | boot | ') + re.sub(r'\d+', 'N', e)[:110]
-                if not any(p['sig'] == sig for p in PROBLEMS): PROBLEMS.append({'sig': sig, 'kind': 'boot', 'view': '?', 'msg': e[:300], 'scenario': name, 'n': 1, 'shot': '', 'tail': [], 'action': 0})
-finally:
-    server.terminate()
+    for idx, (name, width, unit, lang) in enumerate([('kg-390', 390, None, 'en'), ('kg-1280', 1280, None, 'en'), ('lb-390', 390, 'lb', 'en'), ('de-390-lb', 390, 'lb', 'de')]):
+        be = Backend(); seed(be, unit)
+        harness.EXTERNAL.clear()
+        rng = random.Random(seeds[3 + idx])
+        def scn(page, name=name, rng=rng):
+            fuzz_page(page, name, PROBLEMS, harness.EXTERNAL, rng, entry_signedin)
+        errs = session(pw, be, ALICE, scn, width=width, csp=True, lang=lang, home=True)
+        for e in errs:
+            if 'Access is denied for this document' in e: continue
+            sig = ('csp | boot | ' if e.startswith('CSP') else 'pageerror | boot | ') + re.sub(r'\d+', 'N', e)[:110]
+            if not any(p['sig'] == sig for p in PROBLEMS): PROBLEMS.append({'sig': sig, 'kind': 'boot', 'view': '?', 'msg': e[:300], 'scenario': name, 'n': 1, 'shot': '', 'tail': [], 'action': 0})
 
 # ---------------------------------------------------------------- the report
 known, new = [], []

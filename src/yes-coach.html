@@ -319,6 +319,9 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 .ex .ex-head { padding-right: 132px; }
 .ex-ctl { position: absolute; top: 0.5rem; right: 0; display: flex; }
 .ex-ctl .icon { min-width: 40px; padding: 0 0.25rem; }
+.ex-ctl .ex-menu { position: absolute; top: calc(100% + 0.375rem); right: 0; z-index: 30; min-width: 13rem; gap: 0; padding: 0.25rem 0; background: var(--paper); border: 2px solid var(--ctl); box-shadow: 0 0.75rem 2rem rgba(16, 20, 43, 0.18); }
+.ex-ctl .ex-menu .pw-mi { padding: 0 1rem; }
+.ex-ctl .ex-menu .pw-mi + .pw-mi { border-top: 1px solid var(--line); }
 .ex-x { font-size: var(--t4); }
 .ex-up, .ex-down { font-size: var(--t4); font-weight: 800; }
 .ex:last-child { border-bottom: 0; }
@@ -343,15 +346,16 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 .sets { display: flex; flex-direction: column; gap: 0.375rem; max-width: 32rem; }
 .set { position: relative; display: grid; grid-template-columns: 2.5rem 3.5rem minmax(0, 1fr) minmax(0, 1.25fr) 3.5rem; gap: 0.375rem; align-items: end; min-height: 56px; }
 .set.one { grid-template-columns: 2.5rem 3.5rem minmax(0, 1fr) 3.5rem; }
-.set.rir { grid-template-columns: 2.5rem 3.25rem minmax(0, 0.8fr) minmax(0, 1.5fr) 2.25rem 3.5rem; column-gap: 0.25rem; }
-.set.rir.one { grid-template-columns: 2.5rem 3.25rem minmax(0, 1fr) 2.25rem 3.5rem; column-gap: 0.25rem; }
+.set.rir { grid-template-columns: 2.5rem 3.25rem minmax(0, 0.8fr) minmax(0, 1.3fr) 2.75rem 3.5rem; column-gap: 0.25rem; }
+.set.rir.one { grid-template-columns: 2.5rem 3.25rem minmax(0, 1fr) 2.75rem 3.5rem; column-gap: 0.25rem; }
 .set.run { grid-template-columns: 2.75rem repeat(2, minmax(0, 1fr)) 3.5rem; gap: 0.5rem; }
 /* the columns are named once, above the rows; a row keeps only its numbers (the text stays for screen readers, and the dot that marks an edited value) */
 .set-head { display: grid; grid-template-columns: 2.5rem 3.5rem minmax(0, 1fr) minmax(0, 1.25fr) 3.5rem; gap: 0.375rem; min-height: 0; align-items: center; font-family: var(--f-head); font-size: var(--t1); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); padding-bottom: 0.125rem; }
 .set-head.one { grid-template-columns: 2.5rem 3.5rem minmax(0, 1fr) 3.5rem; }
-.set-head.rir { grid-template-columns: 2.5rem 3.25rem minmax(0, 0.8fr) minmax(0, 1.5fr) 2.25rem 3.5rem; column-gap: 0.25rem; }
-.set-head.rir.one { grid-template-columns: 2.5rem 3.25rem minmax(0, 1fr) 2.25rem 3.5rem; column-gap: 0.25rem; }
+.set-head.rir { grid-template-columns: 2.5rem 3.25rem minmax(0, 0.8fr) minmax(0, 1.3fr) 2.75rem 3.5rem; column-gap: 0.25rem; }
+.set-head.rir.one { grid-template-columns: 2.5rem 3.25rem minmax(0, 1fr) 2.75rem 3.5rem; column-gap: 0.25rem; }
 .set-head span { text-align: center; white-space: nowrap; }
+.set-head span:nth-child(n+3) { text-align: left; }
 .set:not(.run) .fld small { font-size: 0; }
 /* your note for the exercise: open under its name, in its own colour, so it reads as yours and not as a field */
 .ex-stick { margin: 0; }
@@ -415,8 +419,10 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 .set-tick .dot.err { background: var(--warn); }
 .upd { position: absolute; right: 0; bottom: -2px; transform: translateY(100%); font-size: var(--t1); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); background: var(--bg); padding: 0 2px; }
 .pr { font-family: var(--f-head); font-size: var(--t1); font-weight: 700; letter-spacing: 0.04em; padding: 0 0.375rem; border: 2px solid var(--ink); color: var(--ink); background: var(--bg); position: absolute; left: 2.25rem; top: -4px; z-index: 3; line-height: 1.2; }
-.wstep { display: flex; gap: 0.5rem; justify-content: flex-end; }
-.wstep .skew { flex: 0 1 6rem; min-width: 44px; padding: 0 0.5rem; white-space: nowrap; }
+.wstep { display: grid; grid-template-columns: 2.5rem 3.5rem minmax(0, 1fr) minmax(0, 1.25fr) 3.5rem; gap: 0.375rem; margin-top: 0.25rem; }
+.wstep.rir { grid-template-columns: 2.5rem 3.25rem minmax(0, 0.8fr) minmax(0, 1.3fr) 2.75rem 3.5rem; column-gap: 0.25rem; }
+.wstep-pair { grid-column: 4 / -1; display: flex; gap: 0.375rem; max-width: 12rem; }
+.wstep .skew { flex: 1 1 0; min-width: 44px; padding: 0 0.5rem; white-space: nowrap; border-color: var(--line); font-size: var(--t2); }
 .ex-more { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .ex-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; min-height: 44px; }
 .icon { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 0.5rem; border: 2px solid transparent; background: none; color: var(--ink); cursor: pointer; font-size: var(--t3); font-weight: 700; }
@@ -920,7 +926,7 @@ html:has(body.signed-out #v-home:not([hidden])) { scroll-padding-top: 4.5rem; } 
   .hm-ai { padding: 2.5rem; }
 }
 @container hm (min-width: 48rem) {
-  .hm-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hm-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container hm (min-width: 60rem) {
   .hm-h { font-size: clamp(2.5rem, 5.4cqi, 4.5rem); } /* in two columns the headline gets about half the width */
@@ -978,6 +984,19 @@ html:has(body.signed-out #v-home:not([hidden])) { scroll-padding-top: 4.5rem; } 
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hm-cmp .cm-y::before { color: #5fd08f; } }
 .hm-cmp .cm-not th[colspan] { padding-top: 1.5rem; font-family: var(--f-head); font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; color: var(--pop-text); position: sticky; left: 0; background: var(--blk-a); }
 .hm-cmp tr:last-child th, .hm-cmp tr:last-child td { border-bottom: 0; }
+/* phones: Yes Coach! next to one paid app at a time, picked above the table, so nothing scrolls sideways */
+.hm-vs { display: none; }
+@media (max-width: 40rem) {
+  .hm-vs { display: grid; max-width: none; margin: 0 0 0.75rem; }
+  .hm-cmp { overflow: visible; }
+  .hm-cmp table { min-width: 0; }
+  .hm-cmp th, .hm-cmp td { width: 31%; padding-inline: 0.5rem; }
+  .hm-cmp thead th { letter-spacing: 0; }
+  .hm-cmp :is(th, td):nth-child(n+3) { display: none; }
+  .hm-cmp table[data-vs="3"] :is(th, td):nth-child(3), .hm-cmp table[data-vs="4"] :is(th, td):nth-child(4), .hm-cmp table[data-vs="5"] :is(th, td):nth-child(5) { display: table-cell; }
+  .hm-cmp thead th:first-child, .hm-cmp tbody th[scope="row"] { position: static; width: 38%; }
+  .hm-cmp td, .hm-cmp td.cm-y:nth-child(2) { white-space: normal; min-width: 0; }
+}
 .hm-cmpnote { margin: 0.75rem 0 0; font-size: var(--t1); color: var(--ink-soft); max-width: 48rem; }
 .hm-why { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 1rem; }
 .hm-whyblk { display: flex; flex-direction: column; gap: 0.75rem; padding: 2rem 1.25rem; background: var(--blk-a); border-radius: var(--hm-r); }
@@ -1333,6 +1352,9 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
   html.big-text .set-head.rir { grid-template-columns: 44px minmax(0, 0.8fr) minmax(0, 1.5fr) 44px 44px; }
   html.big-text .set-head.rir.one { grid-template-columns: 44px minmax(0, 1fr) 44px 44px; }
   html.big-text .set-head span:nth-child(2), html.big-text .set-last { display: none; }
+  html.big-text .wstep { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1.25fr) 44px; }
+  html.big-text .wstep.rir { grid-template-columns: 44px minmax(0, 0.8fr) minmax(0, 1.5fr) 44px 44px; }
+  html.big-text .wstep-pair { grid-column: 3 / -1; }
   html.big-text .set-tick { width: 44px; height: 44px; }
   html.big-text .fld:has(+ .set-tick) { margin-right: 0; }
   html.big-text .sb-more { font-size: 1.25rem; }
@@ -1414,7 +1436,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
           <p class="brand" id="hm-brand" role="img" aria-label="Yes Coach!"></p>
           <p class="hm-eyebrow">Free · No ads · No tracking</p>
           <h1 class="hm-h" id="h-home"><span>Log your sets.</span><span>Plan your week.</span><span>See your progress.</span></h1>
-          <p class="hm-tag">It suggests your next weight, and your own AI can coach you.</p>
+          <p class="hm-tag">It tells you what to lift next, and your own AI can coach you.</p>
           <div class="hm-ctas">
             <div class="foot-row" id="hm-trainrow"><button class="skew pop big" type="button" id="hm-train"><span>Today's training</span></button></div>
             <div class="foot-row hm-login"><button class="skew pop big" type="button" id="hm-trial"><span>Build my plan first</span></button></div>
@@ -1442,11 +1464,11 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
       <h2 class="sr-only">What it does</h2>
       <ul class="hm-shots" aria-label="Screenshots">
         <li class="hm-feat rv">
-          <div class="hm-ftext"><p class="hm-kicker">Train</p><h3>Log a set with one tap</h3><p>Last time's sets and a suggested next weight sit next to every set. The rest timer, plates and warm-ups are built in.</p></div>
+          <div class="hm-ftext"><p class="hm-kicker">Train</p><h3>Log a set with one tap</h3><p>Every set shows what you did last time and what to lift today. A rest timer, plate calculator and warm-ups are built in.</p></div>
           <figure class="hm-phone"><img src="shots/workout.webp" data-shot="workout" width="585" height="1266" loading="lazy" decoding="async" alt="Logging a set in the middle of a workout, with last time's weight and the suggested next weight"></figure>
         </li>
         <li class="hm-feat rv">
-          <div class="hm-ftext"><p class="hm-kicker">Progress</p><h3>Track progress for every lift</h3><p>A chart for every lift, your best sets, hard sets per muscle each week, and your body weight.</p></div>
+          <div class="hm-ftext"><p class="hm-kicker">Progress</p><h3>Track progress for every lift</h3><p>Watch every lift go up on a chart. See your best sets, how much work each muscle gets per week, and your body weight.</p></div>
           <figure class="hm-phone"><img src="shots/progress.webp" data-shot="progress" width="585" height="1266" loading="lazy" decoding="async" alt="The Progress screen: a chart of the bench press going up over three months, with the best lifts listed above it"></figure>
         </li>
         <li class="hm-feat rv">
@@ -1468,14 +1490,20 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
       </div>
       <h2 class="rv">What makes it different</h2>
       <ul class="hm-cards rv">
-        <li><h3>Import your history</h3><p>Bring workouts from Strong, Hevy or FitNotes.</p></li>
-        <li><h3>Plan check</h3><p>Spots what your week is missing, such as rows or pull-ups, before you start.</p></li>
-        <li><h3>No app store</h3><p>Put it on your home screen from the browser. It opens like an app.</p></li>
+        <li><h3>Your next weight, worked out</h3><p>After every workout it works out the next weight for each exercise. It holds back when your last sets were a struggle.</p></li>
+        <li><h3>Your week, checked</h3><p>It checks that every muscle gets enough work and spots what your week is missing, like a row or a leg curl, before you start.</p></li>
+        <li><h3>Training and food in one app</h3><p>Log your meals in the same place. Your protein target follows your body weight.</p></li>
+        <li><h3>Your AI can change your plan</h3><p>Ask Claude to move a day, swap an exercise or log a meal from a photo. Every change can be undone.</p></li>
       </ul>
       <h2 class="rv" id="h-cmp">Next to the paid apps</h2>
       <p class="hm-cmpintro rv">What you get for free here, and what the others charge for.</p>
+      <div class="seg hm-vs rv" role="radiogroup" aria-label="Compare with">
+        <button type="button" class="seg-b" role="radio" aria-checked="true" data-vs="3" translate="no">Hevy Pro</button>
+        <button type="button" class="seg-b" role="radio" aria-checked="false" data-vs="4" translate="no">Strong PRO</button>
+        <button type="button" class="seg-b" role="radio" aria-checked="false" data-vs="5" translate="no">JEFIT Elite</button>
+      </div>
       <div class="hm-cmp rv" role="region" aria-labelledby="h-cmp" tabindex="0">
-        <table>
+        <table data-vs="3">
           <thead><tr><th scope="col"><span class="sr-only">Feature</span></th><th scope="col" class="cm-us" translate="no">Yes Coach!</th><th scope="col" translate="no">Hevy Pro</th><th scope="col" translate="no">Strong PRO</th><th scope="col" translate="no">JEFIT Elite</th></tr></thead>
           <tbody>
             <tr><th scope="row">Price</th><td class="cm-y">Free</td><td class="cm-p">€26.49 a year</td><td class="cm-p">from €24.49 a year</td><td class="cm-p">from €74.99 a year</td></tr>
@@ -1507,7 +1535,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
           </tbody>
         </table>
       </div>
-      <p class="hm-cmpnote rv">Checked on 5 Dec 2026 on each app's own website and in the Dutch App Store. Prices are the lowest yearly price listed; apps change, so check before you buy. Fitbod is not in the table: we could not check its website.</p>
+      <p class="hm-cmpnote rv">Lowest yearly price on each app's website and the Dutch App Store, 5 Dec 2026.</p>
       <div class="hm-free-blk rv">
         <p class="hm-zero">€0</p>
         <div>
@@ -1516,10 +1544,10 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
             <li>100% free. Forever.</li>
             <li>No ads.</li>
             <li>No tracking.</li>
-            <li>Your data is never sold or passed on to third parties.</li>
+            <li>We never sell or share your data.</li>
             <li>Your data is yours: export it any time.</li>
           </ul>
-          <p class="hm-free">Free, with no limits: rest timer, plates, progression, unlimited plans and history. Weights in kg or lb.</p>
+          <p class="hm-free">Everything is free, with no limits: the rest timer, plate calculator, suggested weights, your plans and your full history. Weights in kg or lb.</p>
           <p class="hm-p"><a class="link" href="privacy.html">Privacy page</a></p>
         </div>
       </div>
@@ -1534,13 +1562,20 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
           <h2>Why not an app from the store?</h2>
           <p>An app from a store gets more access to your phone than a website does, and many apps use that to collect data. We don't collect or sell your data, so we don't need that access.</p>
           <p>It also runs on anything with a browser: phone, tablet or laptop, with the same account and the same log.</p>
-          <p>No download and no app store. Put it on your home screen and it opens full screen like any other app, also without signal.</p>
+          <p>No download and no app store. Put it on your home screen and it opens full screen like any other app, even without signal.</p>
           <div class="foot-row"><button class="skew pop big" type="button" id="hm-install" aria-expanded="false" aria-controls="hm-install-panel" hidden><span>Put on home screen</span></button></div>
           <div class="hm-panel" id="hm-install-panel" hidden></div>
         </div>
       </div>
       <h2 class="rv">Questions</h2>
       <div class="hm-faq rv">
+        <details><summary>How does it work?</summary><p>Answer three questions and you get a full week of training. In the gym, tick each set as you do it: last time's weights sit next to it, with a suggested weight for today. Progress shows a chart for every lift and your best sets.</p></details>
+        <details><summary>I'm new to the gym. Is it for me?</summary><p>Yes. Say you're new and your first plan uses machines that are easy to learn. Each exercise has a short explanation, and many have a video.</p></details>
+        <details><summary>How does it pick my next weight?</summary><p>When you reach the top of your reps on every set, the next workout goes up one step. When your last sets were very hard or you fell short, it keeps the weight. You can always type your own.</p></details>
+        <details><summary>Can I change the plan?</summary><p>Yes. Add, swap or remove exercises, change sets and reps, and move days around. The plan check tells you when something is missing.</p></details>
+        <details><summary>Is it really free? What's the catch?</summary><p>No catch. No ads, no paid version, and your data is never sold. Read why it's free above.</p></details>
+        <details><summary>Does it work on iPhone and Android?</summary><p>Yes, in the browser on any phone, tablet or laptop, with one account. Put it on your home screen and it opens like an app.</p></details>
+        <details><summary>Can I use pounds?</summary><p>Yes. Pick kg or lb in the settings. Everything follows: your log, suggestions, warm-ups and charts.</p></details>
         <details><summary>Do I need an account?</summary><p>To save your training, yes. You can build your plan first and make an account when you like it.</p></details>
         <details><summary>Can I bring my history from another app?</summary><p>Yes. Import the export file from Strong, Hevy or FitNotes.</p></details>
         <details><summary>Does it work in the gym with no signal?</summary><p>Yes. Once you have opened it online, it opens with no signal and sends your sets when the signal is back.</p></details>
@@ -1808,7 +1843,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
     <div class="set-wrap in">
       <section aria-labelledby="h-me">
         <h2 id="h-me">About you</h2>
-        <p class="note">Used for your plan, food targets and the text you copy for an AI. Stored privately in your account.</p>
+        <p class="note">We use this for your plan, food targets and the text you copy for an AI. It is stored privately in your account.</p>
         <div class="ed-fields" id="me-fields"></div>
         <span id="me-state" class="note" aria-live="polite"></span>
       </section>
@@ -1819,7 +1854,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
       </section>
       <section aria-labelledby="h-lang" id="lang" hidden>
         <h2 id="h-lang">Languages</h2>
-        <p class="note">Yes Coach! is originally in English. The translations are AI-generated and may contain mistakes.</p>
+        <p class="note">Yes Coach! is written in English. The translations are made by AI and are not perfect.</p>
         <div id="lang-list" class="lang-list" role="radiogroup" aria-label="Language"></div>
         <div class="settings" id="lang-ex-row" hidden><label><input type="checkbox" id="lang-ex"> Translate exercise names</label></div>
         <div class="foot-row"><button class="skew small" type="button" id="lang-report"><span>Report a translation mistake</span></button></div>
@@ -1888,7 +1923,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
         <h2 id="h-pref">Logging</h2>
         <h3 class="lab set-sub" id="h-wunit">Weight unit</h3>
         <div id="wunit-row"></div>
-        <p class="note">Weights show and are typed in this unit. Your log is kept in kg and does not change.</p>
+        <p class="note">Weights are shown and typed in this unit. Your log stays in kg and does not change.</p>
         <h3 class="lab set-sub">While you log</h3>
         <div class="set-opts">
           <label class="set-opt"><input type="checkbox" id="set-rir"><span><b>Reps in reserve (RIR)</b><span class="note">A box on each set for how many more reps you could have done.</span></span></label>
@@ -1972,7 +2007,50 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   // a section heading with a back link on the right (Schedule maker, Edit day)
   const barHead = (title, back, onBack) => { const head = h('div', 'bar'); head.append(h('h2', '', title), backBtn(back, onBack)); return head; };
   // Open or close a panel and keep its trigger's aria-expanded in step.
-  const setOpen = (trigger, panel, on) => { panel.hidden = !on; trigger.setAttribute('aria-expanded', String(!!on)); };
+  // ---- folding open and shut: the height eases in place of a jump. The state (hidden, open) changes at once, so code that reads
+  // it sees the new value; only the look catches up. Nothing moves for people who ask for less motion.
+  const calm = () => !Element.prototype.animate || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const foldTo = (el, from, to, done) => {
+    if (el.foldAnim) el.foldAnim.cancel();
+    el.style.overflow = 'hidden'; // overflow cannot be animated: set it for the length of the fold
+    const a = el.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+    el.foldAnim = a;
+    const end = () => { if (el.foldAnim === a) { el.foldAnim = null; el.style.overflow = ''; } if (done) done(); };
+    a.onfinish = end; a.oncancel = end;
+  };
+  // a panel shown and hidden with the hidden attribute; while it closes it keeps its display, so it can shrink
+  const slide = (el, open) => {
+    if (!el) return;
+    if (calm() || el.hidden === !open || !el.isConnected) { el.hidden = !open; return; }
+    const from = el.foldAnim ? el.offsetHeight : open ? 0 : el.offsetHeight; // a fold that turns back starts where it is
+    if (el.foldAnim) el.foldAnim.cancel();
+    if (open) { el.style.removeProperty('display'); el.hidden = false; foldTo(el, from, el.offsetHeight); return; }
+    el.style.setProperty('display', getComputedStyle(el).display, 'important');
+    el.hidden = true;
+    foldTo(el, from, 0, () => { if (el.hidden) el.style.removeProperty('display'); });
+  };
+  // every <details>: open and close with the same ease (a link, button or field inside a summary keeps its own click)
+  document.addEventListener('click', (ev) => {
+    const sum = ev.target.closest('summary');
+    const det = sum && sum.parentElement;
+    if (!det || det.tagName !== 'DETAILS' || det.querySelector(':scope > summary') !== sum || ev.defaultPrevented || calm()) return;
+    if (ev.target !== sum && ev.target.closest('a, button, input, select, textarea, label') && sum.contains(ev.target.closest('a, button, input, select, textarea, label'))) return;
+    ev.preventDefault();
+    const from = det.offsetHeight;
+    if (!det.open || det.folding) {
+      det.folding = false;
+      det.open = true;
+      if (det.foldAnim) det.foldAnim.cancel();
+      foldTo(det, from, det.offsetHeight);
+      return;
+    }
+    det.open = false;
+    const to = det.offsetHeight;
+    det.open = true;
+    det.folding = true;
+    foldTo(det, from, to, () => { if (det.folding) { det.folding = false; det.open = false; } });
+  });
+  const setOpen = (trigger, panel, on) => { slide(panel, !!on); trigger.setAttribute('aria-expanded', String(!!on)); };
 
   // A boxed row where exactly one is chosen (chart metric, schedule type, appearance): the same look as the period choice in Progress. Returns the row.
   const radioTabs = (label, options, current, onPick, cls = '') => {
@@ -2088,8 +2166,8 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   const MEASURES = () => (lbsOn()
     ? [['kg:total', 'lb total (both dumbbells, bar counted)'], ['kg:per_side', 'lb per side or per arm'], ['stack:', 'Pin (numbered machine stack)'], ['bw:', 'Bodyweight reps'], ['assist:', 'Assistance in lb (lower is better)'], ['min:', 'Minutes']]
     : [['kg:total', 'kg total (both dumbbells, bar counted)'], ['kg:per_side', 'kg per side or per arm'], ['stack:', 'Pin (numbered machine stack)'], ['bw:', 'Bodyweight reps'], ['assist:', 'Assistance in kg (lower is better)'], ['min:', 'Minutes']]);
-  const PIN_NOTE_KG = 'Pin is the weight shown on a machine\'s weight stack. Pin sets count in the volume like kg.';
-  const PIN_NOTE_LB = 'Pin is the weight shown on a machine\'s weight stack. Pin sets count in the volume like lb.';
+  const PIN_NOTE_KG = 'Pin is the weight shown on a machine\'s weight stack. Pin sets add to your volume (weight x reps) like kg.';
+  const PIN_NOTE_LB = 'Pin is the weight shown on a machine\'s weight stack. Pin sets add to your volume (weight x reps) like lb.';
   const measureName = (v) => (MEASURES().find((m) => m[0] === v) || [v, v])[1];
   const measureOf = (e) => (e.unit || 'kg') + ':' + (!e.unit || e.unit === 'kg' ? (e.load_basis === 'per_side' ? 'per_side' : 'total') : '');
   // change how an exercise is measured, for every day that uses it; logged sets keep their numbers and Progress starts a new trend
@@ -3024,6 +3102,11 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   };
   $('#hm-install').addEventListener('click', installButton);
   $('#hm-claude').addEventListener('click', claudeButton);
+  // the comparison on a phone: one paid app at a time next to Yes Coach!
+  document.querySelectorAll('.hm-vs .seg-b').forEach((b, i, all) => b.addEventListener('click', () => {
+    all.forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    $('.hm-cmp table').dataset.vs = b.dataset.vs;
+  }));
   $('#hm-ticket').addEventListener('click', () => { setView('feedback'); window.scrollTo({ top: 0 }); });
 
   const renderHome = () => {
@@ -4261,7 +4344,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
           out.append(h('p', 'pl-txt', 'Each side:'), side, h('p', 'note', bar + ' ' + u + ' bar + 2 × ' + num((r.total - bar) / 2) + ' ' + u + ' = ' + num(r.total) + ' ' + u + '.'));
           return;
         }
-        out.append(h('p', 'pl-txt', 'Cannot build ' + num(t) + ' ' + u + ' with your plates. Nearest loads:'));
+        out.append(h('p', 'pl-txt', 'Your plates cannot make ' + num(t) + ' ' + u + '. Nearest weights:'));
         const near = h('div', 'pl-near');
         [r.lower, r.upper].filter(Boolean).forEach((c) => {
           const b = btn('skew small', 'Use ' + num(c.total) + ' ' + u);
@@ -4497,16 +4580,27 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     const ctl = h('div', 'ex-ctl');
     const exMenu = h('div', 'pw-menu ex-menu');
     exMenu.hidden = true;
-    const exMenuBtn = plainBtn('icon boxed ex-menu-btn', '…', 'More for ' + ex.name, () => { exMenu.hidden = !exMenu.hidden; exMenuBtn.setAttribute('aria-expanded', String(!exMenu.hidden)); });
+    // a small dropdown over the card: it opens with a short fade and closes on a tap elsewhere or Escape
+    const away = (ev) => { if (!ctl.contains(ev.target)) menuOpen(false); };
+    const esc = (ev) => { if (ev.key === 'Escape') { menuOpen(false); exMenuBtn.focus(); } };
+    const menuOpen = (open) => {
+      if (open === !exMenu.hidden) return;
+      exMenu.hidden = !open;
+      exMenuBtn.setAttribute('aria-expanded', String(open));
+      document[open ? 'addEventListener' : 'removeEventListener']('pointerdown', away, true);
+      document[open ? 'addEventListener' : 'removeEventListener']('keydown', esc, true);
+      if (open && !calm()) exMenu.animate([{ opacity: 0, transform: 'translateY(-0.375rem)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+    };
+    const exMenuBtn = plainBtn('icon boxed ex-menu-btn', '…', 'More for ' + ex.name, () => menuOpen(exMenu.hidden));
     exMenuBtn.setAttribute('aria-expanded', 'false');
     [['ex-up', 'Move up', -1], ['ex-down', 'Move down', 1]].forEach(([cls, label, dir]) => {
-      const mb = plainBtn('pw-mi ' + cls, label, null, () => { exMenu.hidden = true; exMenuBtn.setAttribute('aria-expanded', 'false'); moveItem(item, dir); });
+      const mb = plainBtn('pw-mi ' + cls, label, null, () => { menuOpen(false); moveItem(item, dir); });
       mb.disabled = dir < 0 ? pos === 0 : pos === count - 1;
       exMenu.append(mb);
     });
-    const xb = plainBtn('pw-mi danger ex-x', 'Remove from today', null, () => { exMenu.hidden = true; exMenuBtn.setAttribute('aria-expanded', 'false'); });
+    const xb = plainBtn('pw-mi danger ex-x', 'Remove from today', null, () => menuOpen(false));
     exMenu.append(xb);
-    ctl.append(exMenuBtn);
+    ctl.append(exMenuBtn, exMenu);
     xb.setAttribute('aria-expanded', 'false');
     const rmBox = h('div', 'confirm ex-rm');
     rmBox.hidden = true;
@@ -4537,7 +4631,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       rmBox.go.focus();
     });
     wrap.append(ctl);
-    head.after(exMenu, rmBox, rpk); // under the title, above the Target / Last time block
+    head.after(rmBox, rpk); // under the title, above the Target / Last time block
     // your own note for this exercise (seat, grip, position): it stays with the exercise, open, every time you do it
     wrap.append(buildStick(item.ex, ex));
     const ln = lastNoteFor(item.ex);
@@ -4576,13 +4670,15 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     for (let i = 1; i <= n; i += 1) sets.append(buildSet(item, i, unit));
     // − and + by the exercise's weight step, under the next set to do (kg, pin and assistance rows)
     if (unit !== 'min' && unit !== 'bw') {
-      const ws = h('div', 'wstep');
+      const ws = h('div', 'wstep' + (showRir() ? ' rir' : ''));
       ws.hidden = true;
+      const pair = h('div', 'wstep-pair');
+      ws.append(pair);
       [['-', 'wstep-dn'], ['+', 'wstep-up']].forEach(([sign, cls]) => {
         const b = btn('skew small ' + cls, '');
         b.addEventListener('mousedown', (ev) => ev.preventDefault()); // a focused field keeps its keyboard
         b.addEventListener('click', () => bumpLoad(item, sign === '+' ? 1 : -1));
-        ws.append(b);
+        pair.append(b);
       });
       sets.append(ws);
     }
@@ -6165,7 +6261,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   };
 
   const METRICS = {
-    est: { name: 'Estimated strength', note: 'Estimated one-rep max (Epley) from your best set each workout, so more reps at the same load score higher. It is not a weight you lifted.', top: (p) => p.est },
+    est: { name: 'Estimated strength', note: 'A guess at the heaviest weight you could lift once (Epley formula), worked out from your best set each workout. More reps at the same weight score higher. It is not a weight you lifted.', top: (p) => p.est },
     load: { name: 'Heaviest set', top: (p) => p.heavyLoad, label: (p) => p.heavyLabel },
     reps: { name: 'Most reps', top: (p) => p.reps },
     assist: { name: 'Assistance', note: 'Lower is better.', top: (p) => p.load, lower: true },
@@ -6942,7 +7038,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       (cal ? [GOAL_WHY[sg.goal] || GOAL_WHY[''],
         'It starts from your age, height and weight (the Mifflin-St Jeor formula), plus ' + plural(sg.days, 'training day') + ' a week' + (sg.guessDays ? ' (a guess: add yours in About you)' : '') + (sg.guessLife ? ' and little daily walking (a guess: add yours in About you)' : '') + '.',
         sg.guessSex ? 'With sex left blank, it uses the average of the female and male formulas.' : '',
-        'It is an estimate. Try it for two or three weeks, then adjust by about 150 kcal if needed.',
+        'It is an estimate. Try it for two or three weeks, then move it up or down by about 150 kcal.',
         'It never suggests eating less than your body uses at rest.',
       ] : [
         'About ' + num(Math.round((sg.protein / Number(profile().weight_kg)) * 10) / 10) + ' g of protein per kg of body weight a day' + ({ lose: ': higher while losing weight, to keep your muscle.', muscle: ': enough to build muscle.', both: ': extra, so muscle can grow while you lose fat.' }[sg.goal] || '. Pick a goal in Settings, About you, to tailor it.'),
@@ -7546,8 +7642,8 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     };
     const macro = [['p', '#fd-p'], ['c', '#fd-c'], ['f', '#fd-f']].find(([k]) => Number.isNaN(v[k]) || v[k] < 0 || v[k] > 100);
     if (macro) { fail(MACRO_ERR[macro[0]][u], macro[1]); return; }
-    if (v.p + v.c + v.f > 105) { fail('Protein, carbs and fat together cannot be more than 100 g in 100 ' + u + '.', '#fd-p'); return; }
-    if (Number.isNaN(v.kcal) || (v.kcal != null && v.kcal > 900)) { fail('Calories per 100 ' + u + ' must be a number up to 900.', '#fd-kcal'); return; }
+    if (v.p + v.c + v.f > 105) { fail('Protein, carbs and fat add up to more than 100 g per 100 ' + u + '.', '#fd-p'); return; }
+    if (Number.isNaN(v.kcal) || (v.kcal != null && v.kcal > 900)) { fail('Enter calories per 100 ' + u + ' as a number up to 900.', '#fd-kcal'); return; }
     if (v.kcal == null) { if (showCal()) { fail('Fill in the calories (kcal) per 100 ' + u + '.', '#fd-kcal'); return; } v.kcal = Math.round(4 * v.p + 4 * v.c + 9 * v.f); } // hidden calories: worked out from the macros
     msg.textContent = '';
     const id = 'own-' + slug;
@@ -8001,7 +8097,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     const vals = { kcal: fnum($('#fd-kcal').value), p: fnum($('#fd-p').value), c: fnum($('#fd-c').value), f: fnum($('#fd-f').value) };
     if (!name) { msg.textContent = 'Give it a name.'; $('#fd-own-name').focus(); return; }
     if (!showCal() && !FD.pick) vals.kcal = null;
-    if (showCal() && vals.kcal != null && Number.isNaN(vals.kcal)) { msg.textContent = 'Calories (kcal) must be a number.'; $('#fd-nums').hidden = false; $('#fd-kcal').focus(); return; }
+    if (showCal() && vals.kcal != null && Number.isNaN(vals.kcal)) { msg.textContent = 'Enter calories (kcal) as a number.'; $('#fd-nums').hidden = false; $('#fd-kcal').focus(); return; }
     // a rough entry is fine: calories or protein, either one
     if (showCal() && vals.kcal == null && (vals.p == null || Number.isNaN(vals.p))) { msg.textContent = 'Fill in calories (kcal) or protein.'; $('#fd-nums').hidden = false; $('#fd-kcal').focus(); return; }
     const bad = [['p', '#fd-p'], ['c', '#fd-c'], ['f', '#fd-f']].find(([k]) => Number.isNaN(vals[k]));
@@ -8445,7 +8541,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       format: 'FitNotes CSV, one row per set: Date, Exercise, Category (the body part), a weight column with its unit in the header (for example "Weight (kgs)" or "Weight (lbs)"), Reps, Distance, Distance Unit, Time and Comment. Sets of one exercise on one date are listed in order.' },
     fitbod: { name: 'Fitbod', how: 'In Fitbod: look for Export workout data in the settings or the log, choose CSV, then choose the file here.', test: (h) => h.includes('iswarmup'),
       format: 'Fitbod CSV, one row per set: Date, Exercise, Reps, a weight column (kg or lbs), Duration, Distance, Incline, Resistance, isWarmup, Note and multiplier. isWarmup true marks a warm-up. A multiplier of 2 means the weight is per dumbbell and two were used.' },
-    jefit: { name: 'JEFIT', how: 'JEFIT offers a CSV export of your logs, usually from the website or the app settings. Choose that file here.', test: (h, t) => /^#{3}/m.test(t.slice(0, 2000)) && /jefit|mylogs|exercise/i.test(t.slice(0, 2000)),
+    jefit: { name: 'JEFIT', how: 'Export your logs from JEFIT as a CSV, from the website or the app settings. Then choose the file here.', test: (h, t) => /^#{3}/m.test(t.slice(0, 2000)) && /jefit|mylogs|exercise/i.test(t.slice(0, 2000)),
       format: 'JEFIT CSV with several sections, each starting with a line like "### SECTION NAME ###". The exercise log section lists the date, the exercise and its sets written as weight x reps (for example "60x8,60x8,62.5x6"). Weight is in the unit set in JEFIT; ask me if it is unclear.' },
     other: { name: 'Another app or a spreadsheet', how: 'Export whatever your app offers (CSV works best), or paste your notes.',
       format: 'Unknown format. Work out the columns from the header or the text, and ask me about any unit or column you are not sure of before you write anything.' },
@@ -9067,7 +9163,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
           const w0 = st && st.best && !noLoad(l) && /^\d/.test(it.reps) && !/\bs\b/.test(it.reps) ? Math.max(0, st.best / (1 + (planReps(it.reps) + 2) / 30)) : null;
           const target = w0 == null ? '' : lbsOn() && isMass(libUnit(l)) ? kgText(onGrid(w0 / LB, lbGrid({ unit: libUnit(l), equipment: l.equipment }), 0) * LB) : String(Math.round(w0 / 2.5) * 2.5);
           return { ex: id, sets: it.sets, reps: it.reps, target, rest_s: it.rest_s,
-            note: it.role !== 'cardio' && !target && !noLoad(l) ? 'First time: pick a weight you could lift 2 or 3 more times than the reps.' : null };
+            note: it.role !== 'cardio' && !target && !noLoad(l) ? 'First time: pick a weight where you could do 2 or 3 more reps.' : null };
         });
         return { name: d.name, kind: d.kind, focus: d.focus, items };
       }),
@@ -9209,7 +9305,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     unavailable: 'Claude is not available here. Open Yes Coach while signed in to claude.ai, or copy and paste instead.',
     prompt_too_large: 'Your history is too large to send at once. Copy and paste instead, and attach the file.',
   };
-  const coachError = (e) => COACH_ERRORS[e && e.code] || (['sampling_disabled', 'not_declared', 'session_expired'].includes(e && e.code) ? COACH_ERRORS.unavailable : e && e.code === 'empty_plan' ? 'Claude answered, but not with a plan Yes Coach can use. Try again.' : e instanceof SyntaxError ? 'Claude answered, but not in the shape Yes Coach needs. Try again.' : 'Claude did not answer. Try again.');
+  const coachError = (e) => COACH_ERRORS[e && e.code] || (['sampling_disabled', 'not_declared', 'session_expired'].includes(e && e.code) ? COACH_ERRORS.unavailable : e && e.code === 'empty_plan' ? 'Claude answered, but not with a plan Yes Coach can use. Try again.' : e instanceof SyntaxError ? 'Claude answered, but Yes Coach could not read it. Try again.' : 'Claude did not answer. Try again.');
   // the setup's answers so far, on this device, so a reload or a switch to another app does not lose them
   const DRAFT = 'yc-wiz-draft';
   const ANSWER_KEY = 'yc-wiz-answer';
@@ -9754,7 +9850,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
         if (isNew && l && l.desc) li.append(h('span', 'note wz-desc', l.desc));
         ul.append(li);
       });
-      head.addEventListener('click', () => { W.openDays[di] = !W.openDays[di]; ul.hidden = !W.openDays[di]; head.setAttribute('aria-expanded', String(!!W.openDays[di])); });
+      head.addEventListener('click', () => { W.openDays[di] = !W.openDays[di]; slide(ul, !!W.openDays[di]); head.setAttribute('aria-expanded', String(!!W.openDays[di])); });
       it.append(head, ul);
       list.append(it);
     });
@@ -10778,7 +10874,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
         });
         const row = h('div', 'foot-row');
         row.append(bCopy, newB, stopB);
-        finish(text('Your calendar link', 'lab'), link, text('It updates when you change your plan; your calendar app checks every few hours. Anyone with the link can see your planned workouts.'), row, ask, bOpen, goBack('home'));
+        finish(text('Your calendar link', 'lab'), link, text('It updates when you change your plan, and your calendar app checks every few hours. Anyone with the link can see your planned workouts.'), row, ask, bOpen, goBack('home'));
         return;
       }
       step = 'home';
@@ -11564,7 +11660,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       tog.setAttribute('aria-controls', body.id);
       tog.append(h('span', '', h2.textContent), h('span', 'p-caret'));
       tog.lastChild.setAttribute('aria-hidden', 'true');
-      tog.addEventListener('click', () => { const open = body.hidden; body.hidden = !open; tog.setAttribute('aria-expanded', String(open)); if (open) enter(body); });
+      tog.addEventListener('click', () => { const open = body.hidden; slide(body, open); tog.setAttribute('aria-expanded', String(open)); });
       h2.replaceChildren(tog);
       sec.classList.add('fold');
       sec.append(body);
@@ -12107,7 +12203,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       row.append(dis);
       return row;
     });
-    if ([...groups.values()].some((l) => l.length > 1)) rows.push(h('p', 'note', 'Each time you connect an app again it adds another connection. The newest is the one in use; remove the old ones.'));
+    if ([...groups.values()].some((l) => l.length > 1)) rows.push(h('p', 'note', 'Each time you connect an app again, it adds another connection. The newest is the one in use. You can remove the old ones.'));
     box.replaceChildren(...rows);
   };
   // light, dark, or auto (no attribute: the page follows the device); saved on this device
