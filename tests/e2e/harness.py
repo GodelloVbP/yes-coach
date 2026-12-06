@@ -1,11 +1,9 @@
 """Shared pieces of the end-to-end tests: the real built app in headless Chrome with Supabase faked in memory."""
-import json, base64, subprocess, time, uuid, datetime, urllib.parse, sys
+import json, base64, subprocess, time, uuid, datetime, urllib.parse, sys, contextlib, pathlib, os
 from playwright.sync_api import sync_playwright
 import cover
 
-import pathlib
 REPO = str(pathlib.Path(__file__).resolve().parents[2])
-import os
 PORT = int(os.environ.get('YC_PORT', '8765'))  # the runner gives every parallel test file a port of its own
 BASE = 'http://localhost:%d/index.html' % PORT
 SUPA = 'https://qazvzhhoalkyyasakphs.supabase.co'
@@ -180,6 +178,7 @@ def done():
     if os.environ.get('YC_PROFILE'): print('PROFILE wall %.1fs, %d sessions, browser start-up %.1fs, app boot per session %.1fs in total (the Train click %.1fs of it), fixed sleeps %.1fs' % (time.time() - _prof['start'], _prof['sessions'], _prof['launch'], _prof.get('boot', 0.0), _prof.get('train', 0.0), _prof['sleep']), file=sys.stderr)
     raise SystemExit(1 if _tally['failed'] else 0)
 def until(fn, secs=8):
+    """Poll fn every 100 ms (through Playwright, so the fake server keeps answering) until it is truthy; False after secs."""
     end = time.time() + secs
     while time.time() < end:
         try:
@@ -187,7 +186,9 @@ def until(fn, secs=8):
         except Exception: pass
         PAGE['p'].wait_for_timeout(100)
     return False
-def vis(page, sel): return page.is_visible(sel)
+def vis(page, sel):
+    """Whether the element is visible now."""
+    return page.is_visible(sel)
 
 EXTERNAL = []  # every request that tried to leave localhost and the Supabase stand-in
 
@@ -214,7 +215,7 @@ _SHARD = tuple(int(x) for x in os.environ['YC_SHARD'].split('/')) if os.environ.
 _calls = [0]
 
 def serve():
-    """The static server for the app on PORT, ready as soon as it answers (the tests used to sleep a second for it)."""
+    """The static server for the app on PORT, ready as soon as it answers."""
     import socket
     p = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '--directory', REPO], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     end = time.time() + 8
@@ -229,7 +230,7 @@ def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, l
     if _SHARD and k % _SHARD[1] != _SHARD[0]: return []
     _t = time.time()
     br = _browser(pw)
-    ctx = br.new_context(**({'reduced_motion': 'reduce'} if os.environ.get('YC_MOTION') == 'reduce' else {}), device_scale_factor=float(__import__('os').environ.get('DSF', '1')), viewport={'width': width, 'height': 900}, permissions=['clipboard-read', 'clipboard-write'], bypass_csp=not csp, **({'user_agent': ua} if ua else {}))
+    ctx = br.new_context(**({'reduced_motion': 'reduce'} if os.environ.get('YC_MOTION') == 'reduce' else {}), device_scale_factor=float(os.environ.get('DSF', '1')), viewport={'width': width, 'height': 900}, permissions=['clipboard-read', 'clipboard-write'], bypass_csp=not csp, **({'user_agent': ua} if ua else {}))
     sess = {'access_token': jwt(uid), 'token_type': 'bearer', 'expires_in': 3600, 'expires_at': 4102444800, 'refresh_token': 'r',
             'user': {'id': uid, 'email': EMAILS[uid], 'aud': 'authenticated', 'role': 'authenticated'}}
     ctx.add_init_script("localStorage.setItem('sb-qazvzhhoalkyyasakphs-auth-token', %s)" % json.dumps(json.dumps(sess)))
@@ -274,5 +275,119 @@ def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, l
             except Exception: pass
         ctx.close()
     return errors
+
+
+# ---- helpers shared by the test files: dates, seeding the fake backend, reading what it stored, driving the page
+
+TODAY = datetime.date.today().isoformat()
+WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+WEEKDAY = WEEKDAYS[datetime.date.today().weekday()]
+
+def days_ago(n):
+    """The date n days before today as 'YYYY-MM-DD' (a negative n is in the future)."""
+    return (datetime.date.today() - datetime.timedelta(days=n)).isoformat()
+
+def weekday_in(n=0):
+    """The weekday abbreviation ('Mon'...) n days from today."""
+    return WEEKDAYS[(datetime.date.today().weekday() + n) % 7]
+
+def seed_doc(be, path, data):
+    """Add one document to the fake backend and return its data."""
+    be.docs.append({'path': path, 'data': data})
+    return data
+
+def seed_root(be, **more):
+    """The account's root doc 'yc', past the intro; keyword arguments are more top-level fields (settings=..., schedule=...)."""
+    return seed_doc(be, 'yc', dict({'app': 'yes-coach', 'schema': 1, 'intro_seen': True}, **more))
+
+def seed_exercise(be, id, name, group='Chest', unit='kg', **more):
+    """A strength exercise doc 'yc/exercises/<id>'; keyword arguments add or override fields (category='cardio', plates=True)."""
+    return seed_doc(be, 'yc/exercises/' + id, dict({'name': name, 'group': group, 'category': 'strength', 'unit': unit, 'better': 'higher'}, **more))
+
+def item(ex, order=1, sets=3, reps='8', target_at=TODAY, rest_s=90, **more):
+    """One exercise line of a template (training day)."""
+    return dict({'ex': ex, 'order': order, 'sets': sets, 'reps': reps, 'target': '', 'target_at': target_at, 'rest_s': rest_s, 'note': None}, **more)
+
+def seed_template(be, id, name, items, order=1, kind='Push', focus='Chest', weekday=None, **more):
+    """A training day doc 'yc/templates/<id>'; the weekday field is left out unless given."""
+    data = {'name': name, 'order': order, 'kind': kind, 'focus': focus}
+    if weekday is not None: data['weekday'] = weekday
+    return seed_doc(be, 'yc/templates/' + id, dict(data, items=list(items), **more))
+
+def seed_push_day(be, sets=(3, 2, 2)):
+    """Bench press, Row and Curl, and a 'Push day' (id 'push') with them, planned for today's weekday."""
+    for ex, nm, g in (('bench', 'Bench press', 'Chest'), ('row', 'Row', 'Back'), ('curl', 'Curl', 'Arms')):
+        seed_exercise(be, ex, nm, g)
+    seed_template(be, 'push', 'Push day', [item(ex, i + 1, n) for i, (ex, n) in enumerate(zip(('bench', 'row', 'curl'), sets))], weekday=WEEKDAY)
+
+def work_set(ex, n, reps=8, load=60, **more):
+    """One finished work set as a session stores it (the caller keys it 'bench_1')."""
+    return dict({'ex': ex, 'n': n, 'kind': 'work', 'reps': reps, 'load': load, 'done': True, 'at': n}, **more)
+
+def seed_session(be, date, sets, template='push', **more):
+    """A session doc 'yc/sessions/<date>'; sets maps keys like 'bench_1' to work_set() dicts."""
+    return seed_doc(be, 'yc/sessions/' + date, dict({'date': date, 'template': template, 'sets': sets}, **more))
+
+def seed_food(be, date, entries):
+    """A food day doc 'yc/food/<date>'; entries maps an id to the entry dict."""
+    return seed_doc(be, 'yc/food/' + date, {'date': date, 'entries': entries})
+
+def doc(be, path):
+    """The data of the stored doc at path, or None."""
+    return next((d['data'] for d in be.docs if d['path'] == path), None)
+
+def root_data(be):
+    """The data of the root doc 'yc' as the app stored it."""
+    return doc(be, 'yc') or {}
+
+def docs_under(be, prefix):
+    """Every stored doc whose path starts with prefix ('yc/templates/')."""
+    return [d for d in be.docs if d['path'].startswith(prefix)]
+
+def stored_set(be, key, date=TODAY):
+    """The stored set with this key ('bench_1') in the session of that date, or {}."""
+    return ((doc(be, 'yc/sessions/' + date) or {}).get('sets') or {}).get(key) or {}
+
+def food_entries(be, date=TODAY):
+    """The food entries stored for that date, without the deleted (None) ones."""
+    return [e for e in ((doc(be, 'yc/food/' + date) or {}).get('entries') or {}).values() if e]
+
+def start_workout(page, ex='bench', button='#btn-start', settle=300, ready=None):
+    """Open the app, tap the start button (a selector) and wait for the first load field of ex (or for the selector ready) to be there."""
+    page.goto(BASE); page.wait_for_selector(button, timeout=8000); page.click(button)
+    if ready: page.wait_for_selector(ready, state='attached')
+    else: page.wait_for_selector('#f-%s_1-load' % ex, state='visible')
+    if settle: page.wait_for_timeout(settle)
+
+def tick(page, key):
+    """Tap the tick of the set with this key ('bench_1')."""
+    page.locator('.set:has(#f-%s-load) .set-tick' % key).click()
+
+def log_set(page, key, load, reps):
+    """Fill load and reps of a set and tick it."""
+    page.fill('#f-%s-load' % key, str(load)); page.fill('#f-%s-reps' % key, str(reps)); tick(page, key)
+
+def open_tab(page, tab):
+    """Go to a tab; feedback and exercises sit behind Settings."""
+    if tab in ('feedback', 'exercises'):
+        page.click('#tab-settings'); page.click('#more-' + tab)
+    else: page.click('#tab-' + tab)
+
+def session_ok(pw, be, scenario, label='', uid=ALICE, **kw):
+    """Run a scenario in a session and check that the page raised no errors, named 'no page errors (label)'."""
+    errs = session(pw, be, uid, scenario, **kw)
+    check('no page errors' + (' (%s)' % label if label else ''), not errs, errs)
+
+def no_outside_requests():
+    """Check that nothing tried to leave localhost and the Supabase stand-in."""
+    check('no outside requests', not EXTERNAL, EXTERNAL)
+
+@contextlib.contextmanager
+def browse():
+    """The static server and Playwright of a test file: `with browse() as pw:` replaces serve(), try/finally and sync_playwright()."""
+    server = serve()
+    try:
+        with sync_playwright() as pw: yield pw
+    finally: server.terminate()
 
 

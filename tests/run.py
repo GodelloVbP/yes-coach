@@ -26,8 +26,8 @@ SHARD_SECONDS = 12   # a long file is split over workers so that each part takes
 MAX_SHARDS = 4
 OK = re.compile(r'^(passed|\d+ .*passed)', re.M)
 
-def sh(*cmd, cwd=ROOT, check=False):
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, check=check)
+def sh(*cmd, cwd=ROOT):
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
 
 def h(line): return hashlib.sha1(line.encode()).hexdigest()[:8]
 def sha(path): return hashlib.sha1(pathlib.Path(path).read_bytes()).hexdigest()[:10]
@@ -153,7 +153,7 @@ def i18n_tests(base, f, m):
     return out
 
 def select(base, m, names):
-    """-> ({test: reason}, notes)"""
+    """-> ({test: reason}, notes, {test: how closely the change belongs to it})"""
     sel, notes = {}, []
     score = {}  # how closely a change belongs to a test: 1 / (the number of tests that ran the line), summed
     def add(ts, why, w=0.0):
@@ -163,7 +163,7 @@ def select(base, m, names):
     files = changed_files(base)
     # a rebuild alone rewrites the timestamp and the script hash in the security header: that is not a change
     files = [f for f in files if not (f in m['index'] and f.endswith('.html') and not any(lines_of(hk['rm'] + hk['add']) for hk in hunks(base, f)))]
-    live = {n for n in names}
+    live = set(names)
     total = max(1, len(m['tests']))
     for n, deps in STATIC.items():  # tests the map has no coverage for follow the files they are about
         if n in live and any(re.match(d, f) for f in files for d in deps): add({n}, 'about a file that changed', 1.0)
@@ -262,7 +262,6 @@ def main():
             t = m['tests'].get(n)
             if t is None: sel.setdefault(n, 'not in the map yet')
             elif t['sha'] != sha(E2E / (n + '.py')): sel.setdefault(n, 'the test changed since the map')
-
         reasons = sel
     chosen = [n for n in names if n in reasons]
     skipped = []
@@ -275,7 +274,7 @@ def main():
             keep.append(n); used += est
         chosen = keep
     chosen.sort(key=lambda n: -m['tests'].get(n, {}).get('dur', 30))  # the long ones first
-    print('base %s, map from %s%s' % (a.base, m.get('commit') or 'nothing', ''))
+    print('base %s, map from %s' % (a.base, m.get('commit') or 'nothing'))
     print('e2e: %d of %d tests' % (len(chosen), len(names)))
     why = {}
     for n in chosen: why.setdefault(reasons[n], []).append(n)
@@ -309,13 +308,13 @@ def main():
     for n in [x for x in bad if not x.startswith('node:')]:
         r = run_e2e(n, free_port(), cover)
         print('%s %s alone (%.0fs)' % ('ok  ' if r['ok'] else 'FAIL', n, r['dur']))
+        results[n] = r
         if r['ok']:
             if any(p['shard'] for p in parts[n]):
                 print('  (it failed split and passed whole: not split from now on)')
                 m.setdefault('noshard', []).append(n)
             else: print('  (it failed alongside the others and passed alone: a timing flake)')
-            bad.remove(n); results[n] = r
-        else: results[n] = r
+            bad.remove(n)
     for n in bad:
         r = results.get(n)
         if r: print('--- %s\n%s' % (n, '\n'.join([l for l in r['out'].split('\n') if l.startswith(('FAIL', 'PAGE ERRORS')) or 'Error' in l or 'Traceback' in l][:12])))
