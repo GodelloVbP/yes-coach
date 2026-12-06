@@ -4710,32 +4710,41 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     const warm = btn('skew small ex-warm', '+ Warm-up');
     warm.addEventListener('click', () => { if (warmRows(item).length) removeWarmups(item); else if (addWarmups(item)) { renderItems(); paintSession(); } });
     acts.append(more, warm, less, noteBtn);
-    // minutes <-> kg: one tap to the other, for every day using this exercise (the Plan editor has the finer choices)
-    const toV = unit === 'min' ? 'kg:total' : 'min:';
-    const msBtn = btn('skew small ex-measure', unit === 'min' ? (lbsOn() ? 'Switch to lb' : 'Switch to kg') : 'Switch to minutes');
-    msBtn.setAttribute('aria-expanded', 'false');
-    const msBox = h('div', 'confirm ex-ms');
-    msBox.hidden = true;
-    msBtn.addEventListener('click', () => {
-      if (!msBox.hidden) { setOpen(msBtn, msBox, false); return; }
-      const doc = S.sessions[SID()];
-      if (doc && Object.values(doc.sets || {}).some((st) => st && st.ex === item.ex && !st.removed && isDone(st))) {
-        showToast('Untick today\'s sets of ' + ex.name + ' first.', null);
-        return;
-      }
-      confirmBox({
-        label: 'Confirm measure change',
-        text: 'Measure ' + ex.name + ' in ' + measureName(toV).toLowerCase() + ' instead of ' + measureName(measureOf(ex)).toLowerCase() + '? This changes every workout that uses it. Logged sets keep their numbers and Progress starts a new trend. Plan reps and target stay until you edit them.',
-        yes: 'Switch', keep: 'Keep',
-        onYes: () => { applyMeasure(item.ex, toV).then(() => { renderItems(); paintSession(); }).catch(() => showToast('Not saved. Check your connection.', null)); },
-        onKeep: () => { setOpen(msBtn, msBox, false); msBtn.focus(); },
-      }, msBox);
-      setOpen(msBtn, msBox, true);
-      msBox.go.focus();
-    });
+    // one tap to another measure, for every day using this exercise (the Plan editor has the finer choices):
+    // minutes <-> kg, and kg <-> pin for machines and cables (kg is the default; pin is the number on the stack)
+    const measureSwitch = (toV, label, cls) => {
+      const b = btn('skew small ' + cls, label);
+      b.setAttribute('aria-expanded', 'false');
+      const box = h('div', 'confirm ' + cls + '-box');
+      box.hidden = true;
+      b.addEventListener('click', () => {
+        if (!box.hidden) { setOpen(b, box, false); return; }
+        const doc = S.sessions[SID()];
+        if (doc && Object.values(doc.sets || {}).some((st) => st && st.ex === item.ex && !st.removed && isDone(st))) {
+          showToast('Untick today\'s sets of ' + ex.name + ' first.', null);
+          return;
+        }
+        confirmBox({
+          label: 'Confirm measure change',
+          text: 'Measure ' + ex.name + ' in ' + measureName(toV).toLowerCase() + ' instead of ' + measureName(measureOf(ex)).toLowerCase() + '? This changes every workout that uses it. Logged sets keep their numbers and Progress starts a new trend. Plan reps and target stay until you edit them.',
+          yes: 'Switch', keep: 'Keep',
+          onYes: () => { applyMeasure(item.ex, toV).then(() => { renderItems(); paintSession(); }).catch(() => showToast('Not saved. Check your connection.', null)); },
+          onKeep: () => { setOpen(b, box, false); b.focus(); },
+        }, box);
+        setOpen(b, box, true);
+        box.go.focus();
+      });
+      return [b, box];
+    };
+    const [msBtn, msBox] = measureSwitch(unit === 'min' ? 'kg:total' : 'min:', unit === 'min' ? (lbsOn() ? 'Switch to lb' : 'Switch to kg') : 'Switch to minutes', 'ex-measure');
+    msBox.classList.add('ex-ms');
+    const lbr = libOfEx(item.ex);
+    const pinOk = unit === 'stack' || (measureOf(ex) === 'kg:total' && !isBarbell(item.ex) && (!lbr || /machine|cable|pec deck|leg press|smith/i.test(lbr.equipment || '')));
+    const [pinBtn, pinBox] = pinOk ? measureSwitch(unit === 'stack' ? 'kg:total' : 'stack:', unit === 'stack' ? (lbsOn() ? 'Use lb instead' : 'Use kg instead') : 'Use pin instead', 'ex-pin') : [null, null];
     const moreBox = h('div', 'ex-more');
     moreBox.hidden = true;
     moreBox.append(msBtn);
+    if (pinBtn) moreBox.append(pinBtn);
     // one tap to log the reverse-grip version of this exercise right below it
     const rid = reverseOf(item.ex);
     if (rid && !sessionItems().some((i) => i.ex === rid)) {
@@ -4764,9 +4773,10 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     // rarely used, and they change data for every workout: behind one More
     const moreBtn = btn('skew small ex-more-btn', 'More');
     moreBtn.setAttribute('aria-expanded', 'false');
-    moreBtn.addEventListener('click', () => { const on = moreBox.hidden; setOpen(moreBtn, moreBox, on); if (!on) { msBox.hidden = true; msBtn.setAttribute('aria-expanded', 'false'); } });
+    moreBtn.addEventListener('click', () => { const on = moreBox.hidden; setOpen(moreBtn, moreBox, on); if (!on) [[msBtn, msBox], [pinBtn, pinBox]].forEach(([b, x]) => { if (x) { x.hidden = true; b.setAttribute('aria-expanded', 'false'); } }); });
     acts.append(moreBtn);
     wrap.append(acts, notePick, moreBox, msBox);
+    if (pinBox) wrap.append(pinBox);
     if (plBox) wrap.append(plBox);
     const nb = buildNote(item.ex, ex.name, false);
     const pickThis = btn('skew small', 'This workout', 'Note about ' + ex.name + ', this workout only');
@@ -5671,7 +5681,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   // a picker row is either one of your own exercises ('ex:<id>') or a library one, which is created on first use
   const resolveExercise = (r) => (r.id.indexOf('ex:') === 0 ? Promise.resolve(r.id.slice(3)) : ensureExercise(r));
   // how a library exercise is counted when it is first created: machines and cables by pin, the rest by weight
-  const libUnit = (lib) => { const eq = lib.equipment.toLowerCase(); return lib.unit ? lib.unit : /assisted dip/.test(eq) ? 'assist' : /machine|cable|pec deck|leg press/.test(eq) ? 'stack' : /bodyweight|^bar$/.test(eq) ? 'bw' : 'kg'; };
+  const libUnit = (lib) => { const eq = lib.equipment.toLowerCase(); return lib.unit ? lib.unit : /assisted dip/.test(eq) ? 'assist' : /bodyweight|^bar$/.test(eq) ? 'bw' : 'kg'; };
   const ensureExercise = (lib) => {
     const found = Object.entries(S.exercises).find(([, e]) => e.library_id === lib.id || nameKey(e.name) === nameKey(lib.name));
     if (found) return Promise.resolve(found[0]);
@@ -9183,9 +9193,8 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       const found = libMatch(name) || mapping[name];
       if (own.has(nameKey(name))) ids[name] = own.get(nameKey(name));
       else if (found) {
-        // the file holds kg, also for a machine, so a new exercise is counted in kg and the history keeps its numbers
-        const lib = LIB_BY_ID.get(found);
-        ids[name] = await ensureExercise(Object.assign({}, lib, loaded && libUnit(lib) === 'stack' ? { unit: 'kg' } : {}));
+        // the file holds kg, and machines are counted in kg too, so the history keeps its numbers
+        ids[name] = await ensureExercise(Object.assign({}, LIB_BY_ID.get(found)));
         // an exercise of yours that has no logged sets yet (a plan made before the import) is switched too: nothing is lost, and the history shows as Previous
         const have = S.exercises[ids[name]];
         if (loaded && have && have.unit === 'stack' && !hasLogged(ids[name])) await putExercise(ids[name], Object.assign({}, have, { unit: 'kg', load_basis: 'total' }));
