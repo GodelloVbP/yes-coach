@@ -1,0 +1,30 @@
+{
+ "First time: pick a weight where you could do 2 or 3 more reps.": {
+  "nl": "Eerste keer: kies een gewicht waarmee je nog 2 of 3 herhalingen zou kunnen doen.",
+  "es": "Primera vez: elige un peso con el que podrías hacer 2 o 3 repeticiones más.",
+  "de": "Beim ersten Mal: Wähle ein Gewicht, mit dem du noch 2 oder 3 Wiederholungen schaffen würdest.",
+  "fr": "Première fois : choisis une charge avec laquelle tu pourrais faire 2 ou 3 répétitions de plus.",
+  "it": "Prima volta: scegli un peso con cui potresti fare ancora 2 o 3 ripetizioni."
+ },
+ "Each time you connect an app again, it adds another connection. The newest is the one in use. You can remove the old ones.": {
+  "nl": "Elke keer dat je een app opnieuw verbindt, komt er een verbinding bij. De nieuwste is in gebruik. De oude kun je weghalen.",
+  "es": "Cada vez que vuelves a conectar una app, se añade otra conexión. La más reciente es la que se usa. Puedes quitar las antiguas.",
+  "de": "Jedes Mal, wenn du eine App erneut verbindest, kommt eine Verbindung dazu. Die neueste ist in Gebrauch. Die alten kannst du entfernen.",
+  "fr": "Chaque fois que tu reconnectes une app, une connexion s’ajoute. La plus récente est celle utilisée. Tu peux retirer les anciennes.",
+  "it": "Ogni volta che ricolleghi un'app, si aggiunge un'altra connessione. La più recente è quella in uso. Puoi rimuovere le vecchie."
+ },
+ "It updates when you change your plan, and your calendar app checks every few hours. Anyone with the link can see your planned workouts.": {
+  "nl": "Hij wordt bijgewerkt als je je schema wijzigt, en je agenda-app kijkt om de paar uur. Iedereen met de link kan je geplande trainingen zien.",
+  "es": "Se actualiza cuando cambias tu plan, y tu app de calendario lo comprueba cada pocas horas. Cualquiera con el enlace puede ver tus entrenamientos planificados.",
+  "de": "Er wird aktualisiert, wenn du deinen Plan änderst, und deine Kalender-App prüft alle paar Stunden. Jeder mit dem Link kann deine geplanten Trainings sehen.",
+  "fr": "Il se met à jour quand tu changes ton programme, et ton appli calendrier vérifie toutes les quelques heures. Toute personne ayant le lien peut voir tes séances prévues.",
+  "it": "Si aggiorna quando cambi il piano, e la tua app calendario controlla ogni poche ore. Chiunque abbia il link può vedere i tuoi allenamenti previsti."
+ },
+ "Claude answered, but Yes Coach could not read it. Try again.": {
+  "nl": "Claude antwoordde, maar Yes Coach kon het niet lezen. Probeer opnieuw.",
+  "es": "Claude respondió, pero Yes Coach no pudo leerlo. Inténtalo de nuevo.",
+  "de": "Claude hat geantwortet, aber Yes Coach konnte es nicht lesen. Versuch es noch einmal.",
+  "fr": "Claude a répondu, mais Yes Coach n’a pas pu le lire. Réessaie.",
+  "it": "Claude ha risposto, ma Yes Coach non è riuscito a leggerlo. Riprova."
+ }
+}
