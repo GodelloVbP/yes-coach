@@ -50,7 +50,7 @@
   const verdict = (t) => (t.status === 'resolved'
     ? 'I ' + (VERB[t.outcome] || 'handled') + ' your ' + KIND[t.type] + ' "' + t.title + '".'
     : 'I decided not to go ahead with your ' + KIND[t.type] + ' "' + t.title + '".');
-  const thanksLine = (t) => (t.status === 'declined' ? 'Sorry about that. You are welcome to send a new one. ' : '') + 'Thank you for contributing.';
+  const thanksLine = (t) => (t.status === 'declined' ? 'Sorry about that. Feel free to send a new one. ' : '') + 'Thanks for sending it.';
   const problem = (e) => (e.code === 'unavailable' ? 'No connection. Try again when you are online.'
     : /too_many_tickets/.test(e.message) ? 'Daily limit of 5 reached. Try again tomorrow.'
     : /too_many_messages/.test(e.message) ? 'Too many messages for one day. Try again tomorrow.'

@@ -167,11 +167,11 @@ with browse() as pw:
         page.fill('#au-email', EMAILS[ALICE]); page.fill('#au-pass', 'whatever123')
         be.hang = True
         page.click('#au-go')
-        check('a hanging request ends with a message and a usable button', until(lambda: 'Taking long' in page.inner_text('#au-msg') and not page.is_disabled('#au-go'), 6), page.inner_text('#au-msg'))
+        check('a hanging request ends with a message and a usable button', until(lambda: 'taking too long' in page.inner_text('#au-msg') and not page.is_disabled('#au-go'), 6), page.inner_text('#au-msg'))
         be.hang = False
         be.login = (400, {'code': 400, 'error_code': 'invalid_credentials', 'msg': 'Invalid login credentials'})
         page.click('#au-go')
-        check('a wrong password says so', until(lambda: 'Email or password is wrong' in page.inner_text('#au-msg')), page.inner_text('#au-msg'))
+        check('a wrong password says so', until(lambda: 'That email or password is not right' in page.inner_text('#au-msg')), page.inner_text('#au-msg'))
         check('and Forgot password? sits next to the message', page.is_visible('#au-msg #au-msg-forgot'))
         page.click('#au-msg-forgot')
         check('it opens the reset form', page.inner_text('#au-h').lower() == 'reset your password', page.inner_text('#au-h'))
