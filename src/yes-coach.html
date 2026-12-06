@@ -9164,7 +9164,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
           const w0 = st && st.best && !noLoad(l) && /^\d/.test(it.reps) && !/\bs\b/.test(it.reps) ? Math.max(0, st.best / (1 + (planReps(it.reps) + 2) / 30)) : null;
           const target = w0 == null ? '' : lbsOn() && isMass(libUnit(l)) ? kgText(onGrid(w0 / LB, lbGrid({ unit: libUnit(l), equipment: l.equipment }), 0) * LB) : String(Math.round(w0 / 2.5) * 2.5);
           return { ex: id, sets: it.sets, reps: it.reps, target, rest_s: it.rest_s,
-            note: it.role !== 'cardio' && !target && !noLoad(l) ? 'First time: pick a weight you could lift 2 or 3 more times than the reps.' : null };
+            note: it.role !== 'cardio' && !target && !noLoad(l) ? 'First time: pick a weight where you could do 2 or 3 more reps.' : null };
         });
         return { name: d.name, kind: d.kind, focus: d.focus, items };
       }),
@@ -9306,7 +9306,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     unavailable: 'Claude is not available here. Open Yes Coach while signed in to claude.ai, or copy and paste instead.',
     prompt_too_large: 'Your history is too large to send at once. Copy and paste instead, and attach the file.',
   };
-  const coachError = (e) => COACH_ERRORS[e && e.code] || (['sampling_disabled', 'not_declared', 'session_expired'].includes(e && e.code) ? COACH_ERRORS.unavailable : e && e.code === 'empty_plan' ? 'Claude answered, but not with a plan Yes Coach can use. Try again.' : e instanceof SyntaxError ? 'Claude answered, but not in the shape Yes Coach needs. Try again.' : 'Claude did not answer. Try again.');
+  const coachError = (e) => COACH_ERRORS[e && e.code] || (['sampling_disabled', 'not_declared', 'session_expired'].includes(e && e.code) ? COACH_ERRORS.unavailable : e && e.code === 'empty_plan' ? 'Claude answered, but not with a plan Yes Coach can use. Try again.' : e instanceof SyntaxError ? 'Claude answered, but Yes Coach could not read it. Try again.' : 'Claude did not answer. Try again.');
   // the setup's answers so far, on this device, so a reload or a switch to another app does not lose them
   const DRAFT = 'yc-wiz-draft';
   const ANSWER_KEY = 'yc-wiz-answer';
@@ -10875,7 +10875,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
         });
         const row = h('div', 'foot-row');
         row.append(bCopy, newB, stopB);
-        finish(text('Your calendar link', 'lab'), link, text('It updates when you change your plan; your calendar app checks every few hours. Anyone with the link can see your planned workouts.'), row, ask, bOpen, goBack('home'));
+        finish(text('Your calendar link', 'lab'), link, text('It updates when you change your plan, and your calendar app checks every few hours. Anyone with the link can see your planned workouts.'), row, ask, bOpen, goBack('home'));
         return;
       }
       step = 'home';
@@ -12204,7 +12204,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       row.append(dis);
       return row;
     });
-    if ([...groups.values()].some((l) => l.length > 1)) rows.push(h('p', 'note', 'Each time you connect an app again it adds another connection. The newest is the one in use; remove the old ones.'));
+    if ([...groups.values()].some((l) => l.length > 1)) rows.push(h('p', 'note', 'Each time you connect an app again, it adds another connection. The newest is the one in use. You can remove the old ones.'));
     box.replaceChildren(...rows);
   };
   // light, dark, or auto (no attribute: the page follows the device); saved on this device
