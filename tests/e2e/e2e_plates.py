@@ -19,7 +19,7 @@ with browse() as pw:
         check('100 kg on the 20 kg bar: 25 and 15 a side', sides() == ['25', '15'], sides())
         check('it states the sum', '100 kg' in page.text_content('#plates-row'), page.text_content('#plates-row'))
         page.fill('#pl-total-row', '61')
-        check('61 kg cannot be built and says so', until(lambda: 'Cannot build' in page.text_content('#plates-row')), page.text_content('#plates-row'))
+        check('61 kg cannot be built and says so', until(lambda: 'Your plates cannot make' in page.text_content('#plates-row')), page.text_content('#plates-row'))
         check('it offers the nearest loads', page.locator('#plates-row .pl-near button').count() == 2)
         page.click('#plates-row .pl-near button >> nth=0')
         check('Use sets the load on the set', page.input_value('#f-row_1-load') == '60', page.input_value('#f-row_1-load'))
