@@ -48,7 +48,7 @@ with browse() as pw:
         page.click('#fd-add')
         check('nothing at all asks for calories or protein', 'calories (kcal) or protein' in page.inner_text('#fd-msg'), page.inner_text('#fd-msg'))
         page.fill('#fd-kcal', 'abc'); page.click('#fd-add')
-        check('calories that are not a number are refused', 'must be a number' in page.inner_text('#fd-msg'))
+        check('calories that are not a number are refused', 'as a number' in page.inner_text('#fd-msg'))
         page.fill('#fd-kcal', '')
         page.click('#fd-rough .fd-chip:has-text("Medium")')
         check('a size fills in its protein and is marked', page.input_value('#fd-p') == '25' and page.get_attribute('#fd-rough .fd-chip:has-text("Medium")', 'aria-pressed') == 'true')
