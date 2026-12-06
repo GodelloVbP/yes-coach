@@ -1,16 +1,12 @@
 """Opening the app with no signal: the service worker answers from its copy of the last visit only when the network fails, the app reaches Train with the
 person's last rows (also when the saved token has run out), and a new release is picked up on the next online load, with the old files dropped."""
-import time, re, shutil, tempfile, datetime, pathlib
-from playwright.sync_api import sync_playwright
+import re, shutil, tempfile
 from harness import *
 
-TODAY = datetime.date.today()
-T = TODAY.isoformat()
-
 def seed(be):
-    be.docs.append({'path': 'yc', 'data': {'app': 'yes-coach', 'schema': 1, 'intro_seen': True, 'settings': {}}})
-    be.docs.append({'path': 'yc/exercises/bench', 'data': {'name': 'Bench press', 'group': 'Chest', 'category': 'strength', 'unit': 'kg', 'better': 'higher'}})
-    be.docs.append({'path': 'yc/templates/push', 'data': {'name': 'Push day', 'order': 1, 'kind': 'Push', 'focus': 'Chest', 'weekday': TODAY.strftime('%a'), 'items': [{'ex': 'bench', 'order': 1, 'sets': 3, 'reps': '8', 'target': '', 'target_at': T, 'rest_s': 90, 'note': None}]}})
+    seed_root(be, settings={})
+    seed_exercise(be, 'bench', 'Bench press')
+    seed_template(be, 'push', 'Push day', [item('bench', 1, 3)], weekday=WEEKDAY)
 
 # a copy of the site that this test may change: a new release is a new index.html with new ?v= addresses
 SITE = pathlib.Path(tempfile.mkdtemp(prefix='yc-site-'))
@@ -67,17 +63,15 @@ try:
             check('offline: the app says nothing about it before anything is saved', not page.is_visible('#savebar'))
             # a set logged offline is kept on the phone, says so, and is sent when the signal is back
             page.click('#btn-start'); page.wait_for_selector('#f-bench_1-load', state='visible')
-            page.fill('#f-bench_1-load', '60'); page.fill('#f-bench_1-reps', '8')
-            page.locator('.set:has(#f-bench_1-load) .set-tick').click()
+            log_set(page, 'bench_1', 60, 8)
             check('offline: the set is kept and the bar says so', until(lambda: 'No connection' in (page.text_content('#save-text') or ''), 45), page.text_content('#save-text'))
             check('offline: the set waits in the queue', 'bench_1' in page.evaluate("localStorage.getItem('yc-queue') || ''"))
             ctx.unroute(SUPA + '/**', off); ctx.set_offline(False)
             page.evaluate("window.dispatchEvent(new Event('online'))")
-            check('back online: the set is sent', until(lambda: any(d['path'] == 'yc/sessions/' + T and 'bench_1' in json.dumps(d['data']) for d in be.docs), 15))
+            check('back online: the set is sent', until(lambda: stored_set(be, 'bench_1'), 15))
             check('and the bar is gone', until(lambda: not page.is_visible('#savebar')))
             # a change that is not a set (here a setting; the plan, the week, notes and food go the same way) made offline is kept, survives a reload, and is sent later
             ctx.set_offline(True); ctx.route(SUPA + '/**', off)
-            root = lambda: next(d['data'] for d in be.docs if d['path'] == 'yc')
             page.evaluate("document.getElementById('tab-settings').click()"); page.wait_for_selector('#set-cal', state='attached'); page.wait_for_timeout(300)
             was = page.is_checked('#set-cal')
             t0 = time.time(); page.evaluate("document.getElementById('set-cal').click()")
@@ -87,10 +81,10 @@ try:
             page.goto(BASE); train_ok('offline, after the change')
             page.evaluate("document.getElementById('tab-settings').click()"); page.wait_for_selector('#set-cal', state='attached')
             check('offline, after a reload: the change still shows', until(lambda: page.is_checked('#set-cal') == (not was), 15))
-            check('the server does not have it yet', bool((root().get('settings') or {}).get('show_calories')) == was)
+            check('the server does not have it yet', bool((root_data(be).get('settings') or {}).get('show_calories')) == was)
             ctx.unroute(SUPA + '/**', off); ctx.set_offline(False)
             page.evaluate("window.dispatchEvent(new Event('online'))")
-            check('back online: the change is sent', until(lambda: bool((root().get('settings') or {}).get('show_calories')) == (not was), 30), root().get('settings'))
+            check('back online: the change is sent', until(lambda: bool((root_data(be).get('settings') or {}).get('show_calories')) == (not was), 30), root_data(be).get('settings'))
             check('and nothing waits any more', until(lambda: not page.evaluate("Object.keys(localStorage).some((k) => k.startsWith('yc-outbox-'))"), 10))
             check('and it still shows after the resync', page.is_checked('#set-cal') == (not was))
             # files that load only when needed are stored while there is signal: the charts
@@ -114,8 +108,7 @@ try:
             page.goto(BASE); train_ok('offline after an update')
             check('offline after an update: the newest release opens', build(page) == 'release-3')
             ctx.unroute(SUPA + '/**', off); ctx.set_offline(False)
-        errs = session(pw, be, ALICE, s, width=390, home=True, sw=True)
-        check('no page errors', not errs, errs)
+        session_ok(pw, be, s, width=390, home=True, sw=True)
 finally:
     server.terminate(); shutil.rmtree(SITE, ignore_errors=True)
 done()
