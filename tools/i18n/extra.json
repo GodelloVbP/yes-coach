@@ -11906,13 +11906,6 @@
   "es": "Gráficos de todo tu historial",
   "it": "Grafici di tutto il tuo storico"
  },
- "Checked on 5 Dec 2026 on each app's own website and in the Dutch App Store. Prices are the lowest yearly price listed; apps change, so check before you buy. Fitbod is not in the table: we could not check its website.": {
-  "nl": "Gecontroleerd op 5 dec 2026 op de eigen website van elke app en in de Nederlandse App Store. Prijzen zijn de laagste jaarprijs die vermeld staat; apps veranderen, dus kijk het na voordat je koopt. Fitbod staat er niet in: we konden de website niet controleren.",
-  "de": "Geprüft am 5. Dez. 2026 auf der Website jeder App und im niederländischen App Store. Preise sind der niedrigste angegebene Jahrespreis; Apps ändern sich, prüf es also vor dem Kauf. Fitbod fehlt in der Tabelle: wir konnten die Website nicht prüfen.",
-  "fr": "Vérifié le 5 déc. 2026 sur le site de chaque appli et dans l'App Store néerlandais. Les prix sont le prix annuel le plus bas affiché ; les applis changent, vérifie avant d'acheter. Fitbod n'est pas dans le tableau : nous n'avons pas pu vérifier son site.",
-  "es": "Comprobado el 5 dic 2026 en la web de cada app y en la App Store de Países Bajos. Los precios son el precio anual más bajo publicado; las apps cambian, compruébalo antes de comprar. Fitbod no está en la tabla: no pudimos comprobar su web.",
-  "it": "Verificato il 5 dic 2026 sul sito di ogni app e nell'App Store olandese. I prezzi sono il prezzo annuale più basso indicato; le app cambiano, quindi verifica prima di comprare. Fitbod non è in tabella: non abbiamo potuto verificare il suo sito."
- },
  "Checks the balance of your week": {
   "nl": "Controleert de balans van je week",
   "de": "Prüft die Balance deiner Woche",
@@ -12809,13 +12802,6 @@
   "fr": "Elle vérifie que chaque muscle travaille assez et repère ce qui manque à ta semaine, comme un rowing ou un leg curl, avant que tu commences.",
   "it": "Controlla che ogni muscolo lavori abbastanza e trova cosa manca alla tua settimana, come un rematore o un leg curl, prima che inizi."
  },
- "Checked on 5 Dec 2026 on each app's own website and in the Dutch App Store. Prices are the lowest yearly price listed. Apps change, so check before you buy. Fitbod isn't in the table because we couldn't check its website.": {
-  "nl": "Gecontroleerd op 5 dec 2026 op de eigen website van elke app en in de Nederlandse App Store. Prijzen zijn de laagste jaarprijs die vermeld staat. Apps veranderen, dus kijk het na voordat je koopt. Fitbod staat er niet in, want we konden de website niet controleren.",
-  "es": "Comprobado el 5 dic 2026 en la web de cada app y en la App Store de Países Bajos. Los precios son el precio anual más bajo publicado. Las apps cambian, así que compruébalo antes de comprar. Fitbod no está en la tabla porque no pudimos revisar su web.",
-  "de": "Geprüft am 5. Dez. 2026 auf der Website jeder App und im niederländischen App Store. Die Preise sind der niedrigste angegebene Jahrespreis. Apps ändern sich, also prüf es vor dem Kauf. Fitbod fehlt in der Tabelle, weil wir die Website nicht prüfen konnten.",
-  "fr": "Vérifié le 5 déc. 2026 sur le site de chaque app et dans l'App Store néerlandais. Les prix sont le prix annuel le plus bas affiché. Les apps changent, alors vérifie avant d'acheter. Fitbod n'est pas dans le tableau parce que nous n'avons pas pu vérifier son site.",
-  "it": "Verificato il 5 dic 2026 sul sito di ogni app e nell'App Store olandese. I prezzi sono il prezzo annuale più basso indicato. Le app cambiano, quindi controlla prima di comprare. Fitbod non è in tabella perché non abbiamo potuto controllare il suo sito."
- },
  "We never sell or share your data.": {
   "nl": "We verkopen of delen je gegevens nooit.",
   "es": "Nunca vendemos ni compartimos tus datos.",
@@ -12836,5 +12822,12 @@
   "fr": "Pas de téléchargement ni d'App Store. Mets-le sur ton écran d'accueil et il s'ouvre en plein écran comme n'importe quelle appli, même sans réseau.",
   "es": "Sin descargas ni tienda de apps. Ponlo en tu pantalla de inicio y se abre a pantalla completa como cualquier otra app, también sin cobertura.",
   "it": "Niente download e niente app store. Mettilo nella schermata Home e si apre a schermo intero come qualsiasi altra app, anche senza segnale."
+ },
+ "Lowest yearly price on each app's website and the Dutch App Store, 5 Dec 2026.": {
+  "nl": "Laagste jaarprijs op de website van elke app en in de Nederlandse App Store, 5 dec 2026.",
+  "de": "Niedrigster Jahrespreis auf der Website jeder App und im niederländischen App Store, 5. Dez. 2026.",
+  "fr": "Prix annuel le plus bas sur le site de chaque appli et dans l'App Store néerlandais, 5 déc. 2026.",
+  "es": "Precio anual más bajo en la web de cada app y en la App Store de Países Bajos, 5 dic 2026.",
+  "it": "Prezzo annuale più basso sul sito di ogni app e nell'App Store olandese, 5 dic 2026."
  }
 }
