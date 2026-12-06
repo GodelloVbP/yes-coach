@@ -13025,5 +13025,26 @@
   "de": "Auf nur Lesen gestellt werden. Er kann alles, was auf der Anmeldeseite steht, auch die Übungen eines Trainingstags ersetzen.",
   "fr": "Passer en lecture seule. Il peut faire tout ce qui figure sur la page de connexion, y compris remplacer les exercices d’un jour d’entraînement.",
   "it": "Essere impostato in sola lettura. Può fare tutto quello che c’è nella pagina di accesso, compresa la sostituzione degli esercizi di un giorno di allenamento."
+ },
+ "Use pin instead": {
+  "nl": "Gebruik pin",
+  "de": "Pin verwenden",
+  "fr": "Utiliser le cran",
+  "es": "Usar la clavija",
+  "it": "Usa il pin"
+ },
+ "Use kg instead": {
+  "nl": "Gebruik kg",
+  "de": "kg verwenden",
+  "fr": "Utiliser les kg",
+  "es": "Usar kg",
+  "it": "Usa i kg"
+ },
+ "Use lb instead": {
+  "nl": "Gebruik lb",
+  "de": "lb verwenden",
+  "fr": "Utiliser les lb",
+  "es": "Usar lb",
+  "it": "Usa le lb"
  }
 }
