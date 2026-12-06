@@ -152,7 +152,7 @@ with browse() as pw:
     be = Backend(); seed(be)
     def s8(page):
         t = page.inner_text('.hm-free')
-        check('the landing line names what is free', all(x in t for x in ('rest timer', 'plates', 'progression', 'unlimited')) and 'Weights in kg or lb' in t, t)
+        check('the landing line names what is free', all(x in t for x in ('rest timer', 'plate calculator', 'suggested weights', 'no limits')) and 'Weights in kg or lb' in t, t)
     session_ok(pw, be, s8, 'landing', width=390, home=True)
 
     # 8. the first run: no "Days a week" note, a short preview with one-line days and the action within reach, the length behind Change
@@ -169,7 +169,7 @@ with browse() as pw:
         check('each day is one line with its number of exercises', heads.count() >= 2 and re.search(r'\d+ exercises', heads.first.inner_text()) is not None, heads.first.inner_text())
         check('the exercises are closed until a day is tapped', page.locator('#wiz .wz-day ul:visible').count() == 0)
         heads.first.click()
-        check('a tap opens the day', page.locator('#wiz .wz-day ul:visible').count() == 1 and heads.first.get_attribute('aria-expanded') == 'true')
+        check('a tap opens the day', until(lambda: page.locator('#wiz .wz-day ul:visible').count() == 1 and heads.first.get_attribute('aria-expanded') == 'true'))
         check('the workout length is behind Change', page.locator('#wiz [role=radiogroup][aria-label="Workout length"]').count() == 0 and 'Workouts of about 60 minutes.' in t)
         page.click('#wiz button[aria-label="Change workout length"]')
         check('Change opens the length', page.locator('#wiz [aria-label="Workout length"] button').count() == 3)

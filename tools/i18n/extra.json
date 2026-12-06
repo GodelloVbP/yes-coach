@@ -12780,5 +12780,61 @@
   "de": "Ja. Wähl kg oder lb in den Einstellungen. Alles passt sich an: dein Log, Vorschläge, Aufwärmsätze und Diagramme.",
   "fr": "Oui. Choisis kg ou lb dans les réglages. Tout suit : ton journal, les suggestions, les échauffements et les graphiques.",
   "it": "Sì. Scegli kg o lb nelle impostazioni. Tutto si adegua: il registro, i suggerimenti, i riscaldamenti e i grafici."
+ },
+ "It tells you what to lift next, and your own AI can coach you.": {
+  "nl": "Het zegt wat je de volgende keer tilt, en je eigen AI kan je coachen.",
+  "es": "Te dice qué levantar la próxima vez, y tu propia IA puede ser tu entrenador.",
+  "de": "Es sagt dir, was du als Nächstes hebst, und deine eigene KI kann dich coachen.",
+  "fr": "Elle te dit quoi soulever la prochaine fois, et ta propre IA peut te coacher.",
+  "it": "Ti dice cosa sollevare la prossima volta, e la tua IA può farti da coach."
+ },
+ "Every set shows what you did last time and what to lift today. A rest timer, plate calculator and warm-ups are built in.": {
+  "nl": "Bij elke set zie je wat je vorige keer deed en wat je vandaag tilt. Een rusttimer, schijvencalculator en warming-ups zitten erin.",
+  "es": "Cada serie muestra lo que hiciste la última vez y qué levantar hoy. Incluye temporizador de descanso, calculadora de discos y calentamientos.",
+  "de": "Jeder Satz zeigt, was du letztes Mal gemacht hast und was du heute hebst. Pausentimer, Scheibenrechner und Aufwärmsätze sind dabei.",
+  "fr": "Chaque série montre ce que tu as fait la dernière fois et quoi soulever aujourd'hui. Minuteur de repos, calcul des disques et échauffements sont inclus.",
+  "it": "Ogni serie mostra cosa hai fatto l'ultima volta e cosa sollevare oggi. Timer di recupero, calcolo dei dischi e riscaldamento sono inclusi."
+ },
+ "Watch every lift go up on a chart. See your best sets, how much work each muscle gets per week, and your body weight.": {
+  "nl": "Zie elke oefening stijgen in een grafiek. Bekijk je beste sets, hoeveel werk elke spier per week krijgt en je lichaamsgewicht.",
+  "es": "Mira cómo sube cada ejercicio en un gráfico. Ve tus mejores series, cuánto trabaja cada músculo por semana y tu peso corporal.",
+  "de": "Sieh jede Übung im Diagramm steigen. Dazu deine besten Sätze, wie viel jeder Muskel pro Woche arbeitet, und dein Körpergewicht.",
+  "fr": "Regarde chaque exercice monter sur un graphique. Vois tes meilleures séries, combien chaque muscle travaille par semaine, et ton poids.",
+  "it": "Guarda ogni esercizio salire in un grafico. Vedi le tue serie migliori, quanto lavora ogni muscolo a settimana e il tuo peso corporeo."
+ },
+ "It checks that every muscle gets enough work and spots what your week is missing, like a row or a leg curl, before you start.": {
+  "nl": "Het kijkt of elke spier genoeg werk krijgt en ziet wat er in je week ontbreekt, zoals een roeioefening of een leg curl, voordat je begint.",
+  "es": "Comprueba que cada músculo trabaje lo suficiente y detecta lo que le falta a tu semana, como un remo o un curl femoral, antes de empezar.",
+  "de": "Es prüft, ob jeder Muskel genug Arbeit bekommt, und erkennt, was deiner Woche fehlt, etwa Rudern oder Beinbeugen, bevor du anfängst.",
+  "fr": "Elle vérifie que chaque muscle travaille assez et repère ce qui manque à ta semaine, comme un rowing ou un leg curl, avant que tu commences.",
+  "it": "Controlla che ogni muscolo lavori abbastanza e trova cosa manca alla tua settimana, come un rematore o un leg curl, prima che inizi."
+ },
+ "Checked on 5 Dec 2026 on each app's own website and in the Dutch App Store. Prices are the lowest yearly price listed. Apps change, so check before you buy. Fitbod isn't in the table because we couldn't check its website.": {
+  "nl": "Gecontroleerd op 5 dec 2026 op de eigen website van elke app en in de Nederlandse App Store. Prijzen zijn de laagste jaarprijs die vermeld staat. Apps veranderen, dus kijk het na voordat je koopt. Fitbod staat er niet in, want we konden de website niet controleren.",
+  "es": "Comprobado el 5 dic 2026 en la web de cada app y en la App Store de Países Bajos. Los precios son el precio anual más bajo publicado. Las apps cambian, así que compruébalo antes de comprar. Fitbod no está en la tabla porque no pudimos revisar su web.",
+  "de": "Geprüft am 5. Dez. 2026 auf der Website jeder App und im niederländischen App Store. Die Preise sind der niedrigste angegebene Jahrespreis. Apps ändern sich, also prüf es vor dem Kauf. Fitbod fehlt in der Tabelle, weil wir die Website nicht prüfen konnten.",
+  "fr": "Vérifié le 5 déc. 2026 sur le site de chaque app et dans l'App Store néerlandais. Les prix sont le prix annuel le plus bas affiché. Les apps changent, alors vérifie avant d'acheter. Fitbod n'est pas dans le tableau parce que nous n'avons pas pu vérifier son site.",
+  "it": "Verificato il 5 dic 2026 sul sito di ogni app e nell'App Store olandese. I prezzi sono il prezzo annuale più basso indicato. Le app cambiano, quindi controlla prima di comprare. Fitbod non è in tabella perché non abbiamo potuto controllare il suo sito."
+ },
+ "We never sell or share your data.": {
+  "nl": "We verkopen of delen je gegevens nooit.",
+  "es": "Nunca vendemos ni compartimos tus datos.",
+  "de": "Wir verkaufen oder teilen deine Daten nie.",
+  "fr": "Nous ne vendons ni ne partageons jamais tes données.",
+  "it": "Non vendiamo né condividiamo mai i tuoi dati."
+ },
+ "Everything is free, with no limits: the rest timer, plate calculator, suggested weights, your plans and your full history. Weights in kg or lb.": {
+  "nl": "Alles is gratis, zonder limieten: de rusttimer, schijvencalculator, voorgestelde gewichten, je schema's en je hele geschiedenis. Gewichten in kg of lb.",
+  "es": "Todo es gratis y sin límites: el temporizador de descanso, la calculadora de discos, los pesos sugeridos, tus planes y todo tu historial. Pesos en kg o lb.",
+  "de": "Alles ist kostenlos und ohne Limits: Pausentimer, Scheibenrechner, Gewichtsvorschläge, deine Pläne und dein ganzer Verlauf. Gewichte in kg oder lb.",
+  "fr": "Tout est gratuit, sans limites : le minuteur de repos, le calcul des disques, les poids suggérés, tes plans et tout ton historique. Poids en kg ou lb.",
+  "it": "Tutto è gratis e senza limiti: timer di recupero, calcolo dei dischi, pesi suggeriti, i tuoi piani e tutta la tua cronologia. Pesi in kg o lb."
+ },
+ "No download and no app store. Put it on your home screen and it opens full screen like any other app, even without signal.": {
+  "nl": "Geen download en geen app store. Zet het op je beginscherm en het opent schermvullend zoals elke andere app, ook zonder bereik.",
+  "de": "Kein Download und kein App Store. Leg es auf deinen Home-Bildschirm, dann öffnet es sich im Vollbild wie jede andere App, auch ohne Empfang.",
+  "fr": "Pas de téléchargement ni d'App Store. Mets-le sur ton écran d'accueil et il s'ouvre en plein écran comme n'importe quelle appli, même sans réseau.",
+  "es": "Sin descargas ni tienda de apps. Ponlo en tu pantalla de inicio y se abre a pantalla completa como cualquier otra app, también sin cobertura.",
+  "it": "Niente download e niente app store. Mettilo nella schermata Home e si apre a schermo intero come qualsiasi altra app, anche senza segnale."
  }
 }
