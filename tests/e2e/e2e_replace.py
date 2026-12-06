@@ -17,6 +17,13 @@ with browse() as pw:
         page.locator('.fchip').nth(1).click(); page.wait_for_selector('#f-b_1-load', state='visible'); page.wait_for_timeout(300)
         check('four exercises, Row second', [n[:3] for n in names(page)] == ['ben', 'row', 'squ', 'cur'], names(page))
         card = page.locator('.ex:not(.off)').first
+        top = lambda: page.evaluate("document.querySelector('.ex:not(.off) .ex-brief').getBoundingClientRect().top")
+        before = top(); card.locator('.ex-menu-btn').click(); page.wait_for_timeout(250)
+        check('the … menu opens over the card and moves nothing', card.locator('.ex-menu').is_visible() and abs(top() - before) < 1, (before, top()))
+        page.mouse.click(200, 700)
+        check('a tap elsewhere closes the menu', until(lambda: not card.locator('.ex-menu').is_visible()) and card.locator('.ex-menu-btn').get_attribute('aria-expanded') == 'false')
+        card.locator('.ex-menu-btn').click(); page.keyboard.press('Escape')
+        check('Escape closes it too', until(lambda: not card.locator('.ex-menu').is_visible()))
         card.locator('.ex-menu-btn').click(); card.locator('.ex-x').click(); page.wait_for_selector('.ex:not(.off) .ex-rm:not([hidden])')
         g = page.evaluate("""() => { const c = document.querySelector('.ex:not(.off)'); const r = c.querySelector('.ex-rm').getBoundingClientRect(); const b = c.querySelector('.ex-brief').getBoundingClientRect(); const h = c.querySelector('.ex-head').getBoundingClientRect();
             return { rmTop: r.top, rmBottom: r.bottom, briefTop: b.top, headBottom: h.bottom }; }""")
@@ -37,8 +44,8 @@ with browse() as pw:
         card.locator('.ex-replace-pk .pk-item:visible').first.locator('.pk-go').click()
         check('Row is replaced by the pick, in the same spot', until(lambda: [n[:3] for n in names(page)] == ['ben', 'lat', 'squ', 'cur']), names(page))
         check('and says so, with Undo', 'Replaced Row with' in page.inner_text('#toast-text') and page.is_visible('#toast-undo'), page.inner_text('#toast-text'))
-        d = doc(be, 'yc/sessions/' + TODAY) or {}
-        check('the day is changed, the plan is not', (d.get('skipped') or {}).get('b') is True and any(v for v in (d.get('added') or {}).values()) and [i['ex'] for i in doc(be, 'yc/templates/a')['items']] == list('abcd'), d)
+        day = lambda: doc(be, 'yc/sessions/' + TODAY) or {}
+        check('the day is changed, the plan is not', until(lambda: (day().get('skipped') or {}).get('b') is True and any(v for v in (day().get('added') or {}).values())) and [i['ex'] for i in doc(be, 'yc/templates/a')['items']] == list('abcd'), day())
         check('the new exercise has the same number of rows as Row had', page.locator('.ex:not(.off) .set').count() == 3, page.locator('.ex:not(.off) .set').count())
         page.click('#toast-undo')
         check('Undo brings Row back in its place and takes the pick out', until(lambda: [n[:3] for n in names(page)] == ['ben', 'row', 'squ', 'cur']), names(page))
