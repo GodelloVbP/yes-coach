@@ -24,7 +24,7 @@ def with_strava(page, on=True, only="'alice@example.com'"):
 
 def open_row(page):
     page.click('#tab-settings'); page.wait_for_selector('#v-settings .set-tog', state='visible')
-    if page.locator('#strava-row').is_hidden(): page.locator('#v-settings section.fold').filter(has=page.locator('#strava-row')).locator('.set-tog').click()
+    open_fold(page, '#strava-row')
 
 with browse() as pw:
     # ---- 1. not on the list (the shipped config names only the owner), or switched off: nothing shows, and no button on a finished day

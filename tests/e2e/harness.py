@@ -378,6 +378,10 @@ def session_ok(pw, be, scenario, label='', uid=ALICE, **kw):
     errs = session(pw, be, uid, scenario, **kw)
     check('no page errors' + (' (%s)' % label if label else ''), not errs, errs)
 
+def open_fold(page, sel):
+    """Open the Settings section that holds sel, if it is folded shut."""
+    if page.locator(sel).is_hidden(): page.locator('#v-settings section.fold').filter(has=page.locator(sel)).locator('.set-tog').click()
+
 def no_outside_requests():
     """Check that nothing tried to leave localhost and the Supabase stand-in."""
     check('no outside requests', not EXTERNAL, EXTERNAL)

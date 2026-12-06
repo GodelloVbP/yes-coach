@@ -48,6 +48,8 @@ A file that needs another "today" (a fixed clock) keeps its own `TODAY = ...` af
 
 ## Driving the page
 
+- `open_fold(page, sel)`: open the Settings section that holds `sel` if it is folded shut. `open_fold(page, '#strava-row')`
+
 | Helper | What it does | Example |
 |---|---|---|
 | `start_workout(page, ex='bench', button='#btn-start', settle=300, ready=None)` | goto the app, tap the start button, wait for the first load field (or `ready`, attached), then sleep `settle` ms (0: none) | `start_workout(page, button='text=Start Push day')` |

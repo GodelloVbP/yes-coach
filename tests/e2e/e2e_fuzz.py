@@ -17,7 +17,7 @@ Problems are collected (with the action log tail and a screenshot) and the test 
   YC_FUZZ_VERBOSE=1     print the action logs even when nothing was found
   YC_FUZZ_SHOTS=dir     where screenshots go
 """
-import random, re
+import os, random, re, tempfile
 import harness
 from harness import *
 
@@ -28,7 +28,7 @@ KNOWN = [
 
 SEED = int(os.environ.get('YC_FUZZ_SEED', '20260101'))
 ACTIONS = int(os.environ.get('YC_FUZZ_ACTIONS', '40'))
-SHOTS = os.environ.get('YC_FUZZ_SHOTS', '/tmp/claude-0/s/031213261083/scratchpad/fuzz')
+SHOTS = os.environ.get('YC_FUZZ_SHOTS', os.path.join(tempfile.gettempdir(), 'yc-fuzz'))
 MAX_SECS = float(os.environ.get('YC_FUZZ_MAX_SECS', '22'))  # a guard per scenario, so that a slow machine still finishes
 os.makedirs(SHOTS, exist_ok=True)
 

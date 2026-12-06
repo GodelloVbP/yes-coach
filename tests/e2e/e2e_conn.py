@@ -9,7 +9,7 @@ def seed(be):
 
 def open_conn(page):
     page.goto(BASE); page.wait_for_selector('#tab-settings', timeout=8000); page.click('#tab-settings'); page.wait_for_selector('#v-settings .set-tog', state='visible')
-    if page.locator('#conn-list').is_hidden(): page.locator('#v-settings section.fold').filter(has=page.locator('#conn-list')).locator('.set-tog').click()
+    open_fold(page, '#conn-list')
     page.wait_for_selector('#conn-list .foot-row', timeout=6000); page.wait_for_timeout(300)
 
 with browse() as pw:

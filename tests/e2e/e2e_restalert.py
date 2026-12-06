@@ -22,10 +22,6 @@ def seed(be):
     seed_exercise(be, 'bench', 'Bench press')
     seed_template(be, 'push', 'Push day', [item('bench')], weekday=WEEKDAY)
 
-def open_fold(page, sel):
-    """Open the Settings section that holds sel, if it is closed."""
-    if page.locator(sel).is_hidden(): page.locator('#v-settings section.fold').filter(has=page.locator(sel)).locator('.set-tog').click()
-
 def with_key(page, key=KEY, mock=True, perm=None):
     page.route('**/config.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=re.sub(r"vapidPublicKey: '[^']*'", "vapidPublicKey: '%s'" % key, r.fetch().text())))
     if perm: page.add_init_script("window.__perm = '%s';" % perm)
