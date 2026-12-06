@@ -920,7 +920,7 @@ html:has(body.signed-out #v-home:not([hidden])) { scroll-padding-top: 4.5rem; } 
   .hm-ai { padding: 2.5rem; }
 }
 @container hm (min-width: 48rem) {
-  .hm-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hm-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container hm (min-width: 60rem) {
   .hm-h { font-size: clamp(2.5rem, 5.4cqi, 4.5rem); } /* in two columns the headline gets about half the width */
@@ -978,6 +978,19 @@ html:has(body.signed-out #v-home:not([hidden])) { scroll-padding-top: 4.5rem; } 
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hm-cmp .cm-y::before { color: #5fd08f; } }
 .hm-cmp .cm-not th[colspan] { padding-top: 1.5rem; font-family: var(--f-head); font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; color: var(--pop-text); position: sticky; left: 0; background: var(--blk-a); }
 .hm-cmp tr:last-child th, .hm-cmp tr:last-child td { border-bottom: 0; }
+/* phones: Yes Coach! next to one paid app at a time, picked above the table, so nothing scrolls sideways */
+.hm-vs { display: none; }
+@media (max-width: 40rem) {
+  .hm-vs { display: grid; max-width: none; margin: 0 0 0.75rem; }
+  .hm-cmp { overflow: visible; }
+  .hm-cmp table { min-width: 0; }
+  .hm-cmp th, .hm-cmp td { width: 31%; padding-inline: 0.5rem; }
+  .hm-cmp thead th { letter-spacing: 0; }
+  .hm-cmp :is(th, td):nth-child(n+3) { display: none; }
+  .hm-cmp table[data-vs="3"] :is(th, td):nth-child(3), .hm-cmp table[data-vs="4"] :is(th, td):nth-child(4), .hm-cmp table[data-vs="5"] :is(th, td):nth-child(5) { display: table-cell; }
+  .hm-cmp thead th:first-child, .hm-cmp tbody th[scope="row"] { position: static; width: 38%; }
+  .hm-cmp td, .hm-cmp td.cm-y:nth-child(2) { white-space: normal; min-width: 0; }
+}
 .hm-cmpnote { margin: 0.75rem 0 0; font-size: var(--t1); color: var(--ink-soft); max-width: 48rem; }
 .hm-why { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 1rem; }
 .hm-whyblk { display: flex; flex-direction: column; gap: 0.75rem; padding: 2rem 1.25rem; background: var(--blk-a); border-radius: var(--hm-r); }
@@ -1468,14 +1481,20 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
       </div>
       <h2 class="rv">What makes it different</h2>
       <ul class="hm-cards rv">
-        <li><h3>Import your history</h3><p>Bring workouts from Strong, Hevy or FitNotes.</p></li>
-        <li><h3>Plan check</h3><p>Spots what your week is missing, such as rows or pull-ups, before you start.</p></li>
-        <li><h3>No app store</h3><p>Put it on your home screen from the browser. It opens like an app.</p></li>
+        <li><h3>Your next weight, worked out</h3><p>After every workout it works out the next weight for each exercise. It holds back when your last sets were a struggle.</p></li>
+        <li><h3>Your week, checked</h3><p>It counts the hard sets for each muscle and spots what your week is missing, like a row or a leg curl, before you start.</p></li>
+        <li><h3>Training and food in one app</h3><p>Log your meals in the same place. Your protein target follows your body weight.</p></li>
+        <li><h3>Your AI can change your plan</h3><p>Ask Claude to move a day, swap an exercise or log a meal from a photo. Every change can be undone.</p></li>
       </ul>
       <h2 class="rv" id="h-cmp">Next to the paid apps</h2>
       <p class="hm-cmpintro rv">What you get for free here, and what the others charge for.</p>
+      <div class="seg hm-vs rv" role="radiogroup" aria-label="Compare with">
+        <button type="button" class="seg-b" role="radio" aria-checked="true" data-vs="3" translate="no">Hevy Pro</button>
+        <button type="button" class="seg-b" role="radio" aria-checked="false" data-vs="4" translate="no">Strong PRO</button>
+        <button type="button" class="seg-b" role="radio" aria-checked="false" data-vs="5" translate="no">JEFIT Elite</button>
+      </div>
       <div class="hm-cmp rv" role="region" aria-labelledby="h-cmp" tabindex="0">
-        <table>
+        <table data-vs="3">
           <thead><tr><th scope="col"><span class="sr-only">Feature</span></th><th scope="col" class="cm-us" translate="no">Yes Coach!</th><th scope="col" translate="no">Hevy Pro</th><th scope="col" translate="no">Strong PRO</th><th scope="col" translate="no">JEFIT Elite</th></tr></thead>
           <tbody>
             <tr><th scope="row">Price</th><td class="cm-y">Free</td><td class="cm-p">€26.49 a year</td><td class="cm-p">from €24.49 a year</td><td class="cm-p">from €74.99 a year</td></tr>
@@ -1541,6 +1560,13 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
       </div>
       <h2 class="rv">Questions</h2>
       <div class="hm-faq rv">
+        <details><summary>How does it work?</summary><p>Answer three questions and you get a full week of training. In the gym, tick each set as you do it: last time's weights sit next to it, with a suggested weight for today. Progress shows a chart for every lift and your best sets.</p></details>
+        <details><summary>I'm new to the gym. Is it for me?</summary><p>Yes. Say you're new and your first plan uses machines that are easy to learn. Each exercise has a short explanation, and many have a video.</p></details>
+        <details><summary>How does it pick my next weight?</summary><p>When you reach the top of your reps on every set, the next workout goes up one step. When your last sets were very hard or you fell short, it keeps the weight. You can always type your own.</p></details>
+        <details><summary>Can I change the plan?</summary><p>Yes. Add, swap or remove exercises, change sets and reps, and move days around. The plan check tells you when something is missing.</p></details>
+        <details><summary>Is it really free? What's the catch?</summary><p>No catch. No ads, no paid version, and your data is never sold. Read why it's free above.</p></details>
+        <details><summary>Does it work on iPhone and Android?</summary><p>Yes, in the browser on any phone, tablet or laptop, with one account. Put it on your home screen and it opens like an app.</p></details>
+        <details><summary>Can I use pounds?</summary><p>Yes. Pick kg or lb in the settings. Everything follows: your log, suggestions, warm-ups and charts.</p></details>
         <details><summary>Do I need an account?</summary><p>To save your training, yes. You can build your plan first and make an account when you like it.</p></details>
         <details><summary>Can I bring my history from another app?</summary><p>Yes. Import the export file from Strong, Hevy or FitNotes.</p></details>
         <details><summary>Does it work in the gym with no signal?</summary><p>Yes. Once you have opened it online, it opens with no signal and sends your sets when the signal is back.</p></details>
@@ -1972,7 +1998,50 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   // a section heading with a back link on the right (Schedule maker, Edit day)
   const barHead = (title, back, onBack) => { const head = h('div', 'bar'); head.append(h('h2', '', title), backBtn(back, onBack)); return head; };
   // Open or close a panel and keep its trigger's aria-expanded in step.
-  const setOpen = (trigger, panel, on) => { panel.hidden = !on; trigger.setAttribute('aria-expanded', String(!!on)); };
+  // ---- folding open and shut: the height eases in place of a jump. The state (hidden, open) changes at once, so code that reads
+  // it sees the new value; only the look catches up. Nothing moves for people who ask for less motion.
+  const calm = () => !Element.prototype.animate || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const foldTo = (el, from, to, done) => {
+    if (el.foldAnim) el.foldAnim.cancel();
+    el.style.overflow = 'hidden'; // overflow cannot be animated: set it for the length of the fold
+    const a = el.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+    el.foldAnim = a;
+    const end = () => { if (el.foldAnim === a) { el.foldAnim = null; el.style.overflow = ''; } if (done) done(); };
+    a.onfinish = end; a.oncancel = end;
+  };
+  // a panel shown and hidden with the hidden attribute; while it closes it keeps its display, so it can shrink
+  const slide = (el, open) => {
+    if (!el) return;
+    if (calm() || el.hidden === !open || !el.isConnected) { el.hidden = !open; return; }
+    const from = el.foldAnim ? el.offsetHeight : open ? 0 : el.offsetHeight; // a fold that turns back starts where it is
+    if (el.foldAnim) el.foldAnim.cancel();
+    if (open) { el.style.removeProperty('display'); el.hidden = false; foldTo(el, from, el.offsetHeight); return; }
+    el.style.setProperty('display', getComputedStyle(el).display, 'important');
+    el.hidden = true;
+    foldTo(el, from, 0, () => { if (el.hidden) el.style.removeProperty('display'); });
+  };
+  // every <details>: open and close with the same ease (a link, button or field inside a summary keeps its own click)
+  document.addEventListener('click', (ev) => {
+    const sum = ev.target.closest('summary');
+    const det = sum && sum.parentElement;
+    if (!det || det.tagName !== 'DETAILS' || det.querySelector(':scope > summary') !== sum || ev.defaultPrevented || calm()) return;
+    if (ev.target !== sum && ev.target.closest('a, button, input, select, textarea, label') && sum.contains(ev.target.closest('a, button, input, select, textarea, label'))) return;
+    ev.preventDefault();
+    const from = det.offsetHeight;
+    if (!det.open || det.folding) {
+      det.folding = false;
+      det.open = true;
+      if (det.foldAnim) det.foldAnim.cancel();
+      foldTo(det, from, det.offsetHeight);
+      return;
+    }
+    det.open = false;
+    const to = det.offsetHeight;
+    det.open = true;
+    det.folding = true;
+    foldTo(det, from, to, () => { if (det.folding) { det.folding = false; det.open = false; } });
+  });
+  const setOpen = (trigger, panel, on) => { slide(panel, !!on); trigger.setAttribute('aria-expanded', String(!!on)); };
 
   // A boxed row where exactly one is chosen (chart metric, schedule type, appearance): the same look as the period choice in Progress. Returns the row.
   const radioTabs = (label, options, current, onPick, cls = '') => {
@@ -3024,6 +3093,11 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   };
   $('#hm-install').addEventListener('click', installButton);
   $('#hm-claude').addEventListener('click', claudeButton);
+  // the comparison on a phone: one paid app at a time next to Yes Coach!
+  document.querySelectorAll('.hm-vs .seg-b').forEach((b, i, all) => b.addEventListener('click', () => {
+    all.forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    $('.hm-cmp table').dataset.vs = b.dataset.vs;
+  }));
   $('#hm-ticket').addEventListener('click', () => { setView('feedback'); window.scrollTo({ top: 0 }); });
 
   const renderHome = () => {
@@ -9754,7 +9828,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
         if (isNew && l && l.desc) li.append(h('span', 'note wz-desc', l.desc));
         ul.append(li);
       });
-      head.addEventListener('click', () => { W.openDays[di] = !W.openDays[di]; ul.hidden = !W.openDays[di]; head.setAttribute('aria-expanded', String(!!W.openDays[di])); });
+      head.addEventListener('click', () => { W.openDays[di] = !W.openDays[di]; slide(ul, !!W.openDays[di]); head.setAttribute('aria-expanded', String(!!W.openDays[di])); });
       it.append(head, ul);
       list.append(it);
     });
@@ -11564,7 +11638,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       tog.setAttribute('aria-controls', body.id);
       tog.append(h('span', '', h2.textContent), h('span', 'p-caret'));
       tog.lastChild.setAttribute('aria-hidden', 'true');
-      tog.addEventListener('click', () => { const open = body.hidden; body.hidden = !open; tog.setAttribute('aria-expanded', String(open)); if (open) enter(body); });
+      tog.addEventListener('click', () => { const open = body.hidden; slide(body, open); tog.setAttribute('aria-expanded', String(open)); });
       h2.replaceChildren(tog);
       sec.classList.add('fold');
       sec.append(body);

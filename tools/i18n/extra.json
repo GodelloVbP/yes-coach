@@ -12619,5 +12619,166 @@
   "de": "Das Rückgängigmachen wurde nicht gespeichert. Prüfe deine Verbindung.",
   "fr": "L'annulation n'a pas été enregistrée. Vérifie ta connexion.",
   "it": "L'annullamento non è stato salvato. Controlla la connessione."
+ },
+ "Your next weight, worked out": {
+  "nl": "Je volgende gewicht, uitgerekend",
+  "es": "Tu próximo peso, calculado",
+  "de": "Dein nächstes Gewicht, ausgerechnet",
+  "fr": "Ton prochain poids, calculé",
+  "it": "Il tuo prossimo peso, calcolato"
+ },
+ "After every workout it works out the next weight for each exercise. It holds back when your last sets were a struggle.": {
+  "nl": "Na elke training rekent het voor elke oefening het volgende gewicht uit. Het houdt in als je laatste sets zwaar gingen.",
+  "es": "Después de cada entrenamiento calcula el próximo peso de cada ejercicio. Se frena cuando tus últimas series te costaron.",
+  "de": "Nach jedem Training rechnet es für jede Übung das nächste Gewicht aus. Es hält sich zurück, wenn deine letzten Sätze schwer waren.",
+  "fr": "Après chaque séance, elle calcule le prochain poids de chaque exercice. Elle freine quand tes dernières séries ont été dures.",
+  "it": "Dopo ogni allenamento calcola il prossimo peso per ogni esercizio. Si trattiene quando le ultime serie sono state faticose."
+ },
+ "Your week, checked": {
+  "nl": "Je week, gecontroleerd",
+  "es": "Tu semana, revisada",
+  "de": "Deine Woche, geprüft",
+  "fr": "Ta semaine, vérifiée",
+  "it": "La tua settimana, controllata"
+ },
+ "It counts the hard sets for each muscle and spots what your week is missing, like a row or a leg curl, before you start.": {
+  "nl": "Het telt de zware sets per spier en ziet wat er in je week ontbreekt, zoals een roeioefening of een leg curl, voordat je begint.",
+  "es": "Cuenta las series duras de cada músculo y detecta lo que le falta a tu semana, como un remo o un curl femoral, antes de empezar.",
+  "de": "Es zählt die harten Sätze pro Muskel und erkennt, was deiner Woche fehlt, etwa Rudern oder Beinbeugen, bevor du anfängst.",
+  "fr": "Elle compte les séries difficiles par muscle et repère ce qui manque à ta semaine, comme un rowing ou un leg curl, avant que tu commences.",
+  "it": "Conta le serie impegnative per ogni muscolo e trova cosa manca alla tua settimana, come un rematore o un leg curl, prima che inizi."
+ },
+ "Training and food in one app": {
+  "nl": "Training en eten in één app",
+  "es": "Entreno y comida en una app",
+  "de": "Training und Essen in einer App",
+  "fr": "Entraînement et repas dans une seule app",
+  "it": "Allenamento e cibo in un'unica app"
+ },
+ "Log your meals in the same place. Your protein target follows your body weight.": {
+  "nl": "Houd je maaltijden op dezelfde plek bij. Je eiwitdoel volgt je lichaamsgewicht.",
+  "es": "Registra tus comidas en el mismo sitio. Tu objetivo de proteína sigue tu peso corporal.",
+  "de": "Trag deine Mahlzeiten am selben Ort ein. Dein Eiweißziel folgt deinem Körpergewicht.",
+  "fr": "Note tes repas au même endroit. Ton objectif de protéines suit ton poids.",
+  "it": "Registra i pasti nello stesso posto. Il tuo obiettivo di proteine segue il tuo peso corporeo."
+ },
+ "Your AI can change your plan": {
+  "nl": "Je AI kan je schema aanpassen",
+  "es": "Tu IA puede cambiar tu plan",
+  "de": "Deine KI kann deinen Plan ändern",
+  "fr": "Ton IA peut modifier ton plan",
+  "it": "La tua IA può cambiare il tuo piano"
+ },
+ "Ask Claude to move a day, swap an exercise or log a meal from a photo. Every change can be undone.": {
+  "nl": "Vraag Claude om een dag te verplaatsen, een oefening te wisselen of een maaltijd van een foto in te voeren. Elke wijziging kun je ongedaan maken.",
+  "es": "Pide a Claude que mueva un día, cambie un ejercicio o registre una comida desde una foto. Puedes deshacer cada cambio.",
+  "de": "Bitte Claude, einen Tag zu verschieben, eine Übung zu tauschen oder eine Mahlzeit von einem Foto einzutragen. Jede Änderung lässt sich rückgängig machen.",
+  "fr": "Demande à Claude de déplacer un jour, de changer un exercice ou de noter un repas à partir d'une photo. Chaque changement peut être annulé.",
+  "it": "Chiedi a Claude di spostare un giorno, cambiare un esercizio o registrare un pasto da una foto. Ogni modifica si può annullare."
+ },
+ "Compare with": {
+  "nl": "Vergelijk met",
+  "es": "Comparar con",
+  "de": "Vergleichen mit",
+  "fr": "Comparer avec",
+  "it": "Confronta con"
+ },
+ "How does it work?": {
+  "nl": "Hoe werkt het?",
+  "es": "¿Cómo funciona?",
+  "de": "Wie funktioniert es?",
+  "fr": "Comment ça marche ?",
+  "it": "Come funziona?"
+ },
+ "Answer three questions and you get a full week of training. In the gym, tick each set as you do it: last time's weights sit next to it, with a suggested weight for today. Progress shows a chart for every lift and your best sets.": {
+  "nl": "Beantwoord drie vragen en je krijgt een volledige trainingsweek. In de sportschool vink je elke set af terwijl je hem doet: de gewichten van vorige keer staan ernaast, met een voorgesteld gewicht voor vandaag. Bij Voortgang zie je een grafiek voor elke oefening en je beste sets.",
+  "es": "Responde tres preguntas y tendrás una semana completa de entreno. En el gimnasio, marca cada serie al hacerla: los pesos de la última vez están al lado, con un peso sugerido para hoy. Progreso muestra un gráfico de cada ejercicio y tus mejores series.",
+  "de": "Beantworte drei Fragen und du bekommst eine komplette Trainingswoche. Im Studio hakst du jeden Satz ab, wenn du ihn machst: Daneben stehen die Gewichte vom letzten Mal und ein Gewichtsvorschlag für heute. Fortschritt zeigt ein Diagramm für jede Übung und deine besten Sätze.",
+  "fr": "Réponds à trois questions et tu obtiens une semaine complète d'entraînement. À la salle, coche chaque série au fur et à mesure : les poids de la dernière fois sont à côté, avec un poids suggéré pour aujourd'hui. Progrès montre un graphique pour chaque exercice et tes meilleures séries.",
+  "it": "Rispondi a tre domande e ottieni una settimana completa di allenamento. In palestra spunti ogni serie mentre la fai: accanto ci sono i pesi dell'ultima volta e un peso suggerito per oggi. Progressi mostra un grafico per ogni esercizio e le tue serie migliori."
+ },
+ "I'm new to the gym. Is it for me?": {
+  "nl": "Ik ben nieuw in de sportschool. Is het iets voor mij?",
+  "es": "Soy nuevo en el gimnasio. ¿Es para mí?",
+  "de": "Ich bin neu im Studio. Ist das was für mich?",
+  "fr": "Je débute en salle. C'est pour moi ?",
+  "it": "Sono nuovo in palestra. Fa per me?"
+ },
+ "Yes. Say you're new and your first plan uses machines that are easy to learn. Each exercise has a short explanation, and many have a video.": {
+  "nl": "Ja. Geef aan dat je nieuw bent, dan gebruikt je eerste schema machines die makkelijk te leren zijn. Elke oefening heeft een korte uitleg, en veel hebben een video.",
+  "es": "Sí. Di que eres nuevo y tu primer plan usará máquinas fáciles de aprender. Cada ejercicio tiene una explicación corta, y muchos tienen vídeo.",
+  "de": "Ja. Gib an, dass du neu bist, dann nutzt dein erster Plan Geräte, die leicht zu lernen sind. Jede Übung hat eine kurze Erklärung, viele auch ein Video.",
+  "fr": "Oui. Indique que tu débutes et ton premier plan utilise des machines faciles à apprendre. Chaque exercice a une courte explication, et beaucoup ont une vidéo.",
+  "it": "Sì. Indica che sei alle prime armi e il tuo primo piano userà macchine facili da imparare. Ogni esercizio ha una breve spiegazione e molti hanno un video."
+ },
+ "How does it pick my next weight?": {
+  "nl": "Hoe kiest het mijn volgende gewicht?",
+  "es": "¿Cómo elige mi próximo peso?",
+  "de": "Wie wählt es mein nächstes Gewicht?",
+  "fr": "Comment choisit-elle mon prochain poids ?",
+  "it": "Come sceglie il mio prossimo peso?"
+ },
+ "When you reach the top of your reps on every set, the next workout goes up one step. When your last sets were very hard or you fell short, it keeps the weight. You can always type your own.": {
+  "nl": "Haal je bij elke set het hoogste aantal herhalingen, dan gaat de volgende training een stap omhoog. Waren je laatste sets heel zwaar of kwam je tekort, dan blijft het gewicht gelijk. Je kunt altijd zelf een gewicht invullen.",
+  "es": "Cuando llegas al máximo de repeticiones en todas las series, el siguiente entreno sube un paso. Si tus últimas series fueron muy duras o te quedaste corto, mantiene el peso. Siempre puedes escribir el tuyo.",
+  "de": "Wenn du in jedem Satz die obere Wiederholungszahl schaffst, geht es beim nächsten Training eine Stufe hoch. Waren deine letzten Sätze sehr schwer oder hast du sie nicht geschafft, bleibt das Gewicht. Du kannst immer selbst eins eintragen.",
+  "fr": "Quand tu atteins le haut de tes répétitions à chaque série, la séance suivante monte d'un cran. Si tes dernières séries ont été très dures ou que tu n'y es pas arrivé, le poids reste le même. Tu peux toujours taper le tien.",
+  "it": "Quando arrivi al massimo delle ripetizioni in ogni serie, l'allenamento successivo sale di un gradino. Se le ultime serie sono state molto dure o non ce l'hai fatta, il peso resta uguale. Puoi sempre scrivere il tuo."
+ },
+ "Can I change the plan?": {
+  "nl": "Kan ik het schema aanpassen?",
+  "es": "¿Puedo cambiar el plan?",
+  "de": "Kann ich den Plan ändern?",
+  "fr": "Je peux modifier le plan ?",
+  "it": "Posso cambiare il piano?"
+ },
+ "Yes. Add, swap or remove exercises, change sets and reps, and move days around. The plan check tells you when something is missing.": {
+  "nl": "Ja. Voeg oefeningen toe, wissel of verwijder ze, pas sets en herhalingen aan en verschuif dagen. De schemacheck zegt het als er iets ontbreekt.",
+  "es": "Sí. Añade, cambia o quita ejercicios, ajusta series y repeticiones y mueve días. La revisión del plan te avisa cuando falta algo.",
+  "de": "Ja. Füg Übungen hinzu, tausch oder entferne sie, ändere Sätze und Wiederholungen und verschiebe Tage. Der Plan-Check sagt dir, wenn etwas fehlt.",
+  "fr": "Oui. Ajoute, change ou retire des exercices, modifie les séries et les répétitions, et déplace les jours. La vérification du plan te dit quand il manque quelque chose.",
+  "it": "Sì. Aggiungi, cambia o togli esercizi, modifica serie e ripetizioni e sposta i giorni. Il controllo del piano ti dice quando manca qualcosa."
+ },
+ "Is it really free? What's the catch?": {
+  "nl": "Is het echt gratis? Wat is het addertje?",
+  "es": "¿De verdad es gratis? ¿Dónde está la trampa?",
+  "de": "Ist es wirklich kostenlos? Wo ist der Haken?",
+  "fr": "C'est vraiment gratuit ? Où est le piège ?",
+  "it": "È davvero gratis? Dov'è il trucco?"
+ },
+ "No catch. No ads, no paid version, and your data is never sold. Read why it's free above.": {
+  "nl": "Geen addertje. Geen advertenties, geen betaalde versie, en je gegevens worden nooit verkocht. Lees hierboven waarom het gratis is.",
+  "es": "No hay trampa. Sin anuncios, sin versión de pago y tus datos nunca se venden. Lee arriba por qué es gratis.",
+  "de": "Kein Haken. Keine Werbung, keine Bezahlversion, und deine Daten werden nie verkauft. Warum es kostenlos ist, steht weiter oben.",
+  "fr": "Aucun piège. Pas de pub, pas de version payante, et tes données ne sont jamais vendues. Lis plus haut pourquoi c'est gratuit.",
+  "it": "Nessun trucco. Niente pubblicità, nessuna versione a pagamento e i tuoi dati non vengono mai venduti. Leggi sopra perché è gratis."
+ },
+ "Does it work on iPhone and Android?": {
+  "nl": "Werkt het op iPhone en Android?",
+  "es": "¿Funciona en iPhone y Android?",
+  "de": "Funktioniert es auf iPhone und Android?",
+  "fr": "Ça marche sur iPhone et Android ?",
+  "it": "Funziona su iPhone e Android?"
+ },
+ "Yes, in the browser on any phone, tablet or laptop, with one account. Put it on your home screen and it opens like an app.": {
+  "nl": "Ja, in de browser op elke telefoon, tablet of laptop, met één account. Zet het op je beginscherm en het opent als een app.",
+  "es": "Sí, en el navegador de cualquier móvil, tableta u ordenador, con una sola cuenta. Ponla en tu pantalla de inicio y se abre como una app.",
+  "de": "Ja, im Browser auf jedem Handy, Tablet oder Laptop, mit einem Konto. Leg es auf deinen Startbildschirm und es öffnet sich wie eine App.",
+  "fr": "Oui, dans le navigateur de n'importe quel téléphone, tablette ou ordinateur, avec un seul compte. Mets-la sur ton écran d'accueil et elle s'ouvre comme une app.",
+  "it": "Sì, nel browser di qualsiasi telefono, tablet o portatile, con un solo account. Mettila nella schermata Home e si apre come un'app."
+ },
+ "Can I use pounds?": {
+  "nl": "Kan ik ponden gebruiken?",
+  "es": "¿Puedo usar libras?",
+  "de": "Kann ich Pfund verwenden?",
+  "fr": "Je peux utiliser des livres ?",
+  "it": "Posso usare le libbre?"
+ },
+ "Yes. Pick kg or lb in the settings. Everything follows: your log, suggestions, warm-ups and charts.": {
+  "nl": "Ja. Kies kg of lb in de instellingen. Alles volgt: je logboek, voorstellen, warming-ups en grafieken.",
+  "es": "Sí. Elige kg o lb en los ajustes. Todo se adapta: tu registro, las sugerencias, los calentamientos y los gráficos.",
+  "de": "Ja. Wähl kg oder lb in den Einstellungen. Alles passt sich an: dein Log, Vorschläge, Aufwärmsätze und Diagramme.",
+  "fr": "Oui. Choisis kg ou lb dans les réglages. Tout suit : ton journal, les suggestions, les échauffements et les graphiques.",
+  "it": "Sì. Scegli kg o lb nelle impostazioni. Tutto si adegua: il registro, i suggerimenti, i riscaldamenti e i grafici."
  }
 }
