@@ -6262,7 +6262,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   };
 
   const METRICS = {
-    est: { name: 'Estimated strength', note: 'Estimated one-rep max (Epley) from your best set each workout, so more reps at the same load score higher. It is not a weight you lifted.', top: (p) => p.est },
+    est: { name: 'Estimated strength', note: 'A guess at the heaviest weight you could lift once (Epley formula), worked out from your best set each workout. More reps at the same weight score higher. It is not a weight you lifted.', top: (p) => p.est },
     load: { name: 'Heaviest set', top: (p) => p.heavyLoad, label: (p) => p.heavyLabel },
     reps: { name: 'Most reps', top: (p) => p.reps },
     assist: { name: 'Assistance', note: 'Lower is better.', top: (p) => p.load, lower: true },
@@ -7039,7 +7039,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       (cal ? [GOAL_WHY[sg.goal] || GOAL_WHY[''],
         'It starts from your age, height and weight (the Mifflin-St Jeor formula), plus ' + plural(sg.days, 'training day') + ' a week' + (sg.guessDays ? ' (a guess: add yours in About you)' : '') + (sg.guessLife ? ' and little daily walking (a guess: add yours in About you)' : '') + '.',
         sg.guessSex ? 'With sex left blank, it uses the average of the female and male formulas.' : '',
-        'It is an estimate. Try it for two or three weeks, then adjust by about 150 kcal if needed.',
+        'It is an estimate. Try it for two or three weeks, then move it up or down by about 150 kcal.',
         'It never suggests eating less than your body uses at rest.',
       ] : [
         'About ' + num(Math.round((sg.protein / Number(profile().weight_kg)) * 10) / 10) + ' g of protein per kg of body weight a day' + ({ lose: ': higher while losing weight, to keep your muscle.', muscle: ': enough to build muscle.', both: ': extra, so muscle can grow while you lose fat.' }[sg.goal] || '. Pick a goal in Settings, About you, to tailor it.'),
@@ -7643,8 +7643,8 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     };
     const macro = [['p', '#fd-p'], ['c', '#fd-c'], ['f', '#fd-f']].find(([k]) => Number.isNaN(v[k]) || v[k] < 0 || v[k] > 100);
     if (macro) { fail(MACRO_ERR[macro[0]][u], macro[1]); return; }
-    if (v.p + v.c + v.f > 105) { fail('Protein, carbs and fat together cannot be more than 100 g in 100 ' + u + '.', '#fd-p'); return; }
-    if (Number.isNaN(v.kcal) || (v.kcal != null && v.kcal > 900)) { fail('Calories per 100 ' + u + ' must be a number up to 900.', '#fd-kcal'); return; }
+    if (v.p + v.c + v.f > 105) { fail('Protein, carbs and fat can add up to 100 g at most per 100 ' + u + '.', '#fd-p'); return; }
+    if (Number.isNaN(v.kcal) || (v.kcal != null && v.kcal > 900)) { fail('Enter calories per 100 ' + u + ' as a number up to 900.', '#fd-kcal'); return; }
     if (v.kcal == null) { if (showCal()) { fail('Fill in the calories (kcal) per 100 ' + u + '.', '#fd-kcal'); return; } v.kcal = Math.round(4 * v.p + 4 * v.c + 9 * v.f); } // hidden calories: worked out from the macros
     msg.textContent = '';
     const id = 'own-' + slug;
@@ -8098,7 +8098,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     const vals = { kcal: fnum($('#fd-kcal').value), p: fnum($('#fd-p').value), c: fnum($('#fd-c').value), f: fnum($('#fd-f').value) };
     if (!name) { msg.textContent = 'Give it a name.'; $('#fd-own-name').focus(); return; }
     if (!showCal() && !FD.pick) vals.kcal = null;
-    if (showCal() && vals.kcal != null && Number.isNaN(vals.kcal)) { msg.textContent = 'Calories (kcal) must be a number.'; $('#fd-nums').hidden = false; $('#fd-kcal').focus(); return; }
+    if (showCal() && vals.kcal != null && Number.isNaN(vals.kcal)) { msg.textContent = 'Enter calories (kcal) as a number.'; $('#fd-nums').hidden = false; $('#fd-kcal').focus(); return; }
     // a rough entry is fine: calories or protein, either one
     if (showCal() && vals.kcal == null && (vals.p == null || Number.isNaN(vals.p))) { msg.textContent = 'Fill in calories (kcal) or protein.'; $('#fd-nums').hidden = false; $('#fd-kcal').focus(); return; }
     const bad = [['p', '#fd-p'], ['c', '#fd-c'], ['f', '#fd-f']].find(([k]) => Number.isNaN(vals[k]));
@@ -8542,7 +8542,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       format: 'FitNotes CSV, one row per set: Date, Exercise, Category (the body part), a weight column with its unit in the header (for example "Weight (kgs)" or "Weight (lbs)"), Reps, Distance, Distance Unit, Time and Comment. Sets of one exercise on one date are listed in order.' },
     fitbod: { name: 'Fitbod', how: 'In Fitbod: look for Export workout data in the settings or the log, choose CSV, then choose the file here.', test: (h) => h.includes('iswarmup'),
       format: 'Fitbod CSV, one row per set: Date, Exercise, Reps, a weight column (kg or lbs), Duration, Distance, Incline, Resistance, isWarmup, Note and multiplier. isWarmup true marks a warm-up. A multiplier of 2 means the weight is per dumbbell and two were used.' },
-    jefit: { name: 'JEFIT', how: 'JEFIT offers a CSV export of your logs, usually from the website or the app settings. Choose that file here.', test: (h, t) => /^#{3}/m.test(t.slice(0, 2000)) && /jefit|mylogs|exercise/i.test(t.slice(0, 2000)),
+    jefit: { name: 'JEFIT', how: 'Export your logs from JEFIT as a CSV, from the website or the app settings. Then choose the file here.', test: (h, t) => /^#{3}/m.test(t.slice(0, 2000)) && /jefit|mylogs|exercise/i.test(t.slice(0, 2000)),
       format: 'JEFIT CSV with several sections, each starting with a line like "### SECTION NAME ###". The exercise log section lists the date, the exercise and its sets written as weight x reps (for example "60x8,60x8,62.5x6"). Weight is in the unit set in JEFIT; ask me if it is unclear.' },
     other: { name: 'Another app or a spreadsheet', how: 'Export whatever your app offers (CSV works best), or paste your notes.',
       format: 'Unknown format. Work out the columns from the header or the text, and ask me about any unit or column you are not sure of before you write anything.' },

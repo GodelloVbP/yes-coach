@@ -1,0 +1,44 @@
+{
+ "Protein, carbs and fat can add up to 100 g at most per 100 {0}.": {
+  "nl": "Eiwit, koolhydraten en vet samen zijn maximaal 100 g per 100 {0}.",
+  "es": "Proteína, hidratos y grasa suman como máximo 100 g por cada 100 {0}.",
+  "de": "Eiweiß, Kohlenhydrate und Fett ergeben zusammen höchstens 100 g pro 100 {0}.",
+  "fr": "Protéines, glucides et lipides font 100 g au maximum pour 100 {0}.",
+  "it": "Proteine, carboidrati e grassi insieme fanno al massimo 100 g per 100 {0}."
+ },
+ "Enter calories per 100 {0} as a number up to 900.": {
+  "nl": "Vul de calorieën per 100 {0} in als getal tot 900.",
+  "es": "Escribe las calorías por 100 {0} como un número hasta 900.",
+  "de": "Gib die Kalorien pro 100 {0} als Zahl bis 900 ein.",
+  "fr": "Saisis les calories pour 100 {0} sous forme de nombre jusqu’à 900.",
+  "it": "Inserisci le calorie per 100 {0} come numero fino a 900."
+ },
+ "Enter calories (kcal) as a number.": {
+  "nl": "Vul de calorieën (kcal) in als getal.",
+  "es": "Escribe las calorías (kcal) como un número.",
+  "de": "Gib die Kalorien (kcal) als Zahl ein.",
+  "fr": "Saisis les calories (kcal) sous forme de nombre.",
+  "it": "Inserisci le calorie (kcal) come numero."
+ },
+ "A guess at the heaviest weight you could lift once (Epley formula), worked out from your best set each workout. More reps at the same weight score higher. It is not a weight you lifted.": {
+  "nl": "Een schatting van het zwaarste gewicht dat je één keer kunt tillen (Epley-formule), berekend uit je beste set per training. Meer herhalingen met hetzelfde gewicht scoren hoger. Het is geen gewicht dat je getild hebt.",
+  "es": "Una estimación del peso más alto que podrías levantar una vez (fórmula de Epley), calculada a partir de tu mejor serie de cada entrenamiento. Más repeticiones con el mismo peso puntúan más. No es un peso que levantaste.",
+  "de": "Eine Schätzung des schwersten Gewichts, das du einmal heben könntest (Epley-Formel), berechnet aus deinem besten Satz pro Training. Mehr Wiederholungen mit demselben Gewicht zählen höher. Es ist kein Gewicht, das du gehoben hast.",
+  "fr": "Une estimation de la charge la plus lourde que tu pourrais soulever une fois (formule d’Epley), calculée à partir de ta meilleure série de chaque séance. Plus de répétitions à la même charge donnent un score plus élevé. Ce n’est pas une charge soulevée.",
+  "it": "Una stima del peso più alto che potresti sollevare una volta (formula di Epley), calcolata dalla tua miglior serie di ogni allenamento. Più ripetizioni con lo stesso peso valgono di più. Non è un peso che hai sollevato."
+ },
+ "Export your logs from JEFIT as a CSV, from the website or the app settings. Then choose the file here.": {
+  "nl": "Exporteer je logs vanuit JEFIT als CSV, via de website of de app-instellingen. Kies daarna het bestand hier.",
+  "es": "Exporta tus registros desde JEFIT como CSV, desde la web o los ajustes de la app. Luego elige el archivo aquí.",
+  "de": "Exportiere deine Logs aus JEFIT als CSV, über die Website oder die App-Einstellungen. Wähle die Datei dann hier aus.",
+  "fr": "Exporte tes données depuis JEFIT en CSV, via le site ou les réglages de l’appli. Choisis ensuite le fichier ici.",
+  "it": "Esporta i tuoi log da JEFIT come CSV, dal sito o dalle impostazioni dell’app. Poi scegli il file qui."
+ },
+ "It is an estimate. Try it for two or three weeks, then move it up or down by about 150 kcal.": {
+  "nl": "Het is een schatting. Probeer het twee of drie weken en pas het dan met ongeveer 150 kcal aan, omhoog of omlaag.",
+  "es": "Es una estimación. Pruébalo dos o tres semanas y luego súbelo o bájalo unas 150 kcal.",
+  "de": "Das ist eine Schätzung. Probiere es zwei bis drei Wochen aus und ändere es dann um etwa 150 kcal nach oben oder unten.",
+  "fr": "C’est une estimation. Essaie pendant deux ou trois semaines, puis monte ou baisse d’environ 150 kcal.",
+  "it": "È una stima. Provala per due o tre settimane, poi alzala o abbassala di circa 150 kcal."
+ }
+}
