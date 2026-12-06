@@ -88,7 +88,7 @@ with browse() as pw:
     def home_a(page):
         page.wait_for_selector('#v-home', state='visible')
         txt = page.inner_text('#v-home')
-        for want in ('Feedback', 'Send bugs and feature requests', 'Free and private', '100% free. Forever.', 'No ads.', 'No tracking.', 'export it any time', 'What makes it different', 'Strong, Hevy or FitNotes', 'Your own AI coach'):
+        for want in ('Feedback', 'Send bugs and feature requests', 'Free and private', '100% free. Forever.', 'No ads.', 'No tracking.', 'export it any time', 'What makes it different', 'Your next weight, worked out', 'Your own AI coach'):
             check('home says: ' + want, want.lower() in txt.lower(), txt[:200])
         check('home no longer promises 24 hours', '24 hours' not in txt and 'Made with you' not in txt)
         check('bullets are ticks', page.locator('.hm-checks li').count() == 5)
