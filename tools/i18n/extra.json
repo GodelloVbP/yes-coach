@@ -12829,5 +12829,201 @@
   "fr": "Prix annuel le plus bas sur le site de chaque appli et dans l'App Store néerlandais, 5 déc. 2026.",
   "es": "Precio anual más bajo en la web de cada app y en la App Store de Países Bajos, 5 dic 2026.",
   "it": "Prezzo annuale più basso sul sito di ogni app e nell'App Store olandese, 5 dic 2026."
+ },
+ "Your plates cannot make {0} kg. Nearest weights:": {
+  "nl": "Met jouw schijven kun je {0} kg niet maken. Dichtstbijzijnde gewichten:",
+  "es": "Con tus discos no puedes cargar {0} kg. Pesos más cercanos:",
+  "de": "Mit deinen Scheiben kannst du {0} kg nicht laden. Nächste Gewichte:",
+  "fr": "Avec tes disques, tu ne peux pas charger {0} kg. Poids les plus proches :",
+  "it": "Con i tuoi dischi non puoi caricare {0} kg. Pesi più vicini:"
+ },
+ "Pin is the weight shown on a machine's weight stack. Pin sets add to your volume (weight x reps) like kg.": {
+  "nl": "Pin is het gewicht dat op het gewichtsblok van een machine staat. Pin-sets tellen mee in je volume (gewicht x herhalingen), net als kg.",
+  "es": "Pin es el peso que marca la pila de pesas de una máquina. Las series por pin suman a tu volumen (peso x repeticiones) igual que los kg.",
+  "de": "Pin ist das Gewicht, das am Gewichtsblock einer Maschine steht. Pin-Sätze zählen zu deinem Volumen (Gewicht x Wiederholungen) wie kg.",
+  "fr": "Le cran est le poids indiqué sur le bloc de poids d’une machine. Les séries au cran s’ajoutent à ton volume (poids x répétitions) comme des kg.",
+  "it": "Pin è il peso indicato sul blocco pesi di una macchina. Le serie a pin si sommano al tuo volume (peso x ripetizioni) come i kg."
+ },
+ "Your plates cannot make {0} lb. Nearest weights:": {
+  "nl": "Met jouw schijven kun je {0} lb niet maken. Dichtstbijzijnde gewichten:",
+  "es": "Con tus discos no puedes cargar {0} lb. Pesos más cercanos:",
+  "de": "Mit deinen Scheiben kannst du {0} lb nicht laden. Nächste Gewichte:",
+  "fr": "Avec tes disques, tu ne peux pas charger {0} lb. Poids les plus proches :",
+  "it": "Con i tuoi dischi non puoi caricare {0} lb. Pesi più vicini:"
+ },
+ "Pin is the weight shown on a machine's weight stack. Pin sets add to your volume (weight x reps) like lb.": {
+  "nl": "Pin is het gewicht dat op het gewichtsblok van een machine staat. Pin-sets tellen mee in je volume (gewicht x herhalingen), net als lb.",
+  "es": "Pin es el peso que marca la pila de pesas de una máquina. Las series por pin suman a tu volumen (peso x repeticiones) igual que los lb.",
+  "de": "Pin ist das Gewicht, das am Gewichtsblock einer Maschine steht. Pin-Sätze zählen zu deinem Volumen (Gewicht x Wiederholungen) wie lb.",
+  "fr": "Le cran est le poids indiqué sur le bloc de poids d’une machine. Les séries au cran s’ajoutent à ton volume (poids x répétitions) comme des lb.",
+  "it": "Pin è il peso indicato sul blocco pesi di una macchina. Le serie a pin si sommano al tuo volume (peso x ripetizioni) come i lb."
+ },
+ "Down to {0}: you missed reps at this weight three sessions in a row": {
+  "nl": "Terug naar {0}: drie trainingen op rij herhalingen gemist met dit gewicht",
+  "es": "Bajamos a {0}: te faltaron repeticiones con este peso tres sesiones seguidas",
+  "de": "Zurück auf {0}: dreimal in Folge Wiederholungen verpasst mit diesem Gewicht",
+  "fr": "Retour à {0} : des répétitions manquées à ce poids trois séances de suite",
+  "it": "Scendi a {0}: ripetizioni mancate con questo peso per tre sessioni di fila"
+ },
+ "Under 5 reps two sessions in a row: try an assisted version (band or machine) to build up": {
+  "nl": "Twee keer op rij onder de 5 herhalingen: probeer een versie met hulp (band of machine) om op te bouwen",
+  "es": "Menos de 5 repeticiones dos sesiones seguidas: prueba una versión asistida (banda o máquina) para progresar",
+  "de": "Zwei Trainings in Folge unter 5 Wiederholungen: probier eine unterstützte Variante (Band oder Maschine), um aufzubauen",
+  "fr": "Moins de 5 répétitions deux séances de suite : essaie une version assistée (élastique ou machine) pour progresser",
+  "it": "Meno di 5 ripetizioni per due sessioni di fila: prova una versione assistita (elastico o macchina) per progredire"
+ },
+ "Enter calories per 100 {0} as a number up to 900.": {
+  "nl": "Vul de calorieën per 100 {0} in als getal tot 900.",
+  "es": "Escribe las calorías por 100 {0} como un número hasta 900.",
+  "de": "Gib die Kalorien pro 100 {0} als Zahl bis 900 ein.",
+  "fr": "Saisis les calories pour 100 {0} sous forme de nombre jusqu’à 900.",
+  "it": "Inserisci le calorie per 100 {0} come numero fino a 900."
+ },
+ "Enter calories (kcal) as a number.": {
+  "nl": "Vul de calorieën (kcal) in als getal.",
+  "es": "Escribe las calorías (kcal) como un número.",
+  "de": "Gib die Kalorien (kcal) als Zahl ein.",
+  "fr": "Saisis les calories (kcal) sous forme de nombre.",
+  "it": "Inserisci le calorie (kcal) come numero."
+ },
+ "A guess at the heaviest weight you could lift once (Epley formula), worked out from your best set each workout. More reps at the same weight score higher. It is not a weight you lifted.": {
+  "nl": "Een schatting van het zwaarste gewicht dat je één keer kunt tillen (Epley-formule), berekend uit je beste set per training. Meer herhalingen met hetzelfde gewicht scoren hoger. Het is geen gewicht dat je getild hebt.",
+  "es": "Una estimación del peso más alto que podrías levantar una vez (fórmula de Epley), calculada a partir de tu mejor serie de cada entrenamiento. Más repeticiones con el mismo peso puntúan más. No es un peso que levantaste.",
+  "de": "Eine Schätzung des schwersten Gewichts, das du einmal heben könntest (Epley-Formel), berechnet aus deinem besten Satz pro Training. Mehr Wiederholungen mit demselben Gewicht zählen höher. Es ist kein Gewicht, das du gehoben hast.",
+  "fr": "Une estimation de la charge la plus lourde que tu pourrais soulever une fois (formule d’Epley), calculée à partir de ta meilleure série de chaque séance. Plus de répétitions à la même charge donnent un score plus élevé. Ce n’est pas une charge soulevée.",
+  "it": "Una stima del peso più alto che potresti sollevare una volta (formula di Epley), calcolata dalla tua miglior serie di ogni allenamento. Più ripetizioni con lo stesso peso valgono di più. Non è un peso che hai sollevato."
+ },
+ "Export your logs from JEFIT as a CSV, from the website or the app settings. Then choose the file here.": {
+  "nl": "Exporteer je logs vanuit JEFIT als CSV, via de website of de app-instellingen. Kies daarna het bestand hier.",
+  "es": "Exporta tus registros desde JEFIT como CSV, desde la web o los ajustes de la app. Luego elige el archivo aquí.",
+  "de": "Exportiere deine Logs aus JEFIT als CSV, über die Website oder die App-Einstellungen. Wähle die Datei dann hier aus.",
+  "fr": "Exporte tes données depuis JEFIT en CSV, via le site ou les réglages de l’appli. Choisis ensuite le fichier ici.",
+  "it": "Esporta i tuoi log da JEFIT come CSV, dal sito o dalle impostazioni dell’app. Poi scegli il file qui."
+ },
+ "It is an estimate. Try it for two or three weeks, then move it up or down by about 150 kcal.": {
+  "nl": "Het is een schatting. Probeer het twee of drie weken en pas het dan met ongeveer 150 kcal aan, omhoog of omlaag.",
+  "es": "Es una estimación. Pruébalo dos o tres semanas y luego súbelo o bájalo unas 150 kcal.",
+  "de": "Das ist eine Schätzung. Probiere es zwei bis drei Wochen aus und ändere es dann um etwa 150 kcal nach oben oder unten.",
+  "fr": "C’est une estimation. Essaie pendant deux ou trois semaines, puis monte ou baisse d’environ 150 kcal.",
+  "it": "È una stima. Provala per due o tre settimane, poi alzala o abbassala di circa 150 kcal."
+ },
+ "Protein, carbs and fat add up to more than 100 g per 100 {0}.": {
+  "nl": "Eiwit, koolhydraten en vet samen zijn meer dan 100 g per 100 {0}.",
+  "es": "Proteína, hidratos y grasa suman más de 100 g por cada 100 {0}.",
+  "de": "Eiweiß, Kohlenhydrate und Fett ergeben zusammen mehr als 100 g pro 100 {0}.",
+  "fr": "Protéines, glucides et lipides font plus de 100 g pour 100 {0}.",
+  "it": "Proteine, carboidrati e grassi insieme fanno più di 100 g per 100 {0}."
+ },
+ "First time: pick a weight where you could do 2 or 3 more reps.": {
+  "nl": "Eerste keer: kies een gewicht waarmee je nog 2 of 3 herhalingen zou kunnen doen.",
+  "es": "Primera vez: elige un peso con el que podrías hacer 2 o 3 repeticiones más.",
+  "de": "Beim ersten Mal: Wähle ein Gewicht, mit dem du noch 2 oder 3 Wiederholungen schaffen würdest.",
+  "fr": "Première fois : choisis une charge avec laquelle tu pourrais faire 2 ou 3 répétitions de plus.",
+  "it": "Prima volta: scegli un peso con cui potresti fare ancora 2 o 3 ripetizioni."
+ },
+ "Each time you connect an app again, it adds another connection. The newest is the one in use. You can remove the old ones.": {
+  "nl": "Elke keer dat je een app opnieuw verbindt, komt er een verbinding bij. De nieuwste is in gebruik. De oude kun je weghalen.",
+  "es": "Cada vez que vuelves a conectar una app, se añade otra conexión. La más reciente es la que se usa. Puedes quitar las antiguas.",
+  "de": "Jedes Mal, wenn du eine App erneut verbindest, kommt eine Verbindung dazu. Die neueste ist in Gebrauch. Die alten kannst du entfernen.",
+  "fr": "Chaque fois que tu reconnectes une app, une connexion s’ajoute. La plus récente est celle utilisée. Tu peux retirer les anciennes.",
+  "it": "Ogni volta che ricolleghi un'app, si aggiunge un'altra connessione. La più recente è quella in uso. Puoi rimuovere le vecchie."
+ },
+ "It updates when you change your plan, and your calendar app checks every few hours. Anyone with the link can see your planned workouts.": {
+  "nl": "Hij wordt bijgewerkt als je je schema wijzigt, en je agenda-app kijkt om de paar uur. Iedereen met de link kan je geplande trainingen zien.",
+  "es": "Se actualiza cuando cambias tu plan, y tu app de calendario lo comprueba cada pocas horas. Cualquiera con el enlace puede ver tus entrenamientos planificados.",
+  "de": "Er wird aktualisiert, wenn du deinen Plan änderst, und deine Kalender-App prüft alle paar Stunden. Jeder mit dem Link kann deine geplanten Trainings sehen.",
+  "fr": "Il se met à jour quand tu changes ton programme, et ton appli calendrier vérifie toutes les quelques heures. Toute personne ayant le lien peut voir tes séances prévues.",
+  "it": "Si aggiorna quando cambi il piano, e la tua app calendario controlla ogni poche ore. Chiunque abbia il link può vedere i tuoi allenamenti previsti."
+ },
+ "Claude answered, but Yes Coach could not read it. Try again.": {
+  "nl": "Claude antwoordde, maar Yes Coach kon het niet lezen. Probeer opnieuw.",
+  "es": "Claude respondió, pero Yes Coach no pudo leerlo. Inténtalo de nuevo.",
+  "de": "Claude hat geantwortet, aber Yes Coach konnte es nicht lesen. Versuch es noch einmal.",
+  "fr": "Claude a répondu, mais Yes Coach n’a pas pu le lire. Réessaie.",
+  "it": "Claude ha risposto, ma Yes Coach non è riuscito a leggerlo. Riprova."
+ },
+ "We use this for your plan, food targets and the text you copy for an AI. It is stored privately in your account.": {
+  "nl": "We gebruiken dit voor je plan, voedingsdoelen en de tekst die je kopieert voor een AI. Het wordt privé bewaard in je account.",
+  "es": "Lo usamos para tu plan, tus objetivos de comida y el texto que copias para una IA. Se guarda de forma privada en tu cuenta.",
+  "de": "Wir nutzen das für deinen Plan, deine Ernährungsziele und den Text, den du für eine KI kopierst. Es wird privat in deinem Konto gespeichert.",
+  "fr": "Nous l’utilisons pour ton plan, tes objectifs alimentaires et le texte que tu copies pour une IA. Il est stocké en privé dans ton compte.",
+  "it": "Lo usiamo per il tuo piano, i tuoi obiettivi alimentari e il testo che copi per un’IA. Viene salvato in privato nel tuo account."
+ },
+ "Weights are shown and typed in this unit. Your log stays in kg and does not change.": {
+  "nl": "Gewichten zie en typ je in deze eenheid. Je logboek blijft in kg en verandert niet.",
+  "es": "Los pesos se muestran y se escriben en esta unidad. Tu registro sigue en kg y no cambia.",
+  "de": "Gewichte werden in dieser Einheit angezeigt und eingegeben. Dein Protokoll bleibt in kg und ändert sich nicht.",
+  "fr": "Les poids s’affichent et se saisissent dans cette unité. Ton journal reste en kg et ne change pas.",
+  "it": "I pesi si vedono e si scrivono in questa unità. Il tuo registro resta in kg e non cambia."
+ },
+ "Your email address and a password (kept in scrambled form, never as plain text), to sign you in.": {
+  "nl": "Je e-mailadres en een wachtwoord (versleuteld bewaard, nooit als gewone tekst), om je in te loggen.",
+  "es": "Tu correo y una contraseña (guardada cifrada, nunca como texto normal), para iniciar tu sesión.",
+  "de": "Deine E-Mail-Adresse und ein Passwort (verschlüsselt gespeichert, nie als Klartext), damit du dich anmelden kannst.",
+  "fr": "Ton adresse e-mail et un mot de passe (stocké chiffré, jamais en clair), pour te connecter.",
+  "it": "Il tuo indirizzo e-mail e una password (salvata cifrata, mai come testo semplice), per farti accedere."
+ },
+ "That is taking too long. Check your connection and try again.": {
+  "nl": "Dit duurt te lang. Controleer je verbinding en probeer het opnieuw.",
+  "es": "Está tardando demasiado. Revisa tu conexión e inténtalo de nuevo.",
+  "de": "Das dauert zu lange. Prüfe deine Verbindung und versuche es erneut.",
+  "fr": "Ça prend trop de temps. Vérifie ta connexion et réessaie.",
+  "it": "Ci sta mettendo troppo. Controlla la connessione e riprova."
+ },
+ "That email or password is not right.": {
+  "nl": "Dat e-mailadres of wachtwoord klopt niet.",
+  "es": "Ese correo o contraseña no es correcto.",
+  "de": "Diese E-Mail oder dieses Passwort stimmt nicht.",
+  "fr": "Cet e-mail ou ce mot de passe n’est pas correct.",
+  "it": "Questa e-mail o questa password non è corretta."
+ },
+ "Thanks for sending it.": {
+  "nl": "Bedankt voor het insturen.",
+  "es": "Gracias por enviarlo.",
+  "de": "Danke fürs Senden.",
+  "fr": "Merci de l’avoir envoyé.",
+  "it": "Grazie per averlo inviato."
+ },
+ "{0}Thanks for sending it.": {
+  "nl": "{0}Bedankt voor het insturen.",
+  "es": "{0}Gracias por enviarlo.",
+  "de": "{0}Danke fürs Senden.",
+  "fr": "{0}Merci de l’avoir envoyé.",
+  "it": "{0}Grazie per averlo inviato."
+ },
+ "Yes Coach! is written in English. The translations are made by AI and are not perfect.": {
+  "nl": "Yes Coach! is geschreven in het Engels. De vertalingen zijn door AI gemaakt en niet perfect.",
+  "es": "Yes Coach! está escrito en inglés. Las traducciones las hace una IA y no son perfectas.",
+  "de": "Yes Coach! ist auf Englisch geschrieben. Die Übersetzungen stammen von einer KI und sind nicht perfekt.",
+  "fr": "Yes Coach! est écrit en anglais. Les traductions sont faites par une IA et ne sont pas parfaites.",
+  "it": "Yes Coach! è scritto in inglese. Le traduzioni sono fatte da un’IA e non sono perfette."
+ },
+ "Your Claude settings decide whether it asks you before it changes anything.": {
+  "nl": "Je Claude-instellingen bepalen of Claude je eerst vraagt voordat het iets verandert.",
+  "es": "Tus ajustes de Claude deciden si te pregunta antes de cambiar algo.",
+  "de": "Deine Claude-Einstellungen bestimmen, ob Claude dich fragt, bevor es etwas ändert.",
+  "fr": "Tes réglages Claude décident si Claude te demande avant de changer quoi que ce soit.",
+  "it": "Le impostazioni di Claude decidono se ti chiede prima di cambiare qualcosa."
+ },
+ "That link no longer works. Try signing in. If that fails, send the email again or use Forgot password.": {
+  "nl": "Die link werkt niet meer. Probeer in te loggen. Lukt dat niet, stuur de e-mail opnieuw of gebruik Wachtwoord vergeten.",
+  "es": "Ese enlace ya no funciona. Prueba a iniciar sesión. Si no funciona, envía el correo otra vez o usa “¿Olvidaste tu contraseña?”.",
+  "de": "Dieser Link funktioniert nicht mehr. Versuche dich anzumelden. Klappt das nicht, sende die E-Mail erneut oder nutze „Passwort vergessen?“.",
+  "fr": "Ce lien ne fonctionne plus. Essaie de te connecter. Si ça échoue, renvoie l’e-mail ou utilise « Mot de passe oublié ? ».",
+  "it": "Questo link non funziona più. Prova ad accedere. Se non va, invia di nuovo l’e-mail o usa “Password dimenticata?”."
+ },
+ "Sorry about that. Send a new one any time.": {
+  "nl": "Sorry daarvoor. Stuur gerust een nieuwe wanneer je wilt.",
+  "es": "Lo siento. Envía otra cuando quieras.",
+  "de": "Das tut uns leid. Schick jederzeit ein neues.",
+  "fr": "Désolé pour ça. Envoie-en un nouveau quand tu veux.",
+  "it": "Mi dispiace. Mandane un altro quando vuoi."
+ },
+ "Be set to read only. It can do everything listed on the sign-in page, including replacing the exercises in a training day.": {
+  "nl": "Alleen-lezen worden. Het kan alles wat op de inlogpagina staat, ook de oefeningen van een trainingsdag vervangen.",
+  "es": "Quedarse en solo lectura. Puede hacer todo lo que aparece en la página de inicio de sesión, incluido reemplazar los ejercicios de un día de entrenamiento.",
+  "de": "Auf nur Lesen gestellt werden. Er kann alles, was auf der Anmeldeseite steht, auch die Übungen eines Trainingstags ersetzen.",
+  "fr": "Passer en lecture seule. Il peut faire tout ce qui figure sur la page de connexion, y compris remplacer les exercices d’un jour d’entraînement.",
+  "it": "Essere impostato in sola lettura. Può fare tutto quello che c’è nella pagina di accesso, compresa la sostituzione degli esercizi di un giorno di allenamento."
  }
 }
