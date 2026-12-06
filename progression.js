@@ -10,7 +10,7 @@
     at_limit: 'Same weight: your last sets were close to failure',
     short: 'Same weight again: not every set reached {0}',
     stuck: 'Stuck at {0}: same weight again',
-    deload: 'Down to {0}: short on reps at the same weight three sessions running',
+    deload: 'Down to {0}: you missed reps at this weight three sessions in a row',
     rep_up: 'Same weight, aim for one more rep',
     back: 'Back after {0} days: same weight as last time',
     long_off: 'Down to {0}: {1} days since your last session',
@@ -18,7 +18,7 @@
     max: 'Beat last time: {0} reps',
     bw_up: 'One more rep on each set',
     bw_load: 'You reached {0} reps on every set: add some weight',
-    bw_assist: 'Under 5 reps two sessions running: an assisted version (band or machine) lets you build up',
+    bw_assist: 'Under 5 reps two sessions in a row: try an assisted version (band or machine) to build up',
     big_jump: 'Same weight: the next step (+{0}) is a big one, so {1} reps on every set first'
   };
 

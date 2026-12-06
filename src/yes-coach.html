@@ -2167,8 +2167,8 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   const MEASURES = () => (lbsOn()
     ? [['kg:total', 'lb total (both dumbbells, bar counted)'], ['kg:per_side', 'lb per side or per arm'], ['stack:', 'Pin (numbered machine stack)'], ['bw:', 'Bodyweight reps'], ['assist:', 'Assistance in lb (lower is better)'], ['min:', 'Minutes']]
     : [['kg:total', 'kg total (both dumbbells, bar counted)'], ['kg:per_side', 'kg per side or per arm'], ['stack:', 'Pin (numbered machine stack)'], ['bw:', 'Bodyweight reps'], ['assist:', 'Assistance in kg (lower is better)'], ['min:', 'Minutes']]);
-  const PIN_NOTE_KG = 'Pin is the weight shown on a machine\'s weight stack. Pin sets count in the volume like kg.';
-  const PIN_NOTE_LB = 'Pin is the weight shown on a machine\'s weight stack. Pin sets count in the volume like lb.';
+  const PIN_NOTE_KG = 'Pin is the weight shown on a machine\'s weight stack. Pin sets add to your volume (weight x reps) like kg.';
+  const PIN_NOTE_LB = 'Pin is the weight shown on a machine\'s weight stack. Pin sets add to your volume (weight x reps) like lb.';
   const measureName = (v) => (MEASURES().find((m) => m[0] === v) || [v, v])[1];
   const measureOf = (e) => (e.unit || 'kg') + ':' + (!e.unit || e.unit === 'kg' ? (e.load_basis === 'per_side' ? 'per_side' : 'total') : '');
   // change how an exercise is measured, for every day that uses it; logged sets keep their numbers and Progress starts a new trend
@@ -4345,7 +4345,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
           out.append(h('p', 'pl-txt', 'Each side:'), side, h('p', 'note', bar + ' ' + u + ' bar + 2 × ' + num((r.total - bar) / 2) + ' ' + u + ' = ' + num(r.total) + ' ' + u + '.'));
           return;
         }
-        out.append(h('p', 'pl-txt', 'Cannot build ' + num(t) + ' ' + u + ' with your plates. Nearest loads:'));
+        out.append(h('p', 'pl-txt', 'Your plates cannot make ' + num(t) + ' ' + u + '. Nearest weights:'));
         const near = h('div', 'pl-near');
         [r.lower, r.upper].filter(Boolean).forEach((c) => {
           const b = btn('skew small', 'Use ' + num(c.total) + ' ' + u);
