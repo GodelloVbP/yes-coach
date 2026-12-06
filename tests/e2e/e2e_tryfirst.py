@@ -1,8 +1,7 @@
 """Build my plan first: a visitor with no account answers the first-run questions and sees the plan, all in the browser (no request to
 Supabase, no captcha); the answers and the plan survive a reload; Change my answers rebuilds it. After sign-up (through the email link,
 in the same browser) the new account gets that plan and no first-run questions; an account that has a plan keeps its own."""
-import json, os
-from playwright.sync_api import sync_playwright
+import json
 import harness
 from harness import *
 
@@ -46,6 +45,7 @@ def visitor(pw, be, uid):
 def trial(page): return page.evaluate("JSON.parse(localStorage.getItem('yc-trial') || 'null')")
 def data_calls(log, since=0): return [x for x in log['supa'][since:] if 'rpc/user_count' not in x[1]]
 def days(page): return page.locator('#wiz .wz-day').count()
+def template_paths(be): return sorted(d['path'] for d in docs_under(be, 'yc/templates/'))
 
 def build(page, picks):
     """The three questions, each answered with a tap on an option (its position)."""
@@ -56,9 +56,7 @@ def build(page, picks):
         page.wait_for_timeout(150)
     return until(lambda: page.is_visible('#wz-keep'), 5)
 
-server = serve()
-pw = sync_playwright().start()
-try:
+with browse() as pw:
     # ---- a new account: try first, keep the plan through sign-up and the email link
     be = Backend()
     ctx, page, log = visitor(pw, be, NEW)
@@ -118,13 +116,12 @@ try:
     page.close(); page = ctx.new_page(); PAGE['p'] = page
     page.on('pageerror', lambda e: log['errors'].append(str(e)))
     page.goto(BASE + '#access_token=%s&expires_in=3600&refresh_token=r&token_type=bearer&type=signup' % jwt(NEW))
-    tdocs = lambda: sorted(d['path'] for d in be.docs if d['path'].startswith('yc/templates/'))
-    check('signed in: the kept plan is saved to the account', until(lambda: len(tdocs()) == 3, 10), tdocs())
+    check('signed in: the kept plan is saved to the account', until(lambda: len(template_paths(be)) == 3, 10), template_paths(be))
     check('signed in: Train opens on the plan, no first-run questions', until(lambda: page.is_visible('#pickday') and page.is_hidden('#intro'), 8) and page.is_hidden('#wz-qh'))
-    root = next((d['data'] for d in be.docs if d['path'] == 'yc'), {})
+    root = root_data(be)
     check('the account has the answers and the week', root.get('intro_seen') is True and (root.get('profile') or {}).get('days_per_week') == 3 and (root.get('profile') or {}).get('where') == 'home'
           and len((root.get('schedule') or {}).get('rotation') or []) == 3, str(root)[:400])
-    saved = [next(d['data']['name'] for d in be.docs if d['path'] == p) for p in tdocs()]
+    saved = [doc(be, p)['name'] for p in template_paths(be)]
     check('the saved days are the ones shown before sign-up', sorted(saved) == sorted(names3), (saved, names3))
     check('yc-trial is removed', trial(page) is None)
     check('the plan starts today', 'up first today' in page.inner_text('body') or page.is_visible('#btn-start'))
@@ -136,11 +133,9 @@ try:
 
     # ---- an account that already has a plan: signing in keeps it, the kept plan is dropped quietly
     be = Backend()
-    be.docs.append({'path': 'yc', 'data': {'app': 'yes-coach', 'schema': 1, 'intro_seen': True, 'profile': {'days_per_week': 1, 'where': 'gym'},
-                                           'schedule': {'enabled': True, 'mode': 'rotation', 'days': ['Mon'], 'rotation': ['mine'], 'per_week': 1}}})
-    be.docs.append({'path': 'yc/exercises/bench', 'data': {'name': 'Bench press', 'group': 'Chest', 'category': 'strength', 'unit': 'kg', 'better': 'higher'}})
-    be.docs.append({'path': 'yc/templates/mine', 'data': {'name': 'My own day', 'order': 1, 'kind': 'Other', 'focus': '', 'weekday': 'Mon', 'items': [
-        {'ex': 'bench', 'order': 1, 'sets': 3, 'reps': '10', 'target': '', 'target_at': '2026-01-01', 'rest_s': 60, 'note': None}]}})
+    seed_root(be, profile={'days_per_week': 1, 'where': 'gym'}, schedule={'enabled': True, 'mode': 'rotation', 'days': ['Mon'], 'rotation': ['mine'], 'per_week': 1})
+    seed_exercise(be, 'bench', 'Bench press')
+    seed_template(be, 'mine', 'My own day', [item('bench', 1, 3, '10', '2026-01-01', 60)], kind='Other', focus='', weekday='Mon')
     before = json.dumps(sorted(be.docs, key=lambda d: d['path']), sort_keys=True)
     ctx, page, log = visitor(pw, be, OLD)
     page.goto(BASE); page.wait_for_selector('#hm-trial', state='visible')
@@ -156,9 +151,9 @@ try:
     page.fill('#au-email', MAIL[OLD]); page.fill('#au-pass', 'longenough1'); page.click('#au-go')
     check('existing: signed in, on their own plan', until(lambda: page.is_visible('#pickday') and 'My own day' in page.inner_text('#v-train'), 10), page.inner_text('#v-train')[:300])
     page.wait_for_timeout(1500)
-    tp = sorted(d['path'] for d in be.docs if d['path'].startswith('yc/templates/'))
-    check('existing: no training day added or changed', tp == ['yc/templates/mine'] and next(d for d in be.docs if d['path'] == 'yc/templates/mine')['data']['name'] == 'My own day', tp)
-    root = next(d['data'] for d in be.docs if d['path'] == 'yc')
+    tp = template_paths(be)
+    check('existing: no training day added or changed', tp == ['yc/templates/mine'] and doc(be, 'yc/templates/mine')['name'] == 'My own day', tp)
+    root = root_data(be)
     check('existing: the week and answers are not overwritten', root['schedule']['rotation'] == ['mine'] and root['profile'].get('days_per_week') == 1, str(root)[:300])
     check('existing: no plan writes at all', not any(x[0] in ('POST', 'PATCH') and '/rest/v1/docs' in x[1] and 'templates' in x[2] for x in log['supa']))
     check('existing: yc-trial removed quietly', trial(page) is None and 'Plan saved' not in page.inner_text('body'))
@@ -174,7 +169,4 @@ try:
         page.wait_for_timeout(300)
         check('signed in: no Build my plan first on Home', page.is_hidden('#hm-trial'))
     session(pw, be, ALICE, signed_in)
-finally:
-    server.terminate()
-    pw.stop()
 done()
