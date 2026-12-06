@@ -7643,7 +7643,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     };
     const macro = [['p', '#fd-p'], ['c', '#fd-c'], ['f', '#fd-f']].find(([k]) => Number.isNaN(v[k]) || v[k] < 0 || v[k] > 100);
     if (macro) { fail(MACRO_ERR[macro[0]][u], macro[1]); return; }
-    if (v.p + v.c + v.f > 105) { fail('Protein, carbs and fat can add up to 100 g at most per 100 ' + u + '.', '#fd-p'); return; }
+    if (v.p + v.c + v.f > 105) { fail('Protein, carbs and fat add up to more than 100 g per 100 ' + u + '.', '#fd-p'); return; }
     if (Number.isNaN(v.kcal) || (v.kcal != null && v.kcal > 900)) { fail('Enter calories per 100 ' + u + ' as a number up to 900.', '#fd-kcal'); return; }
     if (v.kcal == null) { if (showCal()) { fail('Fill in the calories (kcal) per 100 ' + u + '.', '#fd-kcal'); return; } v.kcal = Math.round(4 * v.p + 4 * v.c + 9 * v.f); } // hidden calories: worked out from the macros
     msg.textContent = '';

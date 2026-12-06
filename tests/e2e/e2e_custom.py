@@ -159,7 +159,7 @@ with browse() as pw:
         check('the unit changes the note', 'per 100 ml' in page.inner_text('#fd-per'))
         check('and every number says what it is per', 'Calories (kcal) per 100 ml' in page.text_content('label:has(#fd-kcal)') and 'Protein (g) per 100 ml' in page.text_content('label:has(#fd-p)'), page.text_content('label:has(#fd-kcal)'))
         page.fill('#fd-kcal', '46'); page.fill('#fd-p', '60'); page.fill('#fd-c', '40'); page.fill('#fd-f', '30'); page.click('#fd-add')
-        check('numbers that cannot be right are refused', 'add up to 100 g at most' in page.inner_text('#fd-msg'), page.inner_text('#fd-msg'))
+        check('numbers that cannot be right are refused', 'add up to more than 100 g' in page.inner_text('#fd-msg'), page.inner_text('#fd-msg'))
         page.fill('#fd-p', 'abc'); page.click('#fd-add')
         check('a number that is not a number is refused, naming the nutrient', 'protein' in page.inner_text('#fd-msg'), page.inner_text('#fd-msg'))
         page.fill('#fd-p', '1'); page.fill('#fd-c', '6.7'); page.fill('#fd-f', '1.5'); page.click('#fd-add')

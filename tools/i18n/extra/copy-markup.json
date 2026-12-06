@@ -20,13 +20,6 @@
   "fr": "Ton adresse e-mail et un mot de passe (stocké chiffré, jamais en clair), pour te connecter.",
   "it": "Il tuo indirizzo e-mail e una password (salvata cifrata, mai come testo semplice), per farti accedere."
  },
- "Be limited to reading. What you allow is everything listed on the sign-in page, including replacing the exercises in a training day.": {
-  "nl": "Beperkt zijn tot lezen. Wat je toestaat is alles wat op de inlogpagina staat, ook het vervangen van de oefeningen in een trainingsdag.",
-  "es": "Limitarse a leer. Lo que permites es todo lo que aparece en la página de inicio de sesión, incluido reemplazar los ejercicios de un día de entrenamiento.",
-  "de": "Auf Lesen beschränkt sein. Was du erlaubst, ist alles, was auf der Anmeldeseite steht, auch das Ersetzen der Übungen eines Trainingstags.",
-  "fr": "Se limiter à la lecture. Ce que tu autorises, c’est tout ce qui figure sur la page de connexion, y compris le remplacement des exercices d’un jour d’entraînement.",
-  "it": "Limitarsi alla lettura. Ciò che consenti è tutto quello che c’è nella pagina di accesso, compresa la sostituzione degli esercizi di un giorno di allenamento."
- },
  "That is taking too long. Check your connection and try again.": {
   "nl": "Dit duurt te lang. Controleer je verbinding en probeer het opnieuw.",
   "es": "Está tardando demasiado. Revisa tu conexión e inténtalo de nuevo.",
@@ -40,13 +33,6 @@
   "de": "Diese E-Mail oder dieses Passwort stimmt nicht.",
   "fr": "Cet e-mail ou ce mot de passe n’est pas correct.",
   "it": "Questa e-mail o questa password non è corretta."
- },
- "Sorry about that. Feel free to send a new one.": {
-  "nl": "Sorry daarvoor. Stuur gerust een nieuwe.",
-  "es": "Lo siento. Puedes enviar otra cuando quieras.",
-  "de": "Das tut uns leid. Schick gern ein neues.",
-  "fr": "Désolé pour ça. N’hésite pas à en envoyer un nouveau.",
-  "it": "Mi dispiace. Sentiti libero di mandarne un altro."
  },
  "Thanks for sending it.": {
   "nl": "Bedankt voor het insturen.",
@@ -82,5 +68,19 @@
   "de": "Dieser Link funktioniert nicht mehr. Versuche dich anzumelden. Klappt das nicht, sende die E-Mail erneut oder nutze „Passwort vergessen?“.",
   "fr": "Ce lien ne fonctionne plus. Essaie de te connecter. Si ça échoue, renvoie l’e-mail ou utilise « Mot de passe oublié ? ».",
   "it": "Questo link non funziona più. Prova ad accedere. Se non va, invia di nuovo l’e-mail o usa “Password dimenticata?”."
+ },
+ "Sorry about that. Send a new one any time.": {
+  "nl": "Sorry daarvoor. Stuur gerust een nieuwe wanneer je wilt.",
+  "es": "Lo siento. Envía otra cuando quieras.",
+  "de": "Das tut uns leid. Schick jederzeit ein neues.",
+  "fr": "Désolé pour ça. Envoie-en un nouveau quand tu veux.",
+  "it": "Mi dispiace. Mandane un altro quando vuoi."
+ },
+ "Be set to read only. It can do everything listed on the sign-in page, including replacing the exercises in a training day.": {
+  "nl": "Alleen-lezen worden. Het kan alles wat op de inlogpagina staat, ook de oefeningen van een trainingsdag vervangen.",
+  "es": "Quedarse en solo lectura. Puede hacer todo lo que aparece en la página de inicio de sesión, incluido reemplazar los ejercicios de un día de entrenamiento.",
+  "de": "Auf nur Lesen gestellt werden. Er kann alles, was auf der Anmeldeseite steht, auch die Übungen eines Trainingstags ersetzen.",
+  "fr": "Passer en lecture seule. Il peut faire tout ce qui figure sur la page de connexion, y compris remplacer les exercices d’un jour d’entraînement.",
+  "it": "Essere impostato in sola lettura. Può fare tutto quello che c’è nella pagina di accesso, compresa la sostituzione degli esercizi di un giorno di allenamento."
  }
 }

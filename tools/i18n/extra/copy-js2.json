@@ -1,11 +1,4 @@
 {
- "Protein, carbs and fat can add up to 100 g at most per 100 {0}.": {
-  "nl": "Eiwit, koolhydraten en vet samen zijn maximaal 100 g per 100 {0}.",
-  "es": "Proteína, hidratos y grasa suman como máximo 100 g por cada 100 {0}.",
-  "de": "Eiweiß, Kohlenhydrate und Fett ergeben zusammen höchstens 100 g pro 100 {0}.",
-  "fr": "Protéines, glucides et lipides font 100 g au maximum pour 100 {0}.",
-  "it": "Proteine, carboidrati e grassi insieme fanno al massimo 100 g per 100 {0}."
- },
  "Enter calories per 100 {0} as a number up to 900.": {
   "nl": "Vul de calorieën per 100 {0} in als getal tot 900.",
   "es": "Escribe las calorías por 100 {0} como un número hasta 900.",
@@ -40,5 +33,12 @@
   "de": "Das ist eine Schätzung. Probiere es zwei bis drei Wochen aus und ändere es dann um etwa 150 kcal nach oben oder unten.",
   "fr": "C’est une estimation. Essaie pendant deux ou trois semaines, puis monte ou baisse d’environ 150 kcal.",
   "it": "È una stima. Provala per due o tre settimane, poi alzala o abbassala di circa 150 kcal."
+ },
+ "Protein, carbs and fat add up to more than 100 g per 100 {0}.": {
+  "nl": "Eiwit, koolhydraten en vet samen zijn meer dan 100 g per 100 {0}.",
+  "es": "Proteína, hidratos y grasa suman más de 100 g por cada 100 {0}.",
+  "de": "Eiweiß, Kohlenhydrate und Fett ergeben zusammen mehr als 100 g pro 100 {0}.",
+  "fr": "Protéines, glucides et lipides font plus de 100 g pour 100 {0}.",
+  "it": "Proteine, carboidrati e grassi insieme fanno più di 100 g per 100 {0}."
  }
 }

@@ -110,7 +110,7 @@ with browse() as pw:
         check('built text', 'I built your feature request "Dark mode". It is under Settings. Thanks for sending it.' in joined, joined)
         check('fixed text', 'I fixed your bug report "Crash on Plan". Thanks for sending it.' in joined, joined)
         check('feedback text', 'I read your feedback "Love the app". Thanks for sending it.' in joined, joined)
-        check('declined text', 'I decided not to go ahead with your feature request "Social feed". It would need ads, which I will not add. Sorry about that. Feel free to send a new one. Thanks for sending it.' in joined, joined)
+        check('declined text', 'I decided not to go ahead with your feature request "Social feed". It would need ads, which I will not add. Sorry about that. Send a new one any time. Thanks for sending it.' in joined, joined)
         check('your request shown in a box with the title and text', page.locator('.tk-pop-sent .tk-pop-st').count() == 1 and page.inner_text('.tk-pop-sent .tk-pop-st') != '' and 'please add dark mode' in page.inner_text('.tk-pop-sent').lower())
         check('label per type', sorted(heads) == ['your bug report:', 'your feedback:', 'your request:', 'your request:'], heads)
         check('already seen not shown', 'Old news' not in joined)
