@@ -1,6 +1,6 @@
 """Tickets of 6 and 7 Dec: on a touch screen the bars at the bottom stay under the keyboard (any text field, Feedback too); an added
 exercise goes right after the one you are on; a set changed after its tick shows no "updated" label that the next tick box covers;
-the exercise list sticks under the session header."""
+the exercise list sticks under the session header; Why and Step stay once every set is ticked."""
 import re
 from harness import *
 
@@ -56,5 +56,14 @@ with browse() as pw:
         check('the change is stored', until(lambda: stored_set(be, 'bench_1').get('reps') == 9), stored_set(be, 'bench_1'))
         check('no "updated" label under the tick', page.locator('.set .upd').count() == 0)
     session_ok(pw, be, s4, 'corrected', width=390)
+
+    be = Backend(); seed(be)
+    seed_session(be, days_ago(4), {'bench_%d' % n: work_set('bench', n, 8, 60) for n in (1, 2, 3)})
+    def s5(page):
+        start_workout(page)
+        for n in (1, 2, 3): log_set(page, 'bench_%d' % n, 62.5, 8); page.wait_for_timeout(250)
+        card = page.locator('.ex:not(.off)').first
+        check('all sets ticked: Why and Step stay on the card', until(lambda: card.locator('.ex-sug-step').is_visible()), card.inner_text())
+    session_ok(pw, be, s5, 'all ticked', width=390)
     no_outside_requests()
 done()

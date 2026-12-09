@@ -5488,8 +5488,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       if (sugRow) {
         const pg = progFor(it.item, true);
         const off = sugOffFor(it.item);
-        const done = keys.length > 0 && keys.every((k) => isDone(storedSet(k)));
-        sugRow.hidden = !pg || done;
+        sugRow.hidden = !pg; // stays after the last tick, so Why and Step are there on every card
         if (sugRow.parentElement && sugRow.parentElement.classList.contains('eb-row')) sugRow.parentElement.hidden = sugRow.hidden;
         if (pg) {
           const sb = sugRow.querySelector('.ex-sug-step');
