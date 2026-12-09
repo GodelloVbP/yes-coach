@@ -7559,55 +7559,6 @@
   "fr": "Ajouter un exercice pendant une séance : la liste remplit maintenant l’écran jusqu’à la barre, les derniers résultats ne sont plus cachés derrière Exercice suivant.",
   "it": "Aggiungi esercizio in un allenamento: l'elenco ora riempie lo schermo fino alla barra, quindi gli ultimi risultati non sono più nascosti dietro Esercizio successivo."
  },
- "{0} more than your previous best ({1} on {2}).": {
-  "nl": "{0} meer dan je vorige beste ({1} op {2}).",
-  "es": "{0} más que tu mejor marca anterior ({1} el {2}).",
-  "de": "{0} mehr als deine bisherige Bestleistung ({1} am {2}).",
-  "fr": "{0} de plus que ton meilleur précédent ({1} le {2}).",
-  "it": "{0} in più del tuo migliore precedente ({1} il {2})."
- },
- "{0} less assistance than your previous best ({1} on {2}).": {
-  "nl": "{0} minder hulp dan je vorige beste ({1} op {2}).",
-  "es": "{0} menos de asistencia que tu mejor marca anterior ({1} el {2}).",
-  "de": "{0} weniger Unterstützung als deine bisherige Bestleistung ({1} am {2}).",
-  "fr": "{0} d’assistance en moins que ton meilleur précédent ({1} le {2}).",
-  "it": "{0} di assistenza in meno del tuo migliore precedente ({1} il {2})."
- },
- "A higher estimated max than ever: {0} kg, up from {1} kg ({2}).": {
-  "nl": "Een hoger geschat maximum dan ooit: {0} kg, van {1} kg ({2}).",
-  "es": "Un máximo estimado más alto que nunca: {0} kg, antes {1} kg ({2}).",
-  "de": "Ein höheres geschätztes Maximum als je: {0} kg, vorher {1} kg ({2}).",
-  "fr": "Un max estimé plus haut que jamais : {0} kg, contre {1} kg ({2}).",
-  "it": "Un massimale stimato più alto di sempre: {0} kg, da {1} kg ({2})."
- },
- "A big step up on this lift. Well earned.": {
-  "nl": "Een grote stap vooruit bij deze oefening. Verdiend.",
-  "es": "Un gran salto en este ejercicio. Bien merecido.",
-  "de": "Ein großer Schritt bei dieser Übung. Verdient.",
-  "fr": "Un grand pas sur cet exercice. Bien mérité.",
-  "it": "Un grande passo avanti in questo esercizio. Meritato."
- },
- "Stronger than you have ever been on this lift.": {
-  "nl": "Sterker dan je ooit was bij deze oefening.",
-  "es": "Más fuerte que nunca en este ejercicio.",
-  "de": "Stärker als je zuvor bei dieser Übung.",
-  "fr": "Plus fort que jamais sur cet exercice.",
-  "it": "Più forte che mai in questo esercizio."
- },
- "A small step, and it counts: you are ahead of every earlier session.": {
-  "nl": "Een kleine stap, en die telt: je loopt voor op elke eerdere training.",
-  "es": "Un paso pequeño, y cuenta: vas por delante de todas las sesiones anteriores.",
-  "de": "Ein kleiner Schritt, und er zählt: du liegst vor jedem früheren Training.",
-  "fr": "Un petit pas, et il compte : tu es devant toutes les séances précédentes.",
-  "it": "Un piccolo passo, e conta: sei avanti rispetto a tutti gli allenamenti precedenti."
- },
- "{0} lifts beat their previous best today. A strong session.": {
-  "nl": "{0} oefeningen beter dan je vorige beste vandaag. Een sterke training.",
-  "es": "{0} ejercicios superaron tu mejor marca anterior hoy. Una sesión fuerte.",
-  "de": "{0} Übungen übertrafen heute ihre bisherige Bestleistung. Ein starkes Training.",
-  "fr": "{0} exercices ont dépassé leur meilleur précédent aujourd’hui. Une séance solide.",
-  "it": "{0} esercizi hanno battuto il loro migliore precedente oggi. Un allenamento forte."
- },
  "Records say more": {
   "nl": "Records zeggen meer",
   "es": "Los récords dicen más",
@@ -12256,13 +12207,6 @@
   "fr": "Ajouter automatiquement des séries d’échauffement dès 90 lb",
   "it": "Aggiungi automaticamente serie di riscaldamento da 90 lb"
  },
- "A higher estimated max than ever: {0} lb, up from {1} lb ({2}).": {
-  "nl": "Een hoger geschat maximum dan ooit: {0} lb, van {1} lb ({2}).",
-  "es": "Un máximo estimado más alto que nunca: {0} lb, antes {1} lb ({2}).",
-  "de": "Ein höheres geschätztes Maximum als je: {0} lb, vorher {1} lb ({2}).",
-  "fr": "Un max estimé plus haut que jamais : {0} lb, contre {1} lb ({2}).",
-  "it": "Un massimale stimato più alto di sempre: {0} lb, da {1} lb ({2})."
- },
  "Today's weight (lb)": {
   "nl": "Gewicht vandaag (lb)",
   "es": "Peso de hoy (lb)",
@@ -12332,13 +12276,6 @@
   "de": "In lb nutzt der Scheibenrechner Scheiben mit 45, 35, 25, 10, 5 und 2.5 lb und eine 45-lb-Stange, und Langhanteln und Kurzhanteln steigen um 5 lb.",
   "fr": "En lb, le calculateur de disques utilise des disques de 45, 35, 25, 10, 5 et 2.5 lb et une barre de 45 lb, et barres et haltères montent de 5 lb.",
   "it": "In lb il calcolo dei dischi usa dischi da 45, 35, 25, 10, 5 e 2.5 lb e un bilanciere da 45 lb, e bilancieri e manubri salgono di 5 lb."
- },
- "A higher estimated max than ever: {0} pin, up from {1} pin ({2}).": {
-  "nl": "Een hoger geschat maximum dan ooit: {0} pin, van {1} pin ({2}).",
-  "es": "Un máximo estimado más alto que nunca: {0} clavija, antes {1} clavija ({2}).",
-  "de": "Ein höheres geschätztes Maximum als je: {0} Pin, vorher {1} Pin ({2}).",
-  "fr": "Un max estimé plus haut que jamais : {0} cran, contre {1} cran ({2}).",
-  "it": "Un massimale stimato più alto di sempre: {0} pin, da {1} pin ({2})."
  },
  "Free. No premium plan.": {
   "nl": "Gratis. Geen premium-abonnement.",
@@ -12886,13 +12823,6 @@
   "fr": "Saisis les calories (kcal) sous forme de nombre.",
   "it": "Inserisci le calorie (kcal) come numero."
  },
- "A guess at the heaviest weight you could lift once (Epley formula), worked out from your best set each workout. More reps at the same weight score higher. It is not a weight you lifted.": {
-  "nl": "Een schatting van het zwaarste gewicht dat je één keer kunt tillen (Epley-formule), berekend uit je beste set per training. Meer herhalingen met hetzelfde gewicht scoren hoger. Het is geen gewicht dat je getild hebt.",
-  "es": "Una estimación del peso más alto que podrías levantar una vez (fórmula de Epley), calculada a partir de tu mejor serie de cada entrenamiento. Más repeticiones con el mismo peso puntúan más. No es un peso que levantaste.",
-  "de": "Eine Schätzung des schwersten Gewichts, das du einmal heben könntest (Epley-Formel), berechnet aus deinem besten Satz pro Training. Mehr Wiederholungen mit demselben Gewicht zählen höher. Es ist kein Gewicht, das du gehoben hast.",
-  "fr": "Une estimation de la charge la plus lourde que tu pourrais soulever une fois (formule d’Epley), calculée à partir de ta meilleure série de chaque séance. Plus de répétitions à la même charge donnent un score plus élevé. Ce n’est pas une charge soulevée.",
-  "it": "Una stima del peso più alto che potresti sollevare una volta (formula di Epley), calcolata dalla tua miglior serie di ogni allenamento. Più ripetizioni con lo stesso peso valgono di più. Non è un peso che hai sollevato."
- },
  "Export your logs from JEFIT as a CSV, from the website or the app settings. Then choose the file here.": {
   "nl": "Exporteer je logs vanuit JEFIT als CSV, via de website of de app-instellingen. Kies daarna het bestand hier.",
   "es": "Exporta tus registros desde JEFIT como CSV, desde la web o los ajustes de la app. Luego elige el archivo aquí.",
@@ -13046,5 +12976,54 @@
   "fr": "Utiliser les lb",
   "es": "Usar lb",
   "it": "Usa le lb"
+ },
+ "{0} lifts beat their previous best today.": {
+  "nl": "{0} oefeningen beter dan je vorige beste vandaag.",
+  "de": "{0} Übungen über deiner bisherigen Bestleistung heute.",
+  "fr": "{0} exercices au-dessus de ton meilleur précédent aujourd’hui.",
+  "es": "{0} ejercicios superaron tu mejor marca anterior hoy.",
+  "it": "{0} esercizi oltre il tuo record precedente oggi."
+ },
+ "{0} more than your best ({1}, {2}).": {
+  "nl": "{0} meer dan je beste ({1}, {2}).",
+  "de": "{0} mehr als deine Bestleistung ({1}, {2}).",
+  "fr": "{0} de plus que ton meilleur ({1}, {2}).",
+  "es": "{0} más que tu mejor marca ({1}, {2}).",
+  "it": "{0} in più del tuo record ({1}, {2})."
+ },
+ "{0} less assistance than your best ({1}, {2}).": {
+  "nl": "{0} minder hulp dan je beste ({1}, {2}).",
+  "de": "{0} weniger Unterstützung als deine Bestleistung ({1}, {2}).",
+  "fr": "{0} d’assistance en moins que ton meilleur ({1}, {2}).",
+  "es": "{0} menos de asistencia que tu mejor marca ({1}, {2}).",
+  "it": "{0} di assistenza in meno del tuo record ({1}, {2})."
+ },
+ "Estimated max {0} kg, up from {1} kg ({2}).": {
+  "nl": "Geschat maximum {0} kg, was {1} kg ({2}).",
+  "de": "Geschätztes Maximum {0} kg, vorher {1} kg ({2}).",
+  "fr": "Maximum estimé {0} kg, contre {1} kg ({2}).",
+  "es": "Máximo estimado {0} kg, antes {1} kg ({2}).",
+  "it": "Massimo stimato {0} kg, prima {1} kg ({2})."
+ },
+ "Estimated max {0} lb, up from {1} lb ({2}).": {
+  "nl": "Geschat maximum {0} lb, was {1} lb ({2}).",
+  "de": "Geschätztes Maximum {0} lb, vorher {1} lb ({2}).",
+  "fr": "Maximum estimé {0} lb, contre {1} lb ({2}).",
+  "es": "Máximo estimado {0} lb, antes {1} lb ({2}).",
+  "it": "Massimo stimato {0} lb, prima {1} lb ({2})."
+ },
+ "Estimated max {0} pin, up from {1} pin ({2}).": {
+  "nl": "Geschat maximum {0} pin, was {1} pin ({2}).",
+  "de": "Geschätztes Maximum {0} pin, vorher {1} pin ({2}).",
+  "fr": "Maximum estimé {0} pin, contre {1} pin ({2}).",
+  "es": "Máximo estimado {0} pin, antes {1} pin ({2}).",
+  "it": "Massimo stimato {0} pin, prima {1} pin ({2})."
+ },
+ "The most you could lift once, worked out from your best set each workout.": {
+  "nl": "Het meeste dat je één keer zou kunnen tillen, berekend uit je beste set per training.",
+  "de": "Das Meiste, das du einmal heben könntest, berechnet aus deinem besten Satz pro Training.",
+  "fr": "Le maximum que tu pourrais soulever une fois, calculé à partir de ta meilleure série de chaque séance.",
+  "es": "Lo máximo que podrías levantar una vez, calculado con tu mejor serie de cada entrenamiento.",
+  "it": "Il massimo che potresti sollevare una volta, calcolato dalla tua serie migliore di ogni allenamento."
  }
 }
