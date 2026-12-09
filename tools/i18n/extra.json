@@ -13019,11 +13019,11 @@
   "es": "Máximo estimado {0} pin, antes {1} pin ({2}).",
   "it": "Massimo stimato {0} pin, prima {1} pin ({2})."
  },
- "The most you could lift once, worked out from your best set each workout.": {
-  "nl": "Het meeste dat je één keer zou kunnen tillen, berekend uit je beste set per training.",
-  "de": "Das Meiste, das du einmal heben könntest, berechnet aus deinem besten Satz pro Training.",
-  "fr": "Le maximum que tu pourrais soulever une fois, calculé à partir de ta meilleure série de chaque séance.",
-  "es": "Lo máximo que podrías levantar una vez, calculado con tu mejor serie de cada entrenamiento.",
-  "it": "Il massimo che potresti sollevare una volta, calcolato dalla tua serie migliore di ogni allenamento."
+ "An estimate of the most you could lift once, from your best set each workout.": {
+  "nl": "Een schatting van het meeste dat je één keer zou kunnen tillen, op basis van je beste set per training.",
+  "de": "Eine Schätzung, wie viel du einmal heben könntest, aus deinem besten Satz pro Training.",
+  "fr": "Une estimation du maximum que tu pourrais soulever une fois, à partir de ta meilleure série de chaque séance.",
+  "es": "Una estimación de lo máximo que podrías levantar una vez, a partir de tu mejor serie de cada entrenamiento.",
+  "it": "Una stima del massimo che potresti sollevare una volta, dalla tua serie migliore di ogni allenamento."
  }
 }

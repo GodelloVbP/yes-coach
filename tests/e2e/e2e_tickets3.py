@@ -177,7 +177,7 @@ with browse() as pw:
         nums = page.evaluate("[...document.querySelectorAll('.p-detail svg text')].map(t => parseFloat(t.textContent)).filter(n => !isNaN(n))")
         check('axis stays at lifted weights (no estimated 1RM above 80 kg)', nums and max(nums) <= 90, nums)
         page.click('.p-detail >> text=Est. strength')
-        check('estimate chart says it is an estimate', 'not a weight you lifted' in page.inner_text('.p-detail'))
+        check('estimate chart says it is an estimate', 'An estimate of the most you could lift once' in page.inner_text('.p-detail'))
         labs = page.evaluate("[...document.querySelectorAll('.p-detail .val-lab')].map(t => t.textContent)")
         check('estimate points are labelled as estimates', labs and all(l.startswith('≈') for l in labs), labs)
     session_ok(pw, be, trends, 'trends', width=1000)

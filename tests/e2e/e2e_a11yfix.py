@@ -75,7 +75,7 @@ with browse() as pw:
         ex.get_by_role('button', name='Note about Bench press').click()
         check('T-06: it asks which note', page.locator('.ex-note-pick').first.is_visible() and 'this workout' in page.inner_text('.ex-note-pick').lower() and 'every workout' in page.inner_text('.ex-note-pick').lower())
         ex.get_by_role('button', name='this workout only').click(); page.wait_for_timeout(200)
-        check('T-06: This workout opens the note of this workout', page.evaluate("document.activeElement.id") == 'note-bench' and page.is_hidden('.ex-note-pick'))
+        check('T-06: This workout opens the note of this workout', page.evaluate("document.activeElement.id") == 'note-bench' and until(lambda: page.is_hidden('.ex-note-pick')))
         ex.get_by_role('button', name='Note about Bench press').first.click()
         ex.get_by_role('button', name='shown in every workout').first.click(); page.wait_for_timeout(200)
         check('T-06: Every workout opens the exercise note', page.evaluate("document.activeElement.id") == 'stick-bench' and page.is_visible('#stick-bench'))
