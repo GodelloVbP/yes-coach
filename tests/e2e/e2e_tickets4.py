@@ -1,5 +1,6 @@
 """Tickets of 6 and 7 Dec: on a touch screen the bars at the bottom stay under the keyboard (any text field, Feedback too); an added
-exercise goes right after the one you are on; a set changed after its tick shows no "updated" label that the next tick box covers."""
+exercise goes right after the one you are on; a set changed after its tick shows no "updated" label that the next tick box covers;
+the exercise list sticks under the session header."""
 import re
 from harness import *
 
@@ -37,6 +38,10 @@ with browse() as pw:
         start_workout(page)
         names = lambda: [t.strip().split('\n')[0].lower() for t in page.locator('.fchip').all_inner_texts()]
         check('three exercises, Bench first', [n[:3] for n in names()] == ['ben', 'row', 'cur'], names())
+        page.mouse.wheel(0, 600); page.wait_for_timeout(600)
+        g = page.evaluate("(() => { const c = document.querySelector('.chips-wrap').getBoundingClientRect(), s = document.querySelector('#stick').getBoundingClientRect(); return { chips: c.top, head: s.bottom, y: scrollY }; })()")
+        check('scrolled down, the exercise list sticks under the header, not behind it', g['y'] > 100 and g['chips'] >= g['head'] - 1, g)
+        page.evaluate('scrollTo(0, 0)'); page.wait_for_timeout(300)
         page.get_by_role('button', name='+ Add exercise').first.click(); page.fill('.pk-search', 'cable fly')
         page.locator('.pk-item:has-text("Cable fly") .pk-go').first.click()
         check('an added exercise goes right after the one you are on', until(lambda: [n[:3] for n in names()] == ['ben', 'cab', 'row', 'cur']), names())
