@@ -205,7 +205,7 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 #session.focus .ex { border-bottom: 0; }
 #session.focus .set.run { gap: 0.375rem; }
 @media (max-width: 63.99rem) {
-  .chips-wrap { display: block; position: sticky; top: 0; z-index: 6; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .chips-wrap { display: block; position: sticky; top: var(--stick-h, 0px); z-index: 6; background: var(--bg); border-bottom: 1px solid var(--line); }
   .chips { display: flex; align-items: center; gap: 0.625rem; overflow-x: auto; padding: 0.625rem 1.25rem; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chips-wrap.all { position: static; border-bottom: 0; }
@@ -225,7 +225,7 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 @media (min-width: 64rem) {
   #session.focus { display: grid; grid-template-columns: 23rem minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
   #session.focus > .ahead { grid-column: 1 / -1; grid-row: 1; }
-  #session.focus .chips-wrap { grid-column: 1; grid-row: 2 / span 2; position: sticky; top: 0; padding: 1rem 1rem 0 0.75rem; border-right: 1px solid var(--line); }
+  #session.focus .chips-wrap { grid-column: 1; grid-row: 2 / span 2; position: sticky; top: var(--stick-h, 0px); padding: 1rem 1rem 0 0.75rem; border-right: 1px solid var(--line); }
   #session.focus .chips { display: flex; flex-direction: column; gap: 0.5rem; }
   #session.focus .fchip { width: calc(100% - 1rem); max-width: none; margin-inline: 0.5rem; min-height: 60px; }
   #session.focus .focus-toggle { display: none; }
@@ -417,7 +417,6 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 .set-tick:active { transform: skewX(-8deg) scale(0.9); transition-duration: 0.08s; }
 .set-tick .dot { position: absolute; right: -5px; top: -5px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--bg); background: var(--ink-soft); }
 .set-tick .dot.err { background: var(--warn); }
-.upd { position: absolute; right: 0; bottom: -2px; transform: translateY(100%); font-size: var(--t1); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); background: var(--bg); padding: 0 2px; }
 .pr { font-family: var(--f-head); font-size: var(--t1); font-weight: 700; letter-spacing: 0.04em; padding: 0 0.375rem; border: 2px solid var(--ink); color: var(--ink); background: var(--bg); position: absolute; left: 2.25rem; top: -4px; z-index: 3; line-height: 1.2; }
 .wstep { display: grid; grid-template-columns: 2.5rem 3.5rem minmax(0, 1fr) minmax(0, 1.25fr) 3.5rem; gap: 0.375rem; margin-top: 0.25rem; }
 .wstep.rir { grid-template-columns: 2.5rem 3.25rem minmax(0, 0.8fr) minmax(0, 1.3fr) 2.75rem 3.5rem; column-gap: 0.25rem; }
@@ -683,6 +682,8 @@ td.nowrap { white-space: nowrap; }
 .restbar .skew { background: var(--paper); color: var(--ink); border-color: var(--paper); }
 body.resting main { padding-bottom: calc(var(--rest-h) + 16px); }
 body.typing .restbar { display: none; }
+/* a phone keyboard covers the bottom: the tab bar, the rest timer and the workout bar stay under it instead of riding up on top of it */
+@media (max-width: 63.99rem) { html.kb .mainnav, html.kb .restbar, html.kb .focusbar { display: none !important; } }
 
 /* drag and drop in the week view */
 .pill.drag { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -1026,7 +1027,6 @@ html:has(body.signed-out #v-home:not([hidden])) { scroll-padding-top: 4.5rem; } 
 .pr-top .pr { position: static; flex: none; }
 .pr-top .fin-d { margin-left: auto; color: var(--ink-soft); font-weight: 600; white-space: nowrap; }
 .pr-beat { margin: 0; color: var(--ink-soft); font-weight: 500; line-height: 1.35; }
-.pr-praise { margin: 0; font-weight: 700; line-height: 1.35; }
 .ex-pr { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.75rem 0.875rem; margin-top: 0.5rem; background: var(--faint); border-left: 4px solid var(--pop); }
 .ex-pr.slam-in { animation: pr-slide 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 .fin-img canvas { display: block; width: 100%; max-width: min(22rem, 62vw); height: auto; margin: 0 auto; border: 2px solid var(--line); }
@@ -2970,7 +2970,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     const prs = sum.lines.filter((l) => l.pr);
     if (prs.length) {
       inn.append(h('h3', 'fin-sub', prs.length === 1 ? 'New personal record' : 'New personal records'));
-      if (prs.length > 1) inn.append(h('p', 'fin-pr-sum', prs.length + ' lifts beat their previous best today. A strong session.'));
+      if (prs.length > 1) inn.append(h('p', 'fin-pr-sum', prs.length + ' lifts beat their previous best today.'));
       const ul = h('ul', 'fin-prs');
       prs.forEach((l, i) => {
         const li = h('li');
@@ -2978,7 +2978,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
         const top = h('div', 'pr-top');
         top.append(h('span', 'pr', 'PR'), h('b', '', l.name), h('span', 'fin-d', l.detail));
         li.append(top);
-        if (l.info) li.append(h('p', 'pr-beat', l.info.beat), h('p', 'pr-praise', l.info.praise));
+        if (l.info) li.append(h('p', 'pr-beat', l.info.beat));
         ul.append(li);
       });
       inn.append(ul);
@@ -4056,7 +4056,19 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     addBtn.setAttribute('aria-expanded', 'false');
     const pk = h('div', 'pk');
     pk.hidden = true;
-    const onPick = async (r) => addToSession(await resolveExercise(r), true);
+    // a new exercise goes right after the one you are on, not to the end of the day
+    const onPick = async (r) => {
+      const id = await resolveExercise(r);
+      const before = sessionItems().map((i) => i.ex);
+      const after = R && R.cur && before.includes(R.cur) && !before.includes(id) ? R.cur : null;
+      addToSession(id, true);
+      if (!after) return;
+      const order = sessionItems().map((i) => i.ex).filter((x) => x !== id);
+      order.splice(order.indexOf(after) + 1, 0, id);
+      queueWrite(SID(), { order });
+      localDoc(SID()).order = order;
+      paintSession();
+    };
     onPick.extra = exerciseChoices();
     addBtn.addEventListener('click', () => togglePicker(addBtn, pk, onPick));
     addRow.append(addBtn);
@@ -5378,9 +5390,6 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       refs.diff.hidden = !txt;
     }
     const { pending, err } = paintPending(refs, q, on);
-    let upd = refs.row.querySelector('.upd');
-    if (state === 'corrected' && !upd) { upd = h('span', 'upd', 'updated'); refs.row.append(upd); }
-    if (state !== 'corrected' && upd) upd.remove();
     refs.row.dataset.state = state;
     const shown = {};
     Object.keys(refs.flds).forEach((f) => { shown[f] = refs.flds[f].value; });
@@ -5479,8 +5488,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       if (sugRow) {
         const pg = progFor(it.item, true);
         const off = sugOffFor(it.item);
-        const done = keys.length > 0 && keys.every((k) => isDone(storedSet(k)));
-        sugRow.hidden = !pg || done;
+        sugRow.hidden = !pg; // stays after the last tick, so Why and Step are there on every card
         if (sugRow.parentElement && sugRow.parentElement.classList.contains('eb-row')) sugRow.parentElement.hidden = sugRow.hidden;
         if (pg) {
           const sb = sugRow.querySelector('.ex-sug-step');
@@ -5568,7 +5576,13 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   document.addEventListener('pointerdown', () => { fingerDown = true; }, true);
   document.addEventListener('pointerup', () => { fingerDown = false; }, true);
   document.addEventListener('pointercancel', () => { fingerDown = false; }, true);
-  document.addEventListener('focusin', () => { if (fieldFocused() && !document.body.classList.contains('typing')) { clearTimeout(typingOff); document.body.classList.add('typing'); paintBar(); fitPickers(); } });
+  // any text field on a touch screen (Feedback, Food, notes, settings too): the bars at the bottom step aside for the keyboard
+  const touch = matchMedia('(pointer: coarse)');
+  const kbField = () => { const a = document.activeElement; return touch.matches && !!(a && a.matches && a.matches('textarea, [contenteditable="true"], input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="range"]):not([type="file"]):not([type="color"])')); };
+  document.addEventListener('focusin', () => {
+    if (kbField()) { clearTimeout(typingOff); document.documentElement.classList.add('kb'); }
+    if (fieldFocused() && !document.body.classList.contains('typing')) { clearTimeout(typingOff); document.body.classList.add('typing'); paintBar(); fitPickers(); }
+  });
   // the text size the person chose (browser or phone setting): from 140% up the layout switches to its roomier variant (.big-text)
   const syncTextSize = () => document.documentElement.classList.toggle('big-text', (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) >= 22.4);
   syncTextSize();
@@ -5593,6 +5607,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     typingOff = setTimeout(() => {
       if (fingerDown) { settleTyping(); return; }
       const t = fieldFocused();
+      document.documentElement.classList.toggle('kb', kbField());
       if (t !== document.body.classList.contains('typing')) { document.body.classList.toggle('typing', t); paintBar(); fitPickers(); }
       syncVV();
     }, 450);
@@ -6271,7 +6286,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   };
 
   const METRICS = {
-    est: { name: 'Estimated strength', note: 'A guess at the heaviest weight you could lift once (Epley formula), worked out from your best set each workout. More reps at the same weight score higher. It is not a weight you lifted.', top: (p) => p.est },
+    est: { name: 'Estimated strength', note: 'An estimate of the most you could lift once, from your best set each workout.', top: (p) => p.est },
     load: { name: 'Heaviest set', top: (p) => p.heavyLoad, label: (p) => p.heavyLabel },
     reps: { name: 'Most reps', top: (p) => p.reps },
     assist: { name: 'Assistance', note: 'Lower is better.', top: (p) => p.load, lower: true },
@@ -9966,37 +9981,30 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     const uw = e.unit === 'assist' ? KG() : unitWord(e) || KG();
     const w = (v) => wS(v, e.unit); // a weight in the unit on screen (pin as it is)
     let beat = '';
-    let size = 'small';
-    const grade = (pct) => (pct >= 0.1 ? 'big' : pct >= 0.04 ? 'mid' : 'small');
     if (e.unit === 'bw') {
       const b = best('reps');
       if (!b || st.reps == null) return null;
       const gain = st.reps - b.reps;
-      beat = plural(gain, 'rep') + ' more than your previous best (' + plural(b.reps, 'rep') + ' on ' + dm(b.date) + ').';
-      size = gain >= 3 ? 'big' : gain >= 2 ? 'mid' : 'small';
+      beat = plural(gain, 'rep') + ' more than your best (' + plural(b.reps, 'rep') + ', ' + dm(b.date) + ').';
     } else if (e.unit === 'assist') {
       const b = best('load', true);
       if (!b || st.load == null) return null;
       const gain = b.load - st.load;
-      beat = w(gain) + ' ' + uw + ' less assistance than your previous best (' + w(b.load) + ' ' + uw + ' on ' + dm(b.date) + ').';
-      size = grade(gain / Math.max(1, b.load));
+      beat = w(gain) + ' ' + uw + ' less assistance than your best (' + w(b.load) + ' ' + uw + ', ' + dm(b.date) + ').';
     } else {
       const b = best('load');
       if (b && st.load != null && st.load > b.load) {
-        beat = w(st.load - b.load) + ' ' + uw + ' more than your previous best (' + w(b.load) + ' ' + uw + (b.reps != null ? ' × ' + num(b.reps) : '') + ' on ' + dm(b.date) + ').';
-        size = grade((st.load - b.load) / Math.max(1, b.load));
+        beat = w(st.load - b.load) + ' ' + uw + ' more than your best (' + w(b.load) + ' ' + uw + (b.reps != null ? ' × ' + num(b.reps) : '') + ', ' + dm(b.date) + ').';
       } else {
         const es = prev.filter((p) => p.load != null && p.reps != null && p.reps <= 10).map((p) => ({ v: epley(p.load, p.reps), date: p.date }));
         if (!es.length || st.load == null || st.reps == null) return null;
         const old = es.reduce((a, p) => (p.v > a.v ? p : a));
         const now = epley(st.load, st.reps);
         const mw = e.unit === 'stack' ? 'pin' : KG(); // a pin number is not a weight
-        beat = 'A higher estimated max than ever: ' + w(now) + ' ' + mw + ', up from ' + w(old.v) + ' ' + mw + ' (' + dm(old.date) + ').';
-        size = grade((now - old.v) / Math.max(1, old.v));
+        beat = 'Estimated max ' + w(now) + ' ' + mw + ', up from ' + w(old.v) + ' ' + mw + ' (' + dm(old.date) + ').';
       }
     }
-    const praise = size === 'big' ? 'A big step up on this lift. Well earned.' : size === 'mid' ? 'Stronger than you have ever been on this lift.' : 'A small step, and it counts: you are ahead of every earlier session.';
-    return { beat, praise };
+    return { beat };
   };
   // the block under an exercise whose set just beat the previous best; replays its slide-in only when the record changes
   const prScore = (e, st) => (e.unit === 'assist' ? -(st.load == null ? 1e9 : st.load) : e.unit === 'bw' || st.load == null ? st.reps || 0 : epley(st.load, Math.min(st.reps || 0, 15)));
@@ -10022,7 +10030,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     const row = h('div', 'pr-top');
     row.append(h('span', 'pr', 'PR'), h('b', '', 'New personal record'), h('span', 'fin-d', perfLabel(top, e)));
     box.append(row);
-    if (info) box.append(h('p', 'pr-beat', info.beat), h('p', 'pr-praise', info.praise));
+    if (info) box.append(h('p', 'pr-beat', info.beat));
     box.classList.remove('slam-in'); void box.offsetWidth; box.classList.add('slam-in');
   };
 

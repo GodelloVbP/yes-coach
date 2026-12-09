@@ -1,5 +1,5 @@
-"""A personal record gets a block: in the workout under the exercise and on the finish screen. It says what was beaten, by how much, where
-the previous best was, and one line on what the step means (small, solid or big)."""
+"""A personal record gets a block: in the workout under the exercise and on the finish screen. It says what was beaten, by how much and when,
+in one short line, with no praise line under it."""
 import re
 from harness import *
 
@@ -41,17 +41,18 @@ with browse() as pw:
         check('a record: the block shows', until(lambda: b.is_visible()))
         tx = b.inner_text()
         check('it says New personal record, with the set', 'New personal record' in tx and '62.5 kg × 8' in tx, tx)
-        check('what was beaten, by how much, and when', ('2.5 kg more than your previous best (60 kg × 8 on %s).' % BACK_TXT) in tx, tx)
-        check('a solid step: the line says so', 'Stronger than you have ever been on this lift.' in tx, tx)
+        check('what was beaten, by how much, and when', ('2.5 kg more than your best (60 kg × 8, %s).' % BACK_TXT) in tx, tx)
+        check('no praise line', 'Stronger than' not in tx and 'step' not in tx, tx)
     session_ok(pw, be, s1, 'solid', width=390)
 
-    # ---- 2. a big step and a small one
-    for load, line in ((70, 'A big step up on this lift. Well earned.'), (60.5, 'A small step, and it counts: you are ahead of every earlier session.')):
+    # ---- 2. a big step and a small one say the same kind of line
+    for load in (70, 60.5):
         be = Backend(); seed(be)
-        def s2(page, load=load, line=line):
+        def s2(page, load=load):
             start_workout(page); log(page, 'bench_1', load, 8)
             b = block(page, 'Bench'); until(lambda: b.is_visible())
-            check('%s kg: %s' % (load, line[:20]), line in b.inner_text(), b.inner_text())
+            line = '%s kg more than your best (60 kg × 8, %s).' % (('10', '0.5')[load != 70], BACK_TXT)
+            check('%s kg: %s' % (load, line[:20]), line in b.inner_text() and len(b.locator('p').all()) == 1, b.inner_text())
         session_ok(pw, be, s2, '%s' % load, width=390)
 
     # ---- 3. bodyweight reps, and the finish screen with two records
@@ -61,13 +62,13 @@ with browse() as pw:
         page.get_by_role('button', name=re.compile('Next exercise', re.I)).first.click(); page.wait_for_selector('#f-pull_1-reps', state='visible'); page.wait_for_timeout(300)
         log(page, 'pull_1', None, 8)
         b = block(page, 'Pull'); until(lambda: b.is_visible())
-        check('reps: 3 more than 5, a big step', ('3 reps more than your previous best (5 reps on %s).' % BACK_TXT) in b.inner_text() and 'big step' in b.inner_text(), b.inner_text())
+        check('reps: 3 more than 5', ('3 reps more than your best (5 reps, %s).' % BACK_TXT) in b.inner_text(), b.inner_text())
         page.wait_for_timeout(900); page.locator('button.skew:visible', has_text=re.compile(r'^\s*Finish', re.I)).first.click(); page.click('#finish-go')
         page.wait_for_selector('.fin-prs li', timeout=6000)
         fin = page.locator('.fin').inner_text()
         check('the finish screen: two blocks', page.locator('.fin-prs li').count() == 2, fin)
-        check('and a line for the session', '2 lifts beat their previous best today. A strong session.' in fin, fin)
-        check('each block says what it beat', ('5 kg more than your previous best (60 kg × 8 on %s).' % BACK_TXT) in fin and ('3 reps more than your previous best (5 reps on %s).' % BACK_TXT) in fin, fin)
+        check('and a line for the session', '2 lifts beat their previous best today.' in fin and 'A strong session' not in fin, fin)
+        check('each block says what it beat', ('5 kg more than your best (60 kg × 8, %s).' % BACK_TXT) in fin and ('3 reps more than your best (5 reps, %s).' % BACK_TXT) in fin, fin)
     session_ok(pw, be, s3, 'finish', width=390)
 
     # ---- 4. Dutch
@@ -75,6 +76,6 @@ with browse() as pw:
     def s4(page):
         start_workout(page); log(page, 'bench_1', 62.5, 8)
         b = block(page, 'Bench'); until(lambda: b.is_visible()); tx = b.inner_text()
-        check('Dutch: translated', 'previous best' not in tx and 'Stronger than' not in tx and 'meer dan je vorige beste' in tx and 'Sterker dan je ooit was' in tx, tx)
+        check('Dutch: translated', 'more than your best' not in tx and 'meer dan je beste' in tx, tx)
     session_ok(pw, be, s4, 'nl', width=390, lang='nl')
 done()

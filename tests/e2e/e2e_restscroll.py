@@ -30,7 +30,7 @@ with browse() as pw:
         page.click('#rest-skip') if page.locator('#rest-skip').count() else page.locator('.rest-acts button').nth(1).click()
         check('the bar goes away', until(lambda: not vis(page, '#restbar')))
         m = maxy(page); page.evaluate('scrollTo(0, %d)' % m); page.wait_for_timeout(300)
-        tickjs(page, 'bench_2')
+        page.evaluate("document.querySelector('.set:has(#f-bench_2-load) .set-tick').click()")  # at the very end it can sit under the sticky exercise list
         check('the bar comes up at the end', until(lambda: vis(page, '#restbar')))
         page.wait_for_timeout(600)
         check('at the very end: still at the end, nothing left under the bar', abs(page.evaluate('scrollY') - maxy(page)) <= 2, (page.evaluate('scrollY'), maxy(page)))
