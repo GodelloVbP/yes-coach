@@ -11430,13 +11430,6 @@
   "es": "Claude se conecta directamente. Con cualquier otro chat de IA, copias tu registro y pegas la respuesta de vuelta.",
   "it": "Claude si collega direttamente. Con qualsiasi altra chat IA copi il tuo registro e incolli di nuovo la risposta."
  },
- "Connect Claude and ask it to review your week, move a day or log what you ate. It reads your log, changes your plan when you ask, and every change can be undone.": {
-  "nl": "Koppel Claude en vraag het je week te bekijken, een dag te verplaatsen of te loggen wat je at. Het leest je logboek, past je plan aan als je dat vraagt, en elke wijziging kun je ongedaan maken.",
-  "de": "Verbinde Claude und bitte es, deine Woche durchzugehen, einen Tag zu verschieben oder einzutragen, was du gegessen hast. Es liest dein Protokoll, ändert deinen Plan, wenn du es willst, und jede Änderung lässt sich rückgängig machen.",
-  "fr": "Connecte Claude et demande-lui de revoir ta semaine, de déplacer un jour ou de noter ce que tu as mangé. Il lit ton journal, modifie ton programme quand tu le demandes, et chaque changement peut être annulé.",
-  "es": "Conecta Claude y pídele que revise tu semana, mueva un día o apunte lo que comiste. Lee tu registro, cambia tu plan cuando se lo pides y cada cambio se puede deshacer.",
-  "it": "Collega Claude e chiedigli di rivedere la tua settimana, spostare un giorno o registrare cosa hai mangiato. Legge il tuo registro, cambia il piano quando lo chiedi e ogni modifica si può annullare."
- },
  "Do I need an account?": {
   "nl": "Heb ik een account nodig?",
   "de": "Brauche ich ein Konto?",
@@ -11598,13 +11591,6 @@
   "es": "¿Qué IA puedo usar?",
   "it": "Quale IA posso usare?"
  },
- "Works offline": {
-  "nl": "Werkt offline",
-  "de": "Funktioniert offline",
-  "fr": "Marche hors ligne",
-  "es": "Funciona sin conexión",
-  "it": "Funziona offline"
- },
  "Works with Claude, or copy your log into any AI chat.": {
   "nl": "Werkt met Claude, of kopieer je logboek naar elke AI-chat.",
   "de": "Funktioniert mit Claude, oder kopier dein Protokoll in einen beliebigen KI-Chat.",
@@ -11744,13 +11730,6 @@
   "fr": "Tu paies chaque année et l'appli ne t'appartient toujours pas. Le prix peut augmenter, l'entreprise peut arrêter les mises à jour, ou l'appli ne marche plus sur ton prochain téléphone. Ton historique part avec.",
   "es": "Pagas cada año y la app sigue sin ser tuya. El precio puede subir, la empresa puede dejar de actualizarla o deja de funcionar en tu próximo móvil. Tu historial de entrenamiento se va con ella.",
   "it": "Paghi ogni anno e l'app non è comunque tua. Il prezzo può salire, l'azienda può smettere di aggiornarla, oppure non funziona più sul tuo prossimo telefono. Il tuo storico di allenamento se ne va con lei."
- },
- "So Yes Coach! is free. No ads, no paid version, and your log is yours: export it any time.": {
-  "nl": "Dus is Yes Coach! gratis. Geen advertenties, geen betaalde versie, en je logboek is van jou: exporteer het wanneer je wilt.",
-  "de": "Deshalb ist Yes Coach! kostenlos. Keine Werbung, keine Bezahlversion, und dein Protokoll gehört dir: exportiere es jederzeit.",
-  "fr": "Alors Yes Coach! est gratuit. Pas de pub, pas de version payante, et ton journal t'appartient : exporte-le quand tu veux.",
-  "es": "Por eso Yes Coach! es gratis. Sin anuncios, sin versión de pago, y tu registro es tuyo: expórtalo cuando quieras.",
-  "it": "Per questo Yes Coach! è gratis. Niente pubblicità, nessuna versione a pagamento, e il tuo diario è tuo: esportalo quando vuoi."
  },
  "Why not an app from the store?": {
   "nl": "Waarom geen app uit de store?",
@@ -11933,13 +11912,6 @@
   "fr": "Payant",
   "es": "De pago",
   "it": "A pagamento"
- },
- "Pounds (lbs)": {
-  "nl": "Ponden (lbs)",
-  "de": "Pfund (lbs)",
-  "fr": "Livres (lbs)",
-  "es": "Libras (lbs)",
-  "it": "Libbre (lbs)"
  },
  "Rest timer": {
   "nl": "Rusttimer",
@@ -12263,34 +12235,6 @@
   "fr": "En lb, le calculateur de disques utilise des disques de 45, 35, 25, 10, 5 et 2.5 lb et une barre de 45 lb, et barres et haltères montent de 5 lb.",
   "it": "In lb il calcolo dei dischi usa dischi da 45, 35, 25, 10, 5 e 2.5 lb e un bilanciere da 45 lb, e bilancieri e manubri salgono di 5 lb."
  },
- "Free. No premium plan.": {
-  "nl": "Gratis. Geen premium-abonnement.",
-  "es": "Gratis. Sin plan premium.",
-  "de": "Kostenlos. Kein Premium-Abo.",
-  "fr": "Gratuit. Pas d'offre premium.",
-  "it": "Gratis. Nessun piano premium."
- },
- "Unlimited routines": {
-  "nl": "Onbeperkte routines",
-  "es": "Rutinas ilimitadas",
-  "de": "Unbegrenzte Routinen",
-  "fr": "Routines illimitées",
-  "it": "Routine illimitate"
- },
- "Charts for your full history": {
-  "nl": "Grafieken van je hele geschiedenis",
-  "es": "Gráficas de todo tu historial",
-  "de": "Diagramme für deinen ganzen Verlauf",
-  "fr": "Courbes sur tout ton historique",
-  "it": "Grafici di tutta la tua cronologia"
- },
- "No ads. No tracking. Export anytime.": {
-  "nl": "Geen advertenties. Geen tracking. Altijd te exporteren.",
-  "es": "Sin anuncios. Sin rastreo. Exporta cuando quieras.",
-  "de": "Keine Werbung. Kein Tracking. Jederzeit exportieren.",
-  "fr": "Pas de pub. Pas de pistage. Export à tout moment.",
-  "it": "Niente pubblicità. Niente tracciamento. Esporta quando vuoi."
- },
  "Suggested today": {
   "nl": "Voorstel vandaag",
   "es": "Sugerido hoy",
@@ -12536,34 +12480,6 @@
   "fr": "Elle compte les séries difficiles par muscle et repère ce qui manque à ta semaine, comme un rowing ou un leg curl, avant que tu commences.",
   "it": "Conta le serie impegnative per ogni muscolo e trova cosa manca alla tua settimana, come un rematore o un leg curl, prima che inizi."
  },
- "Training and food in one app": {
-  "nl": "Training en eten in één app",
-  "es": "Entreno y comida en una app",
-  "de": "Training und Essen in einer App",
-  "fr": "Entraînement et repas dans une seule app",
-  "it": "Allenamento e cibo in un'unica app"
- },
- "Log your meals in the same place. Your protein target follows your body weight.": {
-  "nl": "Houd je maaltijden op dezelfde plek bij. Je eiwitdoel volgt je lichaamsgewicht.",
-  "es": "Registra tus comidas en el mismo sitio. Tu objetivo de proteína sigue tu peso corporal.",
-  "de": "Trag deine Mahlzeiten am selben Ort ein. Dein Eiweißziel folgt deinem Körpergewicht.",
-  "fr": "Note tes repas au même endroit. Ton objectif de protéines suit ton poids.",
-  "it": "Registra i pasti nello stesso posto. Il tuo obiettivo di proteine segue il tuo peso corporeo."
- },
- "Your AI can change your plan": {
-  "nl": "Je AI kan je schema aanpassen",
-  "es": "Tu IA puede cambiar tu plan",
-  "de": "Deine KI kann deinen Plan ändern",
-  "fr": "Ton IA peut modifier ton plan",
-  "it": "La tua IA può cambiare il tuo piano"
- },
- "Ask Claude to move a day, swap an exercise or log a meal from a photo. Every change can be undone.": {
-  "nl": "Vraag Claude om een dag te verplaatsen, een oefening te wisselen of een maaltijd van een foto in te voeren. Elke wijziging kun je ongedaan maken.",
-  "es": "Pide a Claude que mueva un día, cambie un ejercicio o registre una comida desde una foto. Puedes deshacer cada cambio.",
-  "de": "Bitte Claude, einen Tag zu verschieben, eine Übung zu tauschen oder eine Mahlzeit von einem Foto einzutragen. Jede Änderung lässt sich rückgängig machen.",
-  "fr": "Demande à Claude de déplacer un jour, de changer un exercice ou de noter un repas à partir d'une photo. Chaque changement peut être annulé.",
-  "it": "Chiedi a Claude di spostare un giorno, cambiare un esercizio o registrare un pasto da una foto. Ogni modifica si può annullare."
- },
  "Compare with": {
   "nl": "Vergelijk met",
   "es": "Comparar con",
@@ -12703,13 +12619,6 @@
   "de": "Wir verkaufen oder teilen deine Daten nie.",
   "fr": "Nous ne vendons ni ne partageons jamais tes données.",
   "it": "Non vendiamo né condividiamo mai i tuoi dati."
- },
- "Everything is free, with no limits: the rest timer, plate calculator, suggested weights, your plans and your full history. Weights in kg or lb.": {
-  "nl": "Alles is gratis, zonder limieten: de rusttimer, schijvencalculator, voorgestelde gewichten, je schema's en je hele geschiedenis. Gewichten in kg of lb.",
-  "es": "Todo es gratis y sin límites: el temporizador de descanso, la calculadora de discos, los pesos sugeridos, tus planes y todo tu historial. Pesos en kg o lb.",
-  "de": "Alles ist kostenlos und ohne Limits: Pausentimer, Scheibenrechner, Gewichtsvorschläge, deine Pläne und dein ganzer Verlauf. Gewichte in kg oder lb.",
-  "fr": "Tout est gratuit, sans limites : le minuteur de repos, le calcul des disques, les poids suggérés, tes plans et tout ton historique. Poids en kg ou lb.",
-  "it": "Tutto è gratis e senza limiti: timer di recupero, calcolo dei dischi, pesi suggeriti, i tuoi piani e tutta la tua cronologia. Pesi in kg o lb."
  },
  "No download and no app store. Put it on your home screen and it opens full screen like any other app, even without signal.": {
   "nl": "Geen download en geen app store. Zet het op je beginscherm en het opent schermvullend zoals elke andere app, ook zonder bereik.",
@@ -13480,5 +13389,26 @@
   "de": "Als Web-App öffnen",
   "fr": "Ouvrir en tant qu’app web",
   "it": "Apri come app web"
+ },
+ "So Yes Coach! is free, and there is no paid version.": {
+  "nl": "Daarom is Yes Coach! gratis, en er is geen betaalde versie.",
+  "es": "Por eso Yes Coach! es gratis, y no hay versión de pago.",
+  "de": "Darum ist Yes Coach! kostenlos, und es gibt keine Bezahlversion.",
+  "fr": "Alors Yes Coach! est gratuit, et il n’y a pas de version payante.",
+  "it": "Per questo Yes Coach! è gratis, e non c’è una versione a pagamento."
+ },
+ "Connect Claude and ask it to review your week, move a day or log what you ate. It reads your log and changes your plan when you ask.": {
+  "nl": "Koppel Claude en vraag het je week te bekijken, een dag te verplaatsen of te loggen wat je hebt gegeten. Het leest je log en past je plan aan als je dat vraagt.",
+  "es": "Conecta Claude y pídele que revise tu semana, mueva un día o registre lo que comiste. Lee tu registro y cambia tu plan cuando se lo pides.",
+  "de": "Verbinde Claude und bitte es, deine Woche anzusehen, einen Tag zu verschieben oder einzutragen, was du gegessen hast. Es liest dein Log und ändert deinen Plan, wenn du darum bittest.",
+  "fr": "Connecte Claude et demande-lui de revoir ta semaine, de déplacer un jour ou de noter ce que tu as mangé. Il lit ton journal et modifie ton plan quand tu le demandes.",
+  "it": "Collega Claude e chiedigli di rivedere la tua settimana, spostare un giorno o registrare cosa hai mangiato. Legge il tuo registro e cambia il piano quando glielo chiedi."
+ },
+ "Everything is free, with no limits: the rest timer, plate calculator, suggested weights, your plans and your full history.": {
+  "nl": "Alles is gratis, zonder limieten: de rusttimer, schijvencalculator, voorgestelde gewichten, je schema's en je hele geschiedenis.",
+  "es": "Todo es gratis y sin límites: el temporizador de descanso, la calculadora de discos, los pesos sugeridos, tus planes y todo tu historial.",
+  "de": "Alles ist kostenlos und ohne Limits: Pausentimer, Scheibenrechner, Gewichtsvorschläge, deine Pläne und dein ganzer Verlauf.",
+  "fr": "Tout est gratuit, sans limites : le minuteur de repos, le calcul des disques, les poids suggérés, tes plans et tout ton historique.",
+  "it": "Tutto è gratis e senza limiti: timer di recupero, calcolo dei dischi, pesi suggeriti, i tuoi piani e tutta la tua cronologia."
  }
 }

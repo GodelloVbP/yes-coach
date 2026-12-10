@@ -50,7 +50,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html, body { overscroll-behavior-y: contain; } /* pulling down at the top must not reload the page and lose what you typed */
+html, body { overscroll-behavior: none; } /* pulling down at the top must not reload the page and lose what you typed, and the page and its sticky bars do not bounce past either end */
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: var(--t2); line-height: 1.45; overflow-x: clip; }
 h1, h2, h3, p { margin: 0; }
@@ -203,7 +203,9 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 .fchip small { font-family: var(--f-body, inherit); font-size: var(--t1); font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--ink-soft); }
 .fchip[aria-current="true"] { --ang-bg: var(--ink); --ang-bd: var(--ink); color: var(--bg); }
 .fchip[aria-current="true"] small { color: inherit; opacity: 0.85; }
-.fchip.is-done:not([aria-current="true"]) { --ang-bd: var(--ink); }
+/* the colours say where you are: done is orange, where you are is blue, still to come is white */
+.fchip.is-done:not([aria-current="true"]) { --ang-bg: var(--pop); --ang-bd: var(--pop); color: var(--on-pop); }
+.fchip.is-done:not([aria-current="true"]) small { color: inherit; opacity: 0.85; }
 .fchip:focus-visible, .focus-toggle:focus-visible { outline: 3px solid var(--pop); outline-offset: 3px; }
 .focus-toggle { flex: none; display: flex; min-height: 44px; align-items: center; padding: 0 0.5rem; white-space: nowrap; background: none; border: 0; color: var(--ink); font-weight: 700; text-decoration: underline; cursor: pointer; font-size: var(--t2); }
 #session.focus .ex.off { display: none; }
@@ -211,7 +213,7 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 #session.focus .set.run { gap: 0.375rem; }
 @media (max-width: 63.99rem) {
   .chips-wrap { display: block; position: sticky; top: var(--stick-h, 0px); z-index: 6; background: var(--bg); border-bottom: 1px solid var(--line); }
-  .chips { display: flex; align-items: center; gap: 0.625rem; overflow-x: auto; padding: 0.375rem 1.25rem; scrollbar-width: none; }
+  .chips { display: flex; align-items: center; gap: 0.625rem; overflow-x: auto; overscroll-behavior-x: none; padding: 0.375rem 1.25rem; scrollbar-width: none; }
   .chips .fchip { min-height: 44px; padding: 3px 16px; gap: 0; } /* a lower sticky header on a phone: 44 px still to tap */
   .chips::-webkit-scrollbar { display: none; }
   .chips-wrap.all { position: static; border-bottom: 0; }
@@ -282,6 +284,7 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 .skew { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; font-size: var(--t3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; border: 2px solid var(--ctl); background: var(--paper); color: var(--ink); padding: 0 1.125rem; transform: skewX(-14deg); cursor: pointer; touch-action: manipulation; }
 .skew > span { display: inline-block; transform: skewX(14deg); }
 .skew.pop { background: var(--pop); border-color: var(--pop); color: var(--on-pop); }
+.skew.back { background: var(--ink); border-color: var(--ink); color: var(--bg); } /* back is blue, go on is orange */
 .skew.small { font-size: var(--t2); padding: 0 0.875rem; }
 .skew.big { width: 100%; min-height: 56px; font-size: var(--t3); }
 .start2 > span { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; line-height: 1.1; }
@@ -1028,13 +1031,6 @@ a.skew { text-decoration: none; }
 .hm-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
 .hm-checks li { display: flex; gap: 0.625rem; align-items: baseline; font-size: var(--t3); font-weight: 600; }
 .hm-checks li::before { content: "✓"; flex: none; font-family: var(--f-head); font-weight: 800; color: var(--pop); }
-.hm-strip { list-style: none; margin: 0; padding: 1.5rem 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.625rem 1.5rem; background: var(--blk-b); border-radius: var(--hm-r); }
-.hm-strip li { display: flex; align-items: flex-start; gap: 0.5rem; font-weight: 700; font-size: var(--t3); line-height: 1.3; }
-.hm-strip .hm-lead { grid-column: 1 / -1; margin-bottom: 0.375rem; } /* the one promise the strip makes */
-.hm-leadh { font-family: var(--f-head); font-weight: 800; font-size: clamp(1.875rem, 8vw, 2.5rem); line-height: 1; text-transform: uppercase; color: var(--pop-text); }
-.hm-strip .hm-ic { width: 1.25rem; height: 1.25rem; margin-top: 0.0625rem; stroke-width: 2.4; }
-.hm-strip .hm-trust { grid-column: 1 / -1; margin-top: 0.375rem; padding-top: 0.75rem; border-top: 1.5px solid var(--line); font-weight: 600; font-size: var(--t2); color: var(--ink-soft); }
-@container hm (min-width: 40rem) { .hm-strip { grid-template-columns: repeat(3, minmax(0, max-content)); justify-content: start; padding: 1.75rem 2.5rem; } }
 .hm-cmpintro { margin: 0 0 1rem; font-size: var(--t3); font-weight: 500; }
 .hm-cmp { overflow-x: auto; border-radius: var(--hm-r); background: var(--blk-a); }
 .hm-cmp:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
@@ -1377,6 +1373,16 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
 .skew.is-pressed, .pk-go.is-pressed, .pk-chip.is-pressed, .pill.is-pressed { transform: skewX(-14deg) scale(0.94); }
 .icon.is-pressed, .arrow.is-pressed, .sb-more.is-pressed, .sb-back.is-pressed, .mark-btn.is-pressed { transform: scale(0.88); }
 .textbtn.is-pressed, .link.is-pressed { filter: none; opacity: 0.5; }
+/* the main (orange) buttons and a ticked set stand on a hard shadow, slanted with them; pressed, the button slides into it */
+:root { --sh: #26358f; }
+html[data-theme="dark"] { --sh: #05070f; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) { --sh: #05070f; } }
+.skew.pop:not([disabled]), .pk-go:not([disabled]) { box-shadow: 4px 4px 0 var(--sh); transition: transform 0.2s cubic-bezier(0.3, 1.7, 0.5, 1), box-shadow 0.2s cubic-bezier(0.3, 1.7, 0.5, 1), background-color 0.15s, color 0.15s, border-color 0.15s; }
+.skew.small.pop:not([disabled]) { box-shadow: 3px 3px 0 var(--sh); }
+.skew.pop:not([disabled]):active, .skew.pop.is-pressed:not([disabled]), .pk-go:not([disabled]):active, .pk-go.is-pressed:not([disabled]) { transform: skewX(-14deg) translate(4px, 4px); box-shadow: 0 0 0 var(--sh); transition-duration: 0.06s; }
+.skew.small.pop:not([disabled]):active, .skew.small.pop.is-pressed:not([disabled]) { transform: skewX(-14deg) translate(3px, 3px); }
+.set-tick[aria-pressed="true"] { box-shadow: 3px 3px 0 var(--sh); }
+@media (prefers-reduced-motion: reduce) { .skew.pop:not([disabled]):active, .skew.pop.is-pressed:not([disabled]), .pk-go:not([disabled]):active, .pk-go.is-pressed:not([disabled]) { transform: skewX(-14deg); } }
 .press-ripple { position: fixed; z-index: 1000; width: 3.5rem; height: 3.5rem; margin: -1.75rem 0 0 -1.75rem; border-radius: 50%; background: var(--ink); opacity: 0; pointer-events: none; animation: press-ripple 0.45s ease-out; }
 @keyframes press-ripple { 0% { transform: scale(0.3); opacity: 0.28; } 100% { transform: scale(1.5); opacity: 0; } }
 /* the skewed buttons (Add exercise, + Set, Next exercise, Finish, Add in the picker, chips, pills): a tint over any colour and a small
@@ -1536,13 +1542,6 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
         </div>
         <script>(function(){var t=document.documentElement.dataset.theme,d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.querySelectorAll('.hm-stage img[data-shot]').forEach(function(i){i.src='shots/'+i.dataset.shot+(d?'-dark':'')+'.webp'})})()</script>
       </div>
-      <ul class="hm-strip">
-        <li class="hm-lead"><span class="hm-leadh">Free. No premium plan.</span></li>
-        <li><svg class="hm-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Suggested next weight</span></li>
-        <li><svg class="hm-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Unlimited routines</span></li>
-        <li><svg class="hm-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Charts for your full history</span></li>
-        <li class="hm-trust">No ads. No tracking. Export anytime.</li>
-      </ul>
       <h2 class="sr-only">What it does</h2>
       <ul class="hm-shots" aria-label="Screenshots">
         <li class="hm-feat rv">
@@ -1562,7 +1561,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
         <div class="hm-aitext">
           <p class="hm-kicker">Your own AI coach</p>
           <h2>Review your training with Claude</h2>
-          <p>Connect Claude and ask it to review your week, move a day or log what you ate. It reads your log, changes your plan when you ask, and every change can be undone.</p>
+          <p>Connect Claude and ask it to review your week, move a day or log what you ate. It reads your log and changes your plan when you ask.</p>
           <p class="hm-aismall">Works with Claude, or copy your log into any AI chat.</p>
         </div>
         <div class="hm-chat">
@@ -1574,8 +1573,6 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
       <ul class="hm-cards rv">
         <li><h3>Your next weight, worked out</h3><p>After every workout it works out the next weight for each exercise. It holds back when your last sets were a struggle.</p></li>
         <li><h3>Your week, checked</h3><p>It checks that every muscle gets enough work and spots what your week is missing, like a row or a leg curl, before you start.</p></li>
-        <li><h3>Training and food in one app</h3><p>Log your meals in the same place. Your protein target follows your body weight.</p></li>
-        <li><h3>Your AI can change your plan</h3><p>Ask Claude to move a day, swap an exercise or log a meal from a photo. Every change can be undone.</p></li>
       </ul>
       <h2 class="rv" id="h-cmp">Next to the paid apps</h2>
       <p class="hm-cmpintro rv">What you get for free here, and what the others charge for.</p>
@@ -1600,13 +1597,10 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
             <tr><th scope="row">Charts of your full history</th><td class="cm-y">Yes</td><td class="cm-p">Free for 3 months</td><td class="cm-p">Paid</td><td class="cm-p">Free for 14 days</td></tr>
             <tr><th scope="row">Exercise videos</th><td class="cm-y">For 47 exercises</td><td class="cm-y">Free</td><td class="cm-y">Free</td><td class="cm-y">Free</td></tr>
             <tr><th scope="row">Body weight</th><td class="cm-y">Yes</td><td class="cm-y">Free</td><td class="cm-y">Free</td><td class="cm-y">Free</td></tr>
-            <tr><th scope="row">Pounds (lbs)</th><td class="cm-y">Yes</td><td class="cm-y">Yes</td><td class="cm-y">Yes</td><td class="cm-u">Not stated</td></tr>
             <tr><th scope="row">Food and macro logging</th><td class="cm-y">Yes</td><td class="cm-u">Not stated</td><td class="cm-n">No</td><td class="cm-n">No</td></tr>
             <tr><th scope="row">Connect Claude</th><td class="cm-y">Yes</td><td class="cm-y">Free</td><td class="cm-u">Not stated</td><td class="cm-p">Paid</td></tr>
-            <tr><th scope="row">Works offline</th><td class="cm-y">Yes</td><td class="cm-y">Yes</td><td class="cm-y">Yes</td><td class="cm-y">Yes</td></tr>
             <tr><th scope="row">Works in the browser</th><td class="cm-y">Yes</td><td class="cm-y">Yes</td><td class="cm-n">No</td><td class="cm-y">Yes</td></tr>
             <tr><th scope="row">How you get it</th><td class="cm-y">Open the link, nothing to download</td><td class="cm-v">App Store, Google Play, web</td><td class="cm-v">App Store, Google Play</td><td class="cm-v">App Store, Google Play, web</td></tr>
-            <tr><th scope="row">No ads</th><td class="cm-y">Yes</td><td class="cm-y">Yes</td><td class="cm-y">Yes</td><td class="cm-u">Not stated</td></tr>
           </tbody>
           <tbody class="cm-not">
             <tr><th scope="colgroup" colspan="5">What we don't have yet. We'll get to it.</th></tr>
@@ -1629,7 +1623,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
             <li>We never sell or share your data.</li>
             <li>Your data is yours: export it any time.</li>
           </ul>
-          <p class="hm-free">Everything is free, with no limits: the rest timer, plate calculator, suggested weights, your plans and your full history. Weights in kg or lb.</p>
+          <p class="hm-free">Everything is free, with no limits: the rest timer, plate calculator, suggested weights, your plans and your full history.</p>
           <p class="hm-p"><a class="link" href="privacy.html">Privacy page</a></p>
         </div>
       </div>
@@ -1638,7 +1632,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
           <h2>Why is it free?</h2>
           <p>I built Yes Coach! because I was fed up with fitness apps pushing me onto expensive subscriptions. For software.</p>
           <p>You pay every year and you still don't own the app. The price can go up, the company can stop updating it, or it stops working on your next phone. Your training history goes with it.</p>
-          <p>So Yes Coach! is free. No ads, no paid version, and your log is yours: export it any time.</p>
+          <p>So Yes Coach! is free, and there is no paid version.</p>
         </div>
         <div class="hm-whyblk rv" id="hm-why-app">
           <h2>Why not an app from the store?</h2>
@@ -1685,7 +1679,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
 
   <div class="view" id="v-news" hidden>
     <section class="in news" aria-labelledby="h-news">
-      <button class="skew small" type="button" id="news-back"><span><span aria-hidden="true">&#8249;</span> More</span></button>
+      <button class="skew small back" type="button" id="news-back"><span><span aria-hidden="true">&#8249;</span> More</span></button>
       <h2 id="h-news">What's new</h2>
       <ol class="changelog" id="changelog"></ol>
     </section>
@@ -2088,7 +2082,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   // a plain button: class, text, an optional screen-reader label and a click handler
   const plainBtn = (cls, text, aria, onClick) => { const b = h('button', cls, text); b.type = 'button'; if (aria) b.setAttribute('aria-label', aria); if (onClick) b.addEventListener('click', onClick); return b; };
   // a section heading with a back link on the right (Schedule maker, Edit day)
-  const barHead = (title, back, onBack) => { const head = h('div', 'bar'); head.append(h('h2', '', title), backBtn(back, onBack)); return head; };
+  const barHead = (title, back, onBack) => { const head = h('div', 'bar'); head.append(h('h2', '', title), backBtn(back, onBack, 'back')); return head; };
   // Open or close a panel and keep its trigger's aria-expanded in step.
   // ---- folding open and shut: the height eases in place of a jump. The state (hidden, open) changes at once, so code that reads
   // it sees the new value; only the look catches up. Nothing moves for people who ask for less motion.
@@ -4383,10 +4377,21 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     R.cur = ex;
     paintFocus();
     const it = R.items[ex];
-    if (dir && it && it.el && motion() === 'smooth') enter(it.el, 28 * dir);
-    const c = $('#sess-chips .fchip[aria-current="true"]');
-    if (c && c.scrollIntoView) c.scrollIntoView({ inline: 'center', block: 'nearest' });
+    if (dir && it && it.el && motion() === 'smooth') enter(it.el, 0, 0); // a fade: the card does not move sideways
+    showChip();
     scrollToWork(ex);
+  };
+  // the current chip comes into view only when it is (partly) out of it, and only the chip row scrolls, never the page
+  const showChip = () => {
+    const c = $('#sess-chips .fchip[aria-current="true"]');
+    const row = c && c.parentElement;
+    if (!row || row.scrollWidth <= row.clientWidth + 1) return;
+    const r = row.getBoundingClientRect(), b = c.getBoundingClientRect();
+    const pad = 24;
+    let dx = 0;
+    if (b.left < r.left + pad) dx = b.left - r.left - pad;
+    else if (b.right > r.right - pad) dx = b.right - r.right + pad;
+    if (dx) row.scrollTo({ left: row.scrollLeft + dx, behavior: motion() });
   };
   const paintFocus = () => {
     if (!R || !S.active) return;
@@ -4402,19 +4407,33 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     wrap.classList.toggle('all', !on);
     $('#focus-toggle').textContent = on ? 'All exercises' : 'One at a time';
     $('#focus-toggle').setAttribute('aria-pressed', String(!on));
+    // the chips stay the same buttons while the exercises do: a tick or a switch updates them in place, so the row keeps its scroll
     const chips = wrap.querySelector('.chips');
-    chips.querySelectorAll('.fchip').forEach((c) => c.remove());
-    items.forEach((i) => {
-      const keys = Object.keys(R.sets).filter((k) => R.sets[k].item.ex === i.ex && !isWarmRow(i, k));
-      const d = keys.filter((k) => isDone(storedSet(k))).length;
-      const b = h('button', 'fchip angled' + (keys.length && d === keys.length ? ' is-done' : ''));
-      b.type = 'button';
-      b.dataset.ex = i.ex;
+    let have = [...chips.querySelectorAll('.fchip')];
+    if (have.length !== items.length || have.some((c, k) => c.dataset.ex !== items[k].ex)) {
+      const x = chips.scrollLeft;
+      have.forEach((c) => c.remove());
+      have = items.map((i) => {
+        const b = h('button', 'fchip angled');
+        b.type = 'button';
+        b.dataset.ex = i.ex;
+        b.append(h('span'), h('small'));
+        b.addEventListener('click', () => goExercise(i.ex));
+        chips.insertBefore(b, $('#focus-toggle'));
+        return b;
+      });
+      chips.scrollLeft = x;
+    }
+    items.forEach((i, k) => {
+      const keys = Object.keys(R.sets).filter((key) => R.sets[key].item.ex === i.ex && !isWarmRow(i, key));
+      const d = keys.filter((key) => isDone(storedSet(key))).length;
+      const b = have[k];
+      b.classList.toggle('is-done', keys.length > 0 && d === keys.length);
       b.setAttribute('aria-current', String(i.ex === R.cur));
-      b.append(h('span', '', exName(i.ex)), h('small', '', d + '/' + keys.length));
+      // written only when it changes (the screen translation may have replaced the text since)
+      if (b.dataset.name !== exName(i.ex)) { b.dataset.name = exName(i.ex); b.firstChild.textContent = exName(i.ex); }
+      if (b.dataset.n !== d + '/' + keys.length) { b.dataset.n = d + '/' + keys.length; b.lastChild.textContent = b.dataset.n; }
       b.setAttribute('aria-label', exName(i.ex) + ', ' + d + ' of ' + keys.length + ' sets done');
-      b.addEventListener('click', () => goExercise(i.ex));
-      chips.insertBefore(b, $('#focus-toggle'));
     });
     const bar = $('#focusbar');
     bar.replaceChildren();
@@ -4641,18 +4660,28 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   // the working weight as shown (kg or lb): the warm-up is worked out and typed in that unit, like a weight you type
   const warmLoad = (item) => {
     const d = draftsFor(SID())[item.ex + '_1'];
-    return d && d.load !== undefined ? parseNum(d.load) : wN(prefill(item, 1).load, 'kg');
+    return d && d.load !== undefined ? parseNum(d.load) : wN(prefill(item, 1).load, (S.exercises[item.ex] || {}).unit || 'kg'); // a pin is a number on the stack: never converted
   };
   const warmRamp = (item) => {
     const lib = PL();
     const ex = S.exercises[item.ex] || {};
-    if (!lib || !lib.warmups || item.kind === 'warmup' || (ex.unit || 'kg') !== 'kg' || ex.load_basis === 'per_side') return [];
+    const unit = ex.unit || 'kg';
+    if (!lib || !lib.warmups || item.kind === 'warmup' || (unit !== 'kg' && unit !== 'stack')) return [];
     const doc = S.sessions[SID()];
     if (doc && Object.values(doc.sets || {}).some((st) => st && st.ex === item.ex && !st.removed)) return [];
     const n = rowCount(item);
     for (let i = 1; i <= n; i += 1) if (kindAt(item, item.ex + '_' + i) !== 'work') return [];
     const load = warmLoad(item);
-    return load == null ? [] : lib.warmups(load, isBarbell(item.ex) ? barFor(item.ex) : null, warmAlready(item), lbsOn());
+    if (load == null) return [];
+    if (unit === 'kg' && ex.load_basis !== 'per_side') return lib.warmups(load, isBarbell(item.ex) ? barFor(item.ex) : null, warmAlready(item), lbsOn());
+    // a machine's pin, or a weight per side or per dumbbell: the same one set, half the weight for 8 on this exercise's own step.
+    // The floor is counted on the whole weight (both sides); a pin is the number on the stack, so its floor is the kg one.
+    const lbs = unit === 'kg' && lbsOn();
+    const whole = ex.load_basis === 'per_side' ? load * 2 : load;
+    if (warmAlready(item) || whole < (lbs ? lib.WARM_MIN_LB : lib.WARM_MIN)) return [];
+    const inc = Number(incInfo(item.ex).inc) || (lbs ? 5 : 2.5);
+    const w = Math.round((load * 0.5) / inc) * inc;
+    return w > 0 && w < load ? [{ load: Math.round(w * 100) / 100, reps: 8 }] : [];
   };
   // an earlier exercise today worked the same body part: no warm-up needed
   const warmAlready = (item) => {
@@ -9983,7 +10012,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
           only.id = 'wz-history';
           fr.append(only);
         }
-        fr.append(backBtn('Back', () => { W.imp = false; if (!W.src) W.src = 'none'; W.file = null; W.rows = null; renderWizard(true); }));
+        fr.append(backBtn('Back', () => { W.imp = false; if (!W.src) W.src = 'none'; W.file = null; W.rows = null; renderWizard(true); }, 'back'));
         if (missing) box.append(h('p', 'why', W.src ? 'Choose your export file first.' : 'Pick the app you come from.'));
         box.append(fr);
         return;
@@ -10020,7 +10049,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       go.addEventListener('click', next);
       const fr = h('div', 'foot-row');
       fr.append(go);
-      if (W.q > 0) fr.append(backBtn('Back', () => { W.q -= 1; renderWizard(true); }));
+      if (W.q > 0) fr.append(backBtn('Back', () => { W.q -= 1; renderWizard(true); }, 'back'));
       box.append(fr);
       if (W.trial) box.append(h('p', 'note', 'No account needed. Your answers stay in this browser.'));
       else if (W.q === 0) {
@@ -10085,7 +10114,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
         wizStep('preview');
       });
       const ur = h('div', 'foot-row');
-      ur.append(use, backBtn('Back', () => wizStep(W.plan ? 'preview' : 'start')));
+      ur.append(use, backBtn('Back', () => wizStep(W.plan ? 'preview' : 'start'), 'back'));
       ans.addEventListener('input', () => { why.textContent = ''; say.hidden = true; });
       box.append(fr, ta, ans, why, say, ur);
       return;
@@ -10096,7 +10125,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       const twice = (W.fails || 0) >= 2 && !W.failed;
       const paste = backBtn('Copy and paste instead', () => { if ((window.YC_WEB || W.adjust || W.chat.length) && !W.failed) { wizStep('manual'); return; } imp.src = W.src; imp.file = W.file; closeWizard(); openSettingFor($('#imp'), 'start'); });
       if (twice) { paste.classList.add('pop'); box.append(h('p', 'note', 'It failed twice. Copy and paste works with any AI chat.')); }
-      fr.append(btn('skew' + (twice ? '' : ' pop'), 'Try again'), backBtn('Back', () => wizStep('start')), paste);
+      fr.append(btn('skew' + (twice ? '' : ' pop'), 'Try again'), backBtn('Back', () => wizStep('start'), 'back'), paste);
       fr.firstChild.addEventListener('click', () => (W.failed === 'save' ? saveAndClose() : W.failed === 'import' ? importOnly() : W.adjust || W.chat.length ? buildPlan() : buildLocal()));
       box.append(fr);
       return;
@@ -10251,7 +10280,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       keep.id = 'wz-keep';
       keep.addEventListener('click', () => { saveTrial(true); if (window.YC_OPEN_AUTH) window.YC_OPEN_AUTH('up'); });
       const fr = h('div', 'foot-row wz-sticky');
-      const again = backBtn('Change my answers', () => wizStep('start'));
+      const again = backBtn('Change my answers', () => wizStep('start'), 'back');
       again.id = 'wz-change';
       fr.append(keep, again);
       const home = plainBtn('textbtn', 'Back to the home page', null, closeTrial);
@@ -10274,7 +10303,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       });
       fr.append(again);
     }
-    fr.append(start, backBtn(W.adjust ? 'Back' : 'Change my answers', () => wizStep('start')));
+    fr.append(start, backBtn(W.adjust ? 'Back' : 'Change my answers', () => wizStep('start'), 'back'));
     box.append(fr);
   };
 
@@ -11114,7 +11143,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     let step = 'home';
     let draft = null; // the time and length picked before the link exists
     let which = '';
-    const goBack = (to) => backBtn('Go back', () => { calMsg = ''; step = to; paint(); });
+    const goBack = (to) => backBtn('Go back', () => { calMsg = ''; step = to; paint(); }, 'back');
     const text = (t, cls = 'note') => h('p', cls, t);
     const guess = /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) ? 'apple' : /Windows/.test(navigator.userAgent) ? 'outlook' : 'google';
     const ensureFeed = async () => {
