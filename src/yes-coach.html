@@ -211,7 +211,8 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 #session.focus .set.run { gap: 0.375rem; }
 @media (max-width: 63.99rem) {
   .chips-wrap { display: block; position: sticky; top: var(--stick-h, 0px); z-index: 6; background: var(--bg); border-bottom: 1px solid var(--line); }
-  .chips { display: flex; align-items: center; gap: 0.625rem; overflow-x: auto; padding: 0.625rem 1.25rem; scrollbar-width: none; }
+  .chips { display: flex; align-items: center; gap: 0.625rem; overflow-x: auto; padding: 0.375rem 1.25rem; scrollbar-width: none; }
+  .chips .fchip { min-height: 44px; padding: 3px 16px; gap: 0; } /* a lower sticky header on a phone: 44 px still to tap */
   .chips::-webkit-scrollbar { display: none; }
   .chips-wrap.all { position: static; border-bottom: 0; }
   .chips-wrap.all .fchip { display: none; }
