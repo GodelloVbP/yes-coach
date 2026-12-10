@@ -115,5 +115,47 @@ with browse() as pw:
         check('the first chest exercise offers a warm-up', warm_btn(page).is_visible())
         check('the second chest exercise does not: the chest is warm', page.locator('.ex-warm').nth(1).evaluate('e => e.hidden'))
     session_ok(pw, be, s7, 'short ramp', width=1280)
+
+    # ---- 8. a machine pin: one warm-up at half the pin, never turned into pounds
+    def seed_pin(be, lb=False):
+        seed_root(be, **({'settings': {'weight_unit': 'lb'}} if lb else {}))
+        seed_exercise(be, 'pd', 'Lat pulldown', 'Back', 'stack', inc=2)
+        seed_template(be, 'pull', 'Pull day', [item('pd', reps='10')], weekday=WEEKDAY)
+        seed_session(be, BACK, {'pd_%d' % n: work_set('pd', n, 10, 59) for n in (1, 2, 3)})
+    pval = lambda page, k: page.input_value('#f-pd_%s' % k)
+    for lb in (False, True):
+        be = Backend(); seed_pin(be, lb)
+        def s8(page, lb=lb):
+            start_workout(page, ex='pd', button='text=Start Pull day')
+            check('pin%s: the button is there' % (' (lb)' if lb else ''), warm_btn(page).is_visible())
+            first = float(pval(page, '1-load'))
+            check('pin%s: the working pin is a pin, not pounds' % (' (lb)' if lb else ''), 55 <= first <= 65, first)
+            warm_btn(page).click()
+            check('pin%s: one warm-up row' % (' (lb)' if lb else ''), until(lambda: page.locator('.set').count() == 4), page.locator('.set').count())
+            check('pin%s: half the pin, on a step of 2, for 8' % (' (lb)' if lb else ''), (pval(page, '1-load'), pval(page, '1-reps')) == ('30', '8'), (pval(page, '1-load'), pval(page, '1-reps')))
+            tick(page, 'pd_1')
+            check('pin%s: stored as a warm-up of 30' % (' (lb)' if lb else ''), until(lambda: stored_set(be, 'pd_1').get('kind') == 'warmup' and stored_set(be, 'pd_1').get('load') == 30), stored_set(be, 'pd_1'))
+        session_ok(pw, be, s8, 'pin lb' if lb else 'pin', width=390)
+
+    # ---- 9. weight per dumbbell: the floor counts both, the warm-up is per dumbbell
+    def seed_db(be, load):
+        seed_root(be)
+        seed_exercise(be, 'dbp', 'Dumbbell press', 'Chest', 'kg', load_basis='per_side', inc=2)
+        seed_template(be, 'push', 'Push day', [item('dbp')], weekday=WEEKDAY)
+        seed_session(be, BACK, {'dbp_%d' % n: work_set('dbp', n, 8, load) for n in (1, 2, 3)})
+    be = Backend(); seed_db(be, 24)
+    def s9(page):
+        start_workout(page, ex='dbp', button='text=Start Push day')
+        check('24 kg dumbbells (48 in all) offer a warm-up', warm_btn(page).is_visible())
+        warm_btn(page).click()
+        check('per dumbbell: one warm-up row', until(lambda: page.locator('.set').count() == 4), page.locator('.set').count())
+        w = float(page.input_value('#f-dbp_1-load')); work = float(page.input_value('#f-dbp_2-load'))
+        check('per dumbbell: about half of one dumbbell', abs(w - work / 2) <= 1 and w % 2 == 0, (w, work))
+    session_ok(pw, be, s9, 'per side', width=390)
+    be = Backend(); seed_db(be, 16)
+    def s10(page):
+        start_workout(page, ex='dbp', button='text=Start Push day')
+        check('16 kg dumbbells (32 in all): no warm-up', not warm_btn(page).is_visible())
+    session_ok(pw, be, s10, 'per side light', width=390)
     no_outside_requests()
 done()

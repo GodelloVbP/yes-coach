@@ -4647,18 +4647,28 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   // the working weight as shown (kg or lb): the warm-up is worked out and typed in that unit, like a weight you type
   const warmLoad = (item) => {
     const d = draftsFor(SID())[item.ex + '_1'];
-    return d && d.load !== undefined ? parseNum(d.load) : wN(prefill(item, 1).load, 'kg');
+    return d && d.load !== undefined ? parseNum(d.load) : wN(prefill(item, 1).load, (S.exercises[item.ex] || {}).unit || 'kg'); // a pin is a number on the stack: never converted
   };
   const warmRamp = (item) => {
     const lib = PL();
     const ex = S.exercises[item.ex] || {};
-    if (!lib || !lib.warmups || item.kind === 'warmup' || (ex.unit || 'kg') !== 'kg' || ex.load_basis === 'per_side') return [];
+    const unit = ex.unit || 'kg';
+    if (!lib || !lib.warmups || item.kind === 'warmup' || (unit !== 'kg' && unit !== 'stack')) return [];
     const doc = S.sessions[SID()];
     if (doc && Object.values(doc.sets || {}).some((st) => st && st.ex === item.ex && !st.removed)) return [];
     const n = rowCount(item);
     for (let i = 1; i <= n; i += 1) if (kindAt(item, item.ex + '_' + i) !== 'work') return [];
     const load = warmLoad(item);
-    return load == null ? [] : lib.warmups(load, isBarbell(item.ex) ? barFor(item.ex) : null, warmAlready(item), lbsOn());
+    if (load == null) return [];
+    if (unit === 'kg' && ex.load_basis !== 'per_side') return lib.warmups(load, isBarbell(item.ex) ? barFor(item.ex) : null, warmAlready(item), lbsOn());
+    // a machine's pin, or a weight per side or per dumbbell: the same one set, half the weight for 8 on this exercise's own step.
+    // The floor is counted on the whole weight (both sides); a pin is the number on the stack, so its floor is the kg one.
+    const lbs = unit === 'kg' && lbsOn();
+    const whole = ex.load_basis === 'per_side' ? load * 2 : load;
+    if (warmAlready(item) || whole < (lbs ? lib.WARM_MIN_LB : lib.WARM_MIN)) return [];
+    const inc = Number(incInfo(item.ex).inc) || (lbs ? 5 : 2.5);
+    const w = Math.round((load * 0.5) / inc) * inc;
+    return w > 0 && w < load ? [{ load: Math.round(w * 100) / 100, reps: 8 }] : [];
   };
   // an earlier exercise today worked the same body part: no warm-up needed
   const warmAlready = (item) => {
