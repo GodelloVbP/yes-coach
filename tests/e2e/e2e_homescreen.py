@@ -34,7 +34,7 @@ with browse() as pw:
             return t
         return s
     for kind, want, avoid in [
-        ('safari', ['Tap Share. No Share button? Tap ··· first', 'Add to Home Screen', 'Open as Web App'], ['Open in Safari']),
+        ('safari', ['Tap the menu button next to the address, then Share.', 'Tap Show more, then Add to Home Screen.', 'Open as Web App'], ['Open in Safari']),
         ('firefox', ['Safari puts Yes Coach! on your home screen', 'Open in Safari', 'Copy link'], ['Tap Share']),
         ('chrome-ios', ['Open in Safari'], []),
         ('instagram', ['Open in Safari', 'Open in browser'], []),
@@ -46,7 +46,7 @@ with browse() as pw:
 
     def icons(page):
         page.wait_for_selector('#hm-install', state='visible', timeout=8000); page.click('#hm-install')
-        check('Safari: the steps show the Share and Add icons', page.locator('#hm-install-panel li .hs-ico svg').count() == 2)
+        check('Safari: the steps show the menu, Share, Show more and Add icons', page.locator('#hm-install-panel li .hs-ico svg').count() == 4)
         page.click('#hm-install')
     session_ok(pw, seeded(), icons, 'icons', width=390, home=True, ua=UA['safari'])
 

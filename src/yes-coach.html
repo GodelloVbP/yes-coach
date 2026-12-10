@@ -871,7 +871,7 @@ html:has(body.signed-out #v-home:not([hidden])) { scroll-padding-top: 4.5rem; } 
 .hm-binst svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @container hm (max-width: 29.99rem) { .hm-bar.stuck .hm-binst b { display: none; } .hm-bar.stuck .hm-binst { padding-inline: 0.5rem; } }
 .hm-pop.hm-inst-pop { width: min(24rem, 100%); padding: 0.875rem 1rem; border-left-width: 4px; border-left-color: var(--pop); }
-/* the steps show the browser's own buttons: Share, ···, the menu */
+/* the steps show the browser's own buttons: the menu, Share, Show more */
 .hs-ico { display: inline-flex; vertical-align: -0.35em; padding: 2px; background: var(--paper); border: 1.5px solid var(--line); border-radius: 6px; }
 .hs-ico svg { width: 1.25em; height: 1.25em; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .hs-ico circle { fill: var(--ink); stroke: none; }
@@ -3140,13 +3140,13 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   const phoneOS = () => { const p = platform(); return p.startsWith('ios') ? 'ios' : p.startsWith('android') ? 'android' : null; };
   const ICONS = {
     share: '<path d="M12 3v11M8 7l4-4 4 4"/><path d="M8.5 10H6v10.5h12V10h-2.5"/>',
-    more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+    down: '<path d="M6.5 9.5l5.5 5.5 5.5-5.5"/>',
     add: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8.5v7M8.5 12h7"/>',
     menu: '<circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/>',
     lines: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
   };
   const ico = (name) => { const i = h('span', 'hs-ico'); i.setAttribute('aria-hidden', 'true'); i.innerHTML = '<svg viewBox="0 0 24 24">' + ICONS[name] + '</svg>'; return i; };
-  const stepList = (steps) => { const ol = h('ol'); steps.forEach(([icon, t]) => { const li = h('li'); if (icon) li.append(ico(icon), ' '); li.append(h('span', '', t)); ol.append(li); }); return ol; };
+  const stepList = (steps) => { const ol = h('ol'); steps.forEach(([icons, t]) => { const li = h('li'); [].concat(icons || []).forEach((n) => li.append(ico(n), ' ')); li.append(h('span', '', t)); ol.append(li); }); return ol; };
   // the way out of a browser that cannot do it: open the page in Safari (iOS 17 and later know x-safari-https), or copy the link
   const openElsewhere = (ios) => {
     const row = h('div', 'hs-row');
@@ -3168,7 +3168,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       h('p', 'note', 'Then tap Put on home screen there. In an app such as Instagram or Gmail, you can also open its menu and choose Open in Safari or Open in browser.')];
     if (p === 'android-app') return [h('p', '', 'The browser inside this app cannot put Yes Coach! on your home screen. Open this page in Chrome:'), openElsewhere(false),
       h('p', 'note', 'Or open the menu of this app and choose Open in Chrome or Open in browser.')];
-    const steps = p === 'ios' ? [['share', 'Tap Share. No Share button? Tap ··· first, then Share.'], ['add', 'Scroll down and tap Add to Home Screen.'], [null, 'If you see Open as Web App, leave it on. Tap Add.']]
+    const steps = p === 'ios' ? [[['lines', 'share'], 'Tap the menu button next to the address, then Share. On an older iPhone, tap Share in the bottom bar.'], [['down', 'add'], 'Tap Show more, then Add to Home Screen. On an older iPhone, scroll down to Add to Home Screen.'], [null, 'If you see Open as Web App, leave it on. Tap Add.']]
       : p === 'android' && /SamsungBrowser/.test(ua) ? [['lines', 'Tap the menu (three lines) at the bottom right.'], ['add', 'Tap Add page to, then Home screen.'], [null, 'Tap Add.']]
       : p === 'android' ? [['menu', 'Tap the menu (three dots) at the top right of Chrome.'], ['add', 'Tap Install app, or Add to Home screen.'], [null, 'Tap Install.']]
       : [[null, 'Chrome and Edge: click the install icon at the right end of the address bar, then Install.'], [null, 'Safari on a Mac: File, then Add to Dock.']];

@@ -13376,13 +13376,6 @@
   "fr": "Touche Ajouter la page à, puis Écran d’accueil.",
   "it": "Tocca Aggiungi pagina a, poi Schermata Home."
  },
- "Tap Share. No Share button? Tap ··· first, then Share.": {
-  "nl": "Tik op Deel. Geen Deel-knop? Tik eerst op ···, dan op Deel.",
-  "es": "Toca Compartir. ¿No ves Compartir? Toca primero ··· y luego Compartir.",
-  "de": "Tippe auf Teilen. Kein Teilen-Knopf? Tippe zuerst auf ···, dann auf Teilen.",
-  "fr": "Touche Partager. Pas de bouton Partager ? Touche d’abord ···, puis Partager.",
-  "it": "Tocca Condividi. Non vedi Condividi? Tocca prima ···, poi Condividi."
- },
  "Tap the menu (three lines) at the bottom right.": {
   "nl": "Tik rechtsonder op het menu (drie streepjes).",
   "es": "Toca el menú (tres rayas) abajo a la derecha.",
@@ -13445,5 +13438,19 @@
   "de": "Die Startseite hat oben eine App-Taste.",
   "fr": "La page d’accueil a un bouton Appli en haut.",
   "it": "La pagina iniziale ha un pulsante App in alto."
+ },
+ "Tap the menu button next to the address, then Share. On an older iPhone, tap Share in the bottom bar.": {
+  "nl": "Tik op de menuknop naast het adres, dan op Deel. Op een oudere iPhone tik je op Deel in de balk onderaan.",
+  "es": "Toca el botón de menú junto a la dirección y luego Compartir. En un iPhone más antiguo, toca Compartir en la barra de abajo.",
+  "de": "Tippe auf die Menütaste neben der Adresse, dann auf Teilen. Auf einem älteren iPhone tippe auf Teilen in der Leiste unten.",
+  "fr": "Touche le bouton de menu à côté de l’adresse, puis Partager. Sur un iPhone plus ancien, touche Partager dans la barre du bas.",
+  "it": "Tocca il pulsante del menu accanto all’indirizzo, poi Condividi. Su un iPhone meno recente, tocca Condividi nella barra in basso."
+ },
+ "Tap Show more, then Add to Home Screen. On an older iPhone, scroll down to Add to Home Screen.": {
+  "nl": "Tik op Toon meer, dan op Zet op beginscherm. Op een oudere iPhone scroll je omlaag naar Zet op beginscherm.",
+  "es": "Toca Mostrar más y luego Añadir a pantalla de inicio. En un iPhone más antiguo, desplázate hacia abajo hasta Añadir a pantalla de inicio.",
+  "de": "Tippe auf Mehr anzeigen, dann auf Zum Home-Bildschirm. Auf einem älteren iPhone scrolle nach unten zu Zum Home-Bildschirm.",
+  "fr": "Touche Afficher plus, puis Sur l’écran d’accueil. Sur un iPhone plus ancien, fais défiler jusqu’à Sur l’écran d’accueil.",
+  "it": "Tocca Mostra altro, poi Aggiungi alla schermata Home. Su un iPhone meno recente, scorri in basso fino ad Aggiungi alla schermata Home."
  }
 }
