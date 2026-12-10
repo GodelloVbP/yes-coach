@@ -809,6 +809,26 @@ body.typing .restbar { display: none; }
 .wz-say { display: flex; flex-direction: column; align-items: flex-start; gap: 0.375rem; margin: 0.25rem 0 0.5rem; }
 .wz-said p { margin: 0 0 0.25rem; }
 .wz-findings { margin: 0.25rem 0 0.75rem; }
+/* Progress: the index sticks under the top bar; one row that scrolls sideways */
+.p-index { position: sticky; top: var(--stick-h, 0px); z-index: 5; display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; margin: -0.5rem -16px 0; padding: 0.5rem 20px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.p-index::-webkit-scrollbar { display: none; }
+.pi-b { flex: none; min-height: 44px; padding: 0 0.875rem; border: 2px solid var(--line); background: var(--paper); color: var(--ink); font-family: var(--f-head); font-size: var(--t2); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; cursor: pointer; transform: skewX(-14deg); }
+.pi-b > span { display: inline-block; transform: skewX(14deg); }
+.pi-b[aria-current="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.pi-b:focus-visible { outline: 3px solid var(--pop); outline-offset: 2px; }
+/* Sets per muscle: a table, every other row tinted, the numbers lined up on the right */
+.mus-t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.mus-t th, .mus-t td { position: static; padding: 0.625rem 0.75rem; text-align: left; vertical-align: baseline; border: 0; background: none; }
+.mus-t thead th { font-family: var(--f-head); font-size: var(--t1); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); border-bottom: 2px solid var(--ink); padding-block: 0.25rem 0.375rem; }
+.mus-t tbody th { font-family: inherit; font-size: var(--t2); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.mus-t .num { text-align: right; white-space: nowrap; }
+.mus-t thead th.num { white-space: normal; } /* a long heading (Sätze pro Woche) wraps; the numbers do not */
+.mus-t tbody tr:nth-child(odd) { background: var(--paper); }
+.mus-t tbody td b { font-weight: 800; }
+.mus-t tr.low b, .mus-t .mus-dn { color: var(--warn); }
+.mus-t .mus-dn { font-weight: 800; margin-right: 0.25rem; }
+.mus-t .mus-rng { color: var(--ink-soft); }
+.mus-about .note p { margin: 0 0 0.375rem; }
 .pc-mus { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.25rem 1rem; }
 .pc-mus li { display: flex; justify-content: space-between; gap: 0.5rem; }
 .pc-mus li b { font-variant-numeric: tabular-nums; }
@@ -1674,6 +1694,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
 
   <div class="view" id="v-progress" hidden>
     <div class="prog-wrap in wide">
+      <nav class="p-index" id="p-index" aria-label="On this page" hidden></nav>
       <div class="p-filters">
         <nav class="seg seg-scroll" role="radiogroup" aria-label="Body part" id="ptabs"></nav>
         <div class="seg" role="radiogroup" aria-label="Period" id="prange"></div>
@@ -1694,7 +1715,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
         <details class="p-more" id="bw-all" hidden><summary id="bw-all-sum">All entries</summary><ul class="bw-list" id="bw-list"></ul></details>
       </section>
       <div class="p-grid" id="p-grid">
-        <section class="p-sec blk" aria-labelledby="h-plist">
+        <section class="p-sec blk" aria-labelledby="h-plist" id="p-lifts-sec">
           <div class="p-head"><h2 id="h-plist">Your lifts</h2><span class="p-count" id="plist-count"></span></div>
           <p class="note" id="plist-note"></p>
           <div class="plist" id="plist"></div>
@@ -1706,15 +1727,18 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
             <div class="chart p-days" id="p-days"></div>
             <div class="legend p-legend" id="days-legend"></div>
           </section>
-          <section class="p-sec blk" aria-labelledby="h-weekly">
+          <section class="p-sec blk" aria-labelledby="h-weekly" id="p-vol-sec">
             <div class="p-head"><h2 id="h-weekly">Volume</h2></div>
             <p class="note" id="weekly-note"></p>
             <div class="chart" id="weekly"></div>
           </section>
           <section class="p-sec blk" aria-labelledby="h-mus" id="p-mus-sec" hidden>
             <div class="p-head"><h2 id="h-mus">Sets per muscle</h2></div>
-            <p class="note" id="mus-note"></p>
-            <ul class="pc-mus" id="p-mus"></ul>
+            <table class="mus-t" id="p-mus" aria-labelledby="h-mus">
+              <thead><tr><th scope="col">Muscle</th><th scope="col" class="num">Sets each week</th><th scope="col" class="num">Range</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <details class="p-more mus-about" id="mus-about"><summary>About this table</summary><div class="note" id="mus-note"></div></details>
           </section>
           <details class="p-sec blk p-log" id="p-log">
             <summary class="p-head"><h2 id="h-log">Workout log</h2><span class="p-count" id="log-count"></span><span class="p-caret" aria-hidden="true"></span></summary>
@@ -6471,7 +6495,61 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     drawVolume(rows);
     drawMuscles();
     drawTables(rows);
+    paintIndex();
   };
+  // ---- the index at the top of Progress: one chip per section that is there, sticky under the top bar.
+  // A tap scrolls to the section (and opens the workout log); while you scroll, the chip of the section you are in is marked.
+  const P_INDEX = [['p-body-sec', 'Body weight'], ['p-lifts-sec', 'Your lifts'], ['p-days-sec', 'Training days'], ['p-vol-sec', 'Volume'], ['p-mus-sec', 'Sets per muscle'], ['p-log', 'Workout log']];
+  const pIndexSecs = () => P_INDEX.map(([id, label]) => [$('#' + id), label, id]).filter(([el]) => el && el.getClientRects().length);
+  const pIndexTop = () => (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stick-h')) || 0) + $('#p-index').offsetHeight + 8;
+  const paintIndex = () => {
+    const nav = $('#p-index');
+    const secs = pIndexSecs();
+    nav.hidden = secs.length < 3;
+    const key = secs.map((x) => x[2]).join();
+    if (nav.dataset.k !== key) {
+      nav.dataset.k = key;
+      nav.replaceChildren(...secs.map(([el, label, id]) => {
+        const b = h('button', 'pi-b');
+        b.append(h('span', '', label));
+        b.type = 'button';
+        b.dataset.to = id;
+        b.addEventListener('click', () => {
+          if (el.tagName === 'DETAILS') el.open = true;
+          window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - pIndexTop(), behavior: motion() });
+          idxLock = id; // the tapped section stays marked while the page scrolls to it, also when it ends at the bottom
+          markIndex();
+        });
+        return b;
+      }));
+    }
+    markIndex();
+  };
+  let idxLock = null;
+  let idxLockT = 0;
+  const markIndex = () => {
+    const nav = $('#p-index');
+    if (nav.hidden || S.view !== 'progress') return;
+    const secs = pIndexSecs();
+    if (!secs.length) return;
+    const top = pIndexTop() + 1;
+    let cur = secs[0][2];
+    secs.forEach(([el, , id]) => { if (el.getBoundingClientRect().top <= top) cur = id; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) cur = secs[secs.length - 1][2]; // at the end: the last one
+    if (idxLock) cur = idxLock;
+    nav.querySelectorAll('.pi-b').forEach((b) => {
+      const on = b.dataset.to === cur;
+      if (on === (b.getAttribute('aria-current') === 'true')) return;
+      b.setAttribute('aria-current', String(on));
+      if (on) nav.scrollLeft = Math.max(0, b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2);
+    });
+  };
+  let idxFrame = 0;
+  window.addEventListener('scroll', () => {
+    if (idxLock) { clearTimeout(idxLockT); idxLockT = setTimeout(() => { idxLock = null; markIndex(); }, 250); } // the lock ends once the jump stops
+    if (S.view !== 'progress' || idxFrame) return;
+    idxFrame = requestAnimationFrame(() => { idxFrame = 0; markIndex(); }); }, { passive: true });
+  $('#p-log').addEventListener('toggle', () => paintIndex());
   // ---- body weight: yc/body/<date> = { kg }, one per day, stored in kg (shown and typed in lb when the person counts in pounds). Logging is where About you gets its weight:
   // the latest entry is written to root.profile.weight_kg, so food targets, protein per kg and the text for an AI use it, and a weight typed in About you is today's entry.
   const BODY_MIN = 25, BODY_MAX = 400;
@@ -6600,7 +6678,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   const drawMuscles = () => {
     const PC = window.YC_PLANCHECK;
     const sec = $('#p-mus-sec');
-    const list = $('#p-mus');
+    const list = $('#p-mus tbody');
     list.replaceChildren();
     const from = rangeFrom();
     const total = {};
@@ -6621,17 +6699,24 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     if (!have.length) return;
     // a week is counted from the first logged week when that is later than the start of the period, as the headline counts do
     const weeks = Math.max(1, (dayNum(today()) - dayNum(first > from ? first : from || first)) / 7);
-    // in plain words: what the number is, what the grey range and the red mean, and why a set can count half
-    $('#mus-note').replaceChildren(h('span', '', 'Working sets per week for each muscle, ' + rangeWord() + '.'), ' ', h('span', '', 'The grey numbers are what to aim for. Red means fewer than that.'), ' ',
-      h('span', '', 'A set counts fully for the muscle it is meant for, and half for a muscle that helps, like your triceps in a chest press.'));
+    // in Simplified Technical English (STE100): short sentences, one fact each
+    $('#mus-note').replaceChildren(...['The table shows the mean number of working sets each week for each muscle.', 'The numbers are for ' + rangeWord() + '.',
+      'The Range column shows the recommended number of sets each week.', 'A red number with ↓ is less than the recommended range.',
+      'A set counts as 1 set for the muscle that the exercise trains.', 'A set counts as 0.5 set for a muscle that helps. Example: the triceps in a chest press.'].map((t) => h('p', '', t)));
     const p = profile();
     const band = PC.bandsFor(p.experience, p.goal);
     have.sort((a, b) => total[b] - total[a]).forEach((k) => {
       const per = Math.round((total[k] / weeks) * 10) / 10;
       const b = PC.MAJOR.includes(k) ? band.major : band.small;
-      const li = h('li', per < b[0] ? 'low' : per > b[1] * 1.25 ? 'high' : '');
-      li.append(h('span', '', PC.MUSCLE_NAME[k]), h('b', '', num(per)), h('span', 'note', b[0] + '–' + b[1]));
-      list.append(li);
+      const low = per < b[0];
+      const tr = h('tr', low ? 'low' : per > b[1] * 1.25 ? 'high' : '');
+      const th = h('th', '', PC.MUSCLE_NAME[k]);
+      th.scope = 'row';
+      const v = h('td', 'num');
+      if (low) v.append(h('span', 'mus-dn', '↓'), h('span', 'sr-only', 'Below the range: '));
+      v.append(h('b', '', num(per)));
+      tr.append(th, v, h('td', 'num mus-rng', b[0] + '–' + b[1]));
+      list.append(tr);
     });
   };
   // the body-part tabs follow your log: a tab appears once you train that body part (cable crunches bring Core)
