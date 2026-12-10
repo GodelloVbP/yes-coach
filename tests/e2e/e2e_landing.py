@@ -102,6 +102,13 @@ with sync_playwright() as pw:
     pg.locator('#hm-install').scroll_into_view_if_needed(); pg.click('#hm-install'); pg.wait_for_timeout(300)
     ok(pg.is_visible('#hm-install-panel') and pg.locator('#hm-install-panel li').count() >= 2, 'the home screen button shows the steps where the browser cannot install in one tap')
     ok(pg.locator('.hm-faq details').count() == 11, 'the free and the app question moved into their own panels')
+    # the bar: Put on home screen next to the language, its steps in a panel under the bar
+    pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(300)
+    ok(pg.is_visible('#hm-binst') and pg.evaluate("document.querySelector('#hm-binst b').textContent") == 'App' and 'Put on home screen' in pg.text_content('#hm-binst'), 'header: an App button, named Put on home screen for a screen reader')
+    pg.click('#hm-binst'); pg.wait_for_timeout(200)
+    ok(pg.is_visible('#hm-inst-pop') and pg.locator('#hm-inst-pop li').count() >= 2 and pg.get_attribute('#hm-binst', 'aria-expanded') == 'true', 'header: it opens the steps under the bar')
+    pg.mouse.click(180, 760); pg.wait_for_timeout(200)
+    ok(not pg.is_visible('#hm-inst-pop') and pg.get_attribute('#hm-binst', 'aria-expanded') == 'false', 'header: a tap elsewhere closes them')
     br.close()
 
     # ---- second review round: the Feedback text has no button signed out; the stuck bar stays one line; dark mode fetches only dark shots; tablet hero clear of the strip
@@ -109,10 +116,14 @@ with sync_playwright() as pw:
         br, pg, log = make(pw); pg.set_viewport_size({'width': 360, 'height': 740}); pg.add_init_script("localStorage.setItem('yc-lang', '%s')" % lang)
         pg.goto(BASE); pg.wait_for_selector('#hm-login', state='visible'); pg.wait_for_timeout(500)
         ok(pg.evaluate("getComputedStyle(document.querySelector('#hm-fb')).display") == 'none', '%s: signed out, no Feedback heading without its button' % lang)
+        fit = pg.evaluate("(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const l = r('#hm-logo'), i = r('#hm-binst'), c = r('#hm-chip'); return [Math.round(i.left - l.right), Math.round(c.left - i.right), Math.round(c.right), i.height]; })()")
+        ok(fit[0] > 0 and fit[1] > 0 and fit[2] <= 360 and fit[3] <= 44, '%s at 360: logo, Home screen and the language fit in the bar: %s' % (lang, fit))
         top = pg.evaluate("document.querySelector('.hm-bar').getBoundingClientRect().height")
         pg.evaluate("document.querySelector('.hm-ai').scrollIntoView()"); pg.wait_for_timeout(500)
         r = pg.evaluate("(() => { const b = document.querySelector('.hm-bar').getBoundingClientRect(), c = document.querySelector('.hm-barcta').getBoundingClientRect(), l = document.querySelector('#hm-logo').getBoundingClientRect(); return [b.height, c.height, c.left - l.right]; })()")
         ok(top <= 56 and r[0] <= 56 and r[1] <= 44 and r[2] > 0, '%s at 360: the bar stays one line and clear of the logo, before and after it sticks: %s %s' % (lang, top, r))
+        st = pg.evaluate("(() => { const i = document.querySelector('#hm-binst'), c = document.querySelector('.hm-barcta').getBoundingClientRect(), ir = i.getBoundingClientRect(), l = document.querySelector('#hm-logo').getBoundingClientRect(); return [getComputedStyle(i.querySelector('b')).display, Math.round(c.left - ir.right), Math.round(ir.left - l.right), Math.round(c.right)]; })()")
+        ok(st[0] == 'none' and st[1] > 0 and st[2] > 0 and st[3] <= 360, '%s at 360, stuck: the home screen icon alone next to Build my plan: %s' % (lang, st))
         br.close()
     br, pg, log = make(pw); pg.set_viewport_size({'width': 1280, 'height': 860}); pg.add_init_script("localStorage.setItem('yc-theme', '\"dark\"')")
     shots = []; pg.on('request', lambda r: shots.append(r.url.split('/shots/')[1]) if '/shots/' in r.url else None)

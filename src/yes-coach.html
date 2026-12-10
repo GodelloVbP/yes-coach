@@ -284,6 +284,9 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 .skew.pop { background: var(--pop); border-color: var(--pop); color: var(--on-pop); }
 .skew.small { font-size: var(--t2); padding: 0 0.875rem; }
 .skew.big { width: 100%; min-height: 56px; font-size: var(--t3); }
+.start2 > span { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; line-height: 1.1; }
+.start2 small { font-size: var(--t1); letter-spacing: 0.1em; }
+.start2 b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; }
 .skew[disabled] { opacity: 1; border-color: var(--line); color: var(--ink-soft); background: var(--faint); cursor: not-allowed; }
 .skew.pop[disabled] { background: var(--faint); border-color: var(--line); color: var(--ink-soft); }
 .why { font-size: var(--t2); color: var(--ink-soft); font-weight: 500; }
@@ -641,6 +644,7 @@ td.nowrap { white-space: nowrap; }
 .wk-sheet .wk-acts .wk-start { flex: 1 1 100%; }
 .wk-sheet .wk-acts .wk-remove { flex: 1 1 8rem; }
 .wk-sheet .wk-acts label.wk-mv { flex: 1 1 8rem; }
+.wk-sheet .wk-acts .wk-remove { order: 1; } /* Move to and Replace with side by side, Remove on its own line under them */
 .wk-sheet .note { margin: 0; }
 .wk-sheet label.wk-mv { display: flex; flex-direction: column; gap: 0.125rem; font-size: var(--t2); font-weight: 600; color: var(--ink-soft); }
 .wk-sheet label.wk-mv select { font: inherit; font-weight: 600; color: var(--ink); background: transparent; border: 0; border-bottom: 2px solid var(--ctl); min-height: 44px; }
@@ -829,11 +833,6 @@ body.typing .restbar { display: none; }
 .mus-t .mus-dn { font-weight: 800; margin-right: 0.25rem; }
 .mus-t .mus-rng { color: var(--ink-soft); }
 .mus-about .note p { margin: 0 0 0.375rem; }
-.pc-mus { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.25rem 1rem; }
-.pc-mus li { display: flex; justify-content: space-between; gap: 0.5rem; }
-.pc-mus li b { font-variant-numeric: tabular-nums; }
-.pc-mus li.low b { color: var(--warn); }
-.pc-mus .note { opacity: 0.7; white-space: nowrap; }
 .ex-effort { display: flex; flex-direction: column; gap: 0.375rem; padding: 0.625rem 0.75rem; background: var(--faint); margin-top: 0.5rem; }
 .ex-effort .eff-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .ex-effort button.eff { min-height: 2.75rem; padding: 0 1rem; cursor: pointer; }
@@ -866,6 +865,45 @@ html:has(body.signed-out #v-home:not([hidden])) { scroll-padding-top: 4.5rem; } 
 .hm-bar:not(.stuck) .hm-barcta { position: absolute; visibility: hidden; } /* takes no room in the bar until it shows */
 /* narrow: the stuck bar has room for the logo and the button only; the language is at the top */
 @container hm (max-width: 29.99rem) { .hm-bar.stuck .hm-chip { display: none; } }
+/* Put on home screen in the bar: icon and App (the full words for screen readers); once Build my plan shows on a narrow screen, the icon alone */
+.hm-binst { min-height: 40px; padding-inline: 0.75rem; white-space: nowrap; }
+.hm-binst > span { display: inline-flex; align-items: center; gap: 0.375rem; }
+.hm-binst svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@container hm (max-width: 29.99rem) { .hm-bar.stuck .hm-binst b { display: none; } .hm-bar.stuck .hm-binst { padding-inline: 0.5rem; } }
+.hm-pop.hm-inst-pop { width: min(24rem, 100%); padding: 0.875rem 1rem; border-left-width: 4px; border-left-color: var(--pop); }
+/* the steps show the browser's own buttons: the menu, Share, Show more */
+.hs-ico { display: inline-flex; vertical-align: -0.35em; padding: 2px; background: var(--paper); border: 1.5px solid var(--line); border-radius: 6px; }
+.hs-ico svg { width: 1.25em; height: 1.25em; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hs-ico circle { fill: var(--ink); stroke: none; }
+/* the Safari drawings: iOS light colours in either theme, the button to tap ringed in coral */
+.iosm { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; margin: 0.5rem 0 0.25rem; padding: 0.75rem; background: #e9e9ef; border-radius: 1rem; font-family: -apple-system, system-ui, sans-serif; font-size: 0.8125rem; font-weight: 500; color: #111; letter-spacing: 0; text-transform: none; max-width: 17rem; }
+.iosm-i { display: inline-flex; flex: none; }
+.iosm-i svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: #111; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.iosm-i circle { fill: none; }
+.iosm-card { display: flex; flex-direction: column; min-width: 11rem; padding: 0.125rem 0.75rem; background: #fff; border-radius: 0.875rem; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); }
+.iosm-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.25rem; }
+.iosm .dim { opacity: 0.4; }
+.iosm-bar { display: flex; align-items: center; gap: 0.375rem; align-self: stretch; }
+.iosm-pill { flex: 1; display: flex; align-items: center; gap: 0.375rem; min-width: 0; padding: 0.3rem 0.5rem; background: #fff; border-radius: 999px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); }
+.iosm-addr { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #333; }
+.iosm-circ { display: inline-grid; place-items: center; width: 2rem; height: 2rem; flex: none; background: #fff; border-radius: 50%; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); }
+.iosm-acts { display: flex; gap: 0.75rem; align-items: flex-start; }
+.iosm-act { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; }
+.iosm-act small { font-size: 0.6875rem; }
+.iosm-top { display: flex; justify-content: space-between; align-items: center; align-self: stretch; }
+.iosm-add { padding: 0.375rem 0.875rem; background: #0a84ff; color: #fff; font-weight: 600; border-radius: 999px; }
+.iosm-tog { width: 2.25rem; height: 1.375rem; margin-left: auto; background: #34c759; border-radius: 999px; position: relative; flex: none; }
+.iosm-tog::after { content: ''; position: absolute; top: 2px; right: 2px; width: calc(1.375rem - 4px); height: calc(1.375rem - 4px); background: #fff; border-radius: 50%; }
+.iosm-card .iosm-row:has(.iosm-tog) { gap: 1rem; }
+.iosm-hit { outline: 3px solid #ff6a3d; outline-offset: 2px; border-radius: 0.625rem; }
+.iosm-circ.iosm-hit, .iosm-pill .iosm-hit { border-radius: 50%; }
+.hm-panel li .iosm + * { margin-top: 0; }
+.hs-row { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; }
+.hs-ask { display: flex; flex-direction: column; gap: 0.625rem; border-left: 4px solid var(--pop); margin-bottom: 0.75rem; }
+.hs-ask .hs-ask-t { margin: 0; font-weight: 600; }
+.hs-ask .textbtn { align-self: flex-start; }
+.hs-ask .hm-panel { border-left: 0; padding: 0.25rem 0 0; background: transparent; }
+a.skew { text-decoration: none; }
 @container hm (max-width: 21rem) { .hm .hm-eyebrow { font-size: 0.75rem; letter-spacing: 0.02em; padding-inline: 0.625rem; } } /* the longest line (Italian) stays on one line at 320 px */
 .hm-hero { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr; gap: 2rem; align-items: center; padding-block: 1rem 1.5rem; }
 .hm-hero::before { content: ''; position: absolute; z-index: -1; inset: -2rem -16px 0; background:
@@ -1090,6 +1128,11 @@ body.fin-open { overflow: hidden; }
 .pw-mode-note { margin-top: -0.25rem; }
 .pw-set > .lab { margin-top: 0.5rem; }
 .pw-note { padding: 0.5rem 0.75rem; background: var(--faint); border-left: 3px solid var(--ctl); font-weight: 500; }
+.wk-was { display: flex; flex-direction: column; gap: 0.5rem; padding-block: 0.75rem; }
+.wk-was dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 0.75rem; margin: 0; }
+.wk-was dt { font-family: var(--f-head); font-size: var(--t1); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); padding-top: 0.2em; }
+.wk-was dd { margin: 0; }
+.wk-was-acts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .pw-board { display: flex; flex-direction: column; border-top: 2px solid var(--ink); }
 .pw-card { padding: 0.75rem 0 0.875rem 0.75rem; border-bottom: 1px solid var(--line); border-left: 4px solid var(--g, var(--ink)); display: flex; flex-direction: column; gap: 0.375rem; min-width: 0; }
 .pw-chead { display: flex; align-items: baseline; gap: 0.625rem; flex-wrap: wrap; }
@@ -1461,9 +1504,11 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
       <div class="hm-bar">
         <span class="hm-logo" id="hm-logo" aria-hidden="true"></span>
         <div class="hm-barend">
+          <button class="skew small hm-binst" type="button" id="hm-binst" aria-expanded="false" aria-controls="hm-inst-pop" hidden><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 9v6M9 12h6"/></svg><b>App</b><i class="sr-only">Put on home screen</i></span></button>
           <button class="skew pop small hm-barcta hm-login" type="button" data-go="hm-trial" data-short="1" tabindex="-1" aria-hidden="true"><span>Build my plan</span></button>
           <button class="hm-chip" type="button" id="hm-chip" aria-expanded="false" aria-controls="hm-lang-wrap" title="Language" hidden></button>
         </div>
+        <div class="hm-pop hm-panel hm-inst-pop" id="hm-inst-pop" hidden></div>
         <div class="hm-pop" id="hm-lang-wrap" hidden>
           <div id="hm-lang" class="lang-list" role="radiogroup" aria-label="Language"></div>
         </div>
@@ -1665,6 +1710,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
           </g>
         </svg>
       </div>
+      <div class="hs-ask blk" id="hs-ask" role="region" aria-label="Put on home screen" hidden></div>
       <div class="today blk" id="today-card" aria-live="polite"></div>
       <div class="unfinished" id="unfinished"></div>
       <div class="week blk" id="week">
@@ -1734,11 +1780,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
           </section>
           <section class="p-sec blk" aria-labelledby="h-mus" id="p-mus-sec" hidden>
             <div class="p-head"><h2 id="h-mus">Sets per muscle</h2></div>
-            <table class="mus-t" id="p-mus" aria-labelledby="h-mus">
-              <thead><tr><th scope="col">Muscle</th><th scope="col" class="num">Sets each week</th><th scope="col" class="num">Range</th></tr></thead>
-              <tbody></tbody>
-            </table>
-            <details class="p-more mus-about" id="mus-about"><summary>About this table</summary><div class="note" id="mus-note"></div></details>
+            <div id="p-mus-box"></div>
           </section>
           <details class="p-sec blk p-log" id="p-log">
             <summary class="p-head"><h2 id="h-log">Workout log</h2><span class="p-count" id="log-count"></span><span class="p-caret" aria-hidden="true"></span></summary>
@@ -2580,6 +2622,8 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   [$('#mark'), $('#mark2')].forEach((m) => m.addEventListener('click', () => { setView('home'); window.scrollTo({ top: 0 }); }));
   // ---- Home: the logo, how many people use Yes Coach!, and what changed lately (newest first)
   const CHANGELOG = [
+    ['10 Dec 2026', "Home screen, step by step", ["On a phone in the browser, Train asks once a day to put Yes Coach! on your home screen. Tap Not now, or No, and don't ask me again. Once you open it from the home screen, that kind of phone is not asked again.", "The steps fit your browser. On an iPhone in Chrome, Firefox or an app such as Instagram, Open in Safari takes you there, because Safari is the sure way.", "The start page has an App button at the top."]],
+    ['10 Dec 2026', "Replace a day, and a clearer week note", ["On a planned day in the week, Replace with puts a different workout on that day. In a rolling order, the workout it replaces comes next.", "If the plan maker or your AI changed your week, Plan shows the week before and the week now. Go back to the old week, or keep the new week.", "The Start button shows the name of the workout on one line.", "The plan check shows sets per muscle in the same table as Progress."]],
     ['10 Dec 2026', "A calmer workout card", ["Last time's numbers sit in the LAST column, with the date in its header. Tap a LAST cell to put those numbers in that set.", "Step, Turn suggestion off, Fill from last and the switches to minutes or pin are in the card's … menu, with Move and Remove.", "The − and + under the sets say which set they change and its weight.", "While you rest, one bar at the bottom holds the timer and Next. Next turns orange once the exercise is done."]],
     ['5 Dec 2026', "One warm-up set", ["+ Warm-up now adds one set: half your working weight for 8 reps, at least the empty bar. If an earlier exercise today already worked the same muscles, there is no warm-up."]],
     ['5 Dec 2026', "Exercise videos", ["47 exercises now have a short video on how to do them, from Andrew Kwong's YouTube channel DeltaBolic. In a workout open How to do it, or tap the exercise on Exercises, then tap Watch how to do it.", "Nothing is loaded from YouTube until you tap. The video then plays from youtube-nocookie.com, and YouTube's privacy policy applies to it."]],
@@ -3107,40 +3151,166 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
   window.addEventListener('appinstalled', () => { installEvt = null; paintInstall(); });
+  // ios: Safari. ios-other: another browser or an app's own browser (Instagram, Gmail); Safari is the sure way there.
+  // android-app: an app's own browser on Android, which cannot add to the home screen
+  const IOS_OTHER = /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|YaBrowser|DuckDuckGo|FBAN|FBAV|Instagram|Line\/|Snapchat|LinkedInApp|Twitter|musical_ly|Pinterest/;
   const platform = () => {
     const ua = navigator.userAgent || '';
-    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
-    if (/Android/.test(ua)) return 'android';
+    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return /Safari\//.test(ua) && !IOS_OTHER.test(ua) ? 'ios' : 'ios-other';
+    if (/Android/.test(ua)) return /; wv\)|FBAN|FBAV|Instagram|Line\/|Snapchat/.test(ua) ? 'android-app' : 'android';
     return 'desktop';
   };
-  const paintInstall = () => {
-    const b = $('#hm-install');
-    b.hidden = standalone();
-    if (b.hidden) $('#hm-install-panel').hidden = true;
+  const phoneOS = () => { const p = platform(); return p.startsWith('ios') ? 'ios' : p.startsWith('android') ? 'android' : null; };
+  const ICONS = {
+    share: '<path d="M12 3v11M8 7l4-4 4 4"/><path d="M8.5 10H6v10.5h12V10h-2.5"/>',
+    down: '<path d="M6.5 9.5l5.5 5.5 5.5-5.5"/>',
+    add: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8.5v7M8.5 12h7"/>',
+    menu: '<circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/>',
+    lines: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    reload: '<path d="M18.5 12a6.5 6.5 0 1 1-1.9-4.6"/><path d="M18 3.5v4.5h-4.5"/>',
+    tabs: '<rect x="4" y="7" width="12" height="13" rx="2.5"/><path d="M8 4h9.5A2.5 2.5 0 0 1 20 6.5V16"/>',
+    copy: '<rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+    mark: '<path d="M7 4h10v16l-5-4-5 4z"/>',
+    read: '<circle cx="7" cy="14" r="3.5"/><circle cx="17" cy="14" r="3.5"/><path d="M10.5 14h3"/>',
+    close: '<path d="M7 7l10 10M17 7L7 17"/>',
   };
-  const installButton = async () => {
-    const b = $('#hm-install');
-    const p = $('#hm-install-panel');
-    if (!p.hidden) { p.hidden = true; b.setAttribute('aria-expanded', 'false'); return; }
-    if (installEvt) {
-      const ev = installEvt;
-      installEvt = null;
-      try { await ev.prompt(); const r = await ev.userChoice; if (r && r.outcome === 'accepted') { showToast('Yes Coach! is on your home screen.', null); paintInstall(); return; } } catch (e) { /* show the steps instead */ }
+  // a small drawing of Safari on iOS 26 for each step, the button to tap ringed; drawn, not a photo, so it speaks every language of the app
+  const svgOf = (name) => { const i = h('span', 'iosm-i'); i.setAttribute('aria-hidden', 'true'); i.innerHTML = '<svg viewBox="0 0 24 24">' + ICONS[name] + '</svg>'; return i; };
+  const iosMock = (step) => {
+    const m = h('div', 'iosm');
+    m.setAttribute('aria-hidden', 'true');
+    const hit = (el) => { el.classList.add('iosm-hit'); return el; };
+    if (step === 1) {
+      const card = h('div', 'iosm-card');
+      const dim = h('div', 'iosm-row dim');
+      dim.append(svgOf('mark'), h('span', '', 'Add Bookmark'));
+      const row = hit(h('div', 'iosm-row'));
+      row.append(svgOf('share'), h('span', '', 'Share'));
+      card.append(row, dim);
+      const bar = h('div', 'iosm-bar');
+      const pill = h('div', 'iosm-pill');
+      const addr = h('span', 'iosm-addr', location.hostname || 'yes-coach');
+      addr.setAttribute('translate', 'no');
+      pill.append(hit(svgOf('lines')), addr, svgOf('reload'));
+      const c1 = h('span', 'iosm-circ'), c2 = h('span', 'iosm-circ');
+      c1.append(svgOf('back')); c2.append(svgOf('tabs'));
+      bar.append(c1, pill, c2);
+      m.append(card, bar);
+    } else if (step === 2) {
+      const acts = h('div', 'iosm-acts');
+      ['copy', 'mark', 'read'].forEach((n) => { const b = h('span', 'iosm-act dim'); const c = h('span', 'iosm-circ'); c.append(svgOf(n)); b.append(c); acts.append(b); });
+      const more = h('span', 'iosm-act');
+      const c = hit(h('span', 'iosm-circ'));
+      c.append(svgOf('down'));
+      more.append(c, h('small', '', 'Show more'));
+      acts.append(more);
+      const card = h('div', 'iosm-card');
+      const row = hit(h('div', 'iosm-row'));
+      row.append(svgOf('add'), h('span', '', 'Add to Home Screen'));
+      card.append(row);
+      m.append(acts, card);
+    } else {
+      const top = h('div', 'iosm-top');
+      const x = h('span', 'iosm-circ');
+      x.append(svgOf('close'));
+      top.append(x, hit(h('span', 'iosm-add', 'Add')));
+      const card = h('div', 'iosm-card');
+      const row = h('div', 'iosm-row');
+      row.append(h('span', '', 'Open as Web App'), h('span', 'iosm-tog'));
+      card.append(row);
+      m.append(top, card);
     }
+    return m;
+  };
+  const ico = (name) => { const i = h('span', 'hs-ico'); i.setAttribute('aria-hidden', 'true'); i.innerHTML = '<svg viewBox="0 0 24 24">' + ICONS[name] + '</svg>'; return i; };
+  const stepList = (steps) => { const ol = h('ol'); steps.forEach(([icons, t, pic]) => { const li = h('li'); [].concat(icons || []).forEach((n) => li.append(ico(n), ' ')); li.append(h('span', '', t)); if (pic) li.append(pic); ol.append(li); }); return ol; };
+  // the way out of a browser that cannot do it: open the page in Safari (iOS 17 and later know x-safari-https), or copy the link
+  const openElsewhere = (ios) => {
+    const row = h('div', 'hs-row');
+    const url = location.origin + location.pathname;
+    if (ios) { const a = h('a', 'skew small pop'); a.href = 'x-safari-' + url; a.append(h('span', '', 'Open in Safari')); row.append(a); }
+    const cp = btn('skew small', 'Copy link');
+    cp.addEventListener('click', async () => showToast((await copyText(url)) ? (ios ? 'Link copied. Paste it in Safari.' : 'Link copied. Paste it in Chrome.') : url, null));
+    row.append(cp);
+    return row;
+  };
+  const installGuide = () => {
+    const p = platform();
+    const ua = navigator.userAgent || '';
     const app = h('div', 'hm-app');
     const img = h('img');
     img.src = 'icon-192.png?v=3'; img.alt = ''; img.width = 56; img.height = 56;
     app.append(img, h('b', '', 'Yes Coach!'));
-    const steps = {
-      ios: ['Tap the Share button (the square with an arrow) at the bottom or top of your browser.', 'Scroll down and tap Add to Home Screen.', 'Tap Add.'],
-      android: ['Tap the menu (three dots) at the top right of Chrome.', 'Tap Install app, or Add to Home screen.', 'Tap Install.'],
-      desktop: ['Chrome and Edge: click the install icon at the right end of the address bar, then Install.', 'Safari on a Mac: File, then Add to Dock.'],
-    }[platform()];
-    const ol = h('ol');
-    steps.forEach((t) => ol.append(h('li', '', t)));
-    p.replaceChildren(h('p', '', platform() === 'desktop' ? 'Open Yes Coach! like an app from your dock or desktop:' : 'Add it from your browser, then it opens like an app:'), app, ol);
+    if (p === 'ios-other') return [h('p', '', 'On an iPhone or iPad, Safari puts Yes Coach! on your home screen. Open this page in Safari:'), openElsewhere(true),
+      h('p', 'note', 'Then tap Put on home screen there. In an app such as Instagram or Gmail, you can also open its menu and choose Open in Safari or Open in browser.')];
+    if (p === 'android-app') return [h('p', '', 'The browser inside this app cannot put Yes Coach! on your home screen. Open this page in Chrome:'), openElsewhere(false),
+      h('p', 'note', 'Or open the menu of this app and choose Open in Chrome or Open in browser.')];
+    const steps = p === 'ios' ? [[null, 'Tap the menu button next to the address, then Share. On an older iPhone, tap Share in the bottom bar.', iosMock(1)], [null, 'Tap Show more, then Add to Home Screen. On an older iPhone, scroll down to Add to Home Screen.', iosMock(2)], [null, 'If you see Open as Web App, leave it on. Tap Add.', iosMock(3)]]
+      : p === 'android' && /SamsungBrowser/.test(ua) ? [['lines', 'Tap the menu (three lines) at the bottom right.'], ['add', 'Tap Add page to, then Home screen.'], [null, 'Tap Add.']]
+      : p === 'android' ? [['menu', 'Tap the menu (three dots) at the top right of Chrome.'], ['add', 'Tap Install app, or Add to Home screen.'], [null, 'Tap Install.']]
+      : [[null, 'Chrome and Edge: click the install icon at the right end of the address bar, then Install.'], [null, 'Safari on a Mac: File, then Add to Dock.']];
+    return [h('p', '', p === 'desktop' ? 'Open Yes Coach! like an app from your dock or desktop:' : 'Add it from your browser, then it opens like an app:'), app, stepList(steps)];
+  };
+  // one tap where the browser offers it (Chrome, Edge, Samsung Internet), otherwise the steps for this browser in the panel
+  const runInstall = async (b, p) => {
+    if (!p.hidden) { p.hidden = true; b.setAttribute('aria-expanded', 'false'); return; }
+    if (installEvt) {
+      const ev = installEvt;
+      installEvt = null;
+      try { await ev.prompt(); const r = await ev.userChoice; if (r && r.outcome === 'accepted') { showToast('Yes Coach! is on your home screen.', null); paintInstall(); paintAsk(); return; } } catch (e) { /* show the steps instead */ }
+    }
+    p.replaceChildren(...installGuide());
     p.hidden = false;
     b.setAttribute('aria-expanded', 'true');
+  };
+  const paintInstall = () => {
+    const on = standalone();
+    [['#hm-install', '#hm-install-panel'], ['#hm-binst', '#hm-inst-pop']].forEach(([b, p]) => { $(b).hidden = on; if (on) $(p).hidden = true; });
+  };
+  const installButton = () => runInstall($('#hm-install'), $('#hm-install-panel'));
+  $('#hm-binst').addEventListener('click', () => { popLang(false); runInstall($('#hm-binst'), $('#hm-inst-pop')); });
+  document.addEventListener('click', (e) => { if (!$('#hm-inst-pop').hidden && !e.target.closest('.hm-bar')) { $('#hm-inst-pop').hidden = true; $('#hm-binst').setAttribute('aria-expanded', 'false'); } });
+  // Train asks on a phone, at most once a day, until it is on the home screen of that kind of phone (remembered on the account the first
+  // time the app opens from there, as a browser cannot tell) or the person says not to ask again. Never in a workout: it sits above the week.
+  let askShown = false;
+  const paintAsk = () => {
+    const box = $('#hs-ask');
+    if (!box) return;
+    const os = phoneOS();
+    const r = S.root || {};
+    if (os && standalone()) {
+      box.hidden = true;
+      if (S.rootRef && !(r.home_screen && r.home_screen[os])) saveRoot({ home_screen: { [os]: today() } }).catch(() => {});
+      return;
+    }
+    const show = !!os && !!S.rootRef && r.install_ask !== 'never' && !(r.home_screen && r.home_screen[os]) && (askShown || local.get('yc-hs-ask') !== today());
+    box.hidden = !show;
+    if (!show) return;
+    if (!askShown) { askShown = true; local.set('yc-hs-ask', today()); }
+    if (box.childElementCount) return;
+    box.append(h('p', 'hs-ask-t', os === 'ios' ? 'Put Yes Coach! on your home screen. It opens full screen, works without signal and can tell you when rest is over.' : 'Put Yes Coach! on your home screen. It opens full screen and works without signal.'));
+    const panel = h('div', 'hm-panel');
+    panel.id = 'hs-ask-panel';
+    panel.hidden = true;
+    const go = btn('skew pop small', 'Put on home screen');
+    go.id = 'hs-ask-go';
+    go.setAttribute('aria-expanded', 'false');
+    go.setAttribute('aria-controls', 'hs-ask-panel');
+    go.addEventListener('click', () => runInstall(go, panel));
+    const later = btn('skew small', 'Not now');
+    later.id = 'hs-ask-later';
+    later.addEventListener('click', () => { askShown = false; box.hidden = true; });
+    const never = plainBtn('textbtn', 'No, and don\'t ask me again', null, () => {
+      askShown = false;
+      box.hidden = true;
+      saveRoot({ install_ask: 'never' }).then(() => showToast('You will not be asked again. Put on home screen stays on Home.', () => { saveRoot({ install_ask: null }); askShown = true; paintAsk(); }))
+        .catch(() => showToast('Not saved. Check your connection.', null));
+    });
+    never.id = 'hs-ask-never';
+    const acts = h('div', 'hs-row');
+    acts.append(go, later);
+    box.append(acts, panel, never);
   };
   $('#hm-install').addEventListener('click', installButton);
   $('#hm-claude').addEventListener('click', claudeButton);
@@ -3375,7 +3545,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       const last = lastOfDay(tplId);
       box.append(h('div', 't-head', t.name));
       box.append(h('p', 'note', [t.focus || '', plural((t.items || []).length, 'exercise'), last ? 'Last done ' + isoDow(last.date) + ' ' + dm(last.date) : 'first time'].filter(Boolean).join(' · ')));
-      const go = btn('skew pop big', 'Start ' + t.name);
+      const go = startBtn('skew pop big', t.name);
       go.id = 'btn-start';
       go.addEventListener('click', () => openSession(today(), tplId));
       box.append(go);
@@ -3386,11 +3556,21 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     if (coming) box.append(h('p', 'note next-up', 'Next: ' + S.templates[coming.tpl].name + ', ' + isoDow(coming.date)));
     const nx = nextTemplate();
     if (nx) {
-      const go = btn('skew big', 'Start ' + S.templates[nx].name);
+      const go = startBtn('skew big', S.templates[nx].name);
       go.id = 'btn-start';
       go.addEventListener('click', () => openSession(today(), nx));
       box.append(go);
     }
+  };
+  // Start and the day's name as two lines: a small Start on top, the name on one line under it (a long name is cut with …)
+  const startBtn = (cls, name) => {
+    const b = h('button', cls + ' start2');
+    b.type = 'button';
+    const s = h('span');
+    s.append(h('small', '', 'Start'), ' ', h('b', '', name));
+    b.append(s);
+    b.setAttribute('aria-label', 'Start ' + name);
+    return b;
   };
   // The one place a week doc ({week, moves, adds}) is written: the screen updates at once, writes go one after another.
   let weekBusy = Promise.resolve();
@@ -5919,6 +6099,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       $('#session').hidden = true;
       $('#pickday').hidden = false;
       renderPicker();
+      paintAsk();
       renderWeek();
       // no training days: the card above says so and offers the way forward, so the empty week and month stay out of sight
       const noDays = !templatesSorted().length;
@@ -6678,8 +6859,8 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   const drawMuscles = () => {
     const PC = window.YC_PLANCHECK;
     const sec = $('#p-mus-sec');
-    const list = $('#p-mus tbody');
-    list.replaceChildren();
+    const box = $('#p-mus-box');
+    box.replaceChildren();
     const from = rangeFrom();
     const total = {};
     let first = '';
@@ -6699,25 +6880,43 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     if (!have.length) return;
     // a week is counted from the first logged week when that is later than the start of the period, as the headline counts do
     const weeks = Math.max(1, (dayNum(today()) - dayNum(first > from ? first : from || first)) / 7);
-    // in Simplified Technical English (STE100): short sentences, one fact each
-    $('#mus-note').replaceChildren(...['The table shows the mean number of working sets each week for each muscle.', 'The numbers are for ' + rangeWord() + '.',
-      'The Range column shows the recommended number of sets each week.', 'A red number with ↓ is less than the recommended range.',
-      'A set counts as 1 set for the muscle that the exercise trains.', 'A set counts as 0.5 set for a muscle that helps. Example: the triceps in a chest press.'].map((t) => h('p', '', t)));
     const p = profile();
     const band = PC.bandsFor(p.experience, p.goal);
-    have.sort((a, b) => total[b] - total[a]).forEach((k) => {
-      const per = Math.round((total[k] / weeks) * 10) / 10;
-      const b = PC.MAJOR.includes(k) ? band.major : band.small;
-      const low = per < b[0];
-      const tr = h('tr', low ? 'low' : per > b[1] * 1.25 ? 'high' : '');
-      const th = h('th', '', PC.MUSCLE_NAME[k]);
+    const rows = have.map((k) => ({ name: PC.MUSCLE_NAME[k], sets: Math.round((total[k] / weeks) * 10) / 10, range: PC.MAJOR.includes(k) ? band.major : band.small }));
+    box.append(...musTable(rows, ['The table shows the mean number of working sets each week for each muscle.', 'The numbers are for ' + rangeWord() + '.'], { table: 'p-mus', about: 'mus-about', note: 'mus-note', label: 'h-mus' }));
+  };
+  // Sets per muscle, the same on Progress (what you did) and in the Plan check (what your plan holds): a table, most sets first,
+  // every other row tinted, the numbers lined up; a low number is red with an arrow (and words for a screen reader). Under it,
+  // folded shut, what the table means in Simplified Technical English (STE100): the caller's own first lines, then the shared ones.
+  const musTable = (rows, intro, ids = {}) => {
+    const table = h('table', 'mus-t');
+    if (ids.table) table.id = ids.table;
+    if (ids.label) table.setAttribute('aria-labelledby', ids.label);
+    const hr = h('tr');
+    [['Muscle', ''], ['Sets each week', 'num'], ['Range', 'num']].forEach(([t, c]) => { const th = h('th', c, t); th.scope = 'col'; hr.append(th); });
+    const head = h('thead');
+    head.append(hr);
+    const body = h('tbody');
+    rows.slice().sort((a, b) => b.sets - a.sets).forEach((r) => {
+      const low = r.sets < r.range[0];
+      const tr = h('tr', low ? 'low' : r.sets > r.range[1] * 1.25 ? 'high' : '');
+      const th = h('th', '', r.name);
       th.scope = 'row';
       const v = h('td', 'num');
       if (low) v.append(h('span', 'mus-dn', '↓'), h('span', 'sr-only', 'Below the range: '));
-      v.append(h('b', '', num(per)));
-      tr.append(th, v, h('td', 'num mus-rng', b[0] + '–' + b[1]));
-      list.append(tr);
+      v.append(h('b', '', num(r.sets)));
+      tr.append(th, v, h('td', 'num mus-rng', r.range[0] + '–' + r.range[1]));
+      body.append(tr);
     });
+    table.append(head, body);
+    const about = h('details', 'p-more mus-about');
+    if (ids.about) about.id = ids.about;
+    const note = h('div', 'note');
+    if (ids.note) note.id = ids.note;
+    note.append(...intro.concat(['The Range column shows the recommended number of sets each week.', 'A red number with ↓ is less than the recommended range.',
+      'A set counts as 1 set for the muscle that the exercise trains.', 'A set counts as 0.5 set for a muscle that helps. Example: the triceps in a chest press.']).map((t) => h('p', '', t)));
+    about.append(h('summary', '', 'About this table'), note);
+    return [table, about];
   };
   // the body-part tabs follow your log: a tab appears once you train that body part (cable crunches bring Core)
   let tabKey = '';
@@ -10490,6 +10689,12 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       dates.filter((x) => x !== d).forEach((x) => sel.append(Object.assign(h('option', '', isoDow(x) + ' ' + dm(x)), { value: x })));
       sel.addEventListener('change', () => { if (sel.value) saveMove(ws, pl.key, sel.value); });
       const mv = h('label', 'wk-mv'); mv.append(h('span', '', 'Move to'), sel);
+      // Replace with: another training day on this date; the one it replaces is off this week (in a rolling order it simply comes next)
+      const rsel = h('select');
+      rsel.append(Object.assign(h('option', '', 'Choose a workout'), { value: '' }));
+      templatesSorted().filter((x) => x.id !== pl.tpl).forEach((x) => rsel.append(Object.assign(h('option', '', x.name), { value: x.id })));
+      rsel.addEventListener('change', () => { if (rsel.value) replaceDay(ws, d, pl, rsel.value); });
+      const rp = h('label', 'wk-mv wk-replace'); rp.append(h('span', '', 'Replace with'), rsel);
       const rm = btn('skew wk-remove', 'Remove workout');
       rm.addEventListener('click', () => {
         box.classList.add('confirm');
@@ -10507,8 +10712,8 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
         box.go.focus();
       });
       // today's undone workout already has its Start on the card at the top
-      if (onCard) acts.append(mv, rm); else acts.append(start, mv, rm);
-      box.replaceChildren(h('div', 'wk-name', t.name), h('p', 'note', [t.focus || '', (t.items || []).length + ' exercises'].filter(Boolean).join(' · ')), acts);
+      if (onCard) acts.append(mv, rp, rm); else acts.append(start, mv, rp, rm);
+      box.replaceChildren(h('div', 'wk-name', t.name), h('p', 'note', [t.focus || '', (t.items || []).length + ((t.items || []).length === 1 ? ' exercise' : ' exercises')].filter(Boolean).join(' · ')), acts);
     };
     show();
     return box;
@@ -10694,6 +10899,25 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   };
   $('#mo-prev').addEventListener('click', () => stepMonth(-1));
   $('#mo-next').addEventListener('click', () => stepMonth(1));
+  const replaceDay = (ws, d, pl, tplId) => {
+    const before = clone(S.weeks[ws] || {});
+    const wk = clone(S.weeks[ws] || {});
+    const moves = wk.moves || {};
+    const adds = wk.adds || {};
+    const sc = activeSchedule();
+    const rolls = !!(sc && sc.mode === 'rotation' && sc.rotation.includes(tplId));
+    adds[d] = (adds[d] || []).concat(tplId);
+    // a rolling day the new one takes the place of moves along in the order by itself; any other is off this week
+    const along = rolls && pl.rolling;
+    if (!along) moves[pl.key] = 'skip';
+    saveWeek(ws, { moves, adds });
+    renderWeek();
+    const was = S.templates[pl.tpl].name;
+    showToast(S.templates[tplId].name + ' replaces ' + was + ' on ' + isoDow(d) + ' ' + dm(d) + '.' + (pl.rolling ? ' ' + was + ' is next in your order.' : ''), () => {
+      saveWeek(ws, { moves: before.moves || {}, adds: before.adds || {} });
+      renderWeek();
+    });
+  };
   const saveMove = (ws, key, to) => {
     const wk = clone(S.weeks[ws] || {});
     wk.moves = wk.moves || {};
@@ -10766,7 +10990,29 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     if (sc.mode === 'fixed') return 'Same every week: ' + WEEKDAYS.filter((w) => sc.week && nm(sc.week[w])).map((w) => w + ' ' + nm(sc.week[w])).join(', ') + '.';
     return 'Repeats on ' + (sc.days || []).join(', ') + ': ' + (sc.rotation || []).map(nm).filter(Boolean).join(' → ') + '.';
   };
-  const sameSchedule = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
+  // a week in a few words for the "Your week was changed" note: which days, then the workouts (in order for a rolling week)
+  const weekWords = (sc, tpls = S.templates) => {
+    const nm = (id) => (tpls[id] ? tpls[id].name : null);
+    if (!sc || !sc.enabled) return 'Each training day on its own weekday.';
+    if (sc.mode === 'fixed') {
+      // each weekday in its own span, so the screen translation finds it
+      const out = h('span');
+      WEEKDAYS.filter((w) => sc.week && nm(sc.week[w])).forEach((w, i, all) => out.append(h('b', '', w), ' ' + nm(sc.week[w]) + (i < all.length - 1 ? ', ' : '.')));
+      return out;
+    }
+    const days = WEEKDAYS.filter((w) => (sc.days || []).includes(w));
+    const n = perWeekOf(sc);
+    const when = n && n < days.length ? (days.length === 7 ? n + ' workouts a week, any day' : n + ' workouts a week on ' + days.join(', ')) : days.length === 7 ? 'Every day' : days.join(', ');
+    return when + ', in this order: ' + (sc.rotation || []).map(nm).filter(Boolean).join(', ') + '.';
+  };
+  // the same week for the person: saves merge into the stored schedule, so a fixed week can still carry an old order's days; compare what the mode uses
+  const schedKey = (sc) => {
+    if (!sc || !sc.enabled) return 'off';
+    if (sc.mode === 'fixed') return 'fixed ' + WEEKDAYS.map((w) => (sc.week && sc.week[w]) || '').join(',');
+    const days = WEEKDAYS.filter((w) => (sc.days || []).includes(w));
+    return 'rotation ' + days.join(',') + ' ' + Math.min(perWeekOf(sc) || days.length, days.length) + ' ' + (sc.rotation || []).join(',');
+  };
+  const sameSchedule = (a, b) => schedKey(a) === schedKey(b);
 
   // ------------------------------------------------------------------ schedule maker
   // ------------------------------------------------------------------ calendar file (.ics): works with Apple, Google and Outlook calendars
@@ -11283,16 +11529,11 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     mus.setAttribute('aria-expanded', String(!!S.planCheckMus));
     card.append(mus);
     if (S.planCheckMus) {
-      card.append(h('p', 'note', 'Working sets per week for each muscle, and the range to aim for.'), h('p', 'note', 'A set counts fully for the muscle it is meant for, and half for a muscle that helps, like your triceps in a chest press.'));
-      const ul = h('ul', 'pc-mus');
-      PC.MAJOR.concat(PC.SMALL).forEach((m) => {
-        const b = PC.MAJOR.includes(m) ? r.bands.major : r.bands.small;
-        const n = r.weekly[m].sets;
-        const li = h('li', n < b[0] ? 'low' : n > b[1] * 1.25 ? 'high' : '');
-        li.append(h('span', '', PC.MUSCLE_NAME[m]), h('b', '', String(n)), h('span', 'note', b[0] + '–' + b[1]));
-        ul.append(li);
-      });
-      card.append(ul);
+      const rows = PC.MAJOR.concat(PC.SMALL).map((m) => ({ name: PC.MUSCLE_NAME[m], sets: r.weekly[m].sets, range: PC.MAJOR.includes(m) ? r.bands.major : r.bands.small }));
+      const [tb, about] = musTable(rows, ['The table shows the number of working sets each week for each muscle in your plan.']);
+      tb.classList.add('pc-mus');
+      tb.setAttribute('aria-label', 'Sets per muscle in your plan');
+      card.append(tb, about);
     }
     // only for what is plainly wrong: a missing movement or days far too long
     const errs = r.findings.filter((f) => f.level === 'error');
@@ -11475,11 +11716,25 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     if (ck) box.append(ck);
     const prev = S.root && S.root.schedule_before;
     const cur = S.root && S.root.schedule;
+    // after the plan maker or a connected AI changed your week: what it was, what it is, and a way back. Keep it closes the note.
     if (prev && !sameSchedule(prev, cur)) {
-      const back = h('div', 'pw-note');
-      back.append(h('span', '', 'Previous week: ' + scheduleSummary(prev) + ' '), plainBtn('textbtn', 'Switch back', null, () => {
-        saveRoot({ schedule: prev }).then(() => { showToast('Your previous week is back.', () => { saveRoot({ schedule: cur }); renderEditor(); }); renderEditor(); }).catch(() => showToast('Not saved. Check your connection.', null));
-      }));
+      const back = h('div', 'pw-note wk-was');
+      back.id = 'wk-was';
+      back.append(h('b', '', 'Your week was changed'));
+      const dl = h('dl');
+      const dd = (x) => { const e = h('dd'); e.append(x); return e; };
+      dl.append(h('dt', '', 'Before'), dd(weekWords(prev)), h('dt', '', 'Now'), dd(weekWords(cur)));
+      const acts = h('div', 'wk-was-acts');
+      const undo = btn('skew small', 'Go back to the old week');
+      undo.addEventListener('click', () => {
+        saveRoot({ schedule: prev, schedule_before: null }).then(() => { showToast('Your old week is back.', () => { saveRoot({ schedule: cur, schedule_before: prev }); renderEditor(); }); renderEditor(); }).catch(() => showToast('Not saved. Check your connection.', null));
+      });
+      const keep = btn('skew small', 'Keep the new week');
+      keep.addEventListener('click', () => {
+        saveRoot({ schedule_before: null }).then(() => { showToast('The new week stays.', () => { saveRoot({ schedule_before: prev }); renderEditor(); }); renderEditor(); }).catch(() => showToast('Not saved. Check your connection.', null));
+      });
+      acts.append(undo, keep);
+      back.append(dl, acts);
       box.append(back);
     }
   };

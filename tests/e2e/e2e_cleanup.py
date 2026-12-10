@@ -19,7 +19,7 @@ with browse() as pw:
         check('today keeps the one coral action', 'pop' in page.get_attribute('#btn-start', 'class'))
         page.click('#wk-rows .wk-blk.is-today')
         check('the day sheet does not start today again: Start is on the card above', page.locator('#wk-sheet .wk-start').count() == 0 and page.locator('#btn-start').count() == 1)
-        check('Move to and Remove session are still there', page.locator('#wk-sheet .wk-mv').count() == 1 and page.locator('#wk-sheet .wk-remove').count() == 1)
+        check('Move to, Replace with and Remove session are still there', page.locator('#wk-sheet .wk-mv:not(.wk-replace)').count() == 1 and page.locator('#wk-sheet .wk-replace').count() == 1 and page.locator('#wk-sheet .wk-remove').count() == 1)
     session_ok(pw, be, s1, 'train', width=390)
 
     be = Backend(); seed(be, weekday=OTHER)

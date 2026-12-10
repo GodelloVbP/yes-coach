@@ -47,7 +47,7 @@ with browse() as pw:
         page.evaluate('window.scrollTo(0, 0)')
         page.click('#pc-status'); page.wait_for_timeout(300)
         check('the status line scrolls to the card', page.evaluate("window.scrollY") > 100 and page.evaluate("document.querySelector('#plan-check').getBoundingClientRect().top") < 600)
-        check('the range does not wrap', page.evaluate("(() => { document.querySelector('#pc-mus-tog').click(); return [...document.querySelectorAll('.pc-mus .note')].every((n) => n.getBoundingClientRect().height < 30); })()"))
+        check('the range does not wrap', page.evaluate("(() => { document.querySelector('#pc-mus-tog').click(); return [...document.querySelectorAll('.pc-mus .mus-rng')].every((n) => { const r = document.createRange(); r.selectNodeContents(n); return r.getClientRects().length === 1; }); })()"))
     session_ok(pw, be, s1, 'check', width=390)
 
     # 2. the plan check, easier week, effort tap and calendar link have their own lists

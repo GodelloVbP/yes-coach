@@ -32,7 +32,7 @@ with browse() as pw:
         card = page.locator('#plan-check').inner_text()
         check('the check counts Day A twice in 4 slots at 3 a week: chest 4.5 sets', 'No hinge' in card, card)
         page.click('#pc-mus-tog'); page.wait_for_timeout(200)
-        chest = page.locator('#plan-check .pc-mus li', has_text='Chest').locator('b').inner_text()
+        chest = page.locator('#plan-check .pc-mus tbody tr', has_text='Chest').locator('td b').inner_text()
         check('chest: 3 sets x 2 of 4 slots x 3 a week = 4.5', chest == '4.5', chest)
         page.click('#pc-fix'); page.wait_for_selector('#wz-adjust', timeout=5000)
         page.click('#wz-go')
