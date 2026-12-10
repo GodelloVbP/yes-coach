@@ -11,17 +11,17 @@ with browse() as pw:
     def s1(page):
         start_workout(page, 'cab', 'text=Start Pull', 400)
         card = page.locator('.ex:not(.off)').first
-        card.locator('.ex-more-btn').click()
-        check('a kg cable exercise offers Use pin instead', card.locator('.ex-pin').is_visible() and card.locator('.ex-pin').inner_text().lower() == 'use pin instead', card.locator('.ex-more').inner_text())
+        card.locator('.ex-menu-btn').click()
+        check('a kg cable exercise offers Use pin instead', card.locator('.ex-pin').is_visible() and card.locator('.ex-pin').inner_text().lower() == 'use pin instead', card.locator('.ex-menu').inner_text())
         card.locator('.ex-pin').click(); card.locator('.ex-pin-box .go, .ex-pin-box button:has-text("Switch")').first.click()
         check('Switch stores pin for the exercise', until(lambda: (doc(be, 'yc/exercises/cab') or {}).get('unit') == 'stack'), doc(be, 'yc/exercises/cab'))
         page.locator('.fchip').nth(1).click(); page.wait_for_timeout(300)
         card = page.locator('.ex:not(.off)').first
-        card.locator('.ex-more-btn').click()
-        check('a pin exercise offers Use kg instead', card.locator('.ex-pin').inner_text().lower() == 'use kg instead', card.locator('.ex-more').inner_text())
+        card.locator('.ex-menu-btn').click()
+        check('a pin exercise offers Use kg instead', card.locator('.ex-pin').inner_text().lower() == 'use kg instead', card.locator('.ex-menu').inner_text())
         page.locator('.fchip').nth(2).click(); page.wait_for_timeout(300)
         card = page.locator('.ex:not(.off)').first
-        card.locator('.ex-more-btn').click()
+        card.locator('.ex-menu-btn').click()
         check('a barbell exercise has no pin switch', card.locator('.ex-pin').count() == 0 and card.locator('.ex-plates').is_visible())
     session_ok(pw, be, s1, width=390)
     no_outside_requests()

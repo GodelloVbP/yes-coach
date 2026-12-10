@@ -190,7 +190,12 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 /* one exercise at a time: chips and a Next / Finish bar on phones, a list beside the card on wide screens */
 :root { --fb-h: 80px; }
 .focusbar { display: none; }
-.set-last { display: block; align-self: center; font-family: var(--f-head); font-weight: 700; color: var(--ink-soft); text-align: center; line-height: 1.05; white-space: nowrap; font-size: var(--t1); }
+.set-last { display: block; align-self: center; width: 100%; min-height: 44px; padding: 0 2px; border: 2px solid var(--line); background: var(--paper); font-family: var(--f-head); font-weight: 700; color: var(--ink-soft); text-align: center; line-height: 1.05; white-space: nowrap; font-size: var(--t1); cursor: pointer; }
+.set-last:disabled { border-color: transparent; cursor: default; }
+.set-last:not(:disabled):active { background: var(--faint); }
+.sh-last small { display: block; font-size: var(--t1); letter-spacing: 0.04em; }
+/* the LAST column says set by set what Last time says in one line, so the line only shows where the column does not (big text) */
+.ex-brief .eb-last { display: none; }
 .set.run .set-last { display: none; }
 #session.focus .set.run .set-last { display: block; }
 .fchip { --ang-bd: var(--line); flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 52px; padding: 6px 18px; border: 0; background: none; color: var(--ink); cursor: pointer; font-family: var(--f-head); font-size: var(--t3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; text-align: left; max-width: 14rem; }
@@ -206,21 +211,31 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 #session.focus .set.run { gap: 0.375rem; }
 @media (max-width: 63.99rem) {
   .chips-wrap { display: block; position: sticky; top: var(--stick-h, 0px); z-index: 6; background: var(--bg); border-bottom: 1px solid var(--line); }
-  .chips { display: flex; align-items: center; gap: 0.625rem; overflow-x: auto; padding: 0.625rem 1.25rem; scrollbar-width: none; }
+  .chips { display: flex; align-items: center; gap: 0.625rem; overflow-x: auto; padding: 0.375rem 1.25rem; scrollbar-width: none; }
+  .chips .fchip { min-height: 44px; padding: 3px 16px; gap: 0; } /* a lower sticky header on a phone: 44 px still to tap */
   .chips::-webkit-scrollbar { display: none; }
   .chips-wrap.all { position: static; border-bottom: 0; }
   .chips-wrap.all .fchip { display: none; }
   .focusbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; background: var(--bg); border-top: 2px solid var(--ink); padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px)); gap: 12px; }
   body.in-session.focus-on .focusbar { display: flex; }
   body.typing .focusbar { display: none; }
-  body.in-session.focus-on:not(.typing) .sess-foot .fin-row { display: none; } /* the bar below has Finish, so the footer does not repeat it */
+  body.in-session.focus-on:not(.typing):not(.resting) .sess-foot .fin-row { display: none; } /* the bar below has Finish, so the footer does not repeat it; while resting that bar steps aside and the footer has it */
   .focusbar .skew { min-height: 56px; font-size: var(--t3); padding-inline: 0.75rem; }
   .focusbar .skew > span { white-space: normal; line-height: 1.1; text-align: center; max-width: 100%; } /* a long label in any language wraps; it is never cut off */
   .focusbar .skew:not(.next) { flex: none; }
   .focusbar .next { flex: 1 1 0; min-width: 0; }
   body.in-session.focus-on .restbar { bottom: calc(var(--fb-h) + env(safe-area-inset-bottom, 0px)); padding-bottom: 0; }
+  /* resting: one bar, not two. The rest bar sits at the bottom and ends in Next; Finish is in the workout menu and the page footer */
+  body.in-session.focus-on.resting .focusbar { display: none; }
+  body.in-session.focus-on.resting .restbar { bottom: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  body.in-session.focus-on .restbar .rest-next { display: inline-flex; }
+  body.in-session.focus-on .rest-l { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.125rem; }
+  body.in-session.focus-on .rest-l .lab { max-width: 100%; font-size: var(--t1); }
+  body.in-session.focus-on .rest-acts { gap: 0.25rem; }
+  body.in-session.focus-on .rest-acts .skew { padding-inline: 0.5rem; }
+  .restbar .rest-next.pop { background: var(--pop); border-color: var(--pop); }
   body.in-session.focus-on main { padding-bottom: calc(var(--fb-h) + env(safe-area-inset-bottom, 0px) + 1rem); }
-  body.in-session.focus-on.resting main { padding-bottom: calc(var(--fb-h) + var(--rest-h) + env(safe-area-inset-bottom, 0px) + 1rem); }
+  body.in-session.focus-on.resting main { padding-bottom: calc(var(--rest-h) + env(safe-area-inset-bottom, 0px) + 1rem); }
 }
 @media (min-width: 64rem) {
   #session.focus { display: grid; grid-template-columns: 23rem minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
@@ -342,7 +357,6 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 
 .ex-tip { font-size: var(--t2); color: var(--ink); font-weight: 500; }
 .ex-lastnote { font-size: var(--t1); color: var(--ink-soft); font-weight: 500; line-height: 1.4; }
-.fill-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
 .sets { display: flex; flex-direction: column; gap: 0.375rem; max-width: 32rem; }
 .set { position: relative; display: grid; grid-template-columns: 2.5rem 3.5rem minmax(0, 1fr) minmax(0, 1.25fr) 3.5rem; gap: 0.375rem; align-items: end; min-height: 56px; }
 .set.one { grid-template-columns: 2.5rem 3.5rem minmax(0, 1fr) 3.5rem; }
@@ -418,11 +432,11 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 .set-tick .dot { position: absolute; right: -5px; top: -5px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--bg); background: var(--ink-soft); }
 .set-tick .dot.err { background: var(--warn); }
 .pr { font-family: var(--f-head); font-size: var(--t1); font-weight: 700; letter-spacing: 0.04em; padding: 0 0.375rem; border: 2px solid var(--ink); color: var(--ink); background: var(--bg); position: absolute; left: 2.25rem; top: -4px; z-index: 3; line-height: 1.2; }
-.wstep { display: grid; grid-template-columns: 2.5rem 3.5rem minmax(0, 1fr) minmax(0, 1.25fr) 3.5rem; gap: 0.375rem; margin-top: 0.25rem; }
+.wstep { display: grid; grid-template-columns: 2.5rem 3.5rem minmax(0, 1fr) minmax(0, 1.25fr) 3.5rem; gap: 0.375rem; align-items: center; margin-top: 0.75rem; padding: 0.5rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.wstep-lab { grid-column: 1 / 4; font-family: var(--f-head); font-weight: 700; font-size: var(--t2); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wstep.rir { grid-template-columns: 2.5rem 3.25rem minmax(0, 0.8fr) minmax(0, 1.3fr) 2.75rem 3.5rem; column-gap: 0.25rem; }
 .wstep-pair { grid-column: 4 / -1; display: flex; gap: 0.375rem; max-width: 12rem; }
 .wstep .skew { flex: 1 1 0; min-width: 44px; padding: 0 0.5rem; white-space: nowrap; border-color: var(--line); font-size: var(--t2); }
-.ex-more { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .ex-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; min-height: 44px; }
 .icon { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 0.5rem; border: 2px solid transparent; background: none; color: var(--ink); cursor: pointer; font-size: var(--t3); font-weight: 700; }
 .icon:hover { border-color: var(--line); }
@@ -680,6 +694,7 @@ td.nowrap { white-space: nowrap; }
 .rest-acts { display: flex; gap: 0.375rem; flex: none; }
 .rest-acts .skew { white-space: nowrap; padding: 0 0.625rem; }
 .restbar .skew { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.restbar .rest-next { display: none; }
 body.resting main { padding-bottom: calc(var(--rest-h) + 16px); }
 body.typing .restbar { display: none; }
 /* a phone keyboard covers the bottom: the tab bar, the rest timer and the workout bar stay under it instead of riding up on top of it */
@@ -794,6 +809,26 @@ body.typing .restbar { display: none; }
 .wz-say { display: flex; flex-direction: column; align-items: flex-start; gap: 0.375rem; margin: 0.25rem 0 0.5rem; }
 .wz-said p { margin: 0 0 0.25rem; }
 .wz-findings { margin: 0.25rem 0 0.75rem; }
+/* Progress: the index sticks under the top bar; one row that scrolls sideways */
+.p-index { position: sticky; top: var(--stick-h, 0px); z-index: 5; display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; margin: -0.5rem -16px 0; padding: 0.5rem 20px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.p-index::-webkit-scrollbar { display: none; }
+.pi-b { flex: none; min-height: 44px; padding: 0 0.875rem; border: 2px solid var(--line); background: var(--paper); color: var(--ink); font-family: var(--f-head); font-size: var(--t2); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; cursor: pointer; transform: skewX(-14deg); }
+.pi-b > span { display: inline-block; transform: skewX(14deg); }
+.pi-b[aria-current="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.pi-b:focus-visible { outline: 3px solid var(--pop); outline-offset: 2px; }
+/* Sets per muscle: a table, every other row tinted, the numbers lined up on the right */
+.mus-t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.mus-t th, .mus-t td { position: static; padding: 0.625rem 0.75rem; text-align: left; vertical-align: baseline; border: 0; background: none; }
+.mus-t thead th { font-family: var(--f-head); font-size: var(--t1); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); border-bottom: 2px solid var(--ink); padding-block: 0.25rem 0.375rem; }
+.mus-t tbody th { font-family: inherit; font-size: var(--t2); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.mus-t .num { text-align: right; white-space: nowrap; }
+.mus-t thead th.num { white-space: normal; } /* a long heading (Sätze pro Woche) wraps; the numbers do not */
+.mus-t tbody tr:nth-child(odd) { background: var(--paper); }
+.mus-t tbody td b { font-weight: 800; }
+.mus-t tr.low b, .mus-t .mus-dn { color: var(--warn); }
+.mus-t .mus-dn { font-weight: 800; margin-right: 0.25rem; }
+.mus-t .mus-rng { color: var(--ink-soft); }
+.mus-about .note p { margin: 0 0 0.375rem; }
 .pc-mus { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.25rem 1rem; }
 .pc-mus li { display: flex; justify-content: space-between; gap: 0.5rem; }
 .pc-mus li b { font-variant-numeric: tabular-nums; }
@@ -1355,6 +1390,8 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
   html.big-text .wstep { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1.25fr) 44px; }
   html.big-text .wstep.rir { grid-template-columns: 44px minmax(0, 0.8fr) minmax(0, 1.5fr) 44px 44px; }
   html.big-text .wstep-pair { grid-column: 3 / -1; }
+  html.big-text .wstep-lab { grid-column: 1 / 3; }
+  html.big-text .ex-brief .eb-last { display: grid; }
   html.big-text .set-tick { width: 44px; height: 44px; }
   html.big-text .fld:has(+ .set-tick) { margin-right: 0; }
   html.big-text .sb-more { font-size: 1.25rem; }
@@ -1657,6 +1694,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
 
   <div class="view" id="v-progress" hidden>
     <div class="prog-wrap in wide">
+      <nav class="p-index" id="p-index" aria-label="On this page" hidden></nav>
       <div class="p-filters">
         <nav class="seg seg-scroll" role="radiogroup" aria-label="Body part" id="ptabs"></nav>
         <div class="seg" role="radiogroup" aria-label="Period" id="prange"></div>
@@ -1677,7 +1715,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
         <details class="p-more" id="bw-all" hidden><summary id="bw-all-sum">All entries</summary><ul class="bw-list" id="bw-list"></ul></details>
       </section>
       <div class="p-grid" id="p-grid">
-        <section class="p-sec blk" aria-labelledby="h-plist">
+        <section class="p-sec blk" aria-labelledby="h-plist" id="p-lifts-sec">
           <div class="p-head"><h2 id="h-plist">Your lifts</h2><span class="p-count" id="plist-count"></span></div>
           <p class="note" id="plist-note"></p>
           <div class="plist" id="plist"></div>
@@ -1689,15 +1727,18 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
             <div class="chart p-days" id="p-days"></div>
             <div class="legend p-legend" id="days-legend"></div>
           </section>
-          <section class="p-sec blk" aria-labelledby="h-weekly">
+          <section class="p-sec blk" aria-labelledby="h-weekly" id="p-vol-sec">
             <div class="p-head"><h2 id="h-weekly">Volume</h2></div>
             <p class="note" id="weekly-note"></p>
             <div class="chart" id="weekly"></div>
           </section>
           <section class="p-sec blk" aria-labelledby="h-mus" id="p-mus-sec" hidden>
             <div class="p-head"><h2 id="h-mus">Sets per muscle</h2></div>
-            <p class="note" id="mus-note"></p>
-            <ul class="pc-mus" id="p-mus"></ul>
+            <table class="mus-t" id="p-mus" aria-labelledby="h-mus">
+              <thead><tr><th scope="col">Muscle</th><th scope="col" class="num">Sets each week</th><th scope="col" class="num">Range</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <details class="p-more mus-about" id="mus-about"><summary>About this table</summary><div class="note" id="mus-note"></div></details>
           </section>
           <details class="p-sec blk p-log" id="p-log">
             <summary class="p-head"><h2 id="h-log">Workout log</h2><span class="p-count" id="log-count"></span><span class="p-caret" aria-hidden="true"></span></summary>
@@ -1954,7 +1995,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
 <div class="restbar" id="restbar" hidden role="timer" aria-live="off">
   <div class="in rest-in">
     <button class="rest-l" type="button" id="rest-go" aria-label="Back to the exercise"><span class="rest-t" id="rest-t">0:00</span><span class="lab" id="rest-lab">Rest</span></button>
-    <div class="rest-acts"><button class="skew small" type="button" id="rest-sub" aria-label="Minus 15 seconds"><span>−15 s</span></button><button class="skew small" type="button" id="rest-add"><span>+15 s</span></button><button class="skew small" type="button" id="rest-skip" aria-label="Skip rest"><span>✕</span></button></div>
+    <div class="rest-acts"><button class="skew small" type="button" id="rest-sub" aria-label="Minus 15 seconds"><span>−15 s</span></button><button class="skew small" type="button" id="rest-add"><span>+15 s</span></button><button class="skew small" type="button" id="rest-skip" aria-label="Skip rest"><span>✕</span></button><button class="skew small rest-next" type="button" id="rest-next"><span>Next</span></button></div>
   </div>
 </div>
 
@@ -2539,6 +2580,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   [$('#mark'), $('#mark2')].forEach((m) => m.addEventListener('click', () => { setView('home'); window.scrollTo({ top: 0 }); }));
   // ---- Home: the logo, how many people use Yes Coach!, and what changed lately (newest first)
   const CHANGELOG = [
+    ['10 Dec 2026', "A calmer workout card", ["Last time's numbers sit in the LAST column, with the date in its header. Tap a LAST cell to put those numbers in that set.", "Step, Turn suggestion off, Fill from last and the switches to minutes or pin are in the card's … menu, with Move and Remove.", "The − and + under the sets say which set they change and its weight.", "While you rest, one bar at the bottom holds the timer and Next. Next turns orange once the exercise is done."]],
     ['5 Dec 2026', "One warm-up set", ["+ Warm-up now adds one set: half your working weight for 8 reps, at least the empty bar. If an earlier exercise today already worked the same muscles, there is no warm-up."]],
     ['5 Dec 2026', "Exercise videos", ["47 exercises now have a short video on how to do them, from Andrew Kwong's YouTube channel DeltaBolic. In a workout open How to do it, or tap the exercise on Exercises, then tap Watch how to do it.", "Nothing is loaded from YouTube until you tap. The video then plays from youtube-nocookie.com, and YouTube's privacy policy applies to it."]],
     ['5 Dec 2026', "Weights in pounds", ["Settings, Logging: pick kg or lb. Sets, last time, suggested weights, warm-ups, the plate calculator, records, charts, body weight, your plan and the share picture then show lb.", "Your log stays in kg, so switching back and forth changes nothing. A weight you type in lb shows the same next time.", "In lb the plate calculator uses 45, 35, 25, 10, 5 and 2.5 lb plates and a 45 lb bar, and barbells and dumbbells go up by 5 lb."]],
@@ -3567,6 +3609,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     const chip = $('#sb-date');
     chip.textContent = d === today() ? 'Today' : isoDow(d) + ' ' + dm(d);
     chip.classList.toggle('past', d !== today());
+    chip.hidden = d === today(); // today says nothing; another day is a warning. Change date is in the menu either way
     chip.setAttribute('aria-label', 'Workout date ' + (d === today() ? 'today, ' : '') + isoDow(d) + ' ' + dm(d) + '. Change date');
     const c = $('#sb-count');
     if (document.body.classList.contains('typing') && REST.ends) {
@@ -4197,8 +4240,11 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     bar.replaceChildren();
     const at = items.findIndex((i) => i.ex === R.cur);
     const nx = items[at + 1];
+    // orange once this exercise is done: until then the next thing to tap is a tick box, not this bar
+    const curKeys = Object.keys(R.sets).filter((k) => R.sets[k].item.ex === R.cur);
+    const curDone = curKeys.length > 0 && curKeys.every((k) => isDone(storedSet(k)));
     if (nx) {
-      const n = btn('skew pop next', 'Next exercise');
+      const n = btn('skew next' + (curDone ? ' pop' : ''), 'Next exercise');
       n.id = 'focus-next';
       n.setAttribute('aria-label', 'Next exercise: ' + exName(nx.ex));
       n.addEventListener('click', () => goExercise(nx.ex));
@@ -4207,11 +4253,17 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       f.addEventListener('click', askFinish);
       bar.append(n, f);
     } else {
-      const f = btn('skew pop next', 'Finish workout');
+      const f = btn('skew next' + (curDone ? ' pop' : ''), 'Finish workout');
       f.id = 'focus-finish';
       f.addEventListener('click', askFinish);
       bar.append(f);
     }
+    // while the rest timer runs the bar above takes this one's place, with Next (or Finish) at its end
+    const rn = $('#rest-next');
+    rn.classList.toggle('pop', curDone);
+    rn.firstChild.textContent = nx ? 'Next' : 'Finish';
+    rn.setAttribute('aria-label', nx ? 'Next exercise: ' + exName(nx.ex) : 'Finish workout');
+    rn.onclick = nx ? () => goExercise(nx.ex) : askFinish;
   };
   phoneMQ.addEventListener('change', () => { if (R && S.active) paintFocus(); });
 
@@ -4536,7 +4588,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     // why the weight is what it is, and a way back to last time's numbers
     const sugRow = h('div', 'ex-sug');
     sugRow.hidden = true;
-    const stepBtn = plainBtn('textbtn ex-sug-step', 'Step', null, () => { stepBox.hidden = !stepBox.hidden; stepBtn.setAttribute('aria-expanded', String(!stepBox.hidden)); if (!stepBox.hidden) stepIn.focus(); });
+    const stepBtn = plainBtn('pw-mi ex-sug-step', 'Step', null, () => { menuOpen(false); const on = stepBox.hidden; setOpen(stepBtn, stepBox, on); if (on) stepIn.focus(); });
     stepBtn.setAttribute('aria-expanded', 'false');
     const stepBox = h('div', 'ex-stepbox');
     stepBox.hidden = true;
@@ -4557,13 +4609,17 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     const stepFrom = h('p', 'note ex-step-from', 'Taken from your log: the smallest jump between weights you used.');
     stepFrom.hidden = true;
     stepBox.append(h('span', 'lab', 'Weight step when you go up'), stepIn, stepSave, stepFrom, h('p', 'note', 'Suggestions go up by this much. Use the smallest jump your gym has.'));
-    sugRow.append(h('span', 'ex-sug-why', ''), stepBtn, plainBtn('textbtn ex-sug-undo', 'Turn suggestion off', null, () => {
+    sugRow.append(h('span', 'ex-sug-why', ''));
+    const sugOff = plainBtn('pw-mi ex-sug-undo', 'Turn suggestion off', null, () => {
+      menuOpen(false);
       const m = Object.assign({}, local.get('yc-nosug') || {});
       if (m[sugKey(item)]) delete m[sugKey(item)]; else m[sugKey(item)] = 1;
       const keys = Object.keys(m);
       local.set('yc-nosug', keys.length > 40 ? Object.fromEntries(keys.slice(-40).map((k) => [k, 1])) : m);
       paintSession();
-    }));
+    });
+    stepBtn.hidden = true;
+    sugOff.hidden = true;
     // the facts about this exercise today, as one panel: what to do, what happened last time, why the weight moved and the plan's cue
     const last = lastSetsFor(item.ex, S.active.date);
     const brief = h('div', 'ex-brief');
@@ -4580,7 +4636,9 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     const lv = h('div', 'eb-v');
     if (last) lv.append(h('b', '', fmtSets(last.sets, ex.unit || 'kg', uw)), ' · ' + dm(last.date));
     else { lv.classList.add('soft'); lv.textContent = 'none yet'; }
-    cap.append(ebRow('Last time', lv));
+    const lastRow = ebRow('Last time', lv);
+    lastRow.classList.add('eb-last');
+    cap.append(lastRow);
     brief.append(cap);
     sugRow.classList.add('eb-v');
     const whyRow = ebRow('Why', sugRow);
@@ -4654,17 +4712,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       wrap.append(lnEl);
     }
     let fill = null;
-    let why = null;
-    if (last) {
-      const fr = h('div', 'fill-row');
-      fill = btn('skew small', 'Fill from last');
-      fill.setAttribute('aria-describedby', 'why-' + item.ex);
-      fill.addEventListener('click', () => fillFromLast(item));
-      why = h('span', 'why', '');
-      why.id = 'why-' + item.ex;
-      fr.append(fill, why);
-      wrap.append(fr);
-    }
+    if (last) fill = plainBtn('pw-mi ex-fill', 'Fill from last', null, () => { menuOpen(false); fillFromLast(item); });
     // what the exercise is and which muscles it works, one tap away (the library text; nothing for an exercise of your own)
     const lib = libOfEx(item.ex);
     if (lib && lib.desc) {
@@ -4677,7 +4725,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     }
     const sets = h('div', 'sets');
     const n = rowCount(item);
-    const hd = buildSetHead(item, unit, ex);
+    const hd = buildSetHead(item, unit, ex, last);
     if (hd) sets.append(hd);
     for (let i = 1; i <= n; i += 1) sets.append(buildSet(item, i, unit));
     // − and + by the exercise's weight step, under the next set to do (kg, pin and assistance rows)
@@ -4685,7 +4733,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       const ws = h('div', 'wstep' + (showRir() ? ' rir' : ''));
       ws.hidden = true;
       const pair = h('div', 'wstep-pair');
-      ws.append(pair);
+      ws.append(h('span', 'wstep-lab', ''), pair);
       [['-', 'wstep-dn'], ['+', 'wstep-up']].forEach(([sign, cls]) => {
         const b = btn('skew small ' + cls, '');
         b.addEventListener('mousedown', (ev) => ev.preventDefault()); // a focused field keeps its keyboard
@@ -4725,11 +4773,12 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     // one tap to another measure, for every day using this exercise (the Plan editor has the finer choices):
     // minutes <-> kg, and kg <-> pin for machines and cables (kg is the default; pin is the number on the stack)
     const measureSwitch = (toV, label, cls) => {
-      const b = btn('skew small ' + cls, label);
+      const b = plainBtn('pw-mi ' + cls, label);
       b.setAttribute('aria-expanded', 'false');
       const box = h('div', 'confirm ' + cls + '-box');
       box.hidden = true;
       b.addEventListener('click', () => {
+        menuOpen(false);
         if (!box.hidden) { setOpen(b, box, false); return; }
         const doc = S.sessions[SID()];
         if (doc && Object.values(doc.sets || {}).some((st) => st && st.ex === item.ex && !st.removed && isDone(st))) {
@@ -4753,17 +4802,14 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     const lbr = libOfEx(item.ex);
     const pinOk = unit === 'stack' || (measureOf(ex) === 'kg:total' && !isBarbell(item.ex) && (!lbr || /machine|cable|pec deck|leg press|smith/i.test(lbr.equipment || '')));
     const [pinBtn, pinBox] = pinOk ? measureSwitch(unit === 'stack' ? 'kg:total' : 'stack:', unit === 'stack' ? (lbsOn() ? 'Use lb instead' : 'Use kg instead') : 'Use pin instead', 'ex-pin') : [null, null];
-    const moreBox = h('div', 'ex-more');
-    moreBox.hidden = true;
-    moreBox.append(msBtn);
-    if (pinBtn) moreBox.append(pinBtn);
+    const menuTop = [fill, stepBtn, sugOff, msBtn, pinBtn].filter(Boolean);
     // one tap to log the reverse-grip version of this exercise right below it
     const rid = reverseOf(item.ex);
     if (rid && !sessionItems().some((i) => i.ex === rid)) {
-      const rev = btn('skew small', 'Reverse grip');
-      rev.classList.add('rev-grip');
+      const rev = plainBtn('pw-mi rev-grip', 'Reverse grip');
       rev.setAttribute('aria-label', 'Add a reverse-grip card for ' + ex.name);
       rev.addEventListener('click', async () => {
+        menuOpen(false);
         rev.disabled = true;
         let id = null;
         try { id = await ensureReverse(item.ex); } catch (e) { rev.disabled = false; showToast('Not saved. Check your connection.', null); return; }
@@ -4771,7 +4817,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
         showToast(exName(id) + ' added below.', () => addToSession(id, false));
         requestAnimationFrame(() => { const it = R && R.items[id]; if (it && it.el) it.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
       });
-      moreBox.append(rev);
+      menuTop.push(rev);
     }
     let plBox = null;
     if (isBarbell(item.ex)) {
@@ -4782,13 +4828,10 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       pb.addEventListener('click', () => { const open = plBox.hidden; if (open) plBox.refresh(); setOpen(pb, plBox, open); });
       acts.append(pb);
     }
-    // rarely used, and they change data for every workout: behind one More
-    const moreBtn = btn('skew small ex-more-btn', 'More');
-    moreBtn.setAttribute('aria-expanded', 'false');
-    moreBtn.addEventListener('click', () => { const on = moreBox.hidden; setOpen(moreBtn, moreBox, on); if (!on) [[msBtn, msBox], [pinBtn, pinBox]].forEach(([b, x]) => { if (x) { x.hidden = true; b.setAttribute('aria-expanded', 'false'); } }); });
-    acts.append(moreBtn);
-    wrap.append(acts, notePick, moreBox, msBox);
-    if (pinBox) wrap.append(pinBox);
+    // rarely used, or they change data for every workout: all in the card's one "…" menu, above Move and Remove
+    exMenu.prepend(...menuTop);
+    rpk.after(...[msBox, pinBox].filter(Boolean));
+    wrap.append(acts, notePick);
     if (plBox) wrap.append(plBox);
     const nb = buildNote(item.ex, ex.name, false);
     const pickThis = btn('skew small', 'This workout', 'Note about ' + ex.name + ', this workout only');
@@ -4798,7 +4841,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     pickThis.addEventListener('click', () => { setOpen(noteBtn, notePick, false); nb.open = true; syncNoteOpen(item.ex); nb.ta.focus(); });
     pickEvery.addEventListener('click', () => { setOpen(noteBtn, notePick, false); const st = $('#stick-' + item.ex); st.closest('.ex-stick').classList.add('on'); st.focus(); });
     wrap.append(nb.el);
-    R.items[item.ex] = Object.assign(R.items[item.ex] || {}, { el: wrap, item, noteBtn, fill, why, last });
+    R.items[item.ex] = Object.assign(R.items[item.ex] || {}, { el: wrap, item, noteBtn, fill, last });
     return wrap;
   };
 
@@ -4822,14 +4865,16 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   const setWidth = (inp) => setWidths([inp]);
 
   // one header for the columns of an exercise, so a row does not repeat "reps" and "kg"
-  const buildSetHead = (item, unit, ex) => {
+  const buildSetHead = (item, unit, ex, last) => {
     const run = unit === 'min' && isRun(item.ex);
     const one = !run && (unit === 'min' || unit === 'bw');
     if (run) return null; // runs keep their own layout
     const rir = showRir() && unit !== 'min';
     const row = h('div', 'set-head' + (one ? ' one' : '') + (rir ? ' rir' : ''));
     row.setAttribute('aria-hidden', 'true');
-    row.append(h('span', '', 'Set'), h('span', '', 'Last'));
+    const lh = h('span', 'sh-last', 'Last');
+    if (last) lh.append(h('small', '', dm(last.date)));
+    row.append(h('span', '', 'Set'), lh);
     if (unit === 'min') row.append(h('span', '', 'Minutes'));
     else { row.append(h('span', '', 'Reps')); if (unit !== 'bw') row.append(h('span', '', unitWord(ex) || KG())); if (rir) row.append(h('span', '', 'RIR')); }
     row.append(h('span', ''));
@@ -4847,10 +4892,13 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     numBtn.setAttribute('aria-haspopup', 'menu');
     numBtn.setAttribute('aria-expanded', 'false');
     row.append(numBtn);
-    const lastEl = h('span', 'set-last', '–');
-    lastEl.setAttribute('aria-hidden', 'true');
+    const lastEl = h('button', 'set-last', '–');
+    lastEl.type = 'button';
+    lastEl.disabled = true;
     row.append(lastEl);
     const refs = { key, item, n, unit, row, num: numBtn, flds: {}, needReps: false, lastEl };
+    lastEl.addEventListener('mousedown', (ev) => ev.preventDefault()); // a field being typed in keeps its keyboard
+    lastEl.addEventListener('click', () => fillRowFromLast(refs));
     const mkField = (field, unitTxt, label) => {
       const f = h('label', 'fld');
       const inp = h('input');
@@ -5244,6 +5292,23 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     });
   };
 
+  const fillRowFromLast = (refs) => {
+    const item = refs.item;
+    if (isDone(storedSet(refs.key)) || kindAt(item, refs.key) === 'warmup') return;
+    const last = lastSetsFor(item.ex, S.active.date);
+    const src = last && last.sets[workIndex(item, refs.n) - 1];
+    if (!src) return;
+    const ds = draftsFor(SID());
+    const d = Object.assign({}, ds[refs.key] || {});
+    ['reps', 'load', 'minutes', 'km', 'elev'].forEach((f) => { if (src[f] != null) d[f] = f === 'load' ? wS(src[f], (S.exercises[item.ex] || {}).unit) : num(src[f]); });
+    if (src.where && isRun(item.ex)) d.where = src.where;
+    if (src.kind === 'drop') d.kind = 'drop';
+    delete d.gen;
+    ds[refs.key] = d;
+    saveDrafts();
+    paintSession();
+  };
+
   const removeLastSet = (item) => {
     const date = SID();
     const cur = rowCount(item);
@@ -5381,6 +5446,8 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     const lastSt = (() => { const l = kindNow === 'warmup' ? null : lastSetsFor(refs.item.ex, S.active.date); return (l && l.sets[workIndex(refs.item, refs.n) - 1]) || null; })();
     const lastWas = lastSt ? fmtSet(lastSt, refs.unit, '') : '–';
     if (refs.lastEl.textContent !== lastWas) refs.lastEl.textContent = lastWas;
+    refs.lastEl.disabled = !lastSt || on;
+    refs.lastEl.setAttribute('aria-label', lastSt ? 'Use last time for set ' + refs.n + ': ' + lastWas : 'Set ' + refs.n + ': nothing last time');
     if (refs.diff) {
       // how much more or less than the same set last time, so a jump is plain in the row itself
       const now = parseNum(refs.load.value.trim() === '' && refs.load.dataset.clr !== undefined ? refs.load.dataset.clr : refs.load.value);
@@ -5468,8 +5535,11 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
         ws.hidden = !nk;
         ws.querySelectorAll('button').forEach((b) => { b.disabled = !live; });
         if (nk) {
-          const row = R.sets[nk].row;
-          if (row.nextSibling !== ws) row.after(ws);
+          if (ws.parentElement && ws.parentElement.lastChild !== ws) ws.parentElement.append(ws);
+          const li = R.sets[nk].flds.load;
+          const lv = li ? (li.value.trim() || li.placeholder || '') : '';
+          const uw0 = unitWord(S.exercises[it.item.ex] || {});
+          ws.querySelector('.wstep-lab').textContent = live ? 'Set ' + R.sets[nk].n + (lv ? ' · ' + lv + (uw0 ? ' ' + uw0 : '') : '') : 'All sets done';
           const inc = num(incInfo(it.item.ex).inc);
           const uwd = unitWord(S.exercises[it.item.ex] || {});
           const dn = ws.querySelector('.wstep-dn'), up = ws.querySelector('.wstep-up');
@@ -5490,17 +5560,20 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
         const off = sugOffFor(it.item);
         sugRow.hidden = !pg; // stays after the last tick, so Why and Step are there on every card
         if (sugRow.parentElement && sugRow.parentElement.classList.contains('eb-row')) sugRow.parentElement.hidden = sugRow.hidden;
+        const sOff = it.el.querySelector('.ex-sug-undo');
+        const sStep = it.el.querySelector('.ex-sug-step');
+        if (sOff) sOff.hidden = !pg;
+        if (sStep) sStep.hidden = !pg;
         if (pg) {
-          const sb = sugRow.querySelector('.ex-sug-step');
+          const sb = sStep;
           if (sb) { const ex = S.exercises[it.item.ex] || {}; const info = incInfo(it.item.ex); const inc = info.inc; const sf = it.el.querySelector('.ex-step-from'); if (sf) sf.hidden = info.from !== 'log'; sb.textContent = 'Step ' + num(inc) + (unitWord(ex) ? ' ' + unitWord(ex) : ''); const si = it.el.querySelector('.ex-stepbox input'); if (si && document.activeElement !== si) si.value = ex.inc != null ? wS(ex.inc, ex.unit) : ''; if (si) si.placeholder = num(inc); }
           fillWhy(sugRow.firstChild, off ? 'Showing last time’s numbers.' : pg.reason);
-          sugRow.lastChild.textContent = off ? 'Turn suggestion on' : 'Turn suggestion off';
+          if (sOff) sOff.textContent = off ? 'Turn suggestion on' : 'Turn suggestion off';
         }
       }
       if (it.fill && it.last) {
         const fillable = keys.filter((k) => workIndex(it.item, R.sets[k].n) <= it.last.sets.length && kindAt(it.item, k) !== 'warmup' && rowState(k) === 'suggested').length;
         it.fill.disabled = !fillable;
-        it.why.textContent = fillable ? '' : 'Nothing left to fill';
       }
     });
   };
@@ -6422,7 +6495,61 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     drawVolume(rows);
     drawMuscles();
     drawTables(rows);
+    paintIndex();
   };
+  // ---- the index at the top of Progress: one chip per section that is there, sticky under the top bar.
+  // A tap scrolls to the section (and opens the workout log); while you scroll, the chip of the section you are in is marked.
+  const P_INDEX = [['p-body-sec', 'Body weight'], ['p-lifts-sec', 'Your lifts'], ['p-days-sec', 'Training days'], ['p-vol-sec', 'Volume'], ['p-mus-sec', 'Sets per muscle'], ['p-log', 'Workout log']];
+  const pIndexSecs = () => P_INDEX.map(([id, label]) => [$('#' + id), label, id]).filter(([el]) => el && el.getClientRects().length);
+  const pIndexTop = () => (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stick-h')) || 0) + $('#p-index').offsetHeight + 8;
+  const paintIndex = () => {
+    const nav = $('#p-index');
+    const secs = pIndexSecs();
+    nav.hidden = secs.length < 3;
+    const key = secs.map((x) => x[2]).join();
+    if (nav.dataset.k !== key) {
+      nav.dataset.k = key;
+      nav.replaceChildren(...secs.map(([el, label, id]) => {
+        const b = h('button', 'pi-b');
+        b.append(h('span', '', label));
+        b.type = 'button';
+        b.dataset.to = id;
+        b.addEventListener('click', () => {
+          if (el.tagName === 'DETAILS') el.open = true;
+          window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - pIndexTop(), behavior: motion() });
+          idxLock = id; // the tapped section stays marked while the page scrolls to it, also when it ends at the bottom
+          markIndex();
+        });
+        return b;
+      }));
+    }
+    markIndex();
+  };
+  let idxLock = null;
+  let idxLockT = 0;
+  const markIndex = () => {
+    const nav = $('#p-index');
+    if (nav.hidden || S.view !== 'progress') return;
+    const secs = pIndexSecs();
+    if (!secs.length) return;
+    const top = pIndexTop() + 1;
+    let cur = secs[0][2];
+    secs.forEach(([el, , id]) => { if (el.getBoundingClientRect().top <= top) cur = id; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) cur = secs[secs.length - 1][2]; // at the end: the last one
+    if (idxLock) cur = idxLock;
+    nav.querySelectorAll('.pi-b').forEach((b) => {
+      const on = b.dataset.to === cur;
+      if (on === (b.getAttribute('aria-current') === 'true')) return;
+      b.setAttribute('aria-current', String(on));
+      if (on) nav.scrollLeft = Math.max(0, b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2);
+    });
+  };
+  let idxFrame = 0;
+  window.addEventListener('scroll', () => {
+    if (idxLock) { clearTimeout(idxLockT); idxLockT = setTimeout(() => { idxLock = null; markIndex(); }, 250); } // the lock ends once the jump stops
+    if (S.view !== 'progress' || idxFrame) return;
+    idxFrame = requestAnimationFrame(() => { idxFrame = 0; markIndex(); }); }, { passive: true });
+  $('#p-log').addEventListener('toggle', () => paintIndex());
   // ---- body weight: yc/body/<date> = { kg }, one per day, stored in kg (shown and typed in lb when the person counts in pounds). Logging is where About you gets its weight:
   // the latest entry is written to root.profile.weight_kg, so food targets, protein per kg and the text for an AI use it, and a weight typed in About you is today's entry.
   const BODY_MIN = 25, BODY_MAX = 400;
@@ -6551,7 +6678,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   const drawMuscles = () => {
     const PC = window.YC_PLANCHECK;
     const sec = $('#p-mus-sec');
-    const list = $('#p-mus');
+    const list = $('#p-mus tbody');
     list.replaceChildren();
     const from = rangeFrom();
     const total = {};
@@ -6572,17 +6699,24 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     if (!have.length) return;
     // a week is counted from the first logged week when that is later than the start of the period, as the headline counts do
     const weeks = Math.max(1, (dayNum(today()) - dayNum(first > from ? first : from || first)) / 7);
-    // in plain words: what the number is, what the grey range and the red mean, and why a set can count half
-    $('#mus-note').replaceChildren(h('span', '', 'Working sets per week for each muscle, ' + rangeWord() + '.'), ' ', h('span', '', 'The grey numbers are what to aim for. Red means fewer than that.'), ' ',
-      h('span', '', 'A set counts fully for the muscle it is meant for, and half for a muscle that helps, like your triceps in a chest press.'));
+    // in Simplified Technical English (STE100): short sentences, one fact each
+    $('#mus-note').replaceChildren(...['The table shows the mean number of working sets each week for each muscle.', 'The numbers are for ' + rangeWord() + '.',
+      'The Range column shows the recommended number of sets each week.', 'A red number with ↓ is less than the recommended range.',
+      'A set counts as 1 set for the muscle that the exercise trains.', 'A set counts as 0.5 set for a muscle that helps. Example: the triceps in a chest press.'].map((t) => h('p', '', t)));
     const p = profile();
     const band = PC.bandsFor(p.experience, p.goal);
     have.sort((a, b) => total[b] - total[a]).forEach((k) => {
       const per = Math.round((total[k] / weeks) * 10) / 10;
       const b = PC.MAJOR.includes(k) ? band.major : band.small;
-      const li = h('li', per < b[0] ? 'low' : per > b[1] * 1.25 ? 'high' : '');
-      li.append(h('span', '', PC.MUSCLE_NAME[k]), h('b', '', num(per)), h('span', 'note', b[0] + '–' + b[1]));
-      list.append(li);
+      const low = per < b[0];
+      const tr = h('tr', low ? 'low' : per > b[1] * 1.25 ? 'high' : '');
+      const th = h('th', '', PC.MUSCLE_NAME[k]);
+      th.scope = 'row';
+      const v = h('td', 'num');
+      if (low) v.append(h('span', 'mus-dn', '↓'), h('span', 'sr-only', 'Below the range: '));
+      v.append(h('b', '', num(per)));
+      tr.append(th, v, h('td', 'num mus-rng', b[0] + '–' + b[1]));
+      list.append(tr);
     });
   };
   // the body-part tabs follow your log: a tab appears once you train that body part (cable crunches bring Core)

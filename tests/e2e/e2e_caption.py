@@ -12,6 +12,9 @@ def seed(be, history=True, target=''):
     seed_template(be, 'a', 'Upper B', [item('row', 1, 3, '10 per arm', '2026-01-01', 75, target=target)], kind='Other', focus='', weekday=WEEKDAY)
     if history: seed_session(be, BACK, {'row_%d' % n: work_set('row', n, 10, 10) for n in (1, 2, 3)}, 'a')
 
+def big(page):
+    page.evaluate("document.documentElement.classList.add('big-text')"); page.wait_for_timeout(100)  # the Last time line shows with big text (the LAST column has it otherwise)
+
 def open_day(page):
     start_workout(page, ex='row', settle=400)
 
@@ -19,6 +22,7 @@ with browse() as pw:
     be = Backend(); seed(be)
     def s1(page):
         open_day(page)
+        big(page)
         cap = ' '.join(page.inner_text('.ex-cap').lower().split())
         row = page.input_value('#f-row_1-load')
         check('Target: sets x reps at the weight the first row starts with', ('target 3 × 10 per arm @ %s kg' % row) in cap, (cap, row))
@@ -30,6 +34,7 @@ with browse() as pw:
     be = Backend(); seed(be, history=False)
     def s2(page):
         open_day(page)
+        big(page)
         cap = ' '.join(page.inner_text('.ex-cap').lower().split())
         check('first time: Target without a weight, Last time none yet', 'target 3 × 10 per arm' in cap and '@' not in cap and 'last time none yet' in cap, cap)
     session_ok(pw, be, s2, 'first time', width=390)
@@ -37,6 +42,7 @@ with browse() as pw:
     be = Backend(); seed(be, history=False, target='14')
     def s3(page):
         open_day(page)
+        big(page)
         cap = ' '.join(page.inner_text('.ex-cap').lower().split())
         check('a plan target shows as the weight', 'target 3 × 10 per arm @ 14 kg' in cap and page.input_value('#f-row_1-load') == '14', (cap, page.input_value('#f-row_1-load')))
     session_ok(pw, be, s3, 'target', width=390)
@@ -44,6 +50,7 @@ with browse() as pw:
     be = Backend(); seed(be)
     def s4(page):
         open_day(page)
+        big(page)
         cap = ' '.join(page.inner_text('.ex-cap').lower().split())
         check('Dutch: Doel and Vorige keer', 'doel' in cap and 'vorige keer' in cap, cap)
         why = page.inner_text('.ex-sug-why')

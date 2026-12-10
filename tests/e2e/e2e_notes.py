@@ -52,12 +52,13 @@ with browse() as pw:
     be = Backend(); seed(be)
     def s3(page):
         start(page)
-        heads = page.evaluate("[...document.querySelectorAll('.ex')].map((e) => [...e.querySelectorAll('.set-head span')].map((s) => s.textContent).filter(Boolean))")
+        heads = page.evaluate("[...document.querySelectorAll('.ex')].map((e) => [...e.querySelectorAll('.set-head span')].map((s) => s.firstChild ? s.firstChild.textContent : '').filter(Boolean))")
         check('a kg exercise has Set, Last, Reps and kg above its rows', heads[0] == ['Set', 'Last', 'Reps', 'kg'], heads)
+        check('and the Last header gives the date of last time', page.locator('.ex .set-head .sh-last small').first.inner_text().strip() != '', page.locator('.ex .set-head .sh-last').first.inner_text())
         check('a bodyweight exercise has no weight column', heads[1] == ['Set', 'Last', 'Reps'], heads)
         check('last time is in the row without opening anything', '10 @ 25' in page.locator('.set:has(#f-legext_1-load) .set-last').inner_text() and page.locator('.set:has(#f-legext_1-load) .set-last').is_visible())
         check('the rows no longer repeat the unit next to every field', page.evaluate("getComputedStyle(document.querySelector('.set:not(.set-head) .fld small')).fontSize") == '0px')
-        check('the panel says how the last session went', 'last time' in page.inner_text('.ex-cap').lower() and '@ 25' in page.inner_text('.ex-cap'), page.inner_text('.ex-cap'))
+        check('the Last time line (shown with big text) says how the last session went', 'last time' in page.text_content('.ex-cap').lower() and '@ 25' in page.text_content('.ex-cap'), page.text_content('.ex-cap'))
         check('nothing scrolls sideways', not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"))
     session_ok(pw, be, s3, 'headers', width=360)
 
@@ -77,7 +78,7 @@ with browse() as pw:
         start(page)
         check('the suggestion shows its step', page.inner_text('.ex-sug-step').replace('\n', ' ').strip().lower() == 'step 2.5 kg', page.inner_text('.ex-sug-step'))
         check('it starts at the usual jump', '+2.5' in page.inner_text('.ex-sug-why'), page.inner_text('.ex-sug-why'))
-        page.click('.ex-sug-step'); page.fill('#step-legext', '2.3'); page.click('.ex-stepbox button')
+        page.click('.ex:not(.off) .ex-menu-btn'); page.click('.ex-sug-step'); page.fill('#step-legext', '2.3'); page.click('.ex-stepbox button')
         check('the step is saved on the exercise', until(lambda: (doc(be, 'yc/exercises/legext') or {}).get('inc') == 2.3), doc(be, 'yc/exercises/legext'))
         check('the suggestion goes up by it', until(lambda: '+2.3' in page.inner_text('.ex-sug-why')), page.inner_text('.ex-sug-why'))
         check('the next weight is last weight plus the step', '27.3' in page.inner_text('.ex-cap'), page.inner_text('.ex-cap'))
@@ -99,7 +100,7 @@ with browse() as pw:
     def s7(page):
         start(page)
         heads = page.evaluate("[...document.querySelector('.set-head').querySelectorAll('span')].map((s) => s.textContent).filter(Boolean)")
-        check('German: Satz, Zuletzt, Wdh., kg', heads == ['Satz', 'Zuletzt', 'Wdh.', 'kg'], heads)
+        check('German: Satz, Zuletzt, Wdh., kg', heads[:1] + [heads[1][:7]] + heads[2:] == ['Satz', 'Zuletzt', 'Wdh.', 'kg'], heads)
         check('German: the step reads Schritt', page.inner_text('.ex-sug-step').strip().lower().startswith('schritt 2,5'), page.inner_text('.ex-sug-step'))
         page.locator('.fchip').nth(1).click(); page.wait_for_timeout(300)
         page.locator('.ex:visible .ex-note-btn').click(); pick = page.locator('.ex:visible .ex-note-pick').inner_text().lower()

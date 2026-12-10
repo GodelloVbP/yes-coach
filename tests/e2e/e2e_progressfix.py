@@ -54,7 +54,7 @@ with browse() as pw:
         check('the volume note no longer says where workouts are listed', 'listed below' not in page.inner_text('#weekly-note'), page.inner_text('#weekly-note'))
         # sets per muscle: warm-ups left out, a helping muscle counts half
         check('the sets per muscle block is there', vis(page, '#p-mus-sec'))
-        vals = {li.locator('span').first.inner_text(): float(li.locator('b').inner_text()) for li in page.locator('#p-mus li').all()}
+        vals = {tr.locator('th').inner_text().strip(): float(tr.locator('b').inner_text()) for tr in page.locator('#p-mus tbody tr').all()}
         check('chest, back and quads are counted', all(k in vals for k in ('Chest', 'Back', 'Quads')), vals)
         # 3M: 91 days, first session 12 days ago: 12.. days = 1.7 weeks. Chest: bench work sets 2+2+1+1 = 6 (the warm-up is left out) + nothing else main
         weeks = max(1, 12 / 7)

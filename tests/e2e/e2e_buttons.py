@@ -34,16 +34,17 @@ with browse() as pw:
         page.fill('#f-bench_1-reps', '10'); tick(page, 'bench_1'); page.wait_for_selector('#restbar', state='visible'); page.wait_for_timeout(500)
         check('rest bar: buttons are white with blue letters', not page.evaluate(AUDIT), page.evaluate(AUDIT))
         g = page.evaluate("""() => { const b = document.querySelector('#restbar').getBoundingClientRect(); const bar = { top: b.top, mid: b.top + (b.height - parseFloat(getComputedStyle(document.querySelector('#restbar')).paddingBottom || 0)) / 2 };
-          const c = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return r.top + r.height / 2; }; return { mid: bar.mid, t: c('#rest-t'), lab: c('#rest-lab'), btn: c('#rest-add') }; }""")
-        check('rest bar: the time sits in the middle', abs(g['t'] - g['mid']) <= 3, g)
-        check('rest bar: the label too', abs(g['lab'] - g['mid']) <= 3, g)
+          const c = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return r.top + r.height / 2; }; const t = document.querySelector('#rest-t').getBoundingClientRect(), l = document.querySelector('#rest-lab').getBoundingClientRect();
+          return { mid: bar.mid, t: c('#rest-t'), lab: c('#rest-lab'), btn: c('#rest-add'), block: (t.top + l.bottom) / 2, under: l.top >= t.bottom - 1 }; }""")
+        check('rest bar: the time with its label under it sits in the middle', abs(g['block'] - g['mid']) <= 3, g)
+        check('rest bar: the label is under the time', g['under'], g)
         check('rest bar: and the buttons', abs(g['btn'] - g['mid']) <= 3, g)
         # picker
         page.get_by_role('button', name='+ Add exercise').first.click(); page.wait_for_timeout(500)
         check('picker: Add is orange, the rest white', not page.evaluate(AUDIT), page.evaluate(AUDIT))
         page.keyboard.press('Escape')
         # finish question
-        page.locator('#focus-finish').click(); page.wait_for_selector('.fin-ask')
+        page.locator(".sess-foot .fin-row .skew:visible, #focus-finish:visible").first.click(); page.wait_for_selector('.fin-ask')
         r = page.evaluate("""() => { const q = (s) => getComputedStyle(document.querySelector(s)); const rgb = (c) => { const e = document.createElement('i'); e.style.color = c; document.body.append(e); const v = getComputedStyle(e).color; e.remove(); return v; };
           const root = getComputedStyle(document.documentElement); return { go: q('#finish-go').backgroundColor, keep: q('.fin-ask .confirm-keep').backgroundColor, pop: rgb(root.getPropertyValue('--pop').trim()), paper: rgb(root.getPropertyValue('--paper').trim()) }; }""")
         check('Finish question: Yes is orange', r['go'] == r['pop'], r)

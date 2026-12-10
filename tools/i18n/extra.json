@@ -12494,20 +12494,6 @@
   "fr": "Les vidéos d’exercices viennent de YouTube, par son adresse à confidentialité renforcée youtube-nocookie.com. Rien n’est chargé depuis YouTube avant que tu touches Voir comment faire sous un exercice. Le lecteur se charge alors depuis YouTube, qui voit ton adresse IP et des informations sur ton navigateur, et la <a href=\"https://policies.google.com/privacy\">politique de confidentialité</a> de YouTube s’applique. Les vidéos sont d’Andrew Kwong (DeltaBolic).",
   "it": "I video degli esercizi arrivano da YouTube, tramite il suo indirizzo con privacy avanzata youtube-nocookie.com. Da YouTube non si carica nulla finché non tocchi Guarda come si fa sotto un esercizio. Allora il lettore si carica da YouTube, che vede il tuo indirizzo IP e i dati del browser, e si applica l’<a href=\"https://policies.google.com/privacy\">informativa sulla privacy</a> di YouTube. I video sono di Andrew Kwong (DeltaBolic)."
  },
- "Working sets per week for each muscle, {0}.": {
-  "nl": "Werksets per week per spier, {0}.",
-  "es": "Series de trabajo por semana para cada músculo, {0}.",
-  "de": "Arbeitssätze pro Woche für jeden Muskel, {0}.",
-  "fr": "Séries de travail par semaine pour chaque muscle, {0}.",
-  "it": "Serie allenanti a settimana per ogni muscolo, {0}."
- },
- "The grey numbers are what to aim for. Red means fewer than that.": {
-  "nl": "De grijze getallen zijn waar je op mikt. Rood betekent minder dan dat.",
-  "es": "Los números grises son tu objetivo. El rojo significa menos que eso.",
-  "de": "Die grauen Zahlen sind dein Ziel. Rot heißt weniger als das.",
-  "fr": "Les chiffres gris sont ton objectif. Le rouge veut dire moins que ça.",
-  "it": "I numeri grigi sono l'obiettivo. Il rosso vuol dire meno di così."
- },
  "A set counts fully for the muscle it is meant for, and half for a muscle that helps, like your triceps in a chest press.": {
   "nl": "Een set telt helemaal voor de spier waar hij voor is, en half voor een spier die meehelpt, zoals je triceps bij een chest press.",
   "es": "Una serie cuenta entera para el músculo al que va dirigida y la mitad para un músculo que ayuda, como el tríceps en un press de pecho.",
@@ -13025,5 +13011,159 @@
   "fr": "Une estimation du maximum que tu pourrais soulever une fois, à partir de ta meilleure série de chaque séance.",
   "es": "Una estimación de lo máximo que podrías levantar una vez, a partir de tu mejor serie de cada entrenamiento.",
   "it": "Una stima del massimo che potresti sollevare una volta, dalla tua serie migliore di ogni allenamento."
+ },
+ "Set {0} · {1}": {
+  "nl": "Set {0} · {1}",
+  "es": "Serie {0} · {1}",
+  "de": "Satz {0} · {1}",
+  "fr": "Série {0} · {1}",
+  "it": "Serie {0} · {1}"
+ },
+ "Set {0}": {
+  "nl": "Set {0}",
+  "es": "Serie {0}",
+  "de": "Satz {0}",
+  "fr": "Série {0}",
+  "it": "Serie {0}"
+ },
+ "All sets done": {
+  "nl": "Alle sets klaar",
+  "es": "Todas las series hechas",
+  "de": "Alle Sätze erledigt",
+  "fr": "Toutes les séries faites",
+  "it": "Tutte le serie fatte"
+ },
+ "Use last time for set {0}: {1}": {
+  "nl": "Vorige keer gebruiken voor set {0}: {1}",
+  "es": "Usar la última vez en la serie {0}: {1}",
+  "de": "Letztes Mal für Satz {0} übernehmen: {1}",
+  "fr": "Reprendre la dernière fois pour la série {0} : {1}",
+  "it": "Usa l'ultima volta per la serie {0}: {1}"
+ },
+ "Set {0}: nothing last time": {
+  "nl": "Set {0}: vorige keer niets",
+  "es": "Serie {0}: nada la última vez",
+  "de": "Satz {0}: letztes Mal nichts",
+  "fr": "Série {0} : rien la dernière fois",
+  "it": "Serie {0}: niente l'ultima volta"
+ },
+ "A calmer workout card": {
+  "nl": "Een rustigere oefeningkaart",
+  "es": "Una tarjeta de ejercicio más tranquila",
+  "de": "Eine ruhigere Übungskarte",
+  "fr": "Une carte d'exercice plus calme",
+  "it": "Una scheda dell'esercizio più ordinata"
+ },
+ "Last time's numbers sit in the LAST column, with the date in its header. Tap a LAST cell to put those numbers in that set.": {
+  "nl": "De getallen van vorige keer staan in de kolom LAATSTE, met de datum erboven. Tik op een cel in die kolom om die getallen in die set te zetten.",
+  "es": "Los números de la última vez están en la columna ÚLTIMA, con la fecha en su cabecera. Toca una celda de esa columna para poner esos números en esa serie.",
+  "de": "Die Werte vom letzten Mal stehen in der Spalte ZULETZT, mit dem Datum darüber. Tippe auf eine Zelle dieser Spalte, um die Werte in diesen Satz zu übernehmen.",
+  "fr": "Les chiffres de la dernière fois sont dans la colonne DERNIER, avec la date en tête. Touche une case de cette colonne pour mettre ces chiffres dans la série.",
+  "it": "I numeri dell'ultima volta sono nella colonna ULTIMA, con la data in alto. Tocca una cella di quella colonna per mettere quei numeri nella serie."
+ },
+ "Step, Turn suggestion off, Fill from last and the switches to minutes or pin are in the card's … menu, with Move and Remove.": {
+  "nl": "Stap, Suggestie uit, Vul in van vorige keer en Wissel naar minuten of Gebruik pin staan in het …-menu van de kaart, bij Omhoog en Van vandaag verwijderen.",
+  "es": "Paso, Quitar sugerencia, Rellenar con lo último y Cambiar a minutos o Usar la clavija están en el menú … de la tarjeta, junto a Subir y Quitar de hoy.",
+  "de": "Schritt, Vorschlag aus, Letzte übernehmen und Auf Minuten wechseln oder Pin verwenden sind im …-Menü der Karte, bei Nach oben und Von heute entfernen.",
+  "fr": "Palier, Sans suggestion, Reprendre la dernière et Passer en minutes ou Utiliser le cran sont dans le menu … de la carte, avec Monter et Retirer d’aujourd’hui.",
+  "it": "Passo, Senza suggerimento, Compila dall'ultima e Passa ai minuti o Usa il pin sono nel menu … della scheda, con Sposta su e Rimuovi da oggi."
+ },
+ "The − and + under the sets say which set they change and its weight.": {
+  "nl": "De − en + onder de sets zeggen welke set ze veranderen en met welk gewicht.",
+  "es": "El − y el + bajo las series dicen qué serie cambian y con qué peso.",
+  "de": "Das − und + unter den Sätzen sagen, welchen Satz sie ändern und mit welchem Gewicht.",
+  "fr": "Le − et le + sous les séries disent quelle série ils changent et avec quelle charge.",
+  "it": "Il − e il + sotto le serie dicono quale serie cambiano e con quale peso."
+ },
+ "While you rest, one bar at the bottom holds the timer and Next. Next turns orange once the exercise is done.": {
+  "nl": "Tijdens het rusten staat onderaan één balk met de timer en Volgende. Volgende wordt oranje zodra de oefening klaar is.",
+  "es": "Mientras descansas, una sola barra abajo tiene el temporizador y Siguiente. Siguiente se vuelve naranja cuando terminas el ejercicio.",
+  "de": "Während der Pause hat eine einzige Leiste unten den Timer und Weiter. Weiter wird orange, sobald die Übung fertig ist.",
+  "fr": "Pendant le repos, une seule barre en bas porte le minuteur et Suivant. Suivant passe à l'orange une fois l'exercice fini.",
+  "it": "Durante il recupero una sola barra in basso ha il timer e Avanti. Avanti diventa arancione appena l'esercizio è finito."
+ },
+ "On this page": {
+  "nl": "Op deze pagina",
+  "es": "En esta página",
+  "de": "Auf dieser Seite",
+  "fr": "Sur cette page",
+  "it": "In questa pagina"
+ },
+ "Muscle": {
+  "nl": "Spier",
+  "es": "Músculo",
+  "de": "Muskel",
+  "fr": "Muscle",
+  "it": "Muscolo"
+ },
+ "Sets each week": {
+  "nl": "Sets per week",
+  "es": "Series por semana",
+  "de": "Sätze pro Woche",
+  "fr": "Séries par semaine",
+  "it": "Serie a settimana"
+ },
+ "Range": {
+  "nl": "Bereik",
+  "es": "Rango",
+  "de": "Bereich",
+  "fr": "Plage",
+  "it": "Intervallo"
+ },
+ "About this table": {
+  "nl": "Over deze tabel",
+  "es": "Sobre esta tabla",
+  "de": "Zu dieser Tabelle",
+  "fr": "À propos de ce tableau",
+  "it": "Su questa tabella"
+ },
+ "Below the range: ": {
+  "nl": "Onder het bereik: ",
+  "es": "Por debajo del rango: ",
+  "de": "Unter dem Bereich: ",
+  "fr": "Sous la plage : ",
+  "it": "Sotto l'intervallo: "
+ },
+ "The table shows the mean number of working sets each week for each muscle.": {
+  "nl": "De tabel toont het gemiddelde aantal werksets per week voor elke spier.",
+  "es": "La tabla muestra el número medio de series de trabajo por semana para cada músculo.",
+  "de": "Die Tabelle zeigt die mittlere Zahl der Arbeitssätze pro Woche für jeden Muskel.",
+  "fr": "Le tableau montre le nombre moyen de séries de travail par semaine pour chaque muscle.",
+  "it": "La tabella mostra il numero medio di serie di lavoro a settimana per ogni muscolo."
+ },
+ "The numbers are for {0}.": {
+  "nl": "De getallen gelden voor {0}.",
+  "es": "Los números son de {0}.",
+  "de": "Die Zahlen gelten für {0}.",
+  "fr": "Les chiffres portent sur {0}.",
+  "it": "I numeri riguardano {0}."
+ },
+ "The Range column shows the recommended number of sets each week.": {
+  "nl": "De kolom Bereik toont het aanbevolen aantal sets per week.",
+  "es": "La columna Rango muestra el número recomendado de series por semana.",
+  "de": "Die Spalte Bereich zeigt die empfohlene Zahl der Sätze pro Woche.",
+  "fr": "La colonne Plage montre le nombre de séries recommandé par semaine.",
+  "it": "La colonna Intervallo mostra il numero di serie consigliato a settimana."
+ },
+ "A red number with ↓ is less than the recommended range.": {
+  "nl": "Een rood getal met ↓ is lager dan het aanbevolen bereik.",
+  "es": "Un número rojo con ↓ es menor que el rango recomendado.",
+  "de": "Eine rote Zahl mit ↓ liegt unter dem empfohlenen Bereich.",
+  "fr": "Un nombre rouge avec ↓ est sous la plage recommandée.",
+  "it": "Un numero rosso con ↓ è sotto l'intervallo consigliato."
+ },
+ "A set counts as 1 set for the muscle that the exercise trains.": {
+  "nl": "Een set telt als 1 set voor de spier die de oefening traint.",
+  "es": "Una serie cuenta como 1 serie para el músculo que entrena el ejercicio.",
+  "de": "Ein Satz zählt als 1 Satz für den Muskel, den die Übung trainiert.",
+  "fr": "Une série compte pour 1 série pour le muscle que l'exercice travaille.",
+  "it": "Una serie conta come 1 serie per il muscolo che l'esercizio allena."
+ },
+ "A set counts as 0.5 set for a muscle that helps. Example: the triceps in a chest press.": {
+  "nl": "Een set telt als 0,5 set voor een spier die helpt. Voorbeeld: de triceps bij een chest press.",
+  "es": "Una serie cuenta como 0,5 series para un músculo que ayuda. Ejemplo: el tríceps en un press de pecho.",
+  "de": "Ein Satz zählt als 0,5 Satz für einen Muskel, der hilft. Beispiel: der Trizeps beim Brustdrücken.",
+  "fr": "Une série compte pour 0,5 série pour un muscle qui aide. Exemple : les triceps dans un développé poitrine.",
+  "it": "Una serie conta come 0,5 serie per un muscolo che aiuta. Esempio: i tricipiti nella chest press."
  }
 }
