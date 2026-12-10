@@ -1373,6 +1373,16 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
 .skew.is-pressed, .pk-go.is-pressed, .pk-chip.is-pressed, .pill.is-pressed { transform: skewX(-14deg) scale(0.94); }
 .icon.is-pressed, .arrow.is-pressed, .sb-more.is-pressed, .sb-back.is-pressed, .mark-btn.is-pressed { transform: scale(0.88); }
 .textbtn.is-pressed, .link.is-pressed { filter: none; opacity: 0.5; }
+/* the main (orange) buttons and a ticked set stand on a hard shadow, slanted with them; pressed, the button slides into it */
+:root { --sh: #26358f; }
+html[data-theme="dark"] { --sh: #05070f; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) { --sh: #05070f; } }
+.skew.pop:not([disabled]), .pk-go:not([disabled]) { box-shadow: 4px 4px 0 var(--sh); transition: transform 0.2s cubic-bezier(0.3, 1.7, 0.5, 1), box-shadow 0.2s cubic-bezier(0.3, 1.7, 0.5, 1), background-color 0.15s, color 0.15s, border-color 0.15s; }
+.skew.small.pop:not([disabled]) { box-shadow: 3px 3px 0 var(--sh); }
+.skew.pop:not([disabled]):active, .skew.pop.is-pressed:not([disabled]), .pk-go:not([disabled]):active, .pk-go.is-pressed:not([disabled]) { transform: skewX(-14deg) translate(4px, 4px); box-shadow: 0 0 0 var(--sh); transition-duration: 0.06s; }
+.skew.small.pop:not([disabled]):active, .skew.small.pop.is-pressed:not([disabled]) { transform: skewX(-14deg) translate(3px, 3px); }
+.set-tick[aria-pressed="true"] { box-shadow: 3px 3px 0 var(--sh); }
+@media (prefers-reduced-motion: reduce) { .skew.pop:not([disabled]):active, .skew.pop.is-pressed:not([disabled]), .pk-go:not([disabled]):active, .pk-go.is-pressed:not([disabled]) { transform: skewX(-14deg); } }
 .press-ripple { position: fixed; z-index: 1000; width: 3.5rem; height: 3.5rem; margin: -1.75rem 0 0 -1.75rem; border-radius: 50%; background: var(--ink); opacity: 0; pointer-events: none; animation: press-ripple 0.45s ease-out; }
 @keyframes press-ripple { 0% { transform: scale(0.3); opacity: 0.28; } 100% { transform: scale(1.5); opacity: 0; } }
 /* the skewed buttons (Add exercise, + Set, Next exercise, Finish, Add in the picker, chips, pills): a tint over any colour and a small

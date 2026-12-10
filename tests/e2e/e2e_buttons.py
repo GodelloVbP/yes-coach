@@ -1,5 +1,6 @@
-"""One colour language for buttons: orange with blue letters confirms, white with blue letters goes back or does anything else. Checked on the
-screens people use (not disabled ones). The rest bar's text sits in the middle of the bar."""
+"""One colour language for buttons: orange with blue letters goes on, blue with white letters goes back, white with blue letters does anything
+else. Checked on the screens people use (not disabled ones). The orange ones stand on a hard shadow and slide into it when pressed; a ticked
+set has the shadow too. The rest bar's text sits in the middle of the bar."""
 from harness import *
 
 def seed(be):
@@ -11,13 +12,13 @@ AUDIT = """() => {
   const rgb = (c) => { const e = document.createElement('i'); e.style.color = c; document.body.append(e); const v = getComputedStyle(e).color; e.remove(); return v; };
   const root = getComputedStyle(document.documentElement);
   const v = (n) => rgb(root.getPropertyValue(n).trim());
-  const ok = { bg: [v('--pop'), v('--paper')], fg: [v('--on-pop'), v('--ink')] };
+  const ok = { bg: [v('--pop'), v('--paper'), v('--ink')], fg: [v('--on-pop'), v('--ink'), v('--bg')] };
   const bad = [];
   document.querySelectorAll('.skew, .pk-go').forEach((b) => {
     if (!b.getClientRects().length || b.disabled || b.hasAttribute('disabled')) return;
     if (b.closest('[hidden]')) return;
     const c = getComputedStyle(b);
-    const pair = (c.backgroundColor === ok.bg[0] && c.color === ok.fg[0]) || (c.backgroundColor === ok.bg[1] && c.color === ok.fg[1]);
+    const pair = (c.backgroundColor === ok.bg[0] && c.color === ok.fg[0]) || (c.backgroundColor === ok.bg[1] && c.color === ok.fg[1]) || (b.classList.contains('back') && c.backgroundColor === ok.bg[2] && c.color === ok.fg[2]);
     if (!pair) bad.push((b.id || b.className) + ' "' + b.textContent.trim().slice(0, 24) + '" ' + c.backgroundColor + ' / ' + c.color);
   });
   return bad;
@@ -27,7 +28,17 @@ with browse() as pw:
     be = Backend(); seed(be)
     def sc(page):
         page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000); page.wait_for_timeout(300)
-        check('Train: every button is orange or white', not page.evaluate(AUDIT), page.evaluate(AUDIT))
+        check('Train: every button is orange, blue or white', not page.evaluate(AUDIT), page.evaluate(AUDIT))
+        sh = lambda sel: page.eval_on_selector(sel, 'e => getComputedStyle(e).boxShadow')
+        ink = page.evaluate("() => { const e = document.createElement('i'); e.style.color = 'var(--sh)'; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; }")
+        check('the orange Start stands on a hard blue shadow', sh('#btn-start') == ink + ' 4px 4px 0px 0px', sh('#btn-start'))
+        white = page.locator('.skew:not(.pop):visible').first
+        check('a white button has no shadow', white.evaluate('e => getComputedStyle(e).boxShadow') == 'none', white.evaluate('e => getComputedStyle(e).boxShadow'))
+        box = page.locator('#btn-start').bounding_box()
+        page.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2); page.mouse.down(); page.wait_for_timeout(250)
+        pressed = (sh('#btn-start'), page.eval_on_selector('#btn-start', 'e => getComputedStyle(e).transform'))
+        page.mouse.move(5, 5); page.mouse.up(); page.wait_for_timeout(400)
+        check('pressed, it slides into its shadow', pressed[0].endswith(' 0px 0px 0px 0px') and pressed[1].rstrip(')').split(',')[-1].strip() == '4', pressed)
         page.click('#btn-start'); page.wait_for_selector('#f-bench_1-load', state='visible'); page.wait_for_timeout(400)
         check('workout: every button is orange or white', not page.evaluate(AUDIT), page.evaluate(AUDIT))
         # rest bar: tick a set
@@ -58,6 +69,6 @@ with browse() as pw:
         for tab in ('#tab-plan', '#tab-food', '#tab-progress', '#tab-settings'):
             if page.locator(tab).count():
                 page.click(tab); page.wait_for_timeout(500)
-                check('%s: every button is orange or white' % tab, not page.evaluate(AUDIT), page.evaluate(AUDIT))
+                check('%s: every button is orange, blue or white' % tab, not page.evaluate(AUDIT), page.evaluate(AUDIT))
     session_ok(pw, be, sc2, 'tabs', width=390)
 done()
