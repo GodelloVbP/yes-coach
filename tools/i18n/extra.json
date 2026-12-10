@@ -5046,13 +5046,6 @@
   "fr": "Tu préfères ta propre IA ? Utilise Le modifier avec ton IA sous le programme.",
   "it": "Preferisci la tua AI? Usa Modificalo con la tua AI sotto il piano."
  },
- "Previous week: {0}": {
-  "nl": "Vorige week: {0}",
-  "es": "Semana anterior: {0}",
-  "de": "Vorherige Woche: {0}",
-  "fr": "Semaine précédente : {0}",
-  "it": "Settimana precedente: {0}"
- },
  "Progress charts now show the weights you lifted. The estimated strength chart is one tap away.": {
   "nl": "Voortgangsgrafieken tonen nu de gewichten die je getild hebt. De grafiek met geschatte kracht is één tik verderop.",
   "es": "Los gráficos de progreso ahora muestran los pesos que levantaste. El gráfico de fuerza estimada está a un toque.",
@@ -6011,13 +6004,6 @@
   "de": "Nächstes Gewicht aus deinen letzten Trainings vorschlagen",
   "fr": "Suggérer la prochaine charge d’après tes dernières séances",
   "it": "Suggerisci il prossimo peso in base agli ultimi allenamenti"
- },
- "Switch back": {
-  "nl": "Terugzetten",
-  "es": "Recuperarlo",
-  "de": "Zurückholen",
-  "fr": "Rétablir",
-  "it": "Ripristinalo"
  },
  "Tap a bar for workouts.": {
   "nl": "Tik op een balk voor de trainingen.",
@@ -12494,20 +12480,6 @@
   "fr": "Les vidéos d’exercices viennent de YouTube, par son adresse à confidentialité renforcée youtube-nocookie.com. Rien n’est chargé depuis YouTube avant que tu touches Voir comment faire sous un exercice. Le lecteur se charge alors depuis YouTube, qui voit ton adresse IP et des informations sur ton navigateur, et la <a href=\"https://policies.google.com/privacy\">politique de confidentialité</a> de YouTube s’applique. Les vidéos sont d’Andrew Kwong (DeltaBolic).",
   "it": "I video degli esercizi arrivano da YouTube, tramite il suo indirizzo con privacy avanzata youtube-nocookie.com. Da YouTube non si carica nulla finché non tocchi Guarda come si fa sotto un esercizio. Allora il lettore si carica da YouTube, che vede il tuo indirizzo IP e i dati del browser, e si applica l’<a href=\"https://policies.google.com/privacy\">informativa sulla privacy</a> di YouTube. I video sono di Andrew Kwong (DeltaBolic)."
  },
- "A set counts fully for the muscle it is meant for, and half for a muscle that helps, like your triceps in a chest press.": {
-  "nl": "Een set telt helemaal voor de spier waar hij voor is, en half voor een spier die meehelpt, zoals je triceps bij een chest press.",
-  "es": "Una serie cuenta entera para el músculo al que va dirigida y la mitad para un músculo que ayuda, como el tríceps en un press de pecho.",
-  "de": "Ein Satz zählt voll für den Muskel, für den er gedacht ist, und halb für einen Muskel, der mithilft, wie der Trizeps beim Brustdrücken.",
-  "fr": "Une série compte entière pour le muscle visé, et pour moitié pour un muscle qui aide, comme les triceps au développé à la machine.",
-  "it": "Una serie conta intera per il muscolo a cui è destinata, e metà per un muscolo che aiuta, come i tricipiti in una chest press."
- },
- "Working sets per week for each muscle, and the range to aim for.": {
-  "nl": "Werksets per week per spier, en het bereik om op te mikken.",
-  "es": "Series de trabajo por semana para cada músculo y el rango objetivo.",
-  "de": "Arbeitssätze pro Woche für jeden Muskel und der Zielbereich.",
-  "fr": "Séries de travail par semaine pour chaque muscle, et la fourchette visée.",
-  "it": "Serie allenanti a settimana per ogni muscolo e l'intervallo da puntare."
- },
  "Remove warm-up": {
   "nl": "Opwarmset weg",
   "es": "Quitar calentamiento",
@@ -13165,5 +13137,173 @@
   "de": "Ein Satz zählt als 0,5 Satz für einen Muskel, der hilft. Beispiel: der Trizeps beim Brustdrücken.",
   "fr": "Une série compte pour 0,5 série pour un muscle qui aide. Exemple : les triceps dans un développé poitrine.",
   "it": "Una serie conta come 0,5 serie per un muscolo che aiuta. Esempio: i tricipiti nella chest press."
+ },
+ "Start": {
+  "nl": "Start",
+  "es": "Empezar",
+  "de": "Starten",
+  "fr": "Démarrer",
+  "it": "Inizia"
+ },
+ "Replace with": {
+  "nl": "Vervangen door",
+  "es": "Cambiar por",
+  "de": "Ersetzen durch",
+  "fr": "Remplacer par",
+  "it": "Sostituisci con"
+ },
+ "Choose a workout": {
+  "nl": "Kies een training",
+  "es": "Elige un entrenamiento",
+  "de": "Training wählen",
+  "fr": "Choisis une séance",
+  "it": "Scegli un allenamento"
+ },
+ "{0} replaces {1} on {2} {3}.": {
+  "nl": "{0} vervangt {1} op {2} {3}.",
+  "es": "{0} sustituye a {1} el {2} {3}.",
+  "de": "{0} ersetzt {1} am {2} {3}.",
+  "fr": "{0} remplace {1} le {2} {3}.",
+  "it": "{0} sostituisce {1} il {2} {3}."
+ },
+ "{0} replaces {1} on {2} {3}. {1} is next in your order.": {
+  "nl": "{0} vervangt {1} op {2} {3}. {1} is de volgende in je volgorde.",
+  "es": "{0} sustituye a {1} el {2} {3}. {1} es el siguiente en tu orden.",
+  "de": "{0} ersetzt {1} am {2} {3}. {1} ist als Nächstes in deiner Reihenfolge dran.",
+  "fr": "{0} remplace {1} le {2} {3}. {1} est le suivant dans ton ordre.",
+  "it": "{0} sostituisce {1} il {2} {3}. {1} è il prossimo nel tuo ordine."
+ },
+ "Your week was changed": {
+  "nl": "Je week is aangepast",
+  "es": "Tu semana ha cambiado",
+  "de": "Deine Woche wurde geändert",
+  "fr": "Ta semaine a été modifiée",
+  "it": "La tua settimana è stata cambiata"
+ },
+ "Before": {
+  "nl": "Eerst",
+  "es": "Antes",
+  "de": "Vorher",
+  "fr": "Avant",
+  "it": "Prima"
+ },
+ "Now": {
+  "nl": "Nu",
+  "es": "Ahora",
+  "de": "Jetzt",
+  "fr": "Maintenant",
+  "it": "Ora"
+ },
+ "Go back to the old week": {
+  "nl": "Terug naar de oude week",
+  "es": "Volver a la semana anterior",
+  "de": "Zurück zur alten Woche",
+  "fr": "Revenir à l'ancienne semaine",
+  "it": "Torna alla vecchia settimana"
+ },
+ "Keep the new week": {
+  "nl": "Nieuwe week houden",
+  "es": "Mantener la semana nueva",
+  "de": "Neue Woche behalten",
+  "fr": "Garder la nouvelle semaine",
+  "it": "Tieni la nuova settimana"
+ },
+ "Your old week is back.": {
+  "nl": "Je oude week is terug.",
+  "es": "Tu semana anterior ha vuelto.",
+  "de": "Deine alte Woche ist zurück.",
+  "fr": "Ton ancienne semaine est de retour.",
+  "it": "La tua vecchia settimana è tornata."
+ },
+ "The new week stays.": {
+  "nl": "De nieuwe week blijft.",
+  "es": "La semana nueva se queda.",
+  "de": "Die neue Woche bleibt.",
+  "fr": "La nouvelle semaine reste.",
+  "it": "La nuova settimana resta."
+ },
+ "Each training day on its own weekday.": {
+  "nl": "Elke trainingsdag op een eigen weekdag.",
+  "es": "Cada día de entrenamiento en su propio día de la semana.",
+  "de": "Jeder Trainingstag an einem eigenen Wochentag.",
+  "fr": "Chaque séance sur son propre jour de la semaine.",
+  "it": "Ogni giorno di allenamento nel suo giorno della settimana."
+ },
+ "{0}, in this order: {1}.": {
+  "nl": "{0}, in deze volgorde: {1}.",
+  "es": "{0}, en este orden: {1}.",
+  "de": "{0}, in dieser Reihenfolge: {1}.",
+  "fr": "{0}, dans cet ordre : {1}.",
+  "it": "{0}, in questo ordine: {1}."
+ },
+ "Every day": {
+  "nl": "Elke dag",
+  "es": "Todos los días",
+  "de": "Jeden Tag",
+  "fr": "Tous les jours",
+  "it": "Ogni giorno"
+ },
+ "The table shows the number of working sets each week for each muscle in your plan.": {
+  "nl": "De tabel toont het aantal werksets per week voor elke spier in je plan.",
+  "es": "La tabla muestra el número de series efectivas por semana para cada músculo de tu plan.",
+  "de": "Die Tabelle zeigt die Zahl der Arbeitssätze pro Woche für jeden Muskel in deinem Plan.",
+  "fr": "Le tableau montre le nombre de séries de travail par semaine pour chaque muscle de ton plan.",
+  "it": "La tabella mostra il numero di serie allenanti a settimana per ogni muscolo del tuo piano."
+ },
+ "Sets per muscle in your plan": {
+  "nl": "Sets per spier in je plan",
+  "es": "Series por músculo en tu plan",
+  "de": "Sätze pro Muskel in deinem Plan",
+  "fr": "Séries par muscle dans ton plan",
+  "it": "Serie per muscolo nel tuo piano"
+ },
+ "{0} workouts a week on {1}": {
+  "nl": "{0} trainingen per week op {1}",
+  "es": "{0} entrenamientos por semana el {1}",
+  "de": "{0} Trainings pro Woche am {1}",
+  "fr": "{0} séances par semaine le {1}",
+  "it": "{0} allenamenti a settimana il {1}"
+ },
+ "{0} workouts a week, any day": {
+  "nl": "{0} trainingen per week, op elke dag",
+  "es": "{0} entrenamientos por semana, cualquier día",
+  "de": "{0} Trainings pro Woche, an jedem Tag",
+  "fr": "{0} séances par semaine, n'importe quel jour",
+  "it": "{0} allenamenti a settimana, in qualsiasi giorno"
+ },
+ "Replace a day, and a clearer week note": {
+  "nl": "Een dag vervangen, en een duidelijkere weekmelding",
+  "es": "Cambiar un día, y un aviso de semana más claro",
+  "de": "Einen Tag ersetzen, und ein klarerer Wochenhinweis",
+  "fr": "Remplacer un jour, et un avis de semaine plus clair",
+  "it": "Sostituire un giorno, e un avviso della settimana più chiaro"
+ },
+ "On a planned day in the week, Replace with puts a different workout on that day. In a rolling order, the workout it replaces comes next.": {
+  "nl": "Op een geplande dag in de week zet Vervangen door een andere training op die dag. In een doorlopende volgorde komt de vervangen training daarna.",
+  "es": "En un día planificado de la semana, Cambiar por pone otro entrenamiento ese día. En un orden rotativo, el entrenamiento cambiado va después.",
+  "de": "An einem geplanten Tag der Woche setzt Ersetzen durch ein anderes Training auf diesen Tag. In einer fortlaufenden Reihenfolge kommt das ersetzte Training als Nächstes.",
+  "fr": "Un jour prévu de la semaine, Remplacer par met une autre séance ce jour-là. Dans un ordre tournant, la séance remplacée vient ensuite.",
+  "it": "In un giorno pianificato della settimana, Sostituisci con mette un altro allenamento quel giorno. In un ordine a rotazione, l'allenamento sostituito viene dopo."
+ },
+ "If the plan maker or your AI changed your week, Plan shows the week before and the week now. Go back to the old week, or keep the new week.": {
+  "nl": "Als de planmaker of je AI je week heeft aangepast, toont Plan de week van eerst en de week van nu. Ga terug naar de oude week, of houd de nieuwe week.",
+  "es": "Si el creador de planes o tu IA cambió tu semana, Plan muestra la semana de antes y la de ahora. Vuelve a la semana anterior o mantén la nueva.",
+  "de": "Wenn der Planer oder deine KI deine Woche geändert hat, zeigt Plan die Woche vorher und jetzt. Geh zurück zur alten Woche oder behalte die neue.",
+  "fr": "Si le créateur de plan ou ton IA a modifié ta semaine, Plan montre la semaine d'avant et celle de maintenant. Reviens à l'ancienne semaine ou garde la nouvelle.",
+  "it": "Se il creatore del piano o la tua IA ha cambiato la tua settimana, Piano mostra la settimana di prima e quella di ora. Torna alla vecchia settimana o tieni la nuova."
+ },
+ "The Start button shows the name of the workout on one line.": {
+  "nl": "De Start-knop toont de naam van de training op één regel.",
+  "es": "El botón Empezar muestra el nombre del entrenamiento en una línea.",
+  "de": "Die Start-Taste zeigt den Namen des Trainings in einer Zeile.",
+  "fr": "Le bouton Démarrer affiche le nom de la séance sur une ligne.",
+  "it": "Il pulsante Inizia mostra il nome dell'allenamento su una riga."
+ },
+ "The plan check shows sets per muscle in the same table as Progress.": {
+  "nl": "De plancheck toont sets per spier in dezelfde tabel als Voortgang.",
+  "es": "La revisión del plan muestra las series por músculo en la misma tabla que Progreso.",
+  "de": "Der Plancheck zeigt Sätze pro Muskel in derselben Tabelle wie Fortschritt.",
+  "fr": "La vérification du plan montre les séries par muscle dans le même tableau que Progrès.",
+  "it": "Il controllo del piano mostra le serie per muscolo nella stessa tabella di Progressi."
  }
 }

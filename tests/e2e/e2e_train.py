@@ -27,7 +27,7 @@ with browse() as pw:
         check('planned days are marked', planned(page, T) and planned(page, N) and not planned(page, FREE))
         check('a block says what is on it', 'Planned: Push day' in (blk(page, T).get_attribute('aria-label') or ''), blk(page, T).get_attribute('aria-label'))
         blk(page, N).click()
-        check('tapping a day shows its sheet', blk(page, N).get_attribute('aria-pressed') == 'true' and 'Legs day' in page.text_content('#wk-sheet') and 'Push day' not in page.text_content('#wk-sheet'))
+        check('tapping a day shows its sheet', blk(page, N).get_attribute('aria-pressed') == 'true' and 'Legs day' in page.text_content('#wk-sheet') and 'Push day' not in page.evaluate("(() => { const c = document.querySelector('#wk-sheet').cloneNode(true); c.querySelectorAll('select').forEach((x) => x.remove()); return c.textContent; })()"))
         # move
         page.select_option('#wk-sheet select', date_at(FREE))
         check('moving puts the day on the new date', until(lambda: planned(page, FREE) and not planned(page, N)))

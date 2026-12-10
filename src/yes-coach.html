@@ -284,6 +284,9 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 .skew.pop { background: var(--pop); border-color: var(--pop); color: var(--on-pop); }
 .skew.small { font-size: var(--t2); padding: 0 0.875rem; }
 .skew.big { width: 100%; min-height: 56px; font-size: var(--t3); }
+.start2 > span { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; line-height: 1.1; }
+.start2 small { font-size: var(--t1); letter-spacing: 0.1em; }
+.start2 b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; }
 .skew[disabled] { opacity: 1; border-color: var(--line); color: var(--ink-soft); background: var(--faint); cursor: not-allowed; }
 .skew.pop[disabled] { background: var(--faint); border-color: var(--line); color: var(--ink-soft); }
 .why { font-size: var(--t2); color: var(--ink-soft); font-weight: 500; }
@@ -641,6 +644,7 @@ td.nowrap { white-space: nowrap; }
 .wk-sheet .wk-acts .wk-start { flex: 1 1 100%; }
 .wk-sheet .wk-acts .wk-remove { flex: 1 1 8rem; }
 .wk-sheet .wk-acts label.wk-mv { flex: 1 1 8rem; }
+.wk-sheet .wk-acts .wk-remove { order: 1; } /* Move to and Replace with side by side, Remove on its own line under them */
 .wk-sheet .note { margin: 0; }
 .wk-sheet label.wk-mv { display: flex; flex-direction: column; gap: 0.125rem; font-size: var(--t2); font-weight: 600; color: var(--ink-soft); }
 .wk-sheet label.wk-mv select { font: inherit; font-weight: 600; color: var(--ink); background: transparent; border: 0; border-bottom: 2px solid var(--ctl); min-height: 44px; }
@@ -829,11 +833,6 @@ body.typing .restbar { display: none; }
 .mus-t .mus-dn { font-weight: 800; margin-right: 0.25rem; }
 .mus-t .mus-rng { color: var(--ink-soft); }
 .mus-about .note p { margin: 0 0 0.375rem; }
-.pc-mus { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.25rem 1rem; }
-.pc-mus li { display: flex; justify-content: space-between; gap: 0.5rem; }
-.pc-mus li b { font-variant-numeric: tabular-nums; }
-.pc-mus li.low b { color: var(--warn); }
-.pc-mus .note { opacity: 0.7; white-space: nowrap; }
 .ex-effort { display: flex; flex-direction: column; gap: 0.375rem; padding: 0.625rem 0.75rem; background: var(--faint); margin-top: 0.5rem; }
 .ex-effort .eff-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .ex-effort button.eff { min-height: 2.75rem; padding: 0 1rem; cursor: pointer; }
@@ -1090,6 +1089,11 @@ body.fin-open { overflow: hidden; }
 .pw-mode-note { margin-top: -0.25rem; }
 .pw-set > .lab { margin-top: 0.5rem; }
 .pw-note { padding: 0.5rem 0.75rem; background: var(--faint); border-left: 3px solid var(--ctl); font-weight: 500; }
+.wk-was { display: flex; flex-direction: column; gap: 0.5rem; padding-block: 0.75rem; }
+.wk-was dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 0.75rem; margin: 0; }
+.wk-was dt { font-family: var(--f-head); font-size: var(--t1); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); padding-top: 0.2em; }
+.wk-was dd { margin: 0; }
+.wk-was-acts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .pw-board { display: flex; flex-direction: column; border-top: 2px solid var(--ink); }
 .pw-card { padding: 0.75rem 0 0.875rem 0.75rem; border-bottom: 1px solid var(--line); border-left: 4px solid var(--g, var(--ink)); display: flex; flex-direction: column; gap: 0.375rem; min-width: 0; }
 .pw-chead { display: flex; align-items: baseline; gap: 0.625rem; flex-wrap: wrap; }
@@ -1734,11 +1738,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
           </section>
           <section class="p-sec blk" aria-labelledby="h-mus" id="p-mus-sec" hidden>
             <div class="p-head"><h2 id="h-mus">Sets per muscle</h2></div>
-            <table class="mus-t" id="p-mus" aria-labelledby="h-mus">
-              <thead><tr><th scope="col">Muscle</th><th scope="col" class="num">Sets each week</th><th scope="col" class="num">Range</th></tr></thead>
-              <tbody></tbody>
-            </table>
-            <details class="p-more mus-about" id="mus-about"><summary>About this table</summary><div class="note" id="mus-note"></div></details>
+            <div id="p-mus-box"></div>
           </section>
           <details class="p-sec blk p-log" id="p-log">
             <summary class="p-head"><h2 id="h-log">Workout log</h2><span class="p-count" id="log-count"></span><span class="p-caret" aria-hidden="true"></span></summary>
@@ -2580,6 +2580,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   [$('#mark'), $('#mark2')].forEach((m) => m.addEventListener('click', () => { setView('home'); window.scrollTo({ top: 0 }); }));
   // ---- Home: the logo, how many people use Yes Coach!, and what changed lately (newest first)
   const CHANGELOG = [
+    ['10 Dec 2026', "Replace a day, and a clearer week note", ["On a planned day in the week, Replace with puts a different workout on that day. In a rolling order, the workout it replaces comes next.", "If the plan maker or your AI changed your week, Plan shows the week before and the week now. Go back to the old week, or keep the new week.", "The Start button shows the name of the workout on one line.", "The plan check shows sets per muscle in the same table as Progress."]],
     ['10 Dec 2026', "A calmer workout card", ["Last time's numbers sit in the LAST column, with the date in its header. Tap a LAST cell to put those numbers in that set.", "Step, Turn suggestion off, Fill from last and the switches to minutes or pin are in the card's … menu, with Move and Remove.", "The − and + under the sets say which set they change and its weight.", "While you rest, one bar at the bottom holds the timer and Next. Next turns orange once the exercise is done."]],
     ['5 Dec 2026', "One warm-up set", ["+ Warm-up now adds one set: half your working weight for 8 reps, at least the empty bar. If an earlier exercise today already worked the same muscles, there is no warm-up."]],
     ['5 Dec 2026', "Exercise videos", ["47 exercises now have a short video on how to do them, from Andrew Kwong's YouTube channel DeltaBolic. In a workout open How to do it, or tap the exercise on Exercises, then tap Watch how to do it.", "Nothing is loaded from YouTube until you tap. The video then plays from youtube-nocookie.com, and YouTube's privacy policy applies to it."]],
@@ -3375,7 +3376,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       const last = lastOfDay(tplId);
       box.append(h('div', 't-head', t.name));
       box.append(h('p', 'note', [t.focus || '', plural((t.items || []).length, 'exercise'), last ? 'Last done ' + isoDow(last.date) + ' ' + dm(last.date) : 'first time'].filter(Boolean).join(' · ')));
-      const go = btn('skew pop big', 'Start ' + t.name);
+      const go = startBtn('skew pop big', t.name);
       go.id = 'btn-start';
       go.addEventListener('click', () => openSession(today(), tplId));
       box.append(go);
@@ -3386,11 +3387,21 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     if (coming) box.append(h('p', 'note next-up', 'Next: ' + S.templates[coming.tpl].name + ', ' + isoDow(coming.date)));
     const nx = nextTemplate();
     if (nx) {
-      const go = btn('skew big', 'Start ' + S.templates[nx].name);
+      const go = startBtn('skew big', S.templates[nx].name);
       go.id = 'btn-start';
       go.addEventListener('click', () => openSession(today(), nx));
       box.append(go);
     }
+  };
+  // Start and the day's name as two lines: a small Start on top, the name on one line under it (a long name is cut with …)
+  const startBtn = (cls, name) => {
+    const b = h('button', cls + ' start2');
+    b.type = 'button';
+    const s = h('span');
+    s.append(h('small', '', 'Start'), ' ', h('b', '', name));
+    b.append(s);
+    b.setAttribute('aria-label', 'Start ' + name);
+    return b;
   };
   // The one place a week doc ({week, moves, adds}) is written: the screen updates at once, writes go one after another.
   let weekBusy = Promise.resolve();
@@ -6678,8 +6689,8 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   const drawMuscles = () => {
     const PC = window.YC_PLANCHECK;
     const sec = $('#p-mus-sec');
-    const list = $('#p-mus tbody');
-    list.replaceChildren();
+    const box = $('#p-mus-box');
+    box.replaceChildren();
     const from = rangeFrom();
     const total = {};
     let first = '';
@@ -6699,25 +6710,43 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     if (!have.length) return;
     // a week is counted from the first logged week when that is later than the start of the period, as the headline counts do
     const weeks = Math.max(1, (dayNum(today()) - dayNum(first > from ? first : from || first)) / 7);
-    // in Simplified Technical English (STE100): short sentences, one fact each
-    $('#mus-note').replaceChildren(...['The table shows the mean number of working sets each week for each muscle.', 'The numbers are for ' + rangeWord() + '.',
-      'The Range column shows the recommended number of sets each week.', 'A red number with ↓ is less than the recommended range.',
-      'A set counts as 1 set for the muscle that the exercise trains.', 'A set counts as 0.5 set for a muscle that helps. Example: the triceps in a chest press.'].map((t) => h('p', '', t)));
     const p = profile();
     const band = PC.bandsFor(p.experience, p.goal);
-    have.sort((a, b) => total[b] - total[a]).forEach((k) => {
-      const per = Math.round((total[k] / weeks) * 10) / 10;
-      const b = PC.MAJOR.includes(k) ? band.major : band.small;
-      const low = per < b[0];
-      const tr = h('tr', low ? 'low' : per > b[1] * 1.25 ? 'high' : '');
-      const th = h('th', '', PC.MUSCLE_NAME[k]);
+    const rows = have.map((k) => ({ name: PC.MUSCLE_NAME[k], sets: Math.round((total[k] / weeks) * 10) / 10, range: PC.MAJOR.includes(k) ? band.major : band.small }));
+    box.append(...musTable(rows, ['The table shows the mean number of working sets each week for each muscle.', 'The numbers are for ' + rangeWord() + '.'], { table: 'p-mus', about: 'mus-about', note: 'mus-note', label: 'h-mus' }));
+  };
+  // Sets per muscle, the same on Progress (what you did) and in the Plan check (what your plan holds): a table, most sets first,
+  // every other row tinted, the numbers lined up; a low number is red with an arrow (and words for a screen reader). Under it,
+  // folded shut, what the table means in Simplified Technical English (STE100): the caller's own first lines, then the shared ones.
+  const musTable = (rows, intro, ids = {}) => {
+    const table = h('table', 'mus-t');
+    if (ids.table) table.id = ids.table;
+    if (ids.label) table.setAttribute('aria-labelledby', ids.label);
+    const hr = h('tr');
+    [['Muscle', ''], ['Sets each week', 'num'], ['Range', 'num']].forEach(([t, c]) => { const th = h('th', c, t); th.scope = 'col'; hr.append(th); });
+    const head = h('thead');
+    head.append(hr);
+    const body = h('tbody');
+    rows.slice().sort((a, b) => b.sets - a.sets).forEach((r) => {
+      const low = r.sets < r.range[0];
+      const tr = h('tr', low ? 'low' : r.sets > r.range[1] * 1.25 ? 'high' : '');
+      const th = h('th', '', r.name);
       th.scope = 'row';
       const v = h('td', 'num');
       if (low) v.append(h('span', 'mus-dn', '↓'), h('span', 'sr-only', 'Below the range: '));
-      v.append(h('b', '', num(per)));
-      tr.append(th, v, h('td', 'num mus-rng', b[0] + '–' + b[1]));
-      list.append(tr);
+      v.append(h('b', '', num(r.sets)));
+      tr.append(th, v, h('td', 'num mus-rng', r.range[0] + '–' + r.range[1]));
+      body.append(tr);
     });
+    table.append(head, body);
+    const about = h('details', 'p-more mus-about');
+    if (ids.about) about.id = ids.about;
+    const note = h('div', 'note');
+    if (ids.note) note.id = ids.note;
+    note.append(...intro.concat(['The Range column shows the recommended number of sets each week.', 'A red number with ↓ is less than the recommended range.',
+      'A set counts as 1 set for the muscle that the exercise trains.', 'A set counts as 0.5 set for a muscle that helps. Example: the triceps in a chest press.']).map((t) => h('p', '', t)));
+    about.append(h('summary', '', 'About this table'), note);
+    return [table, about];
   };
   // the body-part tabs follow your log: a tab appears once you train that body part (cable crunches bring Core)
   let tabKey = '';
@@ -10490,6 +10519,12 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       dates.filter((x) => x !== d).forEach((x) => sel.append(Object.assign(h('option', '', isoDow(x) + ' ' + dm(x)), { value: x })));
       sel.addEventListener('change', () => { if (sel.value) saveMove(ws, pl.key, sel.value); });
       const mv = h('label', 'wk-mv'); mv.append(h('span', '', 'Move to'), sel);
+      // Replace with: another training day on this date; the one it replaces is off this week (in a rolling order it simply comes next)
+      const rsel = h('select');
+      rsel.append(Object.assign(h('option', '', 'Choose a workout'), { value: '' }));
+      templatesSorted().filter((x) => x.id !== pl.tpl).forEach((x) => rsel.append(Object.assign(h('option', '', x.name), { value: x.id })));
+      rsel.addEventListener('change', () => { if (rsel.value) replaceDay(ws, d, pl, rsel.value); });
+      const rp = h('label', 'wk-mv wk-replace'); rp.append(h('span', '', 'Replace with'), rsel);
       const rm = btn('skew wk-remove', 'Remove workout');
       rm.addEventListener('click', () => {
         box.classList.add('confirm');
@@ -10507,8 +10542,8 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
         box.go.focus();
       });
       // today's undone workout already has its Start on the card at the top
-      if (onCard) acts.append(mv, rm); else acts.append(start, mv, rm);
-      box.replaceChildren(h('div', 'wk-name', t.name), h('p', 'note', [t.focus || '', (t.items || []).length + ' exercises'].filter(Boolean).join(' · ')), acts);
+      if (onCard) acts.append(mv, rp, rm); else acts.append(start, mv, rp, rm);
+      box.replaceChildren(h('div', 'wk-name', t.name), h('p', 'note', [t.focus || '', (t.items || []).length + ((t.items || []).length === 1 ? ' exercise' : ' exercises')].filter(Boolean).join(' · ')), acts);
     };
     show();
     return box;
@@ -10694,6 +10729,25 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   };
   $('#mo-prev').addEventListener('click', () => stepMonth(-1));
   $('#mo-next').addEventListener('click', () => stepMonth(1));
+  const replaceDay = (ws, d, pl, tplId) => {
+    const before = clone(S.weeks[ws] || {});
+    const wk = clone(S.weeks[ws] || {});
+    const moves = wk.moves || {};
+    const adds = wk.adds || {};
+    const sc = activeSchedule();
+    const rolls = !!(sc && sc.mode === 'rotation' && sc.rotation.includes(tplId));
+    adds[d] = (adds[d] || []).concat(tplId);
+    // a rolling day the new one takes the place of moves along in the order by itself; any other is off this week
+    const along = rolls && pl.rolling;
+    if (!along) moves[pl.key] = 'skip';
+    saveWeek(ws, { moves, adds });
+    renderWeek();
+    const was = S.templates[pl.tpl].name;
+    showToast(S.templates[tplId].name + ' replaces ' + was + ' on ' + isoDow(d) + ' ' + dm(d) + '.' + (pl.rolling ? ' ' + was + ' is next in your order.' : ''), () => {
+      saveWeek(ws, { moves: before.moves || {}, adds: before.adds || {} });
+      renderWeek();
+    });
+  };
   const saveMove = (ws, key, to) => {
     const wk = clone(S.weeks[ws] || {});
     wk.moves = wk.moves || {};
@@ -10766,7 +10820,29 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     if (sc.mode === 'fixed') return 'Same every week: ' + WEEKDAYS.filter((w) => sc.week && nm(sc.week[w])).map((w) => w + ' ' + nm(sc.week[w])).join(', ') + '.';
     return 'Repeats on ' + (sc.days || []).join(', ') + ': ' + (sc.rotation || []).map(nm).filter(Boolean).join(' → ') + '.';
   };
-  const sameSchedule = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
+  // a week in a few words for the "Your week was changed" note: which days, then the workouts (in order for a rolling week)
+  const weekWords = (sc, tpls = S.templates) => {
+    const nm = (id) => (tpls[id] ? tpls[id].name : null);
+    if (!sc || !sc.enabled) return 'Each training day on its own weekday.';
+    if (sc.mode === 'fixed') {
+      // each weekday in its own span, so the screen translation finds it
+      const out = h('span');
+      WEEKDAYS.filter((w) => sc.week && nm(sc.week[w])).forEach((w, i, all) => out.append(h('b', '', w), ' ' + nm(sc.week[w]) + (i < all.length - 1 ? ', ' : '.')));
+      return out;
+    }
+    const days = WEEKDAYS.filter((w) => (sc.days || []).includes(w));
+    const n = perWeekOf(sc);
+    const when = n && n < days.length ? (days.length === 7 ? n + ' workouts a week, any day' : n + ' workouts a week on ' + days.join(', ')) : days.length === 7 ? 'Every day' : days.join(', ');
+    return when + ', in this order: ' + (sc.rotation || []).map(nm).filter(Boolean).join(', ') + '.';
+  };
+  // the same week for the person: saves merge into the stored schedule, so a fixed week can still carry an old order's days; compare what the mode uses
+  const schedKey = (sc) => {
+    if (!sc || !sc.enabled) return 'off';
+    if (sc.mode === 'fixed') return 'fixed ' + WEEKDAYS.map((w) => (sc.week && sc.week[w]) || '').join(',');
+    const days = WEEKDAYS.filter((w) => (sc.days || []).includes(w));
+    return 'rotation ' + days.join(',') + ' ' + Math.min(perWeekOf(sc) || days.length, days.length) + ' ' + (sc.rotation || []).join(',');
+  };
+  const sameSchedule = (a, b) => schedKey(a) === schedKey(b);
 
   // ------------------------------------------------------------------ schedule maker
   // ------------------------------------------------------------------ calendar file (.ics): works with Apple, Google and Outlook calendars
@@ -11283,16 +11359,11 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     mus.setAttribute('aria-expanded', String(!!S.planCheckMus));
     card.append(mus);
     if (S.planCheckMus) {
-      card.append(h('p', 'note', 'Working sets per week for each muscle, and the range to aim for.'), h('p', 'note', 'A set counts fully for the muscle it is meant for, and half for a muscle that helps, like your triceps in a chest press.'));
-      const ul = h('ul', 'pc-mus');
-      PC.MAJOR.concat(PC.SMALL).forEach((m) => {
-        const b = PC.MAJOR.includes(m) ? r.bands.major : r.bands.small;
-        const n = r.weekly[m].sets;
-        const li = h('li', n < b[0] ? 'low' : n > b[1] * 1.25 ? 'high' : '');
-        li.append(h('span', '', PC.MUSCLE_NAME[m]), h('b', '', String(n)), h('span', 'note', b[0] + '–' + b[1]));
-        ul.append(li);
-      });
-      card.append(ul);
+      const rows = PC.MAJOR.concat(PC.SMALL).map((m) => ({ name: PC.MUSCLE_NAME[m], sets: r.weekly[m].sets, range: PC.MAJOR.includes(m) ? r.bands.major : r.bands.small }));
+      const [tb, about] = musTable(rows, ['The table shows the number of working sets each week for each muscle in your plan.']);
+      tb.classList.add('pc-mus');
+      tb.setAttribute('aria-label', 'Sets per muscle in your plan');
+      card.append(tb, about);
     }
     // only for what is plainly wrong: a missing movement or days far too long
     const errs = r.findings.filter((f) => f.level === 'error');
@@ -11475,11 +11546,25 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     if (ck) box.append(ck);
     const prev = S.root && S.root.schedule_before;
     const cur = S.root && S.root.schedule;
+    // after the plan maker or a connected AI changed your week: what it was, what it is, and a way back. Keep it closes the note.
     if (prev && !sameSchedule(prev, cur)) {
-      const back = h('div', 'pw-note');
-      back.append(h('span', '', 'Previous week: ' + scheduleSummary(prev) + ' '), plainBtn('textbtn', 'Switch back', null, () => {
-        saveRoot({ schedule: prev }).then(() => { showToast('Your previous week is back.', () => { saveRoot({ schedule: cur }); renderEditor(); }); renderEditor(); }).catch(() => showToast('Not saved. Check your connection.', null));
-      }));
+      const back = h('div', 'pw-note wk-was');
+      back.id = 'wk-was';
+      back.append(h('b', '', 'Your week was changed'));
+      const dl = h('dl');
+      const dd = (x) => { const e = h('dd'); e.append(x); return e; };
+      dl.append(h('dt', '', 'Before'), dd(weekWords(prev)), h('dt', '', 'Now'), dd(weekWords(cur)));
+      const acts = h('div', 'wk-was-acts');
+      const undo = btn('skew small', 'Go back to the old week');
+      undo.addEventListener('click', () => {
+        saveRoot({ schedule: prev, schedule_before: null }).then(() => { showToast('Your old week is back.', () => { saveRoot({ schedule: cur, schedule_before: prev }); renderEditor(); }); renderEditor(); }).catch(() => showToast('Not saved. Check your connection.', null));
+      });
+      const keep = btn('skew small', 'Keep the new week');
+      keep.addEventListener('click', () => {
+        saveRoot({ schedule_before: null }).then(() => { showToast('The new week stays.', () => { saveRoot({ schedule_before: prev }); renderEditor(); }); renderEditor(); }).catch(() => showToast('Not saved. Check your connection.', null));
+      });
+      acts.append(undo, keep);
+      back.append(dl, acts);
       box.append(back);
     }
   };
