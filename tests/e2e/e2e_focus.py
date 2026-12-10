@@ -25,10 +25,11 @@ with browse() as pw:
         log_set(page, 'bench_1', 62, 8)
         check('ticking updates the chip count', until(lambda: '1/3' in chips.nth(0).inner_text()), chips.nth(0).inner_text())
         check('it stays on the same exercise', vis(page, '#f-bench_1-load') and not vis(page, '#f-row_1-load'))
-        check('rest bar sits above the Next bar', until(lambda: page.evaluate("(() => { const r = document.querySelector('#restbar').getBoundingClientRect(), f = document.querySelector('#focusbar').getBoundingClientRect(); return !document.querySelector('#restbar').hidden && r.bottom <= f.top + 1; })()")))
+        check('resting: one bar, the rest bar takes the Next bar\'s place and ends in Next', until(lambda: page.evaluate("(() => { const r = document.querySelector('#restbar'), f = document.querySelector('#focusbar'), n = document.querySelector('#rest-next'); return !r.hidden && !!r.getClientRects().length && !f.getClientRects().length && !!n.getClientRects().length && Math.abs(r.getBoundingClientRect().bottom - innerHeight) <= 1; })()")))
         # a typed, unticked value survives switching away and back
         page.fill('#f-bench_2-reps', '7'); page.fill('#f-bench_2-load', '62.5')
-        page.click('#focus-next')
+        page.evaluate('document.activeElement.blur()') # the keyboard goes down, the bar comes back
+        page.click('#rest-next')
         check('Next shows the next exercise', vis(page, '#f-row_1-load') and not vis(page, '#f-bench_2-load'))
         check('the chip follows', chips.nth(1).get_attribute('aria-current') == 'true')
         page.click('.fchip >> nth=0')

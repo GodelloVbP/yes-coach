@@ -65,6 +65,6 @@ with browse() as pw:
         check('with the bar back, the list ends above it', page.evaluate(PK)['listBottom'] <= page.evaluate(PK)['barTop'] + 1, page.evaluate(PK))
         page.evaluate("() => document.querySelector('#rest-skip').click()"); page.wait_for_timeout(600)
         g = page.evaluate(PK)
-        check('skipping the rest: the list grows into the room', not g['resting'] and g['h'] > h1, (h1, g))
+        check('skipping the rest: the workout bar takes the rest bar\'s place and the list fits above it again', not g['resting'] and g['listBottom'] <= g['barTop'] + 1 and g['barTop'] - g['listBottom'] <= 24, (h1, g))
     session_ok(pw, be, sc4, 'skip', width=390)
 done()

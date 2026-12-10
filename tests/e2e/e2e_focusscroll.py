@@ -23,7 +23,7 @@ with browse() as pw:
             log_set(page, 'bench_%d' % n, 60, 8)
         check('eight sets ticked', until(lambda: '8/10' in page.locator('.fchip >> nth=0').inner_text()), page.locator('.fchip >> nth=0').inner_text())
 
-        page.click('#focus-next')
+        page.click("#rest-next:visible, #focus-next:visible")
         check('Next shows the next exercise', until(lambda: vis(page, '#f-row_1-load') and not vis(page, '#f-bench_9-load')))
         check('moving forward: the card slides in from the right', dx(page, '#f-row_1-load') == '28px', dx(page, '#f-row_1-load'))
         check('the card plays the entrance animation', page.evaluate("document.querySelector('#f-row_1-load').closest('.ex').classList.contains('enter')"))
@@ -34,7 +34,7 @@ with browse() as pw:
         check('the page scrolls down to the first open set', until(lambda: scroll_settled(page) and in_view(page, '.set:has(#f-bench_9-load)'), 8), page.evaluate('scrollY'))
         check('and not all the way down', page.evaluate('scrollY') > 0)
 
-        page.click('#focus-next')
+        page.click("#rest-next:visible, #focus-next:visible")
         check('the next exercise starts at the top again', until(lambda: scroll_settled(page) and page.evaluate('scrollY') == 0 and vis(page, '#f-row_1-load')))
         check('no horizontal overflow', page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
     session_ok(pw, be, phone, 'phone', width=390)

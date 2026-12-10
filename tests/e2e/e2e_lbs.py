@@ -66,8 +66,8 @@ with browse() as pw:
         open_day(page)
         check('the suggested weight is in lb: 135 + 5 = 140', page.input_value('#f-row_1-load') == '140', page.input_value('#f-row_1-load'))
         check('the reason says +5 lb', '+5 lb: all 3 sets reached 8 last time' in sug_text(page), sug_text(page))
-        check('the step is 5 lb', 'Step 5 lb' in sug_text(page), sug_text(page))
-        brief = page.inner_text('.ex:not(.off) .ex-brief')
+        check('the step is 5 lb', 'Step 5 lb' in page.text_content('.ex:not(.off) .ex-sug-step'), page.text_content('.ex:not(.off) .ex-sug-step'))
+        brief = page.text_content('.ex:not(.off) .ex-brief') # the Last time line shows with big text; the LAST column has it set by set
         check('last time in lb', '3 × 8 @ 135 lb' in brief, brief)
         check('the target in lb', '140 lb' in brief, brief)
         check('the column says lb', 'LB' in page.inner_text('.ex:not(.off) .set-head').upper(), page.inner_text('.ex:not(.off) .set-head'))
@@ -140,7 +140,7 @@ with browse() as pw:
         page.click('#tab-train')
         reopen(page)
         check('back in kg: 145 lb shows as 65.77 kg', until(lambda: page.input_value('#f-row_1-load') == '65.77'), page.input_value('#f-row_1-load'))
-        check('last time in kg', '61.23 kg' in page.inner_text('.ex:not(.off) .ex-brief'), page.inner_text('.ex:not(.off) .ex-brief'))
+        check('last time in kg', '61.23 kg' in page.text_content('.ex:not(.off) .ex-brief'), page.text_content('.ex:not(.off) .ex-brief'))
         page.wait_for_timeout(600)
         after = (doc(be, 'yc/sessions/' + TODAY) or {}).get('sets') or {}
         check('switching changed no stored set', after == stored_before, (after, stored_before))
@@ -174,7 +174,7 @@ with browse() as pw:
     be = Backend(); seed(be, unit='lb', row_kg=60)
     def s6(page):
         page.goto(BASE); open_day(page)
-        check('last time stays the conversion of 60 kg', '3 × 8 @ 132.3 lb' in page.inner_text('.ex:not(.off) .ex-brief'), page.inner_text('.ex:not(.off) .ex-brief'))
+        check('last time stays the conversion of 60 kg', '3 × 8 @ 132.3 lb' in page.text_content('.ex:not(.off) .ex-brief'), page.text_content('.ex:not(.off) .ex-brief'))
         v = page.input_value('#f-row_1-load')
         check('the step up is a multiple of 5 lb (140)', v == '140' and float(v) % 5 == 0, v)
         tick(page, 'row_1')

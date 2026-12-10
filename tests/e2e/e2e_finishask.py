@@ -14,7 +14,7 @@ with browse() as pw:
     be = Backend(); seed(be)
     def s1(page):
         start(page)
-        fin = page.locator('#focus-finish')
+        fin = page.locator(".sess-foot .fin-row .skew:visible, #focus-finish:visible").first # resting: the footer's Finish, as the workout bar steps aside
         fin.click()
         check('the question comes up', until(lambda: page.locator('.fin-ask').is_visible()))
         tx = page.locator('.fin-ask').inner_text()
@@ -45,14 +45,14 @@ with browse() as pw:
         start(page)
         for i in (2, 3):
             page.fill('#f-bench_%d-reps' % i, '10'); tick(page, 'bench_%d' % i); page.wait_for_timeout(250)
-        page.locator('#focus-finish').click(); page.wait_for_selector('.fin-ask')
+        page.locator(".sess-foot .fin-row .skew:visible, #focus-finish:visible").first.click(); page.wait_for_selector('.fin-ask')
         tx = page.locator('.fin-ask').inner_text()
         check('all sets done: no "not done yet" line', 'not done yet' not in tx, tx)
     session_ok(pw, be, s3, 'all done', width=390)
 
     be = Backend(); seed(be)
     def s4(page):
-        start(page); page.locator('#focus-finish').click(); page.wait_for_selector('.fin-ask')
+        start(page); page.locator(".sess-foot .fin-row .skew:visible, #focus-finish:visible").first.click(); page.wait_for_selector('.fin-ask')
         tx = page.locator('.fin-ask').inner_text()
         low = tx.lower()
         check('Dutch: translated', 'weet je zeker dat je klaar bent met je training?' in low and 'ja, afronden' in low and 'doorgaan' in low and '2 sets zijn nog niet klaar' in low, tx)

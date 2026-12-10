@@ -65,8 +65,8 @@ with browse() as pw:
     be = Backend(); seed(be)
     def targets(page):
         start_workout(page, button='text=Start Push day', ready='#sess-chips', settle=400)
-        r = page.evaluate("(() => { const b = document.querySelector('#sb-date').getBoundingClientRect(); const i = document.querySelector('#f-bench_1-reps').getBoundingClientRect(); return [b.height, i.width, i.height]; })()")
-        check('S-08: the workout date chip is 44 px high', r[0] >= 44, r)
+        r = page.evaluate("(() => { const c = document.querySelector('#sb-date'); c.hidden = false; const b = c.getBoundingClientRect(); const i = document.querySelector('#f-bench_1-reps').getBoundingClientRect(); return [b.height, i.width, i.height]; })()")
+        check('S-08: the workout date chip (shown for another day than today) is 44 px high', r[0] >= 44, r)
         check('S-08: the reps number is 44 px wide', r[1] >= 44 and r[2] >= 44, r)
         # T-06: one note entry per exercise, and both notes stay reachable
         ex = page.locator('.ex').first

@@ -63,7 +63,9 @@ with browse() as pw:
         start_workout(page)
         for n in (1, 2, 3): log_set(page, 'bench_%d' % n, 62.5, 8); page.wait_for_timeout(250)
         card = page.locator('.ex:not(.off)').first
-        check('all sets ticked: Why and Step stay on the card', until(lambda: card.locator('.ex-sug-step').is_visible()), card.inner_text())
+        check('all sets ticked: Why stays on the card', until(lambda: card.locator('.ex-sug-why').is_visible()), card.inner_text())
+        card.locator('.ex-menu-btn').click()
+        check('and Step stays in its menu', until(lambda: card.locator('.ex-sug-step').is_visible()), card.locator('.ex-menu').inner_text())
     session_ok(pw, be, s5, 'all ticked', width=390)
     no_outside_requests()
 done()

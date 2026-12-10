@@ -17,7 +17,7 @@ with browse() as pw:
         check('the bar is a button', page.evaluate("document.querySelector('#rest-go').tagName") == 'BUTTON')
 
         # 1. from another exercise
-        page.click('#focus-next')
+        page.click("#rest-next:visible, #focus-next:visible")
         check('moved on to the next exercise', vis(page, '#f-row_1-load') and not vis(page, '#f-bench_2-load'))
         page.click('#rest-go')
         check('tapping the timer returns to the exercise it was for', until(lambda: vis(page, '#f-bench_2-load') and not vis(page, '#f-row_1-load')))

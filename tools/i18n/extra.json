@@ -13025,5 +13025,75 @@
   "fr": "Une estimation du maximum que tu pourrais soulever une fois, à partir de ta meilleure série de chaque séance.",
   "es": "Una estimación de lo máximo que podrías levantar una vez, a partir de tu mejor serie de cada entrenamiento.",
   "it": "Una stima del massimo che potresti sollevare una volta, dalla tua serie migliore di ogni allenamento."
+ },
+ "Set {0} · {1}": {
+  "nl": "Set {0} · {1}",
+  "es": "Serie {0} · {1}",
+  "de": "Satz {0} · {1}",
+  "fr": "Série {0} · {1}",
+  "it": "Serie {0} · {1}"
+ },
+ "Set {0}": {
+  "nl": "Set {0}",
+  "es": "Serie {0}",
+  "de": "Satz {0}",
+  "fr": "Série {0}",
+  "it": "Serie {0}"
+ },
+ "All sets done": {
+  "nl": "Alle sets klaar",
+  "es": "Todas las series hechas",
+  "de": "Alle Sätze erledigt",
+  "fr": "Toutes les séries faites",
+  "it": "Tutte le serie fatte"
+ },
+ "Use last time for set {0}: {1}": {
+  "nl": "Vorige keer gebruiken voor set {0}: {1}",
+  "es": "Usar la última vez en la serie {0}: {1}",
+  "de": "Letztes Mal für Satz {0} übernehmen: {1}",
+  "fr": "Reprendre la dernière fois pour la série {0} : {1}",
+  "it": "Usa l'ultima volta per la serie {0}: {1}"
+ },
+ "Set {0}: nothing last time": {
+  "nl": "Set {0}: vorige keer niets",
+  "es": "Serie {0}: nada la última vez",
+  "de": "Satz {0}: letztes Mal nichts",
+  "fr": "Série {0} : rien la dernière fois",
+  "it": "Serie {0}: niente l'ultima volta"
+ },
+ "A calmer workout card": {
+  "nl": "Een rustigere oefeningkaart",
+  "es": "Una tarjeta de ejercicio más tranquila",
+  "de": "Eine ruhigere Übungskarte",
+  "fr": "Une carte d'exercice plus calme",
+  "it": "Una scheda dell'esercizio più ordinata"
+ },
+ "Last time's numbers sit in the LAST column, with the date in its header. Tap a LAST cell to put those numbers in that set.": {
+  "nl": "De getallen van vorige keer staan in de kolom LAATSTE, met de datum erboven. Tik op een cel in die kolom om die getallen in die set te zetten.",
+  "es": "Los números de la última vez están en la columna ÚLTIMA, con la fecha en su cabecera. Toca una celda de esa columna para poner esos números en esa serie.",
+  "de": "Die Werte vom letzten Mal stehen in der Spalte ZULETZT, mit dem Datum darüber. Tippe auf eine Zelle dieser Spalte, um die Werte in diesen Satz zu übernehmen.",
+  "fr": "Les chiffres de la dernière fois sont dans la colonne DERNIER, avec la date en tête. Touche une case de cette colonne pour mettre ces chiffres dans la série.",
+  "it": "I numeri dell'ultima volta sono nella colonna ULTIMA, con la data in alto. Tocca una cella di quella colonna per mettere quei numeri nella serie."
+ },
+ "Step, Turn suggestion off, Fill from last and the switches to minutes or pin are in the card's … menu, with Move and Remove.": {
+  "nl": "Stap, Suggestie uit, Vul in van vorige keer en Wissel naar minuten of Gebruik pin staan in het …-menu van de kaart, bij Omhoog en Van vandaag verwijderen.",
+  "es": "Paso, Quitar sugerencia, Rellenar con lo último y Cambiar a minutos o Usar la clavija están en el menú … de la tarjeta, junto a Subir y Quitar de hoy.",
+  "de": "Schritt, Vorschlag aus, Letzte übernehmen und Auf Minuten wechseln oder Pin verwenden sind im …-Menü der Karte, bei Nach oben und Von heute entfernen.",
+  "fr": "Palier, Sans suggestion, Reprendre la dernière et Passer en minutes ou Utiliser le cran sont dans le menu … de la carte, avec Monter et Retirer d’aujourd’hui.",
+  "it": "Passo, Senza suggerimento, Compila dall'ultima e Passa ai minuti o Usa il pin sono nel menu … della scheda, con Sposta su e Rimuovi da oggi."
+ },
+ "The − and + under the sets say which set they change and its weight.": {
+  "nl": "De − en + onder de sets zeggen welke set ze veranderen en met welk gewicht.",
+  "es": "El − y el + bajo las series dicen qué serie cambian y con qué peso.",
+  "de": "Das − und + unter den Sätzen sagen, welchen Satz sie ändern und mit welchem Gewicht.",
+  "fr": "Le − et le + sous les séries disent quelle série ils changent et avec quelle charge.",
+  "it": "Il − e il + sotto le serie dicono quale serie cambiano e con quale peso."
+ },
+ "While you rest, one bar at the bottom holds the timer and Next. Next turns orange once the exercise is done.": {
+  "nl": "Tijdens het rusten staat onderaan één balk met de timer en Volgende. Volgende wordt oranje zodra de oefening klaar is.",
+  "es": "Mientras descansas, una sola barra abajo tiene el temporizador y Siguiente. Siguiente se vuelve naranja cuando terminas el ejercicio.",
+  "de": "Während der Pause hat eine einzige Leiste unten den Timer und Weiter. Weiter wird orange, sobald die Übung fertig ist.",
+  "fr": "Pendant le repos, une seule barre en bas porte le minuteur et Suivant. Suivant passe à l'orange une fois l'exercice fini.",
+  "it": "Durante il recupero una sola barra in basso ha il timer e Avanti. Avanti diventa arancione appena l'esercizio è finito."
  }
 }
