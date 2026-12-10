@@ -46,7 +46,9 @@ with browse() as pw:
 
     def icons(page):
         page.wait_for_selector('#hm-install', state='visible', timeout=8000); page.click('#hm-install')
-        check('Safari: the steps show the menu, Share, Show more and Add icons', page.locator('#hm-install-panel li .hs-ico svg').count() == 4)
+        check('Safari: each step has a drawing, the button to tap ringed', page.locator('#hm-install-panel li .iosm').count() == 3 and page.locator('#hm-install-panel .iosm-hit').count() == 5)
+        check('the drawings are hidden from screen readers (the step text says it)', page.evaluate("[...document.querySelectorAll('#hm-install-panel .iosm')].every((m) => m.getAttribute('aria-hidden') === 'true')"))
+        check('the drawings fit the phone', page.evaluate("[...document.querySelectorAll('#hm-install-panel .iosm')].every((m) => m.getBoundingClientRect().right <= innerWidth && m.scrollWidth <= m.clientWidth + 1)"))
         page.click('#hm-install')
     session_ok(pw, seeded(), icons, 'icons', width=390, home=True, ua=UA['safari'])
 

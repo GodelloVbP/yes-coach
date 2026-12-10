@@ -13452,5 +13452,33 @@
   "de": "Tippe auf Mehr anzeigen, dann auf Zum Home-Bildschirm. Auf einem älteren iPhone scrolle nach unten zu Zum Home-Bildschirm.",
   "fr": "Touche Afficher plus, puis Sur l’écran d’accueil. Sur un iPhone plus ancien, fais défiler jusqu’à Sur l’écran d’accueil.",
   "it": "Tocca Mostra altro, poi Aggiungi alla schermata Home. Su un iPhone meno recente, scorri in basso fino ad Aggiungi alla schermata Home."
+ },
+ "Share": {
+  "nl": "Deel",
+  "es": "Compartir",
+  "de": "Teilen",
+  "fr": "Partager",
+  "it": "Condividi"
+ },
+ "Add Bookmark": {
+  "nl": "Voeg bladwijzer toe",
+  "es": "Añadir marcador",
+  "de": "Lesezeichen hinzufügen",
+  "fr": "Ajouter un signet",
+  "it": "Aggiungi segnalibro"
+ },
+ "Add to Home Screen": {
+  "nl": "Zet op beginscherm",
+  "es": "Añadir a pantalla de inicio",
+  "de": "Zum Home-Bildschirm",
+  "fr": "Sur l’écran d’accueil",
+  "it": "Aggiungi alla schermata Home"
+ },
+ "Open as Web App": {
+  "nl": "Open als webapp",
+  "es": "Abrir como app web",
+  "de": "Als Web-App öffnen",
+  "fr": "Ouvrir en tant qu’app web",
+  "it": "Apri come app web"
  }
 }
