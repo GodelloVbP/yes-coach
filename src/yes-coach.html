@@ -50,7 +50,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html, body { overscroll-behavior-y: contain; } /* pulling down at the top must not reload the page and lose what you typed */
+html, body { overscroll-behavior: none; } /* pulling down at the top must not reload the page and lose what you typed, and the page and its sticky bars do not bounce past either end */
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: var(--t2); line-height: 1.45; overflow-x: clip; }
 h1, h2, h3, p { margin: 0; }
@@ -211,7 +211,7 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 #session.focus .set.run { gap: 0.375rem; }
 @media (max-width: 63.99rem) {
   .chips-wrap { display: block; position: sticky; top: var(--stick-h, 0px); z-index: 6; background: var(--bg); border-bottom: 1px solid var(--line); }
-  .chips { display: flex; align-items: center; gap: 0.625rem; overflow-x: auto; padding: 0.375rem 1.25rem; scrollbar-width: none; }
+  .chips { display: flex; align-items: center; gap: 0.625rem; overflow-x: auto; overscroll-behavior-x: none; padding: 0.375rem 1.25rem; scrollbar-width: none; }
   .chips .fchip { min-height: 44px; padding: 3px 16px; gap: 0; } /* a lower sticky header on a phone: 44 px still to tap */
   .chips::-webkit-scrollbar { display: none; }
   .chips-wrap.all { position: static; border-bottom: 0; }
@@ -4364,10 +4364,21 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     R.cur = ex;
     paintFocus();
     const it = R.items[ex];
-    if (dir && it && it.el && motion() === 'smooth') enter(it.el, 28 * dir);
-    const c = $('#sess-chips .fchip[aria-current="true"]');
-    if (c && c.scrollIntoView) c.scrollIntoView({ inline: 'center', block: 'nearest' });
+    if (dir && it && it.el && motion() === 'smooth') enter(it.el, 0, 0); // a fade: the card does not move sideways
+    showChip();
     scrollToWork(ex);
+  };
+  // the current chip comes into view only when it is (partly) out of it, and only the chip row scrolls, never the page
+  const showChip = () => {
+    const c = $('#sess-chips .fchip[aria-current="true"]');
+    const row = c && c.parentElement;
+    if (!row || row.scrollWidth <= row.clientWidth + 1) return;
+    const r = row.getBoundingClientRect(), b = c.getBoundingClientRect();
+    const pad = 24;
+    let dx = 0;
+    if (b.left < r.left + pad) dx = b.left - r.left - pad;
+    else if (b.right > r.right - pad) dx = b.right - r.right + pad;
+    if (dx) row.scrollTo({ left: row.scrollLeft + dx, behavior: motion() });
   };
   const paintFocus = () => {
     if (!R || !S.active) return;
@@ -4383,19 +4394,33 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     wrap.classList.toggle('all', !on);
     $('#focus-toggle').textContent = on ? 'All exercises' : 'One at a time';
     $('#focus-toggle').setAttribute('aria-pressed', String(!on));
+    // the chips stay the same buttons while the exercises do: a tick or a switch updates them in place, so the row keeps its scroll
     const chips = wrap.querySelector('.chips');
-    chips.querySelectorAll('.fchip').forEach((c) => c.remove());
-    items.forEach((i) => {
-      const keys = Object.keys(R.sets).filter((k) => R.sets[k].item.ex === i.ex && !isWarmRow(i, k));
-      const d = keys.filter((k) => isDone(storedSet(k))).length;
-      const b = h('button', 'fchip angled' + (keys.length && d === keys.length ? ' is-done' : ''));
-      b.type = 'button';
-      b.dataset.ex = i.ex;
+    let have = [...chips.querySelectorAll('.fchip')];
+    if (have.length !== items.length || have.some((c, k) => c.dataset.ex !== items[k].ex)) {
+      const x = chips.scrollLeft;
+      have.forEach((c) => c.remove());
+      have = items.map((i) => {
+        const b = h('button', 'fchip angled');
+        b.type = 'button';
+        b.dataset.ex = i.ex;
+        b.append(h('span'), h('small'));
+        b.addEventListener('click', () => goExercise(i.ex));
+        chips.insertBefore(b, $('#focus-toggle'));
+        return b;
+      });
+      chips.scrollLeft = x;
+    }
+    items.forEach((i, k) => {
+      const keys = Object.keys(R.sets).filter((key) => R.sets[key].item.ex === i.ex && !isWarmRow(i, key));
+      const d = keys.filter((key) => isDone(storedSet(key))).length;
+      const b = have[k];
+      b.classList.toggle('is-done', keys.length > 0 && d === keys.length);
       b.setAttribute('aria-current', String(i.ex === R.cur));
-      b.append(h('span', '', exName(i.ex)), h('small', '', d + '/' + keys.length));
+      // written only when it changes (the screen translation may have replaced the text since)
+      if (b.dataset.name !== exName(i.ex)) { b.dataset.name = exName(i.ex); b.firstChild.textContent = exName(i.ex); }
+      if (b.dataset.n !== d + '/' + keys.length) { b.dataset.n = d + '/' + keys.length; b.lastChild.textContent = b.dataset.n; }
       b.setAttribute('aria-label', exName(i.ex) + ', ' + d + ' of ' + keys.length + ' sets done');
-      b.addEventListener('click', () => goExercise(i.ex));
-      chips.insertBefore(b, $('#focus-toggle'));
     });
     const bar = $('#focusbar');
     bar.replaceChildren();
