@@ -203,7 +203,9 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 .fchip small { font-family: var(--f-body, inherit); font-size: var(--t1); font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--ink-soft); }
 .fchip[aria-current="true"] { --ang-bg: var(--ink); --ang-bd: var(--ink); color: var(--bg); }
 .fchip[aria-current="true"] small { color: inherit; opacity: 0.85; }
-.fchip.is-done:not([aria-current="true"]) { --ang-bd: var(--ink); }
+/* the colours say where you are: done is orange, where you are is blue, still to come is white */
+.fchip.is-done:not([aria-current="true"]) { --ang-bg: var(--pop); --ang-bd: var(--pop); color: var(--on-pop); }
+.fchip.is-done:not([aria-current="true"]) small { color: inherit; opacity: 0.85; }
 .fchip:focus-visible, .focus-toggle:focus-visible { outline: 3px solid var(--pop); outline-offset: 3px; }
 .focus-toggle { flex: none; display: flex; min-height: 44px; align-items: center; padding: 0 0.5rem; white-space: nowrap; background: none; border: 0; color: var(--ink); font-weight: 700; text-decoration: underline; cursor: pointer; font-size: var(--t2); }
 #session.focus .ex.off { display: none; }
@@ -282,6 +284,7 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 .skew { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; font-size: var(--t3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; border: 2px solid var(--ctl); background: var(--paper); color: var(--ink); padding: 0 1.125rem; transform: skewX(-14deg); cursor: pointer; touch-action: manipulation; }
 .skew > span { display: inline-block; transform: skewX(14deg); }
 .skew.pop { background: var(--pop); border-color: var(--pop); color: var(--on-pop); }
+.skew.back { background: var(--ink); border-color: var(--ink); color: var(--bg); } /* back is blue, go on is orange */
 .skew.small { font-size: var(--t2); padding: 0 0.875rem; }
 .skew.big { width: 100%; min-height: 56px; font-size: var(--t3); }
 .start2 > span { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; line-height: 1.1; }
@@ -1666,7 +1669,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
 
   <div class="view" id="v-news" hidden>
     <section class="in news" aria-labelledby="h-news">
-      <button class="skew small" type="button" id="news-back"><span><span aria-hidden="true">&#8249;</span> More</span></button>
+      <button class="skew small back" type="button" id="news-back"><span><span aria-hidden="true">&#8249;</span> More</span></button>
       <h2 id="h-news">What's new</h2>
       <ol class="changelog" id="changelog"></ol>
     </section>
@@ -2069,7 +2072,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   // a plain button: class, text, an optional screen-reader label and a click handler
   const plainBtn = (cls, text, aria, onClick) => { const b = h('button', cls, text); b.type = 'button'; if (aria) b.setAttribute('aria-label', aria); if (onClick) b.addEventListener('click', onClick); return b; };
   // a section heading with a back link on the right (Schedule maker, Edit day)
-  const barHead = (title, back, onBack) => { const head = h('div', 'bar'); head.append(h('h2', '', title), backBtn(back, onBack)); return head; };
+  const barHead = (title, back, onBack) => { const head = h('div', 'bar'); head.append(h('h2', '', title), backBtn(back, onBack, 'back')); return head; };
   // Open or close a panel and keep its trigger's aria-expanded in step.
   // ---- folding open and shut: the height eases in place of a jump. The state (hidden, open) changes at once, so code that reads
   // it sees the new value; only the look catches up. Nothing moves for people who ask for less motion.
@@ -9999,7 +10002,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
           only.id = 'wz-history';
           fr.append(only);
         }
-        fr.append(backBtn('Back', () => { W.imp = false; if (!W.src) W.src = 'none'; W.file = null; W.rows = null; renderWizard(true); }));
+        fr.append(backBtn('Back', () => { W.imp = false; if (!W.src) W.src = 'none'; W.file = null; W.rows = null; renderWizard(true); }, 'back'));
         if (missing) box.append(h('p', 'why', W.src ? 'Choose your export file first.' : 'Pick the app you come from.'));
         box.append(fr);
         return;
@@ -10036,7 +10039,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       go.addEventListener('click', next);
       const fr = h('div', 'foot-row');
       fr.append(go);
-      if (W.q > 0) fr.append(backBtn('Back', () => { W.q -= 1; renderWizard(true); }));
+      if (W.q > 0) fr.append(backBtn('Back', () => { W.q -= 1; renderWizard(true); }, 'back'));
       box.append(fr);
       if (W.trial) box.append(h('p', 'note', 'No account needed. Your answers stay in this browser.'));
       else if (W.q === 0) {
@@ -10101,7 +10104,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
         wizStep('preview');
       });
       const ur = h('div', 'foot-row');
-      ur.append(use, backBtn('Back', () => wizStep(W.plan ? 'preview' : 'start')));
+      ur.append(use, backBtn('Back', () => wizStep(W.plan ? 'preview' : 'start'), 'back'));
       ans.addEventListener('input', () => { why.textContent = ''; say.hidden = true; });
       box.append(fr, ta, ans, why, say, ur);
       return;
@@ -10112,7 +10115,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       const twice = (W.fails || 0) >= 2 && !W.failed;
       const paste = backBtn('Copy and paste instead', () => { if ((window.YC_WEB || W.adjust || W.chat.length) && !W.failed) { wizStep('manual'); return; } imp.src = W.src; imp.file = W.file; closeWizard(); openSettingFor($('#imp'), 'start'); });
       if (twice) { paste.classList.add('pop'); box.append(h('p', 'note', 'It failed twice. Copy and paste works with any AI chat.')); }
-      fr.append(btn('skew' + (twice ? '' : ' pop'), 'Try again'), backBtn('Back', () => wizStep('start')), paste);
+      fr.append(btn('skew' + (twice ? '' : ' pop'), 'Try again'), backBtn('Back', () => wizStep('start'), 'back'), paste);
       fr.firstChild.addEventListener('click', () => (W.failed === 'save' ? saveAndClose() : W.failed === 'import' ? importOnly() : W.adjust || W.chat.length ? buildPlan() : buildLocal()));
       box.append(fr);
       return;
@@ -10267,7 +10270,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       keep.id = 'wz-keep';
       keep.addEventListener('click', () => { saveTrial(true); if (window.YC_OPEN_AUTH) window.YC_OPEN_AUTH('up'); });
       const fr = h('div', 'foot-row wz-sticky');
-      const again = backBtn('Change my answers', () => wizStep('start'));
+      const again = backBtn('Change my answers', () => wizStep('start'), 'back');
       again.id = 'wz-change';
       fr.append(keep, again);
       const home = plainBtn('textbtn', 'Back to the home page', null, closeTrial);
@@ -10290,7 +10293,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       });
       fr.append(again);
     }
-    fr.append(start, backBtn(W.adjust ? 'Back' : 'Change my answers', () => wizStep('start')));
+    fr.append(start, backBtn(W.adjust ? 'Back' : 'Change my answers', () => wizStep('start'), 'back'));
     box.append(fr);
   };
 
@@ -11130,7 +11133,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
     let step = 'home';
     let draft = null; // the time and length picked before the link exists
     let which = '';
-    const goBack = (to) => backBtn('Go back', () => { calMsg = ''; step = to; paint(); });
+    const goBack = (to) => backBtn('Go back', () => { calMsg = ''; step = to; paint(); }, 'back');
     const text = (t, cls = 'note') => h('p', cls, t);
     const guess = /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) ? 'apple' : /Windows/.test(navigator.userAgent) ? 'outlook' : 'google';
     const ensureFeed = async () => {
