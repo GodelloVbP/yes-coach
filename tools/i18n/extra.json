@@ -13305,5 +13305,145 @@
   "de": "Der Plancheck zeigt Sätze pro Muskel in derselben Tabelle wie Fortschritt.",
   "fr": "La vérification du plan montre les séries par muscle dans le même tableau que Progrès.",
   "it": "Il controllo del piano mostra le serie per muscolo nella stessa tabella di Progressi."
+ },
+ "No, and don't ask me again": {
+  "nl": "Nee, en vraag het niet meer",
+  "es": "No, y no me lo vuelvas a preguntar",
+  "de": "Nein, und nicht mehr fragen",
+  "fr": "Non, et ne plus me demander",
+  "it": "No, e non chiedermelo più"
+ },
+ "If you see Open as Web App, leave it on. Tap Add.": {
+  "nl": "Zie je Open als webapp, laat dat dan aan. Tik op Voeg toe.",
+  "es": "Si ves Abrir como app web, déjalo activado. Toca Añadir.",
+  "de": "Siehst du Als Web-App öffnen, lass es an. Tippe auf Hinzufügen.",
+  "fr": "Si tu vois Ouvrir en tant qu’app web, laisse-le activé. Touche Ajouter.",
+  "it": "Se vedi Apri come app web, lascialo attivo. Tocca Aggiungi."
+ },
+ "Link copied. Paste it in Chrome.": {
+  "nl": "Link gekopieerd. Plak hem in Chrome.",
+  "es": "Enlace copiado. Pégalo en Chrome.",
+  "de": "Link kopiert. Füge ihn in Chrome ein.",
+  "fr": "Lien copié. Colle-le dans Chrome.",
+  "it": "Link copiato. Incollalo in Chrome."
+ },
+ "Link copied. Paste it in Safari.": {
+  "nl": "Link gekopieerd. Plak hem in Safari.",
+  "es": "Enlace copiado. Pégalo en Safari.",
+  "de": "Link kopiert. Füge ihn in Safari ein.",
+  "fr": "Lien copié. Colle-le dans Safari.",
+  "it": "Link copiato. Incollalo in Safari."
+ },
+ "On an iPhone or iPad, Safari puts Yes Coach! on your home screen. Open this page in Safari:": {
+  "nl": "Op een iPhone of iPad zet je Yes Coach! met Safari op je beginscherm. Open deze pagina in Safari:",
+  "es": "En un iPhone o iPad, Safari pone Yes Coach! en tu pantalla de inicio. Abre esta página en Safari:",
+  "de": "Auf einem iPhone oder iPad legt Safari Yes Coach! auf deinen Home-Bildschirm. Öffne diese Seite in Safari:",
+  "fr": "Sur un iPhone ou un iPad, Safari met Yes Coach! sur ton écran d’accueil. Ouvre cette page dans Safari :",
+  "it": "Su iPhone o iPad, Safari mette Yes Coach! nella schermata Home. Apri questa pagina in Safari:"
+ },
+ "Open in Safari": {
+  "nl": "Openen in Safari",
+  "es": "Abrir en Safari",
+  "de": "In Safari öffnen",
+  "fr": "Ouvrir dans Safari",
+  "it": "Apri in Safari"
+ },
+ "Or open the menu of this app and choose Open in Chrome or Open in browser.": {
+  "nl": "Of open het menu van deze app en kies Openen in Chrome of Openen in browser.",
+  "es": "O abre el menú de esta app y elige Abrir en Chrome o Abrir en el navegador.",
+  "de": "Oder öffne das Menü dieser App und wähle In Chrome öffnen oder Im Browser öffnen.",
+  "fr": "Ou ouvre le menu de cette app et choisis Ouvrir dans Chrome ou Ouvrir dans le navigateur.",
+  "it": "Oppure apri il menu di questa app e scegli Apri in Chrome o Apri nel browser."
+ },
+ "Put Yes Coach! on your home screen. It opens full screen and works without signal.": {
+  "nl": "Zet Yes Coach! op je beginscherm. Dan opent hij schermvullend en werkt hij zonder bereik.",
+  "es": "Pon Yes Coach! en tu pantalla de inicio. Se abre a pantalla completa y funciona sin señal.",
+  "de": "Leg Yes Coach! auf deinen Home-Bildschirm. Dann öffnet es im Vollbild und läuft ohne Empfang.",
+  "fr": "Mets Yes Coach! sur ton écran d’accueil. Il s’ouvre en plein écran et marche sans réseau.",
+  "it": "Metti Yes Coach! nella schermata Home. Si apre a schermo intero e funziona senza segnale."
+ },
+ "Put Yes Coach! on your home screen. It opens full screen, works without signal and can tell you when rest is over.": {
+  "nl": "Zet Yes Coach! op je beginscherm. Dan opent hij schermvullend, werkt hij zonder bereik en kan hij je laten weten wanneer de rust voorbij is.",
+  "es": "Pon Yes Coach! en tu pantalla de inicio. Se abre a pantalla completa, funciona sin señal y puede avisarte cuando acaba el descanso.",
+  "de": "Leg Yes Coach! auf deinen Home-Bildschirm. Dann öffnet es im Vollbild, läuft ohne Empfang und kann dir sagen, wann die Pause vorbei ist.",
+  "fr": "Mets Yes Coach! sur ton écran d’accueil. Il s’ouvre en plein écran, marche sans réseau et peut te prévenir quand le repos est fini.",
+  "it": "Metti Yes Coach! nella schermata Home. Si apre a schermo intero, funziona senza segnale e può avvisarti quando il recupero è finito."
+ },
+ "Tap Add page to, then Home screen.": {
+  "nl": "Tik op Pagina toevoegen aan, dan Startscherm.",
+  "es": "Toca Añadir página a y luego Pantalla de inicio.",
+  "de": "Tippe auf Seite hinzufügen zu, dann Startbildschirm.",
+  "fr": "Touche Ajouter la page à, puis Écran d’accueil.",
+  "it": "Tocca Aggiungi pagina a, poi Schermata Home."
+ },
+ "Tap Share. No Share button? Tap ··· first, then Share.": {
+  "nl": "Tik op Deel. Geen Deel-knop? Tik eerst op ···, dan op Deel.",
+  "es": "Toca Compartir. ¿No ves Compartir? Toca primero ··· y luego Compartir.",
+  "de": "Tippe auf Teilen. Kein Teilen-Knopf? Tippe zuerst auf ···, dann auf Teilen.",
+  "fr": "Touche Partager. Pas de bouton Partager ? Touche d’abord ···, puis Partager.",
+  "it": "Tocca Condividi. Non vedi Condividi? Tocca prima ···, poi Condividi."
+ },
+ "Tap the menu (three lines) at the bottom right.": {
+  "nl": "Tik rechtsonder op het menu (drie streepjes).",
+  "es": "Toca el menú (tres rayas) abajo a la derecha.",
+  "de": "Tippe unten rechts auf das Menü (drei Striche).",
+  "fr": "Touche le menu (trois traits) en bas à droite.",
+  "it": "Tocca il menu (tre linee) in basso a destra."
+ },
+ "The browser inside this app cannot put Yes Coach! on your home screen. Open this page in Chrome:": {
+  "nl": "De browser in deze app kan Yes Coach! niet op je beginscherm zetten. Open deze pagina in Chrome:",
+  "es": "El navegador de esta app no puede poner Yes Coach! en tu pantalla de inicio. Abre esta página en Chrome:",
+  "de": "Der Browser in dieser App kann Yes Coach! nicht auf deinen Startbildschirm legen. Öffne diese Seite in Chrome:",
+  "fr": "Le navigateur de cette app ne peut pas mettre Yes Coach! sur ton écran d’accueil. Ouvre cette page dans Chrome :",
+  "it": "Il browser di questa app non può mettere Yes Coach! nella schermata Home. Apri questa pagina in Chrome:"
+ },
+ "Then tap Put on home screen there. In an app such as Instagram or Gmail, you can also open its menu and choose Open in Safari or Open in browser.": {
+  "nl": "Tik daar dan op Op beginscherm zetten. In een app zoals Instagram of Gmail kun je ook het menu openen en Openen in Safari of Openen in browser kiezen.",
+  "es": "Luego toca allí Añadir a pantalla de inicio. En una app como Instagram o Gmail también puedes abrir su menú y elegir Abrir en Safari o Abrir en el navegador.",
+  "de": "Tippe dort dann auf Zum Home-Bildschirm. In einer App wie Instagram oder Gmail kannst du auch ihr Menü öffnen und In Safari öffnen oder Im Browser öffnen wählen.",
+  "fr": "Touche ensuite Mettre sur l’écran d’accueil. Dans une app comme Instagram ou Gmail, tu peux aussi ouvrir son menu et choisir Ouvrir dans Safari ou Ouvrir dans le navigateur.",
+  "it": "Poi tocca lì Aggiungi alla schermata Home. In un’app come Instagram o Gmail puoi anche aprire il suo menu e scegliere Apri in Safari o Apri nel browser."
+ },
+ "You will not be asked again. Put on home screen stays on Home.": {
+  "nl": "Je krijgt deze vraag niet meer. Op beginscherm zetten blijft op Start staan.",
+  "es": "No se te volverá a preguntar. Añadir a pantalla de inicio sigue en Inicio.",
+  "de": "Du wirst nicht mehr gefragt. Zum Home-Bildschirm bleibt auf Start.",
+  "fr": "On ne te le demandera plus. Mettre sur l’écran d’accueil reste sur Accueil.",
+  "it": "Non ti verrà più chiesto. Aggiungi alla schermata Home resta su Home."
+ },
+ "App": {
+  "nl": "App",
+  "es": "App",
+  "de": "App",
+  "fr": "Appli",
+  "it": "App"
+ },
+ "Home screen, step by step": {
+  "nl": "Beginscherm, stap voor stap",
+  "es": "Pantalla de inicio, paso a paso",
+  "de": "Home-Bildschirm, Schritt für Schritt",
+  "fr": "Écran d’accueil, pas à pas",
+  "it": "Schermata Home, passo per passo"
+ },
+ "On a phone in the browser, Train asks once a day to put Yes Coach! on your home screen. Tap Not now, or No, and don't ask me again. Once you open it from the home screen, that kind of phone is not asked again.": {
+  "nl": "Op een telefoon in de browser vraagt Training één keer per dag of je Yes Coach! op je beginscherm wilt zetten. Tik op Niet nu, of Nee, en vraag het niet meer. Open je hem eenmaal vanaf het beginscherm, dan krijgt dat soort telefoon de vraag niet meer.",
+  "es": "En un móvil en el navegador, Entrenar pregunta una vez al día si quieres poner Yes Coach! en tu pantalla de inicio. Toca Ahora no, o No, y no me lo vuelvas a preguntar. Cuando lo abres desde la pantalla de inicio, ese tipo de móvil ya no recibe la pregunta.",
+  "de": "Auf einem Handy im Browser fragt Training einmal am Tag, ob du Yes Coach! auf deinen Home-Bildschirm legen willst. Tippe auf Nicht jetzt oder Nein, und nicht mehr fragen. Sobald du es vom Home-Bildschirm öffnest, wird diese Art Handy nicht mehr gefragt.",
+  "fr": "Sur un téléphone dans le navigateur, Entraînement propose une fois par jour de mettre Yes Coach! sur ton écran d’accueil. Touche Pas maintenant, ou Non, et ne plus me demander. Dès que tu l’ouvres depuis l’écran d’accueil, ce type de téléphone n’est plus sollicité.",
+  "it": "Su un telefono nel browser, Allenamento chiede una volta al giorno di mettere Yes Coach! nella schermata Home. Tocca Non ora, oppure No, e non chiedermelo più. Quando lo apri dalla schermata Home, quel tipo di telefono non riceve più la domanda."
+ },
+ "The steps fit your browser. On an iPhone in Chrome, Firefox or an app such as Instagram, Open in Safari takes you there, because Safari is the sure way.": {
+  "nl": "De stappen passen bij je browser. Op een iPhone in Chrome, Firefox of een app zoals Instagram brengt Openen in Safari je daarheen, want met Safari lukt het zeker.",
+  "es": "Los pasos se adaptan a tu navegador. En un iPhone en Chrome, Firefox o una app como Instagram, Abrir en Safari te lleva allí, porque con Safari funciona seguro.",
+  "de": "Die Schritte passen zu deinem Browser. Auf einem iPhone in Chrome, Firefox oder einer App wie Instagram bringt dich In Safari öffnen dorthin, denn mit Safari klappt es sicher.",
+  "fr": "Les étapes s’adaptent à ton navigateur. Sur un iPhone dans Chrome, Firefox ou une app comme Instagram, Ouvrir dans Safari t’y emmène, car avec Safari ça marche à coup sûr.",
+  "it": "I passaggi si adattano al tuo browser. Su iPhone in Chrome, Firefox o un’app come Instagram, Apri in Safari ti porta lì, perché con Safari funziona di sicuro."
+ },
+ "The start page has an App button at the top.": {
+  "nl": "De startpagina heeft bovenaan een App-knop.",
+  "es": "La página de inicio tiene un botón App arriba.",
+  "de": "Die Startseite hat oben eine App-Taste.",
+  "fr": "La page d’accueil a un bouton Appli en haut.",
+  "it": "La pagina iniziale ha un pulsante App in alto."
  }
 }

@@ -865,6 +865,22 @@ html:has(body.signed-out #v-home:not([hidden])) { scroll-padding-top: 4.5rem; } 
 .hm-bar:not(.stuck) .hm-barcta { position: absolute; visibility: hidden; } /* takes no room in the bar until it shows */
 /* narrow: the stuck bar has room for the logo and the button only; the language is at the top */
 @container hm (max-width: 29.99rem) { .hm-bar.stuck .hm-chip { display: none; } }
+/* Put on home screen in the bar: icon and App (the full words for screen readers); once Build my plan shows on a narrow screen, the icon alone */
+.hm-binst { min-height: 40px; padding-inline: 0.75rem; white-space: nowrap; }
+.hm-binst > span { display: inline-flex; align-items: center; gap: 0.375rem; }
+.hm-binst svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@container hm (max-width: 29.99rem) { .hm-bar.stuck .hm-binst b { display: none; } .hm-bar.stuck .hm-binst { padding-inline: 0.5rem; } }
+.hm-pop.hm-inst-pop { width: min(24rem, 100%); padding: 0.875rem 1rem; border-left-width: 4px; border-left-color: var(--pop); }
+/* the steps show the browser's own buttons: Share, ···, the menu */
+.hs-ico { display: inline-flex; vertical-align: -0.35em; padding: 2px; background: var(--paper); border: 1.5px solid var(--line); border-radius: 6px; }
+.hs-ico svg { width: 1.25em; height: 1.25em; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hs-ico circle { fill: var(--ink); stroke: none; }
+.hs-row { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; }
+.hs-ask { display: flex; flex-direction: column; gap: 0.625rem; border-left: 4px solid var(--pop); margin-bottom: 0.75rem; }
+.hs-ask .hs-ask-t { margin: 0; font-weight: 600; }
+.hs-ask .textbtn { align-self: flex-start; }
+.hs-ask .hm-panel { border-left: 0; padding: 0.25rem 0 0; background: transparent; }
+a.skew { text-decoration: none; }
 @container hm (max-width: 21rem) { .hm .hm-eyebrow { font-size: 0.75rem; letter-spacing: 0.02em; padding-inline: 0.625rem; } } /* the longest line (Italian) stays on one line at 320 px */
 .hm-hero { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr; gap: 2rem; align-items: center; padding-block: 1rem 1.5rem; }
 .hm-hero::before { content: ''; position: absolute; z-index: -1; inset: -2rem -16px 0; background:
@@ -1465,9 +1481,11 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
       <div class="hm-bar">
         <span class="hm-logo" id="hm-logo" aria-hidden="true"></span>
         <div class="hm-barend">
+          <button class="skew small hm-binst" type="button" id="hm-binst" aria-expanded="false" aria-controls="hm-inst-pop" hidden><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 9v6M9 12h6"/></svg><b>App</b><i class="sr-only">Put on home screen</i></span></button>
           <button class="skew pop small hm-barcta hm-login" type="button" data-go="hm-trial" data-short="1" tabindex="-1" aria-hidden="true"><span>Build my plan</span></button>
           <button class="hm-chip" type="button" id="hm-chip" aria-expanded="false" aria-controls="hm-lang-wrap" title="Language" hidden></button>
         </div>
+        <div class="hm-pop hm-panel hm-inst-pop" id="hm-inst-pop" hidden></div>
         <div class="hm-pop" id="hm-lang-wrap" hidden>
           <div id="hm-lang" class="lang-list" role="radiogroup" aria-label="Language"></div>
         </div>
@@ -1669,6 +1687,7 @@ button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is
           </g>
         </svg>
       </div>
+      <div class="hs-ask blk" id="hs-ask" role="region" aria-label="Put on home screen" hidden></div>
       <div class="today blk" id="today-card" aria-live="polite"></div>
       <div class="unfinished" id="unfinished"></div>
       <div class="week blk" id="week">
@@ -2580,6 +2599,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   [$('#mark'), $('#mark2')].forEach((m) => m.addEventListener('click', () => { setView('home'); window.scrollTo({ top: 0 }); }));
   // ---- Home: the logo, how many people use Yes Coach!, and what changed lately (newest first)
   const CHANGELOG = [
+    ['10 Dec 2026', "Home screen, step by step", ["On a phone in the browser, Train asks once a day to put Yes Coach! on your home screen. Tap Not now, or No, and don't ask me again. Once you open it from the home screen, that kind of phone is not asked again.", "The steps fit your browser. On an iPhone in Chrome, Firefox or an app such as Instagram, Open in Safari takes you there, because Safari is the sure way.", "The start page has an App button at the top."]],
     ['10 Dec 2026', "Replace a day, and a clearer week note", ["On a planned day in the week, Replace with puts a different workout on that day. In a rolling order, the workout it replaces comes next.", "If the plan maker or your AI changed your week, Plan shows the week before and the week now. Go back to the old week, or keep the new week.", "The Start button shows the name of the workout on one line.", "The plan check shows sets per muscle in the same table as Progress."]],
     ['10 Dec 2026', "A calmer workout card", ["Last time's numbers sit in the LAST column, with the date in its header. Tap a LAST cell to put those numbers in that set.", "Step, Turn suggestion off, Fill from last and the switches to minutes or pin are in the card's … menu, with Move and Remove.", "The − and + under the sets say which set they change and its weight.", "While you rest, one bar at the bottom holds the timer and Next. Next turns orange once the exercise is done."]],
     ['5 Dec 2026', "One warm-up set", ["+ Warm-up now adds one set: half your working weight for 8 reps, at least the empty bar. If an earlier exercise today already worked the same muscles, there is no warm-up."]],
@@ -3108,40 +3128,111 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
   const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
   window.addEventListener('appinstalled', () => { installEvt = null; paintInstall(); });
+  // ios: Safari. ios-other: another browser or an app's own browser (Instagram, Gmail); Safari is the sure way there.
+  // android-app: an app's own browser on Android, which cannot add to the home screen
+  const IOS_OTHER = /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|YaBrowser|DuckDuckGo|FBAN|FBAV|Instagram|Line\/|Snapchat|LinkedInApp|Twitter|musical_ly|Pinterest/;
   const platform = () => {
     const ua = navigator.userAgent || '';
-    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
-    if (/Android/.test(ua)) return 'android';
+    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return /Safari\//.test(ua) && !IOS_OTHER.test(ua) ? 'ios' : 'ios-other';
+    if (/Android/.test(ua)) return /; wv\)|FBAN|FBAV|Instagram|Line\/|Snapchat/.test(ua) ? 'android-app' : 'android';
     return 'desktop';
   };
-  const paintInstall = () => {
-    const b = $('#hm-install');
-    b.hidden = standalone();
-    if (b.hidden) $('#hm-install-panel').hidden = true;
+  const phoneOS = () => { const p = platform(); return p.startsWith('ios') ? 'ios' : p.startsWith('android') ? 'android' : null; };
+  const ICONS = {
+    share: '<path d="M12 3v11M8 7l4-4 4 4"/><path d="M8.5 10H6v10.5h12V10h-2.5"/>',
+    more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+    add: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8.5v7M8.5 12h7"/>',
+    menu: '<circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/>',
+    lines: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
   };
-  const installButton = async () => {
-    const b = $('#hm-install');
-    const p = $('#hm-install-panel');
-    if (!p.hidden) { p.hidden = true; b.setAttribute('aria-expanded', 'false'); return; }
-    if (installEvt) {
-      const ev = installEvt;
-      installEvt = null;
-      try { await ev.prompt(); const r = await ev.userChoice; if (r && r.outcome === 'accepted') { showToast('Yes Coach! is on your home screen.', null); paintInstall(); return; } } catch (e) { /* show the steps instead */ }
-    }
+  const ico = (name) => { const i = h('span', 'hs-ico'); i.setAttribute('aria-hidden', 'true'); i.innerHTML = '<svg viewBox="0 0 24 24">' + ICONS[name] + '</svg>'; return i; };
+  const stepList = (steps) => { const ol = h('ol'); steps.forEach(([icon, t]) => { const li = h('li'); if (icon) li.append(ico(icon), ' '); li.append(h('span', '', t)); ol.append(li); }); return ol; };
+  // the way out of a browser that cannot do it: open the page in Safari (iOS 17 and later know x-safari-https), or copy the link
+  const openElsewhere = (ios) => {
+    const row = h('div', 'hs-row');
+    const url = location.origin + location.pathname;
+    if (ios) { const a = h('a', 'skew small pop'); a.href = 'x-safari-' + url; a.append(h('span', '', 'Open in Safari')); row.append(a); }
+    const cp = btn('skew small', 'Copy link');
+    cp.addEventListener('click', async () => showToast((await copyText(url)) ? (ios ? 'Link copied. Paste it in Safari.' : 'Link copied. Paste it in Chrome.') : url, null));
+    row.append(cp);
+    return row;
+  };
+  const installGuide = () => {
+    const p = platform();
+    const ua = navigator.userAgent || '';
     const app = h('div', 'hm-app');
     const img = h('img');
     img.src = 'icon-192.png?v=3'; img.alt = ''; img.width = 56; img.height = 56;
     app.append(img, h('b', '', 'Yes Coach!'));
-    const steps = {
-      ios: ['Tap the Share button (the square with an arrow) at the bottom or top of your browser.', 'Scroll down and tap Add to Home Screen.', 'Tap Add.'],
-      android: ['Tap the menu (three dots) at the top right of Chrome.', 'Tap Install app, or Add to Home screen.', 'Tap Install.'],
-      desktop: ['Chrome and Edge: click the install icon at the right end of the address bar, then Install.', 'Safari on a Mac: File, then Add to Dock.'],
-    }[platform()];
-    const ol = h('ol');
-    steps.forEach((t) => ol.append(h('li', '', t)));
-    p.replaceChildren(h('p', '', platform() === 'desktop' ? 'Open Yes Coach! like an app from your dock or desktop:' : 'Add it from your browser, then it opens like an app:'), app, ol);
+    if (p === 'ios-other') return [h('p', '', 'On an iPhone or iPad, Safari puts Yes Coach! on your home screen. Open this page in Safari:'), openElsewhere(true),
+      h('p', 'note', 'Then tap Put on home screen there. In an app such as Instagram or Gmail, you can also open its menu and choose Open in Safari or Open in browser.')];
+    if (p === 'android-app') return [h('p', '', 'The browser inside this app cannot put Yes Coach! on your home screen. Open this page in Chrome:'), openElsewhere(false),
+      h('p', 'note', 'Or open the menu of this app and choose Open in Chrome or Open in browser.')];
+    const steps = p === 'ios' ? [['share', 'Tap Share. No Share button? Tap ··· first, then Share.'], ['add', 'Scroll down and tap Add to Home Screen.'], [null, 'If you see Open as Web App, leave it on. Tap Add.']]
+      : p === 'android' && /SamsungBrowser/.test(ua) ? [['lines', 'Tap the menu (three lines) at the bottom right.'], ['add', 'Tap Add page to, then Home screen.'], [null, 'Tap Add.']]
+      : p === 'android' ? [['menu', 'Tap the menu (three dots) at the top right of Chrome.'], ['add', 'Tap Install app, or Add to Home screen.'], [null, 'Tap Install.']]
+      : [[null, 'Chrome and Edge: click the install icon at the right end of the address bar, then Install.'], [null, 'Safari on a Mac: File, then Add to Dock.']];
+    return [h('p', '', p === 'desktop' ? 'Open Yes Coach! like an app from your dock or desktop:' : 'Add it from your browser, then it opens like an app:'), app, stepList(steps)];
+  };
+  // one tap where the browser offers it (Chrome, Edge, Samsung Internet), otherwise the steps for this browser in the panel
+  const runInstall = async (b, p) => {
+    if (!p.hidden) { p.hidden = true; b.setAttribute('aria-expanded', 'false'); return; }
+    if (installEvt) {
+      const ev = installEvt;
+      installEvt = null;
+      try { await ev.prompt(); const r = await ev.userChoice; if (r && r.outcome === 'accepted') { showToast('Yes Coach! is on your home screen.', null); paintInstall(); paintAsk(); return; } } catch (e) { /* show the steps instead */ }
+    }
+    p.replaceChildren(...installGuide());
     p.hidden = false;
     b.setAttribute('aria-expanded', 'true');
+  };
+  const paintInstall = () => {
+    const on = standalone();
+    [['#hm-install', '#hm-install-panel'], ['#hm-binst', '#hm-inst-pop']].forEach(([b, p]) => { $(b).hidden = on; if (on) $(p).hidden = true; });
+  };
+  const installButton = () => runInstall($('#hm-install'), $('#hm-install-panel'));
+  $('#hm-binst').addEventListener('click', () => { popLang(false); runInstall($('#hm-binst'), $('#hm-inst-pop')); });
+  document.addEventListener('click', (e) => { if (!$('#hm-inst-pop').hidden && !e.target.closest('.hm-bar')) { $('#hm-inst-pop').hidden = true; $('#hm-binst').setAttribute('aria-expanded', 'false'); } });
+  // Train asks on a phone, at most once a day, until it is on the home screen of that kind of phone (remembered on the account the first
+  // time the app opens from there, as a browser cannot tell) or the person says not to ask again. Never in a workout: it sits above the week.
+  let askShown = false;
+  const paintAsk = () => {
+    const box = $('#hs-ask');
+    if (!box) return;
+    const os = phoneOS();
+    const r = S.root || {};
+    if (os && standalone()) {
+      box.hidden = true;
+      if (S.rootRef && !(r.home_screen && r.home_screen[os])) saveRoot({ home_screen: { [os]: today() } }).catch(() => {});
+      return;
+    }
+    const show = !!os && !!S.rootRef && r.install_ask !== 'never' && !(r.home_screen && r.home_screen[os]) && (askShown || local.get('yc-hs-ask') !== today());
+    box.hidden = !show;
+    if (!show) return;
+    if (!askShown) { askShown = true; local.set('yc-hs-ask', today()); }
+    if (box.childElementCount) return;
+    box.append(h('p', 'hs-ask-t', os === 'ios' ? 'Put Yes Coach! on your home screen. It opens full screen, works without signal and can tell you when rest is over.' : 'Put Yes Coach! on your home screen. It opens full screen and works without signal.'));
+    const panel = h('div', 'hm-panel');
+    panel.id = 'hs-ask-panel';
+    panel.hidden = true;
+    const go = btn('skew pop small', 'Put on home screen');
+    go.id = 'hs-ask-go';
+    go.setAttribute('aria-expanded', 'false');
+    go.setAttribute('aria-controls', 'hs-ask-panel');
+    go.addEventListener('click', () => runInstall(go, panel));
+    const later = btn('skew small', 'Not now');
+    later.id = 'hs-ask-later';
+    later.addEventListener('click', () => { askShown = false; box.hidden = true; });
+    const never = plainBtn('textbtn', 'No, and don\'t ask me again', null, () => {
+      askShown = false;
+      box.hidden = true;
+      saveRoot({ install_ask: 'never' }).then(() => showToast('You will not be asked again. Put on home screen stays on Home.', () => { saveRoot({ install_ask: null }); askShown = true; paintAsk(); }))
+        .catch(() => showToast('Not saved. Check your connection.', null));
+    });
+    never.id = 'hs-ask-never';
+    const acts = h('div', 'hs-row');
+    acts.append(go, later);
+    box.append(acts, panel, never);
   };
   $('#hm-install').addEventListener('click', installButton);
   $('#hm-claude').addEventListener('click', claudeButton);
@@ -5930,6 +6021,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       $('#session').hidden = true;
       $('#pickday').hidden = false;
       renderPicker();
+      paintAsk();
       renderWeek();
       // no training days: the card above says so and offers the way forward, so the empty week and month stay out of sight
       const noDays = !templatesSorted().length;
