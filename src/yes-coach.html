@@ -444,6 +444,7 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 .wstep-pair { grid-column: 4 / -1; display: flex; gap: 0.375rem; max-width: 12rem; }
 .wstep .skew { flex: 1 1 0; min-width: 44px; padding: 0 0.5rem; white-space: nowrap; border-color: var(--line); font-size: var(--t2); }
 .ex-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; min-height: 44px; }
+.ex-actions .ex-less { min-width: 2.75rem; padding: 0 0.5rem; } /* 44 px to tap */
 .icon { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 0.5rem; border: 2px solid transparent; background: none; color: var(--ink); cursor: pointer; font-size: var(--t3); font-weight: 700; }
 .icon:hover { border-color: var(--line); }
 .icon:disabled { color: var(--line); cursor: default; border-color: transparent; }
@@ -4970,7 +4971,8 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l05":"XZg28DIf1oc","l08":"TzPB7pq_gRc","
       paintSession();
       enter(row);
     });
-    const less = plainBtn('icon boxed', '−', 'Remove the last set of ' + ex.name, () => removeLastSet(item));
+    const less = btn('skew small ex-less', '−', 'Remove the last set of ' + ex.name); // slanted like its neighbours, so the gaps between them run parallel
+    less.addEventListener('click', () => removeLastSet(item));
     // one entry for both kinds of note; it asks which (this workout only, or every workout)
     const noteBtn = btn('skew small ex-note-btn', '+ Note', 'Note about ' + ex.name);
     noteBtn.setAttribute('aria-expanded', 'false');
