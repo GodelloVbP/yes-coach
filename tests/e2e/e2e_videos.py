@@ -89,4 +89,18 @@ with browse() as pw:
         check('German: the title is translated', until(lambda: (page.locator('#how-lp iframe').get_attribute('title') or '').startswith('Übungsvideo')), page.locator('#how-lp iframe').get_attribute('title'))
     session_ok(pw, be, s3, 'German', width=390, lang='de')
     no_outside_requests()
+
+# ---- the list: every id points at a library exercise, the app and tools/deltabolic-videos.json agree, and the common lifts are in it
+import json as _json, re as _re, os as _os
+_repo = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..')
+_src = open(_os.path.join(_repo, 'src', 'yes-coach.html'), encoding='utf-8').read()
+_vid = _json.loads(_re.search(r'^const LIB_VIDEO = (\{.*\});$', _src, _re.M).group(1))
+_lib = {l['id']: l['name'] for l in _json.loads(_re.search(r'^const LIB = (\[.*\]);$', _src, _re.M).group(1))}
+_tool = _json.load(open(_os.path.join(_repo, 'tools', 'deltabolic-videos.json'), encoding='utf-8'))
+check('every video belongs to a library exercise', all(k in _lib for k in _vid), [k for k in _vid if k not in _lib])
+check('the app and the tools list have the same videos', _vid == {k: v[1] for k, v in _tool.items()})
+check('the tools list names each exercise as the library does', all(_lib[k] == v[0] for k, v in _tool.items()), [(k, v[0], _lib.get(k)) for k, v in _tool.items() if _lib.get(k) != v[0]])
+for _n in ('Barbell bench press', 'Squat', 'Romanian deadlift', 'Seated cable row', 'Face pull', 'Lat pulldown', 'Deadlift'):
+    check('%s has a video' % _n, any(_lib[k] == _n for k in _vid))
+check('no video is used twice', len(set(_vid.values())) == len(_vid))
 done()

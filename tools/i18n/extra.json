@@ -12389,13 +12389,6 @@
   "fr": "Vidéo :",
   "it": "Video:"
  },
- "For 47 exercises": {
-  "nl": "Voor 47 oefeningen",
-  "es": "Para 47 ejercicios",
-  "de": "Für 47 Übungen",
-  "fr": "Pour 47 exercices",
-  "it": "Per 47 esercizi"
- },
  "47 exercises now have a short video on how to do them, from Andrew Kwong's YouTube channel DeltaBolic. In a workout open How to do it, or tap the exercise on Exercises, then tap Watch how to do it.": {
   "nl": "47 oefeningen hebben nu een korte video over hoe je ze doet, van het YouTube-kanaal DeltaBolic van Andrew Kwong. Open in een training Zo voer je het uit, of tik op de oefening bij Oefeningen, en tik dan op Bekijk hoe het moet.",
   "es": "47 ejercicios tienen ahora un vídeo corto sobre cómo hacerlos, del canal de YouTube DeltaBolic de Andrew Kwong. En un entrenamiento abre Cómo se hace, o toca el ejercicio en Ejercicios, y luego toca Ver cómo se hace.",
@@ -13410,5 +13403,26 @@
   "de": "Alles ist kostenlos und ohne Limits: Pausentimer, Scheibenrechner, Gewichtsvorschläge, deine Pläne und dein ganzer Verlauf.",
   "fr": "Tout est gratuit, sans limites : le minuteur de repos, le calcul des disques, les poids suggérés, tes plans et tout ton historique.",
   "it": "Tutto è gratis e senza limiti: timer di recupero, calcolo dei dischi, pesi suggeriti, i tuoi piani e tutta la tua cronologia."
+ },
+ "For 64 exercises": {
+  "nl": "Voor 64 oefeningen",
+  "es": "Para 64 ejercicios",
+  "de": "Für 64 Übungen",
+  "fr": "Pour 64 exercices",
+  "it": "Per 64 esercizi"
+ },
+ "More exercise videos": {
+  "nl": "Meer oefenvideo's",
+  "es": "Más vídeos de ejercicios",
+  "de": "Mehr Übungsvideos",
+  "fr": "Plus de vidéos d'exercices",
+  "it": "Più video degli esercizi"
+ },
+ "17 more exercises have a video, among them bench press, squat, Romanian deadlift, seated cable row, face pull and triceps pushdown. 64 exercises have one now.": {
+  "nl": "17 oefeningen meer hebben een video, waaronder bankdrukken, squat, Roemeense deadlift, zittend kabelroeien, face pull en triceps pushdown. Nu hebben 64 oefeningen er een.",
+  "es": "17 ejercicios más tienen vídeo, entre ellos press de banca, sentadilla, peso muerto rumano, remo en polea sentado, face pull y extensión de tríceps en polea. Ahora 64 ejercicios tienen uno.",
+  "de": "17 weitere Übungen haben ein Video, darunter Bankdrücken, Kniebeuge, Rumänisches Kreuzheben, sitzendes Kabelrudern, Face Pull und Trizepsdrücken am Kabel. Jetzt haben 64 Übungen eins.",
+  "fr": "17 exercices de plus ont une vidéo, dont le développé couché, le squat, le soulevé de terre roumain, le tirage horizontal à la poulie, le face pull et l'extension des triceps à la poulie. 64 exercices en ont une maintenant.",
+  "it": "Altri 17 esercizi hanno un video, tra cui panca piana, squat, stacco rumeno, pulley basso, face pull e pushdown per tricipiti. Ora 64 esercizi ne hanno uno."
  }
 }
