@@ -1,6 +1,7 @@
 """Exercise videos: a library exercise with a DeltaBolic video (and your own exercise linked to one) shows Watch how to do it under
 How to do it in a workout and in the exercise list; one without a video shows no button. Nothing is asked of YouTube before the tap;
-the tap puts in the youtube-nocookie.com player (allowed by the page's policy) with the credit to the channel under it."""
+the tap puts in the youtube-nocookie.com player (allowed by the page's policy) with the credit to the channel under it. The player is
+muted and inline, so music keeps playing, and it is taken out once it is out of sight: How to closed, another exercise, another screen."""
 from harness import *
 
 LP, PU = 'bNmvKpJSWKM', 'g_cCyYK8my4'  # Lat pulldown (l10), Pull-up (l11)
@@ -10,7 +11,7 @@ def seed(be):
     seed_root(be)
     seed_exercise(be, 'lp', 'Lat pulldown', 'Back', library_id='l10')
     seed_exercise(be, 'mine', 'My pull-ups', 'Back', library_id='l11')  # your own name, linked to the library's Pull-up
-    seed_exercise(be, 'chin', 'Chin-up', 'Back', library_id='l12')  # in the library, no video
+    seed_exercise(be, 'chin', 'Assisted dip', 'Chest', library_id='l09')  # in the library, no video (the id 'chin' is only a name here)
     seed_template(be, 'pull', 'Pull day', [item(e, o, 2, '8', TODAY, 90) for o, e in enumerate(('lp', 'mine', 'chin'), 1)], kind='Pull', focus='Back', weekday=WEEKDAY)
 
 def stub(page, reqs):
@@ -58,6 +59,14 @@ with browse() as pw:
         card(page, 1)
         page.click('#how-mine summary'); page.click('#how-mine .ex-video-btn')
         check('the linked own exercise plays the Pull-up video', until(lambda: PU in (page.locator('#how-mine iframe').get_attribute('src') or '')))
+        src = page.locator('#how-mine iframe').get_attribute('src') or ''
+        check('it plays muted and in the page, so the music you train to keeps playing', 'mute=1' in src and 'playsinline=1' in src, src)
+        check('the next exercise stopped the first video: its button is back', page.locator('#how-lp iframe').count() == 0 and page.locator('#how-lp .ex-video-btn').count() == 1)
+        page.click('#how-mine summary')
+        check('closing How to do it stops the video (once it has folded shut)', until(lambda: page.locator('#how-mine iframe').count() == 0 and page.locator('#how-mine .ex-video-btn').count() == 1, 3))
+        page.click('#how-mine summary'); page.click('#how-mine .ex-video-btn'); until(lambda: page.locator('#how-mine iframe').count() == 1)
+        page.click('#sb-back')
+        check('leaving the workout screen stops the video', until(lambda: page.locator('#how-mine iframe').count() == 0, 3), page.locator('#how-mine iframe').count())
     errs = session(pw, be, ALICE, s1, width=390, csp=True); check('no page errors or CSP errors (workout)', not errs, errs)
 
     be = Backend(); seed(be)
@@ -65,8 +74,8 @@ with browse() as pw:
         reqs = []; stub(page, reqs)
         page.wait_for_selector('#tab-exercises', state='attached')
         page.evaluate("document.querySelector('#tab-exercises').click()"); page.wait_for_selector('#xl-list .xl-row', timeout=8000)
-        page.fill('#xl-search', 'chin-up'); page.wait_for_timeout(300)
-        page.locator('#xl-list .xl-row:visible').filter(has=page.locator('.xl-name:text-is("Chin-up")')).click()
+        page.fill('#xl-search', 'assisted dip'); page.wait_for_timeout(300)
+        page.locator('#xl-list .xl-row:visible').filter(has=page.locator('.xl-name:text-is("Assisted dip")')).click()
         check('the list: no button for an exercise without a video', page.locator('.xl-detail:visible').count() == 1 and page.locator('.xl-detail:visible .ex-video-btn').count() == 0)
         page.fill('#xl-search', 'lat pulldown'); page.wait_for_timeout(300)
         page.locator('#xl-list .xl-row:visible').filter(has=page.locator('.xl-name:text-is("Lat pulldown")')).click()
@@ -76,6 +85,8 @@ with browse() as pw:
         b.click()
         check('the list: the player after the tap', until(lambda: LP in (page.locator('.xl-detail:visible iframe').get_attribute('src') or '')))
         check('the list: the credit', page.locator('.xl-detail:visible .ex-video-credit a[href="https://www.youtube.com/@DeltaBolic"]').count() == 1)
+        page.locator('#xl-list .xl-row:visible').filter(has=page.locator('.xl-name:text-is("Lat pulldown")')).click()
+        check('the list: closing the exercise stops the video', until(lambda: page.locator('.xl-detail iframe').count() == 0, 3), page.locator('.xl-detail iframe').count())
     errs = session(pw, be, ALICE, s2, width=1000, csp=True); check('no page errors or CSP errors (exercise list)', not errs, errs)
 
     be = Backend(); seed(be)
@@ -88,5 +99,35 @@ with browse() as pw:
         check('German: the credit is translated', until(lambda: page.inner_text('#how-lp .ex-video-credit').startswith('Video: DeltaBolic')), page.inner_text('#how-lp .ex-video-credit'))
         check('German: the title is translated', until(lambda: (page.locator('#how-lp iframe').get_attribute('title') or '').startswith('Übungsvideo')), page.locator('#how-lp iframe').get_attribute('title'))
     session_ok(pw, be, s3, 'German', width=390, lang='de')
+    be = Backend(); seed_root(be)
+    seed_exercise(be, 'ham', 'Hammer curl', 'Arms', library_id='l31')
+    seed_template(be, 'arms', 'Arm day', [item('ham', 1, 2, '10', TODAY, 60)], kind='Other', focus='Arms', weekday=WEEKDAY)
+    def s4(page):
+        reqs = []; stub(page, reqs)
+        page.click('#tab-train'); page.wait_for_selector('#btn-start', state='visible', timeout=8000); page.click('#btn-start')
+        page.wait_for_selector('#how-ham', state='attached'); page.click('#how-ham summary'); page.click('#how-ham .ex-video-btn')
+        a = page.locator('#how-ham .ex-video-credit a')
+        check('another channel: the credit names it and links to it', until(lambda: a.count() == 1) and a.text_content() == 'Scott Herman Fitness' and a.get_attribute('href') == 'https://www.youtube.com/@ScottHermanFitness', a.text_content() if a.count() else None)
+    session_ok(pw, be, s4, 'other channel', width=390)
     no_outside_requests()
+
+# ---- the list: every id points at a library exercise with a known channel, the app and tools/exercise-videos.json agree,
+# and the common lifts are in it
+import json as _json, re as _re, os as _os
+_repo = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..')
+_src = open(_os.path.join(_repo, 'src', 'yes-coach.html'), encoding='utf-8').read()
+_vid = _json.loads(_re.search(r'^const LIB_VIDEO = (\{.*\});$', _src, _re.M).group(1))
+_lib = {l['id']: l['name'] for l in _json.loads(_re.search(r'^const LIB = (\[.*\]);$', _src, _re.M).group(1))}
+_chan = set(_re.findall(r"^  ([A-Z0-9]{2}): \['", _src[_src.index('const VIDEO_CHANNELS'):_src.index('};', _src.index('const VIDEO_CHANNELS'))], _re.M))
+_tool = _json.load(open(_os.path.join(_repo, 'tools', 'exercise-videos.json'), encoding='utf-8'))
+check('every video belongs to a library exercise', all(k in _lib for k in _vid), [k for k in _vid if k not in _lib])
+check('every video names a channel the credit line knows', all(v[1] in _chan for v in _vid.values()), sorted({v[1] for v in _vid.values()} - _chan))
+check('the app and the tools list have the same videos and channels', _vid == {k: [v[1], v[3]] for k, v in _tool.items()})
+check('the tools list names each exercise as the library does', all(_lib[k] == v[0] for k, v in _tool.items()), [(k, v[0], _lib.get(k)) for k, v in _tool.items() if _lib.get(k) != v[0]])
+for _n in ('Barbell bench press', 'Squat', 'Romanian deadlift', 'Seated cable row', 'Face pull', 'Lat pulldown', 'Deadlift', 'Hammer curl', 'Chin-up', 'Walking lunge', 'Power clean', 'Kettlebell swing'):
+    check('%s has a video' % _n, any(_lib[k] == _n for k in _vid))
+# one video may show two exercises (Chest OR Triceps Dip, Hanging Knee / Leg Raise, Back Extension); no more than that
+_seen = {}
+for _k, _v in _vid.items(): _seen.setdefault(_v[0], []).append(_lib[_k])
+check('a video is shared by at most two exercises', all(len(x) <= 2 for x in _seen.values()), {k: x for k, x in _seen.items() if len(x) > 2})
 done()
