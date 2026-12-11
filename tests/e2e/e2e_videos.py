@@ -11,7 +11,7 @@ def seed(be):
     seed_root(be)
     seed_exercise(be, 'lp', 'Lat pulldown', 'Back', library_id='l10')
     seed_exercise(be, 'mine', 'My pull-ups', 'Back', library_id='l11')  # your own name, linked to the library's Pull-up
-    seed_exercise(be, 'chin', 'Chin-up', 'Back', library_id='l12')  # in the library, no video
+    seed_exercise(be, 'chin', 'Assisted dip', 'Chest', library_id='l09')  # in the library, no video (the id 'chin' is only a name here)
     seed_template(be, 'pull', 'Pull day', [item(e, o, 2, '8', TODAY, 90) for o, e in enumerate(('lp', 'mine', 'chin'), 1)], kind='Pull', focus='Back', weekday=WEEKDAY)
 
 def stub(page, reqs):
@@ -74,8 +74,8 @@ with browse() as pw:
         reqs = []; stub(page, reqs)
         page.wait_for_selector('#tab-exercises', state='attached')
         page.evaluate("document.querySelector('#tab-exercises').click()"); page.wait_for_selector('#xl-list .xl-row', timeout=8000)
-        page.fill('#xl-search', 'chin-up'); page.wait_for_timeout(300)
-        page.locator('#xl-list .xl-row:visible').filter(has=page.locator('.xl-name:text-is("Chin-up")')).click()
+        page.fill('#xl-search', 'assisted dip'); page.wait_for_timeout(300)
+        page.locator('#xl-list .xl-row:visible').filter(has=page.locator('.xl-name:text-is("Assisted dip")')).click()
         check('the list: no button for an exercise without a video', page.locator('.xl-detail:visible').count() == 1 and page.locator('.xl-detail:visible .ex-video-btn').count() == 0)
         page.fill('#xl-search', 'lat pulldown'); page.wait_for_timeout(300)
         page.locator('#xl-list .xl-row:visible').filter(has=page.locator('.xl-name:text-is("Lat pulldown")')).click()
@@ -99,19 +99,35 @@ with browse() as pw:
         check('German: the credit is translated', until(lambda: page.inner_text('#how-lp .ex-video-credit').startswith('Video: DeltaBolic')), page.inner_text('#how-lp .ex-video-credit'))
         check('German: the title is translated', until(lambda: (page.locator('#how-lp iframe').get_attribute('title') or '').startswith('Übungsvideo')), page.locator('#how-lp iframe').get_attribute('title'))
     session_ok(pw, be, s3, 'German', width=390, lang='de')
+    be = Backend(); seed_root(be)
+    seed_exercise(be, 'ham', 'Hammer curl', 'Arms', library_id='l31')
+    seed_template(be, 'arms', 'Arm day', [item('ham', 1, 2, '10', TODAY, 60)], kind='Other', focus='Arms', weekday=WEEKDAY)
+    def s4(page):
+        reqs = []; stub(page, reqs)
+        page.click('#tab-train'); page.wait_for_selector('#btn-start', state='visible', timeout=8000); page.click('#btn-start')
+        page.wait_for_selector('#how-ham', state='attached'); page.click('#how-ham summary'); page.click('#how-ham .ex-video-btn')
+        a = page.locator('#how-ham .ex-video-credit a')
+        check('another channel: the credit names it and links to it', until(lambda: a.count() == 1) and a.text_content() == 'Scott Herman Fitness' and a.get_attribute('href') == 'https://www.youtube.com/@ScottHermanFitness', a.text_content() if a.count() else None)
+    session_ok(pw, be, s4, 'other channel', width=390)
     no_outside_requests()
 
-# ---- the list: every id points at a library exercise, the app and tools/deltabolic-videos.json agree, and the common lifts are in it
+# ---- the list: every id points at a library exercise with a known channel, the app and tools/exercise-videos.json agree,
+# and the common lifts are in it
 import json as _json, re as _re, os as _os
 _repo = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..')
 _src = open(_os.path.join(_repo, 'src', 'yes-coach.html'), encoding='utf-8').read()
 _vid = _json.loads(_re.search(r'^const LIB_VIDEO = (\{.*\});$', _src, _re.M).group(1))
 _lib = {l['id']: l['name'] for l in _json.loads(_re.search(r'^const LIB = (\[.*\]);$', _src, _re.M).group(1))}
-_tool = _json.load(open(_os.path.join(_repo, 'tools', 'deltabolic-videos.json'), encoding='utf-8'))
+_chan = set(_re.findall(r"^  ([A-Z0-9]{2}): \['", _src[_src.index('const VIDEO_CHANNELS'):_src.index('};', _src.index('const VIDEO_CHANNELS'))], _re.M))
+_tool = _json.load(open(_os.path.join(_repo, 'tools', 'exercise-videos.json'), encoding='utf-8'))
 check('every video belongs to a library exercise', all(k in _lib for k in _vid), [k for k in _vid if k not in _lib])
-check('the app and the tools list have the same videos', _vid == {k: v[1] for k, v in _tool.items()})
+check('every video names a channel the credit line knows', all(v[1] in _chan for v in _vid.values()), sorted({v[1] for v in _vid.values()} - _chan))
+check('the app and the tools list have the same videos and channels', _vid == {k: [v[1], v[3]] for k, v in _tool.items()})
 check('the tools list names each exercise as the library does', all(_lib[k] == v[0] for k, v in _tool.items()), [(k, v[0], _lib.get(k)) for k, v in _tool.items() if _lib.get(k) != v[0]])
-for _n in ('Barbell bench press', 'Squat', 'Romanian deadlift', 'Seated cable row', 'Face pull', 'Lat pulldown', 'Deadlift'):
+for _n in ('Barbell bench press', 'Squat', 'Romanian deadlift', 'Seated cable row', 'Face pull', 'Lat pulldown', 'Deadlift', 'Hammer curl', 'Chin-up', 'Walking lunge', 'Power clean', 'Kettlebell swing'):
     check('%s has a video' % _n, any(_lib[k] == _n for k in _vid))
-check('no video is used twice', len(set(_vid.values())) == len(_vid))
+# one video may show two exercises (Chest OR Triceps Dip, Hanging Knee / Leg Raise, Back Extension); no more than that
+_seen = {}
+for _k, _v in _vid.items(): _seen.setdefault(_v[0], []).append(_lib[_k])
+check('a video is shared by at most two exercises', all(len(x) <= 2 for x in _seen.values()), {k: x for k, x in _seen.items() if len(x) > 2})
 done()

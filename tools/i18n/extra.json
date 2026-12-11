@@ -12410,13 +12410,6 @@
   "fr": "Les polices et les graphiques viennent du même site, et il n’y a ni analyse, ni traceur, ni publicité. À part les vidéos d’exercices (ci-dessous), le seul autre site impliqué est Cloudflare Turnstile, une vérification anti-robots qui ne se charge que sur l’écran de connexion (et l’écran où tu approuves une connexion), avant que tu sois connecté. Cloudflare voit ton adresse IP et des informations sur ton navigateur quand elle s’exécute ; une fois connecté, elle n’est pas chargée. Les pages portent une politique de sécurité du contenu qui n’autorise que le code propre de l’appli, sa connexion à la base de données Supabase, sur ces deux écrans Turnstile et, dans l’appli, le lecteur vidéo de YouTube.",
   "it": "Font e grafici sono serviti dallo stesso sito e non ci sono analisi, tracker o pubblicità. A parte i video degli esercizi (sotto), l’unico altro sito coinvolto è Cloudflare Turnstile, un controllo anti-bot che si carica solo nella schermata di accesso (e in quella in cui approvi un collegamento), prima che tu abbia effettuato l’accesso. Cloudflare vede il tuo indirizzo IP e i dati del browser quando funziona; dopo l’accesso non viene caricato. Le pagine hanno una content security policy che consente solo il codice dell’app, il suo collegamento al database Supabase, in quelle due schermate Turnstile e, nell’app, il lettore video di YouTube."
  },
- "Exercise videos come from YouTube, through its privacy-enhanced address youtube-nocookie.com. Nothing is loaded from YouTube until you tap Watch how to do it under an exercise. Then the video player loads from YouTube, which sees your IP address and browser details, and YouTube's own <a href=\"https://policies.google.com/privacy\">privacy policy</a> applies. The videos are made by Andrew Kwong (DeltaBolic).": {
-  "nl": "Oefenvideo’s komen van YouTube, via het privacyvriendelijkere adres youtube-nocookie.com. Er wordt niets van YouTube geladen tot je bij een oefening op Bekijk hoe het moet tikt. Dan laadt de videospeler van YouTube, dat je IP-adres en browsergegevens ziet, en geldt het eigen <a href=\"https://policies.google.com/privacy\">privacybeleid</a> van YouTube. De video’s zijn gemaakt door Andrew Kwong (DeltaBolic).",
-  "es": "Los vídeos de ejercicios vienen de YouTube, a través de su dirección con privacidad mejorada youtube-nocookie.com. No se carga nada de YouTube hasta que tocas Ver cómo se hace en un ejercicio. Entonces el reproductor se carga desde YouTube, que ve tu dirección IP y datos del navegador, y se aplica la propia <a href=\"https://policies.google.com/privacy\">política de privacidad</a> de YouTube. Los vídeos son de Andrew Kwong (DeltaBolic).",
-  "de": "Übungsvideos kommen von YouTube, über die datenschutzfreundlichere Adresse youtube-nocookie.com. Von YouTube wird nichts geladen, bis du bei einer Übung auf Ansehen, wie es geht tippst. Dann lädt der Videoplayer von YouTube, das deine IP-Adresse und Browserdaten sieht, und es gilt die eigene <a href=\"https://policies.google.com/privacy\">Datenschutzerklärung</a> von YouTube. Die Videos stammen von Andrew Kwong (DeltaBolic).",
-  "fr": "Les vidéos d’exercices viennent de YouTube, par son adresse à confidentialité renforcée youtube-nocookie.com. Rien n’est chargé depuis YouTube avant que tu touches Voir comment faire sous un exercice. Le lecteur se charge alors depuis YouTube, qui voit ton adresse IP et des informations sur ton navigateur, et la <a href=\"https://policies.google.com/privacy\">politique de confidentialité</a> de YouTube s’applique. Les vidéos sont d’Andrew Kwong (DeltaBolic).",
-  "it": "I video degli esercizi arrivano da YouTube, tramite il suo indirizzo con privacy avanzata youtube-nocookie.com. Da YouTube non si carica nulla finché non tocchi Guarda come si fa sotto un esercizio. Allora il lettore si carica da YouTube, che vede il tuo indirizzo IP e i dati del browser, e si applica l’<a href=\"https://policies.google.com/privacy\">informativa sulla privacy</a> di YouTube. I video sono di Andrew Kwong (DeltaBolic)."
- },
  "Remove warm-up": {
   "nl": "Opwarmset weg",
   "es": "Quitar calentamiento",
@@ -13404,13 +13397,6 @@
   "fr": "Tout est gratuit, sans limites : le minuteur de repos, le calcul des disques, les poids suggérés, tes plans et tout ton historique.",
   "it": "Tutto è gratis e senza limiti: timer di recupero, calcolo dei dischi, pesi suggeriti, i tuoi piani e tutta la tua cronologia."
  },
- "For 64 exercises": {
-  "nl": "Voor 64 oefeningen",
-  "es": "Para 64 ejercicios",
-  "de": "Für 64 Übungen",
-  "fr": "Pour 64 exercices",
-  "it": "Per 64 esercizi"
- },
  "More exercise videos": {
   "nl": "Meer oefenvideo's",
   "es": "Más vídeos de ejercicios",
@@ -13418,11 +13404,32 @@
   "fr": "Plus de vidéos d'exercices",
   "it": "Più video degli esercizi"
  },
- "17 more exercises have a video, among them bench press, squat, Romanian deadlift, seated cable row, face pull and triceps pushdown. 64 exercises have one now.": {
-  "nl": "17 oefeningen meer hebben een video, waaronder bankdrukken, squat, Roemeense deadlift, zittend kabelroeien, face pull en triceps pushdown. Nu hebben 64 oefeningen er een.",
-  "es": "17 ejercicios más tienen vídeo, entre ellos press de banca, sentadilla, peso muerto rumano, remo en polea sentado, face pull y extensión de tríceps en polea. Ahora 64 ejercicios tienen uno.",
-  "de": "17 weitere Übungen haben ein Video, darunter Bankdrücken, Kniebeuge, Rumänisches Kreuzheben, sitzendes Kabelrudern, Face Pull und Trizepsdrücken am Kabel. Jetzt haben 64 Übungen eins.",
-  "fr": "17 exercices de plus ont une vidéo, dont le développé couché, le squat, le soulevé de terre roumain, le tirage horizontal à la poulie, le face pull et l'extension des triceps à la poulie. 64 exercices en ont une maintenant.",
-  "it": "Altri 17 esercizi hanno un video, tra cui panca piana, squat, stacco rumeno, pulley basso, face pull e pushdown per tricipiti. Ora 64 esercizi ne hanno uno."
+ "For 205 exercises": {
+  "nl": "Voor 205 oefeningen",
+  "es": "Para 205 ejercicios",
+  "de": "Für 205 Übungen",
+  "fr": "Pour 205 exercices",
+  "it": "Per 205 esercizi"
+ },
+ "205 exercises have a how-to video now, up from 47. Besides DeltaBolic they come from Scott Herman Fitness, Catalyst Athletics, MuscleWiki, Bret Contreras, Squat University and E3 Rehab; the channel is named under each video.": {
+  "nl": "205 oefeningen hebben nu een video over hoe je ze doet, eerst waren het er 47. Naast DeltaBolic komen ze van Scott Herman Fitness, Catalyst Athletics, MuscleWiki, Bret Contreras, Squat University en E3 Rehab; het kanaal staat onder elke video.",
+  "es": "205 ejercicios tienen ahora un vídeo de cómo hacerlos; antes eran 47. Además de DeltaBolic, vienen de Scott Herman Fitness, Catalyst Athletics, MuscleWiki, Bret Contreras, Squat University y E3 Rehab; el canal aparece debajo de cada vídeo.",
+  "de": "205 Übungen haben jetzt ein Video, wie man sie ausführt, vorher waren es 47. Neben DeltaBolic kommen sie von Scott Herman Fitness, Catalyst Athletics, MuscleWiki, Bret Contreras, Squat University und E3 Rehab; der Kanal steht unter jedem Video.",
+  "fr": "205 exercices ont maintenant une vidéo explicative, contre 47 avant. En plus de DeltaBolic, elles viennent de Scott Herman Fitness, Catalyst Athletics, MuscleWiki, Bret Contreras, Squat University et E3 Rehab ; la chaîne est indiquée sous chaque vidéo.",
+  "it": "205 esercizi hanno ora un video su come eseguirli, prima erano 47. Oltre a DeltaBolic vengono da Scott Herman Fitness, Catalyst Athletics, MuscleWiki, Bret Contreras, Squat University ed E3 Rehab; il canale è indicato sotto ogni video."
+ },
+ "Videos play muted, so the music you train to keeps playing; tap the speaker in the player for the sound. A video stops when you close How to do it, go to another exercise or leave the screen.": {
+  "nl": "Video’s spelen zonder geluid, zodat je muziek blijft spelen; tik op de luidspreker in de speler voor geluid. Een video stopt als je Zo voer je het uit sluit, naar een andere oefening gaat of het scherm verlaat.",
+  "es": "Los vídeos se reproducen sin sonido, así tu música sigue sonando; toca el altavoz del reproductor para oírlo. Un vídeo se detiene al cerrar Cómo se hace, pasar a otro ejercicio o salir de la pantalla.",
+  "de": "Videos laufen ohne Ton, damit deine Musik weiterspielt; tippe im Player auf den Lautsprecher für den Ton. Ein Video stoppt, wenn du So geht es schließt, zu einer anderen Übung wechselst oder den Bildschirm verlässt.",
+  "fr": "Les vidéos se lancent sans le son, pour que ta musique continue ; touche le haut-parleur du lecteur pour le son. Une vidéo s’arrête quand tu fermes Comment le faire, passes à un autre exercice ou quittes l’écran.",
+  "it": "I video partono senza audio, così la tua musica continua; tocca l’altoparlante nel lettore per l’audio. Un video si ferma quando chiudi Come si fa, passi a un altro esercizio o lasci la schermata."
+ },
+ "Exercise videos come from YouTube, through its privacy-enhanced address youtube-nocookie.com. Nothing is loaded from YouTube until you tap Watch how to do it under an exercise. Then the video player loads from YouTube, which sees your IP address and browser details, and YouTube's own <a href=\"https://policies.google.com/privacy\">privacy policy</a> applies. The videos are made by the YouTube channels named under each video.": {
+  "nl": "Oefenvideo’s komen van YouTube, via het privacyvriendelijkere adres youtube-nocookie.com. Er wordt niets van YouTube geladen tot je bij een oefening op Bekijk hoe het moet tikt. Dan laadt de videospeler van YouTube, dat je IP-adres en browsergegevens ziet, en geldt het eigen <a href=\"https://policies.google.com/privacy\">privacybeleid</a> van YouTube. De video’s zijn gemaakt door de YouTube-kanalen die onder elke video staan.",
+  "es": "Los vídeos de ejercicios vienen de YouTube, a través de su dirección con privacidad mejorada youtube-nocookie.com. No se carga nada de YouTube hasta que tocas Ver cómo se hace en un ejercicio. Entonces el reproductor se carga desde YouTube, que ve tu dirección IP y datos del navegador, y se aplica la propia <a href=\"https://policies.google.com/privacy\">política de privacidad</a> de YouTube. Los vídeos son de los canales de YouTube que aparecen debajo de cada vídeo.",
+  "de": "Übungsvideos kommen von YouTube, über die datenschutzfreundlichere Adresse youtube-nocookie.com. Von YouTube wird nichts geladen, bis du bei einer Übung auf Ansehen, wie es geht tippst. Dann lädt der Videoplayer von YouTube, das deine IP-Adresse und Browserdaten sieht, und es gilt die eigene <a href=\"https://policies.google.com/privacy\">Datenschutzerklärung</a> von YouTube. Die Videos stammen von den YouTube-Kanälen, die unter jedem Video genannt sind.",
+  "fr": "Les vidéos d’exercices viennent de YouTube, par son adresse à confidentialité renforcée youtube-nocookie.com. Rien n’est chargé depuis YouTube avant que tu touches Voir comment faire sous un exercice. Le lecteur se charge alors depuis YouTube, qui voit ton adresse IP et des informations sur ton navigateur, et la <a href=\"https://policies.google.com/privacy\">politique de confidentialité</a> de YouTube s’applique. Les vidéos sont réalisées par les chaînes YouTube indiquées sous chaque vidéo.",
+  "it": "I video degli esercizi arrivano da YouTube, tramite il suo indirizzo con privacy avanzata youtube-nocookie.com. Da YouTube non si carica nulla finché non tocchi Guarda come si fa sotto un esercizio. Allora il lettore si carica da YouTube, che vede il tuo indirizzo IP e i dati del browser, e si applica l’<a href=\"https://policies.google.com/privacy\">informativa sulla privacy</a> di YouTube. I video sono dei canali YouTube indicati sotto ogni video."
  }
 }
