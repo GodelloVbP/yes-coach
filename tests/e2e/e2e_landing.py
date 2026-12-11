@@ -102,7 +102,7 @@ with sync_playwright() as pw:
     ok(pg.evaluate(COLS)[1:] == ['Yes Coach!', 'Strong PRO'] and pg.get_attribute('.hm-vs .seg-b >> nth=1', 'aria-checked') == 'true' and pg.get_attribute('.hm-vs .seg-b >> nth=0', 'aria-checked') == 'false', 'comparison: the buttons switch the app it is set against: %s' % pg.evaluate(COLS))
     ok(pg.evaluate("[...document.querySelectorAll('.hm-cmp .cm-not th[scope=row]')].map(t => t.textContent)").__contains__('Apple Watch app'), 'comparison: says what we do not have yet')
     vrow = pg.evaluate("(() => { const th = [...document.querySelectorAll('.hm-cmp th[scope=row]')].find(t => t.textContent === 'Exercise videos'); const td = th.nextElementSibling; return { not: !!th.closest('.cm-not'), cls: td.className, text: td.textContent }; })()")
-    ok(vrow == {'not': False, 'cls': 'cm-y', 'text': 'For 205 exercises'}, 'comparison: exercise videos are in the main group, for 205 exercises: %s' % vrow)
+    ok(vrow == {'not': False, 'cls': 'cm-y', 'text': 'For 192 exercises'}, 'comparison: exercise videos are in the main group, for 192 exercises: %s' % vrow)
     ok(pg.is_visible('#hm-install') and pg.evaluate("document.querySelector('#hm-install').closest('#hm-why-app') !== null"), 'the home screen button sits in Why not an app')
     pg.locator('#hm-install').scroll_into_view_if_needed(); pg.click('#hm-install'); pg.wait_for_timeout(300)
     ok(pg.is_visible('#hm-install-panel') and pg.locator('#hm-install-panel li').count() >= 2, 'the home screen button shows the steps where the browser cannot install in one tap')
