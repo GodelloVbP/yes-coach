@@ -2595,6 +2595,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l02":"8fXfwG4ftaQ","l03":"mTaiQemkEpU","
     [$('#mark'), $('#mark2')].forEach((m) => { if (v === 'home') m.setAttribute('aria-current', 'page'); else m.removeAttribute('aria-current'); });
     $('#tab-settings').classList.toggle('in-more', v === 'exercises' || v === 'news');
     VIEWS.forEach((x) => { $('#v-' + x).hidden = x !== v; });
+    stopHiddenVideos();
     const cur = $('[data-view][aria-current="page"]');
     $('#menu-cur').textContent = cur ? cur.getAttribute('aria-label') || cur.textContent.trim() : '';
     // every view has one h1 (the page title, for screen readers only); Home has its own
@@ -4404,6 +4405,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l02":"8fXfwG4ftaQ","l03":"mTaiQemkEpU","
     box.classList.toggle('focus', on);
     document.body.classList.toggle('focus-on', on && !!cur && inSessionView());
     items.forEach((i) => { const it = R.items[i.ex]; if (it && it.el) it.el.classList.toggle('off', on && i.ex !== R.cur); });
+    stopHiddenVideos();
     const wrap = $('#sess-chips');
     if (!wrap) return;
     wrap.classList.toggle('all', !on);
@@ -5816,7 +5818,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l02":"8fXfwG4ftaQ","l03":"mTaiQemkEpU","
   };
 
   // ---- session bar actions
-  $('#sb-back').addEventListener('click', () => { hideToast(); S.away = true; closeMenus(); renderTrain(); window.scrollTo({ top: 0 }); });
+  $('#sb-back').addEventListener('click', () => { hideToast(); S.away = true; closeMenus(); renderTrain(); stopHiddenVideos(); window.scrollTo({ top: 0 }); });
   const resumeSession = () => { S.away = false; if (S.view !== 'train') setView('train'); renderTrain(); window.scrollTo({ top: 0 }); };
   $('#resume-btn').addEventListener('click', resumeSession);
   $('#sb-more').addEventListener('click', (ev) => {
@@ -6995,6 +6997,19 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l02":"8fXfwG4ftaQ","l03":"mTaiQemkEpU","
   const libOfEx = (id) => { const e = S.exercises[id]; if (!e) return null; const lid = e.library_id && LIB_BY_ID.has(e.library_id) ? e.library_id : libMatch(e.name); return lid ? LIB_BY_ID.get(lid) : null; };
   // A how-to video for a library exercise (and your own exercise linked to it). Only a button at first: the player comes from
   // YouTube's privacy-enhanced address when you tap it, so nothing is asked of YouTube before then (the front page promises no tracking).
+  // a video stops (its player is taken out) once it is out of sight: How to do it closed, another exercise, another screen
+  // a declaration: setView runs before this line does. A closed <details> hides its inside without taking its size away, hence
+  // checkVisibility, and the closed-details test for browsers without it
+  function stopHiddenVideos() {
+    document.querySelectorAll('.ex-video').forEach((box) => {
+      const fr = box.querySelector('iframe');
+      if (!fr || !box.stop) return;
+      const shut = box.closest('details:not([open])');
+      const seen = !shut && (fr.checkVisibility ? fr.checkVisibility() : fr.getClientRects().length > 0);
+      if (!seen) box.stop();
+    });
+  }
+  document.addEventListener('toggle', (ev) => { if (ev.target.tagName === 'DETAILS' && !ev.target.open) ev.target.querySelectorAll('.ex-video').forEach((b) => b.stop && b.stop()); }, true);
   const videoBox = (lib) => {
     const vid = lib && Object.prototype.hasOwnProperty.call(LIB_VIDEO, lib.id) ? LIB_VIDEO[lib.id] : null;
     if (!vid) return null;
@@ -7006,7 +7021,9 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l02":"8fXfwG4ftaQ","l03":"mTaiQemkEpU","
       fr.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
       fr.allowFullscreen = true;
       fr.referrerPolicy = 'strict-origin-when-cross-origin';
-      fr.src = 'https://www.youtube-nocookie.com/embed/' + vid + '?rel=0' + (ev.isTrusted ? '&autoplay=1' : ''); // one tap plays it; a rebuilt card reopens it paused
+      // muted and in the page: a phone gives the sound to a video that has it, and the music you train to would stop.
+      // Tap the player's speaker for the sound. One tap plays it; a rebuilt card reopens it paused.
+      fr.src = 'https://www.youtube-nocookie.com/embed/' + vid + '?rel=0&playsinline=1&mute=1' + (ev.isTrusted ? '&autoplay=1' : '');
       const credit = h('p', 'note ex-video-credit', 'Video: ');
       const a = h('a', 'link', 'DeltaBolic (Andrew Kwong)');
       a.href = 'https://www.youtube.com/@DeltaBolic'; a.target = '_blank'; a.rel = 'noopener';
@@ -7015,6 +7032,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l02":"8fXfwG4ftaQ","l03":"mTaiQemkEpU","
       if (ev.isTrusted) fr.focus({ preventScroll: true }); // the button is gone; the player takes its place (not when a rebuilt card reopens it)
     });
     box.append(b);
+    box.stop = () => { if (box.querySelector('iframe')) box.replaceChildren(b); }; // the player goes, the button comes back
     return box;
   };
   const sessionCounts = () => {
@@ -7248,7 +7266,7 @@ const LIB_VIDEO = {"l01":"VHIlmOPMWWs","l02":"8fXfwG4ftaQ","l03":"mTaiQemkEpU","
           det.append(addToDayRow(r));
           if (r.id) det.append(mergeRow(r.id));
         }
-        det.hidden = !open;
+        det.hidden = !open; if (!open) stopHiddenVideos();
         b.setAttribute('aria-expanded', String(open));
         if (open) enter(det);
       });

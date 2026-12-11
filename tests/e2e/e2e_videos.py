@@ -1,6 +1,7 @@
 """Exercise videos: a library exercise with a DeltaBolic video (and your own exercise linked to one) shows Watch how to do it under
 How to do it in a workout and in the exercise list; one without a video shows no button. Nothing is asked of YouTube before the tap;
-the tap puts in the youtube-nocookie.com player (allowed by the page's policy) with the credit to the channel under it."""
+the tap puts in the youtube-nocookie.com player (allowed by the page's policy) with the credit to the channel under it. The player is
+muted and inline, so music keeps playing, and it is taken out once it is out of sight: How to closed, another exercise, another screen."""
 from harness import *
 
 LP, PU = 'bNmvKpJSWKM', 'g_cCyYK8my4'  # Lat pulldown (l10), Pull-up (l11)
@@ -58,6 +59,14 @@ with browse() as pw:
         card(page, 1)
         page.click('#how-mine summary'); page.click('#how-mine .ex-video-btn')
         check('the linked own exercise plays the Pull-up video', until(lambda: PU in (page.locator('#how-mine iframe').get_attribute('src') or '')))
+        src = page.locator('#how-mine iframe').get_attribute('src') or ''
+        check('it plays muted and in the page, so the music you train to keeps playing', 'mute=1' in src and 'playsinline=1' in src, src)
+        check('the next exercise stopped the first video: its button is back', page.locator('#how-lp iframe').count() == 0 and page.locator('#how-lp .ex-video-btn').count() == 1)
+        page.click('#how-mine summary')
+        check('closing How to do it stops the video (once it has folded shut)', until(lambda: page.locator('#how-mine iframe').count() == 0 and page.locator('#how-mine .ex-video-btn').count() == 1, 3))
+        page.click('#how-mine summary'); page.click('#how-mine .ex-video-btn'); until(lambda: page.locator('#how-mine iframe').count() == 1)
+        page.click('#sb-back')
+        check('leaving the workout screen stops the video', until(lambda: page.locator('#how-mine iframe').count() == 0, 3), page.locator('#how-mine iframe').count())
     errs = session(pw, be, ALICE, s1, width=390, csp=True); check('no page errors or CSP errors (workout)', not errs, errs)
 
     be = Backend(); seed(be)
@@ -76,6 +85,8 @@ with browse() as pw:
         b.click()
         check('the list: the player after the tap', until(lambda: LP in (page.locator('.xl-detail:visible iframe').get_attribute('src') or '')))
         check('the list: the credit', page.locator('.xl-detail:visible .ex-video-credit a[href="https://www.youtube.com/@DeltaBolic"]').count() == 1)
+        page.locator('#xl-list .xl-row:visible').filter(has=page.locator('.xl-name:text-is("Lat pulldown")')).click()
+        check('the list: closing the exercise stops the video', until(lambda: page.locator('.xl-detail iframe').count() == 0, 3), page.locator('.xl-detail iframe').count())
     errs = session(pw, be, ALICE, s2, width=1000, csp=True); check('no page errors or CSP errors (exercise list)', not errs, errs)
 
     be = Backend(); seed(be)
