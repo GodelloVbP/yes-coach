@@ -156,6 +156,8 @@ with browse() as pw:
         check('Send opens Claude with the request', u.startswith('https://claude.ai/new?q=') and 'Push day' in urllib.parse.unquote(u) and 'connector' in urllib.parse.unquote(u), u)
         check('after Send the app is back on the Train screen', page.is_visible('#pickday') and page.locator('.ydlg, .fin').count() == 0 and not page.evaluate("document.body.classList.contains('fin-open')"))
         check('request is also on the clipboard', 'Push day' in page.evaluate('navigator.clipboard.readText()'))
+        q = urllib.parse.unquote(u)
+        check('the request after Finish carries this session id and plan day', ('session_id ' + datetime.datetime.utcnow().date().isoformat()) in q and 'plan day push' in q, q[:300])
     session_ok(pw, finish_be([{'client': {'id': 'c-claude', 'name': 'Claude'}, 'scopes': [], 'granted_at': now()}]), fin_claude, 'finish asks', width=390)
     def fin_none(page):
         page.evaluate("localStorage.setItem('yc-active', JSON.stringify({date: new Date().toISOString().slice(0, 10), tpl: 'push'}))"); page.reload(); page.wait_for_selector('#resume-fin', state='visible')

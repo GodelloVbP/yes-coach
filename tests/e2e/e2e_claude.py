@@ -25,6 +25,8 @@ with browse() as pw:
         q = urllib.parse.unquote(u.split('q=', 1)[1]) if 'q=' in u else ''
         check('the request says what to read, how to judge, how the weight moves and what to change', all(x in q for x in ('get_sessions', 'get_plan', 'get_exercise_history', 'get_notes', 'weight_step', 'save_training_day', 'answer_note', 'Do not add or remove logged sets')), q[:300])
         check('it is not asked in another language when the app is in English', 'Reply in' not in q and len(u) < 6000, len(u))
+        check('the request names the session by its id and the plan day, so a renamed day cannot send Claude to the wrong one', ('session_id ' + TODAY) in q and 'plan day legs' in q and 'save_training_day for plan day legs' in q and 'take the one with session_id ' + TODAY in q, q[:400])
+        check('and when something does not match, Claude says what it found instead of just stopping', 'do not just stop' in q and 'list the workouts you do find on that date' in q and 'renamed the day' in q, q)
         page.click('#wk-rows .wk-blk.is-today')
         check('today in the week does not repeat the card: no second button, just a pointer to it', until(lambda: 'card at the top' in page.inner_text('#wk-sheet')) and page.locator('#wk-sheet .cl-day').count() == 0, page.inner_text('#wk-sheet'))
     session_ok(pw, be, s1, 'button', width=390)
@@ -39,6 +41,19 @@ with browse() as pw:
             page.click('#wk-rows .wk-blk >> nth=%d' % (datetime.date.today().weekday() - 1))
             check('yesterday in the week has Send to Claude, Look back or correct and Delete', until(lambda: page.locator('#wk-sheet .cl-day').count() == 1 and page.locator('#wk-sheet .wk-open').count() == 1 and page.locator('#wk-sheet .wk-del').count() == 1), page.inner_text('#wk-sheet'))
         session_ok(pw, be, s1a, 'earlier day', width=390)
+
+    # ---- 1a2. a second workout the same day: its request names its own session, not the first one
+    be = Backend(); be.grants = GRANT; seed(be)
+    seed_template(be, 'arms', 'Arms', [item('mine', 1, 3, '10')], kind='Other', focus='', weekday=WEEKDAY)
+    seed_doc(be, 'yc/sessions/' + TODAY + '~arms', {'date': TODAY, 'template': 'arms', 'sets': {'mine_1': work_set('mine', 1, 10, 20, order=1)}, 'split': 'Other', 'label': 'Arms', 'finished_at': 2})
+    def s1a2(page):
+        page.wait_for_selector('#today-card .t-head', timeout=8000)
+        page.click('#wk-rows .wk-blk.is-today')
+        check('the second workout of today is in the week with Send to Claude', until(lambda: page.locator('#wk-sheet .cl-day').count() == 1), page.inner_text('#wk-sheet'))
+        page.evaluate(CATCH); page.click('#wk-sheet .cl-day'); page.wait_for_timeout(400)
+        q = urllib.parse.unquote(page.evaluate('window.__opened[0]') or '')
+        check('its request names Arms with its own session id and plan day', '"Arms"' in q and ('session_id ' + TODAY + '~arms') in q and 'plan day arms' in q, q[:300])
+    session_ok(pw, be, s1a2, 'second workout', width=390)
 
     # ---- 1b. in another language the reply is asked for in it
     be = Backend(); be.grants = GRANT; seed(be)
