@@ -55,7 +55,8 @@ with browse() as pw:
         page.fill('#me-weight_kg', '80.5')
         check('a weight changed in About you is today\'s entry', until(lambda: doc(be, 'yc/body/' + D(0)) == {'kg': 80.5}), doc(be, 'yc/body/' + D(0)))
         page.fill('#me-height_cm', '181')
-        page.wait_for_timeout(900)
+        # judge "no entry added" only after the height save has landed (the same write that would carry a body entry)
+        check('the height is saved', until(lambda: root_data(be)['profile'].get('height_cm') == 181, 10), root_data(be)['profile'])
         check('changing another field adds no entry', len([d for d in be.docs if d['path'].startswith('yc/body/')]) == 1 and doc(be, 'yc/body/' + D(0)) == {'kg': 80.5})
     session_ok(pw, be, first, 'first entries', width=390)
 

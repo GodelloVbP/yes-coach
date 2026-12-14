@@ -206,6 +206,8 @@ with browse() as pw:
     be = Backend()
     def setup_run(page):
         until(lambda: page.is_visible('#wz-go'))
+        first = page.evaluate("(() => { const d = localStorage.getItem('yc-wiz-draft'); if (d === null) return null; try { return {step: JSON.parse(d).step}; } catch (e) { return {step: 'unparseable'}; } })()")
+        check('setup: the first blank screen writes no draft before any input', first is None, 'draft present, step: %s' % (first or {}).get('step'))
         check('setup: one question on screen', page.locator('#wiz .wz-opts').count() == 1 and 'How often' in page.text_content('#wz-qh'))
         check('setup: 3 days picked by default', page.locator('#wiz .wz-opt[aria-checked=true]').text_content() == '3')
         check('setup: first of three steps', page.locator('.wz-dots span.on').count() == 1 and page.locator('.wz-dots span').count() == 3)
@@ -255,7 +257,8 @@ with browse() as pw:
         page.get_by_role('button', name='Back', exact=True).click()
         check('reload: the plan is still there', until(lambda: page.is_visible('#wz-start')) and 'Upper A' in page.text_content('#wiz'))
         page.click('#wz-start'); until(lambda: page.is_visible('#btn-start'))
-        check('saved: the draft is gone', until(lambda: page.evaluate("localStorage.getItem('yc-wiz-draft')") is None))
+        check('saved: the draft is gone', until(lambda: page.evaluate("localStorage.getItem('yc-wiz-draft')") is None),
+              'draft still stored: %s; wizard visible: %s; root intro_seen: %s' % (page.evaluate("localStorage.getItem('yc-wiz-draft')"), page.is_visible('#wiz'), root_data(be).get('intro_seen')))
     session(pw, be, ALICE, resume_run, width=390, clock=SAT)
 
     # ---- I will build my own: no plan, an empty Train that points at the plan, and Food asks about calories once

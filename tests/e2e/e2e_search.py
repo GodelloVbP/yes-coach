@@ -32,14 +32,32 @@ def seed(be, show_cal=False):
     seed_doc(be, 'yc/myfoods/gone', {'gone': True})
     seed_doc(be, 'yc/myfoods/broken', {'food': 5, 'name': 7})
 
+# The app paints the hit list in one synchronous step (replaceChildren) after a 120 ms debounce, and shows "Loading foods…" first when the tables are not in yet.
+# Counting those repaints says exactly when the list answers the query just typed; a stale list from the previous query has an older count.
+# Focusing the empty box paints the "recents" list (your most used foods) at once, which is not an answer to the query. Playwright's fill() focuses the box first when it
+# is not focused, so that paint landed after the count was read and passed for the result of the query (g2search.log: "mosterd" showed Kaas Goudse).
+# So the focus, the count and the typing happen in one synchronous step in the page: the recents paint from the focus is counted before the baseline, a recents
+# paint that is still waiting for the tables sees a non-empty box and skips, and only the 120 ms debounce and the app's own search render can raise the count.
+TYPE = """([q]) => {
+    const b = document.querySelector('#fd-hits'), el = document.querySelector('#fd-name');
+    if (!window.__hitPaints) { const p = window.__hitPaints = { n: 0 }; p.obs = new MutationObserver((recs) => { p.n += recs.length; }); p.obs.observe(b, { childList: true }); }
+    if (document.activeElement !== el) el.focus();
+    window.__hitPaints.n += window.__hitPaints.obs.takeRecords().length; // the focus paint is delivered to the observer only after this step, so take it now
+    const n = window.__hitPaints.n;
+    el.value = q; el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: q }));
+    return n;
+}"""
+PAINTED = "(n) => window.__hitPaints.n > n && !document.querySelector('#fd-hits').hidden && ![...document.querySelectorAll('#fd-hits .fd-state')].some((e) => e.textContent.startsWith('Loading foods'))"
+def type_query(page, q, want='.fd-hit'):
+    """Type q and wait until the hit list has been repainted for it and holds at least one element matching want."""
+    n0 = page.evaluate(TYPE, [q])
+    return until(lambda: page.evaluate(PAINTED, n0) and page.locator('#fd-hits ' + want).count() > 0)
+
 with browse() as pw:
     be = Backend(); seed(be)
     def phone(page):
         page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
-        def search(q):
-            page.fill('#fd-name', q)
-            until(lambda: vis(page, '#fd-hits') and page.locator('#fd-hits .fd-hit').count() > 0)
-            page.wait_for_timeout(150)
+        def search(q): type_query(page, q)
         def names(): return [page.locator('#fd-hits .fd-hit b').nth(i).inner_text() for i in range(page.locator('#fd-hits .fd-hit b').count())]
 
         # ---- calm rows, and no synonym noise
@@ -77,7 +95,7 @@ with browse() as pw:
         page.click('#fd-hits .fd-more')
         check('Show more adds the rest and goes away', len(names()) > n_before and page.locator('#fd-hits .fd-more').count() == 0, (n_before, len(names())))
         # ---- enter never logs a meal
-        page.fill('#fd-name', 'kaas'); until(lambda: page.locator('#fd-hits .fd-hit').count() > 0); page.wait_for_timeout(150)
+        type_query(page, 'kaas')
         rows_before = len(food_entries(be))
         page.press('#fd-name', 'Enter')
         check('enter opens your food, it does not log the meal', until(lambda: vis(page, '#fd-form')) and len(food_entries(be)) == rows_before and 'kaas goudse' in page.inner_text('#fd-card-title').lower(), (len(food_entries(be)), rows_before))
@@ -91,10 +109,14 @@ with browse() as pw:
         check('added at your portion size, with its table numbers', ok and next(e for e in food_entries(be) if e.get('name') == GOUDA)['src'] == 'nevo', food_entries(be))
 
         # ---- tapping your meal logs it
-        page.fill('#fd-name', 'kaas t'); until(lambda: page.locator('#fd-hits .fd-meal').count() > 0)
+        type_query(page, 'kaas t', '.fd-meal')
         page.click('#fd-hits .fd-meal')
-        check('a tap on your meal logs it, closes the list and clears the box', until(lambda: any(e.get('name') == 'Kaas toast' and len(e.get('items', [])) == 2 for e in food_entries(be))) and page.input_value('#fd-name') == '' and not vis(page, '#fd-hits'))
-        check('with an Undo toast', until(lambda: 'Added Kaas toast' in page.inner_text('#toast-text')))
+        logged = until(lambda: any(e.get('name') == 'Kaas toast' and len(e.get('items', [])) == 2 for e in food_entries(be)))
+        # The Undo toast hides itself after 8 s, and check() takes a coverage snapshot before it returns, which under load can outlast that (the known flake).
+        # So wait for the toast, with its Undo button showing, before any check runs.
+        toast = until(lambda: 'Added Kaas toast' in page.inner_text('#toast-text') and vis(page, '#toast-undo'))
+        check('a tap on your meal logs it, closes the list and clears the box', logged and page.input_value('#fd-name') == '' and not vis(page, '#fd-hits'))
+        check('with an Undo toast', toast)
 
         # ---- the amount card still works for plain foods, drinks and US foods (the portions code moved)
         search('mosterd'); page.locator('#fd-hits .fd-hit').first.click()
@@ -125,7 +147,7 @@ with browse() as pw:
     be = Backend(); seed(be, True)
     def shown(page):
         page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
-        page.fill('#fd-name', 'mosterd'); until(lambda: page.locator('#fd-hits .fd-hit').count() > 0); page.wait_for_timeout(150)
+        type_query(page, 'mosterd')
         check('with calories on, a result shows them on its one line', 'kcal' in page.locator('#fd-hits .fd-hit').first.locator('.fd-mini').inner_text())
     session_ok(pw, be, shown, 'calories shown', width=390)
     # ---- foods that come out the same are one result
@@ -133,8 +155,7 @@ with browse() as pw:
     def alike(page):
         page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
         def hits(q):
-            page.fill('#fd-name', q); until(lambda: page.locator('#fd-hits .fd-hit:not(.fd-new)').count() > 0)
-            page.wait_for_timeout(200)
+            type_query(page, q, '.fd-hit:not(.fd-new)')
             return [(page.locator('#fd-hits .fd-hit').nth(i).get_attribute('class'), page.locator('#fd-hits .fd-hit').nth(i).inner_text().replace('\n', ' ')) for i in range(page.locator('#fd-hits .fd-hit').count())]
         r = hits('appel')
         check('apples that come out the same are one result with a count under it', r[0][1].startswith('Appel z schil gem') and 'fd-alike' in r[1][0] and re.fullmatch(r'\+\d+ almost the same', r[1][1]), r[:3])
@@ -157,7 +178,7 @@ with browse() as pw:
     be = Backend(); seed(be)
     def alike_nl(page):
         page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
-        page.fill('#fd-name', 'appel'); until(lambda: page.locator('#fd-hits .fd-alike').count() > 0)
+        type_query(page, 'appel', '.fd-alike')
         check('the count is translated', re.fullmatch(r'\+\d+ bijna hetzelfde', page.locator('#fd-hits .fd-alike').first.inner_text().strip()), page.locator('#fd-hits .fd-alike').first.inner_text())
     session_ok(pw, be, alike_nl, 'alike nl', width=390, lang='nl')
     no_outside_requests()

@@ -36,9 +36,13 @@ with browse() as pw:
         # check only passed while the bar was display:none (body.typing, for 450 ms after the reps field lost focus), where innerText falls back to
         # textContent. On a slow machine the first poll came after that window.
         rest = lambda: page.evaluate("() => { const b = document.querySelector('#restbar'); return { hidden: b.hidden, lab: b.querySelector('#rest-lab').textContent, t: b.querySelector('#rest-t').textContent }; }")
-        check('rest timer starts', until(lambda: not rest()['hidden'] and rest()['lab'].startswith('Rest · ') and rest()['t'] != '0:00'), rest())
-        t0 = rest()['t']
-        check('rest timer counts down', until(lambda: rest()['t'] != t0 and not rest()['hidden'], 5), (t0, rest()))
+        # one snapshot per poll: three separate reads could mix two moments of the 250 ms repaint
+        def rest_running():
+            r = rest()
+            return r if not r['hidden'] and r['lab'].startswith('Rest · ') and r['t'] != '0:00' else None
+        check('rest timer starts', until(lambda: rest_running() is not None, 15), rest())
+        t0 = (rest_running() or rest())['t']
+        check('rest timer counts down', until(lambda: (lambda r: r['t'] != t0 and not r['hidden'])(rest()), 8), (t0, rest()))
         tick(page, 'bench_1')
         check('untick keeps the values and drops done', until(lambda: stored_set(be, 'bench_1').get('done') is False and stored_set(be, 'bench_1').get('load') == 60), stored_set(be, 'bench_1'))
         tick(page, 'bench_1')
@@ -68,8 +72,11 @@ with browse() as pw:
     def s3(page):
         start_day(page)
         page.fill('#f-bench_2-reps', '6'); page.fill('#f-bench_2-load', '47.5')
-        page.wait_for_timeout(700)
-        settled(page); page.reload()
+        # the draft lives in this device's storage (key ends in yc-drafts); wait for it to be written instead of sleeping
+        in_store = lambda: page.evaluate("() => Object.keys(localStorage).some((k) => k.includes('yc-drafts') && localStorage.getItem(k).includes('47.5'))")
+        check('the draft reached device storage', until(in_store, 10))
+        check('nothing left unsent before the reload', settled(page))  # the same condition the browser's leave prompt uses
+        page.reload()
         until(lambda: page.is_visible('#resume-btn') or page.is_visible('#f-bench_2-load'), 10)
         if page.is_visible('#resume-btn'): page.click('#resume-btn')
         page.wait_for_selector('#f-bench_2-load', state='visible', timeout=10000)

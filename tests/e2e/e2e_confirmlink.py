@@ -3,10 +3,10 @@ address bar, a used or expired link says so on the sign-in screen, and the reset
 import json, threading, http.server, functools, sys, base64, os
 from playwright.sync_api import sync_playwright
 ROOT = str(__import__('pathlib').Path(__file__).resolve().parents[2])
-PORT = int(os.environ.get('YC_PORT', '8777'))
+PORT = int(os.environ.get('YC_PORT', '0'))  # 0: the OS picks a free port; YC_PORT pins one
 H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT); H.log_message = lambda *a, **k: None
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
-BASE = 'http://127.0.0.1:%d/' % PORT
+BASE = 'http://127.0.0.1:%d/' % srv.server_port
 SB = 'https://qazvzhhoalkyyasakphs.supabase.co'
 n = 0
 def ok(c, m):

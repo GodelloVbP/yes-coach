@@ -2,7 +2,6 @@
 // amounts said with the food are understood ("half a bag of crisps", "a large cookie", "two handfuls of nuts", "200g kipfilet"), and the connector carries the same code.
 import { createRequire } from 'module';
 import { readFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 const require = createRequire(import.meta.url);
 const F = require('../foodsearch.js');
 const read = (f) => JSON.parse(readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
@@ -218,7 +217,8 @@ const FR = real('fr'), DE = real('de'), ES = real('es'), IT = real('it');
 }
 
 // ---- the connector carries the same code
-execFileSync('python3', [new URL('../tools/sync_plancheck.py', import.meta.url).pathname]);
-const fn = readFileSync(new URL('../supabase/functions/mcp/index.ts', import.meta.url), 'utf8');
-ok(fn.includes(readFileSync(new URL('../foodsearch.js', import.meta.url), 'utf8')), 'the connector carries foodsearch.js unchanged (run python3 build.py)');
+// Read-only (it used to run sync_plancheck.py, which rewrites index.ts under parallel tests; plancheck.test.mjs checks the exact block).
+const lf = (s) => s.replace(/\r\n/g, '\n');
+const fn = lf(readFileSync(new URL('../supabase/functions/mcp/index.ts', import.meta.url), 'utf8'));
+ok(fn.includes(lf(readFileSync(new URL('../foodsearch.js', import.meta.url), 'utf8'))), 'the connector carries foodsearch.js unchanged (run python3 build.py)');
 console.log(n + ' food search checks passed');

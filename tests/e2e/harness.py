@@ -18,11 +18,12 @@ def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat()
 def settled(page, secs=10):
     """True once the app has nothing left to save. The app asks before a page is left while sets or notes are unsent (a beforeunload prompt),
     and these tests dismiss every dialog, which cancels the reload and leaves it waiting. Wait for the same condition the browser uses."""
-    end = time.time() + secs
-    while time.time() < end:
+    end = time.monotonic() + secs
+    while True:
         if not page.evaluate("() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; }"): return True
-        page.wait_for_timeout(100)
-    return False
+        left = end - time.monotonic()
+        if left <= 0: return False
+        page.wait_for_timeout(min(100, max(1, int(left * 1000) + 1)))  # never sleep past the deadline; one last check follows it
 
 class Backend:
     def __init__(self, admins=()):
@@ -166,26 +167,32 @@ class Backend:
 
 PAGE = {}  # the page being driven: waiting must go through Playwright, or its route handlers (the fake server) never run
 _tally = {'passed': 0, 'failed': 0}
+class Skipped(list):
+    """What session() returns for a scenario another shard runs. It is an empty error list, so `not errs` holds, but check() does not count a check
+    made on it: nothing ran, so nothing passed. `errs += session(...)` stays Skipped only while every part was skipped."""
+    def __iadd__(self, other): return Skipped(self) if isinstance(other, Skipped) else list(self) + list(other)
 def check(name, cond, extra=''):
+    if isinstance(extra, Skipped): return
     cover.snap(1.0)
     _tally['passed' if cond else 'failed'] += 1
     if not cond: print('FAIL', name, extra)
-_prof = {'launch': 0.0, 'sleep': 0.0, 'sessions': 0, 'start': time.time()}
+_prof = {'launch': 0.0, 'sleep': 0.0, 'sessions': 0, 'start': time.monotonic()}
 def done():
     """Print the result and exit non-zero when a check failed. The last line of every suite."""
     print('passed', _tally['passed'], 'failed', _tally['failed'])
     if os.environ.get('YC_PROFILE'): print('PROFILE renderer: ' + ', '.join('%s %.1fs' % (k[2:].replace('Duration', ''), v) for k, v in _prof.items() if k.startswith('m_')), file=sys.stderr)
-    if os.environ.get('YC_PROFILE'): print('PROFILE wall %.1fs, %d sessions, browser start-up %.1fs, app boot per session %.1fs in total (the Train click %.1fs of it), fixed sleeps %.1fs' % (time.time() - _prof['start'], _prof['sessions'], _prof['launch'], _prof.get('boot', 0.0), _prof.get('train', 0.0), _prof['sleep']), file=sys.stderr)
+    if os.environ.get('YC_PROFILE'): print('PROFILE wall %.1fs, %d sessions, browser start-up %.1fs, app boot per session %.1fs in total (the Train click %.1fs of it), fixed sleeps %.1fs' % (time.monotonic() - _prof['start'], _prof['sessions'], _prof['launch'], _prof.get('boot', 0.0), _prof.get('train', 0.0), _prof['sleep']), file=sys.stderr)
     raise SystemExit(1 if _tally['failed'] else 0)
 def until(fn, secs=8):
     """Poll fn every 100 ms (through Playwright, so the fake server keeps answering) until it is truthy; False after secs."""
-    end = time.time() + secs
-    while time.time() < end:
+    end = time.monotonic() + secs
+    while True:
         try:
             if fn(): return True
         except Exception: pass
-        PAGE['p'].wait_for_timeout(100)
-    return False
+        left = end - time.monotonic()
+        if left <= 0: return False
+        PAGE['p'].wait_for_timeout(min(100, max(1, int(left * 1000) + 1)))  # never sleep past the deadline; one last check follows it
 def vis(page, sel):
     """Whether the element is visible now."""
     return page.is_visible(sel)
@@ -218,8 +225,8 @@ def serve():
     """The static server for the app on PORT, ready as soon as it answers."""
     import socket
     p = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '--directory', REPO], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    end = time.time() + 8
-    while time.time() < end:
+    end = time.monotonic() + 8
+    while time.monotonic() < end:
         try:
             socket.create_connection(('127.0.0.1', PORT), 0.2).close(); break
         except OSError: time.sleep(0.03)
@@ -227,8 +234,9 @@ def serve():
 
 def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, lang='en', clock=None, sw=False):
     k = _calls[0]; _calls[0] += 1
-    if _SHARD and k % _SHARD[1] != _SHARD[0]: return []
-    _t = time.time()
+    if _SHARD and k % _SHARD[1] != _SHARD[0]: return Skipped()
+    if datetime.date.today().isoformat() != TODAY: raise RuntimeError('local midnight passed since this file started (fixtures are dated %s); rerun it' % TODAY)
+    _t = time.monotonic()
     br = _browser(pw)
     ctx = br.new_context(**({'reduced_motion': 'reduce'} if os.environ.get('YC_MOTION') == 'reduce' else {}), device_scale_factor=float(os.environ.get('DSF', '1')), viewport={'width': width, 'height': 900}, permissions=['clipboard-read', 'clipboard-write'], bypass_csp=not csp, **({'user_agent': ua} if ua else {}))
     sess = {'access_token': jwt(uid), 'token_type': 'bearer', 'expires_in': 3600, 'expires_at': 4102444800, 'refresh_token': 'r',
@@ -240,7 +248,7 @@ def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, l
     ctx.route(SUPA + '/**', be.handle)
     if clock: ctx.clock.install(time=clock)  # a fixed start time that then runs on, for tests about today
     page = ctx.new_page(); errors = []
-    _prof['launch'] += time.time() - _t; _prof['sessions'] += 1
+    _prof['launch'] += time.monotonic() - _t; _prof['sessions'] += 1
     if os.environ.get('YC_PROFILE'):
         _w = page.wait_for_timeout
         def _sleep(ms, _w=_w):
@@ -255,12 +263,18 @@ def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, l
     page.goto(BASE + '#home')  # signed-in users open on Train; #home keeps the old tests on the page they were written for
     if not home:
         page.wait_for_selector('#v-home', state='visible')  # the app opens on Home
-        _c = time.time()
-        try: page.click('#hm-train', timeout=1500)
-        except Exception: pass  # a dialog on top (ticket pop-up) leaves the user on Home
-        _prof['train'] = _prof.get('train', 0.0) + time.time() - _c
+        _c = time.monotonic()
+        while True:  # a slow load can miss one click; only a ticket pop-up on top may leave the user on Home
+            try:
+                page.click('#hm-train', timeout=1500)
+                page.wait_for_selector('#v-train', state='visible', timeout=5000)
+                break
+            except Exception as e:
+                if page.query_selector('.tk-pop'): break
+                if time.monotonic() - _c > 20: raise RuntimeError('could not open Train from Home: %s' % e)
+        _prof['train'] = _prof.get('train', 0.0) + time.monotonic() - _c
     PAGE['p'] = page
-    _prof['boot'] = _prof.get('boot', 0.0) + time.time() - _t
+    _prof['boot'] = _prof.get('boot', 0.0) + time.monotonic() - _t
     try: scenario(page)
     except Exception:
         print('PAGE ERRORS:', errors[:5])

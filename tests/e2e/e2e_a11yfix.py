@@ -5,6 +5,10 @@ from harness import *
 
 TD = datetime.date.today()
 
+def frames(page, n=2):
+    """Let n animation frames pass: renders and focus changes queued by the last action have run, with no fixed time to guess."""
+    page.evaluate("(n) => new Promise((done) => { const f = (k) => k ? requestAnimationFrame(() => f(k - 1)) : done(); f(n); })", n)
+
 def seed(be, plan=True, sessions=True, intro=True, rotation=False, tpl=None):
     root = seed_root(be) if intro else seed_doc(be, 'yc', {'app': 'yes-coach', 'schema': 1})
     seed_exercise(be, 'bench', 'Bench press')
@@ -30,16 +34,16 @@ with browse() as pw:
         check('A-07: the main nav is a nav, not a tablist', page.evaluate("document.querySelector('#tabs-nav').tagName") == 'NAV' and page.locator('[role=tablist], [role=tab]').count() == 0)
         check('A-07: Train is the current page', page.get_attribute('#tab-train', 'aria-current') == 'page' and page.locator('#tabs-nav [aria-current=page]').count() == 1)
         for tab, name in (('plan', 'Plan'), ('progress', 'Progress'), ('food', 'Food'), ('settings', 'More'), ('train', 'Train')):
-            page.click('#tab-' + tab); page.wait_for_timeout(250)
-            hs = page.evaluate("[...document.querySelectorAll('h1')].filter((e) => e.checkVisibility()).map((e) => e.textContent.trim())")
+            page.click('#tab-' + tab); page.wait_for_selector('#v-' + tab, state='visible'); frames(page)
+            hs =page.evaluate("[...document.querySelectorAll('h1')].filter((e) => e.checkVisibility()).map((e) => e.textContent.trim())")
             check('A-07: %s has one h1' % tab, len(hs) == 1 and hs[0] == name, hs)
             check('A-07: only %s is current' % tab, page.get_attribute('#tab-' + tab, 'aria-current') == 'page' and page.locator('#tabs-nav [aria-current=page]').count() == 1)
-        page.click('#tab-settings'); page.click('#more-exercises'); page.wait_for_timeout(250)
+        page.click('#tab-settings'); page.click('#more-exercises'); until(lambda: page.inner_text('#page-h1') == 'Exercises'); frames(page)
         check('A-07: Exercises, reached from More, has an h1 too', page.inner_text('#page-h1') == 'Exercises' and page.evaluate("[...document.querySelectorAll('h1')].filter((e) => e.checkVisibility()).length") == 1)
         check('A-07: a skip link comes first and leads to the main content', page.evaluate("document.querySelector('a.skip-link') === document.body.querySelector('a, button, input')"))
-        page.evaluate("window.scrollTo(0, 0); document.body.tabIndex = -1; document.body.focus()"); page.keyboard.press('Tab'); page.wait_for_timeout(100)
+        page.evaluate("window.scrollTo(0, 0); document.body.tabIndex = -1; document.body.focus()"); page.keyboard.press('Tab'); until(lambda: page.evaluate("document.activeElement.id") == 'skip-link')
         check('A-07: the first Tab lands on it', page.evaluate("document.activeElement.id") == 'skip-link' and page.evaluate("document.activeElement.getBoundingClientRect().top >= 0"))
-        page.keyboard.press('Enter'); page.wait_for_timeout(100)
+        page.keyboard.press('Enter'); until(lambda: page.evaluate("document.activeElement.id") == 'main')
         check('A-07: Enter moves focus into the content', page.evaluate("document.activeElement.id") == 'main')
         # the days chart: focusable cells are not inside an image
         page.click('#tab-progress'); page.wait_for_selector('#p-days svg', timeout=8000)
@@ -74,10 +78,10 @@ with browse() as pw:
         check('T-06: and no pencil icon', '✎' not in page.inner_text('.ex'))
         ex.get_by_role('button', name='Note about Bench press').click()
         check('T-06: it asks which note', page.locator('.ex-note-pick').first.is_visible() and 'this workout' in page.inner_text('.ex-note-pick').lower() and 'every workout' in page.inner_text('.ex-note-pick').lower())
-        ex.get_by_role('button', name='this workout only').click(); page.wait_for_timeout(200)
+        ex.get_by_role('button', name='this workout only').click(); until(lambda: page.evaluate("document.activeElement.id") == 'note-bench')
         check('T-06: This workout opens the note of this workout', page.evaluate("document.activeElement.id") == 'note-bench' and until(lambda: page.is_hidden('.ex-note-pick')))
         ex.get_by_role('button', name='Note about Bench press').first.click()
-        ex.get_by_role('button', name='shown in every workout').first.click(); page.wait_for_timeout(200)
+        ex.get_by_role('button', name='shown in every workout').first.click(); until(lambda: page.evaluate("document.activeElement.id") == 'stick-bench')
         check('T-06: Every workout opens the exercise note', page.evaluate("document.activeElement.id") == 'stick-bench' and page.is_visible('#stick-bench'))
         page.fill('#stick-bench', 'Seat on 4')
         check('T-06: it saves', until(lambda: (doc(be, 'yc/exercises/bench') or {}).get('my_note') == 'Seat on 4'), doc(be, 'yc/exercises/bench'))
@@ -85,7 +89,9 @@ with browse() as pw:
 
     be = Backend(); seed(be)
     def settings(page):
-        page.click('#tab-settings'); page.wait_for_selector('#v-settings', state='visible'); page.wait_for_timeout(500)
+        page.click('#tab-settings'); page.wait_for_selector('#v-settings', state='visible')
+        until(lambda: page.locator('#v-settings .ed-f input').count() > 0)  # the About you fields are drawn; the size check below would pass on an empty page
+        frames(page)
         page.evaluate("document.querySelectorAll('.set-body').forEach((b) => { b.hidden = false; })")
         small = page.evaluate("""[...document.querySelectorAll('#v-settings a.link, #v-settings .ed-f input, #v-settings .ed-f select, #v-settings .ysel-btn')].filter((e) => e.offsetParent !== null).map((e) => { const r = e.getBoundingClientRect(); return [e.tagName, (e.textContent || e.id).trim().slice(0, 20), Math.round(r.height)]; }).filter((x) => x[2] < 44)""")
         check('S-08: About you fields and the inline links are 44 px', not small, small)
@@ -97,7 +103,7 @@ with browse() as pw:
         check('P-02: dark theme: the status bar is black', page.evaluate("document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').content") == 'black')
     be = Backend(); seed(be)
     # a saved dark choice reaches the head script before the app starts
-    session_ok(pw, be, lambda page: (page.evaluate("localStorage.setItem('yc-theme', '\"dark\"')"), page.reload(), page.wait_for_timeout(600), dark(page)), 'dark', width=390)
+    session_ok(pw, be, lambda page: (page.evaluate("localStorage.setItem('yc-theme', '\"dark\"')"), page.reload(), until(lambda: page.evaluate("document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').content") == 'black'), dark(page)), 'dark', width=390)
 
     # ---- G5: Train with no plan
     be = Backend(); seed(be, plan=False, sessions=False)
@@ -112,32 +118,36 @@ with browse() as pw:
         be = Backend(); seed(be, plan=False, sessions=False, intro=False)
         def first(page):
             page.wait_for_selector('#wiz .wz-opt', timeout=8000)
-            page.click('#wz-go'); page.wait_for_timeout(250)
+            q1 = page.inner_text('#wiz')
+            page.click('#wz-go'); until(lambda: page.inner_text('#wiz') != q1)  # the second question is showing
+            frames(page)
             q2 = page.inner_text('#wiz')
             for tab in ('plan', 'food'):
-                page.click('#tab-' + tab); page.wait_for_timeout(300); page.click('#tab-train'); page.wait_for_selector('#wiz .wz-opt'); page.wait_for_timeout(250)
+                page.click('#tab-' + tab); page.wait_for_selector('#v-' + tab, state='visible'); page.click('#tab-train'); page.wait_for_selector('#wiz .wz-opt'); frames(page, 3)
                 check('F-05: a tap on %s and back keeps the question (%d px)' % (tab, w), page.inner_text('#wiz') == q2, [q2[:60], page.inner_text('#wiz')[:60]])
         session_ok(pw, be, first, 'first run %d' % w, width=w)
 
     # ---- F-15, F-31 in English and German
     be = Backend(); seed(be)
     def plan_en(page):
-        page.click('#tab-plan'); page.wait_for_selector('.pw-mode', timeout=8000); page.wait_for_timeout(300)
+        page.click('#tab-plan'); page.wait_for_selector('.pw-mode', timeout=8000); page.wait_for_selector('.pw-mode-note', state='attached'); frames(page)
         check('F-15: the choice is the boxed segment', page.locator('.pw-mode.seg [role=radio]').count() == 2 and page.get_attribute('.pw-mode [aria-checked=true]', 'aria-label') is None)
         n1 = page.inner_text('.pw-mode-note')
         check('F-15: one line says what it does', 'A missed one is skipped' in n1, n1)
-        page.click('.pw-mode button:has-text("Move to next day")'); page.wait_for_timeout(500)
-        n2 = page.inner_text('.pw-mode-note')
+        page.click('.pw-mode button:has-text("Move to next day")'); until(lambda: page.inner_text('.pw-mode-note') != n1)
+        n2 =page.inner_text('.pw-mode-note')
         check('F-15: and it follows the choice', 'moves to your next training day' in n2 and n2 != n1, n2)
     session_ok(pw, be, plan_en, 'plan en', width=390)
     be = Backend(); seed(be, rotation=True, sessions=False)
     def plan_de(page):
-        page.click('#tab-plan'); page.wait_for_selector('.pw-mode', timeout=8000); page.wait_for_timeout(500)
+        page.click('#tab-plan'); page.wait_for_selector('.pw-mode', timeout=8000)
+        until(lambda: '10 pro Bein' in page.inner_text('#editor'))  # the German dictionary is applied to the drawn plan
         txt = page.inner_text('#editor')
         check('F-31: de: the day header says "als Nächstes", not "next"', ('als nächstes ' + ['mo', 'di', 'mi', 'do', 'fr', 'sa', 'so'][TD.weekday()]) in txt.lower() and ' · next ' not in txt.lower(), txt[:400])
         check('F-31: de: reps ranges, per leg and max are German', '8 bis 12' in txt and '10 pro Bein' in txt and '× max' in txt and '8 to 12' not in txt and 'per leg' not in txt, txt[:600])
-        page.click('#tab-settings'); page.click('#more-exercises'); page.wait_for_selector('#xr-note', timeout=8000); page.wait_for_timeout(500)
-        note = page.inner_text('#xr-note')
+        page.click('#tab-settings'); page.click('#more-exercises'); page.wait_for_selector('#xr-note', timeout=8000)
+        until(lambda: 'deinem Plan' in page.inner_text('#xr-note') or 'deinen letzten 4 Wochen' in page.inner_text('#xr-note'))
+        note =page.inner_text('#xr-note')
         check('F-31: de: suggestions sentence is grammatical', 'deinem Plan' in note or 'deinen letzten 4 Wochen' in note, note)
     session_ok(pw, be, plan_de, 'plan de', width=390, lang='de')
 

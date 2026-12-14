@@ -7,9 +7,30 @@ OUT = os.environ.get('YC_COVER')
 REPO = pathlib.Path(__file__).resolve().parents[2]
 MIN_LEN = 12  # shorter lines (a closing brace, a bare else) say nothing and would match everything
 
-_s = {'sessions': [], 'last': 0.0, 'js': {}, 'css': {}, 'sheets': {}, 'src': {}, 'lines': {}, 'texts': {}, 'fetched': set()}
+_s = {'sessions': [], 'last': None, 'js': {}, 'css': {}, 'sheets': {}, 'src': {}, 'lines': {}, 'texts': {}, 'fetched': set()}
 
 def _h(line): return hashlib.sha1(line.encode()).hexdigest()[:8]
+
+def _or(a, b):
+    """Byte-wise OR of two equally long 0/1 flag arrays, done on big integers instead of one Python step per byte."""
+    n = len(a)
+    return (int.from_bytes(a, 'little') | int.from_bytes(b, 'little')).to_bytes(n, 'little')
+
+def _ran_lines(text, cov):
+    """Hashes of the lines of text that ran: more than half of the line's non-space characters are flagged in cov (a 0/1 flag per character).
+    Same rule as a per-character loop, but the whitespace mask and the flagged-character sums are computed in bulk."""
+    table = {ord(c): (0 if c.isspace() else 1) for c in set(text)}
+    mask = text.translate(table).encode('latin-1') if text else b''  # 1 for a non-space character, 0 for whitespace
+    both = (int.from_bytes(cov, 'little') & int.from_bytes(mask, 'little')).to_bytes(len(mask), 'little') if mask else b''
+    out, pos = set(), 0
+    for line in text.split('\n'):
+        end = pos + len(line)
+        t = line.strip()
+        if len(t) >= MIN_LEN:
+            hit = sum(both[pos:end])  # sum() of a bytes slice runs in C
+            if hit and hit * 2 > sum(mask[pos:end]): out.add(_h(t))
+        pos = end + 1
+    return out
 
 def attach(ctx, page):
     if not OUT: return
@@ -38,8 +59,8 @@ def snap(every=0):
     """Take what ran since the last snapshot. Before a navigation and at the end; in between at most every `every` seconds (a page can also
     navigate by itself, and what ran in the page before it is lost unless it was taken)."""
     if not OUT or not _s['sessions']: return
-    now = time.time()
-    if every and now - _s['last'] < every: return
+    now = time.monotonic()  # a clock that wall-clock changes cannot move
+    if every and _s['last'] is not None and now - _s['last'] < every: return
     _s['last'] = now
     for cdp in list(_s['sessions']):
         try:
@@ -54,8 +75,7 @@ def snap(every=0):
                 for fn in sc['functions']:  # parent ranges come before the ranges inside them: inner ones overwrite
                     for r in fn['ranges']:
                         one[r['startOffset']:r['endOffset']] = b'\x01' * (r['endOffset'] - r['startOffset']) if r['count'] > 0 else bytes(r['endOffset'] - r['startOffset'])
-                for i, v in enumerate(one):
-                    if v: arr[i] = 1
+                arr[:] = _or(arr, one)
         except Exception:
             pass
         try:
@@ -83,8 +103,7 @@ def finish():
     files = {}
     def paint(path, text, start, flags):
         cov = files.setdefault(path, [text, bytearray(len(text))])[1]
-        for i, v in enumerate(flags):
-            if v: cov[start + i] = 1
+        cov[start:start + len(flags)] = _or(cov[start:start + len(flags)], flags)
     for key, arr in _s['js'].items():
         url, src = _s['src'][key]
         path, text = _file_for(url)
@@ -104,14 +123,8 @@ def finish():
         paint(path, text, base, flags)
     res = {}
     for path, (text, cov) in files.items():
-        pos = 0
-        for line in text.split('\n'):
-            end = pos + len(line)
-            t = line.strip()
-            if len(t) >= MIN_LEN:
-                body = [i for i in range(pos, end) if not text[i].isspace()]
-                if body and sum(cov[i] for i in body) * 2 > len(body): res.setdefault(path, set()).add(_h(t))
-            pos = end + 1
+        ran = _ran_lines(text, cov)
+        if ran: res.setdefault(path, set()).update(ran)
     name = os.path.basename(sys.argv[0]).replace('.py', '')
     if os.environ.get('YC_SHARD'): name += '.s' + os.environ['YC_SHARD'].split('/')[0]  # one file per shard; the runner joins them
     pathlib.Path(OUT).mkdir(parents=True, exist_ok=True)

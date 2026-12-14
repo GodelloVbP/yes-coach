@@ -6,7 +6,14 @@ TONES = """() => [...document.querySelectorAll('.view:not([hidden]) .blk')].filt
   .map((b) => ({ id: b.id || b.className, tone: b.dataset.tone, bg: getComputedStyle(b).backgroundColor }))"""
 
 def alternate(page, name, need=2):
-    page.wait_for_timeout(400)
+    # tints are assigned after layout: poll until the tint of every drawn block is set and two reads in a row agree
+    last = [None]
+    def stable():
+        t = page.evaluate(TONES)
+        ok = len(t) >= need and all(b['tone'] for b in t) and t == last[0]
+        last[0] = t
+        return ok
+    until(stable, 10)
     t = page.evaluate(TONES)
     check(name + ': has blocks', len(t) >= need, t)
     check(name + ': neighbours never share a tint', all(a['tone'] != b['tone'] for a, b in zip(t, t[1:])), t)
@@ -25,7 +32,9 @@ def run(page):
     # a block that appears in between: the turns are worked out again
     page.evaluate("document.querySelector('#fd-meals').hidden = false")
     alternate(page, 'Food with Your meals shown')
-    page.click('#tab-settings'); page.wait_for_timeout(500)
+    page.click('#tab-settings')
+    ROWS = "() => [...document.querySelectorAll('#v-settings .blk-row')].filter((r) => r.getClientRects().length).map((r) => r.dataset.tone)"
+    until(lambda: (lambda r: 'a' in r and 'b' in r)(page.evaluate(ROWS)), 10)
     rows = page.evaluate("[...document.querySelectorAll('#v-settings .blk-row')].filter((r) => r.getClientRects().length).map((r) => r.dataset.tone)")
     check('More: groups take turns', 'a' in rows and 'b' in rows, rows)
     check('no sideways scroll on a phone', page.evaluate('document.documentElement.scrollWidth <= innerWidth'))

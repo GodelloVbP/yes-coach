@@ -34,10 +34,16 @@ def to_paste(page, note=''):
     page.click('#wz-go')
     check('web: the paste step', until(lambda: page.is_visible('#wz-answer'), 5))
 
+# The system clipboard is one for the whole machine, and a dozen test files copy to it at the same time: reading it back after a fixed wait can
+# return another worker's text. The page's own writeText is wrapped to record what the app handed it (and still passes it on, so the real
+# write is exercised); the request is read from that record, and the wait ends when the app has copied rather than after a guess.
+RECORD = "window.__copied = []; if (!window.__cw) { window.__cw = navigator.clipboard.writeText.bind(navigator.clipboard); navigator.clipboard.writeText = t => { window.__copied.push(String(t)); return window.__cw(t); }; } 0"
+
 def request(page):
-    page.locator('#wiz .ex-acts .skew').first.click(); page.wait_for_timeout(300)
-    # the clipboard may hand back CRLF on Windows; the checks below match on "\n" and on line ends
-    return page.evaluate('navigator.clipboard.readText()').replace('\r\n', '\n')
+    page.evaluate(RECORD)
+    page.locator('#wiz .ex-acts .skew').first.click()
+    check('request: the app copied it', until(lambda: page.evaluate('window.__copied.length') > 0, 5))
+    return page.evaluate('window.__copied[window.__copied.length - 1] || ""').replace('\r\n', '\n')
 
 def again(page):
     page.get_by_role('button', name='Back', exact=True).click(); page.wait_for_selector('#wz-go'); page.click('#wz-go'); page.wait_for_selector('#wz-answer')
