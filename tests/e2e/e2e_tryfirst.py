@@ -12,10 +12,14 @@ HD = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', '
 
 def user(uid): return {'id': uid, 'aud': 'authenticated', 'role': 'authenticated', 'email': MAIL[uid], 'app_metadata': {}, 'user_metadata': {}, 'created_at': '2026-01-01T00:00:00Z'}
 
-def visitor(pw, be, uid):
-    """A signed-out browser. Every request to the Supabase host is logged; auth answers for `uid` (sign-up sends a confirmation email)."""
-    ctx = harness._browser(pw).new_context(viewport={'width': 390, 'height': 844})  # the CSP stays on
-    ctx.add_init_script("if (!sessionStorage.getItem('li')) { localStorage.setItem('yc-lang', 'en'); sessionStorage.setItem('li', '1'); }")
+def visitor(pw, be, uid, lang='en', size=(390, 844), text=100):
+    """A signed-out browser. Every request to the Supabase host is logged; auth answers for `uid` (sign-up sends a confirmation email).
+    `text` is the root text size in percent, set on <html> before the page's own scripts run (as the large-text regression below needs)."""
+    ctx = harness._browser(pw).new_context(viewport={'width': size[0], 'height': size[1]}, is_mobile=size[0] < 500, has_touch=size[0] < 500)  # the CSP stays on
+    ctx.add_init_script("if (!sessionStorage.getItem('li')) { localStorage.setItem('yc-lang', %s); sessionStorage.setItem('li', '1'); }" % json.dumps(lang))
+    if text != 100:
+        ctx.add_init_script("""(() => { const set = () => { const d = document.documentElement; if (!d) return false; d.style.setProperty('font-size', '%d%%', 'important'); return true; };
+          if (!set()) { const mo = new MutationObserver(() => { if (set()) mo.disconnect(); }); mo.observe(document, { childList: true }); } })();""" % text)
     ctx.add_init_script("try { ServiceWorkerContainer.prototype.register = () => Promise.reject(new Error('no service worker in this test')); } catch (e) {}")
     log = {'supa': [], 'cf': [], 'other': [], 'errors': []}
     def supa(route):
@@ -56,7 +60,44 @@ def build(page, picks):
         page.wait_for_timeout(150)
     return until(lambda: page.is_visible('#wz-keep'), 5)
 
+# Geometry of the plan preview's buttons at scroll 0 and at the end of the page: whole button on screen, nothing on top of it, nothing sticking out sideways.
+FIT = r"""() => {
+  const vw = innerWidth, vh = innerHeight, R = (e) => e.getBoundingClientRect();
+  const ids = ['#wz-keep', '#wz-change', '#wz-home'], els = ids.map((s) => document.querySelector(s));
+  const hit = (e) => { const r = R(e), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (t === e || e.contains(t)); };
+  const whole = (e) => { const r = R(e); return r.width > 0 && r.left >= -0.5 && r.right <= vw + 0.5 && r.top >= -0.5 && r.bottom <= vh + 0.5; };
+  const out = { root: parseFloat(getComputedStyle(document.documentElement).fontSize), docOver: document.documentElement.scrollWidth > vw + 1,
+    open: document.querySelectorAll('#wiz .wz-dayhead[aria-expanded="true"]').length, heads: document.querySelectorAll('#wiz .wz-dayhead').length,
+    sideways: [...document.querySelectorAll('#wiz *')].filter((e) => { const r = R(e); return r.width > 0 && (r.right > vw + 1 || r.left < -1); }).length,
+    clipped: [...document.querySelectorAll('#wiz *')].filter((e) => R(e).width > 0 && ['hidden', 'clip'].includes(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1).length,
+    keepFont: parseFloat(getComputedStyle(els[0]).fontSize) };
+  scrollTo(0, 0); out.top = els[0] && whole(els[0]) && hit(els[0]);
+  scrollTo(0, document.documentElement.scrollHeight); out.end = els.every((e) => e && whole(e) && hit(e));
+  scrollTo(0, 0); return out;
+}"""
+
 with browse() as pw:
+    # ---- large text on a 360 px phone, every language: the plan preview keeps the whole Create-an-account button usable at the top and the bottom,
+    # with the days still collapsed, nothing clipped or sticking out sideways, and the text at the size the person chose (not shrunk)
+    for text in (150, 200):
+        for lang in ('en', 'nl', 'de', 'es', 'fr', 'it'):
+            tag = '%d%% %s' % (text, lang)
+            be = Backend()
+            ctx, page, log = visitor(pw, be, NEW, lang, (360, 740), text)
+            page.goto(BASE); page.wait_for_selector('#hm-trial', state='visible'); page.wait_for_timeout(300)
+            page.click('#hm-trial')
+            ok = build(page, (1, 0, 1))  # 3 days, gym, a while
+            m = page.evaluate(FIT) if ok else {}
+            check('large text %s: the plan preview is shown' % tag, ok)
+            check('large text %s: the text size is applied (root %spx)' % (tag, 16 * text // 100), m and abs(m['root'] - 16 * text / 100) < 0.6, m.get('root'))
+            check('large text %s: all days stay collapsed' % tag, m and m['heads'] == 3 and m['open'] == 0, (m.get('heads'), m.get('open')))
+            check('large text %s: Create an account is whole on screen and reachable at the top' % tag, m and m['top'], m)
+            check('large text %s: Create an account, Change my answers and Back are whole and reachable at the bottom' % tag, m and m['end'], m)
+            check('large text %s: nothing sticks out sideways or is clipped' % tag, m and not m['docOver'] and m['sideways'] == 0 and m['clipped'] == 0, m)
+            check('large text %s: the button text is not shrunk (1.25 x the chosen root size)' % tag, m and abs(m['keepFont'] - 1.25 * 16 * text / 100) < 0.6, m.get('keepFont'))
+            check('large text %s: no page errors' % tag, not log['errors'], log['errors'][:3])
+            ctx.close()
+
     # ---- a new account: try first, keep the plan through sign-up and the email link
     be = Backend()
     ctx, page, log = visitor(pw, be, NEW)

@@ -1459,6 +1459,14 @@ html[data-theme="dark"] { --sh: #05070f; }
   html.big-text .ysel-btn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   html.big-text .wk-sheet .wk-acts .wk-remove, html.big-text .wk-sheet .wk-acts label.wk-mv { flex-basis: 100%; }
   html.big-text .ex-sug-undo, html.big-text .ex-sug-step { white-space: normal; text-align: left; }
+  /* trial plan preview: only the Create-an-account button stays pinned (the whole bar was 45-52% of a 360 px screen at 200%); Change my answers and Back follow in the flow.
+     The buttons lose their slant here: a tall slanted box sticks out sideways by about a quarter of its height, past the 360 px edge. Text size is not touched. */
+  html.big-text .wz-sticky { display: contents; }
+  html.big-text #wz-keep { position: sticky; bottom: calc(var(--nav-h) + var(--nav-safe)); z-index: 5; margin-top: 0.75rem; }
+  html.big-text #wz-change { margin-top: 0.75rem; }
+  html.big-text #wz-keep, html.big-text #wz-change { display: flex; width: 100%; max-width: 100%; box-sizing: border-box; padding-block: 0.5rem; }
+  html.big-text #wz-keep, html.big-text #wz-change, html.big-text #wz-keep > span, html.big-text #wz-change > span { transform: none !important; }
+  html.big-text #wz-keep > span, html.big-text #wz-change > span { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.15; text-align: center; }
 }
 </style>
 
