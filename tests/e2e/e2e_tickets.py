@@ -219,8 +219,11 @@ with browse() as pw:
         card.locator('summary').click()
         card.locator('.tk-decide select >> nth=-1').select_option(a['id'])
         check('duplicate locks status and note', card.locator('.tk-decide select >> nth=0').is_disabled() and card.locator('.tk-decide textarea').is_disabled())
+        # mark the list's current cards; the save repaints the list (loadAdmin), and editing a card before that wipes the edit
+        page.evaluate("document.querySelectorAll('#tk-admin-list .tk-card').forEach(e => { e.dataset.stale = '1'; })")
         card.locator('button', has_text='Save').click()
         until(lambda: any(c[0] == 'admin_set_ticket' for c in be.calls))
+        until(lambda: page.locator('#tk-admin-list .tk-card').count() > 0 and page.locator('#tk-admin-list .tk-card[data-stale]').count() == 0)
         card2 = card_of(page, 'Dark mode')
         check('open card stays open after save', card2.evaluate('e => e.open'))
         card2.locator('.tk-decide select >> nth=0').select_option('resolved')

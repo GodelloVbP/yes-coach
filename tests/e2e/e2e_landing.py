@@ -31,6 +31,8 @@ with sync_playwright() as pw:
     ok(not any(r in rows for r in ('Pounds (lbs)', 'Works offline', 'No ads')), 'the comparison has no rows where every app says yes: %s' % rows)
     ok('72.5 kg' in pg.inner_text('.hm-f1') and '75 kg' in pg.inner_text('.hm-f1'), 'the hero card shows last time and the suggested weight')
     ok(pg.is_visible('#hm-signup') and 'create an account' in pg.inner_text('#hm-signup').lower(), 'hero: Create an account')
+    lead = pg.text_content('.hm-end > p')
+    ok('how often you train' in lead.lower() and 'where you train' in lead.lower() and 'experience' in lead.lower() and 'goal' not in lead.lower(), 'three questions: the promise is the wizard (how often, where, experience), not a goal: %s' % lead)
     ok(pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), 'phone: no sideways page scroll')
     imgs = pg.evaluate("[...document.querySelectorAll('.hm-shots img')].map(i => ({src: i.getAttribute('src'), alt: i.alt, w: i.naturalWidth}))")
     ok(len(imgs) == 3 and all(i['alt'].strip() for i in imgs), 'three screenshots, each with alt text: %s' % imgs)

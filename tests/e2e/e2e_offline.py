@@ -27,6 +27,13 @@ time.sleep(0.8)
 def keys(page, name='yc-app'): return page.evaluate("async (n) => (await (await caches.open(n)).keys()).map((r) => r.url)", name)
 def entries(page):
     return page.evaluate("""async () => { const c = await caches.open('yc-app'); const o = {}; for (const r of await c.keys()) o[r.url] = (await (await c.match(r)).arrayBuffer()).byteLength; return o; }""")
+def open_new(page):
+    """goto right after a release is published: the app may reload itself for the new release at the same moment, which makes the goto end with
+    net::ERR_ABORTED although a page does load. Tolerate only that; the checks after it still demand the page and the build."""
+    try: page.goto(BASE)
+    except Exception as e:
+        if 'ERR_ABORTED' not in str(e): raise
+        page.wait_for_load_state('load')
 def build(page): return page.evaluate("document.querySelector('meta[name=yc-build]').content")
 def versions(urls): return sorted({m.group(1) for u in urls for m in [re.search(r'\?v=(\d{8,})', u)] if m})
 try:
@@ -97,11 +104,11 @@ try:
             # ---- 5. back online: the next load is the new release, the stored one is only for no signal
             ctx.unroute(SUPA + '/**', off); ctx.set_offline(False)
             release(2)
-            page.goto(BASE); page.wait_for_selector('#btn-start, #btn-continue, #f-bench_1-load', timeout=10000)
+            open_new(page); page.wait_for_selector('#btn-start, #btn-continue, #f-bench_1-load', timeout=10000)
             check('online again: the new release, not the stored one', until(lambda: build(page) == 'release-2'), build(page))
             check('the new release is stored, the previous one kept', until(lambda: versions(keys(page)) == ['209901010001', '209901010002']), versions(keys(page)))
             release(3)
-            page.goto(BASE); page.wait_for_selector('#btn-start, #btn-continue, #f-bench_1-load', timeout=10000)
+            open_new(page); page.wait_for_selector('#btn-start, #btn-continue, #f-bench_1-load', timeout=10000)
             check('the third release is picked up', until(lambda: build(page) == 'release-3'), build(page))
             check('only the last two releases stay stored', until(lambda: versions(keys(page)) == ['209901010002', '209901010003']), versions(keys(page)))
             ctx.set_offline(True); ctx.route(SUPA + '/**', off)

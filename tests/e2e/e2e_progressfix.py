@@ -1,4 +1,4 @@
-"""Progress: one message and nothing else before the first session, one scrollable row of body parts, the period is remembered and named in the change, the best set is a number, sets per muscle, German weekday initials."""
+"""Progress: one message and one next step (Build my plan, Start training) and nothing else before the first session, one scrollable row of body parts, the period is remembered and named in the change, the best set is a number, sets per muscle, German weekday initials."""
 from harness import *
 
 def seed(be, sessions=True):
@@ -23,12 +23,28 @@ with browse() as pw:
         page.click('#tab-progress'); page.wait_for_function("document.querySelector('#take').textContent.includes('Nothing logged yet')", timeout=8000)
         check('no sessions: the one message', page.inner_text('#take').startswith('Nothing logged yet.'), page.inner_text('#take'))
         check('and no filters, lifts, volume or muscle block', not any(vis(page, s) for s in ('#ptabs', '#prange', '#p-grid', '#plist', '#weekly', '#p-mus-sec', '#p-tiles')), [s for s in ('#ptabs', '#prange', '#p-grid', '#plist', '#weekly', '#p-mus-sec') if vis(page, s)])
+        nxt = page.inner_text('#p-next').lower() if vis(page, '#p-next') else ''
+        check('no plan yet: the one next step is Build my plan', nxt == 'build my plan', nxt)
+        page.click('#p-next')
+        check('and it opens the plan questions', until(lambda: page.is_visible('#wiz')))
     session_ok(pw, be, empty, 'empty', width=390)
+
+    # ---- P-01b: a plan with a training day, nothing logged yet: the next step is Start training
+    be = Backend(); seed(be, sessions=False)
+    seed_template(be, 'push', 'Push day', [item('bench', 1, 3, '8')], weekday=WEEKDAY)
+    def planned(page):
+        page.click('#tab-progress'); page.wait_for_function("document.querySelector('#take').textContent.includes('Nothing logged yet')", timeout=8000)
+        nxt = page.inner_text('#p-next').lower() if vis(page, '#p-next') else ''
+        check('a plan, no workout: the next step is Start training', nxt == 'start training', nxt)
+        page.click('#p-next')
+        check('Start training opens Train', until(lambda: page.is_visible('#v-train'), 8))
+    session_ok(pw, be, planned, 'planned', width=390)
 
     # ---- P-02 .. P-06, sets per muscle
     be = Backend(); seed(be)
     def full(page):
         page.click('#tab-progress'); page.wait_for_selector('#plist .prow', timeout=8000)
+        check('with workouts logged, no next-step button', not vis(page, '#p-start'))
         tabs = page.locator('#ptabs .seg-b')
         tops = page.evaluate("[...document.querySelectorAll('#ptabs .seg-b')].map((b) => b.offsetTop)")
         check('body parts are one row of chips', tabs.count() >= 5 and len(set(tops)) == 1, tops)

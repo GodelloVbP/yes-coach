@@ -179,10 +179,12 @@ with browse() as pw:
         pick_hevy(page)
         check('import: Only import my history is offered', page.is_visible('#wz-history'))
         page.click('#wz-history')
-        check('import: done without any AI', until(lambda: 'Imported 6 workouts' in page.text_content('body'), 6))
+        check('import: done without any AI', until(lambda: '6 workouts imported' in page.text_content('body'), 6))
+        check('import: the summary waits for Done', page.is_visible('#wz-done'))
         ses = docs_under(be, 'yc/sessions/')
         check('import: six sessions written', len(ses) == 6 and all(d['data']['source'] == 'import' for d in ses), len(ses))
         check('import: no schedule made', not (root_data(be).get('schedule') or {}).get('enabled'))
+        page.click('#wz-done')
         check('import: setup does not come back', until(lambda: page.is_visible('#pickday')))
     session(pw, be, ALICE, hevy_only, width=390, clock=SAT)
 
@@ -253,7 +255,7 @@ with browse() as pw:
         page.get_by_role('button', name='Back', exact=True).click()
         check('reload: the plan is still there', until(lambda: page.is_visible('#wz-start')) and 'Upper A' in page.text_content('#wiz'))
         page.click('#wz-start'); until(lambda: page.is_visible('#btn-start'))
-        check('saved: the draft is gone', page.evaluate("localStorage.getItem('yc-wiz-draft')") is None)
+        check('saved: the draft is gone', until(lambda: page.evaluate("localStorage.getItem('yc-wiz-draft')") is None))
     session(pw, be, ALICE, resume_run, width=390, clock=SAT)
 
     # ---- I will build my own: no plan, an empty Train that points at the plan, and Food asks about calories once

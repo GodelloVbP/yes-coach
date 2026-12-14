@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHandler } from '../functions/mcp/index.ts';
 
-const USERS = { 'tok.anna.x': 'u-anna', 'tok.ben.x': 'u-ben', 'tok.cleo.x': 'u-cleo', 'tok.dina.x': 'u-dina', 'tok.eve.x': 'u-eve', 'tok.finn.x': 'u-finn', 'tok.gus.x': 'u-gus' };
+const USERS = { 'tok.anna.x': 'u-anna', 'tok.ben.x': 'u-ben', 'tok.cleo.x': 'u-cleo', 'tok.dina.x': 'u-dina', 'tok.eve.x': 'u-eve', 'tok.finn.x': 'u-finn', 'tok.gus.x': 'u-gus', 'tok.hal.x': 'u-hal', 'tok.hal2.x': 'u-hal2' };
 const rows = []; // {user_id, path, data, updated_at}
 const SITE = {}; // files of the app's site to serve instead of the real ones (a test fixture), by path
 const seed = (u, path, data) => rows.push({ user_id: u, path, data, updated_at: 'x' });
@@ -264,6 +264,17 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   ok(JSON.stringify(root.schedule_before) === JSON.stringify(rootBefore.schedule) && root.profile.goal === 'strength' && root.intro_seen, 'undo copy kept, rest of root kept');
   ok(r.json.schedule.week.Tue === 'rest' && r.json.schedule.week.Mon === 'Push A (day-1)', 'schedule echo');
   ok(root.profile.days_per_week === 3, 'a fixed week of 3 days: About you says 3 days a week too');
+  {
+    // the schedule history (schedhist.js): the first entry, written with the schedule, and nothing new for the same schedule
+    const hk = Object.keys(root.sched_hist || {});
+    ok(hk.length === 1 && root.sched_hist[hk[0]].mode === 'fixed' && root.sched_hist[hk[0]].days.join() === 'Mon,Thu,Sat' && root.sched_hist[hk[0]].src === 'initial' && JSON.stringify(Object.entries(root.sched_hist[hk[0]].week || {}).sort()) === JSON.stringify([['Mon', 'day-1'], ['Sat', 'day-3'], ['Thu', 'day-2']]) && !('items' in root.sched_hist[hk[0]]) && !('exercises' in root.sched_hist[hk[0]]) && root.sched_hist[hk[0]].per == null, 'set_schedule starts the schedule history: ' + JSON.stringify(root.sched_hist));
+    const at0 = root.sched_hist[hk[0]].at;
+    await call('tok.anna.x', 'set_schedule', { mode: 'fixed', week: { Mon: 'day-1', Thu: 'day-2', Sat: 'day-3' } });
+    const again = rows.find((x) => x.user_id === A && x.path === 'yc').data.sched_hist;
+    ok(Object.keys(again).length === 1 && again[hk[0]].at === at0, 'the same schedule sent again adds no entry');
+    const ov0 = JSON.stringify((await call('tok.anna.x', 'get_overview', {})).json);
+    ok(!ov0.includes('sched_hist'), 'the history is not offered back through the connector');
+  }
   {
     const ov = await call('tok.anna.x', 'get_overview', {});
     ok(ov.json.profile.days_per_week === 3, 'overview: days a week follow the schedule');
@@ -1510,6 +1521,51 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   ok(r.err && /already exists \(id day-3\)/.test(r.text) && !rows.some((x) => x.user_id === F && x.path === 'yc/templates/day-4'), 'save_training_day: same name again is refused with the id: ' + r.text);
   r = await call(T, 'save_meal', { name: 'x', items: [{ food: '' }] });
   ok(r.err && /like "nevo:123"/.test(r.text), 'a food without an id says what to send: ' + r.text);
+}
+
+// ---- the schedule history and the partial rule where the connector writes (schedhist.js)
+{
+  const T = 'tok.hal.x', H = 'u-hal';
+  const rowH = (path) => rows.find((x) => x.user_id === H && x.path === path);
+  const todayH = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date());
+  const item = (exId, sets, extra = {}) => ({ ex: exId, order: 1, sets, reps: '8', target: '', rest_s: 90, note: null, ...extra });
+  // no schedule: each training day falls on its own weekday. The history says Monday only; a Wednesday day exists that it does not know of
+  seed(H, 'yc', { app: 'yes-coach', profile: {}, settings: { tz: 'Europe/Amsterdam' }, intro_seen: true, sched_hist: { '2026-01-05': { v: 1, mode: 'fixed', days: ['Mon'], src: 'initial', at: 1 } } });
+  seed(H, 'yc/exercises/bench', ex('Bench press', 'Chest'));
+  seed(H, 'yc/exercises/row', ex('Row', 'Back'));
+  seed(H, 'yc/templates/day-1', { name: 'Push', order: 1, kind: 'Push', focus: '', weekday: 'Monday', items: [item('bench', 3)] });
+  seed(H, 'yc/templates/day-2', { name: 'Pull', order: 2, kind: 'Pull', focus: '', weekday: 'Wednesday', items: [item('row', 4), item('bench', 2, { kind: 'warmup', order: 2 })] });
+  let r = await call(T, 'save_training_day', { id: 'day-1', name: 'Push', exercises: [{ exercise_id: 'bench', sets: 4, reps: '8' }] });
+  let hk = Object.keys(rowH('yc').data.sched_hist).sort();
+  ok(!r.err && hk.join() === '2026-01-05,' + todayH, 'a day written through the connector brings the history up to date, dated today: ' + hk.join());
+  ok(rowH('yc').data.sched_hist[todayH].days.join() === 'Mon,Wed' && rowH('yc').data.sched_hist[todayH].src === 'connector', 'it holds what the training days ask now: ' + JSON.stringify(rowH('yc').data.sched_hist[todayH]));
+  ok(rowH('yc').data.sched_hist['2026-01-05'].days.join() === 'Mon' && rowH('yc').data.sched_hist['2026-01-05'].at === 1, 'and the earlier entry is as it was');
+  const at1 = rowH('yc').data.sched_hist[todayH].at;
+  r = await call(T, 'edit_training_day', { day_id: 'day-2', rename: 'Pull day' });
+  ok(!r.err && Object.keys(rowH('yc').data.sched_hist).length === 2 && rowH('yc').data.sched_hist[todayH].at === at1, 'a day edited with nothing changed in the week adds no entry and restamps none');
+  r = await call(T, 'save_training_day', { name: 'Core', exercises: [{ exercise_id: 'bench', sets: 3, reps: '8' }] });
+  ok(!r.err && Object.keys(rowH('yc').data.sched_hist).length === 2, 'a new day with no weekday adds no entry either');
+  // an account that never had a history gets its first entry from the first day written
+  seed('u-hal2', 'yc', { app: 'yes-coach', profile: {}, settings: { tz: 'Europe/Amsterdam' }, intro_seen: true });
+  seed('u-hal2', 'yc/exercises/bench', ex('Bench press', 'Chest'));
+  seed('u-hal2', 'yc/templates/day-1', { name: 'Push', order: 1, kind: 'Push', focus: '', weekday: 'Tuesday', items: [item('bench', 3)] });
+  r = await call('tok.hal2.x', 'edit_training_day', { day_id: 'day-1', rename: 'Push day' });
+  const h2 = rows.find((x) => x.user_id === 'u-hal2' && x.path === 'yc').data.sched_hist;
+  ok(!r.err && h2 && Object.keys(h2).join() === todayH && h2[todayH].src === 'initial' && h2[todayH].days.join() === 'Tue', 'the first entry of an account without history: ' + JSON.stringify(h2));
+
+  // a workout logged for a training day carries the working sets the day planned (plan_sets), so one set of nine is partial and a
+  // later change of the plan never reclassifies it. Counted as the app's sessionTally does: the rows of a warm-up item of the day are
+  // in the number (4 row + 2 warm-up bench); only a row of a working item logged as a warm-up is taken off
+  r = await call(T, 'add_sets', { date: '2026-02-02', day_id: 'day-2', exercise_id: 'row', sets: [{ reps: 8, load: 40 }] });
+  ok(!r.err && rowH('yc/sessions/2026-02-02').data.plan_sets === 6, 'a new session from a training day records the rows the app counts, warm-up item included: ' + JSON.stringify(rowH('yc/sessions/2026-02-02').data.plan_sets));
+  await call(T, 'save_training_day', { id: 'day-2', name: 'Pull day', exercises: [{ exercise_id: 'row', sets: 8, reps: '8' }] });
+  r = await call(T, 'add_sets', { date: '2026-02-02', exercise_id: 'row', sets: [{ reps: 8, load: 40 }] });
+  ok(!r.err && rowH('yc/sessions/2026-02-02').data.plan_sets === 6, 'adding sets later, or changing the day, leaves it as it was');
+  seed(H, 'yc/templates/day-4', { name: 'Back', order: 4, kind: 'Pull', focus: '', items: [item('row', 4, { order: 1 })] });
+  r = await call(T, 'add_sets', { date: '2026-02-04', day_id: 'day-4', exercise_id: 'row', sets: [{ reps: 10, load: 20, type: 'warmup' }, { reps: 8, load: 40 }] });
+  ok(!r.err && rowH('yc/sessions/2026-02-04').data.plan_sets === 3, 'a row of a working item logged as a warm-up is not a planned working set: ' + JSON.stringify(rowH('yc/sessions/2026-02-04').data.plan_sets));
+  r = await call(T, 'add_sets', { date: '2026-02-03', exercise_id: 'row', sets: [{ reps: 8, load: 40 }] });
+  ok(!r.err && !('plan_sets' in rowH('yc/sessions/2026-02-03').data), 'a session with no training day plans nothing: no plan_sets');
 }
 
 console.log(n + ' checks passed');

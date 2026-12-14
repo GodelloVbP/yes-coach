@@ -80,7 +80,8 @@ with browse() as pw:
     be = Backend(); seed(be)
     def en(page):
         page.wait_for_selector('#v-train', state='visible'); page.wait_for_timeout(500)
-        wk = labels(page, '#wk-rows .wk-blk')
+        # the month cells too: yesterday's Push day is in the previous week when today is a Monday, so the week row alone may hold no "Done"
+        wk = labels(page, '#wk-rows .wk-blk, #month .mo-blk')
         check('en: day cells say "Done: ..." and "Planned: ..."', any('Done: Push day' in x for x in wk) and any('Planned: ' in x for x in wk), wk)
         to_progress(page)
         check('en: decimals keep the point', '82.5' in page.inner_text('#plist'))

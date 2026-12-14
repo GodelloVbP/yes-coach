@@ -14,7 +14,7 @@ def run_day(page):
     log_set(page, 'bench_1', 50, 10); page.wait_for_timeout(300)
     page.get_by_role('button', name=re.compile('Next exercise', re.I)).first.click(); page.wait_for_selector('#f-fp_1-load', state='visible'); page.wait_for_timeout(300)
     log_set(page, 'fp_1', 20, 10); page.wait_for_timeout(900)
-    page.locator('button.skew:visible', has_text=re.compile(r'^\s*Finish', re.I)).first.click(); page.click('#finish-go'); page.wait_for_selector('.fin-tiles', timeout=6000)
+    page.locator('button.skew:visible', has_text=re.compile(r'^\s*Finish', re.I)).first.click(); page.wait_for_selector('.fin-tiles', timeout=6000)
     return page.locator('.fin-tiles').inner_text()
 
 with browse() as pw:
