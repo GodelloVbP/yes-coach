@@ -2,8 +2,8 @@ import json, threading, http.server, functools, sys, base64, re
 from playwright.sync_api import sync_playwright
 ROOT = str(__import__('pathlib').Path(__file__).resolve().parents[2])
 H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT); H.log_message = lambda *a, **k: None
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8777), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
-BASE = 'http://127.0.0.1:8777/'
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()  # port 0: the OS picks a free one, so suites never collide
+BASE = 'http://127.0.0.1:%d/' % srv.server_port
 SB = 'https://qazvzhhoalkyyasakphs.supabase.co'
 KEY = '0x4AAAAAAF0wHRoRqdBkO_As'
 n = 0

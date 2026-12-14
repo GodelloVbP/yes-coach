@@ -13,7 +13,7 @@ After every action the page must have: no uncaught error, no console error, no C
 Problems are collected (with the action log tail and a screenshot) and the test fails at the end listing the distinct ones.
 
   YC_FUZZ_SEED=123      the seed (default 20260101); the seed and the action log are printed on failure
-  YC_FUZZ_ACTIONS=70    random actions per scenario
+  YC_FUZZ_ACTIONS=40    random actions per scenario (the default); the run length depends only on this and the seed, never on the clock
   YC_FUZZ_VERBOSE=1     print the action logs even when nothing was found
   YC_FUZZ_SHOTS=dir     where screenshots go
 """
@@ -29,7 +29,6 @@ KNOWN = [
 SEED = int(os.environ.get('YC_FUZZ_SEED', '20260101'))
 ACTIONS = int(os.environ.get('YC_FUZZ_ACTIONS', '40'))
 SHOTS = os.environ.get('YC_FUZZ_SHOTS', os.path.join(tempfile.gettempdir(), 'yc-fuzz'))
-MAX_SECS = float(os.environ.get('YC_FUZZ_MAX_SECS', '22'))  # a guard per scenario, so that a slow machine still finishes
 os.makedirs(SHOTS, exist_ok=True)
 
 ALLOWED_HOSTS = ('localhost', 'fonts.googleapis.com', 'fonts.gstatic.com', 'challenges.cloudflare.com', 'qazvzhhoalkyyasakphs.supabase.co', 'www.youtube-nocookie.com')
@@ -282,7 +281,6 @@ class Fuzz:
 
     def run(self, n, weights=(60, 22, 6, 5, 3, 3, 1)):
         for _ in range(n):
-            if time.time() - self.t0 > MAX_SECS: self.say('(time guard: stopped after %d actions)' % self.nact); break
             if self.page.is_closed(): break
             self.step(weights)
 

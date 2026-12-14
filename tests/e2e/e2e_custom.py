@@ -4,6 +4,13 @@ from harness import *
 
 TD = datetime.date.today()
 
+def frames(page, n=2):
+    """Let n animation frames pass: layout, ResizeObserver callbacks and scroll handlers have all run, with no fixed time to guess."""
+    page.evaluate("(n) => new Promise((done) => { const f = (k) => k ? requestAnimationFrame(() => f(k - 1)) : done(); f(n); })", n)
+
+# no CSS transition or finite animation is still running (endless ones, like a spinner, do not count)
+ANIM_DONE = "() => document.getAnimations().every((a) => !a.effect || a.effect.getComputedTiming().endTime === Infinity || (a.playState !== 'running' && a.playState !== 'pending'))"
+
 def seed(be, show_cal=True):
     seed_root(be, settings={'show_calories': show_cal})
     seed_exercise(be, 'bench', 'Bench press')
@@ -54,7 +61,8 @@ with browse() as pw:
         page.click('#sb-back'); page.wait_for_selector('#pickday', state='visible')
         check('the custom day is done today', '✓ 8k run' in page.text_content('#today-card') and 'Done:' not in page.text_content('#today-card'), page.text_content('#today-card'))
         page.click('.mainnav [data-view="plan"]')
-        page.wait_for_timeout(500)
+        page.wait_for_selector('#v-plan', state='visible')
+        until(lambda: 'Push day' in page.inner_text('#v-plan'))  # the plan has drawn its real day, so the absence below is not just an empty page
         check('and it is not a training day in the plan', '8k run' not in page.inner_text('#v-plan'))
     session_ok(pw, be, s1, 'custom workout', width=390)
 
@@ -71,13 +79,16 @@ with browse() as pw:
         page.wait_for_selector('#f-treadmill-run_1-km', state='visible')
         check('last time fills distance and minutes', page.input_value('#f-treadmill-run_1-km') == '5' and page.input_value('#f-treadmill-run_1-minutes') == '30' and page.input_value('#f-treadmill-run_1-elev') == '20', [page.input_value('#f-treadmill-run_1-' + f) for f in ('minutes', 'km', 'elev')])
         check('and the treadmill stays picked', page.get_attribute('.run-where button[data-w="treadmill"]', 'aria-pressed') == 'true')
-        page.click('text=+ Add exercise'); page.wait_for_timeout(200)
+        page.click('text=+ Add exercise'); page.wait_for_selector('.pk-search', state='visible')
+        until(lambda: page.locator('.pk-item:visible').count() > 20)  # the list is drawn; the checks below still say what it must look like
         check('after adding, the search starts empty again with every exercise listed', page.input_value('.pk-search') == '' and page.locator('.pk-item:visible').count() > 20, page.input_value('.pk-search'))
         check('rows take turns in each group: white, then cream', page.evaluate("(() => { const out = []; let cur = null; [...document.querySelectorAll('.pk-list > *')].forEach((e) => { if (e.classList.contains('pk-gh')) { cur = []; out.push(cur); } else if (cur && e.classList.contains('pk-item') && !e.hidden) cur.push(e.classList.contains('alt')); }); const g = out.find((x) => x.length >= 3); return !!g && g[0] === false && g[1] === true && g[2] === false; })()"))
         page.click('.pk-top .link')
-        page.locator('.set .set-tick').first.click(); page.wait_for_timeout(300)
-        # the only set is ticked, so Finish needs no question (YC-01)
-        page.wait_for_timeout(900); page.locator('button.skew:visible', has_text=re.compile(r'^\s*Finish', re.I)).first.click()
+        page.locator('.set .set-tick').first.click()
+        # the only set is ticked, so Finish needs no question (YC-01): wait until the tick shows and nothing is left unsent, not for a fixed time
+        page.wait_for_selector('.set .set-tick[aria-pressed="true"]')
+        settled(page)
+        page.locator('button.skew:visible', has_text=re.compile(r'^\s*Finish', re.I)).first.click()
         page.wait_for_selector('.fin', timeout=5000)
         page.click('#fin-done')
         check('finishing lands on the Train screen', until(lambda: page.is_visible('#pickday') and page.locator('.fin').count() == 0))
@@ -189,10 +200,10 @@ with browse() as pw:
         check('a drink starts at a glass and offers drink sizes, no guessed food sizes', page.input_value('#fd-g') == '200' and 'GLASS' in page.inner_text('#fd-amount').upper() and 'SMALL' not in page.inner_text('#fd-amount').upper(), page.inner_text('#fd-amount'))
         check('credit line says it is your own', 'Your own food' in page.inner_text('#fd-src'))
         # the list under Your own foods
-        page.click('#fd-cancel'); page.wait_for_timeout(300)
+        page.click('#fd-cancel'); page.wait_for_selector('#fd-form', state='hidden')
         page.click('#fd-own-list .fd-own-row >> text=Log it')
         check('Log it in the list opens the amount', until(lambda: page.is_visible('#fd-g')) and 'Oat drink' in page.text_content('#fd-card-title'))
-        page.click('#fd-cancel'); page.wait_for_timeout(300)
+        page.click('#fd-cancel'); page.wait_for_selector('#fd-form', state='hidden')
         page.fill('#fd-name', 'oat'); until(lambda: page.locator('#fd-hits .fd-save').count() > 0)  # the foods you use show on an empty box first
         page.locator('#fd-hits .fd-hit').first.click(); page.wait_for_selector('#fd-g', state='visible')
         # edit the numbers
@@ -201,7 +212,7 @@ with browse() as pw:
         page.fill('#fd-kcal', '50'); page.click('#fd-add')
         check('the numbers are replaced, the name stays', until(lambda: (doc(be, 'yc/myfoods/own-oat-drink') or {}).get('own', {}).get('kcal') == 50), doc(be, 'yc/myfoods/own-oat-drink'))
         check('the old entry keeps the numbers it was logged with', (entry() or {}).get('kcal') == 115)
-        page.click('#fd-cancel'); page.wait_for_timeout(300)
+        page.click('#fd-cancel'); page.wait_for_selector('#fd-form', state='hidden')
         page.click('#fd-own-list .fd-own-row >> text=Delete')
         check('forgetting marks it gone', until(lambda: (doc(be, 'yc/myfoods/own-oat-drink') or {}).get('gone') is True), doc(be, 'yc/myfoods/own-oat-drink'))
         check('and takes it off the list', until(lambda: 'Oat drink' not in page.inner_text('#fd-own-list')), page.inner_text('#fd-own-list'))
@@ -231,9 +242,12 @@ with browse() as pw:
         check('a source that is not a web address is shown as text, never a link', odd.locator('a').count() == 0 and 'javascript:alert(1)' in odd.text_content(), odd.text_content())
         row.get_by_text('Edit').click()
         check('edit opens', until(lambda: page.input_value('#fd-own-name') == 'Skyr vanille'))
-        page.click('#fd-add'); page.wait_for_timeout(500)
+        sent = len(be.requests)
+        page.click('#fd-add')
+        # wait for the save to reach the backend, so the check reads the stored doc after the write and not before it
+        until(lambda: any('myfoods/own-skyr' in json.dumps(r[3]) for r in be.requests[sent:]))
         check('saving with the same numbers keeps the source', (doc(be, 'yc/myfoods/own-skyr') or {}).get('source') == 'https://www.example.nl/producten/skyr', doc(be, 'yc/myfoods/own-skyr'))
-        page.click('#fd-cancel'); page.wait_for_timeout(300)
+        page.click('#fd-cancel'); page.wait_for_selector('#fd-form', state='hidden')
         page.locator('#fd-own-list .fd-own-row', has_text='Skyr vanille').get_by_text('Edit').click()
         until(lambda: page.input_value('#fd-own-name') == 'Skyr vanille')
         page.fill('#fd-kcal', '70'); page.click('#fd-add')
@@ -261,10 +275,12 @@ with browse() as pw:
     def s5(page):
         page.goto(BASE); page.wait_for_selector('#wk-rows .wk-blk', timeout=8000)
         def planned_next(k=1):
+            here = page.inner_text('#h-week')
             for _ in range(k): page.click('#wk-next')
-            page.wait_for_timeout(200)
+            until(lambda: page.inner_text('#h-week') != here)  # the week heading has moved on, so the row below is the later week
             n = page.locator('#wk-rows .wk-blk:has-text("•")').count()
             for _ in range(k): page.click('#wk-prev')
+            until(lambda: page.inner_text('#h-week') == here)
             return n
         check('all seven days ticked, 4 sessions a week from the set-up: next week has 4 training days, not 7', planned_next(1) == 4, planned_next(1))
         check('and the week after that too', planned_next(2) == 4, planned_next(2))
@@ -300,7 +316,9 @@ with browse() as pw:
             page.goto(BASE); page.wait_for_selector('text=Start Push day', timeout=8000)
             cols = {}
             for v in ('plan', 'progress', 'food', 'settings', 'train'):  # Train last: its first load plays its own entrance once
-                page.click(('.mainnav [data-view="%s"]' if width < 1024 else '#tab-%s') % v); page.wait_for_timeout(350)
+                page.click(('.mainnav [data-view="%s"]' if width < 1024 else '#tab-%s') % v)
+                page.wait_for_selector('#v-' + v, state='visible')
+                until(lambda: page.evaluate(ANIM_DONE))  # the fade has finished; measuring mid-fade would hide a slide
                 cols[v] = page.evaluate(COL)
             if width < 1024:
                 check('%d: every tab has the same content column' % width, len({(c['left'], c['width']) for c in cols.values()}) == 1, cols)
@@ -319,18 +337,20 @@ with browse() as pw:
         def s4(page, name=name):
             page.goto(BASE); page.wait_for_selector('text=Start Push day', timeout=8000)
             before = page.evaluate("document.querySelector('#today-card').getBoundingClientRect().top")
-            page.evaluate(SHOW); page.wait_for_timeout(200)
+            page.evaluate(SHOW); frames(page)
             r = page.evaluate(MEASURE)
             h = page.evaluate("document.getElementById('toast').getBoundingClientRect().height")
             check(name + ': the message bar is part of the page, not over it', r['pos'] == 'static' and r['ct'] >= r['tb'], r)
             check(name + ': the page moves down by the bar, nothing is covered', abs((r['ct'] - before) - h) < 3, (before, h, r))
             if name == 'desktop': check('desktop: it starts beside the sidebar, not under it', r['tl'] >= 200, r)
-            page.click('#toast-x'); page.wait_for_timeout(100)
+            page.click('#toast-x'); frames(page)
             check(name + ': the X closes the message', page.is_hidden('#toast'))
             # a real message while scrolled (a workout taken off the week): the page moves down by the bar instead of going under it
-            page.click('#wk-sheet .wk-remove'); page.wait_for_timeout(150)
-            page.evaluate("document.body.append(Object.assign(document.createElement('div'), { style: 'height: 3000px' })); window.scrollTo(0, 300)"); page.wait_for_timeout(150)
-            page.evaluate("[...document.querySelectorAll('#wk-sheet button')].find((b) => b.textContent.trim() === 'Remove').click()"); page.wait_for_timeout(250)
+            page.click('#wk-sheet .wk-remove')
+            page.wait_for_function("[...document.querySelectorAll('#wk-sheet button')].some((b) => b.textContent.trim() === 'Remove')")  # the confirm is drawn
+            page.evaluate("document.body.append(Object.assign(document.createElement('div'), { style: 'height: 3000px' })); window.scrollTo(0, 300)"); frames(page)
+            page.evaluate("[...document.querySelectorAll('#wk-sheet button')].find((b) => b.textContent.trim() === 'Remove').click()")
+            page.wait_for_selector('#toast', state='visible'); frames(page)  # the bar is up and the scroll has been put back
             sy = page.evaluate("window.scrollY")
             check(name + ': a message while scrolled moves the page down by the bar (the scroll does not grow)', page.is_visible('#toast') and sy <= 302, sy)  # without the fix the scroll grows by the bar's height
         session_ok(pw, be, s4, name, width=width)

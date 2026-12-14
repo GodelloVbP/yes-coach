@@ -14,11 +14,25 @@ def seed(be):
     seed_template(be, 'push', 'Push day', day_items(), weekday=WEEKDAY)
 
 def labels(page, sel): return page.evaluate("(s) => [...document.querySelectorAll(s)].map((e) => e.getAttribute('aria-label') || '')", sel)
+def frames(page, n=2):
+    """Let n animation frames pass: renders queued by the last action have run, with no fixed time to guess."""
+    page.evaluate("(n) => new Promise((done) => { const f = (k) => k ? requestAnimationFrame(() => f(k - 1)) : done(); f(n); })", n)
+# no CSS transition or finite animation is still running (endless ones, like a spinner, do not count)
+ANIM_DONE = "() => document.getAnimations().every((a) => !a.effect || a.effect.getComputedTiming().endTime === Infinity || (a.playState !== 'running' && a.playState !== 'pending'))"
+def calm(page):
+    """The page is drawn and has stopped moving."""
+    until(lambda: page.evaluate(ANIM_DONE)); frames(page)
+def ready_train(page, marker=None):
+    """Train is showing with its week drawn (and, when given, a day cell whose spoken label contains marker, i.e. the language is applied)."""
+    page.wait_for_selector('#v-train', state='visible'); page.wait_for_selector('#wk-rows .wk-blk', state='attached')
+    if marker: until(lambda: any(marker in x for x in labels(page, '#wk-rows .wk-blk, #month .mo-blk')))
+    frames(page)
 def to_progress(page):
-    page.click('#tab-progress'); page.wait_for_selector('#plist .prow', timeout=8000); page.wait_for_timeout(400)
+    page.click('#tab-progress'); page.wait_for_selector('#plist .prow', timeout=8000); until(lambda: page.locator('#p-days svg').count() > 0); calm(page)  # the calendar is drawn (a missing one is reported by the checks, not by a timeout here)
 def start_day(page):
     # the day the app offers (it may be the Pull day: both days hold the same two lifts here)
-    page.locator('#v-train button.skew.big:visible').first.click(); page.wait_for_timeout(700)
+    page.locator('#v-train button.skew.big:visible').first.click()
+    until(lambda: page.is_visible('#session'), 2)  # when the first tap did not open it, tap again
     if not page.is_visible('#session'): page.locator('#v-train button.skew.big:visible').first.click()
     page.wait_for_selector('#f-bench_1-load', state='visible')
 
@@ -26,13 +40,13 @@ with browse() as pw:
     # ---- German: spoken text, whole sentences, plurals, comma decimals
     be = Backend(); seed(be)
     def de(page):
-        page.wait_for_selector('#v-train', state='visible'); page.wait_for_timeout(700)
+        ready_train(page, 'Geplant: ')
         wk = labels(page, '#wk-rows .wk-blk, #month .mo-blk')
         check('de: day cells are spoken in German ("Geplant: ...", "Fertig: ...")', any('Geplant: ' in x for x in wk) and any('Fertig: Push day' in x for x in wk), wk[:6])
         check('de: no English status word is left in them', not any(w in x for x in wk for w in (' planned', ' done', 'in progress', ', rest')), [x for x in wk if 'planned' in x or 'done' in x][:3])
         check('de: the Feedback tab is named by its visible words', page.get_attribute('#tab-feedback', 'aria-label') is None and page.text_content('#tab-feedback span').strip() == 'Feedback')
-        page.click('#tab-plan'); page.wait_for_timeout(600)
-        ed = page.locator('button:has-text("Tag bearbeiten")').first
+        page.click('#tab-plan'); page.wait_for_selector('button:has-text("Tag bearbeiten")'); calm(page)
+        ed =page.locator('button:has-text("Tag bearbeiten")').first
         check('de: the Edit day button is named "Tag bearbeiten, ..." (visible words first)', (ed.get_attribute('aria-label') or '').startswith('Tag bearbeiten'), ed.get_attribute('aria-label'))
         check('de: the weekday chips are named by their visible day, no English "Train on"', not any('Train on' in x or 'Stop training' in x for x in labels(page, '.pk-chip')))
         to_progress(page)
@@ -42,9 +56,11 @@ with browse() as pw:
         check('de: the calendar sentence is German and counts correctly', 'Trainingstage' in (cal or '') and 'training' not in (cal or ''), cal)
         rows = page.inner_text('#plist')
         check('de: decimals show a comma (82,5 kg), not a point', '82,5' in rows and '82.5' not in rows, rows[:200])
-        page.locator('#plist .prow').first.click(); page.wait_for_timeout(500)
+        page.locator('#plist .prow').first.click()
         # the weekly chart: a week with 1 set in 1 workout
-        ws = page.evaluate("[...document.querySelectorAll('svg[role=img]')].map((s) => s.getAttribute('aria-label') || '').find((x) => x.startsWith('Arbeitssätze')) || ''")
+        WS = "[...document.querySelectorAll('svg[role=img]')].map((s) => s.getAttribute('aria-label') || '').find((x) => x.startsWith('Arbeitssätze')) || ''"
+        until(lambda: page.evaluate(WS)); calm(page)  # the lift's detail is open and its chart is drawn
+        ws = page.evaluate(WS)
         check('de: weekly chart names its items in German, with singular forms', 'Woche ab' in ws and '1 Satz in 1 Training' in ws and '1 Sätze' not in ws and 'workout' not in ws, ws[:300])
         sr = page.evaluate("[...document.querySelectorAll('#plist .prow .sr-only')].map((e) => e.textContent)")
         check('de: the extra words on a lift row are German', sr and all('Trend' in x or 'Training' in x for x in sr) and not any('workouts' in x for x in sr), sr)
@@ -55,7 +71,7 @@ with browse() as pw:
     # ---- French: "du", not "de le"; plural forms
     be = Backend(); seed(be)
     def fr(page):
-        page.wait_for_selector('#v-train', state='visible'); page.wait_for_timeout(700)
+        ready_train(page)
         to_progress(page)
         cal = page.evaluate("[...document.querySelectorAll('svg[role=img], svg[role=group]')].map((s) => s.getAttribute('aria-label') || '').find((x) => x.includes('entraînement')) || ''")
         check('fr: calendar sentence is French and has no "de le"', 'entraînement' in cal and ' de le ' not in cal, cal)
@@ -69,7 +85,7 @@ with browse() as pw:
     for code in ('nl', 'es', 'it'):
         be = Backend(); seed(be)
         def other(page, code=code):
-            page.wait_for_selector('#v-train', state='visible'); page.wait_for_timeout(600)
+            ready_train(page)
             to_progress(page)
             rows = page.inner_text('#plist')
             check('%s: decimals show a comma' % code, '82,5' in rows and '82.5' not in rows, rows[:160])
@@ -79,14 +95,14 @@ with browse() as pw:
     # ---- English keeps the point, and says what it says
     be = Backend(); seed(be)
     def en(page):
-        page.wait_for_selector('#v-train', state='visible'); page.wait_for_timeout(500)
+        ready_train(page, 'Done: Push day')
         # the month cells too: yesterday's Push day is in the previous week when today is a Monday, so the week row alone may hold no "Done"
         wk = labels(page, '#wk-rows .wk-blk, #month .mo-blk')
         check('en: day cells say "Done: ..." and "Planned: ..."', any('Done: Push day' in x for x in wk) and any('Planned: ' in x for x in wk), wk)
         to_progress(page)
         check('en: decimals keep the point', '82.5' in page.inner_text('#plist'))
         check('en: the choice rows look the same: boxed segments (Progress period)', page.locator('#prange.seg .seg-b').count() == 5)
-        page.click('#tab-settings'); page.wait_for_selector('#look-row', state='attached'); page.wait_for_timeout(300)
+        page.click('#tab-settings'); page.wait_for_selector('#look-row', state='attached'); page.wait_for_selector('#v-settings', state='visible'); calm(page)
         page.evaluate("document.querySelector('#look-row').closest('section').querySelector('button').click()") if not page.is_visible('#look-row') else None
         page.wait_for_selector('#look-row .seg-b', state='attached')
         check('en: Appearance uses the same boxed segments, as radios without aria-pressed', page.locator('#look-row .seg .seg-b, #look-row.seg .seg-b').count() + page.locator('#look-row .seg-b').count() >= 3 and page.locator('#look-row [aria-pressed]').count() == 0 and page.locator('#look-row [role=radio][aria-checked]').count() == 3)
@@ -97,7 +113,7 @@ with browse() as pw:
     for typed in ('2,5', '2.5'):
         be = Backend(); seed(be)
         def typing(page, typed=typed):
-            page.wait_for_selector('#v-train', state='visible'); page.wait_for_timeout(500)
+            ready_train(page)
             start_day(page)
             log_set(page, 'bench_1', typed, 8)
             st = lambda: stored_set(be, 'bench_1')
@@ -109,14 +125,15 @@ with browse() as pw:
     # ---- 200% text size on the workout screen and the bottom bar (a phone at 360 px)
     be = Backend(); seed(be)
     def zoom(page):
-        page.wait_for_selector('#v-train', state='visible'); page.wait_for_timeout(500)
-        page.evaluate("document.documentElement.style.fontSize = '200%'; window.dispatchEvent(new Event('resize'))"); page.wait_for_timeout(300)
+        ready_train(page)
+        page.evaluate("document.documentElement.style.fontSize = '200%'; window.dispatchEvent(new Event('resize'))")
+        until(lambda: page.evaluate("document.documentElement.classList.contains('big-text')")); calm(page)  # the large-text layout is on and settled before anything is measured
         check('zoom: the page switches to its large-text layout', page.evaluate("document.documentElement.classList.contains('big-text')"))
         check('zoom: Train does not scroll sideways', page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.evaluate("[document.documentElement.scrollWidth, innerWidth, [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && e.getClientRects().length && getComputedStyle(e).position !== 'fixed').slice(0, 6).map((e) => e.tagName + '.' + String(e.className).slice(0, 30))]"))
         tabs = page.evaluate("[...document.querySelectorAll('#tabs-nav .tab:not([hidden]):not(.tab-sub)')].map((t) => { const r = t.getBoundingClientRect(); return [r.left, r.right, t.getAttribute('aria-label') || t.textContent.trim()]; })")
         check('zoom: six tabs sit side by side inside the screen, none cut off', len(tabs) == 6 and all(a >= -0.5 and b <= 360.5 for a, b, _ in tabs) and all(tabs[i][1] <= tabs[i + 1][0] + 1 for i in range(5)), tabs)
         check('zoom: the tabs keep their names for screen readers and voice control', all(page.locator('#tabs-nav').get_by_role('button', name=n, exact=True).count() == 1 for n in ('Train', 'Plan', 'Progress', 'Food', 'More')))
-        start_day(page); page.wait_for_timeout(500)
+        start_day(page); page.wait_for_selector('.focusbar .skew', state='attached'); calm(page)
         check('zoom: the workout does not scroll sideways', page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.evaluate("[document.documentElement.scrollWidth, innerWidth]"))
         tgt = page.evaluate("(() => { const v = document.querySelector('.ex:not(.off) .eb-target'); if (!v) return null; const r = v.getBoundingClientRect(); const k = v.parentElement.querySelector('.eb-k').getBoundingClientRect(); return { w: r.width, h: r.height, below: r.top >= k.bottom - 1 }; })()")
         check('zoom: the target sits under its label and wraps as a sentence, not one token per line', tgt and tgt['below'] and tgt['h'] < 140, tgt)
@@ -127,16 +144,18 @@ with browse() as pw:
         check('zoom: a set row fits and its cells do not overlap', all(kids[i][1] <= kids[i + 1][0] + 1 for i in range(len(kids) - 1)) and kids[-1][1] <= 360.5, geo)
         tick = page.evaluate("(() => { const r = document.querySelector('.ex:not(.off) .set-tick').getBoundingClientRect(); return [r.width, r.height]; })()")
         check('zoom: the tick is still 44 px', min(tick) >= 43.5, tick)
-        page.locator('.set:has(#f-bench_1-load) .set-tick').click(); page.wait_for_timeout(400)
+        page.locator('.set:has(#f-bench_1-load) .set-tick').click()
+        until(lambda: page.get_attribute('.set:has(#f-bench_1-load) .set-tick', 'aria-pressed') == 'true')
         check('zoom: ticking a set still works', page.get_attribute('.set:has(#f-bench_1-load) .set-tick', 'aria-pressed') == 'true')
     session_ok(pw, be, zoom, 'zoom', width=360, lang='en')
 
     # ---- a phone on its side: more than one set row stays in view
     be = Backend(); seed(be)
     def land(page):
-        page.wait_for_selector('#v-train', state='visible'); page.wait_for_timeout(400)
-        start_day(page); page.wait_for_timeout(500)
-        page.locator('.set:has(#f-bench_1-load) .set-tick').click(); page.wait_for_timeout(500)
+        ready_train(page)
+        start_day(page); page.wait_for_selector('.focusbar', state='attached'); calm(page)
+        page.locator('.set:has(#f-bench_1-load) .set-tick').click()
+        until(lambda: page.get_attribute('.set:has(#f-bench_1-load) .set-tick', 'aria-pressed') == 'true'); calm(page)  # the bars have settled after the tick, before rows are counted
         rows = page.evaluate("[...document.querySelectorAll('.ex:not(.off) .set')].filter((r) => { const b = r.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight - (document.querySelector('.focusbar') ? document.querySelector('.focusbar').getBoundingClientRect().height : 0); }).length")
         check('landscape: at least two set rows fit between the bars', rows >= 2, rows)
     errs = session(pw, be, ALICE, land, width=844, lang='en')

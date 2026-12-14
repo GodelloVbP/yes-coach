@@ -2,7 +2,6 @@
 // good and bad plans (one of them a real plan with warm-up drills, numbers in notes and once-a-week upper body), and the connector's copy is the same.
 import { createRequire } from 'module';
 import { readFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 const require = createRequire(import.meta.url);
 const PC = require('../plancheck.js');
 const src = readFileSync(new URL('../src/yes-coach.html', import.meta.url), 'utf8');
@@ -147,10 +146,16 @@ ok(PC.check({ perWeek: 4, days: [pushA, legs, pushB], order: [0, 1, 2, 1] }, ctx
 ok(PC.check({ perWeek: 4, days: [pushA, legs, pushB], order: [0, 2, 1, 1] }, ctx()).findings.some((f) => f.code === 'consecutive'), 'Push then Push 2: flagged');
 
 // ---- the connector carries the same code
-execFileSync('python3', [new URL('../tools/sync_plancheck.py', import.meta.url).pathname]);
-const fn = readFileSync(new URL('../supabase/functions/mcp/index.ts', import.meta.url), 'utf8');
-ok(fn.includes(readFileSync(new URL('../plancheck.js', import.meta.url), 'utf8')), 'the connector carries plancheck.js unchanged (run python3 build.py)');
-ok(fn.includes(readFileSync(new URL('../progression.js', import.meta.url), 'utf8')), 'the connector carries progression.js unchanged (run python3 build.py)');
-ok(fn.includes(readFileSync(new URL('../foodsearch.js', import.meta.url), 'utf8')), 'the connector carries foodsearch.js unchanged (run python3 build.py)');
-ok(fn.includes(readFileSync(new URL('../schedhist.js', import.meta.url), 'utf8')), 'the connector carries schedhist.js unchanged (run python3 build.py)');
+// Read-only: the test used to run tools/sync_plancheck.py, which rewrote index.ts while other test files (mcp.test.mjs) were importing it,
+// and made the checks below pass whatever the state was. Now it compares the exact block sync_plancheck.py would write.
+const lf = (s) => s.replace(/\r\n/g, '\n');
+const fn = lf(readFileSync(new URL('../supabase/functions/mcp/index.ts', import.meta.url), 'utf8'));
+for (const [file, name] of [['plancheck.js', 'PLANCHECK'], ['progression.js', 'PROGRESSION'], ['foodsearch.js', 'FOODSEARCH'], ['schedhist.js', 'SCHEDHIST']]) {
+  const begin = `// ${name} BEGIN: a copy of ${file} made by tools/sync_plancheck.py. Edit ${file}, then run python3 build.py.\n`;
+  const end = `// ${name} END\n`;
+  const i = fn.indexOf(begin), j = fn.indexOf(end);
+  ok(i >= 0 && j > i, name + ' markers are in index.ts');
+  const want = begin + `const ${name}: any = (() => { const module: any = { exports: {} };\n` + lf(readFileSync(new URL('../' + file, import.meta.url), 'utf8')) + 'return module.exports; })();\n' + end;
+  ok(fn.slice(i, j + end.length) === want, `the connector carries ${file} unchanged (run python3 build.py)`);
+}
 console.log(n + ' plan check tests passed');

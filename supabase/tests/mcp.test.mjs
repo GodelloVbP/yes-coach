@@ -20,7 +20,7 @@ const mock = http.createServer((req, res) => {
   const send = (code, body) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(body == null ? '' : JSON.stringify(body)); };
   let buf = '';
   req.on('data', (c) => (buf += c));
-  req.on('end', () => setTimeout(() => {
+  const respond = () => {
     if (url.pathname.startsWith('/site/')) { // the app's own site: the food tables
       if (SITE[url.pathname.slice(6)]) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(SITE[url.pathname.slice(6)]); }
       try { const b = readFileSync(new URL('../../' + url.pathname.slice(6), import.meta.url)); res.writeHead(200, { 'content-type': 'application/json' }); return res.end(b); } catch (e) { return send(404, {}); }
@@ -57,8 +57,19 @@ const mock = http.createServer((req, res) => {
       return send(201, null);
     }
     send(405, {});
-  }, (url.searchParams.get('path') || '').includes('yc/food/') ? 15 : 0));
+  };
+  // Race barrier: instead of a fixed 15 ms delay on every food read (which only made a race likely), a read of a food day is held while a
+  // `racing` block is open until `need` such reads are waiting, then all are released together. Every racer has read before any writes.
+  req.on('end', () => (gate && req.method === 'GET' && (url.searchParams.get('path') || '').includes('yc/food/') ? gate.hold(respond) : respond()));
 });
+let gate = null;
+const racing = async (need, run) => {
+  const g = { held: [], timedOut: false, timer: null,
+    release() { clearTimeout(g.timer); if (gate === g) gate = null; g.held.splice(0).forEach((f) => f()); },
+    hold(f) { g.held.push(f); if (g.held.length >= need) g.release(); else if (!g.timer) g.timer = setTimeout(() => { g.timedOut = true; g.release(); }, 5000); } }; // the timer only fires when the barrier cannot fill
+  gate = g;
+  try { return await run(); } finally { g.release(); assert.ok(!g.timedOut, 'the racing calls did not all reach the barrier (' + need + ' expected)'); }
+};
 await new Promise((r) => mock.listen(0, r));
 const base = 'http://127.0.0.1:' + mock.address().port;
 const PUB = 'https://fn.example/functions/v1/mcp';
@@ -562,14 +573,14 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   const meal = (name, food) => ({ name, items: [{ food, grams: 50 }, { food: bread, grams: 35 }] });
 
   // two calls at the same moment on an empty day: both meals stay
-  let rs = await Promise.all([call(T, 'log_meals', { date: '2026-10-20', meals: [meal('Breakfast', egg)] }), call(T, 'log_meals', { date: '2026-10-20', meals: [meal('Lunch', egg)] })]);
+  let rs = await racing(2, () => Promise.all([call(T, 'log_meals', { date: '2026-10-20', meals: [meal('Breakfast', egg)] }), call(T, 'log_meals', { date: '2026-10-20', meals: [meal('Lunch', egg)] })]));
   ok(rs.every((x) => !x.err), rs.map((x) => x.text).join(' | '));
   ok(Object.values(foodRow('2026-10-20').data.entries).map((e) => e.name).sort().join() === 'Breakfast,Lunch', 'parallel meals on a new day are both kept: ' + Object.values(foodRow('2026-10-20').data.entries).map((e) => e.name));
   ok(foodRow('2026-10-20').data.date === '2026-10-20', 'the new day has its date');
 
   // removing while another meal is logged: the removal and the new meal both land
   const keepId = Object.entries(foodRow('2026-10-20').data.entries).find(([, e]) => e.name === 'Breakfast')[0];
-  rs = await Promise.all([call(T, 'remove_food_entry', { date: '2026-10-20', entry_id: keepId }), call(T, 'log_meals', { date: '2026-10-20', meals: [meal('Dinner', egg)] })]);
+  rs = await racing(2, () => Promise.all([call(T, 'remove_food_entry', { date: '2026-10-20', entry_id: keepId }), call(T, 'log_meals', { date: '2026-10-20', meals: [meal('Dinner', egg)] })]));
   const names = Object.values(foodRow('2026-10-20').data.entries).filter(Boolean).map((e) => e.name).sort().join();
   ok(rs.every((x) => !x.err) && names === 'Dinner,Lunch', 'a removal and a new meal at the same moment both land: ' + names);
   ok(foodRow('2026-10-20').data.entries[keepId] === null, 'a removed entry is emptied in place, in one step');
@@ -810,7 +821,7 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
 
   // two meals at once that remember the same new food
   const ham = await first('rookvlees');
-  const rs = await Promise.all([call(T, 'log_meals', { date: '2026-10-27', meals: [{ items: [{ food: ham.food, grams: 30, said: 'ham' }] }] }), call(T, 'log_meals', { date: '2026-10-27', meals: [{ items: [{ food: ham.food, grams: 40, said: 'ham' }] }] })]);
+  const rs = await racing(2, () => Promise.all([call(T, 'log_meals', { date: '2026-10-27', meals: [{ items: [{ food: ham.food, grams: 30, said: 'ham' }] }] }), call(T, 'log_meals', { date: '2026-10-27', meals: [{ items: [{ food: ham.food, grams: 40, said: 'ham' }] }] })]));
   ok(rs.every((x) => !x.err) && mineRows().filter((x) => x.data.food === ham.food).length === 1 && Object.keys(rowA('yc/food/2026-10-27').data.entries).length === 2, 'two calls at once remember the food once and keep both meals');
 
   // the database rule lets a connected app write these places

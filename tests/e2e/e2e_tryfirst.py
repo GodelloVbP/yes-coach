@@ -56,8 +56,10 @@ def build(page, picks):
     for i, k in enumerate(picks):
         until(lambda: page.is_visible('#wiz .wz-opt'))
         check('question %d is shown' % (i + 1), page.is_visible('#wz-qh'))
+        before = page.inner_text('#wz-qh')
         page.locator('#wiz .wz-opt').nth(k).click()
-        page.wait_for_timeout(150)
+        # the answer is taken when the next question (a different heading) or the plan is on screen
+        until(lambda: page.is_visible('#wz-keep') or (page.is_visible('#wz-qh') and page.inner_text('#wz-qh') != before))
     return until(lambda: page.is_visible('#wz-keep'), 5)
 
 # Geometry of the plan preview's buttons at scroll 0 and at the end of the page: whole button on screen, nothing on top of it, nothing sticking out sideways.
@@ -84,7 +86,7 @@ with browse() as pw:
             tag = '%d%% %s' % (text, lang)
             be = Backend()
             ctx, page, log = visitor(pw, be, NEW, lang, (360, 740), text)
-            page.goto(BASE); page.wait_for_selector('#hm-trial', state='visible'); page.wait_for_timeout(300)
+            page.goto(BASE); page.wait_for_selector('#hm-trial', state='visible')
             page.click('#hm-trial')
             ok = build(page, (1, 0, 1))  # 3 days, gym, a while
             m = page.evaluate(FIT) if ok else {}
@@ -104,7 +106,7 @@ with browse() as pw:
     page.goto(BASE)
     page.wait_for_selector('#hm-trial', state='visible')
     check('home: Build my plan first, next to Create an account', 'build my plan first' in page.inner_text('#hm-trial').lower() and page.is_visible('#hm-signup'))
-    page.wait_for_timeout(400)
+    page.wait_for_load_state('networkidle')  # Home's own start-up requests are in before the count starts
     n0 = len(log['supa'])
     page.click('#hm-trial')
     check('the questions open, with no sign-in form', until(lambda: page.is_visible('#wz-qh')) and page.is_hidden('#au-email') and page.is_hidden('#tabs-nav'))
@@ -127,12 +129,15 @@ with browse() as pw:
     n1 = len(log['supa'])
     page.reload()
     check('reload: the plan is back', until(lambda: page.is_visible('#wz-keep')) and days(page) == 4)
-    page.wait_for_timeout(500)
+    page.wait_for_load_state('networkidle')  # absence of requests is judged once the reloaded page has gone quiet
     check('reload: nothing sent to Supabase', not log['supa'][n1:], log['supa'][n1:])
     # change the answers: 3 days at home
     page.click('#wz-change')
     check('Change my answers: back to the questions', until(lambda: page.is_visible('#wz-qh')))
-    for _ in range(2): page.locator('#wiz .foot-row .skew').nth(1).click(); page.wait_for_timeout(150)  # Back, Back
+    for _ in range(2):  # Back, Back: each step shows an earlier question
+        q = page.inner_text('#wz-qh')
+        page.locator('#wiz .foot-row .skew').nth(1).click()
+        until(lambda: page.is_visible('#wz-qh') and page.inner_text('#wz-qh') != q)
     check('Change my answers: build again', build(page, (1, 1, 1)))  # 3 days, at home, a while
     t = trial(page)
     check('changed: 3 days at home, kept', days(page) == 3 and t['profile'].get('days_per_week') == 3 and t['profile'].get('where') == 'home' and len(t['plan']['days']) == 3, str(t)[:200])
@@ -167,7 +172,8 @@ with browse() as pw:
     check('the saved days are the ones shown before sign-up', sorted(saved) == sorted(names3), (saved, names3))
     check('yc-trial is removed', trial(page) is None)
     check('the plan starts today', 'up first today' in page.inner_text('body') or page.is_visible('#btn-start'))
-    page.reload(); page.wait_for_timeout(1200)
+    page.reload(); page.wait_for_selector('#pickday', state='visible', timeout=10000)
+    page.wait_for_load_state('networkidle')
     check('reload: still no first-run questions', page.is_hidden('#intro') and page.is_visible('#pickday'))
     check('no page errors', not log['errors'], log['errors'][:3])
     check('nothing outside the site and Supabase', not log['other'], log['other'][:3])
@@ -192,7 +198,7 @@ with browse() as pw:
     check('existing: the form switches to Sign in', 'sign in' in page.inner_text('#au-h').lower())
     page.fill('#au-email', MAIL[OLD]); page.fill('#au-pass', 'longenough1'); page.click('#au-go')
     check('existing: signed in, on their own plan', until(lambda: page.is_visible('#pickday') and 'my own day' in page.inner_text('#v-train').lower(), 10), page.inner_text('#v-train')[:300])
-    page.wait_for_timeout(1500)
+    page.wait_for_load_state('networkidle')  # any late plan write would be in flight by now; judged only once the page is quiet
     tp = template_paths(be)
     check('existing: no training day added or changed', tp == ['yc/templates/mine'] and doc(be, 'yc/templates/mine')['name'] == 'My own day', tp)
     root = root_data(be)
@@ -207,8 +213,9 @@ with browse() as pw:
     be = Backend()
     be.docs.extend(json.loads(before))
     def signed_in(page):
-        page.click('#mark2') if page.is_visible('#mark2') else page.goto(BASE + '#home')
-        page.wait_for_timeout(300)
+        # the session has already moved to Train; goto(BASE + '#home') would be a same-hash no-op, so use the logo button that is on screen
+        page.click('#mark2' if page.is_visible('#mark2') else '#mark')
+        page.wait_for_selector('#v-home', state='visible')
         check('signed in: no Build my plan first on Home', page.is_hidden('#hm-trial'))
     session(pw, be, ALICE, signed_in)
 done()

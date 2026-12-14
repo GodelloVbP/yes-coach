@@ -10156,8 +10156,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const shown = W.step + ':' + (W.imp ? 'imp' : W.q);
     if (!force && W.shown === shown && box.childElementCount) return;
     if (W.shown !== shown) enter(box); // a new step or question slides in; a tap on the same one just repaints
+    // A wizard's first paint stores nothing: it holds no answer yet, and a restored one is already stored. This matters after a save: closeWizard
+    // drops the draft, and a root snapshot that still lacks intro_seen (the sync layer applies an update to a root it has not cached only when the
+    // server answers, and a resync can bring the older copy back) makes renderIntro open a fresh wizard, which would write the draft again.
+    const firstPaint = W.shown === undefined;
     W.shown = shown;
-    saveDraft();
+    if (!firstPaint || W.trial) saveDraft();
     box.replaceChildren();
     $('#h-intro').textContent = { manual: 'Ask your AI', start: W.adjust ? 'Adjust my plan' : W.trial || (S.root && S.root.intro_seen) ? 'Build my plan' : 'Welcome to Yes Coach!', busy: 'Your plan', saving: 'Your plan', done: 'Import complete', error: 'That did not work', preview: 'Your plan' }[W.step];
     const p = W.profile;
