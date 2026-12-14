@@ -295,7 +295,7 @@
   };
   $('#hm-login').addEventListener('click', () => { mode = 'in'; paint(); openAuth(); $('#au-email').focus(); });
   $('#hm-signup').addEventListener('click', () => { mode = 'up'; paint(); openAuth(); $('#au-email').focus(); });
-  // Create an account to keep it, under the plan built before an account
+  // Create an account to start training, under the plan built before an account
   window.YC_OPEN_AUTH = (m) => { mode = m === 'in' ? 'in' : 'up'; paint(); openAuth(); $('#au-email').focus(); };
   $('#au-back').addEventListener('click', () => {
     if (started) { document.body.classList.remove('signed-out', 'authing'); $('#auth').hidden = true; } // back to the app, the waiting sets and the bar
@@ -507,6 +507,8 @@
   const openSignIn = () => { mode = 'in'; paint(); document.body.classList.add('signed-out'); openAuth(); $('#au-email').focus(); };
   window.YC_LOST = () => lost;
   window.YC_SIGN_IN = openSignIn; // the Sign in button of the "You were signed out" bar: the form opens, the queue stays
+  // a rejected token that could not be renewed, found outside the save queue (the connections list): the same state and form, nothing signed out
+  window.YC_REAUTH = () => { authLost(); openSignIn(); };
   sb.auth.onAuthStateChange((event, session) => {
     if (event === 'PASSWORD_RECOVERY') { mode = 'newpass'; paint(); $('#auth').hidden = false; document.body.classList.add('signed-out'); openAuth(); return; }
     if (event === 'SIGNED_OUT') {

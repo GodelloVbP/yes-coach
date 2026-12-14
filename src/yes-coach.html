@@ -552,6 +552,9 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 .p-tile { --ang-bg: var(--faint); --ang-bd: var(--faint); flex: 1; min-width: 0; padding: 0.5rem 0.875rem; display: flex; flex-direction: column; gap: 0.125rem; }
 .p-tile b { font-family: var(--f-head); font-weight: 800; font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .p-tile span { font-size: var(--t1); font-weight: 600; color: var(--ink-soft); }
+.p-cons-n { margin: 0; font-family: var(--f-head); font-weight: 800; font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.catchup { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.75rem; }
+.catchup p { margin: 0; }
 .prow .p-pr { display: inline-block; vertical-align: 0.1em; padding: 0 0.375rem; background: var(--pop); color: var(--on-pop); font-size: var(--t1); letter-spacing: 0.04em; transform: skewX(-14deg); }
 .prow .p-e1 { display: block; font-size: var(--t1); font-weight: 600; color: var(--ink-soft); }
 .prow[aria-expanded="true"] { background: var(--faint); }
@@ -640,7 +643,7 @@ td.nowrap { white-space: nowrap; }
 .wk-day.over .wk-blk::before { outline: 2px dashed var(--ink); outline-offset: 3px; }
 .wk-sheet { margin-top: 0.75rem; padding: 0.75rem 1rem 1rem; background: var(--faint); border-left: 4px solid var(--ink); display: flex; flex-direction: column; gap: 0.625rem; }
 .wk-sheet h3 { margin: 0; font-family: var(--f-head); font-size: var(--t4); font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; line-height: 1.05; padding-bottom: 0.5rem; }
-.wk-sheet .wk-sess { display: flex; flex-direction: column; gap: 0.375rem; padding-top: 0.625rem; border-top: 1px solid var(--line); }
+.wk-sheet .wk-sess { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 0.375rem; padding-top: 0.625rem; border-top: 1px solid var(--line); }
 .wk-sheet .wk-sess[data-k] { border-top-color: var(--g); }
 .wk-sheet .wk-name { font-family: var(--f-head); font-size: var(--t4); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
 .wk-sheet .wk-sess[data-k] .wk-name { color: var(--g); }
@@ -1660,7 +1663,7 @@ html[data-theme="dark"] { --sh: #05070f; }
       </div>
       <div class="hm-end rv hm-login">
         <h2>Build a plan in three questions</h2>
-        <p>Pick your goal and the days you train. You get a full week, with weights to start from.</p>
+        <p>Choose how often you train, where you train and your experience level. You get a full week, with weights to start from.</p>
         <div class="hm-ctas">
           <div class="foot-row"><button class="skew pop big" type="button" data-go="hm-trial"><span>Build my plan first</span></button></div>
           <div class="foot-row"><button class="skew big" type="button" data-go="hm-signup"><span>Create an account</span></button></div>
@@ -1741,7 +1744,12 @@ html[data-theme="dark"] { --sh: #05070f; }
         <div class="seg" role="radiogroup" aria-label="Period" id="prange"></div>
       </div>
       <p class="p-total" id="take">Loading your progress…</p>
+      <div class="foot-row" id="p-start" hidden></div>
       <div class="p-tiles" id="p-tiles" hidden></div>
+      <section class="p-sec blk" aria-labelledby="h-cons" id="p-cons-sec" hidden>
+        <div class="p-head"><h2 id="h-cons">Consistency</h2></div>
+        <div id="cons-body"></div>
+      </section>
       <section class="p-sec blk" aria-labelledby="h-body" id="p-body-sec" hidden>
         <div class="p-head"><h2 id="h-body">Body weight</h2></div>
         <form class="bw-form" id="bw-form" novalidate>
@@ -2365,6 +2373,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const queueWrite = (date, patch, setKeys) => {
     const q = queueFor(date);
     if (!q.tpl && S.active && SID() === date) q.tpl = S.active.tpl;
+    // the working sets the day planned, kept with the workout: whether it was partial must not change when the plan does (see schedhist.js)
+    if (patch.sets && S.active && SID() === date && !(S.sessions[date] || {}).plan_sets && !q.patch.plan_sets && !(S.templates[S.active.tpl] || {}).adhoc) {
+      const planned = sessionTally(date, S.active.tpl).total;
+      if (planned > 0) patch = Object.assign({ plan_sets: planned }, patch);
+    }
     deepMerge(q.patch, clone(patch));
     (setKeys || []).forEach((k) => q.keys.add(k));
     q.error = null;
@@ -2627,6 +2640,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   [$('#mark'), $('#mark2')].forEach((m) => m.addEventListener('click', () => { setView('home'); window.scrollTo({ top: 0 }); }));
   // ---- Home: the logo, how many people use Yes Coach!, and what changed lately (newest first)
   const CHANGELOG = [
+    ['14 Dec 2026', "Finish without a question", ["When every set is done, Finish ends the workout straight away. If sets are still open, it asks first. Keep going takes you back."]],
+    ['14 Dec 2026', "Missed workouts and long breaks", ["If a planned workout was missed, Train offers Move or Skip for it. After a long break, it offers Review schedule."]],
+    ['14 Dec 2026', "Clearer start", ["The start page now lists what the three questions ask, and the sign-up button reads Create an account to start training."]],
+    ['14 Dec 2026', "Progress with nothing logged yet", ["Progress has one button for the next step: Start training, Resume workout or Build my plan."]],
+    ['14 Dec 2026', "Privacy page, schedule history", ["The privacy page now also lists the earlier versions of your schedule."]],
+    ['14 Dec 2026', "Your consistency", ["Progress shows the planned workouts you completed in the last four weeks, with partial, missed and skipped ones shown separately. It appears once four full weeks of history exist."]],
+    ['14 Dec 2026', "Import summary", ["An import ends with a summary: how many workouts were imported, how many were already in your log, and the period they cover."]],
+    ['14 Dec 2026', "AI connection status", ["Connected AI apps show what needs attention: Reconnect if access expired or was revoked, Review permissions if access was denied, Try again after a temporary failure."]],
     ['11 Dec 2026', "More exercise videos", ["198 exercises have a how-to video now, up from 47. Besides DeltaBolic they come from Scott Herman Fitness, Catalyst Athletics, MuscleWiki, Bret Contreras, Squat University and E3 Rehab; the channel is named under each video.", "Videos play muted, so the music you train to keeps playing; tap the speaker in the player for the sound. A video stops when you close How to do it, go to another exercise or leave the screen."]],
     ['10 Dec 2026', "Home screen, step by step", ["On a phone in the browser, Train asks once a day to put Yes Coach! on your home screen. Tap Not now, or No, and don't ask me again. Once you open it from the home screen, that kind of phone is not asked again.", "The steps fit your browser. On an iPhone in Chrome, Firefox or an app such as Instagram, Open in Safari takes you there, because Safari is the sure way.", "The start page has an App button at the top."]],
     ['10 Dec 2026', "Replace a day, and a clearer week note", ["On a planned day in the week, Replace with puts a different workout on that day. In a rolling order, the workout it replaces comes next.", "If the plan maker or your AI changed your week, Plan shows the week before and the week now. Go back to the old week, or keep the new week.", "The Start button shows the name of the workout on one line.", "The plan check shows sets per muscle in the same table as Progress."]],
@@ -2784,16 +2805,44 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // ---- Claude connector state (cached a minute): used by the Home button, Settings and the finish-day question
   const CONNECTORS_URL = 'https://claude.ai/customize/connectors';
   const connectUrl = () => (window.YC_CONFIG && window.YC_CONFIG.supabaseUrl || '') + '/functions/v1/mcp';
-  const CONN = { avail: false, apps: [], at: 0, p: null };
+  // yc:begin conn-state (the tests read this block; keep it free of page state)
+  // What the page can tell about the connection from the answer to "which apps did this account allow". The list is read with the person's own
+  // sign-in, so a 401 means that sign-in was rejected (not an AI app's access: an app whose access ended just drops out of the list), 403 is
+  // the account's own refusal, and a busy or unreachable service (429, 5xx, no answer) is temporary. Any other error
+  // (404, 400, no code at all) is read as "the connector is not switched on here", as before: nothing is shown.
+  // The failure states only show where this device has seen the connector work (`seen`), so a site without a connector gains no panel.
+  const connFailure = (err) => {
+    if (!err) return null;
+    const s = err.status == null ? NaN : Number(err.status);
+    if (s === 401) return 'signin';
+    if (s === 403) return 'denied';
+    if (s === 429 || s >= 500 || s === 0 || err.name === 'AuthRetryableFetchError') return 'temporary';
+    return null;
+  };
+  const connClassify = (r, seen) => {
+    if (r && !r.error && Array.isArray(r.data)) return { state: r.data.length ? 'connected' : 'disconnected', apps: r.data, avail: true };
+    const f = r && r.error ? connFailure(r.error) : null;
+    return { state: f && seen ? f : 'off', apps: [], avail: false };
+  };
+  // yc:end conn-state
+  const CONN = { avail: false, state: 'off', apps: [], at: 0, p: null };
+  const CONN_SEEN = 'yc-conn-seen';
   const connInfo = (force) => {
     if (!force && CONN.p && Date.now() - CONN.at < 60000) return CONN.p;
     CONN.at = Date.now();
     CONN.p = (async () => {
       const sb = window.YC_API && window.YC_API.sb;
       let r = null;
-      try { if (sb && sb.auth && sb.auth.oauth && sb.auth.oauth.listGrants) r = await sb.auth.oauth.listGrants(); } catch (e) { r = null; }
-      CONN.avail = !!(r && !r.error && Array.isArray(r.data));
-      CONN.apps = CONN.avail ? r.data : [];
+      // a rejected sign-in is renewed and the list asked once more (YC_API.call does this for the app's own reads); only a second 401 shows
+      const ask = () => sb.auth.oauth.listGrants().then((x) => (r = x));
+      try {
+        if (sb && sb.auth && sb.auth.oauth && sb.auth.oauth.listGrants) {
+          if (window.YC_API.call) await window.YC_API.call({ then: (a, b) => ask().then(a, b) }); else await ask();
+        }
+      } catch (e) { if (!(r && r.error)) r = { error: { status: 0 } }; } // no answer at all
+      const c = connClassify(r, local.get(CONN_SEEN) === true);
+      if (c.avail && local.get(CONN_SEEN) !== true) local.set(CONN_SEEN, true);
+      CONN.avail = c.avail; CONN.state = c.state; CONN.apps = c.apps;
       return CONN;
     })();
     return CONN.p;
@@ -2823,11 +2872,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const ok = await copyText(prompt);
     showToast(ok ? (opened ? 'Opening Claude. Request copied: paste it if the chat is empty.' : 'The request is copied. Paste it in Claude.') : 'Opening Claude.', null);
   };
+  // the Home button says what a tap does: a connected or unconnected account keeps its labels, a failure names its next step
+  const CONN_HOME = { signin: 'Sign in again', denied: 'Try Claude again', temporary: 'Try Claude again' };
   const paintHomeConn = async () => {
     const c = await connInfo();
     const b = $('#hm-claude');
-    b.hidden = !c.avail;
-    b.firstChild.textContent = c.apps.length ? 'Claude is connected' : 'Connect to Claude';
+    b.hidden = !c.avail && !CONN_HOME[c.state];
+    b.firstChild.textContent = CONN_HOME[c.state] || (c.apps.length ? 'Claude is connected' : 'Connect to Claude');
     if (b.hidden) $('#hm-claude-panel').hidden = true;
   };
   const fillClaudePanel = (copied) => {
@@ -2859,6 +2910,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const p = $('#hm-claude-panel');
     if (!p.hidden) { p.hidden = true; b.setAttribute('aria-expanded', 'false'); return; }
     const c = await connInfo(true);
+    // a service that did not answer is asked again, nothing else: no panel, no copy, no window
+    if (c.state === 'temporary') { paintHomeConn(); showToast('Could not reach your connections. Try again in a moment.', null); return; }
+    // a rejected sign-in goes to the sign-in form (unsent sets stay); a refusal of the account is asked again. Neither opens Claude.
+    if (c.state === 'signin' && window.YC_REAUTH) { window.YC_REAUTH(); paintHomeConn(); return; }
+    if (c.state === 'signin' || c.state === 'denied') { paintHomeConn(); showToast(c.state === 'denied' ? 'Your account was not allowed to load its connections.' : 'Could not reach your connections. Try again in a moment.', null); return; }
     let copied = false;
     if (!c.apps.length) {
       try { window.open(CONNECTORS_URL, '_blank', 'noopener,noreferrer'); } catch (e) { /* the link in the panel does the same */ }
@@ -3040,7 +3096,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const inn = h('div', 'fin-in');
     const dateTxt = (() => { try { return new Intl.DateTimeFormat(window.YC_I18N ? window.YC_I18N.current() : 'en', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(sum.date + 'T12:00:00Z')); } catch (e) { return sum.date; } })();
     // most sets left undone: say how many were done instead of a plain celebration
-    const partial = sum.planned > 0 && sum.sets * 2 < sum.planned;
+    // (the one rule, in schedhist.js, which Progress also reads: no second copy of it here)
+    const partial = SH().isPartial(sum.sets, sum.planned);
     const head = h('h2', 'fin-h', partial ? sum.sets + ' of ' + sum.planned + ' sets' : sum.name + ' done');
     head.id = 'fin-h';
     inn.append(h('p', 'fin-date', partial ? sum.name + ' · ' + dateTxt : dateTxt), head);
@@ -3587,12 +3644,84 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     weekBusy = weekBusy.then(() => S.rootRef.collection('weeks').doc(ws).set(clone(doc))).catch(() => showToast('The week change was not saved. Check your connection.', null));
   };
   // The Today card always carries one clear way to change what you train today, with the last time you trained each day.
+  // ---- a missed workout, or a long break: one short line under Today's card with the week's own Move and Skip. It changes nothing by
+  // being shown; the week keeps deciding what is planned. In a rolling order a missed day simply comes up again, so nothing is shown;
+  // a fixed week skips it, so the person is asked. A workout in progress comes first, and a long break replaces the missed line.
+  const MISSED_DAYS = 7; // a workout missed longer ago than this is no longer offered
+  const BREAK_DAYS = 14; // days without a workout before the schedule is offered for a look (a proposal, to be tested)
+  const daysSinceWorkout = () => {
+    const last = Object.values(S.sessions).filter((s) => hasDone(s) && s.date <= today()).reduce((m, s) => (s.date > m ? s.date : m), '');
+    return last ? Math.round(dayNum(today()) - dayNum(last)) : null;
+  };
+  const missedWorkout = () => {
+    const sc = activeSchedule();
+    if (sc && sc.mode === 'rotation') return null;
+    const t0 = today();
+    let from = addDays(t0, -MISSED_DAYS);
+    // before the latest schedule change, the days shown for this week are not the ones that applied
+    const ks = SH() && S.root ? SH().dates(S.root.sched_hist) : [];
+    if (ks.length && ks[ks.length - 1] > from) from = ks[ks.length - 1];
+    let found = null;
+    [...new Set([mondayOf(from), mondayOf(t0)])].forEach((ws) => {
+      const m = weekModel(ws);
+      m.dates.forEach((d) => { if (d >= from && d < t0) m.byDate[d].planned.forEach((p) => { if (S.templates[p.tpl] && (!found || d >= found.date)) found = { date: d, p, ws: p.src || ws }; }); });
+    });
+    return found;
+  };
+  const addCatchup = (box) => {
+    if (S.active || weekModel(mondayOf(today())).byDate[today()].open.length) return;
+    const since = daysSinceWorkout();
+    const away = since != null && since >= BREAK_DAYS && !S.breakHidden;
+    const ms = away ? null : missedWorkout();
+    if (!away && !ms) return;
+    const line = h('div', 'catchup');
+    line.id = 'catchup';
+    const acts = h('div', 'wk-acts');
+    if (away) {
+      line.append(h('p', 'note', T('Your last workout was {0} days ago.').replace('{0}', String(since))));
+      const rv = btn('skew small', 'Review schedule');
+      rv.id = 'btn-review';
+      rv.addEventListener('click', () => goPlan('list'));
+      const no = btn('skew small', 'Not now');
+      no.id = 'btn-break-hide';
+      no.addEventListener('click', () => { S.breakHidden = true; renderToday(); });
+      acts.append(rv, no);
+    } else {
+      const { date, p, ws } = ms;
+      const name = S.templates[p.tpl].name;
+      line.append(h('p', 'note', T('{0} was not completed on {1}.').replace('{0}', name).replace('{1}', T(isoDow(date)) + ' ' + dm(date))));
+      const was = ((S.weeks[ws] || {}).moves || {})[p.key]; // where Undo puts it back
+      const sel = h('select');
+      sel.id = 'catchup-move';
+      sel.append(Object.assign(h('option', '', 'Choose a day'), { value: '' }));
+      [...Array(7)].map((_, i) => addDays(today(), i)).forEach((x) => sel.append(Object.assign(h('option', '', (x === today() ? 'Today' : isoDow(x)) + ' ' + dm(x)), { value: x })));
+      sel.addEventListener('change', () => {
+        if (!sel.value) return;
+        const to = sel.value;
+        saveMove(ws, p.key, to);
+        renderToday();
+        showToast(name + ' moved to ' + isoDow(to) + ' ' + dm(to) + '.', () => { saveMove(ws, p.key, was); renderToday(); });
+      });
+      const mv = h('label', 'wk-mv');
+      mv.append(h('span', '', 'Move to'), sel);
+      const sk = btn('skew small', 'Skip');
+      sk.id = 'btn-catchup-skip';
+      sk.addEventListener('click', () => {
+        saveMove(ws, p.key, 'skip');
+        renderToday();
+        showToast(T('{0} skipped').replace('{0}', name), () => { saveMove(ws, p.key, was); renderToday(); });
+      });
+      acts.append(mv, sk);
+    }
+    line.append(acts);
+    box.append(line);
+  };
   const renderToday = () => {
     renderTodayCard();
-    if (templatesSorted().length) addSwap($('#today-card'));
+    if (templatesSorted().length) { addSwap($('#today-card')); addCatchup($('#today-card')); }
   };
   // "Change today's workout": the chosen day takes today's slot in the week, and a day that was planned today moves to
-  // tomorrow (or into the chosen day's old slot, a true swap). Past the end of the week it is skipped. Drag to change it.
+  // tomorrow (or into the chosen day's old slot, a true swap), also when tomorrow is in the next week. Drag to change it.
   // In a rolling plan the order does this itself: the chosen day is used up today and the one it replaces comes next,
   // also over into next week.
   const swapToday = (tplId) => {
@@ -3609,18 +3738,26 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const left = td.planned.filter((p) => rolls && p.rolling);
     let from = null;
     if (!rolls) dates.forEach((d) => { if (!from && d !== today()) { const p = byDate[d].planned.find((x) => x.tpl === tplId); if (p) from = { d, p }; } });
-    if (from) moves[from.p.key] = today(); else adds[today()] = (adds[today()] || []).concat(tplId);
+    // a workout that was moved here from another week keeps its move in that week's document
+    const other = {};
+    const setMove = (p, to) => {
+      const own = p.src || ws;
+      if (own === ws) moves[p.key] = to; else (other[own] || (other[own] = clone((S.weeks[own] || {}).moves || {})))[p.key] = to;
+    };
+    if (from) setMove(from.p, today()); else adds[today()] = (adds[today()] || []).concat(tplId);
     const tmr = addDays(today(), 1);
-    const to = from && from.d > today() ? from.d : (byDate[tmr] ? tmr : 'skip');
-    replaced.forEach((p) => { moves[p.key] = to; });
+    // the day it replaces goes to tomorrow, also when that is the next week: it is moved there, not dropped
+    const to = from && from.d > today() ? from.d : tmr;
+    replaced.forEach((p) => setMove(p, to));
     saveWeek(ws, { moves, adds });
+    Object.keys(other).forEach((o) => saveWeek(o, { moves: other[o] }));
     if (left.length) {
       const nx = [0, 7, 14].map((k) => weekModel(addDays(ws, k))).map((m) => m.dates.find((d) => d > today() && m.byDate[d].planned.some((p) => p.tpl === left[0].tpl))).find(Boolean);
       return { msg: S.templates[left[0].tpl].name + (nx ? ' is next on ' + isoDow(nx) + ' ' + dm(nx) + '.' : ' is next in your order.') };
     }
     if (!td.planned.length) return { msg: '' };
     const names = td.planned.map((p) => S.templates[p.tpl].name).join(' and ');
-    return { msg: to === 'skip' ? names + ' is skipped this week.' : names + ' moved to ' + isoDow(to) + ' ' + dm(to) + '.' };
+    return { msg: names + ' moved to ' + isoDow(to) + ' ' + dm(to) + '.' };
   };
   // "Custom workout": a day that starts blank, for whatever you do today (a run, a class, a one-off). It is saved in the log
   // like any other day, behind a hidden training day of its own (adhoc), so it never shows up in the plan.
@@ -3886,12 +4023,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       onYes: () => deleteSession(sid, tpl),
     });
   };
-  // Finish asks first: one tap by mistake would end the workout and open the finish screen
+  // Finish asks first while sets are still open: one tap by mistake would end the workout and open the finish screen
   const askFinish = () => {
     if (!S.active || document.querySelector('.fin-ask')) return;
     const left = R ? Math.max(0, R.total - R.done) : 0;
     // no set ticked: there is nothing to save, so finishing is not offered
     const nothing = !setsDone(S.sessions[SID()]);
+    // every working set is ticked: there is nothing to confirm, so the workout finishes at once
+    if (!nothing && R && R.total > 0 && !left) { finishSession(); return; }
     const box = nothing ? confirmDialog({
       label: 'Nothing to save',
       text: 'Nothing to save. No set is ticked in this workout.',
@@ -3910,7 +4049,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (!a) return;
     const finishedSid = SID();
     const sum = daySummary();
-    if (S.sessions[SID()]) queueWrite(SID(), { finished_at: Date.now() });
+    if (S.sessions[SID()]) queueWrite(SID(), Object.assign({ finished_at: Date.now() }, sum && sum.planned > 0 && !(S.templates[a.tpl] || {}).adhoc ? { plan_sets: sum.planned } : {}));
     const day = { name: (S.templates[a.tpl] || {}).name || 'Workout', date: a.date };
     closeSession();
     if (stravaOn() && stravaAuto() && window.YC_STRAVA.cached()) postToStrava(finishedSid);
@@ -6700,18 +6839,58 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     $('#log-count').textContent = sess.length ? String(sess.length) : '';
     fillTable($('#sess-table'), sess, 5, (r) => [[fmtLong(parse(r.date)), 'nowrap'], [r.split], [String(tab === 'All' ? r.sets : r['g_' + tab]), 'num'], [tab === 'All' ? String(r.exercises) : r['l_' + tab], tab === 'All' ? 'num hide-n' : 'wrap hide-n'], [[r.note, r.extras].filter(Boolean).join(' · '), 'wrap']]);
   };
+  // Nothing logged yet: one next step. A workout in progress resumes, a plan with training days starts training, and no plan builds one.
+  const paintNext = (on) => {
+    const box = $('#p-start');
+    box.replaceChildren();
+    box.hidden = !on;
+    if (!on) return;
+    const [label, go] = S.active && S.templates[S.active.tpl] ? ['Resume workout', () => resumeSession()] : templatesSorted().length ? ['Start training', () => setView('train')] : ['Build my plan', () => openWizard()];
+    const b = btn('skew pop big', label);
+    b.id = 'p-next';
+    b.addEventListener('click', go);
+    box.append(b);
+  };
+  // ---- consistency: the workouts of the previous four weeks that were asked for (the schedule history) and done (schedhist.js).
+  // Until four whole weeks of history exist there is no figure and no block: not a zero, not a shorter period under the same name.
+  const consistencyNow = () => {
+    const sh = SH();
+    if (!sh || !S.root) return null;
+    const sessions = Object.values(S.sessions)
+      .filter((s) => hasDone(s) && (workDone(s) > 0 || Number(s.plan_sets) > 0))
+      .map((s) => ({ date: s.date, tpl: s.template || null, adhoc: !!(S.templates[s.template] && S.templates[s.template].adhoc), work: workDone(s), planned: Number(s.plan_sets) || 0 }));
+    return sh.consistency({ hist: S.root.sched_hist, weeks: S.weeks, sessions, today: today(), n: 4 });
+  };
+  const paintConsistency = (show) => {
+    const sec = $('#p-cons-sec');
+    // the figure reads the schedule history, the moved weeks and the templates: until all three have arrived it would count moved or ad-hoc workouts as missed
+    const c = show && S.loaded.root && S.loaded.weeks && S.loaded.templates ? consistencyNow() : null;
+    sec.hidden = !(c && c.ok);
+    if (sec.hidden) return;
+    const body = $('#cons-body');
+    const parts = [[c.partial, '{0} partial'], [c.missed, '{0} missed'], [c.skipped, '{0} skipped']].filter(([n]) => n > 0).map(([n, s]) => T(s).replace('{0}', String(n)));
+    const kids = [];
+    // all skipped on purpose: nothing was asked for, so there is no "0 of 0"
+    if (c.planned > 0) kids.push(h('p', 'p-cons-n', T('{0} of {1}').replace('{0}', String(c.completed)).replace('{1}', String(c.planned))), h('p', 'note', 'planned workouts completed'));
+    else kids.push(h('p', 'note', 'No planned workouts were left to count.'));
+    if (parts.length) kids.push(h('p', 'note', parts.join(' · ')));
+    kids.push(h('p', 'note', 'Previous four weeks'));
+    body.replaceChildren(...kids);
+  };
   const renderProgress = () => {
     if (S.view !== 'progress') return;
     paintRange();
-    if (!(S.loaded.sessions && S.loaded.exercises)) { $('#take').textContent = 'Loading your progress…'; return; }
+    if (!(S.loaded.sessions && S.loaded.exercises)) { $('#take').textContent = 'Loading your progress…'; paintConsistency(false); paintNext(false); return; }
     renderBody();
     const rows = flatten();
     paintPtabs(rows);
     // before the first logged set there is one message and nothing to filter or chart
     const none = !rows.some(isWork);
+    paintConsistency(!none);
     $('.p-filters').hidden = none && !bodyLog().length; // body weight alone still has a period to pick, but no body parts
     $('#ptabs').hidden = none;
     $('#p-grid').hidden = none;
+    paintNext(none);
     if (none) { const t = $('#p-tiles'); t.replaceChildren(); t.hidden = true; $('#take').textContent = 'Nothing logged yet. Progress shows up after your first ticked set.'; return; }
     const lifts = progressRows(rangeFrom());
     fillTotals(rows, lifts.filter(inGroup));
@@ -6723,7 +6902,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   // ---- the index at the top of Progress: one chip per section that is there, sticky under the top bar.
   // A tap scrolls to the section (and opens the workout log); while you scroll, the chip of the section you are in is marked.
-  const P_INDEX = [['p-body-sec', 'Body weight'], ['p-lifts-sec', 'Your lifts'], ['p-days-sec', 'Training days'], ['p-vol-sec', 'Volume'], ['p-mus-sec', 'Sets per muscle'], ['p-log', 'Workout log']];
+  const P_INDEX = [['p-cons-sec', 'Consistency'], ['p-body-sec', 'Body weight'], ['p-lifts-sec', 'Your lifts'], ['p-days-sec', 'Training days'], ['p-vol-sec', 'Volume'], ['p-mus-sec', 'Sets per muscle'], ['p-log', 'Workout log']];
   const pIndexSecs = () => P_INDEX.map(([id, label]) => [$('#' + id), label, id]).filter(([el]) => el && el.getClientRects().length);
   const pIndexTop = () => (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stick-h')) || 0) + $('#p-index').offsetHeight + 8;
   const paintIndex = () => {
@@ -9690,8 +9869,28 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   // a day's second workout is stored as date~template, so the keys are not the dates
   const datesWithSessions = () => new Set(Object.keys(S.sessions).map(dateOf));
-  // the imported sessions, one per date; dates that already have a session are left alone. Returns how many were written.
-  const saveHistory = async (rows, exIds, step) => {
+  // yc:begin import-summary (the tests read this block; keep it free of page state)
+  // What an import can state for certain: the dates in the file, and the dates this run wrote (each call of saveHistory reports every date it
+  // writes, so a retry after a failure part way still counts the first attempt). Duplicates are the file's dates that were already in the log.
+  // The file's own record counts and unreadable rows are not known after parsing, so nothing is said about them.
+  const importResult = (fileDates, savedDates) => {
+    const all = new Set(fileDates);
+    const saved = [...new Set(savedDates)].filter((d) => all.has(d)).sort();
+    return { imported: saved.length, existing: all.size - saved.length, first: saved[0] || null, last: saved[saved.length - 1] || null };
+  };
+  const monthYear = (d, lang) => {
+    try { return new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z')); } catch (e) { return String(d).slice(0, 7); }
+  };
+  const importRange = (r, lang) => {
+    if (!r.first) return '';
+    const a = monthYear(r.first, lang);
+    const b = monthYear(r.last, lang);
+    return a === b ? a : a + ' – ' + b;
+  };
+  // yc:end import-summary
+  // the imported sessions, one per date; dates that already have a session are left alone. Returns how many were written;
+  // `wrote(date)`, when given, is called after each one is saved.
+  const saveHistory = async (rows, exIds, step, wrote) => {
     const byDate = d3.group(rows, (r) => r.date);
     const have = datesWithSessions();
     const dates = [...byDate.keys()].filter((d) => !have.has(d)).sort();
@@ -9710,6 +9909,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const top = Object.entries(groups).filter(([g]) => SPLIT_BY_GROUP[g]).sort((a, b) => b[1] - a[1])[0];
       const doc = { date, source: 'import', template: null, split: (top && SPLIT_BY_GROUP[top[0]]) || 'Other', label: rs[0].workout || 'Imported', note: null, started_at: 0, updated_at: Date.now(), sets };
       await S.rootRef.collection('sessions').doc(date).set(doc);
+      if (wrote) wrote(date);
       step(k + 1, dates.length);
     }
     return dates.length;
@@ -9873,10 +10073,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (!W.rows) { wizStep('error', 'This file needs an AI to read it. Build a plan with your AI, or copy and paste from Settings.'); return; }
       wizStep('saving', 'Saving your history…');
       const exIds = await resolveHistory(W.rows, {});
-      const n = await saveHistory(W.rows, exIds, (i, total) => { const m = $('#wiz .wz-msg'); if (m) m.textContent = 'Saving your history: ' + i + ' of ' + total + ' workouts…'; });
+      W.saved = W.saved || [];
+      await saveHistory(W.rows, exIds, (i, total) => { const m = $('#wiz .wz-msg'); if (m) m.textContent = 'Saving your history: ' + i + ' of ' + total + ' workouts…'; }, (d) => W.saved.push(d));
+      S.wiz = true; // saving intro_seen ends the first-run intro; the summary must stay on screen until Done or View progress (closeWizard clears this)
       if (!(S.root && S.root.intro_seen)) { logProfileWeight(W.profile); await saveRoot({ profile: W.profile, intro_seen: true, ask_cal: true }); }
-      closeWizard();
-      showToast('Imported ' + plural(n, 'workout') + '.', null);
+      W.result = importResult(W.rows.map((r) => r.date), W.saved);
+      wizStep('done');
     } catch (e) {
       if (e && e.code === 'bad_file') W.rows = null;
       W.failed = 'import';
@@ -9949,7 +10151,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     W.shown = shown;
     saveDraft();
     box.replaceChildren();
-    $('#h-intro').textContent = { manual: 'Ask your AI', start: W.adjust ? 'Adjust my plan' : W.trial || (S.root && S.root.intro_seen) ? 'Build my plan' : 'Welcome to Yes Coach!', busy: 'Your plan', saving: 'Your plan', error: 'That did not work', preview: 'Your plan' }[W.step];
+    $('#h-intro').textContent = { manual: 'Ask your AI', start: W.adjust ? 'Adjust my plan' : W.trial || (S.root && S.root.intro_seen) ? 'Build my plan' : 'Welcome to Yes Coach!', busy: 'Your plan', saving: 'Your plan', done: 'Import complete', error: 'That did not work', preview: 'Your plan' }[W.step];
     const p = W.profile;
     if (W.step === 'start' && W.adjust) {
       const who = window.YC_WEB ? 'Your AI' : 'Claude';
@@ -10097,6 +10299,24 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       b.append(h('div', 'wz-bar'), h('p', 'wz-msg', W.msg));
       box.append(b);
       if (W.step === 'busy') box.append(backBtn('Stop', () => { if (W.ctl) W.ctl.abort(); }));
+      return;
+    }
+    if (W.step === 'done') {
+      const r = W.result || importResult([], []);
+      const sum = h('div', 'wz-done');
+      sum.setAttribute('role', 'status');
+      sum.append(h('p', 'wz-msg', r.imported ? plural(r.imported, 'workout') + ' imported' : 'No new workouts imported'));
+      const range = importRange(r, window.YC_I18N ? window.YC_I18N.current() : 'en');
+      if (range) sum.append(h('p', 'note', range));
+      if (r.existing) sum.append(h('p', 'note', plural(r.existing, 'workout') + ' already in your log'));
+      const fr = h('div', 'foot-row');
+      const view = btn('skew pop', 'View progress');
+      view.id = 'wz-view-progress';
+      view.addEventListener('click', () => { closeWizard(); setView('progress'); });
+      const done = backBtn('Done', () => closeWizard());
+      done.id = 'wz-done';
+      fr.append(view, done);
+      box.append(sum, fr);
       return;
     }
     if (W.step === 'manual') {
@@ -10308,7 +10528,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (W.trial) {
       // no account yet: keep it by making one (the same form and check as Create an account), or change the answers
       box.append(h('p', 'note', 'Kept in this browser only, until you create an account.'));
-      const keep = btn('skew pop big', 'Create an account to keep it');
+      const keep = btn('skew pop big', 'Create an account to start training');
       keep.id = 'wz-keep';
       keep.addEventListener('click', () => { saveTrial(true); if (window.YC_OPEN_AUTH) window.YC_OPEN_AUTH('up'); });
       const fr = h('div', 'foot-row wz-sticky');
@@ -10606,20 +10826,21 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         const m = ROLL_KEY.exec(k);
         if (!m || !rot.includes(m[1])) return;
         gone.add(m[2]);
-        if (mv[k] && mv[k] !== 'skip' && mv[k] >= from) pins.push({ key: k, tpl: m[1], date: mv[k] });
+        if (mv[k] && mv[k] !== 'skip' && mv[k] >= from) pins.push({ key: k, tpl: m[1], date: mv[k], src: ws });
       });
       Object.keys(wk.adds || {}).forEach((d) => (wk.adds[d] || []).forEach((tpl) => {
         if (!rot.includes(tpl)) return;
         const k = 'add:' + tpl + ':' + d;
         const to = mv[k] || d;
-        if (to !== 'skip' && to >= from) pins.push({ key: k, tpl, date: to });
+        if (to !== 'skip' && to >= from) pins.push({ key: k, tpl, date: to, src: ws });
       }));
     }
     const slots = new Set(trainingDates(sc, from, upto).filter((d) => !gone.has(d)));
     const out = [];
     for (let d = from; d <= upto; d = addDays(d, 1)) {
       const here = pins.filter((p) => p.date === d);
-      here.forEach((p) => out.push({ key: p.key, tpl: p.tpl, date: d, rolling: true, placed: true, idx: take(p.tpl) }));
+      // src: the week whose document holds the pin's move, so Move, Remove and drag write there and not to the week being looked at
+      here.forEach((p) => out.push({ key: p.key, tpl: p.tpl, date: d, rolling: true, placed: true, idx: take(p.tpl), src: p.src }));
       if (here.length || !slots.has(d)) continue;
       const soon = new Set(pins.filter((p) => p.date > d && p.date <= addDays(d, 2)).map((p) => p.tpl));
       const k = Math.max(0, q.findIndex((i) => !soon.has(rot[i])));
@@ -10687,34 +10908,70 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     }
     return out;
   };
-  // one week after logged sessions and moves: what was done and what is still planned, per date
+  // A week's planned workouts before they are placed on a date: the default plan plus the days swapped into a date ("Change today's
+  // workout" or Replace with), which are planned entries of their own and used up once that day is logged.
+  const weekItems = (ws, sc) => {
+    const wkDoc = S.weeks[ws] || {};
+    const inRoll = (tpl) => !!(sc && sc.mode === 'rotation' && sc.rotation.includes(tpl));
+    const out = plannedFor(ws, sc);
+    Object.keys(wkDoc.adds || {}).forEach((d) => (wkDoc.adds[d] || []).forEach((tpl) => { if (S.templates[tpl] && d >= ws && d <= addDays(ws, 6) && !inRoll(tpl)) out.push({ key: 'add:' + tpl + ':' + d, tpl, date: d }); }));
+    return out;
+  };
+  const ISO_DATE = /^\d{4}-\d\d-\d\d$/;
+  // Where each planned workout of a week ends up after what was logged and the week's moves: [{ p, to }] with to a date, in this week or
+  // not (a move can leave the week). A skipped workout, and one a logged workout of the same day already covers, are not in the list.
+  // left: the logged workouts that covered nothing in this week, which a workout moved in from another week may still be covered by.
+  const resolveWeek = (ws, sc) => {
+    const last = addDays(ws, 6);
+    const left = {};
+    Object.values(S.sessions).forEach((s) => { if (s.template && s.date >= ws && s.date <= last && hasDone(s)) left[s.template] = (left[s.template] || 0) + 1; });
+    const moves = (S.weeks[ws] && S.weeks[ws].moves) || {};
+    const list = [];
+    weekItems(ws, sc).forEach((p) => {
+      if (p.placed) { list.push({ p, to: p.date }); return; }
+      if (!p.rolling && left[p.tpl]) { left[p.tpl] -= 1; return; }
+      const mv = moves[p.key];
+      if (mv === 'skip') return;
+      list.push({ p, to: ISO_DATE.test(mv || '') ? mv : p.date });
+    });
+    return { list, left };
+  };
+  // one week after logged sessions and moves: what was done and what is still planned, per date.
+  // A move is written in the week the workout was planned in and may name a date in any week: it leaves that week and shows in the other.
+  // A planned workout carries src, the week whose document holds its move, when it comes from another week.
   const weekModel = (ws) => {
     const dates = WEEKDAYS.map((_, i) => addDays(ws, i));
     const moves = (S.weeks[ws] && S.weeks[ws].moves) || {};
     const byDate = {};
     dates.forEach((d) => { byDate[d] = { done: [], planned: [], open: [] }; });
-    const doneCount = {};
     Object.values(S.sessions).forEach((s) => {
       // a custom workout that is started but has nothing ticked yet: it is in progress, not done
       if (byDate[s.date] && !hasDone(s) && S.templates[s.template] && S.templates[s.template].adhoc) byDate[s.date].open.push(s);
       if (!byDate[s.date] || !hasDone(s)) return;
       byDate[s.date].done.push(s);
-      if (s.template) doneCount[s.template] = (doneCount[s.template] || 0) + 1;
     });
-    const wkDoc = S.weeks[ws] || {};
     const sc = activeSchedule();
-    const inRoll = (tpl) => !!(sc && sc.mode === 'rotation' && sc.rotation.includes(tpl));
-    const planned0 = plannedFor(ws, sc);
-    // a day swapped into a date ("Change today's workout") is a planned entry of its own; it is used up once that day is logged
-    Object.keys(wkDoc.adds || {}).forEach((d) => (wkDoc.adds[d] || []).forEach((tpl) => { if (S.templates[tpl] && byDate[d] && !inRoll(tpl)) planned0.push({ key: 'add:' + tpl + ':' + d, tpl, date: d }); }));
-    planned0.forEach((p) => {
-      if (p.placed) { if (byDate[p.date]) byDate[p.date].planned.push(p); return; }
-      if (!p.rolling && doneCount[p.tpl]) { doneCount[p.tpl] -= 1; return; }
-      const mv = moves[p.key];
-      if (mv === 'skip') return;
-      byDate[mv && byDate[mv] ? mv : p.date].planned.push(p);
+    const { list, left } = resolveWeek(ws, sc);
+    list.forEach(({ p, to }) => { if (byDate[to]) byDate[to].planned.push(p); });
+    // workouts moved here from another week (rolling days are placed by rollingPlan itself)
+    Object.keys(S.weeks).forEach((sw) => {
+      if (sw === ws) return;
+      const mv = (S.weeks[sw] && S.weeks[sw].moves) || {};
+      if (!Object.keys(mv).some((k) => ISO_DATE.test(mv[k] || '') && byDate[mv[k]])) return;
+      resolveWeek(sw, sc).list.forEach(({ p, to }) => {
+        if (p.placed || to === p.date || !byDate[to]) return;
+        if (left[p.tpl]) { left[p.tpl] -= 1; return; }
+        byDate[to].planned.push(Object.assign({}, p, { src: sw }));
+      });
     });
     return { dates, byDate, moves };
+  };
+  // A rolling day moved onto a date that already has a planned workout would push that workout out of the order (rollingPlan puts the
+  // moved day in its place), so Train would ask for one workout fewer than the history does. Such a target is not offered.
+  // Returns a test for a date: true when a planned workout is already there.
+  const busyDates = () => {
+    const seen = {};
+    return (x) => { const w = mondayOf(x); return (seen[w] = seen[w] || weekModel(w)).byDate[x].planned.length > 0; };
   };
   // back-to-back days that work the same muscles, or chest/shoulders right next to back
   const KIND_WORD = { push: 'chest and shoulder', pull: 'back', legs: 'leg' };
@@ -10747,8 +11004,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       start.addEventListener('click', () => openSession(d, pl.tpl));
       const sel = h('select');
       sel.append(Object.assign(h('option', '', 'Choose a day'), { value: '' }));
-      dates.filter((x) => x !== d).forEach((x) => sel.append(Object.assign(h('option', '', isoDow(x) + ' ' + dm(x)), { value: x })));
-      sel.addEventListener('change', () => { if (sel.value) saveMove(ws, pl.key, sel.value); });
+      // the days of this week, and the next two weeks' worth of days ahead when they are in another week: a move may leave the week
+      const own = pl.src || ws; // the week whose document holds this workout's move (it differs once the workout was moved here from another week)
+      const ahead = [...Array(14)].map((_, i) => addDays(today(), i)).filter((x) => !dates.includes(x));
+      const busy = pl.rolling ? busyDates() : () => false;
+      dates.concat(ahead).filter((x) => x !== d && !busy(x)).forEach((x) => sel.append(Object.assign(h('option', '', isoDow(x) + ' ' + dm(x)), { value: x })));
+      sel.addEventListener('change', () => { if (sel.value) saveMove(own, pl.key, sel.value); });
       const mv = h('label', 'wk-mv'); mv.append(h('span', '', 'Move to'), sel);
       // Replace with: another training day on this date; the one it replaces is off this week (in a rolling order it simply comes next)
       const rsel = h('select');
@@ -10764,9 +11025,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
           text: 'Remove ' + t.name + ' from ' + isoDow(d) + ' ' + dm(d) + '? Only this week changes, not your plan.',
           yes: 'Remove', keep: 'Keep', danger: true,
           onYes: () => {
-            const prev = ((S.weeks[ws] || {}).moves || {})[pl.key]; // where it was moved to before, so Undo puts it back exactly there
-            saveMove(ws, pl.key, 'skip');
-            showToast(t.name + ' removed from this week.', () => saveMove(ws, pl.key, prev));
+            const prev = ((S.weeks[own] || {}).moves || {})[pl.key]; // where it was moved to before, so Undo puts it back exactly there
+            saveMove(own, pl.key, 'skip');
+            showToast(t.name + (own === ws ? ' removed from this week.' : ' removed.'), () => saveMove(own, pl.key, prev));
           },
           onKeep: show,
         }, box);
@@ -10904,7 +11165,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const b = dayBlock(d, byDate[d], 'wk-blk', (warnDays.has(d) ? ' warn' : '') + (planned.length ? ' drag' : ''));
       b.setAttribute('aria-pressed', String(d === S.wkSel));
       b.addEventListener('click', () => { if (b.dataset.dragged) { delete b.dataset.dragged; return; } S.wkSel = d; renderWeek(); const bb = $('#wk-rows .wk-blk[data-date="' + d + '"]'); if (bb) bb.focus(); });
-      if (planned.length) b.addEventListener('pointerdown', (ev) => startDrag(ev, b, ws, planned[0].key, d));
+      if (planned.length) b.addEventListener('pointerdown', (ev) => startDrag(ev, b, planned[0].src || ws, planned[0].key, d, !!planned[0].rolling));
       col.append(h('span', 'wk-wd', isoDow(d)), b);
       box.append(col);
     });
@@ -10961,21 +11222,27 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   $('#mo-prev').addEventListener('click', () => stepMonth(-1));
   $('#mo-next').addEventListener('click', () => stepMonth(1));
   const replaceDay = (ws, d, pl, tplId) => {
+    const own = pl.src || ws; // the week whose document holds the replaced workout's move
     const before = clone(S.weeks[ws] || {});
+    const beforeOwn = own === ws ? before : clone(S.weeks[own] || {});
     const wk = clone(S.weeks[ws] || {});
-    const moves = wk.moves || {};
     const adds = wk.adds || {};
+    const ownWk = own === ws ? wk : clone(S.weeks[own] || {});
+    const moves = ownWk.moves || {};
     const sc = activeSchedule();
     const rolls = !!(sc && sc.mode === 'rotation' && sc.rotation.includes(tplId));
     adds[d] = (adds[d] || []).concat(tplId);
-    // a rolling day the new one takes the place of moves along in the order by itself; any other is off this week
+    // a rolling day the new one takes the place of moves along in the order by itself; any other is off this week.
+    // 'repl:<key>' says the removal is a replacement: the new day is trained in its place, so it is not a skipped workout (schedhist.js)
     const along = rolls && pl.rolling;
-    if (!along) moves[pl.key] = 'skip';
-    saveWeek(ws, { moves, adds });
+    if (!along) { moves[pl.key] = 'skip'; moves['repl:' + pl.key] = d; }
+    if (own === ws) saveWeek(ws, { moves, adds });
+    else { saveWeek(ws, { moves: wk.moves, adds }); saveWeek(own, { moves }); }
     renderWeek();
     const was = S.templates[pl.tpl].name;
     showToast(S.templates[tplId].name + ' replaces ' + was + ' on ' + isoDow(d) + ' ' + dm(d) + '.' + (pl.rolling ? ' ' + was + ' is next in your order.' : ''), () => {
       saveWeek(ws, { moves: before.moves || {}, adds: before.adds || {} });
+      if (own !== ws) saveWeek(own, { moves: beforeOwn.moves || {} });
       renderWeek();
     });
   };
@@ -10989,9 +11256,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
 
   // drag a planned day onto another date (mouse, pen and touch)
   let drag = null;
-  const startDrag = (ev, el, ws, key, from) => {
+  const startDrag = (ev, el, ws, key, from, rolling) => {
     if (ev.button !== undefined && ev.button !== 0) return;
-    drag = { el, ws, key, from, x: ev.clientX, y: ev.clientY, on: false, ghost: null, over: null, id: ev.pointerId };
+    drag = { el, ws, key, from, rolling, x: ev.clientX, y: ev.clientY, on: false, ghost: null, over: null, id: ev.pointerId };
     try { el.setPointerCapture(ev.pointerId); } catch (e) { /* capture is best effort */ }
   };
   const rowAt = (x, y) => {
@@ -11035,7 +11302,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (d.ghost) d.ghost.remove();
     d.el.classList.remove('dragging');
     if (d.over) d.over.classList.remove('over');
-    if (!cancel && d.over && d.over.dataset.date && d.over.dataset.date !== d.from) saveMove(d.ws, d.key, d.over.dataset.date);
+    if (!cancel && d.over && d.over.dataset.date && d.over.dataset.date !== d.from) {
+      if (d.rolling && busyDates()(d.over.dataset.date)) showToast('That day already has a workout. Pick a free day.', null);
+      else saveMove(d.ws, d.key, d.over.dataset.date);
+    }
   };
   document.addEventListener('pointerup', (ev) => endDrag(ev, false));
   document.addEventListener('pointercancel', (ev) => endDrag(ev, true));
@@ -12400,6 +12670,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const blank = (v) => v == null || v === '' || (typeof v === 'object' && !Object.keys(v).filter((x) => v[x] != null && v[x] !== '').length);
     ['profile', 'export_ctx', 'settings', 'intro_seen', 'schedule', 'nutrition'].forEach((k) => { if (bk.root && !blank(bk.root[k]) && (blank(cur[k]) || (k === 'schedule' && !cur.schedule.enabled))) plan.rootAdd[k] = bk.root[k]; });
     if (plan.rootAdd.schedule) plan.schedule = null;
+    // the schedule history of the backup: only dates before this account's first entry, never over one, and none after the day the
+    // backup was made: what the person's schedule was after that day is unknown, so the gap up to this account's own history is marked
+    // as unknown instead of carrying the backup's last entry forward
+    let madeOn = null;
+    try { madeOn = bk.exported_at ? localISO(new Date(bk.exported_at)) : null; } catch (e) { madeOn = null; }
+    const olderHist = SH() && bk.root ? SH().restoreEntries(cur.sched_hist, bk.root.sched_hist, madeOn, today()) : null;
+    if (olderHist) plan.rootAdd.sched_hist = olderHist;
     plan.counts.root = Object.keys(plan.rootAdd).length;
     return plan;
   };
@@ -12536,11 +12813,36 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return f;
   };
   const readProfile = (f) => Object.fromEntries(PROFILE.filter((d) => f[d.key]).map((d) => [d.key, d.opts && !d.numeric ? f[d.key].value || null : d.key === 'weight_kg' ? wIn(parseNum(f[d.key].value), 'kg', f[d.key].dataset.kg) : parseNum(f[d.key].value)]));
+  // ---- schedule history (schedhist.js): root.sched_hist keeps what each week asked of the person, one entry per date a change took effect.
+  // Whatever writes the schedule goes through saveRoot, which adds today's entry to the same write; syncHist covers the rest
+  // (a training day deleted, another device, the connector) and makes the first entry of an account that has none.
+  const SH = () => window.YC_SCHEDHIST || null;
+  const histPatch = (root, src) => {
+    const sh = SH();
+    if (!sh || !root) return null;
+    return sh.reconcile(root.sched_hist, sh.effective(root.schedule, S.templates), today(), src);
+  };
+  const syncHist = () => {
+    if (!S.ready || !S.root || !S.rootRef || !SH()) return;
+    const p = histPatch(S.root, 'reconcile');
+    if (p) saveRoot({ sched_hist: p }).catch(() => {});
+  };
   const saveRoot = (data) => {
     const n = data.schedule ? scheduleDays(data.schedule) : 0;
     if (n && Number((data.profile || profile()).days_per_week) !== n) data = Object.assign({}, data, { profile: Object.assign({}, data.profile || profile(), { days_per_week: n }) });
-    S.root = Object.assign({}, S.root || {}, data);
-    return S.rootRef.update(data).catch(() => S.rootRef.set(Object.assign({ app: 'yes-coach', schema: 1, created_at: Date.now() }, S.root)));
+    if (data.schedule && SH()) {
+      // a changed schedule is a change from today on: its entry goes in the same write (a restored backup brings its older entries along)
+      const next = Object.assign({}, S.root || {}, data, data.sched_hist ? { sched_hist: Object.assign({}, (S.root || {}).sched_hist || {}, data.sched_hist) } : {});
+      const p = histPatch(next, 'app');
+      if (p) data = Object.assign({}, data, { sched_hist: Object.assign({}, data.sched_hist || {}, p) });
+    }
+    S.root = Object.assign({}, S.root || {}, data, data.sched_hist ? { sched_hist: Object.assign({}, (S.root || {}).sched_hist || {}, data.sched_hist) } : {});
+    // Only a root that does not exist yet is created from this device's copy. Any other failure (a server error, a refused patch)
+    // is passed on: setting the whole document from here would drop what other devices and the connector wrote, history entries included.
+    return S.rootRef.update(data).catch((e) => {
+      if (e && e.code === 'not-found') return S.rootRef.set(Object.assign({ app: 'yes-coach', schema: 1, created_at: Date.now() }, S.root));
+      throw e;
+    });
   };
   // the start screen shows on the first visit, and whenever it is opened again from Today or Settings
   const showIntro = () => !!(S.ready && S.rootRef && (S.wiz || !(S.root && S.root.intro_seen)));
@@ -12597,6 +12899,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     checkUnit();
     adoptTrial();
     syncTz();
+    syncHist();
     syncCalFeed();
     renderTrain();
     if (S.view === 'progress') renderProgress();
@@ -12615,13 +12918,29 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // AI apps the person allowed through the Yes Coach! connector (web only; Supabase keeps the list)
   const paintConn = async () => {
     const c = await connInfo(true);
-    if (!c.avail) return; // the connector is not switched on: show nothing
+    if (!c.avail && c.state === 'off') return; // the connector is not switched on: show nothing
     $('#conn').hidden = false;
     const url = connectUrl();
     $('#conn-url').value = url;
     $('#conn-copy').onclick = async () => { $('#conn-state').textContent = (await copyText(url, $('#conn-url'))) ? 'Copied.' : 'Press and hold the address to copy it.'; };
     const sb = window.YC_API.sb;
     const box = $('#conn-list');
+    if (!c.avail) {
+      // the list could not be read: say why and offer the one step that fits, without the settings that need the list
+      $('#conn-ask-row').hidden = true;
+      $('#conn-plan-row').hidden = true;
+      const [msg, label, act] = {
+        signin: ['Your sign-in was not accepted. Sign in again to see your connections.', 'Sign in', () => { if (window.YC_REAUTH) window.YC_REAUTH(); else { paintConn(); paintHomeConn(); } }],
+        denied: ['Your account was not allowed to load its connections.', 'Try again', () => { $('#conn-state').textContent = ''; paintConn(); paintHomeConn(); }],
+        temporary: ['Your connections could not be loaded. This is usually short.', 'Try again', () => { $('#conn-state').textContent = ''; paintConn(); paintHomeConn(); }],
+      }[c.state];
+      const b = btn('skew small pop', label);
+      b.addEventListener('click', act);
+      const fr = h('div', 'foot-row');
+      fr.append(b);
+      box.replaceChildren(h('p', 'note', msg), fr);
+      return;
+    }
     $('#conn-ask-row').hidden = !c.apps.length;
     $('#conn-plan-row').hidden = !c.apps.length;
     $('#set-claude-ask').checked = askClaudeOn();

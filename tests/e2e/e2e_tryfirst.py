@@ -105,8 +105,9 @@ with browse() as pw:
     check('See my plan: the kept plan, no questions', until(lambda: page.is_visible('#wz-keep')) and days(page) == 3)
     check('still nothing but the home counter sent to Supabase', not data_calls(log), data_calls(log))
     # sign up from the plan: the usual form with the human check
+    check('the button says what follows: Create an account to start training', 'create an account to start training' in page.inner_text('#wz-keep').lower(), page.inner_text('#wz-keep'))
     page.click('#wz-keep')
-    check('Create an account to keep it opens the sign-up form', until(lambda: page.is_visible('#au-email')) and 'create your account' in page.inner_text('#au-h').lower())
+    check('Create an account to start training opens the sign-up form', until(lambda: page.is_visible('#au-email')) and 'create your account' in page.inner_text('#au-h').lower())
     page.fill('#au-email', MAIL[NEW]); page.fill('#au-pass', 'longenough1'); page.click('#au-go')
     check('sign-up: the confirmation email is sent', until(lambda: 'confirmation link' in page.inner_text('#au-msg')))
     check('sign-up went through the captcha', log['cf'] and any(x[1] == '/auth/v1/signup' and 'TOKEN' in x[2] for x in log['supa']))
@@ -149,7 +150,7 @@ with browse() as pw:
     page.click('#au-alt')  # Have an account? Sign in
     check('existing: the form switches to Sign in', 'sign in' in page.inner_text('#au-h').lower())
     page.fill('#au-email', MAIL[OLD]); page.fill('#au-pass', 'longenough1'); page.click('#au-go')
-    check('existing: signed in, on their own plan', until(lambda: page.is_visible('#pickday') and 'My own day' in page.inner_text('#v-train'), 10), page.inner_text('#v-train')[:300])
+    check('existing: signed in, on their own plan', until(lambda: page.is_visible('#pickday') and 'my own day' in page.inner_text('#v-train').lower(), 10), page.inner_text('#v-train')[:300])
     page.wait_for_timeout(1500)
     tp = template_paths(be)
     check('existing: no training day added or changed', tp == ['yc/templates/mine'] and doc(be, 'yc/templates/mine')['name'] == 'My own day', tp)

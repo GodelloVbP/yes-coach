@@ -1,4 +1,116 @@
 {
+ "Finish without a question": {
+  "nl": "Afronden zonder vraag",
+  "es": "Terminar sin preguntar",
+  "de": "Ohne Rückfrage beenden",
+  "fr": "Terminer sans question",
+  "it": "Termina senza domanda"
+ },
+ "When every set is done, Finish ends the workout straight away. If sets are still open, it asks first. Keep going takes you back.": {
+  "nl": "Als alle sets klaar zijn, rondt Afronden je training meteen af. Staan er nog sets open, dan vraagt de app eerst. Doorgaan brengt je terug naar je training.",
+  "es": "Cuando todas las series están hechas, Terminar acaba el entrenamiento al momento. Si quedan series abiertas, pregunta antes. Seguir te devuelve al entrenamiento.",
+  "de": "Wenn alle Sätze erledigt sind, schließt Beenden das Training sofort ab. Sind noch Sätze offen, fragt die App vorher nach. Weitermachen bringt dich zurück ins Training.",
+  "fr": "Quand toutes les séries sont faites, Terminer finit la séance tout de suite. S’il reste des séries ouvertes, l’appli demande d’abord. Continuer te ramène à la séance.",
+  "it": "Quando tutte le serie sono fatte, Termina chiude subito l’allenamento. Se restano serie aperte, l’app chiede prima. Continua ti riporta all’allenamento."
+ },
+ "Missed workouts and long breaks": {
+  "nl": "Gemiste trainingen en lange pauzes",
+  "es": "Entrenamientos perdidos y pausas largas",
+  "de": "Verpasste Trainings und lange Pausen",
+  "fr": "Séances manquées et longues pauses",
+  "it": "Allenamenti saltati e pause lunghe"
+ },
+ "If a planned workout was missed, Train offers Move or Skip for it. After a long break, it offers Review schedule.": {
+  "nl": "Als een geplande training is gemist, biedt Training Verplaatsen of Overslaan aan. Na een lange pauze biedt het Schema bekijken aan.",
+  "es": "Si se ha perdido un entrenamiento planeado, Entrenar ofrece Mover o Saltar. Tras una pausa larga, ofrece Revisar el horario.",
+  "de": "Wurde ein geplantes Training verpasst, bietet Training Verschieben oder Überspringen an. Nach einer langen Pause wird Zeitplan prüfen angeboten.",
+  "fr": "Si une séance prévue a été manquée, Entraînement propose Déplacer ou Passer. Après une longue pause, il propose Revoir le programme.",
+  "it": "Se un allenamento previsto è saltato, Allenamento propone Sposta o Salta. Dopo una lunga pausa propone Rivedi il programma."
+ },
+ "Clearer start": {
+  "nl": "Duidelijker begin",
+  "es": "Un inicio más claro",
+  "de": "Klarerer Start",
+  "fr": "Un départ plus clair",
+  "it": "Un inizio più chiaro"
+ },
+ "The start page now lists what the three questions ask, and the sign-up button reads Create an account to start training.": {
+  "nl": "De startpagina laat zien waar de drie vragen over gaan, en de knop om je aan te melden zegt Account aanmaken en beginnen met trainen.",
+  "es": "La página de inicio indica sobre qué son las tres preguntas, y el botón de registro dice Crear cuenta para empezar a entrenar.",
+  "de": "Die Startseite nennt, worum es in den drei Fragen geht, und der Button zur Registrierung lautet Konto erstellen und loslegen.",
+  "fr": "La page d’accueil indique ce que demandent les trois questions, et le bouton d’inscription dit Créer un compte pour commencer.",
+  "it": "La pagina iniziale spiega di cosa parlano le tre domande, e il pulsante di registrazione dice Crea un account e inizia ad allenarti."
+ },
+ "Progress with nothing logged yet": {
+  "nl": "Voortgang als er nog niets is gelogd",
+  "es": "Progreso sin nada registrado",
+  "de": "Fortschritt ohne Eintrag",
+  "fr": "Progrès sans rien d’enregistré",
+  "it": "Progressi senza nulla di registrato"
+ },
+ "Progress has one button for the next step: Start training, Resume workout or Build my plan.": {
+  "nl": "Voortgang heeft één knop voor de volgende stap: Begin met trainen, Training hervatten of Maak mijn schema.",
+  "es": "Progreso tiene un botón para el siguiente paso: Empezar a entrenar, Reanudar el entrenamiento o Crear mi plan.",
+  "de": "Fortschritt hat einen Button für den nächsten Schritt: Training starten, Training fortsetzen oder Plan erstellen.",
+  "fr": "Progrès a un seul bouton pour l’étape suivante : Commencer l’entraînement, Reprendre l’entraînement ou Créer mon programme.",
+  "it": "Progressi ha un solo pulsante per il passo successivo: Inizia ad allenarti, Riprendi l’allenamento o Crea il mio piano."
+ },
+ "Privacy page, schedule history": {
+  "nl": "Privacypagina en schema",
+  "es": "Página de privacidad e historial del horario",
+  "de": "Datenschutz und Zeitplanverlauf",
+  "fr": "Page de confidentialité et historique du programme",
+  "it": "Pagina sulla privacy e cronologia del programma"
+ },
+ "The privacy page now also lists the earlier versions of your schedule.": {
+  "nl": "De privacypagina noemt nu ook de eerdere versies van je schema.",
+  "es": "La página de privacidad ahora también incluye las versiones anteriores de tu horario.",
+  "de": "Die Datenschutzerklärung nennt jetzt auch die früheren Versionen deines Zeitplans.",
+  "fr": "La page de confidentialité mentionne désormais aussi les versions précédentes de ton programme.",
+  "it": "La pagina sulla privacy ora elenca anche le versioni precedenti del tuo programma."
+ },
+ "Your consistency": {
+  "nl": "Je regelmaat",
+  "es": "Tu constancia",
+  "de": "Deine Regelmäßigkeit",
+  "fr": "Ta régularité",
+  "it": "La tua costanza"
+ },
+ "Progress shows the planned workouts you completed in the last four weeks, with partial, missed and skipped ones shown separately. It appears once four full weeks of history exist.": {
+  "nl": "Voortgang toont de geplande trainingen die je in de afgelopen vier weken hebt afgerond, met gedeeltelijke, gemiste en overgeslagen trainingen apart. Het verschijnt zodra er vier volledige weken gegevens zijn.",
+  "es": "Progreso muestra los entrenamientos planeados que completaste en las últimas cuatro semanas, con los parciales, perdidos y saltados por separado. Aparece cuando hay cuatro semanas completas de historial.",
+  "de": "Fortschritt zeigt die geplanten Trainings, die du in den letzten vier Wochen abgeschlossen hast, mit teilweisen, verpassten und übersprungenen Trainings getrennt. Die Anzeige erscheint, sobald vier volle Wochen Verlauf vorliegen.",
+  "fr": "Progrès affiche les séances prévues que tu as terminées sur les quatre dernières semaines, avec les séances partielles, manquées et passées indiquées à part. Il apparaît dès que quatre semaines complètes d’historique existent.",
+  "it": "Progressi mostra gli allenamenti previsti che hai completato nelle ultime quattro settimane, con quelli parziali, mancati e saltati indicati a parte. Compare quando ci sono quattro settimane complete di storico."
+ },
+ "Import summary": {
+  "nl": "Samenvatting van de import",
+  "es": "Resumen de la importación",
+  "de": "Zusammenfassung des Imports",
+  "fr": "Résumé de l’import",
+  "it": "Riepilogo dell’import"
+ },
+ "An import ends with a summary: how many workouts were imported, how many were already in your log, and the period they cover.": {
+  "nl": "Een import eindigt met een overzicht: hoeveel trainingen er zijn geïmporteerd, hoeveel er al in je logboek stonden, en de periode die ze beslaan.",
+  "es": "Una importación termina con un resumen: cuántos entrenamientos se importaron, cuántos ya estaban en tu registro y el periodo que cubren.",
+  "de": "Ein Import endet mit einer Zusammenfassung: wie viele Trainings importiert wurden, wie viele schon in deinem Protokoll standen und der abgedeckte Zeitraum.",
+  "fr": "Un import se termine par un résumé : le nombre de séances importées, celui des séances déjà dans ton journal, et la période couverte.",
+  "it": "Un import si chiude con un riepilogo: quanti allenamenti sono stati importati, quanti erano già nel tuo registro e il periodo che coprono."
+ },
+ "AI connection status": {
+  "nl": "Status van de AI-koppeling",
+  "es": "Estado de la conexión con la IA",
+  "de": "Status der KI-Verbindung",
+  "fr": "État de la connexion IA",
+  "it": "Stato del collegamento IA"
+ },
+ "Connected AI apps show what needs attention: Reconnect if access expired or was revoked, Review permissions if access was denied, Try again after a temporary failure.": {
+  "nl": "Gekoppelde AI-apps tonen wat er aandacht nodig heeft: Opnieuw koppelen als de toegang is verlopen of ingetrokken, Rechten controleren als de toegang is geweigerd, Probeer opnieuw bij een tijdelijke storing.",
+  "es": "Las apps de IA conectadas muestran qué necesita atención: Volver a conectar si el acceso caducó o se revocó, Revisar los permisos si se denegó el acceso, Inténtalo de nuevo ante un fallo temporal.",
+  "de": "Verbundene KI-Apps zeigen, was Aufmerksamkeit braucht: Erneut verbinden, wenn der Zugriff abgelaufen oder widerrufen ist, Berechtigungen prüfen, wenn der Zugriff verweigert wurde, Erneut versuchen bei einem vorübergehenden Fehler.",
+  "fr": "Les applis d’IA connectées indiquent ce qui demande une action : Reconnecter si l’accès a expiré ou été révoqué, Vérifier les autorisations si l’accès a été refusé, Réessayer en cas de panne temporaire.",
+  "it": "Le App IA collegate mostrano cosa richiede attenzione: Ricollega se l’accesso è scaduto o revocato, Controlla le autorizzazioni se l’accesso è stato negato, Riprova in caso di guasto temporaneo."
+ },
  "Languages": {
   "nl": "Talen",
   "es": "Idiomas",
@@ -11269,12 +11381,12 @@
   "es": "Tu perfil, tu peso corporal registrado, calendario semanal, días de entrenamiento y cuándo se entrenó cada uno por última vez, el día que la app propone a continuación, últimos entrenamientos, notas pendientes.",
   "it": "Il tuo profilo, il peso corporeo registrato, il programma settimanale, i giorni di allenamento e quando ciascuno è stato fatto l’ultima volta, il giorno che l’app propone dopo, gli ultimi allenamenti, le note in attesa."
  },
- "What you enter: your training log, plan, schedule, notes, food log, body weight log, your own foods and saved meals, and the details you give in About you (such as age, weight and notes about your body).": {
-  "nl": "Wat je zelf invult: je trainingslogboek, plan, schema, notities, eetlogboek, gewichtslogboek, je eigen producten en opgeslagen maaltijden, en wat je bij Over jou invult (zoals leeftijd, gewicht en notities over je lichaam).",
-  "de": "Was du eingibst: dein Trainingsprotokoll, Plan, Wochenplan, Notizen, Ernährungsprotokoll, Gewichtsprotokoll, deine eigenen Lebensmittel und gespeicherten Mahlzeiten sowie die Angaben bei Über dich (etwa Alter, Gewicht und Notizen zu deinem Körper).",
-  "fr": "Ce que tu saisis : ton journal d’entraînement, ton plan, ton programme, tes notes, ton journal alimentaire, ton suivi du poids, tes propres aliments et repas enregistrés, et les infos que tu donnes dans À propos de toi (comme l’âge, le poids et des notes sur ton corps).",
-  "es": "Lo que tú introduces: tu registro de entrenamientos, plan, calendario, notas, registro de comidas, registro de peso, tus propios alimentos y comidas guardadas, y los datos que das en Sobre ti (como edad, peso y notas sobre tu cuerpo).",
-  "it": "Quello che inserisci: il registro degli allenamenti, il piano, il programma, le note, il diario alimentare, il registro del peso, i tuoi alimenti e i pasti salvati e i dati che indichi in Su di te (come età, peso e note sul tuo corpo)."
+ "What you enter: your training log, plan, schedule and its earlier versions, notes, food log, body weight log, your own foods and saved meals, and the details you give in About you (such as age, weight and notes about your body).": {
+  "nl": "Wat je zelf invult: je trainingslogboek, plan, schema en eerdere versies daarvan, notities, eetlogboek, gewichtslogboek, je eigen producten en opgeslagen maaltijden, en wat je bij Over jou invult (zoals leeftijd, gewicht en notities over je lichaam).",
+  "de": "Was du eingibst: dein Trainingsprotokoll, Plan, Wochenplan samt früheren Fassungen, Notizen, Ernährungsprotokoll, Gewichtsprotokoll, deine eigenen Lebensmittel und gespeicherten Mahlzeiten sowie die Angaben bei Über dich (etwa Alter, Gewicht und Notizen zu deinem Körper).",
+  "fr": "Ce que tu saisis : ton journal d’entraînement, ton plan, ton programme et ses versions précédentes, tes notes, ton journal alimentaire, ton suivi du poids, tes propres aliments et repas enregistrés, et les infos que tu donnes dans À propos de toi (comme l’âge, le poids et des notes sur ton corps).",
+  "es": "Lo que tú introduces: tu registro de entrenamientos, plan, calendario y sus versiones anteriores, notas, registro de comidas, registro de peso, tus propios alimentos y comidas guardadas, y los datos que das en Sobre ti (como edad, peso y notas sobre tu cuerpo).",
+  "it": "Quello che inserisci: il registro degli allenamenti, il piano, il programma e le sue versioni precedenti, le note, il diario alimentare, il registro del peso, i tuoi alimenti e i pasti salvati e i dati che indichi in Su di te (come età, peso e note sul tuo corpo)."
  },
  "Body weight, and your plan before an account": {
   "nl": "Lichaamsgewicht, en je plan vóór een account",
@@ -11381,12 +11493,12 @@
   "es": "Guardado solo en este navegador, hasta que crees una cuenta.",
   "it": "Salvato solo in questo browser, finché non crei un account."
  },
- "Create an account to keep it": {
-  "nl": "Account aanmaken en bewaren",
-  "de": "Konto erstellen und behalten",
-  "fr": "Créer un compte et le garder",
-  "es": "Crear cuenta y guardarlo",
-  "it": "Crea un account per tenerlo"
+ "Create an account to start training": {
+  "nl": "Account aanmaken en beginnen met trainen",
+  "de": "Konto erstellen und loslegen",
+  "fr": "Créer un compte pour commencer",
+  "es": "Crear cuenta para empezar a entrenar",
+  "it": "Crea un account e inizia ad allenarti"
  },
  "If you build a plan before you have an account, your answers and the plan stay in this browser only and are not sent anywhere until you create an account.": {
   "nl": "Als je een plan maakt voordat je een account hebt, blijven je antwoorden en het plan alleen in deze browser en worden ze nergens heen gestuurd tot je een account aanmaakt.",
@@ -11696,12 +11808,12 @@
   "es": "Crear mi plan",
   "it": "Crea il mio piano"
  },
- "Pick your goal and the days you train. You get a full week, with weights to start from.": {
-  "nl": "Kies je doel en de dagen dat je traint. Je krijgt een hele week, met gewichten om mee te beginnen.",
-  "de": "Wähle dein Ziel und deine Trainingstage. Du bekommst eine ganze Woche, mit Gewichten für den Start.",
-  "fr": "Choisis ton objectif et tes jours d'entraînement. Tu obtiens une semaine complète, avec des charges pour commencer.",
-  "es": "Elige tu objetivo y los días que entrenas. Recibes una semana completa, con pesos para empezar.",
-  "it": "Scegli il tuo obiettivo e i giorni in cui ti alleni. Ricevi una settimana completa, con i pesi per iniziare."
+ "Choose how often you train, where you train and your experience level. You get a full week, with weights to start from.": {
+  "nl": "Kies hoe vaak je traint, waar je traint en je trainingservaring. Je krijgt een hele week, met gewichten om mee te beginnen.",
+  "de": "Wähle, wie oft du trainierst, wo du trainierst und wie erfahren du bist. Du bekommst eine ganze Woche, mit Gewichten für den Start.",
+  "fr": "Choisis combien de fois tu t’entraînes, où tu t’entraînes et ton niveau d’expérience. Tu obtiens une semaine complète, avec des charges pour commencer.",
+  "es": "Elige cuántas veces entrenas, dónde entrenas y tu nivel de experiencia. Recibes una semana completa, con pesos para empezar.",
+  "it": "Scegli quante volte ti alleni, dove ti alleni e il tuo livello di esperienza. Ricevi una settimana completa, con i pesi per iniziare."
  },
  "€0": {
   "nl": "€ 0",
@@ -13431,5 +13543,180 @@
   "de": "Übungsvideos kommen von YouTube, über die datenschutzfreundlichere Adresse youtube-nocookie.com. Von YouTube wird nichts geladen, bis du bei einer Übung auf Ansehen, wie es geht tippst. Dann lädt der Videoplayer von YouTube, das deine IP-Adresse und Browserdaten sieht, und es gilt die eigene <a href=\"https://policies.google.com/privacy\">Datenschutzerklärung</a> von YouTube. Die Videos stammen von den YouTube-Kanälen, die unter jedem Video genannt sind.",
   "fr": "Les vidéos d’exercices viennent de YouTube, par son adresse à confidentialité renforcée youtube-nocookie.com. Rien n’est chargé depuis YouTube avant que tu touches Voir comment faire sous un exercice. Le lecteur se charge alors depuis YouTube, qui voit ton adresse IP et des informations sur ton navigateur, et la <a href=\"https://policies.google.com/privacy\">politique de confidentialité</a> de YouTube s’applique. Les vidéos sont réalisées par les chaînes YouTube indiquées sous chaque vidéo.",
   "it": "I video degli esercizi arrivano da YouTube, tramite il suo indirizzo con privacy avanzata youtube-nocookie.com. Da YouTube non si carica nulla finché non tocchi Guarda come si fa sotto un esercizio. Allora il lettore si carica da YouTube, che vede il tuo indirizzo IP e i dati del browser, e si applica l’<a href=\"https://policies.google.com/privacy\">informativa sulla privacy</a> di YouTube. I video sono dei canali YouTube indicati sotto ogni video."
+ },
+ "Resume workout": {
+  "nl": "Training hervatten",
+  "de": "Training fortsetzen",
+  "fr": "Reprendre l’entraînement",
+  "es": "Reanudar el entrenamiento",
+  "it": "Riprendi l’allenamento"
+ },
+ "Import complete": {
+  "nl": "Import voltooid",
+  "es": "Importación completa",
+  "de": "Import abgeschlossen",
+  "fr": "Import terminé",
+  "it": "Importazione completata"
+ },
+ "{0} workouts imported": {
+  "nl": "{0} trainingen geïmporteerd",
+  "es": "{0} entrenamientos importados",
+  "de": "{0} Trainings importiert",
+  "fr": "{0} séances importées",
+  "it": "{0} allenamenti importati"
+ },
+ "1 workout imported": {
+  "nl": "1 training geïmporteerd",
+  "es": "1 entrenamiento importado",
+  "de": "1 Training importiert",
+  "fr": "1 séance importée",
+  "it": "1 allenamento importato"
+ },
+ "No new workouts imported": {
+  "nl": "Geen nieuwe trainingen geïmporteerd",
+  "es": "No se importó ningún entrenamiento nuevo",
+  "de": "Keine neuen Trainings importiert",
+  "fr": "Aucune nouvelle séance importée",
+  "it": "Nessun nuovo allenamento importato"
+ },
+ "{0} workouts already in your log": {
+  "nl": "{0} trainingen staan al in je logboek",
+  "es": "{0} entrenamientos ya están en tu registro",
+  "de": "{0} Trainings sind schon in deinem Protokoll",
+  "fr": "{0} séances sont déjà dans ton journal",
+  "it": "{0} allenamenti sono già nel tuo registro"
+ },
+ "1 workout already in your log": {
+  "nl": "1 training staat al in je logboek",
+  "es": "1 entrenamiento ya está en tu registro",
+  "de": "1 Training ist schon in deinem Protokoll",
+  "fr": "1 séance est déjà dans ton journal",
+  "it": "1 allenamento è già nel tuo registro"
+ },
+ "View progress": {
+  "nl": "Voortgang bekijken",
+  "es": "Ver progreso",
+  "de": "Fortschritt ansehen",
+  "fr": "Voir les progrès",
+  "it": "Vedi progressi"
+ },
+ "Sign in again": {
+  "nl": "Opnieuw inloggen",
+  "es": "Entra de nuevo",
+  "de": "Erneut anmelden",
+  "fr": "Reconnecte-toi",
+  "it": "Accedi di nuovo"
+ },
+ "Try Claude again": {
+  "nl": "Probeer Claude opnieuw",
+  "es": "Reintentar con Claude",
+  "de": "Claude erneut testen",
+  "fr": "Réessayer avec Claude",
+  "it": "Riprova con Claude"
+ },
+ "Could not reach your connections. Try again in a moment.": {
+  "nl": "Je koppelingen zijn niet bereikbaar. Probeer het zo opnieuw.",
+  "es": "No se pudo acceder a tus conexiones. Inténtalo de nuevo en un momento.",
+  "de": "Deine Verbindungen waren nicht erreichbar. Versuche es gleich noch einmal.",
+  "fr": "Impossible d’atteindre tes connexions. Réessaie dans un instant.",
+  "it": "Impossibile raggiungere i tuoi collegamenti. Riprova tra un attimo."
+ },
+ "Your sign-in was not accepted. Sign in again to see your connections.": {
+  "nl": "Je inlog is niet geaccepteerd. Log opnieuw in om je koppelingen te zien.",
+  "es": "No se aceptó tu inicio de sesión. Inicia sesión de nuevo para ver tus conexiones.",
+  "de": "Deine Anmeldung wurde nicht akzeptiert. Melde dich erneut an, um deine Verbindungen zu sehen.",
+  "fr": "Ta connexion au compte n’a pas été acceptée. Reconnecte-toi pour voir tes connexions.",
+  "it": "Il tuo accesso non è stato accettato. Accedi di nuovo per vedere i tuoi collegamenti."
+ },
+ "Your account was not allowed to load its connections.": {
+  "nl": "Je account mocht zijn koppelingen niet laden.",
+  "es": "Tu cuenta no tiene permiso para cargar sus conexiones.",
+  "de": "Dein Konto durfte seine Verbindungen nicht laden.",
+  "fr": "Ton compte n’a pas pu charger ses connexions.",
+  "it": "Il tuo account non ha potuto caricare i suoi collegamenti."
+ },
+ "Your connections could not be loaded. This is usually short.": {
+  "nl": "Je koppelingen konden niet worden geladen. Dit duurt meestal kort.",
+  "es": "No se pudieron cargar tus conexiones. Suele ser algo breve.",
+  "de": "Deine Verbindungen konnten nicht geladen werden. Das dauert meist nur kurz.",
+  "fr": "Impossible de charger tes connexions. C’est généralement bref.",
+  "it": "Impossibile caricare i tuoi collegamenti. Di solito dura poco."
+ },
+ "{0} was not completed on {1}.": {
+  "nl": "{0} is op {1} niet gedaan.",
+  "es": "{0} no se completó el {1}.",
+  "de": "{0} wurde am {1} nicht abgeschlossen.",
+  "fr": "{0} n’a pas été terminée le {1}.",
+  "it": "{0} non completato il {1}."
+ },
+ "Your last workout was {0} days ago.": {
+  "nl": "Je laatste training was {0} dagen geleden.",
+  "es": "Tu último entrenamiento fue hace {0} días.",
+  "de": "Dein letztes Training war vor {0} Tagen.",
+  "fr": "Ta dernière séance remonte à {0} jours.",
+  "it": "Il tuo ultimo allenamento è stato {0} giorni fa."
+ },
+ "Review schedule": {
+  "nl": "Schema bekijken",
+  "es": "Revisar calendario",
+  "de": "Wochenplan prüfen",
+  "fr": "Revoir le programme",
+  "it": "Rivedi il programma"
+ },
+ "Consistency": {
+  "nl": "Regelmaat",
+  "es": "Constancia",
+  "de": "Regelmäßigkeit",
+  "fr": "Régularité",
+  "it": "Costanza"
+ },
+ "{0} of {1}": {
+  "nl": "{0} van {1}",
+  "es": "{0} de {1}",
+  "de": "{0} von {1}",
+  "fr": "{0} sur {1}",
+  "it": "{0} su {1}"
+ },
+ "planned workouts completed": {
+  "nl": "geplande trainingen gedaan",
+  "es": "entrenamientos planificados completados",
+  "de": "geplante Trainings abgeschlossen",
+  "fr": "séances prévues terminées",
+  "it": "allenamenti pianificati completati"
+ },
+ "No planned workouts were left to count.": {
+  "nl": "Er waren geen geplande trainingen meer om te tellen.",
+  "es": "No quedaron entrenamientos planificados que contar.",
+  "de": "Es blieben keine geplanten Trainings zum Zählen.",
+  "fr": "Aucune séance prévue à compter.",
+  "it": "Nessun allenamento pianificato da conteggiare."
+ },
+ "Previous four weeks": {
+  "nl": "Voorgaande vier weken",
+  "es": "Cuatro semanas anteriores",
+  "de": "Vorherige vier Wochen",
+  "fr": "Quatre semaines précédentes",
+  "it": "Quattro settimane precedenti"
+ },
+ "{0} partial": {
+  "nl": "{0} gedeeltelijk",
+  "es": "Parciales: {0}",
+  "de": "{0} teilweise",
+  "fr": "Partielles : {0}",
+  "it": "Parziali: {0}"
+ },
+ "{0} missed": {
+  "nl": "{0} gemist",
+  "es": "Sin hacer: {0}",
+  "de": "{0} verpasst",
+  "fr": "Manquées : {0}",
+  "it": "Non fatti: {0}"
+ },
+ "That day already has a workout. Pick a free day.": {
+  "nl": "Die dag heeft al een training. Kies een vrije dag.",
+  "es": "Ese día ya tiene un entrenamiento. Elige un día libre.",
+  "de": "An diesem Tag ist schon ein Training geplant. Wähle einen freien Tag.",
+  "fr": "Ce jour a déjà une séance. Choisis un jour libre.",
+  "it": "Quel giorno ha già un allenamento. Scegli un giorno libero."
  }
 }

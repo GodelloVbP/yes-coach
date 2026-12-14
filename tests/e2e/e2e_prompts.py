@@ -36,7 +36,8 @@ def to_paste(page, note=''):
 
 def request(page):
     page.locator('#wiz .ex-acts .skew').first.click(); page.wait_for_timeout(300)
-    return page.evaluate('navigator.clipboard.readText()')
+    # the clipboard may hand back CRLF on Windows; the checks below match on "\n" and on line ends
+    return page.evaluate('navigator.clipboard.readText()').replace('\r\n', '\n')
 
 def again(page):
     page.get_by_role('button', name='Back', exact=True).click(); page.wait_for_selector('#wz-go'); page.click('#wz-go'); page.wait_for_selector('#wz-answer')

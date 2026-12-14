@@ -32,7 +32,13 @@ with browse() as pw:
         tick(page, 'bench_1')
         check('tick is saved as done with the typed values', until(lambda: stored_set(be, 'bench_1').get('done') is True and stored_set(be, 'bench_1').get('load') == 60 and stored_set(be, 'bench_1').get('reps') == 8), stored_set(be, 'bench_1'))
         check('tick shows pressed', page.get_attribute('.set:has(#f-bench_1-load) .set-tick', 'aria-pressed') == 'true')
-        check('rest timer starts', until(lambda: page.get_attribute('#restbar', 'hidden') is None and 'Rest' in page.inner_text('#restbar')), page.inner_html('#restbar')[:200])
+        # Read textContent, not innerText: .lab is text-transform: uppercase, so innerText of a drawn bar says "REST" and never matches 'Rest'. The old
+        # check only passed while the bar was display:none (body.typing, for 450 ms after the reps field lost focus), where innerText falls back to
+        # textContent. On a slow machine the first poll came after that window.
+        rest = lambda: page.evaluate("() => { const b = document.querySelector('#restbar'); return { hidden: b.hidden, lab: b.querySelector('#rest-lab').textContent, t: b.querySelector('#rest-t').textContent }; }")
+        check('rest timer starts', until(lambda: not rest()['hidden'] and rest()['lab'].startswith('Rest · ') and rest()['t'] != '0:00'), rest())
+        t0 = rest()['t']
+        check('rest timer counts down', until(lambda: rest()['t'] != t0 and not rest()['hidden'], 5), (t0, rest()))
         tick(page, 'bench_1')
         check('untick keeps the values and drops done', until(lambda: stored_set(be, 'bench_1').get('done') is False and stored_set(be, 'bench_1').get('load') == 60), stored_set(be, 'bench_1'))
         tick(page, 'bench_1')

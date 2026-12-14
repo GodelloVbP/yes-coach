@@ -7,17 +7,27 @@ def seed(be):
     for k, nm in (('a', 'Bench press'), ('b', 'Row')): seed_exercise(be, k, nm)
     seed_template(be, 'a', 'Upper A', [item(k, i, 2, '10', '2026-01-01', 60) for i, k in enumerate('ab')], kind='Other', focus='', weekday=WEEKDAY)
 
-LOOK = """(el) => { const c = getComputedStyle(el); const m = c.transform.match(/matrix\\(([^)]+)\\)/); const v = m ? m[1].split(',').map(Number) : [1, 0, 0, 1]; return { shadow: c.boxShadow, d: v[3] }; }"""
+# tx, ty are the translation in the element's own frame, before its skew. The press rule is skewX(-14deg) translate(4px, 4px), so the
+# matrix's e, f hold the screen offset after the skew (4 + 4·tan(-14°) = 3.00 px in x, 4 px in y). The box-shadow is drawn in that same
+# skewed frame, so the 4px slide is the one that matters; undo the skew with the inverse of the linear part to read it.
+LOOK = """(el) => { const c = getComputedStyle(el); const m = c.transform.match(/matrix\\(([^)]+)\\)/); const v = m ? m[1].split(',').map(Number) : [1, 0, 0, 1, 0, 0]; const [a, b, k, d, e, f] = v; const det = a * d - b * k; return { shadow: c.boxShadow, d: d, tx: (d * e - k * f) / det, ty: (a * f - b * e) / det }; }"""
 
-def pressed(page, loc, name):
+def pressed(page, loc, name, pop=False):
+    """pop: an orange button on a hard shadow (see e2e_buttons): at rest it stands on the 4px shadow, pressed it slides 4px into it instead of shrinking."""
     el = loc.first; el.scroll_into_view_if_needed(); b = el.bounding_box()
     page.mouse.move(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); page.mouse.down(); page.wait_for_timeout(60)
     on = el.evaluate(LOOK)
     check('%s: tinted while pressed' % name, on['shadow'] != 'none', on)
-    check('%s: shrinks a little while pressed' % name, 0.9 < on['d'] < 0.99, on)
+    if pop:
+        check('%s: slides into its shadow while pressed' % name, on['shadow'].endswith(' 0px 0px 0px 0px') and abs(on['tx'] - 4) < 0.5 and abs(on['ty'] - 4) < 0.5, on)
+    else:
+        check('%s: shrinks a little while pressed' % name, 0.9 < on['d'] < 0.99, on)
     page.mouse.move(2, 2); page.mouse.up(); page.wait_for_timeout(500)  # moved off the button: no click
     off = el.evaluate(LOOK)
-    check('%s: back to normal after' % name, off['shadow'] == 'none' and abs(off['d'] - 1) < 0.01, off)
+    if pop:
+        check('%s: back to normal after' % name, off['shadow'].endswith(' 4px 4px 0px 0px') and abs(off['d'] - 1) < 0.01 and abs(off['tx']) < 0.5 and abs(off['ty']) < 0.5, off)
+    else:
+        check('%s: back to normal after' % name, off['shadow'] == 'none' and abs(off['d'] - 1) < 0.01, off)
 
 
 def quick_tap(page, loc, name):
@@ -40,6 +50,6 @@ with browse() as pw:
         quick_tap(page, page.locator('#sb-more'), '⋯ menu'); page.keyboard.press('Escape')
         pressed(page, page.locator('.focusbar .skew.next'), 'Next exercise')
         page.get_by_role('button', name='+ Add exercise').first.click(); page.wait_for_timeout(400)
-        pressed(page, page.locator('.pk-go').first, 'Add (picker)')
+        pressed(page, page.locator('.pk-go').first, 'Add (picker)', pop=True)
     session_ok(pw, be, sc, width=390)
 done()

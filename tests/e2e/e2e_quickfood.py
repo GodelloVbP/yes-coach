@@ -85,7 +85,7 @@ with browse() as pw:
     def finish_day(page):
         start_workout(page, button='text=Start Push day')
         log_set(page, 'bench_1', 60, 8); page.wait_for_timeout(400)
-        page.wait_for_timeout(900); page.locator('button.skew:visible', has_text=re.compile(r'^\s*Finish', re.I)).first.click(); page.click('#finish-go'); page.wait_for_selector('#fin-done', state='visible')
+        page.wait_for_timeout(900); page.locator('button.skew:visible', has_text=re.compile(r'^\s*Finish', re.I)).first.click(); page.wait_for_selector('#fin-done', state='visible')
     be = Backend(); workout_seed(be, False)
     def nudge(page):
         finish_day(page)
@@ -101,7 +101,7 @@ with browse() as pw:
         page.click('#tab-train'); page.click('text=Start Push day')
         page.wait_for_selector('#f-bench_1-load', state='visible'); page.wait_for_timeout(300)
         log_set(page, 'bench_1', 60, 8); page.wait_for_timeout(400)
-        page.wait_for_timeout(900); page.locator('button.skew:visible', has_text=re.compile(r'^\s*Finish', re.I)).first.click(); page.click('#finish-go'); page.wait_for_selector('#fin-done', state='visible')
+        page.wait_for_timeout(900); page.locator('button.skew:visible', has_text=re.compile(r'^\s*Finish', re.I)).first.click(); page.wait_for_selector('#fin-done', state='visible')
         page.click('.fin-eat button')
         check('the nudge opens today, not the day looked at before', until(lambda: vis(page, '#v-food') and page.inner_text('#fd-date').lower().startswith('today')), page.inner_text('#fd-date'))
     session_ok(pw, be, nudge_today, 'nudge today', width=390)

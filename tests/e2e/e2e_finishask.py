@@ -1,5 +1,7 @@
 """Finish asks first: "Are you sure you are done with your workout?" with the sets not done yet; Keep going, Escape and a tap outside go
-back to the workout; Yes finishes and opens the finish screen. Every Finish button asks."""
+back to the workout; Yes finishes and opens the finish screen. Every Finish button asks while sets are open; with every set ticked it
+finishes at once."""
+import json
 from harness import *
 
 def seed(be):
@@ -40,15 +42,28 @@ with browse() as pw:
         page.click('#finish-go'); check('and finishes after Yes', until(lambda: page.locator('.fin').is_visible(), 6))
     session_ok(pw, be, s2, 'menu', width=390)
 
+    # YC-01: every working set ticked finishes at once, with no question; the workout is saved as finished, once
     be = Backend(); seed(be)
     def s3(page):
         start(page)
         for i in (2, 3):
             page.fill('#f-bench_%d-reps' % i, '10'); tick(page, 'bench_%d' % i); page.wait_for_timeout(250)
-        page.locator(".sess-foot .fin-row .skew:visible, #focus-finish:visible").first.click(); page.wait_for_selector('.fin-ask')
-        tx = page.locator('.fin-ask').inner_text()
-        check('all sets done: no "not done yet" line', 'not done yet' not in tx, tx)
+        page.locator(".sess-foot .fin-row .skew:visible, #focus-finish:visible").first.click()
+        check('all sets done: the finish screen opens at once, no question', until(lambda: page.locator('.fin').is_visible(), 6) and page.locator('.fin-ask').count() == 0)
+        check('and the workout is stored as finished', until(lambda: (doc(be, 'yc/sessions/' + TODAY) or {}).get('finished_at') is not None))
+        writes = [r for r in be.requests if r[3] is not None and 'finished_at' in json.dumps(r[3])]
+        check('finished once: one write carries finished_at', len(writes) <= 1, len(writes))
     session_ok(pw, be, s3, 'all done', width=390)
+
+    # the same from the menu: a fully ticked workout does not ask either
+    be = Backend(); seed(be)
+    def s5(page):
+        start(page)
+        for i in (2, 3):
+            page.fill('#f-bench_%d-reps' % i, '10'); tick(page, 'bench_%d' % i); page.wait_for_timeout(250)
+        page.click('#sb-more'); page.click('#m-finish')
+        check('menu, all sets done: the finish screen opens at once', until(lambda: page.locator('.fin').is_visible(), 6) and page.locator('.fin-ask').count() == 0)
+    session_ok(pw, be, s5, 'menu all done', width=390)
 
     be = Backend(); seed(be)
     def s4(page):
