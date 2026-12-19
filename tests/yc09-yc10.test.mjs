@@ -267,11 +267,12 @@ test('connector: the sign-in action reuses the sign-in form and signs nobody out
 test('connector: the Home button never says connected for a failure', () => {
   assert.match(src, /const CONN_HOME = \{ signin: 'Sign in again', denied: 'Try Claude again', temporary: 'Try Claude again' \}/);
   assert.match(src, /b\.hidden = !c\.avail && !CONN_HOME\[c\.state\]/);
-  assert.match(src, /CONN_HOME\[c\.state\] \|\| \(c\.apps\.length \? 'Claude is connected' : 'Connect to Claude'\)/);
+  assert.match(src, /aiSay\(CONN_HOME\[c\.state\] \|\| \(c\.apps\.length \? 'Claude is connected' : aiChosen\(\) \? 'Connect to Claude' : 'Connect your AI'\)\)/);
 });
 
 test('connector: no failure opens a panel, window or clipboard on tap', () => {
-  const tap = src.slice(src.indexOf("if (c.state === 'temporary') { paintHomeConn()"), src.indexOf('let copied = false;'));
+  const from = src.indexOf("if (c.state === 'temporary') { paintHomeConn()");
+  const tap = src.slice(from, src.indexOf('let copied = false;', from));
   assert.match(tap, /window\.YC_REAUTH\(\)/);
   assert.equal((tap.match(/return;/g) || []).length, 3);
   assert.doesNotMatch(tap, /window\.open|copyText|fillClaudePanel/);

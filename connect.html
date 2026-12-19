@@ -15,14 +15,15 @@ code { background: var(--card); border: 1px solid var(--line); padding: 0.1rem 0
 table { border-collapse: collapse; width: 100%; } td, th { border-top: 1px solid var(--line); padding: 0.4rem 0.5rem 0.4rem 0; text-align: left; vertical-align: top; color: var(--soft); } th { color: var(--ink); }
 </style></head><body><main><p><a href="./">‹ Yes Coach!</a></p>
 <p id="langs" translate="no" hidden></p>
-<h1 data-t>Yes Coach! connector for Claude</h1>
+<h1 data-t>Yes Coach! connector for Claude and ChatGPT</h1>
 <p data-t>Connect your own Claude to your Yes Coach! account. Claude can read your plan, your logged sessions and your notes, change your plan, and log what you eat, so you can ask "what is my training plan today?", "make Thursday lighter on the shoulder" or say "2 slices of bread with egg, cheese and mustard" and see it in the app straight away.</p>
 
 <h2 data-t>What you need</h2>
 <ul><li data-t>A Yes Coach! account (<a href="./">create one</a>, free).</li>
-<li data-t>A Claude account. Free, Pro and Max add the connector themselves (Free allows one custom connector). On Team and Enterprise, an Owner adds it once for the organization and each member then connects with their own Yes Coach! login.</li></ul>
+<li data-t>A Claude account. Free, Pro and Max add the connector themselves (Free allows one custom connector). On Team and Enterprise, an Owner adds it once for the organization and each member then connects with their own Yes Coach! login.</li>
+<li data-t>Or a ChatGPT account that may add a custom MCP server. Whether it may depends on your ChatGPT plan and, in a work account, on your workspace settings.</li></ul>
 
-<h2 data-t>Connect</h2>
+<h2 data-t>Connect in Claude</h2>
 <ol>
 <li data-t>In Claude, open <b>Customize</b>, then <b>Connectors</b>, then <b>Add custom connector</b>.</li>
 <li data-t>Name: <code>Yes Coach!</code>. Server URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. If asked how Claude identifies itself, choose <b>Register automatically</b>.</li>
@@ -31,6 +32,17 @@ table { border-collapse: collapse; width: 100%; } td, th { border-top: 1px solid
 <li data-t>Ask Claude: "What is in my Yes Coach! plan?"</li>
 </ol>
 <p data-t>In Claude Code: <code>claude mcp add --transport http yes-coach https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code></p>
+
+<h2 id="chatgpt" data-t>Connect in ChatGPT</h2>
+<ol>
+<li data-t>In ChatGPT, open <b>Plugins</b>, select <b>+</b>, then <b>Add custom MCP server</b>.</li>
+<li data-t>Name: <code>Yes Coach!</code>. Server URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Authentication: <b>OAuth</b>.</li>
+<li data-t>Read the warning, choose <b>I understand and want to continue</b>, then <b>Create as a plugin</b>.</li>
+<li data-t>When ChatGPT connects, a Yes Coach! page opens. Sign in, read what the app may do, then click <b>Allow</b>.</li>
+<li data-t>In a new chat, type <b>@</b>, choose <b>Yes Coach!</b> and ask: "What is in my Yes Coach! plan?"</li>
+<li data-t>In Yes Coach!, choose ChatGPT under More, Connected AI apps. Send to ChatGPT then opens ChatGPT with your workout.</li>
+</ol>
+<p data-t>ChatGPT fills in the request but may wait for you to send it. The request is also copied, so you can paste it if the chat is empty.</p>
 
 <h2 data-t>What Claude can do</h2>
 <table>
@@ -71,6 +83,7 @@ table { border-collapse: collapse; width: 100%; } td, th { border-top: 1px solid
 
 <h2 data-t>Privacy</h2>
 <p data-t>What Claude reads is sent to Claude and handled under Anthropic's terms. Yes Coach! stores nothing extra for the connector. See the <a href="privacy.html">privacy page</a>.</p>
+<p data-t>With ChatGPT, what it reads is sent to ChatGPT and handled under OpenAI's terms.</p>
 
 <h2 data-t>Help</h2>
 <p data-t>Something not working? Write to <span id="contact"></span>, or use the Feedback tab in the app.</p>

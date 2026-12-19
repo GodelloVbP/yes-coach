@@ -13,8 +13,8 @@ with browse() as pw:
         p.goto('http://localhost:%d/%s' % (PORT, path)); p.wait_for_timeout(900)
         return ctx, p, errs
     cases = (('privacy.html', 'de', 'Datenschutz', 'Daten', 25), ('privacy.html', 'fr', 'Confidentialité', 'données', 25),
-             ('connect.html', 'nl', 'Yes Coach! koppeling voor Claude', 'Koppelen', 49), ('connect.html', 'es', 'Conector de Yes Coach! para Claude', 'Conectar', 49),
-             ('connect.html', 'it', 'Connettore Yes Coach! per Claude', 'Collegare', 49))
+             ('connect.html', 'nl', 'Yes Coach! koppeling voor Claude en ChatGPT', 'Koppelen in ChatGPT', 59), ('connect.html', 'es', 'Conector de Yes Coach! para Claude y ChatGPT', 'Conectar en ChatGPT', 59),
+             ('connect.html', 'it', 'Connettore Yes Coach! per Claude e ChatGPT', 'Collegare in ChatGPT', 59))
     for page, lang, h1, frag, n in cases:
         tag = page + ' ' + lang
         ctx, p, errs = page_for(page, lang)
@@ -31,9 +31,9 @@ with browse() as pw:
         ctx.close()
     ctx, p, errs = page_for('connect.html', 'de')
     p.click('#langs a[lang="fr"]'); p.wait_for_timeout(1200)
-    check('switch to French', p.text_content('h1').strip() == 'Connecteur Yes Coach! pour Claude', p.text_content('h1'))
+    check('switch to French', p.text_content('h1').strip() == 'Connecteur Yes Coach! pour Claude et ChatGPT', p.text_content('h1'))
     p.click('#langs a[lang="en"]'); p.wait_for_timeout(1200)
-    check('switch to English', p.text_content('h1').strip() == 'Yes Coach! connector for Claude' and p.inner_text('#contact').strip() != '', p.text_content('h1'))
+    check('switch to English', p.text_content('h1').strip() == 'Yes Coach! connector for Claude and ChatGPT' and p.inner_text('#contact').strip() != '', p.text_content('h1'))
     ctx.close()
     br.close()
 done()

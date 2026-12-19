@@ -13718,5 +13718,376 @@
   "de": "An diesem Tag ist schon ein Training geplant. Wähle einen freien Tag.",
   "fr": "Ce jour a déjà une séance. Choisis un jour libre.",
   "it": "Quel giorno ha già un allenamento. Scegli un giorno libero."
+ },
+ "Opening ChatGPT. Request copied: paste it if the chat is empty.": {
+  "nl": "ChatGPT wordt geopend. Verzoek gekopieerd: plak het als de chat leeg is.",
+  "es": "Abriendo ChatGPT. Petición copiada: pégala si el chat está vacío.",
+  "de": "ChatGPT wird geöffnet. Anfrage kopiert: Füge sie ein, falls der Chat leer ist.",
+  "fr": "Ouverture de ChatGPT. Demande copiée : colle-la si le chat est vide.",
+  "it": "Apertura di ChatGPT. Richiesta copiata: incollala se la chat è vuota."
+ },
+ "The request is copied. Paste it in ChatGPT.": {
+  "nl": "Het verzoek is gekopieerd. Plak het in ChatGPT.",
+  "es": "La petición está copiada. Pégala en ChatGPT.",
+  "de": "Die Anfrage ist kopiert. Füge sie in ChatGPT ein.",
+  "fr": "La demande est copiée. Colle-la dans ChatGPT.",
+  "it": "La richiesta è copiata. Incollala in ChatGPT."
+ },
+ "Opening ChatGPT.": {
+  "nl": "ChatGPT wordt geopend.",
+  "es": "Abriendo ChatGPT.",
+  "de": "ChatGPT wird geöffnet.",
+  "fr": "Ouverture de ChatGPT.",
+  "it": "Apertura di ChatGPT."
+ },
+ "Try ChatGPT again": {
+  "nl": "Probeer ChatGPT opnieuw",
+  "es": "Reintentar con ChatGPT",
+  "de": "ChatGPT erneut testen",
+  "fr": "Réessayer avec ChatGPT",
+  "it": "Riprova con ChatGPT"
+ },
+ "ChatGPT is connected": {
+  "nl": "ChatGPT is gekoppeld",
+  "es": "ChatGPT está conectado",
+  "de": "ChatGPT ist verbunden",
+  "fr": "ChatGPT est connecté",
+  "it": "ChatGPT è collegato"
+ },
+ "Connect to ChatGPT": {
+  "nl": "Koppelen met ChatGPT",
+  "es": "Conectar con ChatGPT",
+  "de": "Mit ChatGPT verbinden",
+  "fr": "Connecter à ChatGPT",
+  "it": "Collega a ChatGPT"
+ },
+ "Connected: {0}. Your ChatGPT can read your log and change your plan. Disconnect any time in Settings.": {
+  "nl": "Gekoppeld: {0}. Je ChatGPT kan je logboek lezen en je plan aanpassen. Koppel altijd los in Instellingen.",
+  "es": "Conectado: {0}. Tu ChatGPT puede leer tu registro y cambiar tu plan. Desconecta cuando quieras en Ajustes.",
+  "de": "Verbunden: {0}. Dein ChatGPT kann deine Einträge lesen und deinen Plan ändern. Trenne die Verbindung jederzeit in den Einstellungen.",
+  "fr": "Connecté : {0}. Ton ChatGPT peut lire ton journal et modifier ton programme. Déconnecte-le quand tu veux dans Réglages.",
+  "it": "Collegato: {0}. Il tuo ChatGPT può leggere il tuo registro e modificare il tuo piano. Scollega quando vuoi in Impostazioni."
+ },
+ "Address copied, and ChatGPT is opening in a new tab.": {
+  "nl": "Adres gekopieerd, en ChatGPT opent in een nieuw tabblad.",
+  "es": "Dirección copiada; ChatGPT se está abriendo en una pestaña nueva.",
+  "de": "Adresse kopiert, ChatGPT öffnet sich in einem neuen Tab.",
+  "fr": "Adresse copiée, et ChatGPT s’ouvre dans un nouvel onglet.",
+  "it": "Indirizzo copiato, e ChatGPT si sta aprendo in una nuova scheda."
+ },
+ "Add Yes Coach! to your own ChatGPT:": {
+  "nl": "Voeg Yes Coach! toe aan je eigen ChatGPT:",
+  "es": "Añade Yes Coach! a tu propio ChatGPT:",
+  "de": "Füge Yes Coach! zu deinem eigenen ChatGPT hinzu:",
+  "fr": "Ajoute Yes Coach! à ton propre ChatGPT :",
+  "it": "Aggiungi Yes Coach! al tuo ChatGPT:"
+ },
+ "Send to ChatGPT": {
+  "nl": "Naar ChatGPT versturen",
+  "es": "Enviar a ChatGPT",
+  "de": "An ChatGPT senden",
+  "fr": "Envoyer à ChatGPT",
+  "it": "Invia a ChatGPT"
+ },
+ "Send workout to ChatGPT": {
+  "nl": "Training naar ChatGPT sturen",
+  "es": "Enviar entrenamiento a ChatGPT",
+  "de": "Training an ChatGPT senden",
+  "fr": "Envoyer la séance à ChatGPT",
+  "it": "Invia l’allenamento a ChatGPT"
+ },
+ "{0} is saved. ChatGPT reads it through your connector and replies in a new chat.": {
+  "nl": "{0} is opgeslagen. ChatGPT leest het via je connector en antwoordt in een nieuwe chat.",
+  "es": "{0} está guardado. ChatGPT lo lee a través de tu conector y responde en un chat nuevo.",
+  "de": "{0} ist gespeichert. ChatGPT liest die Daten über deinen Konnektor und antwortet in einem neuen Chat.",
+  "fr": "{0} est enregistré. ChatGPT le lit via ton connecteur et répond dans un nouveau chat.",
+  "it": "{0} è salvato. ChatGPT lo legge tramite il tuo connettore e risponde in una nuova chat."
+ },
+ "ChatGPT proposes plan changes and waits for my yes": {
+  "nl": "ChatGPT stelt schemawijzigingen voor en wacht op mijn ja",
+  "es": "ChatGPT propone cambios del plan y espera mi sí",
+  "de": "ChatGPT schlägt Planänderungen vor und wartet auf mein Ja",
+  "fr": "ChatGPT propose des changements du plan et attend mon oui",
+  "it": "ChatGPT propone modifiche al piano e aspetta il mio sì"
+ },
+ "ChatGPT changes my plan itself": {
+  "nl": "ChatGPT past mijn schema zelf aan",
+  "es": "ChatGPT cambia mi plan por sí mismo",
+  "de": "ChatGPT ändert meinen Plan selbst",
+  "fr": "ChatGPT modifie mon plan lui-même",
+  "it": "ChatGPT modifica il mio piano da solo"
+ },
+ "ChatGPT suggests the next weights and waits for your yes.": {
+  "nl": "ChatGPT stelt de volgende gewichten voor en wacht op je ja.",
+  "es": "ChatGPT sugiere los próximos pesos y espera tu sí.",
+  "de": "ChatGPT schlägt die nächsten Gewichte vor und wartet auf dein Ja.",
+  "fr": "ChatGPT propose les prochaines charges et attend ton oui.",
+  "it": "ChatGPT suggerisce i prossimi pesi e aspetta il tuo sì."
+ },
+ "ChatGPT changes the next weights in your plan and tells you what it changed.": {
+  "nl": "ChatGPT past de volgende gewichten in je schema aan en zegt wat het veranderde.",
+  "es": "ChatGPT cambia los próximos pesos de tu plan y te dice qué cambió.",
+  "de": "ChatGPT ändert die nächsten Gewichte in deinem Plan und sagt dir, was es geändert hat.",
+  "fr": "ChatGPT modifie les prochaines charges de ton programme et te dit ce qu’il a changé.",
+  "it": "ChatGPT cambia i prossimi pesi nel tuo piano e ti dice cosa ha cambiato."
+ },
+ "Ask about sending a workout to ChatGPT when it is finished": {
+  "nl": "Vragen of een training naar ChatGPT gestuurd moet worden als die klaar is",
+  "es": "Preguntar si enviar un entrenamiento a ChatGPT al terminarlo",
+  "de": "Fragen, ob ein Training an ChatGPT gesendet werden soll, wenn es fertig ist",
+  "fr": "Demander si un entraînement doit être envoyé à ChatGPT une fois terminé",
+  "it": "Chiedere se inviare un allenamento a ChatGPT quando è finito"
+ },
+ "ChatGPT and your plan": {
+  "nl": "ChatGPT en je schema",
+  "es": "ChatGPT y tu plan",
+  "de": "ChatGPT und dein Plan",
+  "fr": "ChatGPT et ton plan",
+  "it": "ChatGPT e il tuo piano"
+ },
+ "What ChatGPT does with your plan after you send it a finished workout.": {
+  "nl": "Wat ChatGPT met je schema doet nadat je een afgeronde training hebt gestuurd.",
+  "es": "Qué hace ChatGPT con tu plan después de que le envías un entrenamiento terminado.",
+  "de": "Was ChatGPT mit deinem Plan macht, nachdem du ein beendetes Training geschickt hast.",
+  "fr": "Ce que ChatGPT fait de ton programme après que tu lui as envoyé une séance terminée.",
+  "it": "Cosa fa ChatGPT con il tuo piano dopo che gli hai inviato un allenamento finito."
+ },
+ "ChatGPT answered": {
+  "nl": "ChatGPT heeft geantwoord",
+  "es": "ChatGPT respondió",
+  "de": "ChatGPT hat geantwortet",
+  "fr": "ChatGPT a répondu",
+  "it": "ChatGPT ha risposto"
+ },
+ "Read by ChatGPT": {
+  "nl": "Gelezen door ChatGPT",
+  "es": "Leído por ChatGPT",
+  "de": "Von ChatGPT gelesen",
+  "fr": "Lu par ChatGPT",
+  "it": "Letto da ChatGPT"
+ },
+ "Add with ChatGPT": {
+  "nl": "Toevoegen met ChatGPT",
+  "es": "Añadir con ChatGPT",
+  "de": "Mit ChatGPT hinzufügen",
+  "fr": "Ajouter avec ChatGPT",
+  "it": "Aggiungi con ChatGPT"
+ },
+ "Ask ChatGPT": {
+  "nl": "Vraag ChatGPT",
+  "es": "Preguntar a ChatGPT",
+  "de": "ChatGPT fragen",
+  "fr": "Demander à ChatGPT",
+  "it": "Chiedi a ChatGPT"
+ },
+ "With Claude or ChatGPT connected, say what you ate or send a photo of your plate. It logs the meal for you.": {
+  "nl": "Met Claude of ChatGPT gekoppeld zeg je wat je at, of stuur je een foto van je bord. De AI logt de maaltijd voor je.",
+  "es": "Con Claude o ChatGPT conectado, di lo que comiste o manda una foto de tu plato. Registra la comida por ti.",
+  "de": "Mit verbundenem Claude oder ChatGPT sagst du, was du gegessen hast, oder schickst ein Foto deines Tellers. Die KI trägt die Mahlzeit für dich ein.",
+  "fr": "Avec Claude ou ChatGPT connecté, dis ce que tu as mangé ou envoie une photo de ton assiette. L’IA note le repas pour toi.",
+  "it": "Con Claude o ChatGPT collegato, di' cosa hai mangiato o manda una foto del piatto. Registra il pasto per te."
+ },
+ "Review your training with Claude or ChatGPT": {
+  "nl": "Bespreek je training met Claude of ChatGPT",
+  "es": "Revisa tu entrenamiento con Claude o ChatGPT",
+  "de": "Geh dein Training mit Claude oder ChatGPT durch",
+  "fr": "Fais le point sur ton entraînement avec Claude ou ChatGPT",
+  "it": "Rivedi il tuo allenamento con Claude o ChatGPT"
+ },
+ "Connect Claude or ChatGPT and ask it to review your week, move a day or log what you ate. It reads your log and changes your plan when you ask.": {
+  "nl": "Koppel Claude of ChatGPT en vraag het je week te bekijken, een dag te verplaatsen of te loggen wat je hebt gegeten. Het leest je log en past je plan aan als je dat vraagt.",
+  "es": "Conecta Claude o ChatGPT y pídele que revise tu semana, mueva un día o registre lo que comiste. Lee tu registro y cambia tu plan cuando se lo pides.",
+  "de": "Verbinde Claude oder ChatGPT und bitte die KI, deine Woche anzusehen, einen Tag zu verschieben oder einzutragen, was du gegessen hast. Sie liest dein Log und ändert deinen Plan, wenn du darum bittest.",
+  "fr": "Connecte Claude ou ChatGPT et demande-lui de revoir ta semaine, de déplacer un jour ou de noter ce que tu as mangé. Il lit ton journal et modifie ton plan quand tu le demandes.",
+  "it": "Collega Claude o ChatGPT e chiedigli di rivedere la tua settimana, spostare un giorno o registrare cosa hai mangiato. Legge il tuo registro e cambia il piano quando glielo chiedi."
+ },
+ "Works with Claude and ChatGPT, or copy your log into any AI chat.": {
+  "nl": "Werkt met Claude en ChatGPT, of kopieer je logboek naar elke AI-chat.",
+  "es": "Funciona con Claude y ChatGPT, o copia tu registro en cualquier chat de IA.",
+  "de": "Funktioniert mit Claude und ChatGPT, oder kopier dein Protokoll in einen beliebigen KI-Chat.",
+  "fr": "Marche avec Claude et ChatGPT, ou copie ton journal dans n'importe quel chat d'IA.",
+  "it": "Funziona con Claude e ChatGPT, oppure copia il tuo registro in qualsiasi chat IA."
+ },
+ "Claude and ChatGPT connect directly. With any other AI chat, you copy your log in and paste the answer back.": {
+  "nl": "Claude en ChatGPT koppel je direct. Bij elke andere AI-chat kopieer je je logboek erin en plak je het antwoord terug.",
+  "es": "Claude y ChatGPT se conectan directamente. Con cualquier otro chat de IA, copias tu registro y pegas la respuesta de vuelta.",
+  "de": "Claude und ChatGPT verbindest du direkt. Bei jedem anderen KI-Chat kopierst du dein Protokoll hinein und fügst die Antwort wieder ein.",
+  "fr": "Claude et ChatGPT se connectent directement. Avec tout autre chat d'IA, tu copies ton journal et tu recolles la réponse.",
+  "it": "Claude e ChatGPT si collegano direttamente. Con qualsiasi altra chat IA copi il tuo registro e incolli di nuovo la risposta."
+ },
+ "Your AI app": {
+  "nl": "Je AI-app",
+  "es": "Tu app de IA",
+  "de": "Deine KI-App",
+  "fr": "Ton appli d’IA",
+  "it": "La tua app AI"
+ },
+ "Connect your AI": {
+  "nl": "Koppel je AI",
+  "es": "Conecta tu IA",
+  "de": "KI verbinden",
+  "fr": "Connecter ton IA",
+  "it": "Collega la tua IA"
+ },
+ "Choose the AI you use. Its connector page opens and the address is copied.": {
+  "nl": "Kies de AI die je gebruikt. De pagina om te koppelen opent en het adres wordt gekopieerd.",
+  "es": "Elige la IA que usas. Se abre su página de conectores y se copia la dirección.",
+  "de": "Wähle die KI, die du nutzt. Ihre Seite zum Verbinden öffnet sich und die Adresse wird kopiert.",
+  "fr": "Choisis l’IA que tu utilises. Sa page de connexion s’ouvre et l’adresse est copiée.",
+  "it": "Scegli l’IA che usi. Si apre la sua pagina dei connettori e l’indirizzo viene copiato."
+ },
+ "Add this address in ChatGPT as a custom MCP server, then Allow.": {
+  "nl": "Voeg dit adres in ChatGPT toe als custom MCP server en kies Allow.",
+  "es": "Añade esta dirección en ChatGPT como servidor MCP personalizado y luego pulsa Allow.",
+  "de": "Füge diese Adresse in ChatGPT als eigenen MCP-Server hinzu, dann Allow.",
+  "fr": "Ajoute cette adresse dans ChatGPT comme serveur MCP personnalisé, puis Allow.",
+  "it": "Aggiungi questo indirizzo in ChatGPT come server MCP personalizzato, poi Allow."
+ },
+ "Open ChatGPT plugins": {
+  "nl": "Open ChatGPT-plugins",
+  "es": "Abrir plugins de ChatGPT",
+  "de": "ChatGPT-Plugins öffnen",
+  "fr": "Ouvrir les plugins ChatGPT",
+  "it": "Apri i plugin di ChatGPT"
+ },
+ "In ChatGPT: Plugins, +, Add custom MCP server.": {
+  "nl": "In ChatGPT: Plugins, +, Add custom MCP server.",
+  "es": "En ChatGPT: Plugins, +, Add custom MCP server.",
+  "de": "In ChatGPT: Plugins, +, Add custom MCP server.",
+  "fr": "Dans ChatGPT : Plugins, +, Add custom MCP server.",
+  "it": "In ChatGPT: Plugins, +, Add custom MCP server."
+ },
+ "Paste the address and create it, then Connect and Allow.": {
+  "nl": "Plak het adres, maak het aan en kies Connect en Allow.",
+  "es": "Pega la dirección, créalo y luego Connect y Allow.",
+  "de": "Füge die Adresse ein, leg ihn an, dann Connect und Allow.",
+  "fr": "Colle l’adresse, crée-le, puis Connect et Allow.",
+  "it": "Incolla l’indirizzo, crealo, poi Connect e Allow."
+ },
+ "In a chat, type @ and choose Yes Coach!.": {
+  "nl": "Typ in een chat @ en kies Yes Coach!.",
+  "es": "En un chat, escribe @ y elige Yes Coach!.",
+  "de": "Tippe in einem Chat @ und wähle Yes Coach!.",
+  "fr": "Dans un chat, tape @ et choisis Yes Coach!.",
+  "it": "In una chat, scrivi @ e scegli Yes Coach!."
+ },
+ "Using Claude or ChatGPT? Connect it once to change your plan and log food without copying.": {
+  "nl": "Gebruik je Claude of ChatGPT? Koppel het één keer om je plan aan te passen en eten te loggen zonder kopiëren.",
+  "es": "¿Usas Claude o ChatGPT? Conéctalo una vez para cambiar tu plan y registrar comida sin copiar.",
+  "de": "Nutzt du Claude oder ChatGPT? Verbinde es einmal, um deinen Plan zu ändern und Essen ohne Kopieren einzutragen.",
+  "fr": "Tu utilises Claude ou ChatGPT ? Connecte-le une fois pour modifier ton programme et enregistrer tes repas sans copier-coller.",
+  "it": "Usi Claude o ChatGPT? Collegalo una volta per cambiare il tuo piano e registrare il cibo senza copiare."
+ },
+ "ChatGPT or Claude": {
+  "nl": "ChatGPT of Claude",
+  "es": "ChatGPT o Claude",
+  "de": "ChatGPT oder Claude",
+  "fr": "ChatGPT ou Claude",
+  "it": "ChatGPT o Claude"
+ },
+ "Choose the AI you use under More, Connected AI apps: Claude or ChatGPT. The buttons and the connect steps name the AI you chose.": {
+  "nl": "Kies onder Meer, Gekoppelde AI-apps de AI die je gebruikt: Claude of ChatGPT. De knoppen en de stappen om te koppelen noemen de AI die je koos.",
+  "es": "Elige la IA que usas en Más, Apps de IA conectadas: Claude o ChatGPT. Los botones y los pasos para conectar nombran la IA que elegiste.",
+  "de": "Wähle unter Mehr, Verbundene KI-Apps die KI, die du nutzt: Claude oder ChatGPT. Die Buttons und die Schritte zum Verbinden nennen die KI, die du gewählt hast.",
+  "fr": "Choisis l’IA que tu utilises dans Plus, Applis d’IA connectées : Claude ou ChatGPT. Les boutons et les étapes de connexion nomment l’IA que tu as choisie.",
+  "it": "Scegli l’IA che usi in Altro, App AI collegate: Claude o ChatGPT. I pulsanti e i passaggi per collegarla indicano l’IA che hai scelto."
+ },
+ "On Home, Connect your AI asks which one, opens its connector page and copies the address.": {
+  "nl": "Op Start vraagt Koppel je AI welke, opent de pagina om te koppelen en kopieert het adres.",
+  "es": "En Inicio, Conecta tu IA pregunta cuál, abre su página de conectores y copia la dirección.",
+  "de": "Auf Start fragt KI verbinden, welche, öffnet ihre Seite zum Verbinden und kopiert die Adresse.",
+  "fr": "Sur l’accueil, Connecter ton IA demande laquelle, ouvre sa page de connexion et copie l’adresse.",
+  "it": "Nella Home, Collega la tua IA chiede quale, apre la sua pagina dei connettori e copia l’indirizzo."
+ },
+ "Yes Coach! connector for Claude and ChatGPT": {
+  "nl": "Yes Coach! koppeling voor Claude en ChatGPT",
+  "es": "Conector de Yes Coach! para Claude y ChatGPT",
+  "de": "Yes-Coach!-Anbindung für Claude und ChatGPT",
+  "fr": "Connecteur Yes Coach! pour Claude et ChatGPT",
+  "it": "Connettore Yes Coach! per Claude e ChatGPT"
+ },
+ "Or a ChatGPT account that may add a custom MCP server. Whether it may depends on your ChatGPT plan and, in a work account, on your workspace settings.": {
+  "nl": "Of een ChatGPT-account dat een custom MCP server mag toevoegen. Of dat mag, hangt af van je ChatGPT-abonnement en, bij een werkaccount, van de instellingen van je werkruimte.",
+  "es": "O una cuenta de ChatGPT que pueda añadir un servidor MCP personalizado. Si puede depende de tu plan de ChatGPT y, en una cuenta de trabajo, de los ajustes de tu espacio de trabajo.",
+  "de": "Oder ein ChatGPT-Konto, das einen eigenen MCP-Server hinzufügen darf. Ob es das darf, hängt von deinem ChatGPT-Tarif ab und bei einem Arbeitskonto von den Einstellungen deines Workspace.",
+  "fr": "Ou un compte ChatGPT qui peut ajouter un serveur MCP personnalisé. Cela dépend de ton abonnement ChatGPT et, pour un compte professionnel, des réglages de ton espace de travail.",
+  "it": "Oppure un account ChatGPT che possa aggiungere un server MCP personalizzato. Dipende dal tuo piano ChatGPT e, in un account di lavoro, dalle impostazioni del tuo workspace."
+ },
+ "Connect in Claude": {
+  "nl": "Koppelen in Claude",
+  "es": "Conectar en Claude",
+  "de": "In Claude verbinden",
+  "fr": "Connecter dans Claude",
+  "it": "Collegare in Claude"
+ },
+ "Connect in ChatGPT": {
+  "nl": "Koppelen in ChatGPT",
+  "es": "Conectar en ChatGPT",
+  "de": "In ChatGPT verbinden",
+  "fr": "Connecter dans ChatGPT",
+  "it": "Collegare in ChatGPT"
+ },
+ "In ChatGPT, open <b>Plugins</b>, select <b>+</b>, then <b>Add custom MCP server</b>.": {
+  "nl": "Open in ChatGPT <b>Plugins</b>, kies <b>+</b> en dan <b>Add custom MCP server</b>.",
+  "es": "En ChatGPT, abre <b>Plugins</b>, elige <b>+</b> y luego <b>Add custom MCP server</b>.",
+  "de": "Öffne in ChatGPT <b>Plugins</b>, wähle <b>+</b>, dann <b>Add custom MCP server</b>.",
+  "fr": "Dans ChatGPT, ouvre <b>Plugins</b>, choisis <b>+</b>, puis <b>Add custom MCP server</b>.",
+  "it": "In ChatGPT apri <b>Plugins</b>, scegli <b>+</b>, poi <b>Add custom MCP server</b>."
+ },
+ "Name: <code>Yes Coach!</code>. Server URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Authentication: <b>OAuth</b>.": {
+  "nl": "Naam: <code>Yes Coach!</code>. Server-URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Authenticatie: <b>OAuth</b>.",
+  "es": "Nombre: <code>Yes Coach!</code>. URL del servidor: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Autenticación: <b>OAuth</b>.",
+  "de": "Name: <code>Yes Coach!</code>. Server-URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Authentifizierung: <b>OAuth</b>.",
+  "fr": "Nom : <code>Yes Coach!</code>. URL du serveur : <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Authentification : <b>OAuth</b>.",
+  "it": "Nome: <code>Yes Coach!</code>. URL del server: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Autenticazione: <b>OAuth</b>."
+ },
+ "Read the warning, choose <b>I understand and want to continue</b>, then <b>Create as a plugin</b>.": {
+  "nl": "Lees de waarschuwing, kies <b>I understand and want to continue</b> en dan <b>Create as a plugin</b>.",
+  "es": "Lee el aviso, elige <b>I understand and want to continue</b> y luego <b>Create as a plugin</b>.",
+  "de": "Lies den Hinweis, wähle <b>I understand and want to continue</b>, dann <b>Create as a plugin</b>.",
+  "fr": "Lis l’avertissement, choisis <b>I understand and want to continue</b>, puis <b>Create as a plugin</b>.",
+  "it": "Leggi l’avviso, scegli <b>I understand and want to continue</b>, poi <b>Create as a plugin</b>."
+ },
+ "When ChatGPT connects, a Yes Coach! page opens. Sign in, read what the app may do, then click <b>Allow</b>.": {
+  "nl": "Als ChatGPT koppelt, opent er een Yes Coach!-pagina. Log in, lees wat de app mag doen en klik dan op <b>Allow</b>.",
+  "es": "Cuando ChatGPT se conecta, se abre una página de Yes Coach!. Inicia sesión, lee lo que puede hacer la app y pulsa <b>Allow</b>.",
+  "de": "Wenn ChatGPT sich verbindet, öffnet sich eine Yes-Coach!-Seite. Melde dich an, lies, was die App darf, und klicke dann auf <b>Allow</b>.",
+  "fr": "Quand ChatGPT se connecte, une page Yes Coach! s’ouvre. Connecte-toi, lis ce que l’appli peut faire, puis clique sur <b>Allow</b>.",
+  "it": "Quando ChatGPT si collega, si apre una pagina di Yes Coach!. Accedi, leggi cosa può fare l’app, poi clicca su <b>Allow</b>."
+ },
+ "In a new chat, type <b>@</b>, choose <b>Yes Coach!</b> and ask: \"What is in my Yes Coach! plan?\"": {
+  "nl": "Typ in een nieuwe chat <b>@</b>, kies <b>Yes Coach!</b> en vraag: \"Wat staat er in mijn Yes Coach!-plan?\"",
+  "es": "En un chat nuevo, escribe <b>@</b>, elige <b>Yes Coach!</b> y pregunta: \"¿Qué hay en mi plan de Yes Coach!?\"",
+  "de": "Tippe in einem neuen Chat <b>@</b>, wähle <b>Yes Coach!</b> und frage: \"Was steht in meinem Yes-Coach!-Plan?\"",
+  "fr": "Dans un nouveau chat, tape <b>@</b>, choisis <b>Yes Coach!</b> et demande : \"Que contient mon plan Yes Coach! ?\"",
+  "it": "In una nuova chat scrivi <b>@</b>, scegli <b>Yes Coach!</b> e chiedi: \"Cosa c’è nel mio piano di Yes Coach!?\""
+ },
+ "In Yes Coach!, choose ChatGPT under More, Connected AI apps. Send to ChatGPT then opens ChatGPT with your workout.": {
+  "nl": "Kies in Yes Coach! ChatGPT onder Meer, Gekoppelde AI-apps. Naar ChatGPT versturen opent dan ChatGPT met je training.",
+  "es": "En Yes Coach!, elige ChatGPT en Más, Apps de IA conectadas. Enviar a ChatGPT abre entonces ChatGPT con tu entrenamiento.",
+  "de": "Wähle in Yes Coach! ChatGPT unter Mehr, Verbundene KI-Apps. An ChatGPT senden öffnet dann ChatGPT mit deinem Training.",
+  "fr": "Dans Yes Coach!, choisis ChatGPT dans Plus, Applis d’IA connectées. Envoyer à ChatGPT ouvre alors ChatGPT avec ta séance.",
+  "it": "In Yes Coach! scegli ChatGPT in Altro, App AI collegate. Invia a ChatGPT apre poi ChatGPT con il tuo allenamento."
+ },
+ "ChatGPT fills in the request but may wait for you to send it. The request is also copied, so you can paste it if the chat is empty.": {
+  "nl": "ChatGPT vult het verzoek in, maar wacht soms tot je het verstuurt. Het verzoek is ook gekopieerd, dus je kunt het plakken als de chat leeg is.",
+  "es": "ChatGPT rellena la petición, pero puede esperar a que la envíes. La petición también se copia, así que puedes pegarla si el chat está vacío.",
+  "de": "ChatGPT trägt die Anfrage ein, wartet aber eventuell, bis du sie sendest. Die Anfrage wird auch kopiert, du kannst sie also einfügen, falls der Chat leer ist.",
+  "fr": "ChatGPT remplit la demande mais peut attendre que tu l’envoies. La demande est aussi copiée, tu peux donc la coller si le chat est vide.",
+  "it": "ChatGPT compila la richiesta ma può aspettare che tu la invii. La richiesta viene anche copiata, così puoi incollarla se la chat è vuota."
+ },
+ "With ChatGPT, what it reads is sent to ChatGPT and handled under OpenAI's terms.": {
+  "nl": "Bij ChatGPT wordt wat het leest naar ChatGPT gestuurd en valt het onder de voorwaarden van OpenAI.",
+  "es": "Con ChatGPT, lo que lee se envía a ChatGPT y se trata según las condiciones de OpenAI.",
+  "de": "Bei ChatGPT wird, was es liest, an ChatGPT gesendet und nach den Bedingungen von OpenAI behandelt.",
+  "fr": "Avec ChatGPT, ce qu’il lit est envoyé à ChatGPT et traité selon les conditions d’OpenAI.",
+  "it": "Con ChatGPT, ciò che legge viene inviato a ChatGPT e trattato secondo le condizioni di OpenAI."
+ },
+ "You can also connect your own AI app, such as Claude or ChatGPT, to your account. You do that yourself and it asks you first on a screen that says what it can do. A connected app can read your plan, log, notes and the details in About you, and can change your training days, weekly schedule and exercises, answer your notes, log meals and remove food entries, add sets to your log and remove sets from it, and remember your foods, portion sizes and saved meals. It can not edit a set you logged, delete a whole session or anything else, read tickets or delete your account; the database enforces this. What it reads is then handled by that AI under its own privacy terms, not ours. You can disconnect it any time in More, Connected AI apps, and it loses access straight away.": {
+  "nl": "Je kunt ook je eigen AI-app, zoals Claude of ChatGPT, aan je account koppelen. Dat doe je zelf en de app vraagt het je eerst op een scherm dat zegt wat hij mag. Een gekoppelde app kan je plan, logboek, notities en de gegevens bij Over jou lezen, en kan je trainingsdagen, weekschema en oefeningen aanpassen, je notities beantwoorden, maaltijden loggen en eetregels verwijderen, sets aan je logboek toevoegen en eruit verwijderen, en je producten, portiegroottes en opgeslagen maaltijden onthouden. Hij kan geen gelogde set bewerken, geen hele training verwijderen of iets anders doen, geen berichten lezen en je account niet verwijderen; de database dwingt dit af. Wat hij leest, wordt daarna door die AI verwerkt onder zijn eigen privacyvoorwaarden, niet de onze. Je kunt hem op elk moment loskoppelen bij Meer, Gekoppelde AI-apps, en hij verliest meteen toegang.",
+  "es": "También puedes conectar tu propia app de IA, como Claude o ChatGPT, a tu cuenta. Lo haces tú y te pregunta antes en una pantalla que dice lo que puede hacer. Una app conectada puede leer tu plan, registro, notas y los datos de Sobre ti, y puede cambiar tus días de entrenamiento, calendario semanal y ejercicios, responder a tus notas, registrar comidas y quitar entradas de comida, añadir series a tu registro y quitarlas, y recordar tus alimentos, tamaños de ración y comidas guardadas. No puede editar una serie registrada, borrar un entrenamiento entero ni nada más, leer mensajes ni eliminar tu cuenta; lo garantiza la base de datos. Lo que lee lo trata después esa IA con sus propias condiciones de privacidad, no las nuestras. Puedes desconectarla en cualquier momento en Más, Apps de IA conectadas, y pierde el acceso al instante.",
+  "de": "Du kannst auch deine eigene KI-App, etwa Claude oder ChatGPT, mit deinem Konto verbinden. Das machst du selbst, und sie fragt dich vorher auf einem Bildschirm, der sagt, was sie darf. Eine verbundene App kann deinen Plan, dein Protokoll, deine Notizen und die Angaben bei Über dich lesen und kann deine Trainingstage, deinen Wochenplan und deine Übungen ändern, deine Notizen beantworten, Mahlzeiten eintragen und Ernährungseinträge entfernen, Sätze in dein Protokoll eintragen und daraus entfernen sowie sich deine Lebensmittel, Portionsgrößen und gespeicherten Mahlzeiten merken. Sie kann keinen eingetragenen Satz bearbeiten, kein ganzes Training löschen oder sonst etwas tun, keine Nachrichten lesen und dein Konto nicht löschen; die Datenbank erzwingt das. Was sie liest, wird danach von dieser KI nach ihren eigenen Datenschutzbedingungen behandelt, nicht nach unseren. Du kannst sie jederzeit unter Mehr, Verbundene KI-Apps trennen, und sie verliert sofort den Zugriff.",
+  "fr": "Tu peux aussi connecter ta propre appli d’IA, comme Claude ou ChatGPT, à ton compte. C’est toi qui le fais, et elle te demande d’abord sur un écran qui dit ce qu’elle peut faire. Une appli connectée peut lire ton plan, ton journal, tes notes et les infos de À propos de toi, et peut modifier tes jours d’entraînement, ton programme de la semaine et tes exercices, répondre à tes notes, enregistrer des repas et retirer des entrées alimentaires, ajouter des séries à ton journal et en retirer, et mémoriser tes aliments, tailles de portion et repas enregistrés. Elle ne peut pas modifier une série enregistrée, supprimer une séance entière ni rien d’autre, lire des messages ou supprimer ton compte ; la base de données l’impose. Ce qu’elle lit est ensuite traité par cette IA selon ses propres conditions de confidentialité, pas les nôtres. Tu peux la déconnecter à tout moment dans Plus, Applis d’IA connectées, et elle perd l’accès immédiatement.",
+  "it": "Puoi anche collegare al tuo account una tua app di IA, come Claude o ChatGPT. Lo fai tu e ti chiede prima, in una schermata che dice cosa può fare. Un’app collegata può leggere il tuo piano, il registro, le note e i dati in Su di te, e può cambiare i tuoi giorni di allenamento, il programma settimanale e gli esercizi, rispondere alle tue note, registrare pasti e rimuovere voci del diario alimentare, aggiungere serie al registro e rimuoverle, e ricordare i tuoi alimenti, le dimensioni delle porzioni e i pasti salvati. Non può modificare una serie registrata, eliminare un intero allenamento o altro, leggere messaggi né eliminare il tuo account; lo garantisce il database. Ciò che legge viene poi trattato da quell’IA con le sue condizioni sulla privacy, non le nostre. Puoi scollegarla in qualsiasi momento in Altro, App AI collegate, e perde subito l’accesso."
  }
 }

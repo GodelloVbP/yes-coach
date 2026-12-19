@@ -85,7 +85,7 @@ with sync_playwright() as pw:
     pg.evaluate("document.querySelector('.hm-ai').scrollIntoView()"); pg.wait_for_timeout(500)
     ok(pg.get_attribute('.hm-barcta', 'aria-hidden') is None and pg.evaluate("getComputedStyle(document.querySelector('.hm-barcta')).opacity") == '1' and pg.evaluate("document.querySelector('.hm-bar').getBoundingClientRect().top") == 0, 'scrolled past the hero: the bar stays on top with Build my plan first')
     ok(pg.get_attribute('.hm-barcta', 'data-go') == 'hm-trial', 'the bar button opens the plan, not sign-up')
-    ok(pg.evaluate("[...document.querySelectorAll('#v-home .rv')].filter(e => e.getBoundingClientRect().bottom < innerHeight && e.getBoundingClientRect().top > 0).every(e => e.classList.contains('seen'))"), 'sections on screen have come in')
+    ok(pg.evaluate("[...document.querySelectorAll('#v-home .rv')].filter(e => e.getBoundingClientRect().bottom < innerHeight && e.getBoundingClientRect().top > 0 && e.getBoundingClientRect().top < innerHeight * 0.92).every(e => e.classList.contains('seen'))"), 'sections on screen have come in (above the bottom 8%, where the reveal starts)')
     ok(pg.locator('.hm-faq details').count() == 11 and pg.locator('.hm-faq details[open]').count() == 0, 'eleven questions, all closed')
     pg.click('.hm-faq summary >> nth=0'); ok(pg.is_visible('.hm-faq details >> nth=0 >> p'), 'a tap opens the answer')
     pg.click('.hm-faq summary >> nth=0'); pg.wait_for_timeout(400); ok(pg.locator('.hm-faq details[open]').count() == 0, 'a second tap folds it shut again')
