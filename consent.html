@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-nopick><head><meta charset="utf-8"><!--sec--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-i7gLIzZE5k1FmpEkj9jUnmACv2dA+T7UFWtnUt4LMgE=' 'sha256-wIOtMU0BZJosjHnYbzYWBft2EK9cnS4dh4hqfq6HXZ8=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'self' https://qazvzhhoalkyyasakphs.supabase.co wss://qazvzhhoalkyyasakphs.supabase.co https://challenges.cloudflare.com; base-uri 'none'; object-src 'none'; form-action 'self'"><style id="fb">html{display:none}</style><script>if(self===top){document.getElementById("fb").remove()}else{top.location=self.location}</script><!--/sec--><script src="i18n.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en" data-nopick><head><meta charset="utf-8"><!--sec--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+RGopL4UZRT91ZOxbYmOdIjhk9iVfX3dLnmvDiUCJ/M=' 'sha256-wIOtMU0BZJosjHnYbzYWBft2EK9cnS4dh4hqfq6HXZ8=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'self' https://qazvzhhoalkyyasakphs.supabase.co wss://qazvzhhoalkyyasakphs.supabase.co https://challenges.cloudflare.com; base-uri 'none'; object-src 'none'; form-action 'self'"><style id="fb">html{display:none}</style><script>if(self===top){document.getElementById("fb").remove()}else{top.location=self.location}</script><!--/sec--><script src="i18n.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Yes Coach! connect an AI</title>
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -78,11 +78,13 @@ button:hover { filter: brightness(1.15); } button:active { transform: translateY
     $('#client').textContent = c.name || 'An app';
     $('#client-uri').textContent = c.uri ? String(c.uri) : '';
     // where the app will send you after you allow it: anyone can register an app under any name, so the address is what counts
-    let host = '';
-    try { host = new URL(data.redirect_uri).hostname; } catch (e) { host = ''; }
+    let host = '', path = '';
+    try { const u = new URL(data.redirect_uri); host = u.hostname; path = u.pathname; } catch (e) { host = ''; }
     if (host) {
-      const known = ['claude.ai', 'claude.com', 'localhost', '127.0.0.1'].some((k) => host === k || host.endsWith('.' + k));
-      $('#dest').textContent = 'After you allow it, you go to ' + host + '.' + (known ? '' : ' That is not Claude. Only continue if you trust this app.');
+      // ChatGPT only by its own callback paths: the older fixed one, and /connector/oauth/<id> that the developer platform and directory use
+      const gpt = host === 'chatgpt.com' && (path === '/connector_platform_oauth_redirect' || /^\/connector\/oauth\/[^/]+$/.test(path));
+      const known = gpt || ['claude.ai', 'claude.com', 'localhost', '127.0.0.1'].some((k) => host === k || host.endsWith('.' + k));
+      $('#dest').textContent = 'After you allow it, you go to ' + host + '.' + (known ? '' : ' That is not Claude or ChatGPT. Only continue if you trust this app.');
       $('#dest').className = known ? '' : 'warn';
       if (!known) $('#ok').textContent = 'Allow anyway';
     }

@@ -1565,16 +1565,16 @@ html[data-theme="dark"] { --sh: #05070f; }
           <figure class="hm-phone"><img src="shots/progress.webp" data-shot="progress" width="585" height="1266" loading="lazy" decoding="async" alt="The Progress screen: a chart of the bench press going up over three months, with the best lifts listed above it"></figure>
         </li>
         <li class="hm-feat rv">
-          <div class="hm-ftext"><p class="hm-kicker">Food</p><h3>Food without the busywork</h3><p>Search the Dutch and US food tables in your own language, or type “half a bag of crisps”. Your protein target follows your weight.</p><p>With Claude connected, say what you ate or send a photo of your plate. It logs the meal for you.</p><p>Other AI food trackers let the AI guess the calories. This one has strict rules and is calibrated on real food databases: it's more accurate than any other AI tracker.</p></div>
+          <div class="hm-ftext"><p class="hm-kicker">Food</p><h3>Food without the busywork</h3><p>Search the Dutch and US food tables in your own language, or type “half a bag of crisps”. Your protein target follows your weight.</p><p>With Claude or ChatGPT connected, say what you ate or send a photo of your plate. It logs the meal for you.</p><p>Other AI food trackers let the AI guess the calories. This one has strict rules and is calibrated on real food databases: it's more accurate than any other AI tracker.</p></div>
           <figure class="hm-phone"><img src="shots/food.webp" data-shot="food" width="585" height="1266" loading="lazy" decoding="async" alt="The Food screen: today's calories and protein, with the meals eaten so far"></figure>
         </li>
       </ul>
       <div class="hm-ai rv">
         <div class="hm-aitext">
           <p class="hm-kicker">Your own AI coach</p>
-          <h2>Review your training with Claude</h2>
-          <p>Connect Claude and ask it to review your week, move a day or log what you ate. It reads your log and changes your plan when you ask.</p>
-          <p class="hm-aismall">Works with Claude, or copy your log into any AI chat.</p>
+          <h2>Review your training with Claude or ChatGPT</h2>
+          <p>Connect Claude or ChatGPT and ask it to review your week, move a day or log what you ate. It reads your log and changes your plan when you ask.</p>
+          <p class="hm-aismall">Works with Claude and ChatGPT, or copy your log into any AI chat.</p>
         </div>
         <div class="hm-chat">
           <p class="hm-msg hm-me">Move Push day to Friday this week.</p>
@@ -1667,7 +1667,7 @@ html[data-theme="dark"] { --sh: #05070f; }
         <details><summary>Do I need an account?</summary><p>To save your training, yes. You can build your plan first and make an account when you like it.</p></details>
         <details><summary>Can I bring my history from another app?</summary><p>Yes. Import the export file from Strong, Hevy or FitNotes.</p></details>
         <details><summary>Does it work in the gym with no signal?</summary><p>Yes. Once you have opened it online, it opens with no signal and sends your sets when the signal is back.</p></details>
-        <details><summary>Which AI can I use?</summary><p>Claude connects directly. With any other AI chat, you copy your log in and paste the answer back.</p></details>
+        <details><summary>Which AI can I use?</summary><p>Claude and ChatGPT connect directly. With any other AI chat, you copy your log in and paste the answer back.</p></details>
       </div>
       <div class="hm-end rv hm-login">
         <h2>Build a plan in three questions</h2>
@@ -1955,14 +1955,16 @@ html[data-theme="dark"] { --sh: #05070f; }
       </section>
       <section aria-labelledby="h-conn" id="conn" hidden>
         <h2 id="h-conn">Connected AI apps</h2>
-        <p class="note">Add this address in Claude as a custom connector, then Allow. <a class="link" href="connect.html">Step by step</a></p>
+        <h3 class="lab" id="h-ai-app">Your AI app</h3>
+        <div class="seg" role="radiogroup" aria-labelledby="h-ai-app" id="ai-app"></div>
+        <p class="note"><span id="conn-how">Add this address in Claude as a custom connector, then Allow.</span> <a class="link" id="conn-steps" href="connect.html">Step by step</a></p>
         <div class="foot-row"><input type="text" id="conn-url" class="conn-url" readonly aria-label="Connector address"><button class="skew small" type="button" id="conn-copy"><span>Copy</span></button></div>
         <p class="note">AI apps you allowed to read your data, change your plan and log your food. Disconnecting removes access right away.</p>
         <div id="conn-list"></div>
-        <div class="settings" id="conn-ask-row" hidden><label><input type="checkbox" id="set-claude-ask"> Ask about sending a workout to Claude when it is finished</label></div>
+        <div class="settings" id="conn-ask-row" hidden><label><input type="checkbox" id="set-claude-ask"> <span id="conn-ask-text">Ask about sending a workout to Claude when it is finished</span></label></div>
         <div id="conn-plan-row" hidden>
           <h3 class="lab" id="h-claude-plan">Claude and your plan</h3>
-          <p class="note">What Claude does with your plan after you send it a finished workout.</p>
+          <p class="note" id="claude-plan-what">What Claude does with your plan after you send it a finished workout.</p>
           <div class="seg" role="radiogroup" aria-labelledby="h-claude-plan" id="claude-plan"></div>
           <div class="plan-modes" id="claude-plan-note" role="status"></div>
         </div>
@@ -2648,6 +2650,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   [$('#mark'), $('#mark2')].forEach((m) => m.addEventListener('click', () => { setView('home'); window.scrollTo({ top: 0 }); }));
   // ---- Home: the logo, how many people use Yes Coach!, and what changed lately (newest first)
   const CHANGELOG = [
+    ['19 Dec 2026', "ChatGPT or Claude", ["Choose the AI you use under More, Connected AI apps: Claude or ChatGPT. The buttons and the connect steps name the AI you chose.", "On Home, Connect your AI asks which one, opens its connector page and copies the address."]],
     ['14 Dec 2026', "Finish without a question", ["When every set is done, Finish ends the workout straight away. If sets are still open, it asks first. Keep going takes you back."]],
     ['14 Dec 2026', "Missed workouts and long breaks", ["If a planned workout was missed, Train offers Move or Skip for it. After a long break, it offers Review schedule."]],
     ['14 Dec 2026', "Clearer start", ["The start page now lists what the three questions ask, and the sign-up button reads Create an account to start training."]],
@@ -2811,7 +2814,21 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     rep.onclick = () => { setView('feedback'); window.scrollTo({ top: 0 }); window.YC_FEEDBACK.compose('bug', 'Translation mistake (' + I.current() + ')'); };
   };
   // ---- Claude connector state (cached a minute): used by the Home button, Settings and the finish-day question
-  const CONNECTORS_URL = 'https://claude.ai/customize/connectors';
+  // Which AI app the person uses with the connector: Claude (the default) or ChatGPT. Kept in the account (settings.ai), so every device
+  // says the same. Only the web app has a connector; inside claude.ai the AI is always Claude.
+  const AI_APPS = {
+    claude: { name: 'Claude', connectors: 'https://claude.ai/customize/connectors', chat: 'https://claude.ai/new?q=', steps: 'connect.html',
+      how: 'Add this address in Claude as a custom connector, then Allow.', open: 'Open Claude connectors',
+      list: ['In Claude: Customize, Connectors, Add custom connector.', 'Paste the address, then Connect and Allow.'] },
+    // ChatGPT fills in the request from ?q= but may wait for the person to send it; the request is copied as well, as for Claude
+    chatgpt: { name: 'ChatGPT', connectors: 'https://chatgpt.com/plugins', chat: 'https://chatgpt.com/?q=', steps: 'connect.html#chatgpt',
+      how: 'Add this address in ChatGPT as a custom MCP server, then Allow.', open: 'Open ChatGPT plugins',
+      list: ['In ChatGPT: Plugins, +, Add custom MCP server.', 'Paste the address and create it, then Connect and Allow.', 'In a chat, type @ and choose Yes Coach!.'] },
+  };
+  const aiChosen = () => { const v = window.YC_WEB && S.root && S.root.settings && S.root.settings.ai; return v === 'claude' || v === 'chatgpt' ? v : ''; };
+  const aiApp = () => AI_APPS[aiChosen() || 'claude'];
+  // a sentence written for Claude, said for the chosen app (the dictionaries hold both versions)
+  const aiSay = (t) => t.replace(/\bClaude\b/g, aiApp().name);
   const connectUrl = () => (window.YC_CONFIG && window.YC_CONFIG.supabaseUrl || '') + '/functions/v1/mcp';
   // yc:begin conn-state (the tests read this block; keep it free of page state)
   // What the page can tell about the connection from the answer to "which apps did this account allow". The list is read with the person's own
@@ -2865,20 +2882,20 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     field.select();
     try { return document.execCommand('copy'); } catch (e) { return false; }
   };
-  // Opens Claude with a request. A real link click (target _blank) is what home-screen web apps handle best; window.open is dropped by some of them.
+  // Opens the chosen AI app with a request. A real link click (target _blank) is what home-screen web apps handle best; window.open is dropped by some of them.
   // The request is also copied, for when the chat opens empty.
-  const openInClaude = async (prompt) => {
+  const openInAI = async (prompt) => {
     let opened = false;
     try {
       const a = document.createElement('a');
-      a.href = 'https://claude.ai/new?q=' + encodeURIComponent(prompt);
+      a.href = aiApp().chat + encodeURIComponent(prompt);
       a.target = '_blank'; a.rel = 'noopener noreferrer';
       a.style.display = 'none';
       document.body.append(a); a.click(); a.remove();
       opened = true;
     } catch (e) { /* the copied request below still works */ }
     const ok = await copyText(prompt);
-    showToast(ok ? (opened ? 'Opening Claude. Request copied: paste it if the chat is empty.' : 'The request is copied. Paste it in Claude.') : 'Opening Claude.', null);
+    showToast(aiSay(ok ? (opened ? 'Opening Claude. Request copied: paste it if the chat is empty.' : 'The request is copied. Paste it in Claude.') : 'Opening Claude.'), null);
   };
   // the Home button says what a tap does: a connected or unconnected account keeps its labels, a failure names its next step
   const CONN_HOME = { signin: 'Sign in again', denied: 'Try Claude again', temporary: 'Try Claude again' };
@@ -2886,8 +2903,46 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const c = await connInfo();
     const b = $('#hm-claude');
     b.hidden = !c.avail && !CONN_HOME[c.state];
-    b.firstChild.textContent = CONN_HOME[c.state] || (c.apps.length ? 'Claude is connected' : 'Connect to Claude');
+    // before a first choice, a person who has not connected anything is asked which app, instead of being sent to Claude
+    b.firstChild.textContent = aiSay(CONN_HOME[c.state] || (c.apps.length ? 'Claude is connected' : aiChosen() ? 'Connect to Claude' : 'Connect your AI'));
     if (b.hidden) $('#hm-claude-panel').hidden = true;
+  };
+  // Claude or ChatGPT, on Home and in Settings. On Home, choosing one before anything is connected opens that app's connector page and copies
+  // the address (it is a tap, so the browser allows the new tab). In Settings, and once an app is connected, it only changes what the app says.
+  const aiPicker = (onPicked, go) => {
+    const seg = h('div', 'seg');
+    seg.setAttribute('role', 'radiogroup');
+    seg.setAttribute('aria-label', 'Your AI app');
+    Object.keys(AI_APPS).forEach((key) => {
+      const b = plainBtn('seg-b', AI_APPS[key].name, null, () => chooseAi(key, onPicked, go));
+      b.setAttribute('role', 'radio'); b.setAttribute('translate', 'no'); b.dataset.ai = key;
+      seg.append(b);
+    });
+    return seg;
+  };
+  const paintAiPicker = (seg) => seg.querySelectorAll('.seg-b').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.ai === aiChosen())));
+  const chooseAi = async (key, onPicked, go) => {
+    const first = !!go && !CONN.apps.length;
+    saveSetting('ai', key);
+    let copied = false;
+    if (first) {
+      try { window.open(aiApp().connectors, '_blank', 'noopener,noreferrer'); } catch (e) { /* the link in the panel does the same */ }
+      copied = await copyText(connectUrl());
+    }
+    paintAiTexts();
+    paintHomeConn();
+    if (onPicked) onPicked(first && copied);
+  };
+  // the Settings texts that name the app
+  const paintAiTexts = () => {
+    const app = aiApp();
+    if ($('#ai-app')) paintAiPicker($('#ai-app'));
+    $('#conn-how').textContent = app.how;
+    $('#conn-steps').href = app.steps;
+    $('#conn-ask-text').textContent = aiSay('Ask about sending a workout to Claude when it is finished');
+    $('#h-claude-plan').textContent = aiSay('Claude and your plan');
+    $('#claude-plan-what').textContent = aiSay('What Claude does with your plan after you send it a finished workout.');
+    paintClaudePlan();
   };
   const fillClaudePanel = (copied) => {
     const p = $('#hm-claude-panel');
@@ -2899,17 +2954,24 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     cp.addEventListener('click', async () => { cp.firstChild.textContent = (await copyText(url, inp)) ? 'Copied' : 'Press and hold the address'; });
     const row = h('div', 'foot-row');
     row.append(inp, cp);
-    const open = h('a', 'link', 'Open Claude connectors');
-    open.href = CONNECTORS_URL; open.target = '_blank'; open.rel = 'noopener noreferrer';
-    const kids = [];
+    const app = aiApp();
+    const open = h('a', 'link', app.open);
+    open.href = app.connectors; open.target = '_blank'; open.rel = 'noopener noreferrer';
+    const steps = h('a', 'link', 'Step by step');
+    steps.href = app.steps;
+    const pick = aiPicker((c) => fillClaudePanel(c), true);
+    paintAiPicker(pick);
+    const kids = [h('p', 'lab', 'Your AI app'), pick];
     if (CONN.apps.length) {
-      kids.push(h('p', '', 'Connected: ' + CONN.apps.map((g) => (g.client && g.client.name) || 'An app').join(', ') + '. Your Claude can read your log and change your plan. Disconnect any time in Settings.'));
+      kids.push(h('p', '', 'Connected: ' + CONN.apps.map((g) => (g.client && g.client.name) || 'An app').join(', ') + '. ' + aiSay('Your Claude can read your log and change your plan. Disconnect any time in Settings.')));
       kids.push(row, open);
+    } else if (!aiChosen()) {
+      kids.push(h('p', '', 'Choose the AI you use. Its connector page opens and the address is copied.'), steps);
     } else {
-      kids.push(h('p', '', copied ? 'Address copied, and Claude is opening in a new tab.' : 'Add Yes Coach! to your own Claude:'));
+      kids.push(h('p', '', aiSay(copied ? 'Address copied, and Claude is opening in a new tab.' : 'Add Yes Coach! to your own Claude:')));
       const ol = h('ol');
-      ['In Claude: Customize, Connectors, Add custom connector.', 'Paste the address, then Connect and Allow.'].forEach((t) => ol.append(h('li', '', t)));
-      kids.push(ol, row, open);
+      app.list.forEach((t) => ol.append(h('li', '', t)));
+      kids.push(ol, row, open, ' · ', steps);
     }
     p.replaceChildren(...kids);
   };
@@ -2924,8 +2986,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (c.state === 'signin' && window.YC_REAUTH) { window.YC_REAUTH(); paintHomeConn(); return; }
     if (c.state === 'signin' || c.state === 'denied') { paintHomeConn(); showToast(c.state === 'denied' ? 'Your account was not allowed to load its connections.' : 'Could not reach your connections. Try again in a moment.', null); return; }
     let copied = false;
-    if (!c.apps.length) {
-      try { window.open(CONNECTORS_URL, '_blank', 'noopener,noreferrer'); } catch (e) { /* the link in the panel does the same */ }
+    if (!c.apps.length && aiChosen()) {
+      try { window.open(aiApp().connectors, '_blank', 'noopener,noreferrer'); } catch (e) { /* the link in the panel does the same */ }
       copied = await copyText(connectUrl());
     }
     fillClaudePanel(copied);
@@ -2990,9 +3052,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   ].join('\n');
   // "Send to Claude" for a finished day, from the Today card or the day in the week: it stays there after the question was dismissed
   const claudeDayButton = (day, id) => {
-    const b = btn('skew small', 'Send to Claude');
+    const b = btn('skew small', aiSay('Send to Claude'));
     if (id) b.id = id;
-    b.addEventListener('click', () => openInClaude(reviewPrompt(day)));
+    b.addEventListener('click', () => openInAI(reviewPrompt(day)));
     return b;
   };
   const addClaudeButton = (host, day, id, hostOk) => {
@@ -3013,11 +3075,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   });
   const paintClaudePlan = () => {
     const now = claudePlanMode();
-    planBtns.forEach(([mode, b]) => b.setAttribute('aria-checked', String(mode === now)));
+    planBtns.forEach(([mode, b]) => { b.setAttribute('aria-checked', String(mode === now)); b.setAttribute('aria-label', aiSay(planModes.find((m) => m[0] === mode)[2])); });
     // both options are explained, the chosen one stands out
     $('#claude-plan-note').replaceChildren(...planModes.map(([mode, label, , what]) => {
       const p = h('p', 'pm' + (mode === now ? ' on' : ''));
-      p.append(h('b', '', label), ' ' + what);
+      p.append(h('b', '', label), ' ' + aiSay(what));
       return p;
     }));
   };
@@ -3026,13 +3088,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const askClaudeReview = (day) => {
     const prompt = reviewPrompt(day);
     confirmDialog({
-      label: 'Send workout to Claude',
-      text: day.name + ' is saved. Claude reads it through your connector and replies in a new chat.',
-      yes: 'Send to Claude', keep: 'Not now', yesId: 'claude-review-go',
+      label: aiSay('Send workout to Claude'),
+      text: day.name + aiSay(' is saved. Claude reads it through your connector and replies in a new chat.'),
+      yes: aiSay('Send to Claude'), keep: 'Not now', yesId: 'claude-review-go',
       onYes: async () => {
         // Land on Train first: opening Claude can take the page out of sight, and the person must come back to the week, not to a blank page
         backToTrain();
-        await openInClaude(prompt);
+        await openInAI(prompt);
       },
     });
   };
@@ -6075,7 +6137,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const reply = h('div', 'nt-reply');
     reply.hidden = true;
     const replyBody = h('div', 'nt-body');
-    reply.append(h('div', 'lab', 'Claude'), replyBody);
+    reply.append(h('div', 'lab', aiApp().name), replyBody);
     const dayName = (S.templates[S.active.tpl] || {}).name || 'Workout';
     el.append(key === 'general' ? noteTag('Whole workout', dayName + ' · ' + dm(S.active.date), 'day') : noteTag('This workout', 'About ' + label + ', today only', 'today'), ta, meta, reply);
     const box = { el, ta, meta, reply, replyBody, open: !!open, key, label };
@@ -6128,7 +6190,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (!noteTimers[box.key] && !noteBusy[box.key] && document.activeElement !== box.ta) box.ta.value = n ? n.text || '' : box.ta.value;
       box.reply.hidden = !(n && n.reply);
       box.replyBody.textContent = n && n.reply ? n.reply : '';
-      if (n && !noteTimers[box.key] && !noteBusy[box.key]) box.meta.textContent = n.reply ? 'Claude answered' : n.status === 'seen' ? 'Read by Claude' : 'Saved.';
+      if (n && !noteTimers[box.key] && !noteBusy[box.key]) box.meta.textContent = n.reply ? aiSay('Claude answered') : n.status === 'seen' ? aiSay('Read by Claude') : 'Saved.';
       syncNoteOpen(box.key);
     });
   };
@@ -8321,11 +8383,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       box.append(row);
     });
     // asking Claude only makes sense once Claude is connected
-    connInfo().then((c) => { $('#fd-own-claude').hidden = !(c && c.apps && c.apps.length); }).catch(() => {});
+    connInfo().then((c) => { $('#fd-own-claude').hidden = !(c && c.apps && c.apps.length); $('#fd-own-claude').firstChild.textContent = aiSay('Add with Claude'); }).catch(() => {});
   };
   $('#fd-own-claude').addEventListener('click', async () => {
     const prompt = 'Add a food to my Yes Coach! with my Yes Coach connector. I will tell you the product. Look up its calories, protein, carbs and fat per 100 g or per 100 ml on the maker\'s or a shop\'s page, tell me where you found them, and save it as my own food with that page as the source. If you cannot find the numbers, ask me for the ones on the package.';
-    await openInClaude(prompt);
+    await openInAI(prompt);
   });
   const fillFromPick = () => {
     const it = FD.pick.it;
@@ -8854,7 +8916,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return o;
   };
   // a person whose Claude is connected does not need to paste a plan or a log
-  const connLine = () => (window.YC_WEB && CONN.apps.length ? 'Yes Coach is connected to my Claude: if you have the connector, read my plan with get_plan and my log with get_sessions instead of relying on this text.' : '');
+  const connLine = () => (window.YC_WEB && CONN.apps.length ? aiSay('Yes Coach is connected to my Claude: if you have the connector, read my plan with get_plan and my log with get_sessions instead of relying on this text.') : '');
   const planData = (ids) => {
     const have = ids.filter((id) => S.templates[id]);
     if (!have.length) return [];
@@ -10196,9 +10258,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const fr = h('div', 'foot-row');
       if (connected) {
         // a Claude that is connected reads the plan and the log itself: no pasting
-        const cl = btn('skew pop big', 'Ask Claude');
+        const cl = btn('skew pop big', aiSay('Ask Claude'));
         cl.id = 'wz-claude';
-        cl.addEventListener('click', () => openInClaude(claudePlanRequest(want())));
+        cl.addEventListener('click', () => openInAI(claudePlanRequest(want())));
         fr.append(cl);
       }
       fr.append(go, backBtn('Cancel', () => { closeWizard(); goPlan('list'); }));
@@ -10530,8 +10592,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     ai.append(h('summary', 'lab', 'Change it with your AI (optional)'), ta, cr);
     if (window.YC_WEB) {
       const a = h('a', 'link', 'How to connect');
-      a.href = 'connect.html';
-      ai.append(h('p', 'note', 'Using Claude? Connect it once to change your plan and log food without copying.'), a);
+      a.href = aiApp().steps;
+      ai.append(h('p', 'note', 'Using Claude or ChatGPT? Connect it once to change your plan and log food without copying.'), a);
     }
     if (W.trial) {
       // no account yet: keep it by making one (the same form and check as Create an account), or change the answers
@@ -12928,6 +12990,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const c = await connInfo(true);
     if (!c.avail && c.state === 'off') return; // the connector is not switched on: show nothing
     $('#conn').hidden = false;
+    if (!$('#ai-app').children.length) $('#ai-app').replaceWith(Object.assign(aiPicker(() => paintConn()), { id: 'ai-app' }));
+    $('#ai-app').setAttribute('aria-labelledby', 'h-ai-app'); $('#ai-app').removeAttribute('aria-label');
+    paintAiTexts();
     const url = connectUrl();
     $('#conn-url').value = url;
     $('#conn-copy').onclick = async () => { $('#conn-state').textContent = (await copyText(url, $('#conn-url'))) ? 'Copied.' : 'Press and hold the address to copy it.'; };
@@ -12952,7 +13017,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     $('#conn-ask-row').hidden = !c.apps.length;
     $('#conn-plan-row').hidden = !c.apps.length;
     $('#set-claude-ask').checked = askClaudeOn();
-    paintClaudePlan();
+    paintAiTexts();
     if (!c.apps.length) { box.replaceChildren(h('p', 'note', 'None connected.')); return; }
     // The same app connected again adds another connection each time, so the list groups them: one row per app, Disconnect for all of them,
     // and Remove old ones to keep only the newest.
