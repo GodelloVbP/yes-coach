@@ -116,6 +116,14 @@ with sync_playwright() as p:
     pg8.goto('http://127.0.0.1:'+os.environ.get('YC_PORT','8765')+'/consent.html?authorization_id=AID'); pg8.wait_for_selector('#login:not([hidden])'); pg8.fill('#em','a@b.nl'); pg8.fill('#pw','x'); pg8.click('#login-go'); pg8.wait_for_selector('#ask:not([hidden])')
     ok('evil.example' in pg8.inner_text('#dest') and 'not Claude' in pg8.inner_text('#dest') and pg8.inner_text('#ok').lower()=='allow anyway' and 'warn' in (pg8.get_attribute('#dest','class') or ''),'unknown destination warns')
     ctx.close()
+    # 6b2 ChatGPT: its two callback paths are known, any other chatgpt.com path or a look-alike host warns
+    for dest,known in (('https://chatgpt.com/connector_platform_oauth_redirect',True),('https://chatgpt.com/connector/oauth/abc_123-XY',True),
+                       ('https://chatgpt.com/somewhere/else',False),('https://chatgpt.com/connector/oauth/a/b',False),('https://chatgpt.com.evil.example/connector/oauth/x',False)):
+        ctx=b.new_context(); pgc=ctx.new_page(); mk(pgc,dest=dest)
+        pgc.goto('http://127.0.0.1:'+os.environ.get('YC_PORT','8765')+'/consent.html?authorization_id=AID'); pgc.wait_for_selector('#login:not([hidden])'); pgc.fill('#em','a@b.nl'); pgc.fill('#pw','x'); pgc.click('#login-go'); pgc.wait_for_selector('#ask:not([hidden])')
+        warned='not Claude' in pgc.inner_text('#dest') and pgc.inner_text('#ok').lower()=='allow anyway'
+        ok(warned!=known,'ChatGPT callback %s known=%s' % (dest,known))
+        ctx.close()
     # 6c the page can not be framed (click-jacking): inside a frame it stays hidden
     ctx=b.new_context(); pg9=ctx.new_page(); mk(pg9)
     pg9.route('http://127.0.0.1:'+os.environ.get('YC_PORT','8765')+'/attacker.html',lambda r: r.fulfill(status=200,content_type='text/html',body='<iframe id=f sandbox="allow-scripts allow-same-origin" src="/consent.html?authorization_id=AID"></iframe>'))

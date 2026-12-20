@@ -1,4 +1,4 @@
-"""A finished workout can be sent to Claude any time, the question after a workout can be switched off, and exercises explain themselves."""
+"""A finished workout can be sent to Claude (or ChatGPT, when chosen) any time, the question after a workout can be switched off, and exercises explain themselves."""
 from harness import *
 
 def seed(be, settings=None, done=True):
@@ -10,7 +10,7 @@ def seed(be, settings=None, done=True):
         seed_session(be, TODAY, {'legext_1': work_set('legext', 1, 10, 25, order=1, unit='kg:total')}, template='legs', split='Legs', label='Legs', finished_at=1)
 
 GRANT = [{'client': {'id': 'c-claude', 'name': 'Claude', 'uri': 'https://claude.ai'}, 'scopes': ['openid'], 'granted_at': now()}]
-CATCH = "window.__opened = []; if (!window.__oc) { window.__oc = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (/claude\\.ai/.test(this.href)) { window.__opened.push(this.href); return; } return window.__oc.call(this); }; } 0"
+CATCH = "window.__opened = []; if (!window.__oc) { window.__oc = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (/claude\\.ai|chatgpt\\.com/.test(this.href)) { window.__opened.push(this.href); return; } return window.__oc.call(this); }; } 0"
 
 with browse() as pw:
     # ---- 1. after the question was dismissed, Send to Claude is still on the Today card and on the day
@@ -109,4 +109,37 @@ with browse() as pw:
         page.locator('.fchip', has_text='My odd lift').click(); page.wait_for_timeout(300)
         check('an exercise of your own has no How to do it', page.locator('#how-mine').count() == 0)
     session_ok(pw, be, s4, 'how to', width=390)
+
+    # ---- 5. a person who chose ChatGPT: the buttons, the question and Settings say ChatGPT, and the request opens ChatGPT
+    GPT = [{'client': {'id': 'c-gpt', 'name': 'ChatGPT', 'uri': 'https://chatgpt.com'}, 'scopes': ['openid'], 'granted_at': now()}]
+    be = Backend(); be.grants = GPT; seed(be, settings={'ai': 'chatgpt'})
+    def s5(page):
+        page.wait_for_selector('#today-card .t-head', timeout=8000)
+        check('the card offers Send to ChatGPT', until(lambda: page.is_visible('#btn-claude-day')) and page.inner_text('#btn-claude-day').lower() == 'send to chatgpt', page.inner_text('#btn-claude-day'))
+        page.evaluate(CATCH); page.click('#btn-claude-day'); page.wait_for_timeout(400)
+        u = page.evaluate('window.__opened[0]') or ''
+        check('it opens ChatGPT with this workout', u.startswith('https://chatgpt.com/?q=') and 'Legs' in urllib.parse.unquote(u) and 'get_sessions' in urllib.parse.unquote(u), u[:120])
+        check('the toast names ChatGPT', until(lambda: 'Opening ChatGPT' in page.inner_text('body')))
+        page.click('#tab-settings'); page.wait_for_selector('#conn:not([hidden])', timeout=8000)
+        page.locator('#v-settings section.fold').filter(has_text='Connected AI apps').locator('.set-tog').click() if page.is_hidden('#ai-app') else None
+        until(lambda: page.is_visible('#ai-app'))
+        check('Settings: ChatGPT is the chosen app', page.get_attribute('#ai-app .seg-b[data-ai="chatgpt"]', 'aria-checked') == 'true' and page.get_attribute('#ai-app .seg-b[data-ai="claude"]', 'aria-checked') == 'false')
+        txt = page.text_content('#conn')
+        check('Settings texts name ChatGPT, not Claude', 'custom MCP server' in txt and 'What ChatGPT does with your plan' in txt and 'Ask to send it to ChatGPT' in txt and 'What Claude does' not in txt, txt)
+        check('Step by step goes to the ChatGPT part', page.get_attribute('#conn-steps', 'href') == 'connect.html#chatgpt')
+        page.evaluate("window.__win = []; window.open = (u) => { window.__win.push(u); return null; }; 0")
+        page.click('#ai-app .seg-b[data-ai="claude"]')
+        check('switching to Claude is saved', until(lambda: (doc(be, 'yc') or {}).get('settings', {}).get('ai') == 'claude'), doc(be, 'yc'))
+        check('and in Settings it opens no new tab', page.evaluate('window.__win') == [])
+        check('the texts follow at once', until(lambda: 'What Claude does with your plan' in page.text_content('#conn') and 'custom connector' in page.text_content('#conn')), page.text_content('#conn'))
+        page.click('#tab-train'); page.wait_for_selector('#btn-claude-day', state='visible', timeout=8000)
+        check('and the card says Send to Claude again', until(lambda: page.inner_text('#btn-claude-day').lower() == 'send to claude'), page.inner_text('#btn-claude-day'))
+    session_ok(pw, be, s5, 'ChatGPT', width=390)
+
+    # ---- 5b. in Dutch, ChatGPT's wording is translated too
+    be = Backend(); be.grants = GPT; seed(be, settings={'ai': 'chatgpt'})
+    def s5b(page):
+        page.wait_for_selector('#today-card .t-head', timeout=8000)
+        check('Dutch: Stuur naar ChatGPT', until(lambda: page.is_visible('#btn-claude-day') and 'chatgpt' in page.inner_text('#btn-claude-day').lower() and 'send' not in page.inner_text('#btn-claude-day').lower()), page.inner_text('#btn-claude-day'))
+    session_ok(pw, be, s5b, 'ChatGPT Dutch', width=390, lang='nl')
 done()
