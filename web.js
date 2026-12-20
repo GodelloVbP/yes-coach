@@ -130,9 +130,20 @@
   const loadOutbox = () => { try { outbox = JSON.parse(localStorage.getItem(OUTBOX()) || '[]') || []; } catch (e) { outbox = []; } };
   const saveOutbox = () => { try { if (outbox.length) localStorage.setItem(OUTBOX(), JSON.stringify(outbox)); else localStorage.removeItem(OUTBOX()); } catch (e) { /* private mode: kept until the page closes */ } };
   const boxed = (p) => !/^(yc\/)?sessions\//.test(p); // yc/sessions/<date> has the app's own queue
-  const sendOp = (o) => (o.op === 'set' ? call(sb.from('docs').upsert({ user_id: uid, path: o.p, data: o.d, updated_at: new Date().toISOString() }, { onConflict: 'user_id,path' }))
-    : o.op === 'update' ? call(sb.rpc('yc_update', { p_path: o.p, p_patch: o.d })).then((d) => { if (!outbox.some((x) => x.p === o.p)) { cache.set(o.p, d); notify(o.p); } })
-    : call(sb.from('docs').delete().eq('path', o.p)));
+  // Writes sent and not answered yet. The server's answer to a write, like a realtime event, is the document as of that write: while a later write
+  // to the same document is still on its way, that copy lacks it, and showing it would undo the change on screen for a moment (Start training
+  // would see the setup as not done and open it again). So only the answer to the last write sent for a document replaces it, and a realtime event or
+  // a resync gets the unanswered writes applied on top.
+  const flying = new Set();
+  const lastSent = new Map(); // path -> the last write sent for it, until it is answered
+  const sendOp = (o) => {
+    flying.add(o);
+    lastSent.set(o.p, o);
+    return (o.op === 'set' ? call(sb.from('docs').upsert({ user_id: uid, path: o.p, data: o.d, updated_at: new Date().toISOString() }, { onConflict: 'user_id,path' }))
+      : o.op === 'update' ? call(sb.rpc('yc_update', { p_path: o.p, p_patch: o.d })).then((d) => { if (lastSent.get(o.p) === o && !outbox.some((x) => x.p === o.p)) { cache.set(o.p, d); notify(o.p); } })
+      : call(sb.from('docs').delete().eq('path', o.p))
+    ).finally(() => { flying.delete(o); if (lastSent.get(o.p) === o) lastSent.delete(o.p); });
+  };
   const applyOp = (o) => {
     if (o.op === 'set') cache.set(o.p, clone(o.d));
     else if (o.op === 'update') { if (cache.has(o.p)) cache.set(o.p, merge(clone(cache.get(o.p)), clone(o.d))); }
@@ -179,6 +190,7 @@
     const old = new Map(cache);
     cache.clear();
     rows.forEach((r) => cache.set(r.path, r.data));
+    flying.forEach((o) => applyOp(o)); // the rows may have been read before these writes landed
     outbox.forEach((o) => applyOp(o)); // changes still waiting stay what the person sees
     old.forEach((d, p) => { if (!cache.has(p)) notify(p); });
     cache.forEach((d, p) => { if (!old.has(p) || JSON.stringify(old.get(p)) !== JSON.stringify(d)) notify(p); });
@@ -217,7 +229,9 @@
     sb.channel('docs-' + uid)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'docs', filter: 'user_id=eq.' + uid }, (ev) => {
         if (ev.eventType === 'DELETE') { if (ev.old && ev.old.path) cache.delete(ev.old.path); } else if (ev.new && ev.new.path) cache.set(ev.new.path, ev.new.data);
-        notify(ev.eventType === 'DELETE' ? ev.old && ev.old.path : ev.new && ev.new.path);
+        const p = ev.eventType === 'DELETE' ? ev.old && ev.old.path : ev.new && ev.new.path;
+        flying.forEach((o) => { if (o.p === p) applyOp(o); }); // this device's writes still on their way stay on screen
+        notify(p);
       })
       .subscribe();
     // catch up after the phone slept or lost signal
