@@ -234,7 +234,7 @@ test('connector: connInfo marks the connector as seen only after a good answer, 
 
 test('connector: existing consent, access and disconnect paths are untouched', () => {
   assert.match(src, /sb\.auth\.oauth\.revokeGrant\(\{ clientId: \(g\.client \|\| \{\}\)\.id \}\)/);
-  assert.match(src, /dis\.append\(h\('span', '', 'Disconnect'\)\)/);
+  assert.match(src, /plainBtn\('textbtn', 'Disconnect', 'Disconnect ' \+ name\)/);
   assert.match(src, /'Remove ' \+ \(list\.length - 1\) \+ ' old'/);
   assert.match(src, /askClaudeOn\(\)/);
 });

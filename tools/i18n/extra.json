@@ -14089,5 +14089,61 @@
   "de": "Du kannst auch deine eigene KI-App, etwa Claude oder ChatGPT, mit deinem Konto verbinden. Das machst du selbst, und sie fragt dich vorher auf einem Bildschirm, der sagt, was sie darf. Eine verbundene App kann deinen Plan, dein Protokoll, deine Notizen und die Angaben bei Über dich lesen und kann deine Trainingstage, deinen Wochenplan und deine Übungen ändern, deine Notizen beantworten, Mahlzeiten eintragen und Ernährungseinträge entfernen, Sätze in dein Protokoll eintragen und daraus entfernen sowie sich deine Lebensmittel, Portionsgrößen und gespeicherten Mahlzeiten merken. Sie kann keinen eingetragenen Satz bearbeiten, kein ganzes Training löschen oder sonst etwas tun, keine Nachrichten lesen und dein Konto nicht löschen; die Datenbank erzwingt das. Was sie liest, wird danach von dieser KI nach ihren eigenen Datenschutzbedingungen behandelt, nicht nach unseren. Du kannst sie jederzeit unter Mehr, Verbundene KI-Apps trennen, und sie verliert sofort den Zugriff.",
   "fr": "Tu peux aussi connecter ta propre appli d’IA, comme Claude ou ChatGPT, à ton compte. C’est toi qui le fais, et elle te demande d’abord sur un écran qui dit ce qu’elle peut faire. Une appli connectée peut lire ton plan, ton journal, tes notes et les infos de À propos de toi, et peut modifier tes jours d’entraînement, ton programme de la semaine et tes exercices, répondre à tes notes, enregistrer des repas et retirer des entrées alimentaires, ajouter des séries à ton journal et en retirer, et mémoriser tes aliments, tailles de portion et repas enregistrés. Elle ne peut pas modifier une série enregistrée, supprimer une séance entière ni rien d’autre, lire des messages ou supprimer ton compte ; la base de données l’impose. Ce qu’elle lit est ensuite traité par cette IA selon ses propres conditions de confidentialité, pas les nôtres. Tu peux la déconnecter à tout moment dans Plus, Applis d’IA connectées, et elle perd l’accès immédiatement.",
   "it": "Puoi anche collegare al tuo account una tua app di IA, come Claude o ChatGPT. Lo fai tu e ti chiede prima, in una schermata che dice cosa può fare. Un’app collegata può leggere il tuo piano, il registro, le note e i dati in Su di te, e può cambiare i tuoi giorni di allenamento, il programma settimanale e gli esercizi, rispondere alle tue note, registrare pasti e rimuovere voci del diario alimentare, aggiungere serie al registro e rimuoverle, e ricordare i tuoi alimenti, le dimensioni delle porzioni e i pasti salvati. Non può modificare una serie registrata, eliminare un intero allenamento o altro, leggere messaggi né eliminare il tuo account; lo garantisce il database. Ciò che legge viene poi trattato da quell’IA con le sue condizioni sulla privacy, non le nostre. Puoi scollegarla in qualsiasi momento in Altro, App AI collegate, e perde subito l’accesso."
+ },
+ "Connected": {
+  "nl": "Gekoppeld",
+  "es": "Conectadas",
+  "de": "Verbunden",
+  "fr": "Connectées",
+  "it": "Collegate"
+ },
+ "In use": {
+  "nl": "In gebruik",
+  "es": "En uso",
+  "de": "In Gebrauch",
+  "fr": "Utilisée",
+  "it": "In uso"
+ },
+ "After a workout": {
+  "nl": "Na een training",
+  "es": "Después de entrenar",
+  "de": "Nach dem Training",
+  "fr": "Après une séance",
+  "it": "Dopo l’allenamento"
+ },
+ "Ask to send it to Claude": {
+  "nl": "Vragen of de training naar Claude moet",
+  "es": "Preguntar si enviarlo a Claude",
+  "de": "Fragen, ob es an Claude gehen soll",
+  "fr": "Demander s’il faut l’envoyer à Claude",
+  "it": "Chiedere se inviarlo a Claude"
+ },
+ "Ask to send it to ChatGPT": {
+  "nl": "Vragen of de training naar ChatGPT moet",
+  "es": "Preguntar si enviarlo a ChatGPT",
+  "de": "Fragen, ob es an ChatGPT gehen soll",
+  "fr": "Demander s’il faut l’envoyer à ChatGPT",
+  "it": "Chiedere se inviarlo a ChatGPT"
+ },
+ "Claude is not connected yet.": {
+  "nl": "Claude is nog niet gekoppeld.",
+  "es": "Claude aún no está conectado.",
+  "de": "Claude ist noch nicht verbunden.",
+  "fr": "Claude n’est pas encore connecté.",
+  "it": "Claude non è ancora collegato."
+ },
+ "ChatGPT is not connected yet.": {
+  "nl": "ChatGPT is nog niet gekoppeld.",
+  "es": "ChatGPT aún no está conectado.",
+  "de": "ChatGPT ist noch nicht verbunden.",
+  "fr": "ChatGPT n’est pas encore connecté.",
+  "it": "ChatGPT non è ancora collegato."
+ },
+ "Connected AI apps is in four parts now: your AI, what is connected (the one in use is marked), after a workout, and how to connect another.": {
+  "nl": "Gekoppelde AI-apps bestaat nu uit vier delen: je AI, wat er gekoppeld is (die in gebruik is gemarkeerd), na een training, en hoe je er nog een koppelt.",
+  "es": "Apps de IA conectadas tiene ahora cuatro partes: tu IA, lo que está conectado (la que está en uso va marcada), después de entrenar y cómo conectar otra.",
+  "de": "Verbundene KI-Apps hat jetzt vier Teile: deine KI, was verbunden ist (die in Gebrauch ist markiert), nach dem Training und wie du eine weitere verbindest.",
+  "fr": "Applis d’IA connectées compte maintenant quatre parties : ton IA, ce qui est connecté (celle utilisée est signalée), après une séance, et comment en connecter une autre.",
+  "it": "App AI collegate ora ha quattro parti: la tua AI, cosa è collegato (quella in uso è segnata), dopo l’allenamento e come collegarne un’altra."
  }
 }

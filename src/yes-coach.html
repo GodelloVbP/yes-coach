@@ -495,7 +495,22 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
 .plan-modes .pm { margin: 0; font-size: var(--t2); line-height: 1.4; color: var(--ink-soft); }
 .plan-modes .pm b { margin-right: 0.25rem; text-transform: none; }
 .plan-modes .pm.on { color: var(--ink); }
-.conn-name { flex: 1 1 100%; font-weight: 700; color: var(--ink); }
+/* Connected AI apps: four groups, each a label, then its control or list, then a quiet line of help */
+#conn .conn-group + .conn-group { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+#conn .conn-sub { margin: 0 0 0.625rem; }
+#conn-ai { margin-top: 1rem; }
+#conn .conn-steps { display: inline-flex; align-items: center; min-height: 44px; }
+#conn .seg { margin-inline: 0; }
+#conn .conn-group > .note, #conn-plan-row > .note { margin: 0.5rem 0 0; }
+#conn-plan-row { margin-top: 0.75rem; }
+#conn-plan-row > .note { margin: 0 0 0.5rem; }
+.conn-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 0.75rem; min-height: 44px; border-bottom: 1px solid var(--line); }
+.conn-row:first-child { border-top: 1px solid var(--line); }
+.conn-who { display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem 0.5rem; min-width: 0; flex: 1 1 10rem; }
+.conn-who b { font-weight: 700; overflow-wrap: anywhere; }
+.conn-who .note { margin: 0; }
+.conn-tag { font-family: var(--f-head); font-size: var(--t1); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.2; padding: 0.125rem 0.375rem; background: var(--ink); color: var(--paper); }
+.conn-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 0 0.75rem; margin-left: auto; }
 .seg-b:hover { background: var(--faint); }
 .seg-b[aria-checked="true"] { background: var(--ink); color: var(--bg); }
 .seg-scroll { display: flex; overflow-x: auto; max-width: none; scrollbar-width: none; }
@@ -1955,18 +1970,30 @@ html[data-theme="dark"] { --sh: #05070f; }
       </section>
       <section aria-labelledby="h-conn" id="conn" hidden>
         <h2 id="h-conn">Connected AI apps</h2>
-        <h3 class="lab" id="h-ai-app">Your AI app</h3>
-        <div class="seg" role="radiogroup" aria-labelledby="h-ai-app" id="ai-app"></div>
-        <p class="note"><span id="conn-how">Add this address in Claude as a custom connector, then Allow.</span> <a class="link" id="conn-steps" href="connect.html">Step by step</a></p>
-        <div class="foot-row"><input type="text" id="conn-url" class="conn-url" readonly aria-label="Connector address"><button class="skew small" type="button" id="conn-copy"><span>Copy</span></button></div>
-        <p class="note">AI apps you allowed to read your data, change your plan and log your food. Disconnecting removes access right away.</p>
-        <div id="conn-list"></div>
-        <div class="settings" id="conn-ask-row" hidden><label><input type="checkbox" id="set-claude-ask"> <span id="conn-ask-text">Ask about sending a workout to Claude when it is finished</span></label></div>
-        <div id="conn-plan-row" hidden>
-          <h3 class="lab" id="h-claude-plan">Claude and your plan</h3>
-          <p class="note" id="claude-plan-what">What Claude does with your plan after you send it a finished workout.</p>
-          <div class="seg" role="radiogroup" aria-labelledby="h-claude-plan" id="claude-plan"></div>
-          <div class="plan-modes" id="claude-plan-note" role="status"></div>
+        <div class="conn-group" id="conn-ai">
+          <h3 class="lab conn-sub" id="h-ai-app">Your AI app</h3>
+          <div class="seg" role="radiogroup" aria-labelledby="h-ai-app" id="ai-app"></div>
+          <p class="note" id="conn-ai-state" hidden></p>
+        </div>
+        <div class="conn-group">
+          <h3 class="lab conn-sub" id="h-conn-list">Connected</h3>
+          <div id="conn-list"></div>
+          <p class="note">AI apps you allowed to read your data, change your plan and log your food. Disconnecting removes access right away.</p>
+        </div>
+        <div class="conn-group" id="conn-after" hidden>
+          <h3 class="lab conn-sub" id="h-conn-after">After a workout</h3>
+          <div class="settings" id="conn-ask-row" hidden><label><input type="checkbox" id="set-claude-ask"> <span id="conn-ask-text">Ask to send it to Claude</span></label></div>
+          <div id="conn-plan-row" hidden>
+            <p class="note" id="claude-plan-what">What Claude does with your plan after you send it a finished workout.</p>
+            <div class="seg" role="radiogroup" aria-labelledby="claude-plan-what" id="claude-plan"></div>
+            <div class="plan-modes" id="claude-plan-note" role="status"></div>
+          </div>
+        </div>
+        <div class="conn-group">
+          <h3 class="lab conn-sub" id="h-conn-add">Connect an AI</h3>
+          <p class="note" id="conn-how">Add this address in Claude as a custom connector, then Allow.</p>
+          <div class="foot-row"><input type="text" id="conn-url" class="conn-url" readonly aria-label="Connector address"><button class="skew small" type="button" id="conn-copy"><span>Copy</span></button></div>
+          <a class="link conn-steps" id="conn-steps" href="connect.html">Step by step</a>
         </div>
         <span id="conn-state" class="note" aria-live="polite"></span>
       </section>
@@ -2650,7 +2677,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   [$('#mark'), $('#mark2')].forEach((m) => m.addEventListener('click', () => { setView('home'); window.scrollTo({ top: 0 }); }));
   // ---- Home: the logo, how many people use Yes Coach!, and what changed lately (newest first)
   const CHANGELOG = [
-    ['19 Dec 2026', "ChatGPT or Claude", ["Choose the AI you use under More, Connected AI apps: Claude or ChatGPT. The buttons and the connect steps name the AI you chose.", "On Home, Connect your AI asks which one, opens its connector page and copies the address."]],
+    ['19 Dec 2026', "ChatGPT or Claude", ["Choose the AI you use under More, Connected AI apps: Claude or ChatGPT. The buttons and the connect steps name the AI you chose.", "On Home, Connect your AI asks which one, opens its connector page and copies the address.", "Connected AI apps is in four parts now: your AI, what is connected (the one in use is marked), after a workout, and how to connect another."]],
     ['14 Dec 2026', "Finish without a question", ["When every set is done, Finish ends the workout straight away. If sets are still open, it asks first. Keep going takes you back."]],
     ['14 Dec 2026', "Missed workouts and long breaks", ["If a planned workout was missed, Train offers Move or Skip for it. After a long break, it offers Review schedule."]],
     ['14 Dec 2026', "Clearer start", ["The start page now lists what the three questions ask, and the sign-up button reads Create an account to start training."]],
@@ -2829,6 +2856,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const aiApp = () => AI_APPS[aiChosen() || 'claude'];
   // a sentence written for Claude, said for the chosen app (the dictionaries hold both versions)
   const aiSay = (t) => t.replace(/\bClaude\b/g, aiApp().name);
+  const aiKey = () => aiChosen() || 'claude';
+  // which of the two a connected app is, by the name it registered with (only for the In use tag and the line under the choice)
+  const aiKind = (g) => { const n = String(((g && g.client) || {}).name || ''); return /chatgpt|openai/i.test(n) ? 'chatgpt' : /claude|anthropic/i.test(n) ? 'claude' : ''; };
   const connectUrl = () => (window.YC_CONFIG && window.YC_CONFIG.supabaseUrl || '') + '/functions/v1/mcp';
   // yc:begin conn-state (the tests read this block; keep it free of page state)
   // What the page can tell about the connection from the answer to "which apps did this account allow". The list is read with the person's own
@@ -2939,8 +2969,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if ($('#ai-app')) paintAiPicker($('#ai-app'));
     $('#conn-how').textContent = app.how;
     $('#conn-steps').href = app.steps;
-    $('#conn-ask-text').textContent = aiSay('Ask about sending a workout to Claude when it is finished');
-    $('#h-claude-plan').textContent = aiSay('Claude and your plan');
+    $('#conn-ask-text').textContent = aiSay('Ask to send it to Claude');
+    // the chosen app is not among the connected ones while the other one is: say so under the choice (an empty list says it already)
+    const kinds = CONN.apps.map(aiKind);
+    const missing = CONN.avail && !kinds.includes(aiKey()) && kinds.some((k) => k && k !== aiKey());
+    $('#conn-ai-state').hidden = !missing;
+    if (missing) $('#conn-ai-state').textContent = aiSay('Claude is not connected yet.');
     $('#claude-plan-what').textContent = aiSay('What Claude does with your plan after you send it a finished workout.');
     paintClaudePlan();
   };
@@ -13000,8 +13034,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const box = $('#conn-list');
     if (!c.avail) {
       // the list could not be read: say why and offer the one step that fits, without the settings that need the list
+      $('#conn-after').hidden = true;
       $('#conn-ask-row').hidden = true;
       $('#conn-plan-row').hidden = true;
+      $('#conn-ai-state').hidden = true;
       const [msg, label, act] = {
         signin: ['Your sign-in was not accepted. Sign in again to see your connections.', 'Sign in', () => { if (window.YC_REAUTH) window.YC_REAUTH(); else { paintConn(); paintHomeConn(); } }],
         denied: ['Your account was not allowed to load its connections.', 'Try again', () => { $('#conn-state').textContent = ''; paintConn(); paintHomeConn(); }],
@@ -13014,6 +13050,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       box.replaceChildren(h('p', 'note', msg), fr);
       return;
     }
+    $('#conn-after').hidden = !c.apps.length;
     $('#conn-ask-row').hidden = !c.apps.length;
     $('#conn-plan-row').hidden = !c.apps.length;
     $('#set-claude-ask').checked = askClaudeOn();
@@ -13041,25 +13078,28 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       list.sort((x, y) => String(y.granted_at || '').localeCompare(String(x.granted_at || ''))); // the newest first
       const name = (list[0].client || {}).name || 'An app';
       const many = list.length > 1;
-      const row = h('div', 'foot-row');
-      const dis = h('button', 'skew small', null); dis.type = 'button'; dis.append(h('span', '', 'Disconnect'));
-      dis.setAttribute('aria-label', 'Disconnect ' + name);
+      const row = h('div', 'conn-row');
+      const dis = plainBtn('textbtn', 'Disconnect', 'Disconnect ' + name);
       const done = (msg) => { $('#conn-state').textContent = msg; paintConn(); paintHomeConn(); };
       dis.onclick = async () => {
         dis.disabled = true; $('#conn-state').textContent = '';
         if (await revoke(list)) done(''); else { dis.disabled = false; $('#conn-state').textContent = 'That did not go through. Try again.'; }
       };
-      row.append(h('span', 'note conn-name', name + (many ? ' · ' + plural(list.length, 'connection') : '')));
+      const who = h('div', 'conn-who');
+      who.append(h('b', '', name));
+      if (aiKind(list[0]) === aiKey()) who.append(h('span', 'conn-tag', 'In use'));
+      if (many) who.append(h('span', 'note', plural(list.length, 'connection')));
+      const acts = h('div', 'conn-acts');
+      row.append(who, acts);
       if (many) {
-        const old = btn('skew small pop', 'Remove ' + (list.length - 1) + ' old');
-        old.setAttribute('aria-label', 'Remove the ' + (list.length - 1) + ' older connections of ' + name + ' and keep the newest');
+        const old = plainBtn('textbtn', 'Remove ' + (list.length - 1) + ' old', 'Remove the ' + (list.length - 1) + ' older connections of ' + name + ' and keep the newest');
         old.onclick = async () => {
           old.disabled = true; dis.disabled = true; $('#conn-state').textContent = '';
           if (await revoke(list.slice(1))) done(plural(list.length - 1, 'old connection') + ' removed. The newest stays.'); else { old.disabled = false; dis.disabled = false; $('#conn-state').textContent = 'That did not go through. Try again.'; }
         };
-        row.append(old);
+        acts.append(old);
       }
-      row.append(dis);
+      acts.append(dis);
       return row;
     });
     if ([...groups.values()].some((l) => l.length > 1)) rows.push(h('p', 'note', 'Each time you connect an app again, it adds another connection. The newest is the one in use. You can remove the old ones.'));
