@@ -639,7 +639,7 @@
     $('#tab-feedback').hidden = false;
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
     refresh(true);
-    if (owner) { wrap.prepend(buildAdmin()); loadAdmin(); }
+    if (owner) { wrap.prepend(buildAdmin()); loadAdmin(); document.dispatchEvent(new Event('yc-owner')); }
   };
   // the app calls this when the tab is opened; before the tab is built there is nothing to refresh
   window.YC_FEEDBACK = { show: () => { if ($('#tk-sum')) refresh(); }, compose: (kind, ttl) => { if (composeNow) composeNow(kind, ttl); } };

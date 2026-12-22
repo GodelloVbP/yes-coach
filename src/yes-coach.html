@@ -52,6 +52,9 @@
 * { box-sizing: border-box; }
 html, body { overscroll-behavior: none; } /* pulling down at the top must not reload the page and lose what you typed, and the page and its sticky bars do not bounce past either end */
 [hidden] { display: none !important; }
+/* two quick taps do not zoom in (two fingers still do), unless this device chose it under Accessibility. On every element, because a list that scrolls does not
+   take it over from the page; without any weight, so a rule for one element (a drag handle) wins */
+:where(html:not(.tap-zoom), html:not(.tap-zoom) *) { touch-action: manipulation; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: var(--t2); line-height: 1.45; overflow-x: clip; }
 h1, h2, h3, p { margin: 0; }
 /* a block: one function or option on a page. Blocks take turns between two tints (data-tone, set by toneBlocks) */
@@ -224,6 +227,8 @@ html.big-text .more-list .p-caret { grid-area: 1 / 3; justify-self: end; }
 .set-opt input[type="checkbox"] { width: 1.375rem; height: 1.375rem; margin: 0.125rem 0 0; accent-color: var(--ink); }
 .set-opt b { display: block; font-weight: 700; }
 .set-opt .note { display: block; margin-top: 0.125rem; }
+#try-new { margin: 1rem 1rem 0; }
+#try-new .note { margin-top: 0.875rem; }
 .set-plates { display: flex; flex-direction: column; gap: 0.75rem; border-top: 1px solid var(--line); padding-top: 0.75rem; }
 .set-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 700; }
 .set-plates fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -2195,6 +2200,10 @@ html.big-text.look2 .more-list .p-caret { grid-area: 1 / 4; }
   <div class="view" id="v-feedback" hidden></div>
 
   <div class="view" id="v-settings" hidden>
+    <div class="blk" id="try-new" hidden>
+      <button class="skew pop" type="button" id="try-new-go"><span>Try the new menus and look</span></button>
+      <p class="note">Only your account sees this button. The way back is under Appearance.</p>
+    </div>
     <div class="set-wrap in">
       <section aria-labelledby="h-me">
         <h2 id="h-me">About you</h2>
@@ -2215,6 +2224,12 @@ html.big-text.look2 .more-list .p-caret { grid-area: 1 / 4; }
           <h3 class="lab set-sub">Menus</h3>
           <div id="menu-row"></div>
           <p class="note">Old brings back the menus from before 22 December. Saved on this device only.</p>
+        </div>
+      </section>
+      <section aria-labelledby="h-access" id="access">
+        <h2 id="h-access">Accessibility</h2>
+        <div class="set-opts">
+          <label class="set-opt"><input type="checkbox" id="set-tapzoom"><span><b>Double-tap to zoom</b><span class="note">Off: two quick taps do not zoom in. Two fingers always zoom. Saved on this device only.</span></span></label>
         </div>
       </section>
       <section aria-labelledby="h-lang" id="lang" hidden>
@@ -2979,6 +2994,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const CHANGELOG = [
     ...((M2 || !MENU_TRY) && MENU_CFG.newMenu && MENU_CFG.newLook !== false ? [['22 Dec 2026', "A new look", ["Train opens with today's workout on a blue card, with one big Start button.", "Buttons, filters and switches all have the slanted shape of the logo. Every page under More has an icon.", "Plan shows your seven days on one row, and sets and reps in a column.", "A page slides in when you open it and out when you go back. If your phone is set to less motion, it does not.", "Prefer the old look? More, Appearance, Look."]]] : []),
     ...((M2 || !MENU_TRY) && MENU_CFG.newMenu ? [['22 Dec 2026', "Back works, and simpler menus", ["Your phone's Back button closes what you opened last, then goes to Train. Only from Train does it leave the app. An open workout stays open.", "Each tab remembers where you were. Tap the tab you are on to go to the top. A reload stays on the same page.", "Five tabs instead of six: Feedback is under More. More is a list now, and shows what is set.", "Show calories is on the Food page, under Daily targets.", "The … menu of an exercise is in three groups. Measure switches between kg, minutes and pin.", "Prefer the old menus? More, Appearance, Menus."]]] : []),
+    ['22 Dec 2026', "No more zooming by accident", ["Two quick taps no longer zoom in. Two fingers still do.", "Want it back? More, Accessibility, Double-tap to zoom."]],
     ['19 Dec 2026', "ChatGPT or Claude", ["Choose the AI you use under More, Connected AI apps: Claude or ChatGPT. The buttons and the connect steps name the AI you chose.", "On Home, Connect your AI asks which one, opens its connector page and copies the address.", "Connected AI apps is in four parts now: your AI, what is connected (the one in use is marked), after a workout, and how to connect another."]],
     ['14 Dec 2026', "Finish without a question", ["When every set is done, Finish ends the workout straight away. If sets are still open, it asks first. Keep going takes you back."]],
     ['14 Dec 2026', "Missed workouts and long breaks", ["If a planned workout was missed, Train offers Move or Skip for it. After a long break, it offers Review schedule."]],
@@ -12896,7 +12912,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // More: the Settings sections regrouped, plus rows for the pages that have no tab
   const MORE_GROUPS = [
     ['Account', ['h-acct']],
-    ['Preferences', ['h-me', 'h-look', 'h-lang', 'h-pref', 'h-food-set']],
+    ['Preferences', ['h-me', 'h-look', 'h-access', 'h-lang', 'h-pref', 'h-food-set']],
     ['Library', ['#more-exercises']],
     ['Your data', ['h-imp', 'h-ex', 'h-bk', 'h-conn', 'h-strava']],
     ['Help', ['#more-feedback', '#more-news', '#more-privacy']],
@@ -12948,6 +12964,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     me: { label: 'About you', secs: ['h-me'] },
     lang: { label: 'Languages', secs: ['h-lang'], val: () => { const I = window.YC_I18N; const l = I && I.langs.find((x) => x.code === I.current()); return l ? l.name : ''; } },
     look: { label: 'Appearance', secs: ['h-look'], val: () => (THEMES.find((x) => x[0] === themeNow()) || ['', ''])[1] },
+    access: { label: 'Accessibility', secs: ['h-access'] },
     apps: { label: () => ($('#strava-sec').hidden ? 'Connected AI apps' : 'Connected apps'), secs: ['h-conn', 'h-strava'], val: () => [...new Set(CONN.apps.map((g) => g.client && g.client.name).filter(Boolean))].join(', ') },
     import: { label: 'Import', secs: ['h-imp'] },
     backup: { label: 'Export and backup', secs: ['h-ex', 'h-bk'] },
@@ -12956,7 +12973,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     news: { label: "What's new", view: 'news' },
     privacy: { label: 'Privacy', href: 'privacy.html' },
   };
-  const PAGE_LIST = [['', ['account']], ['Training', ['exercises', 'logging']], ['You', ['me', 'lang', 'look']], ['Your data', ['apps', 'import', 'backup']], ['Help', ['feedback', 'news', 'privacy']]];
+  const PAGE_LIST = [['', ['account']], ['Training', ['exercises', 'logging']], ['You', ['me', 'lang', 'look', 'access']], ['Your data', ['apps', 'import', 'backup']], ['Help', ['feedback', 'news', 'privacy']]];
   // one icon per row in the line style of the bottom bar (24 x 24, stroke 2)
   const PAGE_ICON = {
     account: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/>',
@@ -12965,6 +12982,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     me: '<rect x="3" y="5" width="18" height="14"/><circle cx="8.5" cy="10.5" r="1.75"/><path d="M5.75 15.5c.5-1.75 5-1.75 5.5 0M14.5 10H18M14.5 14H18"/>',
     lang: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3.5 3.5 14.5 0 18M12 3c-3.5 3.5-3.5 14.5 0 18"/>',
     look: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 010 18z" fill="currentColor"/>',
+    access: '<circle cx="12" cy="4.5" r="1.75"/><path d="M4.5 8.5L10 10v4.5L8 21M19.5 8.5L14 10v4.5l2 6.5M10 10h4"/>',
     apps: '<path d="M9 15l6-6M10.5 6.5l2-2a4.25 4.25 0 016 6l-2 2M13.5 17.5l-2 2a4.25 4.25 0 01-6-6l2-2"/>',
     import: '<path d="M12 3v11M7.5 10l4.5 4.5 4.5-4.5M4 16v4h16v-4"/>',
     backup: '<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M4 16v4h16v-4"/>',
@@ -13634,14 +13652,22 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const paintTheme = () => {
     $('#look-row').replaceChildren(radioTabs('Appearance', THEMES, themeNow(), (k) => { local.set('yc-theme', k === 'auto' ? null : k); applyTheme(k); paintTheme(); }));
   };
+  // two quick taps zoom in only where this device asked for it (the rule itself is in the styles, on html without .tap-zoom)
+  const applyTapZoom = () => { document.documentElement.classList.toggle('tap-zoom', local.get('yc-tapzoom') === true); };
+  applyTapZoom();
+  $('#set-tapzoom').checked = local.get('yc-tapzoom') === true;
+  $('#set-tapzoom').addEventListener('change', (e) => { local.set('yc-tapzoom', e.target.checked || null); applyTapZoom(); });
   // the way back to the old menus: the page reloads with the other set, nothing is lost (unsaved sets are kept on the device)
   const useMenus = (k, page) => {
     local.set('yc-menu', k);
     try { history.replaceState(null, '', location.pathname + location.search + '#' + page); } catch (e) { /* sandboxed preview */ }
     location.reload();
   };
-  // newMenu: 'try': five taps in a row on the line under Appearance turn the new menus and look on, on this device
+  // newMenu: 'try': the owner has a button on top of More that turns the new menus and look on, on this device (tickets.js says who the owner is).
+  // Five taps in a row on the line under Appearance do the same on any device.
   if (MENU_TRY && MENU_CFG.menuSwitch && !MENU_PICK) {
+    document.addEventListener('yc-owner', () => { $('#try-new').hidden = false; });
+    $('#try-new-go').addEventListener('click', () => useMenus('new', 'settings/look'));
     let taps = 0, last = 0;
     $('#look-note').addEventListener('click', () => {
       taps = Date.now() - last < 1000 ? taps + 1 : 1;

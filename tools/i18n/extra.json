@@ -14369,5 +14369,61 @@
   "de": "Lieber der alte Stil? Mehr, Darstellung, Stil.",
   "fr": "Tu préfères l’ancien style ? Plus, Apparence, Style.",
   "it": "Preferisci il vecchio stile? Altro, Aspetto, Stile."
+ },
+ "Accessibility": {
+  "nl": "Toegankelijkheid",
+  "es": "Accesibilidad",
+  "de": "Bedienungshilfen",
+  "fr": "Accessibilité",
+  "it": "Accessibilità"
+ },
+ "Double-tap to zoom": {
+  "nl": "Dubbeltikken om te zoomen",
+  "es": "Tocar dos veces para ampliar",
+  "de": "Doppeltippen zum Zoomen",
+  "fr": "Toucher deux fois pour zoomer",
+  "it": "Tocca due volte per ingrandire"
+ },
+ "Off: two quick taps do not zoom in. Two fingers always zoom. Saved on this device only.": {
+  "nl": "Uit: twee snelle tikken zoomen niet in. Met twee vingers zoomen kan altijd. Alleen op dit apparaat bewaard.",
+  "es": "Desactivado: dos toques rápidos no amplían. Con dos dedos siempre puedes ampliar. Se guarda solo en este dispositivo.",
+  "de": "Aus: Zweimal schnell tippen zoomt nicht. Mit zwei Fingern geht es immer. Nur auf diesem Gerät gespeichert.",
+  "fr": "Désactivé : deux appuis rapides ne zooment pas. Avec deux doigts, tu peux toujours zoomer. Enregistré sur cet appareil seulement.",
+  "it": "Disattivato: due tocchi rapidi non ingrandiscono. Con due dita puoi sempre ingrandire. Salvato solo su questo dispositivo."
+ },
+ "Try the new menus and look": {
+  "nl": "Probeer de nieuwe menu’s en stijl",
+  "es": "Probar los menús y el estilo nuevos",
+  "de": "Neue Menüs und neuen Stil testen",
+  "fr": "Essayer les nouveaux menus et le style",
+  "it": "Prova i nuovi menu e lo stile"
+ },
+ "Only your account sees this button. The way back is under Appearance.": {
+  "nl": "Alleen jouw account ziet deze knop. Teruggaan kan onder Weergave.",
+  "es": "Solo tu cuenta ve este botón. Para volver, ve a Apariencia.",
+  "de": "Nur dein Konto sieht diesen Button. Zurück geht es unter Darstellung.",
+  "fr": "Seul ton compte voit ce bouton. Pour revenir en arrière, va dans Apparence.",
+  "it": "Solo il tuo account vede questo pulsante. Per tornare indietro vai in Aspetto."
+ },
+ "No more zooming by accident": {
+  "nl": "Niet meer per ongeluk inzoomen",
+  "es": "Se acabó ampliar sin querer",
+  "de": "Kein versehentliches Zoomen mehr",
+  "fr": "Fini le zoom par accident",
+  "it": "Niente più zoom per sbaglio"
+ },
+ "Two quick taps no longer zoom in. Two fingers still do.": {
+  "nl": "Twee snelle tikken zoomen niet meer in. Met twee vingers kan het nog wel.",
+  "es": "Dos toques rápidos ya no amplían. Con dos dedos sí.",
+  "de": "Zweimal schnell tippen zoomt nicht mehr. Mit zwei Fingern geht es weiterhin.",
+  "fr": "Deux appuis rapides ne zooment plus. Avec deux doigts, si.",
+  "it": "Due tocchi rapidi non ingrandiscono più. Con due dita sì."
+ },
+ "Want it back? More, Accessibility, Double-tap to zoom.": {
+  "nl": "Wil je het terug? Meer, Toegankelijkheid, Dubbeltikken om te zoomen.",
+  "es": "¿Lo quieres de vuelta? Más, Accesibilidad, Tocar dos veces para ampliar.",
+  "de": "Willst du es zurück? Mehr, Bedienungshilfen, Doppeltippen zum Zoomen.",
+  "fr": "Tu veux le retrouver ? Plus, Accessibilité, Toucher deux fois pour zoomer.",
+  "it": "Lo rivuoi? Altro, Accessibilità, Tocca due volte per ingrandire."
  }
 }
