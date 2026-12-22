@@ -135,3 +135,13 @@ Helpers each file should use (found by pattern, so look at the file; "browse()" 
 - tryfirst (181 lines): browse(), seed_root, seed_exercise, item + seed_template, doc / root_data / docs_under
 - units (70 lines): browse(), session_ok, no_outside_requests, seed_root, seed_exercise, item + seed_template, seed_session + work_set, seed_food, TODAY / days_ago / WEEKDAY / weekday_in
 - videos (104 lines): browse(), session_ok, no_outside_requests, seed_root, seed_exercise, item + seed_template, tick / log_set, TODAY / days_ago / WEEKDAY / weekday_in
+
+## The week and the plan, in both looks
+
+The new look (what the tests run on) has the week on Plan, and a page of its own for every part of Plan. The old look (`YC_LOOK=old`) has the week on Train and all of Plan on one page. `LOOK2` says which one a run is about. These helpers do the same thing in both:
+
+- `on_week(page)`: go to the page with the week. `day_bar(page, date)`: the bar of a date. `day_open(page, date)`: open it, gives back what is inside.
+- `day_replace(page, date, name)`, `day_add(page, date, name)`, `day_move(page, date, to)`: change one day, with the menu.
+- `week_names(page)`: `{date: the names planned on it}` of the week on screen.
+- `swap_today(page, name)`: another workout for today, on Train.
+- `plan_page(page, which=None)`: Plan, or its page `'days'`, `'workouts'` or `'check'`. `plan_workout(page, name)`: a workout with its exercises.

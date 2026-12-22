@@ -14782,5 +14782,614 @@
   "de": "Sollen die zwei tauschen? Mehr, Eintragen, Wenn du ein Training ersetzt.",
   "fr": "Tu veux qu’elles s’échangent ? Plus, Enregistrement, Quand tu remplaces une séance.",
   "it": "Vuoi che si scambino? Altro, Registrazione, Quando sostituisci un allenamento."
+ },
+ "Yesterday": {
+  "nl": "Gisteren",
+  "es": "Ayer",
+  "de": "Gestern",
+  "fr": "Hier",
+  "it": "Ieri"
+ },
+ "{0} is on today.": {
+  "nl": "{0} staat op vandaag.",
+  "es": "{0} está puesto para hoy.",
+  "de": "{0} ist heute dran.",
+  "fr": "{0} est prévu aujourd’hui.",
+  "it": "{0} è per oggi."
+ },
+ "No plan yet": {
+  "nl": "Nog geen schema",
+  "es": "Aún no hay plan",
+  "de": "Noch kein Plan",
+  "fr": "Pas encore de plan",
+  "it": "Ancora nessun piano"
+ },
+ "Three questions and you have one.": {
+  "nl": "Drie vragen en je hebt er een.",
+  "es": "Tres preguntas y ya lo tienes.",
+  "de": "Drei Fragen und du hast einen.",
+  "fr": "Trois questions et tu en as un.",
+  "it": "Tre domande e ne hai uno."
+ },
+ "Make my own": {
+  "nl": "Zelf maken",
+  "es": "Hacer el mío",
+  "de": "Selbst machen",
+  "fr": "Créer le mien",
+  "it": "Crea il mio"
+ },
+ "Another workout": {
+  "nl": "Andere training",
+  "es": "Otro entrenamiento",
+  "de": "Anderes Training",
+  "fr": "Autre séance",
+  "it": "Altro allenamento"
+ },
+ "Train anyway": {
+  "nl": "Toch trainen",
+  "es": "Entrenar igual",
+  "de": "Trotzdem trainieren",
+  "fr": "S’entraîner quand même",
+  "it": "Allenati lo stesso"
+ },
+ "Train today": {
+  "nl": "Vandaag trainen",
+  "es": "Entrenar hoy",
+  "de": "Heute trainieren",
+  "fr": "S’entraîner aujourd’hui",
+  "it": "Allenati oggi"
+ },
+ "Easier week: half the sets.": {
+  "nl": "Rustigere week: de helft van de sets.",
+  "es": "Semana más suave: la mitad de las series.",
+  "de": "Leichtere Woche: halb so viele Sätze.",
+  "fr": "Semaine allégée : moitié moins de séries.",
+  "it": "Settimana più leggera: metà delle serie."
+ },
+ "Change exercises": {
+  "nl": "Oefeningen aanpassen",
+  "es": "Cambiar ejercicios",
+  "de": "Übungen ändern",
+  "fr": "Modifier les exercices",
+  "it": "Cambia esercizi"
+ },
+ "{0} down": {
+  "nl": "{0} omlaag",
+  "es": "Bajar {0}",
+  "de": "{0} runter",
+  "fr": "Baisser {0}",
+  "it": "Abbassa {0}"
+ },
+ "{0} up": {
+  "nl": "{0} omhoog",
+  "es": "Subir {0}",
+  "de": "{0} hoch",
+  "fr": "Augmenter {0}",
+  "it": "Alza {0}"
+ },
+ "Auto": {
+  "nl": "Auto",
+  "es": "Auto",
+  "de": "Auto",
+  "fr": "Auto",
+  "it": "Auto"
+ },
+ "Move": {
+  "nl": "Verplaatsen",
+  "es": "Mover",
+  "de": "Verschieben",
+  "fr": "Déplacer",
+  "it": "Sposta"
+ },
+ "Rest {0}": {
+  "nl": "Rust {0}",
+  "es": "Descanso {0}",
+  "de": "Pause {0}",
+  "fr": "Repos {0}",
+  "it": "Recupero {0}"
+ },
+ "More for this exercise": {
+  "nl": "Meer voor deze oefening",
+  "es": "Más para este ejercicio",
+  "de": "Mehr zu dieser Übung",
+  "fr": "Plus pour cet exercice",
+  "it": "Altro per questo esercizio"
+ },
+ "Delete this workout": {
+  "nl": "Deze training verwijderen",
+  "es": "Eliminar este entrenamiento",
+  "de": "Dieses Training löschen",
+  "fr": "Supprimer cette séance",
+  "it": "Elimina questo allenamento"
+ },
+ "Filled is done. Outlined is planned.": {
+  "nl": "Gevuld is gedaan. Omlijnd is gepland.",
+  "es": "Relleno: hecho. Con borde: planeado.",
+  "de": "Gefüllt ist erledigt. Umrandet ist geplant.",
+  "fr": "Plein : fait. Contour : prévu.",
+  "it": "Pieno: fatto. Con bordo: previsto."
+ },
+ "This week": {
+  "nl": "Deze week",
+  "es": "Esta semana",
+  "de": "Diese Woche",
+  "fr": "Cette semaine",
+  "it": "Questa settimana"
+ },
+ "Last week": {
+  "nl": "Vorige week",
+  "es": "La semana pasada",
+  "de": "Letzte Woche",
+  "fr": "La semaine dernière",
+  "it": "La settimana scorsa"
+ },
+ "Next week": {
+  "nl": "Volgende week",
+  "es": "La próxima semana",
+  "de": "Nächste Woche",
+  "fr": "La semaine prochaine",
+  "it": "La prossima settimana"
+ },
+ "Week or month": {
+  "nl": "Week of maand",
+  "es": "Semana o mes",
+  "de": "Woche oder Monat",
+  "fr": "Semaine ou mois",
+  "it": "Settimana o mese"
+ },
+ "Week": {
+  "nl": "Week",
+  "es": "Semana",
+  "de": "Woche",
+  "fr": "Semaine",
+  "it": "Settimana"
+ },
+ "Month": {
+  "nl": "Maand",
+  "es": "Mes",
+  "de": "Monat",
+  "fr": "Mois",
+  "it": "Mese"
+ },
+ "Started": {
+  "nl": "Begonnen",
+  "es": "Empezado",
+  "de": "Begonnen",
+  "fr": "Commencé",
+  "it": "Iniziato"
+ },
+ "Missed": {
+  "nl": "Gemist",
+  "es": "Perdido",
+  "de": "Verpasst",
+  "fr": "Manqué",
+  "it": "Saltato"
+ },
+ "Log this workout": {
+  "nl": "Deze training loggen",
+  "es": "Registrar este entrenamiento",
+  "de": "Dieses Training eintragen",
+  "fr": "Noter cette séance",
+  "it": "Registra questo allenamento"
+ },
+ "Replace {0}": {
+  "nl": "{0} vervangen",
+  "es": "Reemplazar {0}",
+  "de": "{0} ersetzen",
+  "fr": "Remplacer {0}",
+  "it": "Sostituisci {0}"
+ },
+ "Exercise changes count for every {0}.": {
+  "nl": "Oefeningen aanpassen geldt voor elke {0}.",
+  "es": "Los cambios de ejercicios valen para cada {0}.",
+  "de": "Änderungen an Übungen gelten für jedes {0}.",
+  "fr": "Les changements d’exercices valent pour chaque {0}.",
+  "it": "Le modifiche agli esercizi valgono per ogni {0}."
+ },
+ "{0} is on {1} now.": {
+  "nl": "{0} staat nu op {1}.",
+  "es": "{0} pasa al {1}.",
+  "de": "{0} ist jetzt am {1}.",
+  "fr": "{0} passe au {1}.",
+  "it": "{0} passa a {1}."
+ },
+ "No {0} this time.": {
+  "nl": "Deze keer geen {0}.",
+  "es": "Esta vez no hay {0}.",
+  "de": "Diesmal kein {0}.",
+  "fr": "Pas de {0} cette fois.",
+  "it": "Niente {0} stavolta."
+ },
+ "What did you do on {0}?": {
+  "nl": "Wat deed je op {0}?",
+  "es": "¿Qué hiciste el {0}?",
+  "de": "Was hast du am {0} gemacht?",
+  "fr": "Qu’as-tu fait le {0} ?",
+  "it": "Cosa hai fatto {0}?"
+ },
+ "Train on {0}": {
+  "nl": "Trainen op {0}",
+  "es": "Entrenar el {0}",
+  "de": "Trainieren am {0}",
+  "fr": "S’entraîner le {0}",
+  "it": "Allenati {0}"
+ },
+ "Chest and back right after each other: {0} and {1}.": {
+  "nl": "Borst en rug direct na elkaar: {0} en {1}.",
+  "es": "Pecho y espalda seguidos: {0} y {1}.",
+  "de": "Brust und Rücken direkt nacheinander: {0} und {1}.",
+  "fr": "Pectoraux et dos à la suite : {0} et {1}.",
+  "it": "Petto e schiena di seguito: {0} e {1}."
+ },
+ "Chest and shoulders two days in a row: {0} and {1}.": {
+  "nl": "Borst en schouders twee dagen op rij: {0} en {1}.",
+  "es": "Pecho y hombros dos días seguidos: {0} y {1}.",
+  "de": "Brust und Schultern zwei Tage in Folge: {0} und {1}.",
+  "fr": "Pectoraux et épaules deux jours de suite : {0} et {1}.",
+  "it": "Petto e spalle due giorni di fila: {0} e {1}."
+ },
+ "Back two days in a row: {0} and {1}.": {
+  "nl": "Rug twee dagen op rij: {0} en {1}.",
+  "es": "Espalda dos días seguidos: {0} y {1}.",
+  "de": "Rücken zwei Tage in Folge: {0} und {1}.",
+  "fr": "Dos deux jours de suite : {0} et {1}.",
+  "it": "Schiena due giorni di fila: {0} e {1}."
+ },
+ "Legs two days in a row: {0} and {1}.": {
+  "nl": "Benen twee dagen op rij: {0} en {1}.",
+  "es": "Piernas dos días seguidos: {0} y {1}.",
+  "de": "Beine zwei Tage in Folge: {0} und {1}.",
+  "fr": "Jambes deux jours de suite : {0} et {1}.",
+  "it": "Gambe due giorni di fila: {0} e {1}."
+ },
+ "A rest day in between works better.": {
+  "nl": "Een rustdag ertussen werkt beter.",
+  "es": "Va mejor con un día de descanso en medio.",
+  "de": "Ein Ruhetag dazwischen ist besser.",
+  "fr": "Un jour de repos entre les deux, c’est mieux.",
+  "it": "Meglio un giorno di riposo in mezzo."
+ },
+ "Hide this notice": {
+  "nl": "Verberg deze melding",
+  "es": "Ocultar este aviso",
+  "de": "Hinweis ausblenden",
+  "fr": "Masquer ce message",
+  "it": "Nascondi questo avviso"
+ },
+ "All good": {
+  "nl": "Alles goed",
+  "es": "Todo bien",
+  "de": "Alles gut",
+  "fr": "Tout va bien",
+  "it": "Tutto a posto"
+ },
+ "None yet": {
+  "nl": "Nog geen",
+  "es": "Ninguno aún",
+  "de": "Noch keine",
+  "fr": "Aucun pour l’instant",
+  "it": "Ancora nessuno"
+ },
+ "Change it with AI": {
+  "nl": "Aanpassen met AI",
+  "es": "Cambiarlo con IA",
+  "de": "Mit KI ändern",
+  "fr": "Le modifier avec l’IA",
+  "it": "Cambialo con l’IA"
+ },
+ "Which days?": {
+  "nl": "Welke dagen?",
+  "es": "¿Qué días?",
+  "de": "Welche Tage?",
+  "fr": "Quels jours ?",
+  "it": "Quali giorni?"
+ },
+ "Your workouts spread over these days, so they can land on different ones each week.": {
+  "nl": "Je trainingen verdelen zich over deze dagen, dus ze kunnen elke week op andere dagen vallen.",
+  "es": "Tus entrenamientos se reparten entre estos días, así que pueden caer en días distintos cada semana.",
+  "de": "Deine Trainings verteilen sich auf diese Tage und können jede Woche auf andere fallen.",
+  "fr": "Tes séances se répartissent sur ces jours et peuvent tomber sur d’autres jours chaque semaine.",
+  "it": "Gli allenamenti si dividono su questi giorni, quindi ogni settimana possono cadere in giorni diversi."
+ },
+ "That is more than the days you picked.": {
+  "nl": "Dat is meer dan de dagen die je koos.",
+  "es": "Son más que los días que elegiste.",
+  "de": "Das sind mehr als die gewählten Tage.",
+  "fr": "C’est plus que les jours choisis.",
+  "it": "Sono più dei giorni che hai scelto."
+ },
+ "Miss a day?": {
+  "nl": "Een dag gemist?",
+  "es": "¿Faltas un día?",
+  "de": "Einen Tag verpasst?",
+  "fr": "Un jour manqué ?",
+  "it": "Salti un giorno?"
+ },
+ "Do it next time": {
+  "nl": "Volgende keer doen",
+  "es": "Hacerlo la próxima vez",
+  "de": "Nächstes Mal machen",
+  "fr": "Le faire la fois suivante",
+  "it": "Farlo la volta dopo"
+ },
+ "Skip it": {
+  "nl": "Overslaan",
+  "es": "Omitirlo",
+  "de": "Auslassen",
+  "fr": "Le passer",
+  "it": "Saltarlo"
+ },
+ "Replace a day?": {
+  "nl": "Een dag vervangen?",
+  "es": "¿Cambias un día?",
+  "de": "Einen Tag ersetzen?",
+  "fr": "Remplacer un jour ?",
+  "it": "Sostituisci un giorno?"
+ },
+ "If you replace a day": {
+  "nl": "Als je een dag vervangt",
+  "es": "Si cambias un día",
+  "de": "Wenn du einen Tag ersetzt",
+  "fr": "Si tu remplaces un jour",
+  "it": "Se sostituisci un giorno"
+ },
+ "Here {0} replaces {1} on the first day.": {
+  "nl": "Hier vervangt {0} de eerste dag {1}.",
+  "es": "Aquí {0} sustituye a {1} el primer día.",
+  "de": "Hier ersetzt {0} am ersten Tag {1}.",
+  "fr": "Ici, {0} remplace {1} le premier jour.",
+  "it": "Qui {0} sostituisce {1} il primo giorno."
+ },
+ "Your days": {
+  "nl": "Jouw dagen",
+  "es": "Tus días",
+  "de": "Deine Tage",
+  "fr": "Tes jours",
+  "it": "I tuoi giorni"
+ },
+ "Your order": {
+  "nl": "Jouw volgorde",
+  "es": "Tu orden",
+  "de": "Deine Reihenfolge",
+  "fr": "Ton ordre",
+  "it": "Il tuo ordine"
+ },
+ "Name, colour and exercises": {
+  "nl": "Naam, kleur en oefeningen",
+  "es": "Nombre, color y ejercicios",
+  "de": "Name, Farbe und Übungen",
+  "fr": "Nom, couleur et exercices",
+  "it": "Nome, colore ed esercizi"
+ },
+ "Every {0}": {
+  "nl": "Elke {0}",
+  "es": "Cada {0}",
+  "de": "Jeden {0}",
+  "fr": "Chaque {0}",
+  "it": "Ogni {0}"
+ },
+ "Rest on this day": {
+  "nl": "Rust op deze dag",
+  "es": "Descansar este día",
+  "de": "An diesem Tag Pause",
+  "fr": "Repos ce jour-là",
+  "it": "Riposo in questo giorno"
+ },
+ "Rest on {0}.": {
+  "nl": "Rust op {0}.",
+  "es": "Descanso el {0}.",
+  "de": "Pause am {0}.",
+  "fr": "Repos le {0}.",
+  "it": "Riposo {0}."
+ },
+ "Another workout here": {
+  "nl": "Hier een andere training",
+  "es": "Otro entrenamiento aquí",
+  "de": "Hier ein anderes Training",
+  "fr": "Une autre séance ici",
+  "it": "Qui un altro allenamento"
+ },
+ "Instead of {0}": {
+  "nl": "In plaats van {0}",
+  "es": "En lugar de {0}",
+  "de": "Statt {0}",
+  "fr": "À la place de {0}",
+  "it": "Al posto di {0}"
+ },
+ "Move {0} up": {
+  "nl": "{0} omhoog",
+  "es": "Subir {0} de puesto",
+  "de": "{0} nach oben",
+  "fr": "Monter {0}",
+  "it": "Sposta {0} in su"
+ },
+ "Take it out": {
+  "nl": "Eruit halen",
+  "es": "Quitarlo",
+  "de": "Herausnehmen",
+  "fr": "L’enlever",
+  "it": "Toglilo"
+ },
+ "{0} is out of your order. You still find it under Workouts.": {
+  "nl": "{0} is uit je volgorde. Je vindt hem nog onder Trainingen.",
+  "es": "{0} ya no está en tu orden. Sigue en Entrenamientos.",
+  "de": "{0} ist aus deiner Reihenfolge. Du findest es weiter unter Trainings.",
+  "fr": "{0} n’est plus dans ton ordre. Tu la retrouves dans Séances.",
+  "it": "{0} è fuori dal tuo ordine. Lo trovi ancora in Allenamenti."
+ },
+ "Add a workout": {
+  "nl": "Training toevoegen",
+  "es": "Añadir un entrenamiento",
+  "de": "Training hinzufügen",
+  "fr": "Ajouter une séance",
+  "it": "Aggiungi un allenamento"
+ },
+ "In your phone": {
+  "nl": "In je telefoon",
+  "es": "En tu teléfono",
+  "de": "In deinem Handy",
+  "fr": "Dans ton téléphone",
+  "it": "Nel telefono"
+ },
+ "Not in your week": {
+  "nl": "Niet in je week",
+  "es": "Fuera de tu semana",
+  "de": "Nicht in deiner Woche",
+  "fr": "Hors de ta semaine",
+  "it": "Fuori dalla settimana"
+ },
+ "New workout": {
+  "nl": "Nieuwe training",
+  "es": "Nuevo entrenamiento",
+  "de": "Neues Training",
+  "fr": "Nouvelle séance",
+  "it": "Nuovo allenamento"
+ },
+ "Every muscle gets enough": {
+  "nl": "Elke spier krijgt genoeg",
+  "es": "Cada músculo recibe suficiente",
+  "de": "Jeder Muskel bekommt genug",
+  "fr": "Chaque muscle en a assez",
+  "it": "Ogni muscolo lavora abbastanza"
+ },
+ "{0}: {1} more sets a week": {
+  "nl": "{0}: {1} sets per week erbij",
+  "es": "{0}: {1} series más por semana",
+  "de": "{0}: {1} Sätze mehr pro Woche",
+  "fr": "{0} : {1} séries de plus par semaine",
+  "it": "{0}: {1} serie in più a settimana"
+ },
+ "Add {0} to {1}": {
+  "nl": "{0} toevoegen aan {1}",
+  "es": "Añadir {0} a {1}",
+  "de": "{0} zu {1} hinzufügen",
+  "fr": "Ajouter {0} à {1}",
+  "it": "Aggiungi {0} a {1}"
+ },
+ "{0} is in {1}.": {
+  "nl": "{0} zit in {1}.",
+  "es": "{0} está en {1}.",
+  "de": "{0} ist in {1}.",
+  "fr": "{0} est dans {1}.",
+  "it": "{0} è in {1}."
+ },
+ "Sets a week": {
+  "nl": "Sets per week",
+  "es": "Series por semana",
+  "de": "Sätze pro Woche",
+  "fr": "Séries par semaine",
+  "it": "Serie a settimana"
+ },
+ "of {0} to {1}": {
+  "nl": "van {0} tot {1}",
+  "es": "de {0} a {1}",
+  "de": "von {0} bis {1}",
+  "fr": "sur {0} à {1}",
+  "it": "di {0} a {1}"
+ },
+ "The box is the range to aim for.": {
+  "nl": "Het vak is waar je op mikt.",
+  "es": "El recuadro es el rango al que apuntar.",
+  "de": "Der Kasten ist der Bereich, den du anpeilst.",
+  "fr": "Le cadre est la zone à viser.",
+  "it": "Il riquadro è la fascia a cui puntare."
+ },
+ "Also": {
+  "nl": "Verder",
+  "es": "También",
+  "de": "Außerdem",
+  "fr": "Aussi",
+  "it": "Inoltre"
+ },
+ "Pink": {
+  "nl": "Roze",
+  "es": "Rosa",
+  "de": "Pink",
+  "fr": "Rose",
+  "it": "Rosa"
+ },
+ "Green": {
+  "nl": "Groen",
+  "es": "Verde",
+  "de": "Grün",
+  "fr": "Vert",
+  "it": "Verde"
+ },
+ "Teal": {
+  "nl": "Blauwgroen",
+  "es": "Turquesa",
+  "de": "Türkis",
+  "fr": "Turquoise",
+  "it": "Turchese"
+ },
+ "Purple": {
+  "nl": "Paars",
+  "es": "Morado",
+  "de": "Lila",
+  "fr": "Violet",
+  "it": "Viola"
+ },
+ "Brown": {
+  "nl": "Bruin",
+  "es": "Marrón",
+  "de": "Braun",
+  "fr": "Marron",
+  "it": "Marrone"
+ },
+ "Red": {
+  "nl": "Rood",
+  "es": "Rojo",
+  "de": "Rot",
+  "fr": "Rouge",
+  "it": "Rosso"
+ },
+ "Blue": {
+  "nl": "Blauw",
+  "es": "Azul",
+  "de": "Blau",
+  "fr": "Bleu",
+  "it": "Blu"
+ },
+ "Grey": {
+  "nl": "Grijs",
+  "es": "Gris",
+  "de": "Grau",
+  "fr": "Gris",
+  "it": "Grigio"
+ },
+ "Colour": {
+  "nl": "Kleur",
+  "es": "Color",
+  "de": "Farbe",
+  "fr": "Couleur",
+  "it": "Colore"
+ },
+ "{0} workout a week": {
+  "nl": "{0} training per week",
+  "es": "{0} entrenamiento por semana",
+  "de": "{0} Training pro Woche",
+  "fr": "{0} séance par semaine",
+  "it": "{0} allenamento a settimana"
+ },
+ "{0} workouts a week": {
+  "nl": "{0} trainingen per week",
+  "es": "{0} entrenamientos por semana",
+  "de": "{0} Trainings pro Woche",
+  "fr": "{0} séances par semaine",
+  "it": "{0} allenamenti a settimana"
+ },
+ "{0} minutes": {
+  "nl": "{0} minuten",
+  "es": "{0} minutos",
+  "de": "{0} Minuten",
+  "fr": "{0} minutes",
+  "it": "{0} minuti"
+ },
+ "{0} minute": {
+  "nl": "{0} minuut",
+  "es": "{0} minuto",
+  "de": "{0} Minute",
+  "fr": "{0} minute",
+  "it": "{0} minuto"
  }
 }

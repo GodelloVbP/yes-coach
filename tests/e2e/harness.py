@@ -457,6 +457,77 @@ def food_entries(be, date=TODAY):
     """The food entries stored for that date, without the deleted (None) ones."""
     return [e for e in ((doc(be, 'yc/food/' + date) or {}).get('entries') or {}).values() if e]
 
+# ---- the week and the plan, in both looks. In the new look the week is on Plan and every part of Plan has a page of its own; in the old look the week is on Train.
+LOOK2 = not (DEFAULT_MENUS or OLD_MENUS or OLD_LOOK)
+
+def on_week(page):
+    """Go to the page with the week (Plan in the new look, Train in the old one) and wait for its days."""
+    if LOOK2:
+        if not page.locator('#week').is_visible():
+            page.click('#tab-plan')
+            if not page.locator('#week').is_visible(): page.click('#tab-plan')  # a page of Plan was open
+    elif not page.locator('#week').is_visible(): page.click('#tab-train')
+    page.wait_for_selector('#wk-rows .wk-blk', timeout=8000)
+
+def day_bar(page, date):
+    """The bar of a date in the week."""
+    return page.locator('#wk-rows .wk-blk[data-date="%s"]' % date).first
+
+def day_open(page, date):
+    """Open a day of the week that has a workout (nothing happens when it is open), and give back what is in it."""
+    b = day_bar(page, date)
+    if not page.locator('#wk-sheet').is_visible() or (b.get_attribute('aria-expanded') == 'false' if LOOK2 else b.get_attribute('aria-pressed') != 'true'): b.click()
+    page.wait_for_selector('#wk-sheet', state='visible', timeout=5000)
+    return page.locator('#wk-sheet')
+
+def pick_slab(page, name):
+    """Choose a workout by name in the sheet that is open."""
+    page.locator('.sheet .slab', has=page.get_by_text(name, exact=True)).first.click()
+
+def day_replace(page, date, name):
+    """Give a planned day another workout."""
+    sheet = day_open(page, date)
+    if LOOK2: sheet.locator('.wk-replace').click(); pick_slab(page, name)
+    else: sheet.locator('.wk-replace select').first.select_option(label=name)
+    page.wait_for_timeout(200)
+
+def day_add(page, date, name):
+    """Put a workout on a rest day."""
+    if LOOK2: day_bar(page, date).click(); pick_slab(page, name)
+    else: day_bar(page, date).click(); page.locator('#wk-sheet .wk-add select, #wk-sheet select').first.select_option(label=name)
+    page.wait_for_timeout(200)
+
+def day_move(page, date, to):
+    """Move a planned workout to another date, with the menu (not by dragging)."""
+    sheet = day_open(page, date)
+    if LOOK2: sheet.locator('.wk-move').click(); page.click('.sheet [data-date="%s"]' % to)
+    else: sheet.locator('.wk-mv select').first.select_option(to)
+    page.wait_for_timeout(200)
+
+def week_names(page):
+    """{date: the names planned on it} of the week on screen ('' on a rest day)."""
+    return page.evaluate("Object.fromEntries([...document.querySelectorAll('#wk-rows .wk-blk')].map((b) => [b.dataset.date, (b.getAttribute('aria-label') || '').split('Planned: ')[1] || '']))")
+
+def swap_today(page, name):
+    """On Train: choose another workout for today."""
+    page.click('#btn-swap')
+    if LOOK2: pick_slab(page, name)
+    else: page.click('.swaprow[aria-label^="Train %s"]' % name)
+
+def plan_page(page, which=None):
+    """Go to Plan, or to one of its pages in the new look: 'days', 'workouts' or 'check'. In the old look all of it is on Plan."""
+    page.click('#tab-plan')
+    if not LOOK2: page.wait_for_selector('#editor', state='visible', timeout=8000); return
+    if not page.locator('#pl-days').is_visible(): page.click('#tab-plan')
+    if which: page.click('#pl-' + which); page.wait_for_function("document.querySelector('#nav-back') && !document.querySelector('#nav-back').hidden")
+
+def plan_workout(page, name):
+    """Open a workout to change its exercises."""
+    plan_page(page, 'workouts')
+    if LOOK2: page.locator('#editor .slab', has=page.get_by_text(name, exact=True)).first.click()
+    else: page.locator('.pw-card', has=page.get_by_text(name, exact=True)).first.locator('button', has_text='Edit').first.click()
+    page.wait_for_selector('#ed-name', timeout=5000)
+
 def on_train(page, sel='#btn-start'):
     """The app just opened, on Train, with sel on screen. session() has only just opened it there, so the first call in a scenario does not
     load it again; when the scenario did anything before (a click, a route, another load), this is a new load."""

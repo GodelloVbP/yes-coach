@@ -16,7 +16,15 @@ def seed(be, history=None, weeks=None):
         seed_session(be, date, {'bench_1': {'ex': 'bench', 'n': 1, 'kind': 'work', 'kg': 60, 'reps': 8, 'done': True, 'at': 1}}, template=tpl)
 
 def nexts(page):
-    """{day name: its 'next ...' label on the Plan page}"""
+    """{day name: 'next <date>', the first day after today it is planned on}, from the Plan page"""
+    if LOOK2:
+        out = {}; on_week(page)
+        for w in range(2):
+            for d, n in week_names(page).items():
+                if n and d > D and n not in out: x = datetime.date.fromisoformat(d); out[n] = 'next ' + x.strftime('%a ') + str(x.day) + x.strftime(' %b')
+            page.click('#wk-next'); page.wait_for_timeout(100)
+        page.click('#wk-prev'); page.click('#wk-prev')
+        return out
     page.click('#tab-plan'); page.wait_for_selector('.pw-card', timeout=8000)
     return page.evaluate("Object.fromEntries([...document.querySelectorAll('.pw-card')].map((c) => [c.querySelector('.pw-name').textContent, c.querySelector('.pw-wd').textContent]))")
 
@@ -26,9 +34,9 @@ with browse() as pw:
     def s1(page):
         page.wait_for_selector('#today-card .t-head', timeout=8000)
         check('Legs is planned today', 'LEGS' in page.inner_text('#today-card .t-head').upper())
-        page.click('#btn-swap'); page.click('.swaprow[aria-label^="Train Back"]')
+        swap_today(page, 'Back')
         check('the toast says what replaced what', until(lambda: 'Back replaces Legs on Sun 8 Nov.' in (page.evaluate("(document.querySelector('#toast')||document.body).innerText") or '')))
-        page.click("#sb-back"); page.wait_for_timeout(300)
+        if page.locator('#sb-back').is_visible(): page.click('#sb-back'); page.wait_for_timeout(300)
         n = nexts(page)
         check('Push follows Back on Monday', 'next Mon 9 Nov' in n['Push'], n)
         check('Legs is after Push, not pushed to tomorrow', 'next Tue 10 Nov' in n['Legs'], n)
@@ -43,9 +51,9 @@ with browse() as pw:
         check('the setting: Continue is on', row.locator('[aria-checked="true"]').inner_text().lower() == 'continue from it', row.inner_text())
         row.locator('button', has_text='Swap the two').click()
         check('Swap is saved', until(lambda: (root_data(be).get('settings') or {}).get('on_replace') == 'swap'), root_data(be).get('settings'))
-        page.click('#tab-train'); page.wait_for_selector('#btn-swap'); page.click('#btn-swap'); page.click('.swaprow[aria-label^="Train Back"]')
+        page.click('#tab-train'); page.wait_for_selector('#btn-swap'); swap_today(page, 'Back')
         check('the toast says where Legs went', until(lambda: 'Back replaces Legs on Sun 8 Nov. Legs is on Mon 9 Nov.' in (page.evaluate("(document.querySelector('#toast')||document.body).innerText") or '')), page.inner_text('#toast'))
-        page.click("#sb-back"); page.wait_for_timeout(300)
+        if page.locator('#sb-back').is_visible(): page.click('#sb-back'); page.wait_for_timeout(300)
         n = nexts(page)
         check('swap: Legs is on the day of Back', 'next Mon 9 Nov' in n['Legs'], n)
         check('swap: Push stays on its day', 'next Tue 10 Nov' in n['Push'], n)
@@ -54,10 +62,9 @@ with browse() as pw:
     # 1c. a day later on: only the days after it change, Undo puts all of them back, and choosing the old workout again clears it
     be = Backend(); seed(be)
     def s1c(page):
-        def week(): return page.evaluate("Object.fromEntries([...document.querySelectorAll('.wk-blk')].map((b) => [b.dataset.date, b.getAttribute('aria-label').split('Planned: ')[1] || '']))")
-        def put(date, name):
-            page.click('.wk-blk[data-date="%s"]' % date); page.locator('#wk-sheet .wk-replace select').first.select_option(label=name); page.wait_for_timeout(200)
-        page.wait_for_selector('#wk-rows .wk-blk'); page.click('#wk-next'); page.wait_for_timeout(200)
+        def week(): return week_names(page)
+        def put(date, name): day_replace(page, date, name)
+        on_week(page); page.click('#wk-next'); page.wait_for_timeout(200)
         names = lambda: ' '.join(week()['2026-11-%02d' % x] for x in range(9, 16))
         plan = 'Back Push Legs Back Push Legs Back'
         check('the plan', names() == plan, names())
@@ -120,7 +127,7 @@ with browse() as pw:
         n = nexts(page)
         check('moved Legs is on Wednesday', 'next Wed 11 Nov' in n['Legs'], n)
         check('Back takes Tuesday', 'next Tue 10 Nov' in n['Back'], n)
-        page.click('#tab-train'); page.wait_for_selector('#wk-rows .wk-blk', timeout=8000)
+        on_week(page)
         page.click('#wk-next') if page.locator('#wk-next').count() else None
         page.wait_for_timeout(300)
         lab = page.get_attribute('.wk-blk[data-date="2026-11-09"]', 'aria-label') or ''
@@ -133,7 +140,7 @@ with browse() as pw:
     be = Backend(); seed(be, [('2026-11-06', 'legs'), ('2026-11-07', 'back')], {'2026-11-09': {'adds': {'2026-11-14': ['legs']}}})
     def s7(page):
         page.wait_for_selector('#today-card', timeout=8000)
-        page.click('#tab-train'); page.wait_for_selector('#wk-rows .wk-blk', timeout=8000)
+        on_week(page)
         page.click('#wk-next') if page.locator('#wk-next').count() else None
         page.wait_for_timeout(300)
         labs = page.evaluate("Object.fromEntries([...document.querySelectorAll('.wk-blk')].map((b) => [b.dataset.date, b.getAttribute('aria-label')]))")
