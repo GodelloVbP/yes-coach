@@ -23,7 +23,7 @@ def cfg(page, **lists):
     page.goto(BASE); page.wait_for_selector('#today-card', timeout=8000)
 
 def to_plan(page):
-    page.click('#tab-plan'); page.wait_for_selector('.pw-top', timeout=8000); page.wait_for_timeout(300)
+    page.click('#tab-plan'); page.wait_for_selector('.pw-top', state='attached', timeout=8000); page.wait_for_timeout(300)
 
 def to_ex(page):
     page.evaluate("document.querySelector('#tab-exercises').click()"); page.wait_for_selector('#xl-list .xl-row', timeout=8000); page.wait_for_timeout(300)

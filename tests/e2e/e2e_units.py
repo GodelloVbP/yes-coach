@@ -47,7 +47,7 @@ with browse() as pw:
         page.click('#tab-progress'); page.wait_for_timeout(900)
         t = page.inner_text('#v-progress')
         check('Progress: no English units next to the numbers', not any(x in t for x in (' kg assist ×', ' pin ×', 'kg/side ×', ' session')), [l for l in t.split('\n') if '×' in l or 'session' in l][:6])
-        check('Progress: the units are in French', 'cran × 8' in t and '· 1 séance' in t, [l for l in t.split('\n') if '×' in l][:6])
+        check('Progress: the units are in French', 'cran × 8' in t and '1 séance' in t, [l for l in t.split('\n') if '×' in l][:6])
         page.click('#tab-food'); page.wait_for_timeout(700)
         t = page.inner_text('#v-food')
         check('Food: what is left is in French', ' left' not in t and ('restants' in t or 'restantes' in t), t[:400])

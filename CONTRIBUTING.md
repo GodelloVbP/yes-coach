@@ -47,6 +47,7 @@ Rules for tests:
 - Tests find things by id and class (`#btn-start`, `#wz-go`, `#tab-feedback`, `.blk`). If you rename one, update the tests in the same change.
 - New behaviour gets a test. `tests/e2e/harness.py` has the fake backend and `session(...)`, which also takes a fixed clock and a language.
 - **Two sets of menus.** `newMenu` in `config.js` picks the menus of 22 December 2026 or the ones from before, and people can switch back under More, Appearance, Menus. The code asks `M2` (CSS: `.menu2`). As long as both exist, a change has to work in both: `YC_MENU=old sh tests/run.sh --all` runs everything in the old menus. In a test, reach a setting with `open_more`, `open_fold` and `open_tab`; they know both.
+- **Two looks.** On top of the new menus, `newLook` picks the look of 22 December 2026 (code: `L2`, CSS: `.look2`, one block at the end of the styles) or the one from before. `YC_LOOK=old sh tests/run.sh --all` runs the new menus with the old look. `tests/e2e/e2e_look.py` guards the new one: one orange button on Train, contrast, tap size, 200% text, and no movement when the phone asks for less.
 - No test may reach the internet or a real account. The harness blocks outside requests, and the suites check that none were tried.
 
 ## Design

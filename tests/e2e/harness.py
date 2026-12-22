@@ -11,6 +11,7 @@ ALICE, OWNER = '11111111-1111-1111-1111-111111111111', '44444444-4444-4444-4444-
 EMAILS = {ALICE: 'alice@example.com', OWNER: 'owner@example.com'}
 
 OLD_MENUS = os.environ.get('YC_MENU') == 'old'  # YC_MENU=old runs the tests on the menus from before 22 December 2026 (what newMenu: false gives everyone)
+OLD_LOOK = os.environ.get('YC_LOOK') == 'old'  # YC_LOOK=old: the new menus with the look from before (what newLook: false gives everyone)
 
 def jwt(uid):
     b = lambda d: base64.urlsafe_b64encode(json.dumps(d).encode()).rstrip(b'=').decode()
@@ -371,8 +372,9 @@ def log_set(page, key, load, reps):
     page.fill('#f-%s-load' % key, str(load)); page.fill('#f-%s-reps' % key, str(reps)); tick(page, key)
 
 def menus(ctx):
-    """Give a browser context the menus this run is about (YC_MENU). session() does it; a test that makes its own context calls it."""
+    """Give a browser context the menus and the look this run is about (YC_MENU, YC_LOOK). session() does it; a test that makes its own context calls it."""
     if OLD_MENUS: ctx.add_init_script("try { localStorage.setItem('yc-menu', '\"old\"'); } catch (e) {}")
+    if OLD_LOOK: ctx.add_init_script("try { localStorage.setItem('yc-look', '\"old\"'); } catch (e) {}")
     return ctx
 
 def open_tab(page, tab):

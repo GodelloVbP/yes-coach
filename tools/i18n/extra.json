@@ -14251,13 +14251,6 @@
   "fr": "Protéines, glucides et lipides comptent toujours. Change-le quand tu veux dans Objectifs quotidiens.",
   "it": "Proteine, carboidrati e grassi contano sempre. Puoi cambiarlo quando vuoi in Obiettivi giornalieri."
  },
- "How do you want to measure {0}? This changes every workout that uses it. Logged sets keep their numbers and Progress starts a new trend. Plan reps and target stay until you edit them.": {
-  "nl": "Hoe wil je {0} meten? Dit geldt voor elke training die het gebruikt. Gelogde sets houden hun cijfers en Voortgang begint een nieuwe trend. Herhalingen en doel in je plan blijven staan totdat je ze aanpast.",
-  "es": "¿Cómo quieres medir {0}? Cambia en todos los entrenamientos que lo usan. Las series registradas conservan sus números y Progreso empieza una tendencia nueva. Las repeticiones y el objetivo del plan se quedan hasta que los edites.",
-  "de": "Wie möchtest du {0} messen? Das ändert jedes Training, das die Übung nutzt. Eingetragene Sätze behalten ihre Zahlen und Fortschritt beginnt einen neuen Trend. Wiederholungen und Ziel im Plan bleiben, bis du sie änderst.",
-  "fr": "Comment veux-tu mesurer {0} ? Cela change toutes les séances qui l’utilisent. Les séries enregistrées gardent leurs chiffres et Progrès commence une nouvelle tendance. Les répétitions et l’objectif du plan restent jusqu’à ce que tu les modifies.",
-  "it": "Come vuoi misurare {0}? Cambia in ogni allenamento che lo usa. Le serie registrate mantengono i loro numeri e Progressi inizia un nuovo andamento. Ripetizioni e obiettivo nel piano restano finché non li modifichi."
- },
  "Back works, and simpler menus": {
   "nl": "Terug werkt, en eenvoudigere menu's",
   "es": "Atrás funciona, y menús más sencillos",
@@ -14306,5 +14299,75 @@
   "de": "Lieber die alten Menüs? Mehr, Darstellung, Menüs.",
   "fr": "Tu préfères les anciens menus ? Plus, Apparence, Menus.",
   "it": "Preferisci i vecchi menu? Altro, Aspetto, Menu."
+ },
+ "How do you want to measure {0}?": {
+  "nl": "Hoe wil je {0} meten?",
+  "es": "¿Cómo quieres medir {0}?",
+  "de": "Wie möchtest du {0} messen?",
+  "fr": "Comment veux-tu mesurer {0} ?",
+  "it": "Come vuoi misurare {0}?"
+ },
+ "This changes every workout. Logged sets keep their numbers and Progress starts a new trend.": {
+  "nl": "Dit geldt voor elke training. Gelogde sets houden hun cijfers en Voortgang begint een nieuwe trend.",
+  "es": "Cambia en todos los entrenamientos. Las series registradas conservan sus números y Progreso empieza una tendencia nueva.",
+  "de": "Das gilt für jedes Training. Eingetragene Sätze behalten ihre Zahlen und Fortschritt beginnt einen neuen Trend.",
+  "fr": "Cela vaut pour tous les entraînements. Les séries notées gardent leurs chiffres et Progrès commence une nouvelle tendance.",
+  "it": "Vale per ogni allenamento. Le serie registrate mantengono i loro numeri e Progressi inizia una nuova tendenza."
+ },
+ "Look": {
+  "nl": "Stijl",
+  "es": "Estilo",
+  "de": "Stil",
+  "fr": "Style",
+  "it": "Stile"
+ },
+ "Old brings back the look from before 22 December. The menus stay as they are.": {
+  "nl": "Oud brengt de stijl van voor 22 december terug. De menu's blijven zoals ze zijn.",
+  "es": "Anterior recupera el estilo de antes del 22 de diciembre. Los menús se quedan como están.",
+  "de": "Alt bringt den Stil von vor dem 22. Dezember zurück. Die Menüs bleiben, wie sie sind.",
+  "fr": "Ancien rétablit le style d’avant le 22 décembre. Les menus restent tels quels.",
+  "it": "Vecchio riporta lo stile di prima del 22 dicembre. I menu restano come sono."
+ },
+ "A new look": {
+  "nl": "Een nieuwe stijl",
+  "es": "Un estilo nuevo",
+  "de": "Ein neuer Stil",
+  "fr": "Un nouveau style",
+  "it": "Un nuovo stile"
+ },
+ "Train opens with today's workout on a blue card, with one big Start button.": {
+  "nl": "Training opent met de training van vandaag op een blauwe kaart, met één grote knop Start.",
+  "es": "Entrenar empieza con el entrenamiento de hoy en una tarjeta azul, con un solo botón grande Empezar.",
+  "de": "Training beginnt mit dem heutigen Training auf einer blauen Karte, mit einem großen Knopf Starten.",
+  "fr": "Entraînement s’ouvre sur l’entraînement du jour dans une carte bleue, avec un seul grand bouton Démarrer.",
+  "it": "Allenamento si apre con l'allenamento di oggi su una scheda blu, con un solo grande pulsante Inizia."
+ },
+ "Buttons, filters and switches all have the slanted shape of the logo. Every page under More has an icon.": {
+  "nl": "Knoppen, filters en schakelaars hebben allemaal de schuine vorm van het logo. Elke pagina onder Meer heeft een icoon.",
+  "es": "Los botones, filtros e interruptores tienen la forma inclinada del logo. Cada página de Más tiene un icono.",
+  "de": "Knöpfe, Filter und Schalter haben alle die schräge Form des Logos. Jede Seite unter Mehr hat ein Symbol.",
+  "fr": "Les boutons, filtres et interrupteurs ont tous la forme inclinée du logo. Chaque page sous Plus a une icône.",
+  "it": "Pulsanti, filtri e interruttori hanno tutti la forma inclinata del logo. Ogni pagina in Altro ha un'icona."
+ },
+ "Plan shows your seven days on one row, and sets and reps in a column.": {
+  "nl": "Plan toont je zeven dagen op één rij, en sets en herhalingen in een kolom.",
+  "es": "Plan muestra tus siete días en una fila, y las series y repeticiones en una columna.",
+  "de": "Plan zeigt deine sieben Tage in einer Reihe, und Sätze und Wiederholungen in einer Spalte.",
+  "fr": "Plan montre tes sept jours sur une ligne, et les séries et répétitions en colonne.",
+  "it": "Piano mostra i tuoi sette giorni su una riga, e serie e ripetizioni in una colonna."
+ },
+ "A page slides in when you open it and out when you go back. If your phone is set to less motion, it does not.": {
+  "nl": "Een pagina schuift in beeld als je die opent en weer weg als je teruggaat. Staat je telefoon op minder beweging, dan niet.",
+  "es": "Una página entra deslizándose al abrirla y sale al volver. Si tu teléfono está en modo de menos movimiento, no.",
+  "de": "Eine Seite gleitet herein, wenn du sie öffnest, und hinaus, wenn du zurückgehst. Ist dein Handy auf weniger Bewegung gestellt, dann nicht.",
+  "fr": "Une page glisse à l’écran quand tu l’ouvres et ressort quand tu reviens. Pas si ton téléphone est réglé sur moins de mouvement.",
+  "it": "Una pagina scorre dentro quando la apri e fuori quando torni indietro. Se il telefono è impostato su meno movimento, no."
+ },
+ "Prefer the old look? More, Appearance, Look.": {
+  "nl": "Liever de oude stijl? Meer, Weergave, Stijl.",
+  "es": "¿Prefieres el estilo anterior? Más, Apariencia, Estilo.",
+  "de": "Lieber der alte Stil? Mehr, Darstellung, Stil.",
+  "fr": "Tu préfères l’ancien style ? Plus, Apparence, Style.",
+  "it": "Preferisci il vecchio stile? Altro, Aspetto, Stile."
  }
 }

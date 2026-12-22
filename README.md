@@ -103,14 +103,15 @@ A link that Apple Calendar, Google Calendar and Outlook subscribe to: the planne
 3. Check it: `https://<project>.supabase.co/functions/v1/calendar/<token>.ics` shows the calendar text; Stop sharing in the app makes it 404.
 Anyone who has the link can read the planned workouts (names, sets, reps); the app says so, and Make a new link replaces the token. Tests: `node --experimental-strip-types --no-warnings supabase/tests/calendar.test.mjs`.
 
-## Menus: new, old, and how to go back
+## Menus and look: new, old, and how to go back
 
-The menus of 22 December 2026 (Back works, five tabs, More as a list, the grouped … menu of an exercise) live next to the ones from before. Nothing in anyone's log or plan depends on the choice.
+The menus of 22 December 2026 (Back works, five tabs, More as a list, the grouped … menu of an exercise) live next to the ones from before. So does the look of the same day (the blue card on Train, slanted pickers, pages that slide). The look needs the new menus and has its own switch, so it can go while the menus stay. Nothing in anyone's log or plan depends on either choice.
 
-- **On one device:** More, Appearance, Menus, Old. The old menus have the same choice, to come back.
-- **For everyone:** set `newMenu: false` in `config.js`, run `python3 build.py`, commit `config.js` and `index.html`, merge. (Changed in GitHub's editor without the build it works too, but a phone that opens the app with no signal keeps the new menus until the next release.) A device that chose for itself follows this too.
-- `menuSwitch: false` hides the choice and gives everyone what `newMenu` says.
-- **For good:** once the new menus stay, delete the old branches of `M2` and both settings.
+- **On one device, the look only:** More, Appearance, Look, Old.
+- **On one device, menus and look:** More, Appearance, Menus, Old. The old menus have the same choice, to come back.
+- **For everyone:** set `newLook: false` (the look only) or `newMenu: false` (both) in `config.js`, run `python3 build.py`, commit `config.js` and `index.html`, merge. (Changed in GitHub's editor without the build it works too, but a phone that opens the app with no signal keeps the new menus until the next release.) A device that chose for itself follows this too.
+- `menuSwitch: false` hides both choices and gives everyone what `newMenu` and `newLook` say.
+- **For good:** once the new ones stay, delete the old branches of `M2` and `L2` and the three settings.
 
 ## Later
 
