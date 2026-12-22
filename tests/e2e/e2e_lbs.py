@@ -67,10 +67,10 @@ with browse() as pw:
         check('the reason says +5 lb', '+5 lb: all 3 sets reached 8 last time' in sug_text(page), sug_text(page))
         check('the step is 5 lb', step_text('5 lb') in page.text_content('.ex:not(.off) .ex-sug-step'), page.text_content('.ex:not(.off) .ex-sug-step'))
         brief = page.text_content('.ex:not(.off) .ex-brief') # the Last time line shows with big text; the LAST column has it set by set
-        check('last time in lb', '3 × 8 @ 135 lb' in brief, brief)
+        check('last time in lb', ('135 lb × 8, 8, 8' if LOOK2 else '3 × 8 @ 135 lb') in brief, brief)
         check('the target in lb', '140 lb' in brief, brief)
-        check('the column says lb', 'LB' in page.inner_text('.ex:not(.off) .set-head').upper(), page.inner_text('.ex:not(.off) .set-head'))
-        check('the Last column in lb', page.locator('.set:has(#f-row_1-load) .set-last').inner_text().strip() == '8 @ 135', page.locator('.set:has(#f-row_1-load) .set-last').inner_text())
+        check('the column says lb', 'LB' in page.inner_text('.ex:not(.off) .set.now .pf-load' if LOOK2 else '.ex:not(.off) .set-head').upper())
+        check('the Last column in lb', last_of(page, 'row_1').endswith('135 × 8' if LOOK2 else '8 @ 135'), page.locator('.set:has(#f-row_1-load) .set-last').inner_text())
         # a pin stays a pin
         page.click('.fchip >> nth=1')
         page.wait_for_selector('#f-pd_1-load', state='visible')
@@ -173,7 +173,7 @@ with browse() as pw:
     be = Backend(); seed(be, unit='lb', row_kg=60)
     def s6(page):
         page.goto(BASE); open_day(page)
-        check('last time stays the conversion of 60 kg', '3 × 8 @ 132.3 lb' in page.text_content('.ex:not(.off) .ex-brief'), page.text_content('.ex:not(.off) .ex-brief'))
+        check('last time stays the conversion of 60 kg', ('132.3 lb × 8, 8, 8' if LOOK2 else '3 × 8 @ 132.3 lb') in page.text_content('.ex:not(.off) .ex-brief'), page.text_content('.ex:not(.off) .ex-brief'))
         v = page.input_value('#f-row_1-load')
         check('the step up is a multiple of 5 lb (140)', v == '140' and float(v) % 5 == 0, v)
         tick(page, 'row_1')

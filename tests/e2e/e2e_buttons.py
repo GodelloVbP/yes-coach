@@ -33,7 +33,7 @@ with browse() as pw:
         on_train(page); page.wait_for_timeout(300)
         check('Train: every button is orange, blue or white', not page.evaluate(AUDIT), page.evaluate(AUDIT))
         sh = lambda sel: page.eval_on_selector(sel, 'e => getComputedStyle(e).boxShadow')
-        ink = page.evaluate("() => { const e = document.createElement('i'); e.style.color = 'var(--sh)'; document.querySelector('#btn-start').parentNode.append(e); const c = getComputedStyle(e).color; e.remove(); return c; }")
+        ink = page.evaluate("() => { const e = document.createElement('i'); e.style.color = 'var(--sh)'; document.querySelector('#btn-start').append(e); const c = getComputedStyle(e).color; e.remove(); return c; }")
         check('the orange Start stands on a hard blue shadow', sh('#btn-start') == ink + ' 4px 4px 0px 0px', sh('#btn-start'))
         white = page.locator('.skew:not(.pop):visible').first
         check('a white button has no shadow', white.evaluate('e => getComputedStyle(e).boxShadow') == 'none', white.evaluate('e => getComputedStyle(e).boxShadow'))
@@ -46,7 +46,9 @@ with browse() as pw:
         check('workout: every button is orange or white', not page.evaluate(AUDIT), page.evaluate(AUDIT))
         # rest bar: tick a set
         page.fill('#f-bench_1-reps', '10'); tick(page, 'bench_1'); page.wait_for_selector('#restbar', state='visible'); page.wait_for_timeout(500)
-        check('rest bar: buttons are white with blue letters', not page.evaluate(AUDIT), page.evaluate(AUDIT))
+        bad = page.evaluate(AUDIT)
+        if LOOK2: bad = [b for b in bad if not (b.startswith('rest-') and b.endswith('rgba(0, 0, 0, 0) / rgb(255, 255, 255)'))]  # on the dark bar: white letters, only Skip rest is orange
+        check('rest bar: every button is in the colours of the bar', not bad, bad)
         g = page.evaluate("""() => { const b = document.querySelector('#restbar').getBoundingClientRect(); const bar = { top: b.top, mid: b.top + (b.height - parseFloat(getComputedStyle(document.querySelector('#restbar')).paddingBottom || 0)) / 2 };
           const c = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return r.top + r.height / 2; }; const t = document.querySelector('#rest-t').getBoundingClientRect(), l = document.querySelector('#rest-lab').getBoundingClientRect();
           return { mid: bar.mid, t: c('#rest-t'), lab: c('#rest-lab'), btn: c('#rest-add'), block: (t.top + l.bottom) / 2, under: l.top >= t.bottom - 1 }; }""")

@@ -34,12 +34,12 @@ with browse() as pw:
         start_workout(page, settle=400)
         check('before anything: 0/3', page.inner_text('#sb-count').strip() == '0/3', page.inner_text('#sb-count'))
         # the stepper: 44 px targets, one step each way
-        up, dn = page.locator('.ex:not(.off) .wstep-up'), page.locator('.ex:not(.off) .wstep-dn')
+        up, dn = page.locator('.ex:not(.off) .wstep-up:visible'), page.locator('.ex:not(.off) .wstep-dn:visible')
         b = up.bounding_box(); b2 = dn.bounding_box()
         check('+ and − are at least 44 px', b['height'] >= 43.5 and b['width'] >= 43.5 and b2['height'] >= 43.5 and b2['width'] >= 43.5, (b, b2))
         v0 = float(page.input_value('#f-bench_1-load'))
         up.click(); v1 = float(page.input_value('#f-bench_1-load'))
-        check('+ moves the weight up by a step', v1 > v0 and abs((v1 - v0) - float(re.search(r'[\d.]+', up.inner_text()).group())) < 0.01, (v0, v1, up.inner_text()))
+        check('+ moves the weight up by a step', v1 > v0 and abs((v1 - v0) - (2.5 if LOOK2 else float(re.search(r'[\d.]+', up.inner_text()).group()))) < 0.01, (v0, v1, up.inner_text()))
         dn.click(); dn.click(); v2 = float(page.input_value('#f-bench_1-load'))
         check('− twice goes one step below the start', abs((v0 - v2) - (v1 - v0)) < 0.01, (v0, v1, v2))
         up.click()
@@ -169,7 +169,7 @@ with browse() as pw:
         m = page.evaluate("(() => { const l = document.querySelector('#rest-lab').getBoundingClientRect(); const a = document.querySelector('.rest-acts').getBoundingClientRect(); return { lab: l.width, over: document.documentElement.scrollWidth - innerWidth, acts: a.right, w: innerWidth }; })()")
         check('German at 360 px: the rest label has room and the page does not scroll sideways', m['lab'] >= 60 and m['over'] <= 0 and m['acts'] <= m['w'], m)
         # the +/- buttons fit in German at 360 px
-        r = page.evaluate("(() => { const b = [...document.querySelectorAll('.wstep .skew')].map((x) => x.getBoundingClientRect()); return { right: Math.max(...b.map((x) => x.right)), w: innerWidth, h: Math.min(...b.map((x) => x.height)) }; })()")
+        r = page.evaluate("(() => { const b = [...document.querySelectorAll('.wstep .skew, .set.now .pf-b')].filter((x) => x.getClientRects().length).map((x) => x.getBoundingClientRect()); return { right: Math.max(...b.map((x) => x.right)), w: innerWidth, h: Math.min(...b.map((x) => x.height)) }; })()")
         check('German at 360 px: +/- fit and stay 44 px high', r['right'] <= r['w'] and r['h'] >= 43.5, r)
     session_ok(pw, be, s8, 'de', width=360, lang='de')
     pass

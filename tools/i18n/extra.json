@@ -15391,5 +15391,61 @@
   "de": "{0} Minute",
   "fr": "{0} minute",
   "it": "{0} minuto"
+ },
+ "First time.": {
+  "nl": "Eerste keer.",
+  "es": "La primera vez.",
+  "de": "Erstes Mal.",
+  "fr": "Première fois.",
+  "it": "Prima volta."
+ },
+ "Done!": {
+  "nl": "Klaar!",
+  "es": "¡Hecho!",
+  "de": "Geschafft!",
+  "fr": "Terminé !",
+  "it": "Fatto!"
+ },
+ "How did it go?": {
+  "nl": "Hoe ging het?",
+  "es": "¿Cómo fue?",
+  "de": "Wie lief es?",
+  "fr": "Comment ça s’est passé ?",
+  "it": "Com’è andata?"
+ },
+ "All on one page": {
+  "nl": "Alles op één pagina",
+  "es": "Todo en una página",
+  "de": "Alle auf einer Seite",
+  "fr": "Tout sur une page",
+  "it": "Tutto in una pagina"
+ },
+ "Exercise before": {
+  "nl": "Vorige oefening",
+  "es": "Ejercicio anterior",
+  "de": "Vorherige Übung",
+  "fr": "Exercice précédent",
+  "it": "Esercizio precedente"
+ },
+ "Exercise before: {0}": {
+  "nl": "Vorige oefening: {0}",
+  "es": "Ejercicio anterior: {0}",
+  "de": "Vorherige Übung: {0}",
+  "fr": "Exercice précédent : {0}",
+  "it": "Esercizio precedente: {0}"
+ },
+ "Km": {
+  "nl": "Km",
+  "es": "Km",
+  "de": "Km",
+  "fr": "Km",
+  "it": "Km"
+ },
+ "Set {0} done": {
+  "nl": "Set {0} klaar",
+  "es": "Serie {0} hecha",
+  "de": "Satz {0} fertig",
+  "fr": "Série {0} faite",
+  "it": "Serie {0} fatta"
  }
 }

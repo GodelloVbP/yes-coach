@@ -16,7 +16,7 @@ def seed(be):
 def open_day(page, reduced=False):
     if reduced: page.emulate_media(reduced_motion='reduce')
     start_workout(page, button='text=Start Push day', settle=0)
-    if page.is_visible('#focus-toggle'): page.click('#focus-toggle')  # all exercises, so every field is on the page
+    show_all(page)  # all exercises, so every field is on the page
     page.wait_for_timeout(300)
 
 def anim(page, sel): return page.evaluate("(s) => getComputedStyle(document.querySelector(s)).animationName", sel)

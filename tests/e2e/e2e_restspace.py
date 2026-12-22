@@ -26,7 +26,7 @@ with browse() as pw:
             page.set_viewport_size({'width': 390, 'height': 760})
             start_workout(page, settle=400)
             if mode == 'all exercises':
-                page.get_by_text('All exercises').first.click(); page.wait_for_timeout(500)
+                show_all(page); page.wait_for_timeout(500)
             tick(page, 'bench_1'); page.wait_for_selector('#restbar', state='visible'); page.wait_for_timeout(500)
             page.evaluate("() => window.scrollTo(0, document.documentElement.scrollHeight)"); page.wait_for_timeout(600)
             g = page.evaluate(GEOM)

@@ -51,7 +51,7 @@ with browse() as pw:
         quick_tap(page, page.locator('.ex:visible .ex-actions .skew', has_text='+ Set'), '+ Set')
         quick_tap(page, page.get_by_role('button', name='Note about Bench press'), '✎ note icon')
         quick_tap(page, page.locator('#sb-more'), '⋯ menu'); page.keyboard.press('Escape')
-        pressed(page, page.locator('.focusbar .skew.next'), 'Next exercise')
+        pressed(page, page.locator('#focus-finish' if LOOK2 else '.focusbar .skew.next'), 'Finish' if LOOK2 else 'Next exercise')
         page.get_by_role('button', name='+ Add exercise').first.click(); page.wait_for_timeout(400)
         pressed(page, page.locator('.pk-go').first, 'Add (picker)', pop=True)
     session_ok(pw, be, sc, width=390)

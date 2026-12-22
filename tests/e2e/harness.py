@@ -550,6 +550,22 @@ def log_set(page, key, load, reps):
     """Fill load and reps of a set and tick it."""
     page.fill('#f-%s-load' % key, str(load)); page.fill('#f-%s-reps' % key, str(reps)); tick(page, key)
 
+def next_exercise(page):
+    """While logging: go to the next exercise with the bar at the bottom (the rest bar has its own way on)."""
+    page.locator('#rest-next:visible, #focus-next:visible').first.click()
+
+def show_all(page, on=True):
+    """While logging: every exercise on one page, or one at a time again."""
+    if page.locator('#session').evaluate("(n) => n.classList.contains('focus')") != on: return
+    if LOOK2 and on and page.locator('#rest-skip').is_visible(): page.click('#rest-skip')  # the rest bar covers the bar with the list
+    if LOOK2 and on and page.locator('#focus-list').is_visible(): page.click('#focus-list'); page.locator('.sheet .acts button').last.click(); page.wait_for_selector('.sheet', state='detached')
+    else: page.click('#focus-toggle')
+
+def last_of(page, key):
+    """What the row of this set says about last time, as text; '' when it says nothing."""
+    b = page.locator('.set:has(#f-%s-load) .set-last' % key)
+    return (b.text_content() or '').strip() if b.count() else ''
+
 def menus(ctx):
     """Give a browser context the menus and the look this run is about (YC_MENU, YC_LOOK). session() does it; a test that makes its own context calls it."""
     if DEFAULT_MENUS: return ctx
