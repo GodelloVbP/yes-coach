@@ -1187,6 +1187,16 @@ body.fin-open { overflow: hidden; }
 .tour-card .foot-row { margin-top: 0.5rem; }
 .tour-tip { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; background: var(--paper); border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: left 0.2s ease-out, top 0.2s ease-out; pointer-events: none; }
 .tour-tip.side { border-width: 0 0 2px 2px; }
+.tour-tip.up { border-width: 2px 0 0 2px; }
+/* the ? in the top bar (wide screens: next to the logo) explains the page you are on */
+.help-q { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; background: none; border: 0; color: var(--ink); cursor: pointer; }
+.help-q[hidden], .help-q.side { display: none; }
+.help-q span { position: relative; isolation: isolate; width: 28px; height: 28px; font-family: var(--f-head); font-size: 18px; font-weight: 700; line-height: 28px; text-align: center; }
+.help-q span::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(-14deg); border: 2px solid var(--ctl); }
+.help-q:hover span::before { background: var(--hover); }
+.help-q:active span::before { background: var(--press); }
+.ab-in .help-q { margin-right: -0.5rem; }
+@media (min-width: 64rem) { .help-q { display: none; } .help-q.side:not([hidden]) { display: inline-flex; position: absolute; top: 16px; right: 12px; } }
 .hm > h2, .hm-free-blk h2 { margin: 3rem 0 1rem; font-family: var(--f-head); font-weight: 800; text-transform: uppercase; font-size: clamp(1.75rem, 6vw, 2.5rem); line-height: 1; border: 0; padding: 0; }
 .hm-free-blk h2 { margin: 0 0 0.75rem; }
 .changelog { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
@@ -1752,6 +1762,7 @@ html.big-text.look2 .more-list .p-caret { grid-area: 1 / 4; }
       <button type="button" class="nav-back" id="nav-back" aria-label="Go back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button type="button" class="mark-btn" id="mark" aria-label="Yes Coach! home"><svg class="mark" viewBox="0 0 52 40" aria-hidden="true"><g transform="translate(8 0) skewX(-14)"><rect x="0" y="12" width="7" height="16" fill="var(--logo-bar)"/><rect x="9" y="2" width="9" height="36" fill="var(--logo-bar)"/><rect x="20" y="12" width="7" height="16" fill="#ff8a65"/><rect x="29" y="2" width="9" height="36" fill="var(--logo-bar)"/></g></svg></button>
       <span class="menu-cur" id="menu-cur" aria-hidden="true"></span>
+      <button type="button" class="help-q" data-help aria-label="How this page works" hidden><span aria-hidden="true">?</span></button>
     </div>
   </header>
   <div class="sbar" id="sbar" hidden>
@@ -1759,6 +1770,7 @@ html.big-text.look2 .more-list .p-caret { grid-area: 1 / 4; }
       <button type="button" class="sb-back" id="sb-back" aria-label="Back to Train. The workout stays open.">&#8249;<span class="sb-back-t"> Train</span></button>
       <div class="sb-mid"><span class="sb-day" id="sb-day"></span><button type="button" class="sb-date" id="sb-date"></button></div>
       <span class="sb-count" id="sb-count" aria-live="off"></span>
+      <button type="button" class="help-q" data-help aria-label="How this page works" hidden><span aria-hidden="true">?</span></button>
       <button type="button" class="sb-more" id="sb-more" aria-haspopup="menu" aria-expanded="false" aria-controls="sb-menu" aria-label="Workout menu">&#8943;</button>
     </div>
     <div class="sb-line" aria-hidden="true"><i id="sb-fill"></i></div>
@@ -1781,6 +1793,7 @@ html.big-text.look2 .more-list .p-caret { grid-area: 1 / 4; }
 
 <nav class="mainnav" aria-label="View" id="tabs-nav">
     <button type="button" class="mark-btn nav-mark" id="mark2" aria-label="Yes Coach! home"><svg class="mark" viewBox="0 0 52 40" aria-hidden="true"><g transform="translate(8 0) skewX(-14)"><rect x="0" y="12" width="7" height="16" fill="var(--logo-bar)"/><rect x="9" y="2" width="9" height="36" fill="var(--logo-bar)"/><rect x="20" y="12" width="7" height="16" fill="#ff8a65"/><rect x="29" y="2" width="9" height="36" fill="var(--logo-bar)"/></g></svg></button>
+    <button type="button" class="help-q side" data-help aria-label="How this page works" hidden><span aria-hidden="true">?</span></button>
     <button class="tab" type="button" id="tab-train" data-view="train" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg><span>Train</span></button>
     <button class="tab" type="button" id="tab-plan" data-view="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Plan</span></button>
     <button class="tab" type="button" id="tab-progress" data-view="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Progress</span></button>
@@ -2995,6 +3008,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (v === 'settings') { foldSettings(); paintExport(); paintImport(); paintConn(); paintLang(); paintPush(); paintStrava(); if (S.ready) { paintMe(); buildPlateSettings(); } }
     if (v === 'train' && S.ready) renderTrain();
     if (S.ready) paintChrome();
+    paintHelp();
   };
   $$('[data-view]').forEach((b) => b.addEventListener('click', () => { if (M2) { NAV.tab(b.dataset.view); return; } setView(b.dataset.view); window.scrollTo({ top: 0 }); }));
   $('#skip-link').addEventListener('click', (e) => { e.preventDefault(); const m = $('#main'); m.tabIndex = -1; m.focus(); });
@@ -3003,7 +3017,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const CHANGELOG = [
     ...((M2 || !MENU_TRY) && MENU_CFG.newMenu && MENU_CFG.newLook !== false ? [['22 Dec 2026', "A new look", ["Train opens with today's workout on a blue card, with one big Start button.", "Buttons, filters and switches all have the slanted shape of the logo. Every page under More has an icon.", "Plan shows your seven days on one row, and sets and reps in a column.", "A page slides in when you open it and out when you go back. If your phone is set to less motion, it does not.", "Prefer the old look? More, Appearance, Look."]]] : []),
     ...((M2 || !MENU_TRY) && MENU_CFG.newMenu ? [['22 Dec 2026', "Back works, and simpler menus", ["Your phone's Back button closes what you opened last, then goes to Train. Only from Train does it leave the app. An open workout stays open.", "Each tab remembers where you were. Tap the tab you are on to go to the top. A reload stays on the same page.", "Five tabs instead of six: Feedback is under More. More is a list now, and shows what is set.", "Show calories is on the Food page, under Daily targets.", "The … menu of an exercise is in three groups. Measure switches between kg, minutes and pin.", "Prefer the old menus? More, Appearance, Menus."]]] : []),
-    ['22 Dec 2026', "Tutorial", ["Five short steps show you where everything is. Open it under More, Tutorial."]],
+    ['22 Dec 2026', "Tutorial", ["Five short steps show you where everything is. Open it under More, Tutorial.", "Tap ? at the top to see how a page works."]],
     ['22 Dec 2026', "Your new plan stays on screen", ["On a slow connection, the setup questions could come back for a moment after you saved your first plan. That is fixed."]],
     ['22 Dec 2026', "No more zooming by accident", ["Two quick taps no longer zoom in. Two fingers still do.", "Want it back? More, Accessibility, Double-tap to zoom."]],
     ['19 Dec 2026', "ChatGPT or Claude", ["Choose the AI you use under More, Connected AI apps: Claude or ChatGPT. The buttons and the connect steps name the AI you chose.", "On Home, Connect your AI asks which one, opens its connector page and copies the address.", "Connected AI apps is in four parts now: your AI, what is connected (the one in use is marked), after a workout, and how to connect another."]],
@@ -4350,6 +4364,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (!ins) { setOpen($('#sb-more'), $('#sb-menu'), false); $('#sb-datebox').hidden = true; }
     const pill = !!(S.ready && S.active && !ins && S.templates[S.active.tpl]);
     $('#resume').hidden = !pill;
+    paintHelp();
     if (pill) {
       const t = S.templates[S.active.tpl];
       const c = sessionTally(SID(), S.active.tpl);
@@ -12976,8 +12991,69 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     ['plan', 'Here is your week. Change your days and exercises.'],
     ['progress', 'Here you see how much stronger you get.'],
     ['food', 'Write down what you eat. The app counts your protein, carbs and fat.'],
-    ['settings', 'Settings, exercises and help. You can open this tutorial here again.'],
+    ['settings', 'Settings, exercises and help. Tap ? at the top to see how a page works.'],
   ];
+  // The ? of a page: what each part of it is for, top to bottom. [where, title (none: the words on the part itself), text]. A part that is not on screen is left out.
+  const HELP = {
+    train: [
+      ['#btn-build', '', 'Answer a few questions and get a plan.'],
+      ['#btn-start', 'Start', 'Tap here and your workout opens.'],
+      ['#btn-swap', '', 'Do another workout today.'],
+      ['#wk-rows', 'Your week', 'Tap a day to see it. Drag a workout to another day.'],
+      ['#btn-cal', '', 'Put your workouts in the calendar on your phone.'],
+    ],
+    workout: [
+      ['#sess-chips .chips', 'Exercises', 'Tap an exercise to open it.'],
+      ['.ex-brief', 'Target', 'This is what to lift today.'],
+      ['.ex .set', 'Sets', 'Fill in what you did and tick the box.'],
+      ['#focus-finish, .fin-row .skew', '', 'Tap here when you are done.'],
+    ],
+    plan: [
+      ['#plan-build', '', 'Answer a few questions and get a plan.'],
+      ['.pw-set .pw-days', 'Training days', 'Tap the days you train.'],
+      ['.pw-mode', 'If you miss a day', 'Skip that workout, or do it the next day.'],
+      ['.pw-card', 'Your workouts', 'Tap Edit day to change exercises, sets and reps.'],
+      ['#pc-status', 'Plan check', 'See if every muscle gets enough sets.'],
+    ],
+    edit: [
+      ['.pw-inweek', 'In your week', 'Choose when you do this workout.'],
+      ['.pw-item', 'Exercises', 'Tap an exercise to change it. Drag it to move it.'],
+    ],
+    progress: [
+      ['.p-filters', 'Body part and period', 'Choose what you want to see.'],
+      ['#bw-form', 'Body weight', 'Fill in your weight and tap Save.'],
+      ['#plist .prow', 'Your lifts', 'Tap an exercise to see its chart.'],
+    ],
+    food: [
+      ['#fd-meter', 'Eaten', 'This is what you ate so far.'],
+      ['.fd-find', 'Add food', 'Search a food and fill in how much you ate.'],
+      ['#fd-targets', 'Daily targets', 'Set how much you want to eat in a day.'],
+    ],
+    exercises: [
+      ['#xr-list', 'For you', 'Suggestions from your last 4 weeks of training.'],
+      ['#xl-search', 'Search exercises', 'Type a name, a muscle or a machine.'],
+      ['#xl-list .xl-row', 'All exercises', 'Tap an exercise to see how to do it.'],
+      ['#xl-new', '', 'Not in the list? Add it here.'],
+    ],
+    settings: [
+      ['#more-logging, .fold:has(#h-pref) .set-tog', '', 'Choose kg or lb, and an alert when your rest is over.'],
+      ['#more-import, .fold:has(#h-imp) .set-tog', '', 'Bring your workouts from another app.'],
+      ['#more-backup, .fold:has(#h-bk) .set-tog', '', 'Save a copy of everything you logged.'],
+      ['#more-tour', '', 'See the tour of all tabs again.'],
+    ],
+  };
+  const helpKey = () => {
+    if (!S.ready || W || showIntro()) return '';
+    if (S.view === 'train') return inSessionView() ? 'workout' : 'train';
+    if (S.view === 'plan') return S.editing && S.editing !== 'list' ? 'edit' : 'plan';
+    return HELP[S.view] && !(S.view === 'settings' && S.set) ? S.view : '';
+  };
+  const paintHelp = () => { const off = !helpKey(); $$('[data-help]').forEach((b) => { if (b.hidden !== off) b.hidden = off; }); };
+  const seen = (sel) => $$(sel).find((x) => x.getClientRects().length); // the first one on screen
+  $$('[data-help]').forEach((b) => b.addEventListener('click', () => {
+    const steps = (HELP[helpKey()] || []).filter((x) => seen(x[0]));
+    if (steps.length) startTour(steps, b);
+  }));
   let tour = null; // while it is open: { el, from, still, place }
   function endTour() {
     if (!tour) return;
@@ -12989,14 +13065,17 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     t.el.remove();
     if (S.view !== t.from) setView(t.from);
     window.scrollTo({ top: t.y });
-    if (t.from === 'settings') $('#more-tour').focus({ preventScroll: true });
+    if (t.by) t.by.focus({ preventScroll: true });
+    else if (t.from === 'settings') $('#more-tour').focus({ preventScroll: true });
   }
-  function startTour() {
+  // steps and by: the parts of this page and the ? that asked for them. Without them: the tabs
+  function startTour(steps, by) {
     if (tour) return;
+    const list = steps || TOUR;
     const el = h('div', 'tour');
     const spot = h('button', 'tour-spot');
     spot.type = 'button';
-    spot.tabIndex = -1; // a tap on the lit tab goes on, like Next; the keyboard and a screen reader have Next
+    spot.tabIndex = -1; // a tap on the lit part goes on, like Next; the keyboard and a screen reader have Next
     spot.setAttribute('aria-hidden', 'true');
     const card = h('div', 'tour-card');
     card.setAttribute('role', 'dialog');
@@ -13004,7 +13083,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     card.setAttribute('aria-label', 'Tutorial');
     const dots = h('div', 'wz-dots');
     dots.setAttribute('aria-hidden', 'true');
-    TOUR.forEach(() => dots.append(h('span')));
+    list.forEach(() => dots.append(h('span')));
     const say = h('div');
     say.setAttribute('aria-live', 'polite');
     const next = btn('skew small pop', 'Next');
@@ -13017,40 +13096,57 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const tip = h('div', 'tour-tip');
     el.append(spot, card, tip);
     let i = 0;
+    const px = (n) => Math.round(n) + 'px';
+    const at = () => (steps ? seen(list[i][0]) : $('#tab-' + list[i][0]));
+    // where the bars that stay at the top end: the top bar, and the row of buttons under it on Progress and in a workout
+    const barEnd = (x) => ['#appbar', '#sbar', '#p-index', '#sess-chips'].map((q) => $(q)).filter((b) => b && !b.contains(x) && b.offsetWidth > b.offsetHeight).reduce((n, b) => n + b.offsetHeight, 0);
     const place = () => {
-      const r = $('#tab-' + TOUR[i][0]).getBoundingClientRect();
-      const wide = r.width > 0 && matchMedia('(min-width: 64rem)').matches; // the tabs stand in a column on the left
-      const px = (n) => Math.round(n) + 'px';
+      const x = at();
+      const r = x ? x.getBoundingClientRect() : { width: 0 };
+      const wide = matchMedia('(min-width: 64rem)').matches; // the tabs stand in a column on the left
       spot.hidden = tip.hidden = !r.width;
-      Object.assign(spot.style, { left: px(r.left), top: px(r.top), width: px(r.width), height: px(r.height) });
-      const nav = $('#tabs-nav').getBoundingClientRect();
-      tip.classList.toggle('side', wide);
-      if (wide) {
-        Object.assign(card.style, { left: px(nav.right + 20), right: 'auto', width: '24rem', top: px(r.top), bottom: 'auto', maxHeight: px(window.innerHeight - r.top - 16) });
-        Object.assign(tip.style, { left: px(nav.right + 21), top: px(r.top + r.height / 2) });
-      } else {
-        const up = r.width ? window.innerHeight - r.top : 16;
-        Object.assign(card.style, { left: '', right: '', width: '', top: 'auto', bottom: px(up + 16), maxHeight: px(window.innerHeight - up - 32) });
-        Object.assign(tip.style, { left: px(r.left + r.width / 2), top: px(r.top - 17) });
+      const side = wide && !steps && r.width > 0;
+      tip.classList.toggle('side', side);
+      const W0 = document.documentElement.clientWidth, H = window.innerHeight;
+      const edge = wide ? $('#tabs-nav').getBoundingClientRect().right : 0;
+      if (side) {
+        Object.assign(spot.style, { left: px(r.left), top: px(r.top), width: px(r.width), height: px(r.height) });
+        Object.assign(card.style, { left: px(edge + 20), right: 'auto', width: '24rem', top: px(r.top), bottom: 'auto', maxHeight: px(H - r.top - 16) });
+        Object.assign(tip.style, { left: px(edge + 21), top: px(r.top + r.height / 2) });
+        return;
       }
+      // the lit part, with a little air around it on a page; a part that is wider or longer than the screen is lit as far as it shows
+      const air = steps ? 6 : 0;
+      const L = Math.max(r.left - air, steps ? edge + 4 : 0), R0 = Math.min(r.right + air, steps ? W0 - 4 : W0), top = r.top - air;
+      Object.assign(card.style, { left: wide ? px(Math.max(edge + 16, Math.min(L, W0 - 400))) : '', right: wide ? 'auto' : '', width: wide ? '24rem' : '', top: 'auto', bottom: '16px', maxHeight: px(H - 32) });
+      if (!r.width) return;
+      const need = card.offsetHeight + 32;
+      const above = top - need < 0 || (steps && H - r.bottom - air >= need) ? 0 : 1;
+      const end = above ? r.bottom + air : Math.min(r.bottom + air, Math.max(H - need, top + 48));
+      Object.assign(spot.style, { left: px(L), top: px(top), width: px(R0 - L), height: px(end - top) });
+      if (above) Object.assign(card.style, { bottom: px(H - top + 16), maxHeight: px(top - 32) });
+      else Object.assign(card.style, { top: px(end + 16), bottom: 'auto', maxHeight: px(H - end - 32) });
+      const c = card.getBoundingClientRect();
+      tip.classList.toggle('up', !above);
+      Object.assign(tip.style, { left: px(Math.max(c.left + 20, Math.min((L + R0) / 2, c.right - 20))), top: px(above ? top - 17 : end + 17) });
     };
     const show = () => {
-      const [view, text] = TOUR[i];
-      S.set = null;
-      setView(view);
-      window.scrollTo({ top: 0 });
-      say.replaceChildren(h('h2', '', $('#tab-' + view + ' span').textContent), h('p', '', text));
+      const [where, name, text] = steps ? list[i] : [list[i][0], '', list[i][1]];
+      if (!steps) { S.set = null; setView(where); window.scrollTo({ top: 0 }); }
+      const x = at();
+      say.replaceChildren(h('h2', '', name || (x ? ($('.more-name', x) || $('span', x) || x).textContent : '')), h('p', '', text));
+      if (steps && x) window.scrollTo({ top: window.scrollY + x.getBoundingClientRect().top - barEnd(x) - 24, behavior: 'instant' });
       [...dots.children].forEach((d, k) => d.classList.toggle('on', k <= i));
-      const last = i === TOUR.length - 1;
+      const last = i === list.length - 1;
       next.firstChild.textContent = last ? 'Done' : 'Next';
       skip.hidden = last;
       place();
     };
-    const go = () => { if (i === TOUR.length - 1) { endTour(); return; } i += 1; show(); };
+    const go = () => { if (i === list.length - 1) { endTour(); return; } i += 1; show(); };
     next.addEventListener('click', go);
     spot.addEventListener('click', go);
     const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); endTour(); } };
-    tour = { el, from: S.view, y: window.scrollY, place, onKey, still: [...document.body.children].filter((x) => !x.inert) };
+    tour = { el, by, from: S.view, y: window.scrollY, place, onKey, still: [...document.body.children].filter((x) => !x.inert) };
     tour.still.forEach((x) => { x.inert = true; });
     document.body.append(el);
     window.addEventListener('resize', place);
@@ -14019,6 +14115,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       here = pg.join('/');
       if (L2) turn(pg);
       paintTop(pg);
+      paintHelp();
       // the food card opens over the day: closed again, the day is where it was, with the total in sight
       const card = S.view === 'food' && !$('#fd-form').hidden;
       if (card && cardY === null) cardY = window.scrollY;

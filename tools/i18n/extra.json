@@ -14440,13 +14440,6 @@
   "fr": "Note ce que tu manges. L’appli compte tes protéines, glucides et lipides.",
   "it": "Scrivi cosa mangi. L'app conta proteine, carboidrati e grassi."
  },
- "Settings, exercises and help. You can open this tutorial here again.": {
-  "nl": "Instellingen, oefeningen en hulp. Hier open je deze uitleg opnieuw.",
-  "es": "Ajustes, ejercicios y ayuda. Aquí puedes abrir este tutorial otra vez.",
-  "de": "Einstellungen, Übungen und Hilfe. Hier kannst du diese Einführung wieder öffnen.",
-  "fr": "Réglages, exercices et aide. Tu peux rouvrir ce tutoriel ici.",
-  "it": "Impostazioni, esercizi e aiuto. Qui puoi riaprire questo tutorial."
- },
  "Five short steps show you where everything is. Open it under More, Tutorial.": {
   "nl": "Vijf korte stappen laten zien waar alles staat. Open de uitleg onder Meer, Uitleg.",
   "es": "Cinco pasos cortos te enseñan dónde está todo. Ábrelo en Más, Tutorial.",
@@ -14488,5 +14481,250 @@
   "de": "Willst du es zurück? Mehr, Bedienungshilfen, Doppeltippen zum Zoomen.",
   "fr": "Tu veux le retrouver ? Plus, Accessibilité, Toucher deux fois pour zoomer.",
   "it": "Lo rivuoi? Altro, Accessibilità, Tocca due volte per ingrandire."
+ },
+ "How this page works": {
+  "nl": "Hoe deze pagina werkt",
+  "es": "Cómo funciona esta página",
+  "de": "So funktioniert diese Seite",
+  "fr": "Comment marche cette page",
+  "it": "Come funziona questa pagina"
+ },
+ "Settings, exercises and help. Tap ? at the top to see how a page works.": {
+  "nl": "Instellingen, oefeningen en hulp. Tik bovenaan op ? om te zien hoe een pagina werkt.",
+  "es": "Ajustes, ejercicios y ayuda. Toca ? arriba para ver cómo funciona una página.",
+  "de": "Einstellungen, Übungen und Hilfe. Tippe oben auf ?, um zu sehen, wie eine Seite funktioniert.",
+  "fr": "Réglages, exercices et aide. Touche ? en haut pour voir comment marche une page.",
+  "it": "Impostazioni, esercizi e aiuto. Tocca ? in alto per vedere come funziona una pagina."
+ },
+ "Tap ? at the top to see how a page works.": {
+  "nl": "Tik bovenaan op ? om te zien hoe een pagina werkt.",
+  "es": "Toca ? arriba para ver cómo funciona una página.",
+  "de": "Tippe oben auf ?, um zu sehen, wie eine Seite funktioniert.",
+  "fr": "Touche ? en haut pour voir comment marche une page.",
+  "it": "Tocca ? in alto per vedere come funziona una pagina."
+ },
+ "Answer a few questions and get a plan.": {
+  "nl": "Beantwoord een paar vragen en je krijgt een schema.",
+  "es": "Responde unas preguntas y recibe un plan.",
+  "de": "Beantworte ein paar Fragen und du bekommst einen Plan.",
+  "fr": "Réponds à quelques questions et reçois un programme.",
+  "it": "Rispondi a qualche domanda e ricevi un piano."
+ },
+ "Tap here and your workout opens.": {
+  "nl": "Tik hier en je training opent.",
+  "es": "Toca aquí y se abre tu entrenamiento.",
+  "de": "Tippe hier und dein Training öffnet sich.",
+  "fr": "Touche ici et ta séance s’ouvre.",
+  "it": "Tocca qui e si apre il tuo allenamento."
+ },
+ "Do another workout today.": {
+  "nl": "Doe vandaag een andere training.",
+  "es": "Haz hoy otro entrenamiento.",
+  "de": "Mach heute ein anderes Training.",
+  "fr": "Fais une autre séance aujourd’hui.",
+  "it": "Fai un altro allenamento oggi."
+ },
+ "Tap a day to see it. Drag a workout to another day.": {
+  "nl": "Tik op een dag om die te bekijken. Sleep een training naar een andere dag.",
+  "es": "Toca un día para verlo. Arrastra un entrenamiento a otro día.",
+  "de": "Tippe auf einen Tag, um ihn zu sehen. Zieh ein Training auf einen anderen Tag.",
+  "fr": "Touche un jour pour le voir. Fais glisser une séance vers un autre jour.",
+  "it": "Tocca un giorno per vederlo. Trascina un allenamento su un altro giorno."
+ },
+ "Put your workouts in the calendar on your phone.": {
+  "nl": "Zet je trainingen in de agenda op je telefoon.",
+  "es": "Pon tus entrenamientos en el calendario de tu teléfono.",
+  "de": "Trag deine Trainings in den Kalender auf deinem Handy ein.",
+  "fr": "Mets tes séances dans le calendrier de ton téléphone.",
+  "it": "Metti i tuoi allenamenti nel calendario del telefono."
+ },
+ "Tap an exercise to open it.": {
+  "nl": "Tik op een oefening om die te openen.",
+  "es": "Toca un ejercicio para abrirlo.",
+  "de": "Tippe auf eine Übung, um sie zu öffnen.",
+  "fr": "Touche un exercice pour l’ouvrir.",
+  "it": "Tocca un esercizio per aprirlo."
+ },
+ "This is what to lift today.": {
+  "nl": "Dit til je vandaag.",
+  "es": "Esto es lo que levantas hoy.",
+  "de": "Das hebst du heute.",
+  "fr": "Voici ce que tu soulèves aujourd’hui.",
+  "it": "Questo è ciò che sollevi oggi."
+ },
+ "Sets": {
+  "nl": "Sets",
+  "es": "Series",
+  "de": "Sätze",
+  "fr": "Séries",
+  "it": "Serie"
+ },
+ "Fill in what you did and tick the box.": {
+  "nl": "Vul in wat je deed en vink het vakje aan.",
+  "es": "Escribe lo que hiciste y marca la casilla.",
+  "de": "Trag ein, was du gemacht hast, und hake das Kästchen ab.",
+  "fr": "Note ce que tu as fait et coche la case.",
+  "it": "Scrivi cosa hai fatto e spunta la casella."
+ },
+ "Tap here when you are done.": {
+  "nl": "Tik hier als je klaar bent.",
+  "es": "Toca aquí cuando termines.",
+  "de": "Tippe hier, wenn du fertig bist.",
+  "fr": "Touche ici quand tu as fini.",
+  "it": "Tocca qui quando hai finito."
+ },
+ "Tap the days you train.": {
+  "nl": "Tik op de dagen waarop je traint.",
+  "es": "Toca los días que entrenas.",
+  "de": "Tippe auf die Tage, an denen du trainierst.",
+  "fr": "Touche les jours où tu t’entraînes.",
+  "it": "Tocca i giorni in cui ti alleni."
+ },
+ "Skip that workout, or do it the next day.": {
+  "nl": "Sla die training over, of doe hem de volgende dag.",
+  "es": "Sáltate ese entrenamiento o hazlo al día siguiente.",
+  "de": "Lass das Training aus oder mach es am nächsten Tag.",
+  "fr": "Saute cette séance ou fais-la le lendemain.",
+  "it": "Salta quell'allenamento o fallo il giorno dopo."
+ },
+ "Your workouts": {
+  "nl": "Jouw trainingen",
+  "es": "Tus entrenamientos",
+  "de": "Deine Trainings",
+  "fr": "Tes séances",
+  "it": "I tuoi allenamenti"
+ },
+ "Tap Edit day to change exercises, sets and reps.": {
+  "nl": "Tik op Dag aanpassen om oefeningen, sets en herhalingen te wijzigen.",
+  "es": "Toca Editar día para cambiar ejercicios, series y repeticiones.",
+  "de": "Tippe auf Tag bearbeiten, um Übungen, Sätze und Wiederholungen zu ändern.",
+  "fr": "Touche Modifier le jour pour changer les exercices, les séries et les répétitions.",
+  "it": "Tocca Modifica giorno per cambiare esercizi, serie e ripetizioni."
+ },
+ "See if every muscle gets enough sets.": {
+  "nl": "Zie of elke spier genoeg sets krijgt.",
+  "es": "Mira si cada músculo recibe suficientes series.",
+  "de": "Sieh, ob jeder Muskel genug Sätze bekommt.",
+  "fr": "Vois si chaque muscle reçoit assez de séries.",
+  "it": "Guarda se ogni muscolo riceve abbastanza serie."
+ },
+ "Choose when you do this workout.": {
+  "nl": "Kies wanneer je deze training doet.",
+  "es": "Elige cuándo haces este entrenamiento.",
+  "de": "Wähle, wann du dieses Training machst.",
+  "fr": "Choisis quand tu fais cette séance.",
+  "it": "Scegli quando fai questo allenamento."
+ },
+ "Tap an exercise to change it. Drag it to move it.": {
+  "nl": "Tik op een oefening om die te wijzigen. Sleep om te verplaatsen.",
+  "es": "Toca un ejercicio para cambiarlo. Arrástralo para moverlo.",
+  "de": "Tippe auf eine Übung, um sie zu ändern. Zieh sie, um sie zu verschieben.",
+  "fr": "Touche un exercice pour le changer. Fais-le glisser pour le déplacer.",
+  "it": "Tocca un esercizio per cambiarlo. Trascinalo per spostarlo."
+ },
+ "Body part and period": {
+  "nl": "Spiergroep en periode",
+  "es": "Parte del cuerpo y periodo",
+  "de": "Körperpartie und Zeitraum",
+  "fr": "Groupe musculaire et période",
+  "it": "Gruppo muscolare e periodo"
+ },
+ "Choose what you want to see.": {
+  "nl": "Kies wat je wilt zien.",
+  "es": "Elige lo que quieres ver.",
+  "de": "Wähle, was du sehen willst.",
+  "fr": "Choisis ce que tu veux voir.",
+  "it": "Scegli cosa vuoi vedere."
+ },
+ "Fill in your weight and tap Save.": {
+  "nl": "Vul je gewicht in en tik op Opslaan.",
+  "es": "Escribe tu peso y toca Guardar.",
+  "de": "Trag dein Gewicht ein und tippe auf Speichern.",
+  "fr": "Note ton poids et touche Enregistrer.",
+  "it": "Scrivi il tuo peso e tocca Salva."
+ },
+ "Tap an exercise to see its chart.": {
+  "nl": "Tik op een oefening om de grafiek te zien.",
+  "es": "Toca un ejercicio para ver su gráfico.",
+  "de": "Tippe auf eine Übung, um ihr Diagramm zu sehen.",
+  "fr": "Touche un exercice pour voir son graphique.",
+  "it": "Tocca un esercizio per vedere il suo grafico."
+ },
+ "This is what you ate so far.": {
+  "nl": "Dit heb je tot nu toe gegeten.",
+  "es": "Esto es lo que has comido hasta ahora.",
+  "de": "Das hast du bisher gegessen.",
+  "fr": "Voici ce que tu as mangé jusqu’ici.",
+  "it": "Questo è ciò che hai mangiato finora."
+ },
+ "Search a food and fill in how much you ate.": {
+  "nl": "Zoek eten en vul in hoeveel je at.",
+  "es": "Busca una comida y escribe cuánto comiste.",
+  "de": "Such ein Lebensmittel und trag ein, wie viel du gegessen hast.",
+  "fr": "Cherche un aliment et note combien tu as mangé.",
+  "it": "Cerca un alimento e scrivi quanto ne hai mangiato."
+ },
+ "Set how much you want to eat in a day.": {
+  "nl": "Stel in hoeveel je op een dag wilt eten.",
+  "es": "Elige cuánto quieres comer al día.",
+  "de": "Leg fest, wie viel du am Tag essen willst.",
+  "fr": "Règle combien tu veux manger par jour.",
+  "it": "Imposta quanto vuoi mangiare in un giorno."
+ },
+ "Suggestions from your last 4 weeks of training.": {
+  "nl": "Suggesties op basis van je laatste 4 weken training.",
+  "es": "Sugerencias según tus últimas 4 semanas de entrenamiento.",
+  "de": "Vorschläge aus deinen letzten 4 Trainingswochen.",
+  "fr": "Suggestions selon tes 4 dernières semaines d’entraînement.",
+  "it": "Suggerimenti dalle tue ultime 4 settimane di allenamento."
+ },
+ "Type a name, a muscle or a machine.": {
+  "nl": "Typ een naam, een spier of een apparaat.",
+  "es": "Escribe un nombre, un músculo o una máquina.",
+  "de": "Tippe einen Namen, einen Muskel oder ein Gerät ein.",
+  "fr": "Écris un nom, un muscle ou une machine.",
+  "it": "Scrivi un nome, un muscolo o una macchina."
+ },
+ "Tap an exercise to see how to do it.": {
+  "nl": "Tik op een oefening om te zien hoe je die doet.",
+  "es": "Toca un ejercicio para ver cómo se hace.",
+  "de": "Tippe auf eine Übung, um zu sehen, wie sie geht.",
+  "fr": "Touche un exercice pour voir comment le faire.",
+  "it": "Tocca un esercizio per vedere come si fa."
+ },
+ "Not in the list? Add it here.": {
+  "nl": "Staat hij er niet bij? Voeg hem hier toe.",
+  "es": "¿No está en la lista? Añádelo aquí.",
+  "de": "Nicht in der Liste? Füg sie hier hinzu.",
+  "fr": "Pas dans la liste ? Ajoute-le ici.",
+  "it": "Non è nell'elenco? Aggiungilo qui."
+ },
+ "Choose kg or lb, and an alert when your rest is over.": {
+  "nl": "Kies kg of lb, en een melding als je rust voorbij is.",
+  "es": "Elige kg o lb, y un aviso cuando acabe tu descanso.",
+  "de": "Wähle kg oder lb und einen Alarm, wenn deine Pause vorbei ist.",
+  "fr": "Choisis kg ou lb, et une alerte quand ton repos est fini.",
+  "it": "Scegli kg o lb, e un avviso quando il recupero è finito."
+ },
+ "Bring your workouts from another app.": {
+  "nl": "Neem je trainingen mee uit een andere app.",
+  "es": "Trae tus entrenamientos de otra app.",
+  "de": "Hol deine Trainings aus einer anderen App.",
+  "fr": "Récupère tes séances d’une autre appli.",
+  "it": "Porta i tuoi allenamenti da un'altra app."
+ },
+ "Save a copy of everything you logged.": {
+  "nl": "Bewaar een kopie van alles wat je hebt gelogd.",
+  "es": "Guarda una copia de todo lo que has registrado.",
+  "de": "Speichere eine Kopie von allem, was du eingetragen hast.",
+  "fr": "Garde une copie de tout ce que tu as noté.",
+  "it": "Salva una copia di tutto ciò che hai registrato."
+ },
+ "See the tour of all tabs again.": {
+  "nl": "Bekijk de uitleg van alle tabs opnieuw.",
+  "es": "Mira otra vez el recorrido por todas las pestañas.",
+  "de": "Sieh dir die Tour durch alle Tabs noch einmal an.",
+  "fr": "Revois la visite de tous les onglets.",
+  "it": "Rivedi il giro di tutte le schede."
  }
 }

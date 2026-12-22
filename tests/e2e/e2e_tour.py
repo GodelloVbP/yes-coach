@@ -4,7 +4,7 @@ from harness import *
 
 TABS = ['train', 'plan', 'progress', 'food', 'settings']
 TEXT = ['Here is your workout for today. Tap Start and tick each set you do.', 'Here is your week. Change your days and exercises.', 'Here you see how much stronger you get.',
-        'Write down what you eat. The app counts your protein, carbs and fat.', 'Settings, exercises and help. You can open this tutorial here again.']
+        'Write down what you eat. The app counts your protein, carbs and fat.', 'Settings, exercises and help. Tap ? at the top to see how a page works.']
 # where the lit frame, the tab and the card are; ok: the card is whole on screen, clear of the tab, and nothing in it is cut off
 SHAPE = """(tab) => { const R = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
   const c = R('.tour-card'), s = R('.tour-spot'), t = R('#tab-' + tab), card = document.querySelector('.tour-card');
@@ -89,6 +89,44 @@ with browse() as pw:
             page.wait_for_timeout(300); page.go_back()
             check('and the next Back goes to Train', until(lambda: page.is_visible('#v-train')))
     session_ok(pw, be, existing, 'existing account', width=390, tour=True)
+
+    # ---- the ? at the top: what each part of the page you are on is for
+    PART = """() => { const R = (s) => document.querySelector(s).getBoundingClientRect(), c = R('.tour-card'), s = R('.tour-spot'), card = document.querySelector('.tour-card');
+      const bars = ['#appbar', '#sbar', '#p-index', '#sess-chips'].map((q) => document.querySelector(q)).filter((b) => b && b.offsetHeight && b.offsetWidth > b.offsetHeight).map((b) => b.getBoundingClientRect());
+      return { whole: c.left >= 0 && c.top >= 0 && c.right <= innerWidth && c.bottom <= innerHeight, clear: c.top >= s.bottom || c.bottom <= s.top, cut: card.scrollWidth > card.clientWidth + 1 || card.scrollHeight > card.clientHeight + 1,
+        lit: s.width > 40 && s.height > 30 && s.top >= 0 && s.bottom <= innerHeight, covered: bars.some((b) => b.bottom > s.top + 8 && b.top < s.bottom - 8 && !(b.top <= s.top + 8 && b.bottom >= s.bottom - 8)), title: document.querySelector('.tour-card h2').textContent }; }"""
+    def explain(page, name, steps):
+        q = page.locator('[data-help]:visible')
+        check('%s: one ? on screen, named for a screen reader' % name, q.count() == 1 and q.get_attribute('aria-label') == 'How this page works', q.count())
+        y = page.evaluate('scrollY'); q.click(); seen = []; bad = []
+        while is_open(page) and len(seen) < 9:
+            page.wait_for_timeout(230); m = page.evaluate(PART); seen.append(m['title'])
+            if not (m['whole'] and m['clear'] and m['lit']) or m['cut'] or m['covered'] or not m['title'] or len(text(page).split()) > 12: bad.append((m, text(page)))
+            page.click('#tour-next')
+        check('%s: %d parts, top to bottom' % (name, len(steps)), seen == steps, seen)
+        check('%s: each part is lit and in sight, its card whole and clear of it' % name, not bad, bad)
+        check('%s: afterwards the page is as it was, with the focus on the ?' % name, page.evaluate("document.activeElement.matches('[data-help]') && !document.querySelector('[inert]')") and abs(page.evaluate('scrollY') - y) <= 1)
+    def full():
+        b = account(); seed_exercise(b, 'row', 'Seated row', 'Back')
+        for k in (3, 6, 9): seed_session(b, days_ago(k), {'bench_%d' % n: work_set('bench', n, 8, 50 - k) for n in (1, 2, 3)}, 'push')
+        return b
+    MORE = ['Logging', 'Get a plan or import', 'Backup and restore', 'Tutorial'] if OLD_MENUS else ['Logging', 'Import', 'Export and backup', 'Tutorial']
+    for size, w, h in (('phone', 390, 844), ('small phone', 320, 640), ('wide', 1280, 800)):
+        def pages(page, size=size):
+            on_train(page); page.wait_for_timeout(300)
+            explain(page, size + ' Train', ['Start', "Change today's workout", 'Your week', 'Add to calendar'])
+            page.click('#tab-plan'); page.wait_for_timeout(300); explain(page, size + ' Plan', ['Training days', 'If you miss a day', 'Your workouts', 'Plan check'])
+            page.get_by_role('button', name='Edit day').first.click(); page.wait_for_timeout(300); explain(page, size + ' Edit day', ['In your week', 'Exercises'])
+            page.click('#tab-progress'); page.wait_for_selector('#plist .prow'); page.wait_for_timeout(300); explain(page, size + ' Progress', ['Body part and period', 'Body weight', 'Your lifts'])
+            page.click('#tab-food'); page.wait_for_selector('#fd-body', state='visible'); page.wait_for_timeout(300); explain(page, size + ' Food', ['Eaten', 'Add food', 'Daily targets'])
+            page.click('#tab-settings'); page.wait_for_timeout(300); explain(page, size + ' More', MORE)
+            page.click('#more-exercises'); page.wait_for_selector('#xl-list .xl-row'); page.wait_for_timeout(300); explain(page, size + ' Exercises', ['For you', 'Search exercises', 'All exercises', '+ Add your own'])
+            if not OLD_MENUS:
+                page.click('#tab-settings'); page.click('#more-me'); page.wait_for_timeout(200)
+                check(size + ': no ? on a page that is only a form', page.locator('[data-help]:visible').count() == 0)
+            page.click('#tab-train'); page.click('#btn-start'); page.wait_for_selector('.set'); page.wait_for_timeout(300)
+            explain(page, size + ' Workout', ['Exercises', 'Target', 'Sets', 'Finish workout'])
+        session_ok(pw, full(), pages, size + ', every page', width=w, height=h, tour=True)
 
     # ---- every language: translated, and the card fits a small phone; then with text at 200%, lying down, and beside the tabs on a wide screen
     for lang in ('en', 'nl', 'de', 'es', 'fr', 'it'):
