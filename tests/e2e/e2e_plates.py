@@ -35,7 +35,7 @@ with browse() as pw:
 
     be = Backend(); seed(be)
     def s2(page):
-        page.goto(BASE); page.wait_for_selector('#tab-settings'); page.click('#tab-settings')
+        on_train(page, '#v-train'); page.click('#tab-settings')
         page.wait_for_selector('#h-pref', state='attached')
         open_fold(page, '#set-bar')
         page.wait_for_selector('#set-bar', state='visible')

@@ -14,26 +14,17 @@ def seed(be, sets=3, extra_root=None, templates=True):
     for i, (tid, ids) in enumerate((('a', ['squat', 'bench', 'row']), ('b', ['rdl', 'bench', 'row']))):
         seed_template(be, tid, tid.upper(), [item(ex, j + 1, sets, '8 to 12', rest_s=120) for j, ex in enumerate(ids)], order=i, kind='Other', focus='')
 
-def cfg(page, **lists):
-    def fix(r):
-        t = r.fetch().text()
-        for k, v in lists.items(): t = re.sub(k + r": \[[^\]]*\]", '%s: [%s]' % (k, v), t, count=1)
-        r.fulfill(status=200, content_type='application/javascript', body=t)
-    page.route('**/config.js*', fix)
-    page.goto(BASE); page.wait_for_selector('#today-card', timeout=8000)
-
 def to_plan(page):
     page.click('#tab-plan'); page.wait_for_selector('.pw-top', state='attached', timeout=8000); page.wait_for_timeout(300)
 
 def to_ex(page):
     page.evaluate("document.querySelector('#tab-exercises').click()"); page.wait_for_selector('#xl-list .xl-row', timeout=8000); page.wait_for_timeout(300)
 
-ME = "'alice@example.com'"
 with browse() as pw:
     # 1. a muscle under its range is a suggestion in the list, never "Nothing to fix" above red muscles; the status line says so
     be = Backend(); seed(be)
     def s1(page):
-        cfg(page, planCheckOnly=ME); to_plan(page)
+        to_plan(page)
         card = page.locator('#plan-check'); text = card.inner_text()
         check('Nothing to fix is not said above low muscles', 'Nothing to fix' not in text, text)
         check('a muscle under its range is a finding with its range', re.search(r'(Chest|Triceps|Biceps|Calves|Side delts|Rear delts) [\d.]+ sets a week, range \d+ to \d+', text) is not None, text)
@@ -48,19 +39,19 @@ with browse() as pw:
         page.click('#pc-status'); page.wait_for_timeout(300)
         check('the status line scrolls to the card', page.evaluate("window.scrollY") > 100 and page.evaluate("document.querySelector('#plan-check').getBoundingClientRect().top") < 600)
         check('the range does not wrap', page.evaluate("(() => { document.querySelector('#pc-mus-tog').click(); return [...document.querySelectorAll('.pc-mus .mus-rng')].every((n) => { const r = document.createRange(); r.selectNodeContents(n); return r.getClientRects().length === 1; }); })()"))
-    session_ok(pw, be, s1, 'check', width=390)
+    session_ok(pw, be, s1, 'check', width=390, config={'planCheckOnly': ['alice@example.com']})
 
     # 2. the plan check, easier week, effort tap and calendar link have their own lists
     be = Backend(); seed(be)
     def s2(page):
-        cfg(page, planCheckOnly="'bob@example.com'"); to_plan(page)
+        to_plan(page)
         check('not on the plan check list: no card and no status', page.locator('#plan-check').count() == 0 and page.locator('#pc-status').count() == 0)
-    session_ok(pw, be, s2, 'gate', width=390)
+    session_ok(pw, be, s2, 'gate', width=390, config={'planCheckOnly': ['bob@example.com']})
 
     # 3. an empty plan: the block Train has, and no schedule controls
     be = Backend(); seed(be, templates=False, extra_root={'schedule': {'enabled': True, 'mode': 'fixed', 'week': {}}})
     def s3(page):
-        page.goto(BASE); page.wait_for_selector('#today-card', timeout=8000); to_plan(page)
+        on_train(page, '#today-card'); to_plan(page)
         check('empty Plan says no training days yet', 'No training days yet' in page.inner_text('#editor'), page.inner_text('#editor'))
         check('with Build my plan and Create a training day', page.locator('#plan-build').count() == 1 and page.locator('#plan-create').count() == 1)
         check('no weekday chips or miss-a-day control', page.locator('.pw-set').count() == 0 and page.locator('.pw-board').count() == 0)
@@ -69,7 +60,7 @@ with browse() as pw:
     # 4. one "..." menu per day card: move, remove with a name and an Undo, change to
     be = Backend(); seed(be)
     def s4(page):
-        page.goto(BASE); page.wait_for_selector('#today-card', timeout=8000); to_plan(page)
+        on_train(page, '#today-card'); to_plan(page)
         check('a card has Edit day and one more button, not four', page.locator('.pw-card >> nth=0 >> .pw-acts > button:visible').count() == 2, page.locator('.pw-card >> nth=0 >> .pw-acts > button:visible').count())
         check('the menu is closed', page.locator('.pw-menu >> nth=0').is_hidden())
         page.click('.pw-card >> nth=0 >> .pw-more-btn')
@@ -93,7 +84,7 @@ with browse() as pw:
     # 5. Workouts a week is one row; the Edit day page
     be = Backend(); seed(be)
     def s5(page):
-        page.goto(BASE); page.wait_for_selector('#today-card', timeout=8000); to_plan(page)
+        on_train(page, '#today-card'); to_plan(page)
         ys = page.evaluate("[...document.querySelectorAll('.pw-days[aria-label=\"Workouts a week\"] .pk-chip')].map((c) => Math.round(c.getBoundingClientRect().top))")
         check('Workouts a week: 7 chips on one row', len(ys) == 7 and len(set(ys)) == 1, ys)
         page.click('.pw-card >> nth=0 >> text=Edit day'); page.wait_for_selector('#ed-name', timeout=5000)
@@ -119,7 +110,7 @@ with browse() as pw:
     # 6. the Exercises tab
     be = Backend(); seed(be)
     def s6(page):
-        page.goto(BASE); page.wait_for_selector('#today-card', timeout=8000); to_ex(page)
+        on_train(page, '#today-card'); to_ex(page)
         check('the search says Search exercises', page.get_attribute('#xl-search', 'placeholder') == 'Search exercises')
         check('a first page of rows, not all 300', page.locator('#xl-list .xl-row:visible').count() <= 40 and page.is_visible('#xl-more'), page.locator('#xl-list .xl-row:visible').count())
         ys = page.evaluate("[...document.querySelectorAll('#xl-tabs .pk-chip')].map((c) => Math.round(c.getBoundingClientRect().top))")
@@ -144,7 +135,7 @@ with browse() as pw:
     session_ok(pw, be, s6, 'exercises', width=390)
     be = Backend(); seed(be, extra_root={'export_ctx': 'My right shoulder hurts when pressing.'})
     def s7(page):
-        page.goto(BASE); page.wait_for_selector('#today-card', timeout=8000); to_ex(page)
+        on_train(page, '#today-card'); to_ex(page)
         check('with a shoulder note the flags show', 'Shoulder:' in page.inner_text('#xl-list'))
     session_ok(pw, be, s7, 'shoulder', width=390)
 

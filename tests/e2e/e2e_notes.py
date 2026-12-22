@@ -12,7 +12,7 @@ def seed(be, note=None):
     seed_session(be, PAST, sets, 'legs', split='Legs', label='Legs', finished_at=1)
 
 def start(page):
-    page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000); page.click('#btn-start')
+    on_train(page); page.click('#btn-start')
     page.wait_for_selector('.set', timeout=8000); page.wait_for_timeout(500)
 
 with browse() as pw:

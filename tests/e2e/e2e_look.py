@@ -1,7 +1,10 @@
 """The look of December 2026: one orange button leads Train, the mark in the bottom bar glides to the tab, pages below another slide in and out,
 the workout menus open and close the same way, nothing moves with reduced motion, everything stays readable and big enough to tap, and the look
 from before comes back with the switch under More, Appearance or with newLook: false."""
+import harness
 from harness import *
+
+harness.MOTION = True  # this file is about what moves
 
 OUTSIDE = BASE.replace('index.html', 'privacy.html')
 LOOK = "document.documentElement.classList.contains('look2')"

@@ -239,7 +239,7 @@ with browse() as pw:
 
     # ---------------- YC-10: Settings
     def failed_settings(page, be, mode):
-        page.goto(BASE); page.wait_for_selector('#tab-settings', timeout=8000); open_more(page)
+        on_train(page, '#v-train'); open_more(page)
         open_fold(page, '#conn-list'); page.wait_for_selector('#conn-list .conn-row', timeout=6000)
         check('seen working: the connected list has a Disconnect button', page.locator('#conn-list .conn-row button').count() == 1 and 'Claude' in dom_text(page, '#conn-list'))
         be.mode = mode; page.reload(); page.wait_for_selector('#tab-settings'); open_more(page)

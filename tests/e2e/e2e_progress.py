@@ -17,7 +17,7 @@ with browse() as pw:
     for width in (390, 1280):
         be = Backend(); seed(be)
         def s1(page):
-            page.goto(BASE); page.wait_for_selector('#tab-progress'); page.click('#tab-progress')
+            on_train(page, '#v-train'); page.click('#tab-progress')
             page.wait_for_selector('#plist .prow', timeout=8000)
             tiles = [t.replace('\n', ' ') for t in page.locator('.p-tile').all_text_contents()]
             check('%d: three tiles' % width, len(tiles) == 3, tiles)

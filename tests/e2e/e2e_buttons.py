@@ -1,7 +1,10 @@
 """One colour language for buttons: orange with blue letters goes on, blue with white letters goes back, white with blue letters does anything
 else. Checked on the screens people use (not disabled ones). The orange ones stand on a hard shadow and slide into it when pressed; a ticked
 set has the shadow too. The rest bar's text sits in the middle of the bar."""
+import harness
 from harness import *
+
+harness.MOTION = True  # this file is about what moves
 
 def seed(be):
     seed_root(be, schedule={'enabled': True, 'mode': 'rotation', 'days': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], 'rotation': ['a']})
@@ -27,7 +30,7 @@ AUDIT = """() => {
 with browse() as pw:
     be = Backend(); seed(be)
     def sc(page):
-        page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000); page.wait_for_timeout(300)
+        on_train(page); page.wait_for_timeout(300)
         check('Train: every button is orange, blue or white', not page.evaluate(AUDIT), page.evaluate(AUDIT))
         sh = lambda sel: page.eval_on_selector(sel, 'e => getComputedStyle(e).boxShadow')
         ink = page.evaluate("() => { const e = document.createElement('i'); e.style.color = 'var(--sh)'; document.querySelector('#btn-start').parentNode.append(e); const c = getComputedStyle(e).color; e.remove(); return c; }")
@@ -65,7 +68,7 @@ with browse() as pw:
 
     be = Backend(); seed(be)
     def sc2(page):
-        page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000)
+        on_train(page)
         for tab in ('#tab-plan', '#tab-food', '#tab-progress', '#tab-settings'):
             if page.locator(tab).count():
                 page.click(tab); page.wait_for_timeout(500)

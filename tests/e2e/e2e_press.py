@@ -1,6 +1,9 @@
 """Pressing a button gives feedback at once: a tint and a small press on the skewed buttons (Add exercise, + Set, Next exercise, Add in the
 picker); the tint goes again after the press."""
+import harness
 from harness import *
+
+harness.MOTION = True  # this file is about what moves
 
 def seed(be):
     seed_root(be)

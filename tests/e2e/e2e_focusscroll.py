@@ -1,6 +1,9 @@
 """Moving between exercises on a phone: the new card fades in where it is (no sideways slide), the chip row keeps its place,
 the page does not bounce past its ends, and the page scrolls to the first open set."""
+import harness
 from harness import *
+
+harness.MOTION = True  # this file is about what moves
 
 def seed(be):
     seed_root(be)

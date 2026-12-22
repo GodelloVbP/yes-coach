@@ -96,7 +96,7 @@ with browse() as pw:
     # the day you looked at last on Food is not where the nudge sends you: the food is about today
     be = Backend(); workout_seed(be, False)
     def nudge_today(page):
-        page.goto(BASE); page.wait_for_selector('text=Start Push day', timeout=8000)
+        on_train(page, 'text=Start Push day')
         page.click('#tab-food'); page.wait_for_selector('#fd-prev', state='visible'); page.click('#fd-prev'); page.wait_for_timeout(300)
         page.click('#tab-train'); page.click('text=Start Push day')
         page.wait_for_selector('#f-bench_1-load', state='visible'); page.wait_for_timeout(300)

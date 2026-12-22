@@ -26,15 +26,13 @@ with browse() as pw:
     a = be.ticket(ALICE, title='Finish button', type='feature', first_name='Sanne', body='Please add a finish workout button.', context={'installed': True, 'screen': '390x844', 'ua': 'iPhone Safari'})
     be.message(a['id'], 'admin', 'Do you mean on the Train screen?'); be.message(a['id'], 'user', 'Yes, at the bottom.')
     be.ticket(ALICE, title='Closed one', status='resolved', outcome='built', resolution_note='Done.', resolved_at=now())
-    got = {}
     def s8b(page):
         open_feedback(page); page.wait_for_selector('.tk-bar'); page.click('.tk-bar > summary'); page.wait_for_selector('#tk-admin-list .tk-card')
         page.click('.tk-bar >> text=Copy these tickets'); page.wait_for_function("document.querySelector('.tk-bar-body').innerText.includes('Copied')")
-        got['text'] = page.evaluate('navigator.clipboard.readText()')
+        t = page.evaluate('navigator.clipboard.readText()')
+        check('copy has the shown ticket, name, text, thread, device', all(x in t for x in ('Finish button', 'Sanne', 'Please add a finish workout button.', 'I wrote: Do you mean on the Train screen?', 'Sanne wrote: Yes, at the bottom.', 'installed app')), t)
+        check('copy leaves out email and closed tickets', 'example.com' not in t and 'Closed one' not in t, t)
     session_ok(pw, be, s8b, 'copy', uid=OWNER)
-    t = got.get('text', '')
-    check('copy has the shown ticket, name, text, thread, device', all(x in t for x in ('Finish button', 'Sanne', 'Please add a finish workout button.', 'I wrote: Do you mean on the Train screen?', 'Sanne wrote: Yes, at the bottom.', 'installed app')), t)
-    check('copy leaves out email and closed tickets', 'example.com' not in t and 'Closed one' not in t, t)
 
     # ---- 7c. an open day can be finished from the Resume bar
     be = Backend()
@@ -122,22 +120,13 @@ with browse() as pw:
         open_fold(page, '#look-row')
         page.click('#look-row >> text=Light'); check('light applies over a dark system', attr() == 'light' and bg() == 'rgb(255, 255, 255)', bg())
         page.click('#look-row >> text=Auto'); check('auto removes the override', attr() == 'auto' and page.evaluate("localStorage.getItem('yc-theme')") is None)
-    for scheme in ('dark', 'light'):
-        br = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
-        if scheme == 'dark':
-            ctx = br.new_context(viewport={'width': 1000, 'height': 900}, color_scheme='dark'); menus(ctx)
-            sess = {'access_token': jwt(ALICE), 'token_type': 'bearer', 'expires_in': 3600, 'expires_at': 4102444800, 'refresh_token': 'r', 'user': {'id': ALICE, 'email': EMAILS[ALICE], 'aud': 'authenticated', 'role': 'authenticated'}}
-            ctx.add_init_script("if (!sessionStorage.getItem('seeded')) { localStorage.setItem('yc-lang', 'en'); localStorage.setItem('sb-qazvzhhoalkyyasakphs-auth-token', %s); sessionStorage.setItem('seeded', '1'); }" % json.dumps(json.dumps(sess)))
-            ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://localhost') else r.abort()); ctx.route(SUPA + '/**', be.handle)
-            page = ctx.new_page(); errs = []; page.on('pageerror', lambda e: errs.append(str(e))); page.goto(BASE)
-            try:
-                # a dark system with no choice made: auto follows it
-                page.wait_for_selector('#tab-settings')
-                check('auto follows a dark system', page.evaluate("getComputedStyle(document.body).backgroundColor") != 'rgb(255, 255, 255)')
-                theme(page)
-            finally: br.close()
-            check('no page errors (theme)', not errs, errs)
-        else: br.close()
+    def dark_system(page):
+        page.emulate_media(color_scheme='dark'); page.reload()
+        # a dark system with no choice made: auto follows it
+        page.wait_for_selector('#tab-settings')
+        check('auto follows a dark system', page.evaluate("getComputedStyle(document.body).backgroundColor") != 'rgb(255, 255, 255)')
+        theme(page)
+    session_ok(pw, be, dark_system, 'theme')
 
     # ---- 11. Progress: the day tooltip keeps working after it was hidden once
     be = Backend()

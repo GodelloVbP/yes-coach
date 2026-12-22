@@ -1,5 +1,5 @@
 """Shared pieces of the end-to-end tests: the real built app in headless Chrome with Supabase faked in memory."""
-import json, base64, subprocess, time, uuid, datetime, urllib.parse, sys, contextlib, pathlib, os
+import json, base64, subprocess, time, uuid, datetime, urllib.parse, sys, contextlib, pathlib, os, re
 from playwright.sync_api import sync_playwright
 import cover
 
@@ -12,6 +12,8 @@ EMAILS = {ALICE: 'alice@example.com', OWNER: 'owner@example.com'}
 
 OLD_MENUS = os.environ.get('YC_MENU') == 'old'  # YC_MENU=old runs the tests on the menus from before 22 December 2026 (what newMenu: false gives everyone, and 'try' everyone who did not turn the new ones on)
 DEFAULT_MENUS = False  # a test sets this to see what config.js gives a device that chose nothing
+MOTION = False  # animations are off (the browser asks for less motion): they cost a fifth of a run and make tests wait. A file about motion sets
+# harness.MOTION = True, one session passes motion=True, and YC_MOTION=full turns them on for everything.
 OLD_LOOK = os.environ.get('YC_LOOK') == 'old'  # YC_LOOK=old: the new menus with the look from before (what newLook: false gives everyone)
 
 def jwt(uid):
@@ -33,6 +35,7 @@ class Backend:
         self.tickets, self.messages, self.calls, self.requests = [], [], [], []
         self.admins = set(admins)
         self.docs = []
+        self.users = 1  # how many people the start page's counter says there are
         self.grants = None  # None: the OAuth server is off (404)
         self.push_subs = []  # rest alerts: devices that allowed them
         self.rest_calls = []  # and what the app asked the rest-push function
@@ -134,7 +137,7 @@ class Backend:
                 else: self.docs.append({k: v for k, v in row.items() if k in ('data', 'path')})
             return ok([], 201)
         if path == '/rest/v1/docs': return ok([], 201)
-        if path == '/rest/v1/rpc/user_count': return ok(1)
+        if path == '/rest/v1/rpc/user_count': return ok(self.users)
         if path == '/rest/v1/rpc/is_admin': return ok(me in self.admins)
         if path == '/rest/v1/rpc/admin_reply':
             self.calls.append(('admin_reply', body)); self.message(body['p_ticket'], 'admin', body['p_body'])
@@ -170,16 +173,19 @@ class Backend:
 
 PAGE = {}  # the page being driven: waiting must go through Playwright, or its route handlers (the fake server) never run
 _tally = {'passed': 0, 'failed': 0}
+# YC_NAMES=<folder>: write the name of every check there, one file per test, to see that a rewrite lost none
+NAMES = open(os.path.join(os.environ['YC_NAMES'], os.path.basename(sys.argv[0])[:-3] + '.txt'), 'a', buffering=1) if os.environ.get('YC_NAMES') else None
 def check(name, cond, extra=''):
     cover.snap(1.0)
     _tally['passed' if cond else 'failed'] += 1
+    if NAMES: NAMES.write(name.replace('\n', ' ') + '\n')
     if not cond: print('FAIL', name, extra)
 _prof = {'launch': 0.0, 'sleep': 0.0, 'sessions': 0, 'start': time.time()}
 def done():
     """Print the result and exit non-zero when a check failed. The last line of every suite."""
     print('passed', _tally['passed'], 'failed', _tally['failed'])
     if os.environ.get('YC_PROFILE'): print('PROFILE renderer: ' + ', '.join('%s %.1fs' % (k[2:].replace('Duration', ''), v) for k, v in _prof.items() if k.startswith('m_')), file=sys.stderr)
-    if os.environ.get('YC_PROFILE'): print('PROFILE wall %.1fs, %d sessions, browser start-up %.1fs, app boot per session %.1fs in total (the Train click %.1fs of it), fixed sleeps %.1fs' % (time.time() - _prof['start'], _prof['sessions'], _prof['launch'], _prof.get('boot', 0.0), _prof.get('train', 0.0), _prof['sleep']), file=sys.stderr)
+    if os.environ.get('YC_PROFILE'): print('PROFILE wall %.1fs, %d sessions, browser start-up %.1fs, app boot per session %.1fs in total, fixed sleeps %.1fs' % (time.time() - _prof['start'], _prof['sessions'], _prof['launch'], _prof.get('boot', 0.0), _prof['sleep']), file=sys.stderr)
     raise SystemExit(1 if _tally['failed'] else 0)
 def until(fn, secs=8):
     """Poll fn every 100 ms (through Playwright, so the fake server keeps answering) until it is truthy; False after secs."""
@@ -217,6 +223,11 @@ def _browser(pw):
 # workers. The scenarios of a file must not depend on each other: each one builds its own Backend and browser context.
 _SHARD = tuple(int(x) for x in os.environ['YC_SHARD'].split('/')) if os.environ.get('YC_SHARD') else None
 _calls = [0]
+def skip():
+    """Count one scenario; True when another part of a split file runs it. session() and visitor() ask this; a file that opens its own browser context
+    has to ask it too, or every part runs all of it."""
+    k = _calls[0]; _calls[0] += 1
+    return bool(_SHARD) and k % _SHARD[1] != _SHARD[0]
 
 def serve():
     """The static server for the app on PORT, ready as soon as it answers."""
@@ -229,20 +240,35 @@ def serve():
         except OSError: time.sleep(0.03)
     return p
 
-def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, lang='en', clock=None, sw=False):
-    k = _calls[0]; _calls[0] += 1
-    if _SHARD and k % _SHARD[1] != _SHARD[0]: return []
+def with_config(ctx, change):
+    """Serve config.js changed for this context: a dict of settings ({'strava': True, 'effortOnly': ['alice@example.com']})."""
+    text = (pathlib.Path(REPO) / 'config.js').read_text()
+    for k, v in change.items():
+        text, n = re.subn(r"(?m)^(\s*%s: )(?:\[[^\]]*\]|'[^']*'|[^,\s]+)" % re.escape(k), lambda m: m.group(1) + json.dumps(v), text, count=1)
+        if not n: raise KeyError('config.js has no setting ' + k)
+    ctx.route('**/config.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=text))
+
+LOCAL = re.compile(r'^(?!(http://localhost[:/]|data:|blob:))')  # everything that is not the test's own server
+
+def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, lang='en', clock=None, sw=False, config=None, motion=None, height=900, init=None, at=None):
+    """Open the app signed in as uid, on Train (home=True: on Home), and run scenario(page). Returns the errors of the page.
+    config: settings of config.js to change (see with_config); init: a script to run before the app's own; at: what follows the address ('?strava=ok#settings',
+    and then the scenario waits for the page itself). All three save a second load."""
+    if skip(): return []
     _t = time.time()
     br = _browser(pw)
-    ctx = br.new_context(**({'reduced_motion': 'reduce'} if os.environ.get('YC_MOTION') == 'reduce' else {}), device_scale_factor=float(os.environ.get('DSF', '1')), viewport={'width': width, 'height': 900}, permissions=['clipboard-read', 'clipboard-write'], bypass_csp=not csp, **({'user_agent': ua} if ua else {}))
+    still = not (MOTION if motion is None else motion) and os.environ.get('YC_MOTION') != 'full'
+    ctx = br.new_context(**({'reduced_motion': 'reduce'} if still else {}), device_scale_factor=float(os.environ.get('DSF', '1')), viewport={'width': width, 'height': height}, permissions=['clipboard-read', 'clipboard-write'], bypass_csp=not csp, **({'user_agent': ua} if ua else {}))
     sess = {'access_token': jwt(uid), 'token_type': 'bearer', 'expires_in': 3600, 'expires_at': 4102444800, 'refresh_token': 'r',
             'user': {'id': uid, 'email': EMAILS[uid], 'aud': 'authenticated', 'role': 'authenticated'}}
     ctx.add_init_script("localStorage.setItem('sb-qazvzhhoalkyyasakphs-auth-token', %s)" % json.dumps(json.dumps(sess)))
     if not sw: ctx.add_init_script("try { ServiceWorkerContainer.prototype.register = () => Promise.reject(new Error('no service worker in this test')); } catch (e) {}")  # the app registers sw.js on every load; only tests about it want the real one
     menus(ctx)
     if lang: ctx.add_init_script("if (!sessionStorage.getItem('lang-init')) { localStorage.setItem('yc-lang', %s); sessionStorage.setItem('lang-init', '1'); }" % json.dumps(lang))
-    ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://localhost') else (EXTERNAL.append(r.request.url), r.abort()))  # nothing else leaves the machine
+    ctx.route(LOCAL, lambda r: (EXTERNAL.append(r.request.url), r.abort()))  # nothing leaves the machine; the app's own files do not pass through Python
     ctx.route(SUPA + '/**', be.handle)
+    if config: with_config(ctx, config)
+    if init: ctx.add_init_script(init)
     if clock: ctx.clock.install(time=clock)  # a fixed start time that then runs on, for tests about today
     page = ctx.new_page(); errors = []
     _prof['launch'] += time.time() - _t; _prof['sessions'] += 1
@@ -257,14 +283,14 @@ def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, l
     page.on('pageerror', lambda e: errors.append(str(e) + ' @ ' + str(getattr(e, 'stack', ''))[:600]))
     page.on('console', lambda m: errors.append('CSP: ' + m.text) if 'Content Security Policy' in m.text else None)
     page.on('dialog', lambda d: d.dismiss())
-    page.goto(BASE + '#home')  # signed-in users open on Train; #home keeps the old tests on the page they were written for
-    if not home:
-        page.wait_for_selector('#v-home', state='visible')  # the app opens on Home
-        _c = time.time()
-        try: page.click('#hm-train', timeout=1500)
-        except Exception: pass  # a dialog on top (ticket pop-up) leaves the user on Home
-        _prof['train'] = _prof.get('train', 0.0) + time.time() - _c
-    PAGE['p'] = page
+    page.goto(BASE + (at or ('#home' if home else '')))  # signed-in users open on Train
+    if not at: page.wait_for_selector('#v-home' if home else '#v-train', state='visible')
+    PAGE.update(p=page, fresh=not home and not at)
+    for name in ('goto', 'reload', 'route', 'add_init_script', 'evaluate', 'click', 'fill'):  # after any of these the page is no longer as it was opened (see on_train)
+        def wrapped(*a, _o=getattr(page, name), **k):
+            PAGE['fresh'] = False
+            return _o(*a, **k)
+        setattr(page, name, wrapped)
     _prof['boot'] = _prof.get('boot', 0.0) + time.time() - _t
     try: scenario(page)
     except Exception:
@@ -280,6 +306,73 @@ def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, l
             except Exception: pass
         ctx.close()
     return errors
+
+def auth_user(uid):
+    return {'id': uid, 'aud': 'authenticated', 'role': 'authenticated', 'email': EMAILS[uid], 'app_metadata': {}, 'user_metadata': {}, 'created_at': '2026-01-01T00:00:00Z'}
+
+# the human check (Cloudflare Turnstile): hands out TOKEN-1, TOKEN-2, ... and remembers in window.__ts how it was drawn
+TURNSTILE = """window.__n = 0; window.__ts = [];
+window.turnstile = { render(box, o) { window.__ts.push({ box: box.id, key: o.sitekey, appearance: o.appearance }); window.__o = o; setTimeout(() => o.callback('TOKEN-' + (++window.__n)), 30); return 7; },
+  reset() { setTimeout(() => window.__o.callback('TOKEN-' + (++window.__n)), 30); } };"""
+
+def visitor(pw, scenario, label='', be=None, uid=ALICE, lang='en', width=390, height=844, at='', captcha='ok', auth=None, config=None, init=None, motion=None, mobile=False):
+    """A browser nobody is signed in to, on the start page (at: another address), with the app's own security policy on; runs scenario(page, log) and
+    checks that the page raised no errors, broke no policy and asked nothing of other sites. The auth server lets uid in.
+    captcha: 'ok', 'refused' (Supabase says no to the token) or 'blocked' (Cloudflare cannot be reached). auth(path, body): an answer of the test's own,
+    (status, data), or None. log: auth [(path, token)], supa [(method, path, body)], cf and other [address], errors."""
+    if skip(): return
+    _t = time.time(); be = be or Backend()
+    still = not (MOTION if motion is None else motion) and os.environ.get('YC_MOTION') != 'full'
+    ctx = _browser(pw).new_context(viewport={'width': width, 'height': height}, is_mobile=mobile, has_touch=mobile, **({'reduced_motion': 'reduce'} if still else {}))
+    menus(ctx)
+    if lang: ctx.add_init_script("if (!sessionStorage.getItem('li')) { localStorage.setItem('yc-lang', %s); sessionStorage.setItem('li', '1'); }" % json.dumps(lang))
+    ctx.add_init_script("try { ServiceWorkerContainer.prototype.register = () => Promise.reject(new Error('no service worker in this test')); } catch (e) {}")
+    log = {'auth': [], 'supa': [], 'cf': [], 'other': [], 'errors': []}
+    needs_token = not (config and config.get('turnstileKey') == '')
+    def supa(route):
+        r = route.request; hd = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
+        if r.method == 'OPTIONS': return route.fulfill(status=204, headers=hd)
+        path = r.url.replace(SUPA, '').split('?')[0]
+        log['supa'].append((r.method, path, r.post_data or ''))
+        if not path.startswith('/auth/v1/'): return be.handle(route)
+        body = json.loads(r.post_data) if r.post_data else {}
+        token = (body.get('gotrue_meta_security') or {}).get('captcha_token')
+        log['auth'].append((path, token))
+        j = lambda o, c=200: route.fulfill(status=c, content_type='application/json', body=json.dumps(o), headers=hd)
+        own = auth(path, body) if auth else None
+        if own: return j(own[1], own[0])
+        if path.startswith(('/auth/v1/token', '/auth/v1/signup', '/auth/v1/recover')) and (captcha == 'refused' or needs_token and not str(token).startswith('TOKEN')):
+            return j({'code': 400, 'error_code': 'captcha_failed', 'msg': 'captcha verification process failed'}, 400)
+        if path == '/auth/v1/token': return j({'access_token': jwt(uid), 'token_type': 'bearer', 'expires_in': 3600, 'refresh_token': 'r', 'user': auth_user(uid)})
+        if path == '/auth/v1/signup': return j(dict(auth_user(uid), email=body.get('email')))  # no session: the confirmation email is on its way
+        if path == '/auth/v1/user': return j(auth_user(uid))
+        return j({})
+    ctx.route(LOCAL, lambda r: (log['other'].append(r.request.url), r.abort()))
+    ctx.route(SUPA + '/**', supa)
+    ctx.route('https://challenges.cloudflare.com/**', lambda r: (log['cf'].append(r.request.url), r.abort() if captcha == 'blocked' else r.fulfill(status=200, content_type='application/javascript', body=TURNSTILE)))
+    if config: with_config(ctx, config)
+    if init: ctx.add_init_script(init)
+    def watch(page):  # also a tab the scenario opens itself
+        page.on('pageerror', lambda e: log['errors'].append(str(e)) if 'Access is denied for this document' not in str(e) else None)  # the scripts above, running in about:blank
+        page.on('console', lambda m: log['errors'].append('CSP: ' + m.text) if 'Content Security Policy' in m.text else None)
+    ctx.on('page', watch)
+    page = ctx.new_page(); PAGE.update(p=page, fresh=False); _prof['sessions'] += 1
+    cover.attach(ctx, page)
+    try:
+        page.goto(BASE + at if not at.startswith('/') else BASE.replace('/index.html', at))
+        if not at: page.wait_for_selector('#hm-login', state='visible')
+        _prof['boot'] = _prof.get('boot', 0.0) + time.time() - _t
+        scenario(page, log)
+    except Exception:
+        print('PAGE ERRORS:', log['errors'][:5])
+        raise
+    finally:
+        cover.finish(); ctx.close()
+    check('no page errors, nothing asked of other sites' + (' (%s)' % label if label else ''), not log['errors'] and not log['other'], (log['errors'][:3], log['other'][:3]))
+
+def wait_js(page, expr, secs=8):
+    """Wait until this expression is true in the page; an error after secs."""
+    if not until(lambda: page.evaluate(expr), secs): raise AssertionError('timeout: ' + expr)
 
 
 # ---- helpers shared by the test files: dates, seeding the fake backend, reading what it stored, driving the page
@@ -357,9 +450,16 @@ def food_entries(be, date=TODAY):
     """The food entries stored for that date, without the deleted (None) ones."""
     return [e for e in ((doc(be, 'yc/food/' + date) or {}).get('entries') or {}).values() if e]
 
+def on_train(page, sel='#btn-start'):
+    """The app just opened, on Train, with sel on screen. session() has only just opened it there, so the first call in a scenario does not
+    load it again; when the scenario did anything before (a click, a route, another load), this is a new load."""
+    if not PAGE.get('fresh'): page.goto(BASE)
+    PAGE['fresh'] = False
+    page.wait_for_selector(sel, timeout=8000)
+
 def start_workout(page, ex='bench', button='#btn-start', settle=300, ready=None):
-    """Open the app, tap the start button (a selector) and wait for the first load field of ex (or for the selector ready) to be there."""
-    page.goto(BASE); page.wait_for_selector(button, timeout=8000); page.click(button)
+    """Tap the start button (a selector) on Train and wait for the first load field of ex (or for the selector ready) to be there."""
+    on_train(page, button); page.click(button)
     if ready: page.wait_for_selector(ready, state='attached')
     else: page.wait_for_selector('#f-%s_1-load' % ex, state='visible')
     if settle: page.wait_for_timeout(settle)

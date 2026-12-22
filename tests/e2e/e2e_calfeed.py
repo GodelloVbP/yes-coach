@@ -10,11 +10,10 @@ def seed(be):
     for i, tid in enumerate(('day-a', 'day-b')):
         seed_template(be, tid, 'Day ' + 'AB'[i], [item('bench', 1, 3, '8 to 12', target_at='2026-10-01', target='60')], order=i, kind='Other', focus='')
 
-def only(page, who):
-    page.route('**/config.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=re.sub(r"calendarFeedOnly: \[[^\]]*\]", 'calendarFeedOnly: [%s]' % who, r.fetch().text(), count=1)))
+ALICE_ONLY = {'calendarFeedOnly': ['alice@example.com']}
 
 def open_panel(page, sel):
-    page.goto(BASE); page.wait_for_selector('#btn-cal', timeout=8000)
+    on_train(page, '#btn-cal')
     page.click('#btn-cal'); page.wait_for_selector(sel, timeout=5000); page.wait_for_timeout(200)
 
 def events(ics): return re.findall(r'^DTSTART:(\d{8})T', ics, re.M)
@@ -29,15 +28,15 @@ with browse() as pw:
     # 1. not on the list: only the file
     be = Backend(); seed(be)
     def s1(page):
-        only(page, "'bob@example.com'"); open_panel(page, '#cal-file')
+        open_panel(page, '#cal-file')
         check('not on the list: no calendar link, the file stays', page.locator('#cal-sub').count() == 0 and page.locator('#cal-file').count() == 1)
         check('the length is a number of minutes, not a short list', page.get_attribute('#cal-len', 'type') == 'number')
-    session_ok(pw, be, s1, 'hidden', width=390)
+    session_ok(pw, be, s1, 'hidden', width=390, config={'calendarFeedOnly': ['bob@example.com']})
 
     # 2. the steps
     be = Backend(); seed(be)
     def s2(page):
-        only(page, "'alice@example.com'"); open_panel(page, '#cal-sub')
+        open_panel(page, '#cal-sub')
         check('step 1: one button, and a small way to a file', buttons(page) == 2 and page.locator('#cal-sub').count() == 1, buttons(page))
         page.click('#cal-sub'); page.wait_for_selector('#cal-len')
         check('step 2: when do you train, with a Next and a Go back', buttons(page) == 2 and 'when do you train' in page.inner_text('#cal-panel').lower(), page.inner_text('#cal-panel')[:80])
@@ -111,13 +110,13 @@ with browse() as pw:
         check('stopped: the row is deleted', until(lambda: be.feeds == []), be.feeds)
         check('and the panel offers to start again', until(lambda: page.locator('#cal-sub').count() == 1))
         check('with the message', 'Stopped' in page.inner_text('#cal-msg'))
-    session_ok(pw, be, s2, 'steps', width=390)
+    session_ok(pw, be, s2, 'steps', width=390, config=ALICE_ONLY)
 
     # 7. an existing feed is picked up on reload; Dutch
     be = Backend(); seed(be)
     be.feeds.append({'user_id': ALICE, 'token': 'ab' * 24, 'ics': 'BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n', 'prefs': {'time': '18:00', 'min': 75}})
     def s3(page):
-        only(page, "'alice@example.com'"); open_panel(page, '#cal-add')
+        open_panel(page, '#cal-add')
         t = page.inner_text('#cal-panel').lower()
         check('Dutch: home is translated', 'toevoegen aan een agenda' in t or 'aan een agenda toevoegen' in t, t[:300])
         check('the stale text is rebuilt from the plan', until(lambda: len(events(be.feeds[0]['ics'])) >= 8, 12), be.feeds[0]['ics'][:80])
@@ -125,5 +124,5 @@ with browse() as pw:
         t = page.inner_text('#cal-panel').lower()
         check('Dutch: the choices are translated', 'welke agenda' in t and 'apple agenda' in t, t[:300])
         check('Dutch: Go back says terug', 'terug' in t and '\nrug' not in t, t)
-    session_ok(pw, be, s3, 'nl', width=390, lang='nl')
+    session_ok(pw, be, s3, 'nl', width=390, lang='nl', config=ALICE_ONLY)
 done()

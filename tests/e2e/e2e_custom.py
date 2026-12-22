@@ -13,7 +13,7 @@ with browse() as pw:
     # ---- 1. a custom workout with a run
     be = Backend(); seed(be)
     def s1(page):
-        page.goto(BASE); page.wait_for_selector('text=Start Push day', timeout=8000)
+        on_train(page, 'text=Start Push day')
         page.click('#btn-swap')
         check('the change panel offers a custom workout', page.is_visible('#swap-custom') and 'off your plan' in page.inner_text('#swap-custom'))
         page.click('#swap-custom')
@@ -63,7 +63,7 @@ with browse() as pw:
     seed_exercise(be, 'treadmill-run', 'Treadmill run', 'Other', 'min', category='cardio', library_id='l289')
     seed_session(be, days_ago(3), {'treadmill-run_1': {'ex': 'treadmill-run', 'n': 1, 'kind': 'work', 'minutes': 30, 'km': 5, 'elev': 20, 'where': 'treadmill', 'done': True, 'at': 1}})
     def s1b(page):
-        page.goto(BASE); page.wait_for_selector('text=Start Push day', timeout=8000)
+        on_train(page, 'text=Start Push day')
         page.click('#btn-swap'); page.click('#swap-custom'); page.click('#custom-go')
         page.wait_for_selector('#sb-day', state='visible')
         check('a blank name falls back to Custom workout', page.text_content('#sb-day') == 'Custom workout', page.text_content('#sb-day'))
@@ -86,7 +86,7 @@ with browse() as pw:
     # ---- 1c. every custom workout is new; a started one shows in the week and can be continued or deleted
     be = Backend(); seed(be)
     def s1c(page):
-        page.goto(BASE); page.wait_for_selector('text=Start Push day', timeout=8000)
+        on_train(page, 'text=Start Push day')
         page.click('#btn-swap'); page.click('#swap-custom'); page.fill('#custom-name', 'First'); page.click('#custom-go')
         page.wait_for_selector('#sb-day', state='visible')
         check('the day record exists from the start', until(lambda: (doc(be, 'yc/sessions/' + TODAY) or {}).get('template') == 'custom-' + TODAY), doc(be, 'yc/sessions/' + TODAY))
@@ -124,7 +124,7 @@ with browse() as pw:
     # ---- 2. the month schedule and the calendar button
     be = Backend(); seed(be)
     def s2(page):
-        page.goto(BASE); page.wait_for_selector('text=Start Push day', timeout=8000)
+        on_train(page, 'text=Start Push day')
         days = calendar.monthrange(TD.year, TD.month)[1]
         check('the month shows below the calendar button', page.is_visible('#month') and page.locator('#mo-grid .mo-blk').count() == days, page.locator('#mo-grid .mo-blk').count())
         order = page.evaluate("(() => { const a = document.querySelector('#btn-cal').getBoundingClientRect().top, m = document.querySelector('#month').getBoundingClientRect().top; return a < m; })()")
@@ -259,7 +259,7 @@ with browse() as pw:
     seed_root(be, profile={'days_per_week': 4}, schedule={'enabled': True, 'mode': 'rotation', 'days': list(WEEKDAYS), 'rotation': ['a', 'b', 'c', 'd']})
     for i, n in enumerate('abcd'): seed_template(be, n, 'Day ' + n.upper(), [], order=i + 1, kind='Other', focus='')
     def s5(page):
-        page.goto(BASE); page.wait_for_selector('#wk-rows .wk-blk', timeout=8000)
+        on_train(page, '#wk-rows .wk-blk')
         def planned_next(k=1):
             for _ in range(k): page.click('#wk-next')
             page.wait_for_timeout(200)
@@ -294,10 +294,11 @@ with browse() as pw:
 
     # ---- 6. switching tabs must not move or resize the page: one content column, and a fade instead of a slide
     COL = "() => { const v = document.querySelector('.view:not([hidden])'); const e = [...v.querySelectorAll('.in')].find((n) => n.getBoundingClientRect().width > 0 && !n.closest('[hidden]')); const r = e.getBoundingClientRect(); return { left: Math.round(r.left), width: Math.round(r.width), dx: v.style.getPropertyValue('--dx'), dy: v.style.getPropertyValue('--dy') }; }"
-    for width in (390, 768, 1000, 1280):
-        be = Backend(); seed(be)
-        def s6(page, width=width):
-            page.goto(BASE); page.wait_for_selector('text=Start Push day', timeout=8000)
+    be = Backend(); seed(be)
+    def s6(page):
+        on_train(page, 'text=Start Push day')
+        for width in (390, 768, 1000, 1280):
+            page.set_viewport_size({'width': width, 'height': 900}); page.wait_for_timeout(200)
             cols = {}
             for v in ('plan', 'progress', 'food', 'settings', 'train'):  # Train last: its first load plays its own entrance once
                 page.click(('.mainnav [data-view="%s"]' if width < 1024 else '#tab-%s') % v); page.wait_for_timeout(350)
@@ -309,7 +310,7 @@ with browse() as pw:
                 check('%d: the tabs beside the sidebar share one column; Progress may be wider but starts further left, never right' % width, len(ref) == 1 and cols['progress']['left'] <= cols['train']['left'], cols)
             check('%d: a tab switch is a fade, not a slide' % width, all(c['dx'] in ('0px', '') and c['dy'] in ('0px', '') for c in cols.values()), cols)
             check('%d: no sideways overflow on any tab' % width, page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"))
-        session_ok(pw, be, s6, 'tabs %d' % width, width=width)
+    session_ok(pw, be, s6, 'tabs', width=390, motion=True)
 
     # ---- 4. the message bar never covers the page: it is a row of the top bar at every width, and its X closes it
     SHOW = "document.getElementById('toast-text').textContent = 'Saved.'; document.getElementById('toast').hidden = false; 0"
@@ -317,7 +318,7 @@ with browse() as pw:
     for width, name in ((1280, 'desktop'), (900, 'tablet'), (390, 'phone')):
         be = Backend(); seed(be)
         def s4(page, name=name):
-            page.goto(BASE); page.wait_for_selector('text=Start Push day', timeout=8000)
+            on_train(page, 'text=Start Push day')
             before = page.evaluate("document.querySelector('#today-card').getBoundingClientRect().top")
             page.evaluate(SHOW); page.wait_for_timeout(200)
             r = page.evaluate(MEASURE)

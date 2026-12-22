@@ -9,7 +9,7 @@ def seed(be):
                 [{'client': {'id': 'x1', 'name': 'Other AI', 'uri': 'https://other.example'}, 'scopes': ['openid'], 'granted_at': '2026-11-10'}]
 
 def open_conn(page):
-    page.goto(BASE); page.wait_for_selector('#tab-settings', timeout=8000); open_more(page)
+    on_train(page, '#v-train'); open_more(page)
     open_fold(page, '#conn-list')
     page.wait_for_selector('#conn-list .conn-row', timeout=6000); page.wait_for_timeout(300)
 
@@ -60,7 +60,7 @@ with browse() as pw:
     # ---- nothing connected: no after-workout group and no missing line (the list already says None connected)
     be = Backend(); seed_root(be, settings={'ai': 'chatgpt'}); be.grants = []
     def s5(page):
-        page.goto(BASE); page.wait_for_selector('#tab-settings', timeout=8000); open_more(page)
+        on_train(page, '#v-train'); open_more(page)
         open_fold(page, '#conn-list'); until(lambda: 'None connected' in page.inner_text('#conn-list'))
         check('none connected: the after-workout group is hidden', page.is_hidden('#conn-after'))
         check('and there is no separate missing line', page.is_hidden('#conn-ai-state'))

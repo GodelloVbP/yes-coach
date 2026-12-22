@@ -13,7 +13,7 @@ def seed(be, order=('legs', 'upper', 'legs')):
 def sched(be): return root_data(be)['schedule']
 
 def plan(page):
-    page.goto(BASE); page.wait_for_selector('#today-card', timeout=8000)
+    on_train(page, '#today-card')
     page.click('.mainnav [data-view="plan"]'); page.wait_for_selector('.pw-board .pw-card', timeout=6000); page.wait_for_timeout(300)
 
 with browse() as pw:

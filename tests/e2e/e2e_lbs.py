@@ -56,7 +56,7 @@ with browse() as pw:
     be = Backend(); seed(be)
     before = logged(be)
     def s1(page):
-        page.goto(BASE); page.wait_for_selector('#tab-settings', timeout=8000)
+        on_train(page, '#v-train')
         open_logging(page)
         check('the switch starts on kg', page.get_attribute('#wunit-row button:text-is("kg")', 'aria-checked') == 'true')
         page.click('#wunit-row button:text-is("lb")')
@@ -98,7 +98,7 @@ with browse() as pw:
 
     be = Backend(); seed(be, unit='lb'); add_today(be, {'row_1': K135, 'row_2': 140 * LB})
     def s2(page):
-        page.goto(BASE); page.wait_for_selector('#tab-train', timeout=8000)
+        on_train(page, '#v-train')
         reopen(page)
         check('after a reload the typed 135 shows as 135', until(lambda: page.input_value('#f-row_1-load') == '135'), page.input_value('#f-row_1-load'))
         check('and the ticked suggestion as 140', page.input_value('#f-row_2-load') == '140', page.input_value('#f-row_2-load'))
@@ -130,7 +130,7 @@ with browse() as pw:
     be = Backend(); seed(be, unit='lb'); add_today(be, {'row_1': 145 * LB, 'row_2': 140 * LB}, body=180 * LB)
     before = logged(be)
     def s3(page):
-        page.goto(BASE); page.wait_for_selector('#tab-settings', timeout=8000)
+        on_train(page, '#v-train')
         stored_before = {k: dict(v) for k, v in ((doc(be, 'yc/sessions/' + TODAY) or {}).get('sets') or {}).items()}
         body_before = dict(doc(be, 'yc/body/' + TODAY))
         pick_unit(page, 'kg')

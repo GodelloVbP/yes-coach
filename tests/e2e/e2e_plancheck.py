@@ -12,13 +12,6 @@ def seed(be, days, profile=None):
     for i, (tid, items) in enumerate(days):
         seed_template(be, tid, tid.title(), [item(ex, j + 1, sets, '8 to 12', rest_s=120) for j, (ex, sets) in enumerate(items)], order=i, kind='Other', focus='')
 
-def only(page, who):
-    def cfg(r):
-        t = re.sub(r"planCheckOnly: \[[^\]]*\]", 'planCheckOnly: [%s]' % who, r.fetch().text(), count=1)
-        r.fulfill(status=200, content_type='application/javascript', body=t)
-    page.route('**/config.js*', cfg)
-    page.goto(BASE); page.wait_for_selector('#today-card', timeout=8000)
-
 def to_plan(page):
     page.click('#tab-plan'); page.wait_for_selector('.pw-card', timeout=8000); page.wait_for_timeout(300)
 
@@ -37,7 +30,7 @@ with browse() as pw:
     # 2. on the list: the card, errors first, Fix my plan opens the adjust screen with the findings filled in
     be = Backend(); seed(be, BAD)
     def s2(page):
-        only(page, "'alice@example.com'"); to_plan(page)
+        to_plan(page)
         card = page.locator('#plan-check')
         check('the card shows', card.count() == 1 and 'plan check' in card.inner_text().lower(), card.count())
         text = card.inner_text()
@@ -58,24 +51,24 @@ with browse() as pw:
         found = page.locator('#wz-findings')
         check('the adjust screen lists the findings read-only, errors first, at most 3', found.count() == 1 and 1 <= found.locator('li').count() <= 3 and 'hinge' in found.inner_text() and 'bad' in (found.locator('li').first.get_attribute('class') or ''), found.inner_text() if found.count() else '')
         check('and the box is the person\'s own note, empty', page.locator('#wz-adjust').input_value() == '')
-    session_ok(pw, be, s2, 'shown', width=390)
+    session_ok(pw, be, s2, 'shown', width=390, config={'planCheckOnly': ['alice@example.com']})
 
     # 3. a sound plan: no Fix my plan button
     be = Backend(); seed(be, GOOD)
     def s3(page):
-        only(page, "'alice@example.com'"); to_plan(page)
+        to_plan(page)
         card = page.locator('#plan-check')
         check('the card shows (sound plan)', card.count() == 1)
         check('no errors in a sound plan', card.locator('li.bad').count() == 0, card.inner_text())
         check('no Fix my plan without errors', page.locator('#pc-fix').count() == 0)
-    session_ok(pw, be, s3, 'sound', width=390)
+    session_ok(pw, be, s3, 'sound', width=390, config={'planCheckOnly': ['alice@example.com']})
 
     # 4. an empty list in config: everyone sees it, also in Dutch
     be = Backend(); seed(be, BAD)
     def s4(page):
-        only(page, ''); to_plan(page)
+        to_plan(page)
         card = page.locator('#plan-check')
         check('empty list: shown to everyone', card.count() == 1)
         check('Dutch: the card is translated', 'schemacheck' in card.inner_text().lower() and 'Een training duurt' in card.inner_text(), card.inner_text())
-    session_ok(pw, be, s4, 'nl', width=390, lang='nl')
+    session_ok(pw, be, s4, 'nl', width=390, lang='nl', config={'planCheckOnly': []})
 done()

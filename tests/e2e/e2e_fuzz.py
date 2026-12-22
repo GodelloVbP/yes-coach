@@ -357,6 +357,7 @@ HD = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', '
 
 def signed_out(pw, name, width, rng, entry):
     """A visitor with no account: auth and data requests get a plain answer, outside hosts are recorded."""
+    if skip(): return
     ext = []
     ctx = harness._browser(pw).new_context(viewport={'width': width, 'height': 900})  # the CSP stays on
     menus(ctx)

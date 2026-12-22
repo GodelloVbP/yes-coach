@@ -12,7 +12,7 @@ with browse() as pw:
     # ---- 1. Train
     be = Backend(); seed(be)
     def s1(page):
-        page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000)
+        on_train(page)
         check('no wallpaper behind the pages', page.evaluate("getComputedStyle(document.body, '::after').content") == 'none')
         check('the week hint is one short line', page.inner_text('#wk-hint') == 'Tap a day for details. Drag to reschedule.', page.inner_text('#wk-hint'))
         check('Add to calendar is outlined, not the main button', 'pop' not in page.get_attribute('#btn-cal', 'class'))
@@ -24,7 +24,7 @@ with browse() as pw:
 
     be = Backend(); seed(be, weekday=OTHER)
     def s1b(page):
-        page.goto(BASE); page.wait_for_selector('#today-card .t-head', timeout=8000)
+        on_train(page, '#today-card .t-head')
         card = page.text_content('#today-card')
         check('a rest day says so in the heading alone', 'Rest day' in card and 'No workout planned today.' not in card and 'Train anyway' not in card and 'Pick any day below' not in card, card)
         check('the next workout can still be started', page.locator('#btn-start').count() == 1)

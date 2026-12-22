@@ -13,7 +13,7 @@ def seed(be, schedule, profile_days=4):
         seed_template(be, tid, tid.title(), [item('bench', 1, 3, '8 to 12', target_at='2026-10-01')], order=i, kind='Other', focus='')
 
 def about(page):
-    page.goto(BASE); page.wait_for_selector('#today-card', timeout=8000)
+    on_train(page, '#today-card')
     page.click('#tab-settings'); page.wait_for_selector('#me-days_per_week', state='attached', timeout=6000)
     if not page.locator('#me-days_per_week').is_visible():
         open_fold(page, '#me-fields')

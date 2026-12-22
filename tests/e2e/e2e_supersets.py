@@ -24,7 +24,7 @@ with browse() as pw:
     # ---- 1. the plan editor
     be = Backend(); seed(be)
     def s1(page):
-        page.goto(BASE); page.wait_for_selector('text=Start Push day', timeout=8000)
+        on_train(page, 'text=Start Push day')
         page.click('#tab-plan'); page.wait_for_selector('#v-plan', state='visible')
         page.click('text=Edit day'); page.wait_for_selector('.pw-tap', timeout=6000)
         page.locator('.pw-tap').nth(0).click()

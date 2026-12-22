@@ -158,7 +158,7 @@ with browse() as pw:
     # ---- 7. French: the "last done" line is a sentence the dictionary knows; German rest bar keeps its label at 360 px
     be = Backend(); seed(be)
     def s7(page):
-        page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000); page.wait_for_timeout(500)
+        on_train(page); page.wait_for_timeout(500)
         note = page.inner_text('#today-card .note')
         check('French: no English "last" in the Today card', not re.search(r'\blast\b', note, re.I) and 'Dernière fois' in note, repr(note) + ' || ' + page.inner_text('#today-card')[:300])
     session_ok(pw, be, s7, 'fr', width=360, lang='fr')

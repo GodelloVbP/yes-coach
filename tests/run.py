@@ -6,13 +6,15 @@
   python3 tests/run.py --all        every test (what a release or a change to the test setup needs)
   python3 tests/run.py --map        run every test with code coverage and rebuild tests/affected-map.json from scratch
   --quick [SECONDS]  only as many of the selected tests as fit in about that time (default 120), the ones the change belongs to most first
-  options: --base REF (default origin/main), -j N (parallel browsers, default 6), --no-update (leave the map alone)
+  --record           record what the selected tests run, also of tests the map already knows (recording makes a test half as slow again)
+  options: --base REF (default origin/main), -j N (parallel browsers, default two per core), --no-update (record nothing, leave the map alone)
 
 How a change picks its tests: while a browser test runs, tests/e2e/cover.py records which lines of the app it ran (JavaScript and CSS, as
 hashes of the line text, so moved lines still match). tests/affected-map.json keeps, per line, the tests that ran it. A changed line selects
 the tests that ran it (the old text of a removed or changed line, the new text of an added one); new code no test has run yet is judged by
 the lines around it; code almost every test runs (start-up, data tables) runs a small broad set; a change to the page's markup, the test
-setup or a file the map knows nothing about runs everything. After a green run the map is refreshed for the tests that ran.
+setup or a file the map knows nothing about runs everything. Only tests that are new or changed since the map are recorded while they run;
+the others keep their entry. Rebuild the whole map with --map now and then (after a big change to the app, say): it takes a few minutes longer.
 """
 import argparse, concurrent.futures, hashlib, json, os, pathlib, re, resource, shutil, socket, subprocess, sys, tempfile, time
 
@@ -22,7 +24,7 @@ MAP = ROOT / 'tests' / 'affected-map.json'
 MIN_LEN = 12
 CORE = 0.7      # a line that this share of the tests ran is start-up or data: a change there runs the smoke set
 SMOKE_N = 8
-SHARD_SECONDS = 12   # a long file is split over workers so that each part takes about this long
+SHARD_SECONDS = 15   # a long file is split over workers so that each part takes about this long
 MAX_SHARDS = 4
 OK = re.compile(r'^(passed|\d+ .*passed)', re.M)
 
@@ -224,12 +226,12 @@ def free_port():
 def shards_for(m, name):
     """How many parts a file runs in: by how long it took last time. Files that did not survive being split are not."""
     if name in m.get('noshard', []): return 1
-    if 'session(' not in (E2E / (name + '.py')).read_text(): return 1  # only the shared harness knows how to run part of a file
+    if not re.search(r'\b(session|session_ok|visitor)\(', (E2E / (name + '.py')).read_text()): return 1  # only the shared harness knows how to run part of a file
     dur = m['tests'].get(name, {}).get('dur', 0)
     return 1 if dur < 2 * SHARD_SECONDS - 4 else min(MAX_SHARDS, -(-int(dur) // SHARD_SECONDS))
 
 def run_e2e(name, port, cover_dir, shard=None):
-    env = dict(os.environ, YC_PORT=str(port), PYTHONDONTWRITEBYTECODE='1')
+    env = {k: v for k, v in os.environ.items() if k != 'YC_COVER'}; env.update(YC_PORT=str(port), PYTHONDONTWRITEBYTECODE='1')
     if cover_dir: env['YC_COVER'] = cover_dir
     if shard: env['YC_SHARD'] = shard
     t0 = time.time()
@@ -241,7 +243,7 @@ def run_e2e(name, port, cover_dir, shard=None):
 def main():
     ap = argparse.ArgumentParser(description='run the tests a change can affect')
     ap.add_argument('--all', action='store_true'); ap.add_argument('--map', action='store_true'); ap.add_argument('--list', action='store_true')
-    ap.add_argument('--base', default='origin/main'); ap.add_argument('-j', type=int, default=6); ap.add_argument('--no-update', action='store_true')
+    ap.add_argument('--base', default='origin/main'); ap.add_argument('-j', type=int, default=2 * (os.cpu_count() or 4)); ap.add_argument('--no-update', action='store_true'); ap.add_argument('--record', action='store_true')
     ap.add_argument('--quick', nargs='?', const=120, type=int, metavar='SECONDS', help='only as many of the selected tests as fit in this time (default 120), the ones the change belongs to most first')
     a = ap.parse_args()
     t_start = time.time()
@@ -282,15 +284,18 @@ def main():
     for n in notes: print('  note:', n)
     if skipped: print('  --quick left out %d of the selected tests to stay near %ds: %s (run without --quick for them)' % (len(skipped), a.quick, ', '.join(x.replace('e2e_', '') for x in skipped)))
     if a.list: return 0
-    cover = tempfile.mkdtemp(prefix='yc-cover-') if not a.no_update else None
+    # recording costs half the time again, so only what the map does not know yet is recorded
+    stale = lambda n: n not in m['tests'] or m['tests'][n].get('sha') != sha(E2E / (n + '.py'))
+    record = set() if a.no_update else {n for n in chosen if a.map or a.record or stale(n)}
+    cover = tempfile.mkdtemp(prefix='yc-cover-') if record else None
     plan = [(n, '%d/%d' % (i, k) if k > 1 else None) for n in chosen for k in [shards_for(m, n)] for i in range(k)]
     plan.sort(key=lambda t: -m['tests'].get(t[0], {}).get('dur', 30) / shards_for(m, t[0]))  # the long parts first
-    print('running %d parts on %d workers' % (len(plan), a.j))
+    print('running %d parts on %d workers%s' % (len(plan), a.j, ', recording %d files' % len(record) if record else ''))
     results, bad, parts = {}, [], {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.j + 1) as ex:
         node_f = ex.submit(run_node)
         pool = concurrent.futures.ThreadPoolExecutor(max_workers=a.j)
-        futs = [pool.submit(lambda t: run_e2e(t[0], free_port(), cover, t[1]), t) for t in plan]
+        futs = [pool.submit(lambda t: run_e2e(t[0], free_port(), cover if t[0] in record else None, t[1]), t) for t in plan]
         for f in concurrent.futures.as_completed(futs):
             r = f.result(); parts.setdefault(r['name'], []).append(r)
             last = [l for l in r['out'].split('\n') if OK.match(l)]
@@ -306,7 +311,7 @@ def main():
     # a file that failed in a crowd gets one go on its own, whole: parallel runs can be slow enough to trip a timeout, and some files cannot
     # be split by scenario (their scenarios hand state to each other)
     for n in [x for x in bad if not x.startswith('node:')]:
-        r = run_e2e(n, free_port(), cover)
+        r = run_e2e(n, free_port(), cover if n in record else None)
         print('%s %s alone (%.0fs)' % ('ok  ' if r['ok'] else 'FAIL', n, r['dur']))
         results[n] = r
         if r['ok']:
@@ -318,8 +323,8 @@ def main():
     for n in bad:
         r = results.get(n)
         if r: print('--- %s\n%s' % (n, '\n'.join([l for l in r['out'].split('\n') if l.startswith(('FAIL', 'PAGE ERRORS')) or 'Error' in l or 'Traceback' in l][:12])))
-    if cover and not a.no_update:  # what a test that passed ran is true whatever the others did
-        for n in [c for c in chosen if c not in bad]:
+    if cover:  # what a test that passed ran is true whatever the others did
+        for n in [c for c in chosen if c in record and c not in bad]:
             fs = sorted(pathlib.Path(cover).glob(n + '.json')) + sorted(pathlib.Path(cover).glob(n + '.s*.json'))
             if fs:
                 cov = {}
@@ -333,7 +338,7 @@ def main():
         for n in list(m['tests']):
             if n not in names: m['tests'].pop(n); [m['index'].pop(f) for f in list(m['index']) if not m['index'][f]]
         finish_map(m)
-        print('map updated for %d tests' % len([c for c in chosen if c not in bad]))
+        print('map updated for %d tests' % len([c for c in record if c not in bad]))
     if cover: shutil.rmtree(cover, ignore_errors=True)
     u = resource.getrusage(resource.RUSAGE_CHILDREN)
     cpu = u.ru_utime + u.ru_stime - cpu0

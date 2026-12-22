@@ -101,7 +101,7 @@ with browse() as pw:
     # ---- 4. an exercise explains itself, one tap away; your own exercise has nothing to explain
     be = Backend(); seed(be, done=False)
     def s4(page):
-        page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000); page.click('#btn-start'); page.wait_for_selector('.set', timeout=8000); page.wait_for_timeout(400)
+        on_train(page); page.click('#btn-start'); page.wait_for_selector('.set', timeout=8000); page.wait_for_timeout(400)
         check('the library exercise has How to do it, closed', page.locator('#how-legext').count() == 1 and page.get_attribute('#how-legext', 'open') is None)
         page.click('#how-legext summary')
         txt = page.inner_text('#how-legext')

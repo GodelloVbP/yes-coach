@@ -1,6 +1,9 @@
 """New personal records hit hard: the PR tag slams in when you tick the set, the finish screen slides the records in. Nothing moves with reduced motion."""
 import re
+import harness
 from harness import *
+
+harness.MOTION = True  # this file is about what moves
 
 BACK = days_ago(5)
 def seed(be):

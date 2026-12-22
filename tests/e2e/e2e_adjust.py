@@ -26,8 +26,7 @@ def line(be, tid, ex): return next((it for it in (doc(be, 'yc/templates/' + tid)
 with browse() as pw:
     be = Backend(); seed(be)
     def s1(page):
-        page.route('**/config.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=re.sub(r"planCheckOnly: \[[^\]]*\]", "planCheckOnly: ['alice@example.com']", r.fetch().text(), count=1)))
-        page.goto(BASE); page.wait_for_selector('#today-card', timeout=8000)
+        on_train(page, '#today-card')
         page.click('#tab-plan'); page.wait_for_selector('#plan-check', timeout=8000)
         card = page.locator('#plan-check').inner_text()
         check('the check counts Day A twice in 4 slots at 3 a week: chest 4.5 sets', 'No hinge' in card, card)
@@ -62,5 +61,5 @@ with browse() as pw:
         check('undo: the changed target is back', until(lambda: str(line(be, 'day-b', 'squat').get('target')) != '85', 8), line(be, 'day-b', 'squat'))
         check('undo: the new hinge is gone from Day B', until(lambda: all(it['ex'] in EX for it in doc(be, 'yc/templates/day-b')['items']), 8), doc(be, 'yc/templates/day-b')['items'])
         check('undo: the week is back', until(lambda: root()['schedule'].get('rotation') == ['day-a', 'day-b', 'day-a', 'day-c'], 8), root()['schedule'])
-    session_ok(pw, be, s1, width=390)
+    session_ok(pw, be, s1, width=390, config={'planCheckOnly': ['alice@example.com']})
 done()
