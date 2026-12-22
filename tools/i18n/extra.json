@@ -14145,5 +14145,166 @@
   "de": "Verbundene KI-Apps hat jetzt vier Teile: deine KI, was verbunden ist (die in Gebrauch ist markiert), nach dem Training und wie du eine weitere verbindest.",
   "fr": "Applis d’IA connectées compte maintenant quatre parties : ton IA, ce qui est connecté (celle utilisée est signalée), après une séance, et comment en connecter une autre.",
   "it": "App AI collegate ora ha quattro parti: la tua AI, cosa è collegato (quella in uso è segnata), dopo l’allenamento e come collegarne un’altra."
+ },
+ "Training": {
+  "nl": "Training",
+  "es": "Entrenamiento",
+  "de": "Training",
+  "fr": "Entraînement",
+  "it": "Allenamento"
+ },
+ "Connected apps": {
+  "nl": "Gekoppelde apps",
+  "es": "Apps conectadas",
+  "de": "Verbundene Apps",
+  "fr": "Applis connectées",
+  "it": "App collegate"
+ },
+ "Import": {
+  "nl": "Importeren",
+  "es": "Importar",
+  "de": "Importieren",
+  "fr": "Importer",
+  "it": "Importa"
+ },
+ "Export and backup": {
+  "nl": "Export en back-up",
+  "es": "Exportar y copia de seguridad",
+  "de": "Export und Backup",
+  "fr": "Export et sauvegarde",
+  "it": "Esporta e backup"
+ },
+ "Weight step": {
+  "nl": "Gewichtsstap",
+  "es": "Salto de peso",
+  "de": "Gewichtsschritt",
+  "fr": "Palier de poids",
+  "it": "Salto di peso"
+ },
+ "Suggestion": {
+  "nl": "Suggestie",
+  "es": "Sugerencia",
+  "de": "Vorschlag",
+  "fr": "Suggestion",
+  "it": "Suggerimento"
+ },
+ "Measure": {
+  "nl": "Meten in",
+  "es": "Medir en",
+  "de": "Messen in",
+  "fr": "Mesure",
+  "it": "Misura in"
+ },
+ "On": {
+  "nl": "Aan",
+  "es": "Sí",
+  "de": "An",
+  "fr": "Oui",
+  "it": "Sì"
+ },
+ "Off": {
+  "nl": "Uit",
+  "es": "No",
+  "de": "Aus",
+  "fr": "Non",
+  "it": "No"
+ },
+ "Pin": {
+  "nl": "Pin",
+  "es": "Clavija",
+  "de": "Pin",
+  "fr": "Cran",
+  "it": "Pin"
+ },
+ "Assistance": {
+  "nl": "Ondersteuning",
+  "es": "Asistencia",
+  "de": "Unterstützung",
+  "fr": "Assistance",
+  "it": "Assistenza"
+ },
+ "Menus": {
+  "nl": "Menu's",
+  "es": "Menús",
+  "de": "Menüs",
+  "fr": "Menus",
+  "it": "Menu"
+ },
+ "Old": {
+  "nl": "Oud",
+  "es": "Anterior",
+  "de": "Alt",
+  "fr": "Ancien",
+  "it": "Vecchio"
+ },
+ "Old brings back the menus from before 22 December. Saved on this device only.": {
+  "nl": "Oud brengt de menu's van voor 22 december terug. Alleen op dit apparaat bewaard.",
+  "es": "Anterior recupera los menús de antes del 22 de diciembre. Se guarda solo en este dispositivo.",
+  "de": "Alt bringt die Menüs von vor dem 22. Dezember zurück. Nur auf diesem Gerät gespeichert.",
+  "fr": "Ancien rétablit les menus d’avant le 22 décembre. Enregistré sur cet appareil uniquement.",
+  "it": "Vecchio riporta i menu di prima del 22 dicembre. Salvato solo su questo dispositivo."
+ },
+ "Protein, carbs and fat always count. Change it any time under Daily targets.": {
+  "nl": "Eiwit, koolhydraten en vet tellen altijd mee. Pas het altijd aan onder Dagdoelen.",
+  "es": "Las proteínas, los hidratos y las grasas siempre cuentan. Cámbialo cuando quieras en Objetivos diarios.",
+  "de": "Eiweiß, Kohlenhydrate und Fett zählen immer. Du kannst es jederzeit unter Tagesziele ändern.",
+  "fr": "Protéines, glucides et lipides comptent toujours. Change-le quand tu veux dans Objectifs quotidiens.",
+  "it": "Proteine, carboidrati e grassi contano sempre. Puoi cambiarlo quando vuoi in Obiettivi giornalieri."
+ },
+ "How do you want to measure {0}? This changes every workout that uses it. Logged sets keep their numbers and Progress starts a new trend. Plan reps and target stay until you edit them.": {
+  "nl": "Hoe wil je {0} meten? Dit geldt voor elke training die het gebruikt. Gelogde sets houden hun cijfers en Voortgang begint een nieuwe trend. Herhalingen en doel in je plan blijven staan totdat je ze aanpast.",
+  "es": "¿Cómo quieres medir {0}? Cambia en todos los entrenamientos que lo usan. Las series registradas conservan sus números y Progreso empieza una tendencia nueva. Las repeticiones y el objetivo del plan se quedan hasta que los edites.",
+  "de": "Wie möchtest du {0} messen? Das ändert jedes Training, das die Übung nutzt. Eingetragene Sätze behalten ihre Zahlen und Fortschritt beginnt einen neuen Trend. Wiederholungen und Ziel im Plan bleiben, bis du sie änderst.",
+  "fr": "Comment veux-tu mesurer {0} ? Cela change toutes les séances qui l’utilisent. Les séries enregistrées gardent leurs chiffres et Progrès commence une nouvelle tendance. Les répétitions et l’objectif du plan restent jusqu’à ce que tu les modifies.",
+  "it": "Come vuoi misurare {0}? Cambia in ogni allenamento che lo usa. Le serie registrate mantengono i loro numeri e Progressi inizia un nuovo andamento. Ripetizioni e obiettivo nel piano restano finché non li modifichi."
+ },
+ "Back works, and simpler menus": {
+  "nl": "Terug werkt, en eenvoudigere menu's",
+  "es": "Atrás funciona, y menús más sencillos",
+  "de": "Zurück funktioniert, und einfachere Menüs",
+  "fr": "Retour fonctionne, et des menus plus simples",
+  "it": "Indietro funziona, e menu più semplici"
+ },
+ "Your phone's Back button closes what you opened last, then goes to Train. Only from Train does it leave the app. An open workout stays open.": {
+  "nl": "De terugknop van je telefoon sluit wat je het laatst opende en gaat dan naar Training. Alleen vanaf Training verlaat hij de app. Een open training blijft open.",
+  "es": "El botón Atrás del móvil cierra lo último que abriste y luego va a Entrenar. Solo desde Entrenar sale de la app. Un entrenamiento abierto sigue abierto.",
+  "de": "Die Zurück-Taste deines Handys schließt, was du zuletzt geöffnet hast, und geht dann zu Training. Nur von Training aus verlässt sie die App. Ein offenes Training bleibt offen.",
+  "fr": "Le bouton Retour de ton téléphone ferme ce que tu as ouvert en dernier, puis va à Entraînement. Il ne quitte l’appli que depuis Entraînement. Une séance ouverte reste ouverte.",
+  "it": "Il tasto Indietro del telefono chiude l’ultima cosa che hai aperto, poi va ad Allenamento. Solo da Allenamento esce dall’app. Un allenamento aperto resta aperto."
+ },
+ "Each tab remembers where you were. Tap the tab you are on to go to the top. A reload stays on the same page.": {
+  "nl": "Elk tabblad onthoudt waar je was. Tik op het tabblad waar je bent om naar boven te gaan. Na herladen blijf je op dezelfde pagina.",
+  "es": "Cada pestaña recuerda dónde estabas. Toca la pestaña en la que estás para ir arriba. Al recargar te quedas en la misma página.",
+  "de": "Jeder Tab merkt sich, wo du warst. Tippe auf den Tab, in dem du bist, um nach oben zu gehen. Nach dem Neuladen bleibst du auf derselben Seite.",
+  "fr": "Chaque onglet retient où tu étais. Touche l’onglet où tu es pour remonter en haut. Un rechargement reste sur la même page.",
+  "it": "Ogni scheda ricorda dov’eri. Tocca la scheda in cui sei per tornare in alto. Ricaricando resti sulla stessa pagina."
+ },
+ "Five tabs instead of six: Feedback is under More. More is a list now, and shows what is set.": {
+  "nl": "Vijf tabbladen in plaats van zes: Feedback staat onder Meer. Meer is nu een lijst en laat zien wat er is ingesteld.",
+  "es": "Cinco pestañas en lugar de seis: Comentarios está en Más. Más es ahora una lista y muestra lo que está elegido.",
+  "de": "Fünf Tabs statt sechs: Feedback ist unter Mehr. Mehr ist jetzt eine Liste und zeigt, was eingestellt ist.",
+  "fr": "Cinq onglets au lieu de six : Retours est sous Plus. Plus est maintenant une liste et montre ce qui est réglé.",
+  "it": "Cinque schede invece di sei: Feedback è sotto Altro. Altro ora è un elenco e mostra cosa è impostato."
+ },
+ "Show calories is on the Food page, under Daily targets.": {
+  "nl": "Calorieën tonen staat op de pagina Eten, onder Dagdoelen.",
+  "es": "Mostrar calorías está en la página Comida, en Objetivos diarios.",
+  "de": "Kalorien zeigen steht auf der Seite Ernährung, unter Tagesziele.",
+  "fr": "Afficher les calories est sur la page Alimentation, sous Objectifs quotidiens.",
+  "it": "Mostra le calorie è nella pagina Cibo, sotto Obiettivi giornalieri."
+ },
+ "The … menu of an exercise is in three groups. Measure switches between kg, minutes and pin.": {
+  "nl": "Het …-menu van een oefening heeft drie groepen. Met Meten in wissel je tussen kg, minuten en pin.",
+  "es": "El menú … de un ejercicio está en tres grupos. Medir en cambia entre kg, minutos y clavija.",
+  "de": "Das …-Menü einer Übung hat drei Gruppen. Messen in wechselt zwischen kg, Minuten und Pin.",
+  "fr": "Le menu … d’un exercice est en trois groupes. Mesure passe des kg aux minutes ou au cran.",
+  "it": "Il menu … di un esercizio è in tre gruppi. Misura in passa tra kg, minuti e pin."
+ },
+ "Prefer the old menus? More, Appearance, Menus.": {
+  "nl": "Liever de oude menu's? Meer, Weergave, Menu's.",
+  "es": "¿Prefieres los menús anteriores? Más, Apariencia, Menús.",
+  "de": "Lieber die alten Menüs? Mehr, Darstellung, Menüs.",
+  "fr": "Tu préfères les anciens menus ? Plus, Apparence, Menus.",
+  "it": "Preferisci i vecchi menu? Altro, Aspetto, Menu."
  }
 }

@@ -60,13 +60,13 @@ with browse() as pw:
     # ---- 3. the setting switches the question off
     be = Backend(); be.grants = GRANT; seed(be, done=False)
     def s3(page):
-        page.click('#tab-settings'); page.wait_for_selector('#conn:not([hidden])', timeout=8000)
-        page.locator('#v-settings section.fold').filter(has_text='Connected AI apps').locator('.set-tog').click() if page.locator('#set-claude-ask').is_hidden() else None
+        page.click('#tab-settings'); page.wait_for_selector('#conn:not([hidden])', state='attached', timeout=8000)
+        open_fold(page, '#set-claude-ask')
         check('the switch is there and on by default', until(lambda: page.is_visible('#set-claude-ask')) and page.is_checked('#set-claude-ask'))
         page.uncheck('#set-claude-ask')
         check('it is saved', until(lambda: (doc(be, 'yc') or {}).get('settings', {}).get('claude_ask') is False), doc(be, 'yc'))
         # finish a workout: no question
-        page.evaluate("localStorage.setItem('yc-active', JSON.stringify({date: '%s', tpl: 'legs'}))" % TODAY); page.reload(); page.wait_for_selector('#resume-fin', state='visible')
+        page.evaluate("localStorage.setItem('yc-active', JSON.stringify({date: '%s', tpl: 'legs'}))" % TODAY); reload_home(page); page.wait_for_selector('#resume-fin', state='visible')
         page.click('#resume-fin'); page.wait_for_selector('#finish-delete'); page.wait_for_timeout(1200)
         check('finishing an empty day says there is nothing to save, and asks nothing', 'Nothing to save' in page.inner_text('.fin-ask') and page.locator('#claude-review-go').count() == 0)
     session_ok(pw, be, s3, 'setting', width=390)
@@ -83,8 +83,8 @@ with browse() as pw:
         check('my own requests for the plan or schedule are allowed and count as a yes', 'If I ask for more in my plan or schedule, do that too' in q and 'set_schedule' in q and 'counts as my yes, in either mode' in q, q[-1200:])
         check('the old blanket ban on the schedule is gone', 'leave other days and the schedule alone' not in q and 'Do not add, remove or reorder exercises' not in q, q[-1200:])
         check('by default Claude is asked to propose and wait for a yes', 'Do not change my plan yet' in q and 'When I say yes, change my plan: save_training_day' in q and 'suggest changing' in q, q[-700:])
-        page.click('#tab-settings'); page.wait_for_selector('#conn:not([hidden])', timeout=8000)
-        page.locator('#v-settings section.fold').filter(has_text='Connected AI apps').locator('.set-tog').click() if page.is_hidden('#claude-plan') else None
+        page.click('#tab-settings'); page.wait_for_selector('#conn:not([hidden])', state='attached', timeout=8000)
+        open_fold(page, '#claude-plan')
         until(lambda: page.is_visible('#claude-plan'))
         check('Settings: Propose is chosen, and says what it does', page.get_attribute('#claude-plan .seg-b >> nth=0', 'aria-checked') == 'true' and 'waits for your yes' in page.inner_text('#claude-plan-note'), page.inner_text('#claude-plan-note'))
         page.click('#claude-plan .seg-b >> nth=1')
@@ -93,7 +93,7 @@ with browse() as pw:
         q = sent()
         check('also when Claude changes the plan itself, my requests count', 'counts as my yes, in either mode' in q and 'set_schedule' in q)
         check('then Claude is asked to change the plan itself', 'Then change my plan: save_training_day' in q and 'Do not change my plan yet' not in q and 'changed in the plan' in q, q[-700:])
-        page.click('#tab-settings'); page.wait_for_selector('#claude-plan .seg-b >> nth=0', state='visible', timeout=8000)
+        page.click('#tab-settings'); open_fold(page, '#claude-plan'); page.wait_for_selector('#claude-plan .seg-b >> nth=0', state='visible', timeout=8000)
         page.click('#claude-plan .seg-b >> nth=0')
         check('and back to Propose', until(lambda: (doc(be, 'yc') or {}).get('settings', {}).get('claude_plan') == 'propose'), doc(be, 'yc'))
     session_ok(pw, be, s3b, 'plan setting', width=390)
@@ -120,8 +120,8 @@ with browse() as pw:
         u = page.evaluate('window.__opened[0]') or ''
         check('it opens ChatGPT with this workout', u.startswith('https://chatgpt.com/?q=') and 'Legs' in urllib.parse.unquote(u) and 'get_sessions' in urllib.parse.unquote(u), u[:120])
         check('the toast names ChatGPT', until(lambda: 'Opening ChatGPT' in page.inner_text('body')))
-        page.click('#tab-settings'); page.wait_for_selector('#conn:not([hidden])', timeout=8000)
-        page.locator('#v-settings section.fold').filter(has_text='Connected AI apps').locator('.set-tog').click() if page.is_hidden('#ai-app') else None
+        page.click('#tab-settings'); page.wait_for_selector('#conn:not([hidden])', state='attached', timeout=8000)
+        open_fold(page, '#ai-app')
         until(lambda: page.is_visible('#ai-app'))
         check('Settings: ChatGPT is the chosen app', page.get_attribute('#ai-app .seg-b[data-ai="chatgpt"]', 'aria-checked') == 'true' and page.get_attribute('#ai-app .seg-b[data-ai="claude"]', 'aria-checked') == 'false')
         txt = page.text_content('#conn')

@@ -26,6 +26,7 @@ def make(pw):
     br = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     ctx = br.new_context(viewport={'width': 390, 'height': 800})  # CSP stays on
     ctx.add_init_script("if (!sessionStorage.getItem('li')) { localStorage.setItem('yc-lang','en'); sessionStorage.setItem('li','1'); }")
+    if os.environ.get('YC_MENU') == 'old': ctx.add_init_script("try { localStorage.setItem('yc-menu', '\"old\"'); } catch (e) {}")  # as in harness.menus()
     log = {'auth': [], 'other': [], 'errors': []}
     def supa(route):
         r = route.request; u = r.url.replace(SB, '')

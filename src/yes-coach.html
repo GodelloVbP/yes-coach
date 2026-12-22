@@ -150,6 +150,53 @@ body:not(.in-session) .restbar { bottom: calc(var(--nav-h) + var(--nav-safe)); p
 .more-row .p-caret { transform: rotate(-45deg); }
 .more-row .nav-dot { display: none; position: static; margin-left: 0.25rem; }
 body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; }
+/* the menus of December 2026 (html.menu2, see M2 in the script): five tabs, a back arrow in the top bar, More as a list of pages */
+.nav-back { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -0.75rem; padding: 0; background: none; border: 0; color: var(--ink); cursor: pointer; }
+.nav-back svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.nav-back:hover { background-color: var(--hover); }
+.nav-back:active { background-color: var(--press); }
+.nav-back[hidden] { display: none; }
+.menu2 .appbar.sub .mark-btn { display: none; }
+.menu2 .appbar.sub .ab-in { gap: 0.25rem; }
+.menu2 #tab-feedback { display: none !important; }
+@media (max-width: 63.99rem) { .menu2 .mainnav .tab { font-size: clamp(0.625rem, 3.34vw, 0.75rem); } }
+@media (max-width: 339px) { .menu2 .mainnav .tab { font-size: 0.625rem; } }
+@media (min-width: 64rem) { .menu2 .appbar.sub { display: block; } }
+.more-list { display: flex; flex-direction: column; }
+.more-list[hidden] { display: none; }
+.more-list .more-row { padding-inline: 0.875rem; }
+.more-list .more-row .p-caret { flex: none; margin-left: 0; }
+.more-list .more-grp:first-child { margin-top: 0; }
+.more-name { min-width: 0; overflow-wrap: anywhere; }
+html.big-text .more-list .more-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr); } /* large text: what is set goes under the name */
+html.big-text .more-list .more-name { grid-column: 1; }
+html.big-text .more-list .more-val { grid-area: 2 / 1 / auto / -1; text-align: left; }
+html.big-text .more-list .more-val:empty { display: none; }
+html.big-text .more-list .p-caret { grid-area: 1 / 3; justify-self: end; }
+.more-val { flex: 1 1 0; min-width: 3rem; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--f-body, inherit); font-size: var(--t2); font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--ink-soft); }
+.menu2 .set-wrap > section { display: none; }
+.menu2 .set-wrap > section.on:not([hidden]) { display: flex; }
+.menu2 .set-wrap > section.on.last { border-bottom: 0; }
+.menu2 .set-wrap > section.on.solo > h2 { display: none; } /* the top bar already has this title */
+.menu2 #news-back, .menu2 #h-news, .menu2 #fd-off { display: none; }
+.menu2 .fd-cal { padding-block: 0.25rem 0.5rem; }
+.menu2 #editor > .ed-status { position: absolute; right: 16px; pointer-events: none; margin: 0; min-height: 0; } /* Saving, Saved: beside the day's name, so an empty line does not push the page down */
+.menu2 #editor { position: relative; }
+.sb-back svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+#menu-pick { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
+#menu-pick[hidden] { display: none; }
+/* the three pop-up menus in a workout look and measure the same */
+.menu2 .sb-menu, .menu2 .kmenu, .menu2 .ex-ctl .ex-menu { min-width: min(14rem, 100vw - 64px); max-width: calc(100vw - 64px); padding: 0; gap: 0; background: var(--paper); border: 2px solid var(--ink); box-shadow: 0 8px 24px rgba(16, 20, 43, 0.25); }
+.menu2 .sb-menu button, .menu2 .kmenu button, .menu2 .ex-ctl .ex-menu .pw-mi { min-height: 48px; padding: 0 1rem; font-size: var(--t2); font-weight: 600; }
+.menu2 .ex-ctl .ex-menu .pw-mi { justify-content: space-between; gap: 0 min(1.5rem, 24px); text-align: left; white-space: normal; }
+.menu2 .ex-ctl .ex-menu .pw-mi > span { min-width: 0; overflow-wrap: break-word; }
+.menu2 .ex-ctl .ex-menu .mi-val { flex: none; }
+.menu2 .ex-ctl .ex-menu .pw-mi[hidden] { display: none; }
+.menu2 .ex-ctl .ex-menu .pw-mi + .pw-mi { border-top: 0; }
+.menu2 .ex-ctl .ex-menu .pw-mi:hover, .menu2 .ex-ctl .ex-menu .pw-mi:focus-visible { background: var(--faint); }
+.mi-grp { display: flex; flex-direction: column; }
+.mi-grp + .mi-grp { border-top: 2px solid var(--line); }
+.mi-val { font-weight: 500; color: var(--ink-soft); }
 .set-wrap > section.fold { border-bottom: 1px solid var(--line); }
 .blk-row { background: var(--blk-a); padding-inline: 0.875rem; }
 .blk-row[data-tone="b"] { background: var(--blk-b); }
@@ -1425,7 +1472,7 @@ html[data-theme="dark"] { --sh: #05070f; }
   .pill:hover, .pk-chip:hover { border-color: var(--ink); }
   .pk-chip:not([aria-pressed="true"]):not([aria-checked="true"]):hover { background-color: var(--faint); }
   .tab:not([aria-selected="true"]):not([aria-current="page"]):not([aria-pressed="true"]):not([aria-checked="true"]):hover { color: var(--ink); border-bottom-color: var(--ctl); }
-  .set-tog:hover, summary:hover, .mark-btn:hover, .sb-more:hover, .sb-back:hover { background-color: var(--hover); }
+  .set-tog:hover, summary:hover, .mark-btn:hover, .sb-more:hover, .sb-back:hover, .nav-back:hover, .more-list .more-row:hover { background-color: var(--hover); }
   .arrow:not(:disabled):hover { background-color: var(--faint); border-color: var(--ink); }
   .link:hover, .textbtn:hover { text-decoration-thickness: 2px; }
   select:hover { border-bottom-color: var(--ink); cursor: pointer; }
@@ -1490,6 +1537,7 @@ html[data-theme="dark"] { --sh: #05070f; }
   <div class="savebar" id="savebar" hidden role="status" aria-live="polite"><div class="in"><span id="save-text"></span><button type="button" id="save-retry" hidden>Retry</button></div></div>
   <header class="appbar" id="appbar">
     <div class="in ab-in">
+      <button type="button" class="nav-back" id="nav-back" aria-label="Go back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button type="button" class="mark-btn" id="mark" aria-label="Yes Coach! home"><svg class="mark" viewBox="0 0 52 40" aria-hidden="true"><g transform="translate(8 0) skewX(-14)"><rect x="0" y="12" width="7" height="16" fill="var(--logo-bar)"/><rect x="9" y="2" width="9" height="36" fill="var(--logo-bar)"/><rect x="20" y="12" width="7" height="16" fill="#ff8a65"/><rect x="29" y="2" width="9" height="36" fill="var(--logo-bar)"/></g></svg></button>
       <span class="menu-cur" id="menu-cur" aria-hidden="true"></span>
     </div>
@@ -1960,6 +2008,11 @@ html[data-theme="dark"] { --sh: #05070f; }
         <h2 id="h-look">Appearance</h2>
         <p class="note">Auto follows your device. Saved on this device only.</p>
         <div id="look-row"></div>
+        <div id="menu-pick" hidden>
+          <h3 class="lab set-sub">Menus</h3>
+          <div id="menu-row"></div>
+          <p class="note">Old brings back the menus from before 22 December. Saved on this device only.</p>
+        </div>
       </section>
       <section aria-labelledby="h-lang" id="lang" hidden>
         <h2 id="h-lang">Languages</h2>
@@ -2391,6 +2444,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     get: (k) => { try { const v = localStorage.getItem(k); if (v == null) return null; try { return JSON.parse(v); } catch (e) { return v; } } catch (e) { return null; } },
     set: (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
   };
+  // ---- the menus of December 2026: Back works, five tabs, More is a list of pages, one kind of workout menu. M2 is on unless
+  // config.js says newMenu: false (the menus from before come back for everyone), or this device chose Old under More, Appearance
+  // (config.js menuSwitch: false takes that choice away again). Everything new hangs on M2 or on html.menu2, so off is the old app.
+  const MENU_CFG = Object.assign({ newMenu: true, menuSwitch: true }, window.YC_CONFIG || {});
+  const MENU_PICK = !!(MENU_CFG.newMenu && MENU_CFG.menuSwitch);
+  const M2 = !!MENU_CFG.newMenu && !(MENU_PICK && local.get('yc-menu') === 'old');
+  document.documentElement.classList.toggle('menu2', M2);
   // a plain deep copy: the store hands out frozen objects, and patches must not share references
   const clone = (o) => (o == null ? o : JSON.parse(JSON.stringify(o)));
   const sessRef = (date) => S.rootRef.collection('sessions').doc(date);
@@ -2652,7 +2712,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     S.view = v;
     $$('[data-view]').forEach((b) => { if (b.dataset.view === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     [$('#mark'), $('#mark2')].forEach((m) => { if (v === 'home') m.setAttribute('aria-current', 'page'); else m.removeAttribute('aria-current'); });
-    $('#tab-settings').classList.toggle('in-more', v === 'exercises' || v === 'news');
+    $('#tab-settings').classList.toggle('in-more', v === 'exercises' || v === 'news' || (M2 && v === 'feedback'));
     VIEWS.forEach((x) => { $('#v-' + x).hidden = x !== v; });
     stopHiddenVideos();
     const cur = $('[data-view][aria-current="page"]');
@@ -2668,15 +2728,17 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (v === 'exercises') renderExercises();
     if (v === 'plan' && S.ready) renderPlan();
     if (v === 'progress') renderProgress();
+    if (v !== 'settings') { S.set = null; S.setFrom = null; }
     if (v === 'settings') { foldSettings(); paintExport(); paintImport(); paintConn(); paintLang(); paintPush(); paintStrava(); if (S.ready) { paintMe(); buildPlateSettings(); } }
     if (v === 'train' && S.ready) renderTrain();
     if (S.ready) paintChrome();
   };
-  $$('[data-view]').forEach((b) => b.addEventListener('click', () => { setView(b.dataset.view); window.scrollTo({ top: 0 }); }));
+  $$('[data-view]').forEach((b) => b.addEventListener('click', () => { if (M2) { NAV.tab(b.dataset.view); return; } setView(b.dataset.view); window.scrollTo({ top: 0 }); }));
   $('#skip-link').addEventListener('click', (e) => { e.preventDefault(); const m = $('#main'); m.tabIndex = -1; m.focus(); });
   [$('#mark'), $('#mark2')].forEach((m) => m.addEventListener('click', () => { setView('home'); window.scrollTo({ top: 0 }); }));
   // ---- Home: the logo, how many people use Yes Coach!, and what changed lately (newest first)
   const CHANGELOG = [
+    ...(MENU_CFG.newMenu ? [['22 Dec 2026', "Back works, and simpler menus", ["Your phone's Back button closes what you opened last, then goes to Train. Only from Train does it leave the app. An open workout stays open.", "Each tab remembers where you were. Tap the tab you are on to go to the top. A reload stays on the same page.", "Five tabs instead of six: Feedback is under More. More is a list now, and shows what is set.", "Show calories is on the Food page, under Daily targets.", "The … menu of an exercise is in three groups. Measure switches between kg, minutes and pin.", "Prefer the old menus? More, Appearance, Menus."]]] : []),
     ['19 Dec 2026', "ChatGPT or Claude", ["Choose the AI you use under More, Connected AI apps: Claude or ChatGPT. The buttons and the connect steps name the AI you chose.", "On Home, Connect your AI asks which one, opens its connector page and copies the address.", "Connected AI apps is in four parts now: your AI, what is connected (the one in use is marked), after a workout, and how to connect another."]],
     ['14 Dec 2026', "Finish without a question", ["When every set is done, Finish ends the workout straight away. If sets are still open, it asks first. Keep going takes you back."]],
     ['14 Dec 2026', "Missed workouts and long breaks", ["If a planned workout was missed, Train offers Move or Skip for it. After a long break, it offers Review schedule."]],
@@ -5120,10 +5182,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const esc = (ev) => { if (ev.key === 'Escape') { menuOpen(false); exMenuBtn.focus(); } };
     const menuOpen = (open) => {
       if (open === !exMenu.hidden) return;
+      if (open && M2) closeMenus();
       exMenu.hidden = !open;
+      exMenuShut = open && M2 ? () => menuOpen(false) : null;
       exMenuBtn.setAttribute('aria-expanded', String(open));
       document[open ? 'addEventListener' : 'removeEventListener']('pointerdown', away, true);
       document[open ? 'addEventListener' : 'removeEventListener']('keydown', esc, true);
+      if (M2 && open) { const f = $('[role="menuitem"]:not([hidden]):not(:disabled)', exMenu); if (f) f.focus({ preventScroll: true }); }
       if (open && !calm()) exMenu.animate([{ opacity: 0, transform: 'translateY(-0.375rem)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
     };
     const exMenuBtn = plainBtn('icon boxed ex-menu-btn', '…', 'More for ' + ex.name, () => menuOpen(exMenu.hidden));
@@ -5268,7 +5333,35 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const lbr = libOfEx(item.ex);
     const pinOk = unit === 'stack' || (measureOf(ex) === 'kg:total' && !isBarbell(item.ex) && (!lbr || /machine|cable|pec deck|leg press|smith/i.test(lbr.equipment || '')));
     const [pinBtn, pinBox] = pinOk ? measureSwitch(unit === 'stack' ? 'kg:total' : 'stack:', unit === 'stack' ? (lbsOn() ? 'Use lb instead' : 'Use kg instead') : 'Use pin instead', 'ex-pin') : [null, null];
-    const menuTop = [fill, stepBtn, sugOff, msBtn, pinBtn].filter(Boolean);
+    // Measure: one item that names the current measure and offers the others, in place of a "switch to" item for each
+    let meBtn = null;
+    let meBox = null;
+    if (M2) {
+      const short = { min: 'Minutes', stack: 'Pin', kg: KG(), assist: 'Assistance', bw: 'Bodyweight' };
+      const alts = [unit === 'min' ? 'kg:total' : 'min:'].concat(pinOk ? [unit === 'stack' ? 'kg:total' : 'stack:'] : []);
+      meBtn = plainBtn('pw-mi ex-measure', '');
+      miText(meBtn, 'Measure', short[unit] || KG());
+      meBox = h('div', 'confirm ex-measure-box ex-ms');
+      meBox.hidden = true;
+      const shut = () => { meBox.hidden = true; exMenuBtn.focus(); };
+      const to = (v) => () => { applyMeasure(item.ex, v).then(() => { renderItems(); paintSession(); }).catch(() => showToast('Not saved. Check your connection.', null)); };
+      meBtn.addEventListener('click', () => {
+        menuOpen(false);
+        const doc = S.sessions[SID()];
+        if (doc && Object.values(doc.sets || {}).some((st) => st && st.ex === item.ex && !st.removed && isDone(st))) { showToast('Untick today\'s sets of ' + ex.name + ' first.', null); return; }
+        const name = (v) => short[v.split(':')[0]];
+        confirmBox({
+          label: 'Confirm measure change',
+          text: 'How do you want to measure ' + ex.name + '? This changes every workout that uses it. Logged sets keep their numbers and Progress starts a new trend. Plan reps and target stay until you edit them.',
+          yes: name(alts[0]), onYes: to(alts[0]), keep: 'Keep', onKeep: shut,
+          alt: alts[1] ? { label: name(alts[1]), onClick: to(alts[1]) } : null,
+        }, meBox);
+        if (meBox.alt) { meBox.alt.classList.add('pop'); meBox.alt.after($('.confirm-keep', meBox)); } // both measures are a change; Keep comes last
+        slide(meBox, true);
+        meBox.go.focus();
+      });
+    }
+    const menuTop = (M2 ? [fill, stepBtn, sugOff, meBtn] : [fill, stepBtn, sugOff, msBtn, pinBtn]).filter(Boolean);
     // one tap to log the reverse-grip version of this exercise right below it
     const rid = reverseOf(item.ex);
     if (rid && !sessionItems().some((i) => i.ex === rid)) {
@@ -5296,7 +5389,18 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     }
     // rarely used, or they change data for every workout: all in the card's one "…" menu, above Move and Remove
     exMenu.prepend(...menuTop);
-    rpk.after(...[msBox, pinBox].filter(Boolean));
+    if (M2) {
+      // three groups: fill in, how this exercise is counted, move or remove
+      const all = [...exMenu.children];
+      const mid = [stepBtn, sugOff, meBtn];
+      const last3 = all.filter((b) => b.matches('.ex-up, .ex-down, .ex-x'));
+      const groups = [all.filter((b) => !mid.includes(b) && !last3.includes(b)), mid, last3].filter((g) => g.length).map((g) => { const d = h('div', 'mi-grp'); d.setAttribute('role', 'group'); g.forEach((b) => b.setAttribute('role', 'menuitem')); d.append(...g); return d; });
+      exMenu.replaceChildren(...groups);
+      exMenu.setAttribute('role', 'menu');
+      exMenu.setAttribute('aria-label', ex.name);
+      exMenuBtn.setAttribute('aria-haspopup', 'menu');
+    }
+    rpk.after(...(M2 ? [meBox] : [msBox, pinBox]).filter(Boolean));
     wrap.append(acts, notePick);
     if (plBox) wrap.append(plBox);
     const nb = buildNote(item.ex, ex.name, false);
@@ -5495,7 +5599,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
 
   // ---- set type menu (a deliberate second tap, so a stray touch cannot turn a set into a warm-up)
   let openMenu = null;
+  let exMenuShut = null; // closes the exercise menu that is open
   const closeMenus = () => {
+    if (exMenuShut) exMenuShut();
     if (openMenu) { openMenu.el.remove(); openMenu.btn.setAttribute('aria-expanded', 'false'); openMenu = null; }
     const m = $('#sb-menu');
     if (m && !m.hidden) setOpen($('#sb-more'), m, false);
@@ -5517,6 +5623,23 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     }
     paintSession();
   };
+  // a menu item that also says what is set now: "Weight step  2.5 kg"
+  const miText = (b, label, val) => {
+    const key = label + '|' + val;
+    if (b.miKey === key) return;
+    b.miKey = key;
+    b.replaceChildren(h('span', '', label), ' ', h('span', 'mi-val', val));
+  };
+  // arrow keys, Home and End move through any of the workout menus
+  if (M2) document.addEventListener('keydown', (ev) => {
+    const m = ev.target && ev.target.closest ? ev.target.closest('[role="menu"]') : null;
+    if (!m || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(ev.key)) return;
+    ev.preventDefault();
+    const its = $$('[role^="menuitem"]', m).filter((b) => !b.disabled && b.getClientRects().length);
+    const at = its.indexOf(ev.target);
+    const to = ev.key === 'Home' ? 0 : ev.key === 'End' ? its.length - 1 : (at + (ev.key === 'ArrowDown' ? 1 : -1) + its.length) % its.length;
+    if (its[to]) its[to].focus();
+  });
   const openKindMenu = (refs) => {
     const again = openMenu && openMenu.btn === refs.num;
     closeMenus();
@@ -6032,9 +6155,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         if (sStep) sStep.hidden = !pg;
         if (pg) {
           const sb = sStep;
-          if (sb) { const ex = S.exercises[it.item.ex] || {}; const info = incInfo(it.item.ex); const inc = info.inc; const sf = it.el.querySelector('.ex-step-from'); if (sf) sf.hidden = info.from !== 'log'; sb.textContent = 'Step ' + num(inc) + (unitWord(ex) ? ' ' + unitWord(ex) : ''); const si = it.el.querySelector('.ex-stepbox input'); if (si && document.activeElement !== si) si.value = ex.inc != null ? wS(ex.inc, ex.unit) : ''; if (si) si.placeholder = num(inc); }
+          if (sb) { const ex = S.exercises[it.item.ex] || {}; const info = incInfo(it.item.ex); const inc = info.inc; const sf = it.el.querySelector('.ex-step-from'); if (sf) sf.hidden = info.from !== 'log'; const sv = num(inc) + (unitWord(ex) ? ' ' + unitWord(ex) : ''); if (M2) miText(sb, 'Weight step', sv); else sb.textContent = 'Step ' + sv; const si = it.el.querySelector('.ex-stepbox input'); if (si && document.activeElement !== si) si.value = ex.inc != null ? wS(ex.inc, ex.unit) : ''; if (si) si.placeholder = num(inc); }
           fillWhy(sugRow.firstChild, off ? 'Showing last time’s numbers.' : pg.reason);
-          if (sOff) sOff.textContent = off ? 'Turn suggestion on' : 'Turn suggestion off';
+          if (sOff && M2) miText(sOff, 'Suggestion', off ? 'Off' : 'On');
+          else if (sOff) sOff.textContent = off ? 'Turn suggestion on' : 'Turn suggestion off';
         }
       }
       if (it.fill && it.last) {
@@ -7610,6 +7734,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       nav.append(b);
     });
   };
+  // how many exercises the library shows, for its row under More
+  let xlCount = { sig: null, n: 0 };
+  const exerciseCount = () => { const sig = xlSig(); if (xlCount.sig !== sig) xlCount = { sig, n: xlRows().length }; return xlCount.n; };
   const renderExercises = () => {
     if (S.view !== 'exercises') return;
     const ready = S.ready && S.rootRef;
@@ -8012,7 +8139,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     no.id = 'fd-cal-off';
     const fr = h('div', 'foot-row');
     fr.append(yes, no);
-    box.append(h('b', '', 'Count calories too?'), h('p', 'note', 'Protein, carbs and fat always count. Change it any time in Settings, Food.'), fr);
+    box.append(h('b', '', 'Count calories too?'), h('p', 'note', M2 ? 'Protein, carbs and fat always count. Change it any time under Daily targets.' : 'Protein, carbs and fat always count. Change it any time in Settings, Food.'), fr);
   };
   const renderFood = () => {
     if (S.view !== 'food') return;
@@ -8293,13 +8420,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     $('#fd-add').firstChild.textContent = S.fday === today() ? 'Add to today' : 'Add to ' + isoDow(S.fday) + ' ' + dm(S.fday);
     ['#fd-kcal', '#fd-p', '#fd-c', '#fd-f'].forEach((sel) => { $(sel).value = ''; });
     closeHits();
-    if (!(history.state && history.state.fdCard)) { try { history.pushState({ fdCard: 1 }, ''); } catch (e) { /* sandboxed preview */ } }
+    if (!M2 && !(history.state && history.state.fdCard)) { try { history.pushState({ fdCard: 1 }, ''); } catch (e) { /* sandboxed preview */ } }
     enter($('#fd-form'));
   };
   const hideCard = () => { $('#fd-form').hidden = true; $('#fd-src').hidden = true; $('.fd-find').hidden = false; FD.pick = null; FD.mode = null; FD.mineFrom = null; };
   // closing the card also drops its history entry, so the back button never has to be pressed twice
-  const closeCard = () => { hideCard(); if (history.state && history.state.fdCard) { try { history.back(); } catch (e) { /* sandboxed preview */ } } };
-  window.addEventListener('popstate', () => { if (!$('#fd-form').hidden) hideCard(); });
+  const closeCard = () => { hideCard(); if (!M2 && history.state && history.state.fdCard) { try { history.back(); } catch (e) { /* sandboxed preview */ } } };
+  if (!M2) window.addEventListener('popstate', () => { if (!$('#fd-form').hidden) hideCard(); });
   $('#fd-cancel').addEventListener('click', () => { closeCard(); FD.quiet = true; $('#fd-name').focus(); FD.quiet = false; }); // focus without the recents list: it would move the page under the next tap
   $('#fd-adjust').addEventListener('click', () => { const open = $('#fd-nums').hidden; $('#fd-nums').hidden = !open; $('#fd-adjust').setAttribute('aria-expanded', String(open)); });
   ['#fd-kcal', '#fd-p', '#fd-c', '#fd-f'].forEach((sel) => $(sel).addEventListener('input', () => { paintResult(); FD.rough = false; $$('#fd-rough .fd-chip').forEach((c) => c.setAttribute('aria-pressed', 'false')); }));
@@ -10111,6 +10238,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     $('#v-home .hm-try').hidden = !!(d && d.plan); // the plan is already built
   };
   if (window.YC_WEB) {
+    window.YC_SETTING = openSettingFor;
     window.YC_HOME = closeTrial; // Back to the home page on the sign-in form
     // signed in: the visitor's screen goes; the account's own data decides what shows next
     window.addEventListener('yc-start', () => { if (W && W.trial) { W = null; $('#intro').hidden = true; $('#train-loading').hidden = false; } });
@@ -12227,7 +12355,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const d = ED.doc;
     d.items = d.items || [];
     ED.status = h('div', 'ed-status', '');
-    box.append(barHead('Edit day', '‹ Plan', () => { saveTemplate(true); S.editing = 'list'; renderEditor(); window.scrollTo({ top: 0 }); }), ED.status);
+    if (!M2) box.append(barHead('Edit day', '‹ Plan', () => { saveTemplate(true); S.editing = 'list'; renderEditor(); window.scrollTo({ top: 0 }); }));
+    box.append(ED.status);
     const nm = edInput('ed-name', d.name);
     nm.classList.add('pw-title');
     nm.setAttribute('aria-label', 'Name of this day');
@@ -12487,6 +12616,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
 
   // Settings: every section folds; all start closed, so the list of sections is the first thing you see
   function foldSettings() {
+    if (M2) { buildPages(); paintPages(); return; }
     $$('#v-settings .set-wrap > section').forEach((sec) => {
       if (sec.classList.contains('fold')) return;
       const h2 = sec.querySelector(':scope > h2');
@@ -12555,9 +12685,107 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (lab) { lab.style.order = String(gi * 100); lab.hidden = !any || gi === 0; }
     });
   }
-  new MutationObserver(() => { if (!$('#v-settings').hidden) foldSettings(); }).observe($('#v-settings .set-wrap'), { childList: true });
+  new MutationObserver(() => { if (!$('#v-settings').hidden) foldSettings(); }).observe($('#v-settings .set-wrap'), M2 ? { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-checked'] } : { childList: true });
+  // ---- More in the new menus: a list of rows that say what is set now; each opens a page of its own (S.set), with the way back in the top bar.
+  // A page is one or two of the Settings sections; the rest of the app keeps finding its fields by id.
+  const PAGES = {
+    account: { label: 'Account', secs: ['h-acct'] },
+    logging: { label: 'Logging', secs: ['h-pref'], val: () => KG() },
+    me: { label: 'About you', secs: ['h-me'] },
+    lang: { label: 'Languages', secs: ['h-lang'], val: () => { const I = window.YC_I18N; const l = I && I.langs.find((x) => x.code === I.current()); return l ? l.name : ''; } },
+    look: { label: 'Appearance', secs: ['h-look'], val: () => (THEMES.find((x) => x[0] === themeNow()) || ['', ''])[1] },
+    apps: { label: () => ($('#strava-sec').hidden ? 'Connected AI apps' : 'Connected apps'), secs: ['h-conn', 'h-strava'], val: () => [...new Set(CONN.apps.map((g) => g.client && g.client.name).filter(Boolean))].join(', ') },
+    import: { label: 'Import', secs: ['h-imp'] },
+    backup: { label: 'Export and backup', secs: ['h-ex', 'h-bk'] },
+    exercises: { label: 'Exercises', view: 'exercises', val: () => (S.ready ? String(exerciseCount()) : '') },
+    feedback: { label: 'Feedback', view: 'feedback' },
+    news: { label: "What's new", view: 'news' },
+    privacy: { label: 'Privacy', href: 'privacy.html' },
+  };
+  const PAGE_LIST = [['', ['account']], ['Training', ['exercises', 'logging']], ['You', ['me', 'lang', 'look']], ['Your data', ['apps', 'import', 'backup']], ['Help', ['feedback', 'news', 'privacy']]];
+  const pageLabel = (id) => { const l = PAGES[id] && PAGES[id].label; return typeof l === 'function' ? l() : l || ''; };
+  const pageSecs = (id) => (PAGES[id].secs || []).map((x) => document.getElementById(x)).filter(Boolean).map((x) => x.closest('section'));
+  function buildPages() {
+    if ($('#more-list')) return;
+    const list = h('div', 'more-list');
+    list.id = 'more-list';
+    PAGE_LIST.forEach(([name, ids], gi) => {
+      if (name) { const l = h('p', 'lab more-grp', name); l.dataset.g = String(gi); list.append(l); }
+      ids.forEach((id) => {
+        const d = PAGES[id];
+        const b = h(d.href ? 'a' : 'button', 'more-row blk-row');
+        b.id = 'more-' + id;
+        b.dataset.g = String(gi);
+        b.dataset.tone = gi % 2 ? 'b' : 'a';
+        if (d.href) b.href = d.href; else b.type = 'button';
+        b.append(h('span', 'more-name', ''));
+        if (id === 'feedback') { const i = h('i', 'nav-dot'); i.setAttribute('aria-hidden', 'true'); b.append(i); }
+        const c = h('span', 'p-caret');
+        c.setAttribute('aria-hidden', 'true');
+        b.append(h('span', 'more-val', ''), c);
+        if (!d.href) b.addEventListener('click', () => openPage(id));
+        list.append(b);
+      });
+    });
+    $('#v-settings .set-wrap').prepend(list);
+  }
+  // what a row shows is compared with what it last got, not with the screen: the screen may be translated
+  const rowText = (el, t) => { if (el.was !== t) { el.was = t; el.textContent = t; } };
+  const setHidden = (el, on) => { if (el.hidden !== on) el.hidden = on; };
+  function paintPages() {
+    const list = $('#more-list');
+    if (!list) return;
+    const any = {};
+    Object.keys(PAGES).forEach((id) => {
+      const d = PAGES[id];
+      const row = $('#more-' + id);
+      const off = d.secs ? !pageSecs(id).some((x) => !x.hidden) : id === 'feedback' ? $('#tab-feedback').hidden : false;
+      setHidden(row, off);
+      if (!off) any[row.dataset.g] = true;
+      rowText($('.more-name', row), pageLabel(id));
+      rowText($('.more-val', row), d.val ? d.val() : '');
+    });
+    $$('.more-grp', list).forEach((l) => setHidden(l, !any[l.dataset.g]));
+    setHidden(list, !!S.set);
+    const on = S.set && PAGES[S.set] ? pageSecs(S.set).filter((x) => !x.hidden) : [];
+    $$('#v-settings .set-wrap > section').forEach((x) => {
+      x.classList.toggle('on', on.includes(x));
+      x.classList.toggle('solo', on.length === 1 && on[0] === x);
+      x.classList.toggle('last', on[on.length - 1] === x);
+    });
+  }
+  // from: the page a jump came from ("Add your weight" on Food), so Back returns there and not to the list
+  function openPage(id, from) {
+    const d = PAGES[id];
+    if (d.view) { setView(d.view); window.scrollTo({ top: 0 }); return; }
+    const back = from && from !== 'settings' ? from : null;
+    if (S.view !== 'settings') setView('settings');
+    S.set = id;
+    S.setFrom = back;
+    paintPages();
+    enter($('#v-settings'), 16, 0);
+    window.scrollTo({ top: 0 });
+    $('#page-h1').tabIndex = -1;
+    $('#page-h1').focus({ preventScroll: true });
+  }
+  if (M2) {
+    const dot = h('i', 'nav-dot');
+    dot.setAttribute('aria-hidden', 'true');
+    $('#tab-settings').append(dot);
+    $('#sb-back').firstChild.replaceWith($('#nav-back svg').cloneNode(true)); // one arrow for every way back
+    new MutationObserver(paintPages).observe($('#tab-feedback'), { attributes: true, attributeFilter: ['hidden'] });
+  }
   // open the section that holds an element (a jump from elsewhere in the app) and bring it into view
   function openSettingFor(el, block) {
+    if (M2) {
+      buildPages();
+      const sec = el && el.closest('section');
+      const id = Object.keys(PAGES).find((k) => PAGES[k].secs && sec && pageSecs(k).includes(sec));
+      if (!id) { setView('settings'); return; }
+      openPage(id, S.view === 'settings' ? S.setFrom : S.view);
+      if (pageSecs(id)[0] !== sec || block !== 'start') requestAnimationFrame(() => el.scrollIntoView({ block: block || 'center' }));
+      return;
+    }
     setView('settings');
     const sec = el && el.closest('section.fold');
     if (sec) { const tog = $('.set-tog', sec); const body = $('.set-body', sec); body.hidden = false; tog.setAttribute('aria-expanded', 'true'); }
@@ -12695,6 +12923,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const paintSettings = () => { paintWunit(); if (S.view === 'settings') paintPush(); if (!pushSynced && window.YC_PUSH) { pushSynced = true; window.YC_PUSH.sync(); } const cb = $('#set-rir'); cb.checked = showRir(); $('#set-prog').checked = progOn(); $('#set-cal').checked = showCal(); if (S.view === 'settings') { paintMe(); if (!$('#set-plates').contains(document.activeElement)) buildPlateSettings(); } };
   $('#set-cal').addEventListener('change', () => { setShowCal($('#set-cal').checked); });
+  if (M2) {
+    const row = $('#set-cal').closest('.settings');
+    row.classList.add('fd-cal');
+    row.querySelector('label').replaceChildren($('#set-cal'), ' ', h('span', '', 'Show calories'));
+    $('#fd-off').before(row);
+  }
   $('#set-claude-ask').addEventListener('change', () => {
     saveSetting('claude_ask', $('#set-claude-ask').checked);
   });
@@ -13121,6 +13355,16 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const paintTheme = () => {
     $('#look-row').replaceChildren(radioTabs('Appearance', THEMES, themeNow(), (k) => { local.set('yc-theme', k === 'auto' ? null : k); applyTheme(k); paintTheme(); }));
   };
+  // the way back to the old menus: the page reloads with the other set, nothing is lost (unsaved sets are kept on the device)
+  if (MENU_PICK) {
+    $('#menu-pick').hidden = false;
+    $('#menu-row').replaceChildren(radioTabs('Menus', [['new', 'New'], ['old', 'Old']], M2 ? 'new' : 'old', (k) => {
+      if ((k === 'new') === M2) return;
+      local.set('yc-menu', k === 'old' ? 'old' : null);
+      try { history.replaceState(null, '', location.pathname + location.search + '#settings'); } catch (e) { /* sandboxed preview */ }
+      location.reload();
+    }));
+  }
   // ---- dropdowns: Yes Coach! styled list instead of the browser's own; the native select stays underneath (value, change events, forms)
   const enhanceSelect = (sel) => {
     if (sel._ys || sel.multiple || sel.size > 1 || !sel.parentNode) return;
@@ -13246,6 +13490,196 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const enhanceIn = (root) => { if (root.nodeType !== 1) return; if (root.matches('select')) enhanceSelect(root); else root.querySelectorAll('select').forEach(enhanceSelect); };
   new MutationObserver((muts) => muts.forEach((m) => m.addedNodes.forEach(enhanceIn))).observe(document.body, { childList: true, subtree: true });
   enhanceIn(document.body);
+  // ------------------------------------------------------------------ Back, the top bar's arrow, and where you were
+  // The app says where it is as a path from its first screen, for example train > settings > set:look > o:ask (a question on top), and
+  // the browser's history gets one step per level. So Back always closes the last thing opened: a menu, then a page, then it goes to
+  // Train, and only from Train does it leave the app. Nothing in the app has to report a move: every screen shows and hides with the
+  // hidden attribute or by adding elements, so one observer notices, and sync() brings the history and the top bar in step.
+  const NAV = (() => {
+    let landed = false; // the app started without an account on this device: the landing page is the first screen
+    const guest = () => landed && document.body.classList.contains('signed-out'); // and nobody has signed in since
+    let moving = 0; // our own history.go is on its way; its popstate is not the person's Back
+    let last = 1; // the level of the history step we are on
+    let here = ''; // the page on screen, without menus and questions
+    const pos = {}; // page -> how far it was scrolled
+    let cardY = null; // how far Food was scrolled when the food card opened
+    const press = (el, key) => el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    // what can lie on top of a page, from the bottom up: name, is it open, close it the way its own button does
+    const OVER = [
+      ['fin', () => $('.fin'), () => $('#fin-done').click()],
+      ['card', () => S.view === 'food' && !$('#fd-form').hidden, () => hideCard()],
+      ['date', () => !$('#sbar').hidden && !$('#sb-datebox').hidden, () => { $('#sb-datebox').hidden = true; }],
+      ['menu', () => openMenu || !$('#sb-menu').hidden || $('.ex-menu:not([hidden])'), () => closeMenus()],
+      ['lang', () => S.view === 'home' && !$('#hm-lang-wrap').hidden, () => popLang(false)],
+      ['list', () => $('.ysel-pop'), () => { const b = $('.ysel-btn[aria-expanded="true"]'); if (b) press(b, 'Escape'); }],
+      ['ask', () => $('.ydlg'), (el) => { const b = $('.confirm-keep', el); if (b) b.click(); else el.remove(); }],
+      ['pop', () => $('.tk-pop'), () => press(document, 'Escape')],
+    ];
+    // the questions of the plan builder; null while it is working and there is nothing to go back to
+    const wizard = () => {
+      if (!W) return ['wiz'];
+      if (W.step === 'busy' || W.step === 'saving') return null;
+      const l = ['wiz'];
+      if (W.step === 'done') return l;
+      if (W.imp) l.push('wiz:imp'); else if (!W.adjust) for (let i = 1; i <= W.q; i += 1) l.push('wiz:' + i);
+      if (W.step !== 'start') l.push('wiz:next');
+      return l;
+    };
+    const page = () => {
+      const v = S.view;
+      const out = document.body.classList.contains('signed-out');
+      const intro = v === 'train' && !$('#intro').hidden;
+      if (out) {
+        if (!landed) return null;
+        if (document.body.classList.contains('authing')) return ['home', 'auth'];
+        const w = intro ? wizard() : [];
+        return w && ['home'].concat(w);
+      }
+      if (!S.ready) return null;
+      if (intro && !S.wiz) return wizard(); // the first questions of a new account: there is no Train to go back to yet
+      const p = ['train'];
+      if (S.active && !S.away && S.templates[S.active.tpl]) p.push('session');
+      if (intro) { const w = wizard(); return w && p.concat(W && W.adjust ? ['plan'] : [], w); }
+      if (v === 'train') return p;
+      if (v === 'plan') return p.concat('plan', S.editing && S.editing !== 'list' ? ['edit'] : []);
+      if (v === 'settings' && S.set) return p.concat(S.setFrom ? (S.setFrom === 'train' ? [] : [S.setFrom]) : ['settings'], 'set:' + S.set);
+      if (v === 'exercises' || v === 'news' || v === 'feedback') return p.concat('settings', v);
+      return p.concat(v);
+    };
+    const over = () => OVER.filter((o) => o[1]()).map((o) => 'o:' + o[0]);
+    const path = () => { const p = page(); return p && p.concat(over()); };
+    // the address of a page, so a reload opens it again: #plan/<day>, #settings/look
+    const url = (p) => {
+      const k = p.filter((x) => x.slice(0, 2) !== 'o:');
+      const top = k[k.length - 1];
+      const hash = top === 'edit' ? 'plan/' + encodeURIComponent(S.editing) : top.slice(0, 4) === 'set:' ? 'settings/' + top.slice(4) : VIEWS.includes(top) && top !== 'train' && !(top === 'home' && guest()) ? top : '';
+      return location.pathname + location.search + (hash ? '#' + hash : '');
+    };
+    const put = (how, n, p) => { try { history[how]({ yc: n, p: p.join('/') }, '', url(p)); last = n; return true; } catch (e) { return false; } }; // a sandboxed preview has no history
+    // a step added before anyone touched the page is one browsers skip on Back, so those wait for the first touch
+    const touched = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
+    const sync = () => {
+      const pg = page();
+      if (!pg) return;
+      here = pg.join('/');
+      paintTop(pg);
+      // the food card opens over the day: closed again, the day is where it was, with the total in sight
+      const card = S.view === 'food' && !$('#fd-form').hidden;
+      if (card && cardY === null) cardY = window.scrollY;
+      else if (!card && cardY !== null) { if (S.view === 'food') window.scrollTo({ top: cardY }); cardY = null; }
+      if (moving || location.hash.includes('=')) return; // an email link still waits in the address for the sign-in to read it
+      const p = pg.concat(over());
+      const st = history.state && history.state.yc ? history.state : null;
+      const n = st ? st.yc : 0;
+      const key = p.join('/');
+      if (st && n === p.length && st.p === key) return;
+      if (n > p.length) {
+        moving = setTimeout(() => { moving = 0; }, 700);
+        history.go(p.length - n);
+        return;
+      }
+      if (p.length > Math.max(n, 1) && !touched()) { if (!n) put('replaceState', 1, p); return; }
+      const from = Math.max(n, 1);
+      if (n !== from || st.p !== p.slice(0, from).join('/')) { if (!put('replaceState', from, p.slice(0, from))) return; }
+      for (let i = from + 1; i <= p.length; i += 1) if (!put('pushState', i, p.slice(0, i))) return;
+    };
+    // one level up, the way the app's own buttons do it
+    const leave = (k) => {
+      const o = OVER.find((x) => 'o:' + x[0] === k);
+      if (o) { o[2](o[1]()); return; }
+      if (k === 'auth') $('#au-back').click();
+      else if (k === 'wiz:next') wizStep('start');
+      else if (k === 'wiz:imp') { W.imp = false; if (!W.src) W.src = 'none'; W.file = null; W.rows = null; renderWizard(true); }
+      else if (k.slice(0, 4) === 'wiz:') { W.q -= 1; renderWizard(true); }
+      else if (k === 'wiz') { if (W && W.trial) closeTrial(); else { const adj = W && W.adjust; closeWizard(); if (adj) goPlan('list'); } }
+      else if (k === 'session') $('#sb-back').click();
+      else if (k === 'edit') { saveTemplate(true); S.editing = 'list'; renderEditor(); }
+      else if (k.slice(0, 4) === 'set:') { const id = S.set, from = S.setFrom; S.set = null; S.setFrom = null; if (from) setView(from); else { paintPages(); $('#more-' + id).focus({ preventScroll: true }); } }
+      else if (k === 'exercises' || k === 'news' || k === 'feedback') { setView('settings'); $('#more-' + k).focus({ preventScroll: true }); }
+      else setView('train');
+    };
+    // back to where the page was; content that is still being drawn gets half a second to reach that height
+    let still = 0;
+    const restore = () => {
+      const p = page();
+      if (!p) return;
+      here = p.join('/');
+      const y = pos[here] || 0;
+      const id = still += 1;
+      const until = Date.now() + 500;
+      const go = () => { if (id !== still) return; window.scrollTo({ top: y }); if (Math.abs(window.scrollY - y) > 1 && Date.now() < until) requestAnimationFrame(go); };
+      go();
+    };
+    const up = (steps) => {
+      const was = here;
+      for (let i = 0; i < steps; i += 1) { const p = path(); if (!p || p.length < 2) break; leave(p[p.length - 1]); }
+      const p = page();
+      if (p && p.join('/') !== was) restore();
+      sync();
+    };
+    // a page named in the address, or in a step the person goes forward to
+    const open = (name) => {
+      const [v, sub] = String(name || '').split('/');
+      if (!VIEWS.includes(v)) { if (S.view !== 'train') setView('train'); return; }
+      if (v === 'settings' && PAGES[sub] && PAGES[sub].secs) { buildPages(); openPage(sub); return; }
+      if (v === 'plan') { let id = sub; try { id = decodeURIComponent(sub || ''); } catch (e) { id = ''; } S.editing = id || 'list'; }
+      setView(v);
+    };
+    const onPop = () => {
+      if (moving) { clearTimeout(moving); moving = 0; last = (history.state && history.state.yc) || last; sync(); return; }
+      const p = path();
+      if (!p) return;
+      const n = (history.state && history.state.yc) || 0;
+      if (!n) { // an address typed by hand, or the sign-in clearing its token from the address. That step may be a new one or may have replaced ours, so it gets the level of the page it shows and nothing is stepped back over
+        if (!guest()) open(location.hash.slice(1));
+        const q = path();
+        if (q) put('replaceState', q.length, q);
+        sync();
+        return;
+      }
+      last = n;
+      if (n < p.length) { up(p.length - n); return; }
+      if (n > p.length && !guest()) { if (location.hash.length > 1) open(location.hash.slice(1)); else if (S.active && S.away) resumeSession(); restore(); }
+      sync();
+    };
+    // the top bar: the logo and the page's name on a tab, an arrow and the name on a page below one
+    let topKey = '';
+    const paintTop = (p) => {
+      const k = p[p.length - 1];
+      const sub = k === 'edit' || k.slice(0, 4) === 'set:' || k === 'exercises' || k === 'news' || k === 'feedback';
+      const title = k === 'edit' ? 'Edit day' : k.slice(0, 4) === 'set:' ? pageLabel(k.slice(4)) : k === 'news' ? "What's new" : k === 'exercises' ? 'Exercises' : k === 'feedback' ? 'Feedback' : '';
+      const key = here + '|' + title;
+      if (key === topKey) return;
+      topKey = key;
+      $('#appbar').classList.toggle('sub', sub);
+      $('#nav-back').hidden = !sub;
+      if (sub) { $('#menu-cur').textContent = title; $('#page-h1').textContent = title; } else if (S.view === 'plan' || S.view === 'settings') { const t = S.view === 'plan' ? 'Plan' : 'More'; $('#menu-cur').textContent = t; $('#page-h1').textContent = t; }
+    };
+    // a tab: the page as you left it; the tab you are on goes to its top (from a page below it: to the tab's own page)
+    const tab = (v) => {
+      const same = v === S.view;
+      const more = v === 'settings' && (S.set || ['exercises', 'news', 'feedback'].includes(S.view));
+      if (more) { S.set = null; S.setFrom = null; }
+      if (v === 'plan' && same && S.editing && S.editing !== 'list') { saveTemplate(true); S.editing = 'list'; }
+      setView(v);
+      if (!same || more) { if (['exercises', 'news', 'feedback'].includes(v)) window.scrollTo({ top: 0 }); else restore(); } else { still += 1; window.scrollTo({ top: 0 }); }
+    };
+    const start = (isVisitor) => {
+      landed = isVisitor;
+      try { history.scrollRestoration = 'manual'; } catch (e) { /* the browser's own, then */ }
+      last = (history.state && history.state.yc) || 1;
+      window.addEventListener('popstate', onPop);
+      window.addEventListener('scroll', () => { if (here) pos[here] = window.scrollY; }, { passive: true });
+      window.addEventListener('touchstart', () => { still += 1; }, { passive: true });
+      window.addEventListener('wheel', () => { still += 1; }, { passive: true });
+      new MutationObserver(sync).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
+      ['click', 'keyup'].forEach((t) => document.addEventListener(t, sync));
+      $('#nav-back').addEventListener('click', () => up(1));
+      $('#sb-back').addEventListener('click', restore);
+      sync();
+    };
+    return { tab, start, open };
+  })();
   const boot = async () => {
     applyTheme(themeNow());
     paintTheme();
@@ -13254,14 +13688,17 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     let hasAccount = true;
     try { hasAccount = !window.YC_WEB || Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch (e) { hasAccount = !window.YC_WEB; }
     const hashView = location.hash.slice(1); // index.html#progress opens that page; #home opens the landing page
+    const hashTop = M2 ? hashView.split('/')[0] : hashView; // #settings/look: a page below More
     const fromLanding = !hasAccount;
     // a visitor who was looking at the plan they built without an account comes back to it
-    const trial = !hasAccount && window.YC_WEB && !VIEWS.includes(hashView) && (readTrial() || {}).open;
+    const trial = !hasAccount && window.YC_WEB && !VIEWS.includes(hashTop) && (readTrial() || {}).open;
     if (trial) openTrial();
+    else if (M2 && (!hasAccount || hashTop !== hashView)) { if (hasAccount) NAV.open(hashView); else setView('home'); }
     else setView(VIEWS.includes(hashView) ? hashView : hasAccount ? 'train' : 'home');
     stravaReturn();
     const a = local.get('yc-active');
     if (a && a.date && a.tpl) S.active = a;
+    if (M2) NAV.start(!hasAccount);
     let db = null, user = null;
     try { [db, user, dlCap] = await Promise.all([window.claude.use('db'), window.claude.use('user'), window.claude.use('downloads')]); } catch (e) { db = null; }
     let uid = null;

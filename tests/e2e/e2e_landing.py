@@ -150,7 +150,7 @@ with sync_playwright() as pw:
     ok(pg.locator('#changelog .cl-item').count() > 5, 'More > What\'s new lists the changes')
     ok('New start page' in pg.text_content('#changelog'), 'the newest entry is there')
     ok(pg.get_attribute('#tab-settings', 'class').find('in-more') >= 0, 'the More tab stays marked')
-    pg.click('#news-back'); pg.wait_for_selector('#v-settings', state='visible')
+    pg.click('#news-back' if os.environ.get('YC_MENU') == 'old' else '#nav-back'); pg.wait_for_selector('#v-settings', state='visible')
     ok(pg.is_hidden('#v-news'), 'back returns to More')
     pg.click('#mark'); pg.wait_for_selector('#v-home', state='visible'); pg.wait_for_timeout(500)
     ok(pg.is_hidden('#hm-chip') and pg.is_hidden('#hm-login'), 'signed in: no header chip and no sign-in on Home')

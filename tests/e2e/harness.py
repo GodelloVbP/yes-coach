@@ -10,6 +10,8 @@ SUPA = 'https://qazvzhhoalkyyasakphs.supabase.co'
 ALICE, OWNER = '11111111-1111-1111-1111-111111111111', '44444444-4444-4444-4444-444444444444'
 EMAILS = {ALICE: 'alice@example.com', OWNER: 'owner@example.com'}
 
+OLD_MENUS = os.environ.get('YC_MENU') == 'old'  # YC_MENU=old runs the tests on the menus from before 22 December 2026 (what newMenu: false gives everyone)
+
 def jwt(uid):
     b = lambda d: base64.urlsafe_b64encode(json.dumps(d).encode()).rstrip(b'=').decode()
     return b({'alg': 'HS256'}) + '.' + b({'sub': uid, 'exp': 4102444800, 'role': 'authenticated'}) + '.sig'
@@ -235,6 +237,7 @@ def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, l
             'user': {'id': uid, 'email': EMAILS[uid], 'aud': 'authenticated', 'role': 'authenticated'}}
     ctx.add_init_script("localStorage.setItem('sb-qazvzhhoalkyyasakphs-auth-token', %s)" % json.dumps(json.dumps(sess)))
     if not sw: ctx.add_init_script("try { ServiceWorkerContainer.prototype.register = () => Promise.reject(new Error('no service worker in this test')); } catch (e) {}")  # the app registers sw.js on every load; only tests about it want the real one
+    menus(ctx)
     if lang: ctx.add_init_script("if (!sessionStorage.getItem('lang-init')) { localStorage.setItem('yc-lang', %s); sessionStorage.setItem('lang-init', '1'); }" % json.dumps(lang))
     ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://localhost') else (EXTERNAL.append(r.request.url), r.abort()))  # nothing else leaves the machine
     ctx.route(SUPA + '/**', be.handle)
@@ -367,6 +370,11 @@ def log_set(page, key, load, reps):
     """Fill load and reps of a set and tick it."""
     page.fill('#f-%s-load' % key, str(load)); page.fill('#f-%s-reps' % key, str(reps)); tick(page, key)
 
+def menus(ctx):
+    """Give a browser context the menus this run is about (YC_MENU). session() does it; a test that makes its own context calls it."""
+    if OLD_MENUS: ctx.add_init_script("try { localStorage.setItem('yc-menu', '\"old\"'); } catch (e) {}")
+    return ctx
+
 def open_tab(page, tab):
     """Go to a tab; feedback and exercises sit behind Settings."""
     if tab in ('feedback', 'exercises'):
@@ -379,8 +387,26 @@ def session_ok(pw, be, scenario, label='', uid=ALICE, **kw):
     check('no page errors' + (' (%s)' % label if label else ''), not errs, errs)
 
 def open_fold(page, sel):
-    """Open the Settings section that holds sel, if it is folded shut."""
-    if page.locator(sel).is_hidden(): page.locator('#v-settings section.fold').filter(has=page.locator(sel)).locator('.set-tog').click()
+    """Open the Settings section that holds sel, if it is not on screen: its fold in the old menus, its page under More in the new ones."""
+    if page.locator(sel).is_visible(): return
+    if OLD_MENUS: page.locator('#v-settings section.fold').filter(has=page.locator(sel)).locator('.set-tog').click(); return
+    open_more(page)
+    page.click('#more-' + SETTING_PAGE[page.evaluate("(s) => document.querySelector(s).closest('section').getAttribute('aria-labelledby')", sel)])
+
+# the page under More that holds each Settings section
+SETTING_PAGE = {'h-acct': 'account', 'h-pref': 'logging', 'h-me': 'me', 'h-lang': 'lang', 'h-look': 'look', 'h-conn': 'apps', 'h-strava': 'apps', 'h-imp': 'import', 'h-ex': 'backup', 'h-bk': 'backup'}
+
+def step_text(v):
+    """How the exercise menu names the weight step."""
+    return ('Step ' if OLD_MENUS else 'Weight step ') + v
+
+def reload_home(page):
+    """Reload and start on Home, as session() does. A plain reload stays on the page you were on."""
+    page.goto(BASE + '#home'); page.reload(); page.wait_for_selector('#v-home', state='visible', timeout=8000)
+
+def open_more(page):
+    """More, with its list of rows on screen."""
+    page.click('#tab-settings'); page.wait_for_selector('#v-settings .set-tog' if OLD_MENUS else '#more-list', state='visible')
 
 def no_outside_requests():
     """Check that nothing tried to leave localhost and the Supabase stand-in."""

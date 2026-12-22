@@ -97,7 +97,7 @@ with browse() as pw:
         ys = page.evaluate("[...document.querySelectorAll('.pw-days[aria-label=\"Workouts a week\"] .pk-chip')].map((c) => Math.round(c.getBoundingClientRect().top))")
         check('Workouts a week: 7 chips on one row', len(ys) == 7 and len(set(ys)) == 1, ys)
         page.click('.pw-card >> nth=0 >> text=Edit day'); page.wait_for_selector('#ed-name', timeout=5000)
-        check('the day name is said once (title is Edit day)', page.locator('#editor .bar h2').text_content().strip() == 'Edit day' and page.input_value('#ed-name') == 'A')
+        check('the day name is said once (title is Edit day)', page.locator('#editor .bar h2' if OLD_MENUS else '#page-h1').text_content().strip() == 'Edit day' and page.input_value('#ed-name') == 'A')
         page.click('.pw-tap >> nth=0')
         check('Target says the app suggests the weight when empty', page.get_attribute('#ed-target-0', 'placeholder') == 'App suggests')
         check('the type label is just Type', page.locator('#editor summary', has_text='type of day').count() == 1)

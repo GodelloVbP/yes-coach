@@ -49,7 +49,7 @@ with browse() as pw:
         # About you shows it, and a weight changed there is today's entry
         page.click('#tab-settings'); page.wait_for_selector('#me-weight_kg', state='attached', timeout=6000)
         if not page.locator('#me-weight_kg').is_visible():
-            page.locator('#v-settings section.fold').filter(has=page.locator('#me-fields')).locator('.set-tog').click()
+            open_fold(page, '#me-fields')
         page.wait_for_selector('#me-weight_kg', state='visible')
         check('About you shows the logged weight', page.input_value('#me-weight_kg') == '81.9', page.input_value('#me-weight_kg'))
         page.fill('#me-weight_kg', '80.5')

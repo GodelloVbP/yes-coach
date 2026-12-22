@@ -32,7 +32,7 @@ with browse() as pw:
     be = Backend(); seed(be)
     def s1(page):
         with_key(page, key='', mock=False); page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000)
-        page.click('#tab-settings'); page.wait_for_selector('#v-settings .set-tog', state='visible'); page.wait_for_timeout(300)
+        open_more(page); page.wait_for_timeout(300)
         check('not set up: no rest alert setting, no hint', page.locator('#push-row').is_hidden() and page.locator('#push-note').is_hidden())
     session_ok(pw, be, s1, 'not set up', width=390)
 
@@ -40,7 +40,7 @@ with browse() as pw:
     be = Backend(); seed(be)
     def s2(page):
         with_key(page); page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000)
-        page.click('#tab-settings'); page.wait_for_selector('#v-settings .set-tog', state='visible')
+        open_more(page)
         open_fold(page, '#push-row')
         check('the setting is there and off', until(lambda: page.is_visible('#set-push')) and not page.is_checked('#set-push'))
         page.check('#set-push')
@@ -56,7 +56,7 @@ with browse() as pw:
     be = Backend(); seed(be)
     def s3(page):
         with_key(page); page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000)
-        page.click('#tab-settings'); page.wait_for_selector('#v-settings .set-tog', state='visible')
+        open_more(page)
         open_fold(page, '#push-row')
         page.wait_for_selector('#set-push', state='visible'); page.check('#set-push'); until(lambda: len(be.push_subs) == 1)
         page.click('#tab-train'); page.click('#btn-start'); page.wait_for_selector('#f-bench_1-load', state='visible')
@@ -88,7 +88,7 @@ with browse() as pw:
     be = Backend(); seed(be)
     def s5(page):
         with_key(page, perm='denied'); page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000)
-        page.click('#tab-settings'); page.wait_for_selector('#v-settings .set-tog', state='visible')
+        open_more(page)
         open_fold(page, '#push-row')
         check('blocked: it says where to allow them', until(lambda: 'blocked' in page.text_content('#push-note')), page.text_content('#push-note'))
     session_ok(pw, be, s5, 'blocked', width=390)
@@ -98,7 +98,7 @@ with browse() as pw:
     IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
     def s6(page):
         with_key(page, mock=False); page.add_init_script("delete window.PushManager; delete window.Notification;"); page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000)
-        page.click('#tab-settings'); page.wait_for_selector('#v-settings .set-tog', state='visible')
+        open_more(page)
         open_fold(page, '#push-note')
         check('iPhone browser: the hint says to add it to the home screen', until(lambda: 'home screen' in page.text_content('#push-note')) and page.locator('#push-row').is_hidden(), page.text_content('#push-note'))
     session_ok(pw, be, s6, 'iPhone', width=390, ua=IOS)
@@ -107,7 +107,7 @@ with browse() as pw:
     be = Backend(); seed(be)
     def s7(page):
         with_key(page); page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000)
-        page.click('#tab-settings'); page.wait_for_selector('#v-settings .set-tog', state='visible')
+        open_more(page)
         open_fold(page, '#push-row')
         page.wait_for_selector('#set-push', state='visible'); page.check('#set-push')
         check('German: the words are sent in German', until(lambda: page.evaluate('window.__sw.texts[0]') == {'type': 'text', 'title': 'Die Pause ist vorbei', 'body': 'Zeit f\u00fcr den n\u00e4chsten Satz.'}), page.evaluate('window.__sw.texts'))

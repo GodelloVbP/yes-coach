@@ -43,7 +43,7 @@ with browse() as pw:
     seed_session(be, datetime.datetime.utcnow().date().isoformat(), {'bench_1': work_set('bench', 1, 8, 50, order=1, at=1)})  # one ticked set, so finishing has something to save
     def s7c(page):
         page.wait_for_selector('#tab-train', state='attached')
-        page.evaluate("localStorage.setItem('yc-active', JSON.stringify({date: new Date().toISOString().slice(0, 10), tpl: 'push'}))"); page.reload(); page.wait_for_selector('#resume-btn', state='visible'); page.click('#resume-btn'); page.wait_for_selector('#session', state='visible')
+        page.evaluate("localStorage.setItem('yc-active', JSON.stringify({date: new Date().toISOString().slice(0, 10), tpl: 'push'}))"); reload_home(page); page.wait_for_selector('#resume-btn', state='visible'); page.click('#resume-btn'); page.wait_for_selector('#session', state='visible')
         check('bottom button says Finish workout', page.locator('#session >> text=Finish workout').count() >= 1)
         page.click('#sb-back'); page.wait_for_selector('#resume', state='visible')
         check('resume bar offers Finish workout', page.is_visible('#resume-fin') and 'finish workout' in page.inner_text('#resume-fin').lower())
@@ -69,7 +69,7 @@ with browse() as pw:
     def desk(page):
         page.wait_for_selector('#tab-feedback:not([hidden])', state='attached')
         check('wide: sidebar on the left', page.evaluate("(() => { const r = document.querySelector('#tabs-nav').getBoundingClientRect(); return r.left === 0 && r.top === 0 && r.width < 300 && r.height >= innerHeight - 1; })()"))
-        check('wide: six main entries visible, Request among them', all(page.is_visible('#tab-' + t) for t in ('train', 'plan', 'progress', 'food', 'feedback', 'settings')))
+        check('wide: the main entries are visible; Request is one of them in the old menus only', all(page.is_visible('#tab-' + t) for t in ('train', 'plan', 'progress', 'food', 'settings')) and page.is_visible('#tab-feedback') == OLD_MENUS)
         check('wide: Exercises is not in the bar', not page.is_visible('#tab-exercises'))
         page.wait_for_timeout(600)
         check('wide: no horizontal overflow', page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
@@ -77,7 +77,7 @@ with browse() as pw:
     def phone(page):
         page.wait_for_selector('#tab-feedback', state='attached'); page.wait_for_timeout(300)
         check('phone: bottom bar at the bottom', page.evaluate("(() => { const r = document.querySelector('#tabs-nav').getBoundingClientRect(); return Math.abs(r.bottom - innerHeight) < 1 && r.left === 0 && r.right <= innerWidth + 0.5; })()"))
-        check('phone: six entries, Request between Food and More', all(page.is_visible('#tab-' + t) for t in ('train', 'plan', 'progress', 'food', 'feedback', 'settings')) and page.evaluate("[...document.querySelectorAll('.mainnav .tab:not(.tab-sub)')].map((t) => t.id).join()") == 'tab-train,tab-plan,tab-progress,tab-food,tab-feedback,tab-settings')
+        check('phone: the entries in order; Request between Food and More in the old menus only', all(page.is_visible('#tab-' + t) for t in ('train', 'plan', 'progress', 'food', 'settings')) and page.is_visible('#tab-feedback') == OLD_MENUS and page.evaluate("[...document.querySelectorAll('.mainnav .tab:not(.tab-sub)')].map((t) => t.id).join()") == 'tab-train,tab-plan,tab-progress,tab-food,tab-feedback,tab-settings')
         check('phone: no hamburger', page.query_selector('#menu-btn') is None)
         check('phone: Train is selected on start', page.get_attribute('#tab-train', 'aria-current') == 'page' and page.is_visible('#v-train'))
         check('phone: no horizontal overflow', page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
@@ -86,16 +86,21 @@ with browse() as pw:
         check('phone: More lists Exercises and Feedback', page.is_visible('#more-exercises') and page.is_visible('#more-feedback'))
         check('phone: More stays marked in the bar', page.get_attribute('#tab-settings', 'aria-current') == 'page')
         page.click('#more-feedback'); page.wait_for_selector('#tk', state='visible')
-        check('phone: Feedback opens from More, the bar marks Request and not More', page.get_attribute('#tab-feedback', 'aria-current') == 'page' and 'in-more' not in (page.get_attribute('#tab-settings', 'class') or ''), page.get_attribute('#tab-settings', 'class'))
+        check('phone: Feedback opens from More, the bar marks the tab it belongs to', page.get_attribute('#tab-feedback', 'aria-current') == 'page' and ('in-more' in (page.get_attribute('#tab-settings', 'class') or '')) == (not OLD_MENUS), page.get_attribute('#tab-settings', 'class'))
         page.click('#tab-train'); page.wait_for_selector('#v-train', state='visible')
-        page.click('#tab-feedback'); page.wait_for_selector('#tk', state='visible')
-        check('phone: the Request tab opens it in one tap', page.get_attribute('#tab-feedback', 'aria-current') == 'page' and not page.is_visible('#v-train'))
+        if OLD_MENUS:
+            page.click('#tab-feedback'); page.wait_for_selector('#tk', state='visible')
+            check('phone: the Request tab opens it in one tap', page.get_attribute('#tab-feedback', 'aria-current') == 'page' and not page.is_visible('#v-train'))
+        else:
+            open_tab(page, 'feedback'); page.wait_for_selector('#tk', state='visible')
+            check('phone: Feedback opens again from More', page.get_attribute('#tab-feedback', 'aria-current') == 'page' and not page.is_visible('#v-train'))
         page.click('#tab-plan'); page.wait_for_selector('#v-plan', state='visible')
         check('phone: switching tabs works', page.get_attribute('#tab-plan', 'aria-current') == 'page')
     be2 = Backend(); be2.ticket(ALICE, title='Q', status='needs_info')
     def dot(page):
         page.wait_for_selector('#tab-feedback.tk-dot', state='attached')
-        check('phone: a dot on Request', page.evaluate("getComputedStyle(document.querySelector('#tab-feedback .nav-dot')).display") != 'none')
+        bar = '#tab-feedback' if OLD_MENUS else '#tab-settings'  # the tab in the bar that leads to Feedback
+        check('phone: a dot in the bar', page.locator(bar + ' .nav-dot').is_visible(), bar)
         page.click('#tab-settings'); page.wait_for_selector('#more-feedback', state='visible')
         check('phone: a dot on the Feedback row', page.evaluate("getComputedStyle(document.querySelector('#more-feedback .nav-dot')).display") != 'none')
     errs = session(pw, be2, ALICE, dot, width=390); check('no errors dot', not errs, errs)
@@ -104,23 +109,23 @@ with browse() as pw:
     # ---- 10. theme: auto, light, dark; saved on this device; applied before the app loads
     be = Backend()
     def theme(page):
-        page.wait_for_selector('#tab-settings'); page.click('#tab-settings'); page.wait_for_selector('#look .set-tog')
-        if page.get_attribute('#look .set-tog', 'aria-expanded') != 'true': page.click('#look .set-tog')
+        page.wait_for_selector('#tab-settings'); open_more(page)
+        open_fold(page, '#look-row')
         bg = lambda: page.evaluate("getComputedStyle(document.body).backgroundColor")
         attr = lambda: page.evaluate("document.documentElement.dataset.theme || 'auto'")
         checked = lambda: page.eval_on_selector('#look-row [aria-checked=true]', 'e => e.textContent')
         check('auto is the default', attr() == 'auto' and checked() == 'Auto')
         page.click('#look-row >> text=Dark'); check('dark applies', attr() == 'dark' and checked() == 'Dark' and bg() != 'rgb(255, 255, 255)', bg())
-        page.reload(); page.wait_for_selector('#tab-settings')
+        page.reload(); page.wait_for_selector('#tab-settings', state='visible')
         check('dark survives a reload', attr() == 'dark')
-        page.click('#tab-settings'); page.wait_for_selector('#look .set-tog')
-        if page.get_attribute('#look .set-tog', 'aria-expanded') != 'true': page.click('#look .set-tog')
+        open_more(page)
+        open_fold(page, '#look-row')
         page.click('#look-row >> text=Light'); check('light applies over a dark system', attr() == 'light' and bg() == 'rgb(255, 255, 255)', bg())
         page.click('#look-row >> text=Auto'); check('auto removes the override', attr() == 'auto' and page.evaluate("localStorage.getItem('yc-theme')") is None)
     for scheme in ('dark', 'light'):
         br = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         if scheme == 'dark':
-            ctx = br.new_context(viewport={'width': 1000, 'height': 900}, color_scheme='dark')
+            ctx = br.new_context(viewport={'width': 1000, 'height': 900}, color_scheme='dark'); menus(ctx)
             sess = {'access_token': jwt(ALICE), 'token_type': 'bearer', 'expires_in': 3600, 'expires_at': 4102444800, 'refresh_token': 'r', 'user': {'id': ALICE, 'email': EMAILS[ALICE], 'aud': 'authenticated', 'role': 'authenticated'}}
             ctx.add_init_script("if (!sessionStorage.getItem('seeded')) { localStorage.setItem('yc-lang', 'en'); localStorage.setItem('sb-qazvzhhoalkyyasakphs-auth-token', %s); sessionStorage.setItem('seeded', '1'); }" % json.dumps(json.dumps(sess)))
             ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://localhost') else r.abort()); ctx.route(SUPA + '/**', be.handle)
@@ -171,15 +176,15 @@ with browse() as pw:
     session_ok(pw, be, hover, 'hover', width=1000)
     # ---- 11. connected AI apps in Settings
     def conn_open(page):
-        page.wait_for_selector('#tab-settings'); page.click('#tab-settings'); page.wait_for_selector('#look .set-tog')
+        page.wait_for_selector('#tab-settings'); open_more(page)
     def conn_off(page):
         conn_open(page); page.wait_for_timeout(400)
-        check('connected apps hidden when the OAuth server is off', page.is_hidden('#conn'))
+        check('connected apps hidden when the OAuth server is off', page.is_hidden('#conn') and (OLD_MENUS or page.is_hidden('#more-apps')))
     be = Backend(); session_ok(pw, be, conn_off, 'conn off', width=1000)
     be = Backend(); be.grants = [{'client': {'id': 'c-claude', 'name': 'Claude', 'uri': 'https://claude.ai'}, 'scopes': ['openid'], 'granted_at': now()}, {'client': {'id': 'c-x', 'name': 'Other AI'}, 'scopes': [], 'granted_at': now()}]
     def conn_on(page):
-        conn_open(page); page.wait_for_selector('#conn:not([hidden])')
-        if page.get_attribute('#conn .set-tog', 'aria-expanded') != 'true': page.click('#conn .set-tog')
+        conn_open(page); page.wait_for_selector('#conn:not([hidden])', state='attached')
+        open_fold(page, '#conn-list')
         check('connector address shown', page.input_value('#conn-url') == 'https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp', page.input_value('#conn-url'))
         page.click('#conn-copy'); page.wait_for_function("document.querySelector('#conn-state').textContent.length > 0")
         check('copy gives feedback', page.inner_text('#conn-state') in ('Copied.', 'Press and hold the address to copy it.'))

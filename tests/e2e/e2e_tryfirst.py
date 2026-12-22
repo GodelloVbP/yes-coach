@@ -16,6 +16,7 @@ def visitor(pw, be, uid, lang='en', size=(390, 844), text=100):
     """A signed-out browser. Every request to the Supabase host is logged; auth answers for `uid` (sign-up sends a confirmation email).
     `text` is the root text size in percent, set on <html> before the page's own scripts run (as the large-text regression below needs)."""
     ctx = harness._browser(pw).new_context(viewport={'width': size[0], 'height': size[1]}, is_mobile=size[0] < 500, has_touch=size[0] < 500)  # the CSP stays on
+    menus(ctx)
     ctx.add_init_script("if (!sessionStorage.getItem('li')) { localStorage.setItem('yc-lang', %s); sessionStorage.setItem('li', '1'); }" % json.dumps(lang))
     if text != 100:
         ctx.add_init_script("""(() => { const set = () => { const d = document.documentElement; if (!d) return false; d.style.setProperty('font-size', '%d%%', 'important'); return true; };

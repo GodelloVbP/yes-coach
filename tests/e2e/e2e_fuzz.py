@@ -359,6 +359,7 @@ def signed_out(pw, name, width, rng, entry):
     """A visitor with no account: auth and data requests get a plain answer, outside hosts are recorded."""
     ext = []
     ctx = harness._browser(pw).new_context(viewport={'width': width, 'height': 900})  # the CSP stays on
+    menus(ctx)
     ctx.add_init_script("if (!sessionStorage.getItem('li')) { localStorage.setItem('yc-lang', 'en'); sessionStorage.setItem('li', '1'); }")
     ctx.add_init_script("try { ServiceWorkerContainer.prototype.register = () => Promise.reject(new Error('no service worker in this test')); } catch (e) {}")
     def supa(route):

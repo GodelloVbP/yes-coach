@@ -16,7 +16,7 @@ STANDALONE = """(() => { const mm = window.matchMedia.bind(window); window.match
   ? { matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : mm(q); })();"""
 
 def reopen(page):
-    page.reload(); page.wait_for_selector('#v-home', state='visible', timeout=8000); page.click('#hm-train'); page.wait_for_selector('#today-card', state='visible', timeout=8000)
+    reload_home(page); page.click('#hm-train'); page.wait_for_selector('#today-card', state='visible', timeout=8000)
 
 def seeded():
     be = Backend(); seed_root(be)

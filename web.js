@@ -453,6 +453,7 @@
       bk.addEventListener('click', () => {
         const b = $('#ex-json');
         if (!b) return;
+        if (document.documentElement.classList.contains('menu2') && window.YC_SETTING) { window.YC_SETTING(b); b.focus({ preventScroll: true }); return; } // a page of its own in the new menus
         const sec = b.closest('section');
         const tog = sec && sec.querySelector('.set-tog'); // its section may be folded
         if (tog && tog.getAttribute('aria-expanded') === 'false') tog.click();

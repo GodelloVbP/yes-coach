@@ -30,8 +30,7 @@ def logged(be): return {d['path']: d['data'] for d in docs_under(be, 'yc/session
 def open_logging(page):
     if page.locator('#sb-back').is_visible(): page.click('#sb-back')
     page.click('#tab-settings'); page.wait_for_selector('#h-pref', state='attached')
-    tog = page.locator('section:has(#h-pref) .set-tog')
-    if tog.count() and tog.get_attribute('aria-expanded') != 'true': tog.click()
+    open_fold(page, '#wunit-row')
     page.wait_for_selector('#wunit-row button', state='visible')
 
 def pick_unit(page, u):
@@ -66,7 +65,7 @@ with browse() as pw:
         open_day(page)
         check('the suggested weight is in lb: 135 + 5 = 140', page.input_value('#f-row_1-load') == '140', page.input_value('#f-row_1-load'))
         check('the reason says +5 lb', '+5 lb: all 3 sets reached 8 last time' in sug_text(page), sug_text(page))
-        check('the step is 5 lb', 'Step 5 lb' in page.text_content('.ex:not(.off) .ex-sug-step'), page.text_content('.ex:not(.off) .ex-sug-step'))
+        check('the step is 5 lb', step_text('5 lb') in page.text_content('.ex:not(.off) .ex-sug-step'), page.text_content('.ex:not(.off) .ex-sug-step'))
         brief = page.text_content('.ex:not(.off) .ex-brief') # the Last time line shows with big text; the LAST column has it set by set
         check('last time in lb', '3 × 8 @ 135 lb' in brief, brief)
         check('the target in lb', '140 lb' in brief, brief)

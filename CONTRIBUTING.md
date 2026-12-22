@@ -43,9 +43,10 @@ node --experimental-strip-types --no-warnings supabase/tests/strava.test.mjs
 
 Rules for tests:
 
-- A change that breaks a test is a regression to fix, not a test to delete. Several tests guard the layout on purpose: the bottom bar fitting six labels in all six languages, neighbouring blocks never sharing a tint, nothing scrolling sideways on a phone.
+- A change that breaks a test is a regression to fix, not a test to delete. Several tests guard the layout on purpose: the bottom bar fitting its labels in all six languages (five; six in the old menus), neighbouring blocks never sharing a tint, nothing scrolling sideways on a phone.
 - Tests find things by id and class (`#btn-start`, `#wz-go`, `#tab-feedback`, `.blk`). If you rename one, update the tests in the same change.
 - New behaviour gets a test. `tests/e2e/harness.py` has the fake backend and `session(...)`, which also takes a fixed clock and a language.
+- **Two sets of menus.** `newMenu` in `config.js` picks the menus of 22 December 2026 or the ones from before, and people can switch back under More, Appearance, Menus. The code asks `M2` (CSS: `.menu2`). As long as both exist, a change has to work in both: `YC_MENU=old sh tests/run.sh --all` runs everything in the old menus. In a test, reach a setting with `open_more`, `open_fold` and `open_tab`; they know both.
 - No test may reach the internet or a real account. The harness blocks outside requests, and the suites check that none were tried.
 
 ## Design

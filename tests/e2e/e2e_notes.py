@@ -76,7 +76,7 @@ with browse() as pw:
     be = Backend(); seed(be)
     def s5(page):
         start(page)
-        check('the suggestion shows its step', page.inner_text('.ex-sug-step').replace('\n', ' ').strip().lower() == 'step 2.5 kg', page.inner_text('.ex-sug-step'))
+        check('the suggestion shows its step', page.inner_text('.ex-sug-step').replace('\n', ' ').strip().lower() == step_text('2.5 kg').lower(), page.inner_text('.ex-sug-step'))
         check('it starts at the usual jump', '+2.5' in page.inner_text('.ex-sug-why'), page.inner_text('.ex-sug-why'))
         page.click('.ex:not(.off) .ex-menu-btn'); page.click('.ex-sug-step'); page.fill('#step-legext', '2.3'); page.click('.ex-stepbox button')
         check('the step is saved on the exercise', until(lambda: (doc(be, 'yc/exercises/legext') or {}).get('inc') == 2.3), doc(be, 'yc/exercises/legext'))
@@ -101,7 +101,7 @@ with browse() as pw:
         start(page)
         heads = page.evaluate("[...document.querySelector('.set-head').querySelectorAll('span')].map((s) => s.textContent).filter(Boolean)")
         check('German: Satz, Zuletzt, Wdh., kg', heads[:1] + [heads[1][:7]] + heads[2:] == ['Satz', 'Zuletzt', 'Wdh.', 'kg'], heads)
-        check('German: the step reads Schritt', page.inner_text('.ex-sug-step').strip().lower().startswith('schritt 2,5'), page.inner_text('.ex-sug-step'))
+        check('German: the step reads Schritt', page.inner_text('.ex-sug-step').strip().lower().startswith('schritt 2,5' if OLD_MENUS else 'gewichtsschritt 2,5'), page.inner_text('.ex-sug-step'))
         page.locator('.fchip').nth(1).click(); page.wait_for_timeout(300)
         page.locator('.ex:visible .ex-note-btn').click(); pick = page.locator('.ex:visible .ex-note-pick').inner_text().lower()
         check('German: the note button and its two choices are translated', page.locator('.ex:visible .ex-note-btn').inner_text().lower() == '+ notiz' and 'jedes training' in pick and 'dieses training' in pick, [page.locator('.ex:visible .ex-note-btn').inner_text(), pick])

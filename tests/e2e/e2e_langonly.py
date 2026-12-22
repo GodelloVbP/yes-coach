@@ -120,6 +120,7 @@ def check(name, cond, extra=''):
 def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, lang='en'):
     br = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     ctx = br.new_context(viewport={'width': width, 'height': 900}, permissions=['clipboard-read', 'clipboard-write'], bypass_csp=not csp, **({'user_agent': ua} if ua else {}))
+    if os.environ.get('YC_MENU') == 'old': ctx.add_init_script("try { localStorage.setItem('yc-menu', '\"old\"'); } catch (e) {}")  # as in harness.menus()
     sess = {'access_token': jwt(uid), 'token_type': 'bearer', 'expires_in': 3600, 'expires_at': 4102444800, 'refresh_token': 'r',
             'user': {'id': uid, 'email': EMAILS[uid], 'aud': 'authenticated', 'role': 'authenticated'}}
     ctx.add_init_script("localStorage.setItem('sb-qazvzhhoalkyyasakphs-auth-token', %s)" % json.dumps(json.dumps(sess)))
@@ -152,6 +153,11 @@ def go(page, tab):
     if tab in ('feedback', 'exercises'):
         page.click('#tab-settings'); page.click('#more-' + tab)
     else: page.click('#tab-' + tab)
+
+def open_fold(page, sel):
+    """As in the harness: a section of Settings in the old menus, a page under More in the new ones."""
+    if page.locator(sel).is_visible(): return
+    page.click('#lang .set-tog' if os.environ.get('YC_MENU') == 'old' else '#more-lang')
 
 def open_feedback(page):
     page.wait_for_selector('#tab-feedback:not([hidden])', state='attached')
@@ -186,16 +192,16 @@ try:
                 page.reload(); page.wait_for_selector('#v-home', state='visible')
                 check('choice survives a reload without asking again', page.query_selector('.yl-b') is None and page.evaluate("document.documentElement.lang") == 'nl')
                 page.click('#hm-train'); go(page, 'settings')
-                if page.get_attribute('#lang .set-tog', 'aria-expanded') != 'true': page.click('#lang .set-tog')
+                open_fold(page, '#lang-list')
                 check('Settings has a languages section, titled in Dutch', page.inner_text('#h-lang').strip().lower() == 'talen', page.inner_text('#h-lang'))
                 checked = page.eval_on_selector_all('#lang-list [aria-checked=true]', 'els => els.map(e => e.textContent)')
                 check('the current language is marked', len(checked) == 1 and 'Nederlands' in checked[0], checked)
                 check('six options in Settings', page.locator('#lang-list button').count() == 6)
                 check('the notice says the translations are AI-generated', 'AI' in page.inner_text('#lang .note') and 'Engels' in page.inner_text('#lang .note'), page.inner_text('#lang .note'))
-                page.click('#lang-list button:has-text("Español")'); page.wait_for_load_state('load'); page.wait_for_selector('#v-home', state='visible')
+                page.click('#lang-list button:has-text("Español")'); page.wait_for_load_state('load'); page.wait_for_selector('#v-home' if os.environ.get('YC_MENU') == 'old' else '#lang-list', state='visible')  # the new menus stay on the Languages page
                 check('switching in Settings changes the language', page.evaluate("localStorage.getItem('yc-lang')") == 'es' and page.evaluate("document.documentElement.lang") == 'es')
-                page.click('#hm-train'); go(page, 'settings')
-                if page.get_attribute('#lang .set-tog', 'aria-expanded') != 'true': page.click('#lang .set-tog')
+                if os.environ.get('YC_MENU') == 'old': page.click('#hm-train'); go(page, 'settings')
+                open_fold(page, '#lang-list')
                 check('the notice is in Spanish now', 'inglés' in page.inner_text('#lang .note'), page.inner_text('#lang .note'))
                 page.click('#lang-report'); page.wait_for_selector('#v-feedback', state='visible')
                 check('report button opens the form prefilled with the language', 'es' in page.input_value('#v-feedback input[maxlength="120"]'), page.input_value('#v-feedback input[maxlength="120"]'))

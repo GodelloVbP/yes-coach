@@ -16,7 +16,7 @@ def about(page):
     page.goto(BASE); page.wait_for_selector('#today-card', timeout=8000)
     page.click('#tab-settings'); page.wait_for_selector('#me-days_per_week', state='attached', timeout=6000)
     if not page.locator('#me-days_per_week').is_visible():
-        page.locator('#v-settings section.fold').filter(has=page.locator('#me-fields')).locator('.set-tog').click()
+        open_fold(page, '#me-fields')
     page.wait_for_selector('#me-days_per_week', state='visible'); page.wait_for_timeout(300)
 
 with browse() as pw:
