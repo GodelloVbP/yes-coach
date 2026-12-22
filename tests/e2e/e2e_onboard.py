@@ -109,6 +109,7 @@ with browse() as pw:
         check('migration: per_week copied from the profile', until(lambda: root_data(be)['schedule'].get('per_week') == 4), root_data(be))
         check('migration: marked done', root_data(be).get('settings', {}).get('sched_v') == 2)
     session(pw, be, ALICE, migrate_run, clock=SAT)
+    root_data(be).setdefault('settings', {})['sched_v'] = 2  # as the run above left it, also when another part of a split run did that one
     root_data(be)['profile']['days_per_week'] = 2  # About you changed later, and a connector set the schedule without per_week
     root_data(be)['schedule'] = {'enabled': True, 'mode': 'rotation', 'days': ALL, 'rotation': ['a', 'b']}
     def again_run(page):
@@ -257,6 +258,21 @@ with browse() as pw:
         page.click('#wz-start'); until(lambda: page.is_visible('#btn-start'))
         check('saved: the draft is gone', until(lambda: page.evaluate("localStorage.getItem('yc-wiz-draft')") is None))
     session(pw, be, ALICE, resume_run, width=390, clock=SAT)
+
+    # ---- a slow line: the answers to older writes come in after the plan was saved on this phone, and do not bring the setup back
+    SLOW = """(() => { const f = window.fetch; window.fetch = async (...a) => { const r = await f(...a);
+      if (String(a[0] && a[0].url || a[0]).includes('/rpc/yc_update')) await new Promise((ok) => setTimeout(ok, 400)); return r; }; })();"""
+    be = Backend()
+    def slow_run(page):
+        answer(page); until(lambda: page.is_visible('#wz-start'))
+        page.evaluate("() => { window.__again = 0; new MutationObserver(() => { const q = document.querySelector('#wz-qh'); if (q && q.checkVisibility()) window.__again += 1; }).observe(document.body, { childList: true, subtree: true, attributes: true }); }")
+        page.click('#wz-start')
+        check('slow line: Train opens on the plan', until(lambda: page.is_visible('#btn-start'), 12))
+        page.wait_for_timeout(600)
+        check('slow line: the setup questions do not come back after the plan is saved', page.evaluate('window.__again') == 0, page.evaluate('window.__again'))
+        check('slow line: no draft of the setup is left behind', page.evaluate("localStorage.getItem('yc-wiz-draft')") is None)
+        check('slow line: the plan is on the server', root_data(be).get('intro_seen') is True and len(root_data(be)['schedule']['rotation']) == 3, root_data(be))
+    session_ok(pw, be, slow_run, 'slow line', width=390, clock=SAT, init=SLOW)
 
     # ---- I will build my own: no plan, an empty Train that points at the plan, and Food asks about calories once
     be = Backend()

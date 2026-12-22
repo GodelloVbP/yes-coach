@@ -130,9 +130,22 @@
   const loadOutbox = () => { try { outbox = JSON.parse(localStorage.getItem(OUTBOX()) || '[]') || []; } catch (e) { outbox = []; } };
   const saveOutbox = () => { try { if (outbox.length) localStorage.setItem(OUTBOX(), JSON.stringify(outbox)); else localStorage.removeItem(OUTBOX()); } catch (e) { /* private mode: kept until the page closes */ } };
   const boxed = (p) => !/^(yc\/)?sessions\//.test(p); // yc/sessions/<date> has the app's own queue
-  const sendOp = (o) => (o.op === 'set' ? call(sb.from('docs').upsert({ user_id: uid, path: o.p, data: o.d, updated_at: new Date().toISOString() }, { onConflict: 'user_id,path' }))
-    : o.op === 'update' ? call(sb.rpc('yc_update', { p_path: o.p, p_patch: o.d })).then((d) => { if (!outbox.some((x) => x.p === o.p)) { cache.set(o.p, d); notify(o.p); } })
-    : call(sb.from('docs').delete().eq('path', o.p)));
+  // The server answers an update with its whole document. That copy is taken only when nothing newer was written to the document in the meantime and no
+  // other write to it is still on its way: the answer to an older update does not have the newer change yet and would put the old state back on screen.
+  const flying = new Map(); // per document: how many writes are on their way, and the number of the newest
+  const sendOp = async (o) => {
+    const f = flying.get(o.p) || { n: 0, last: 0 };
+    flying.set(o.p, f);
+    f.n += 1;
+    const mine = f.last += 1;
+    let d;
+    try {
+      d = await (o.op === 'set' ? call(sb.from('docs').upsert({ user_id: uid, path: o.p, data: o.d, updated_at: new Date().toISOString() }, { onConflict: 'user_id,path' }))
+        : o.op === 'update' ? call(sb.rpc('yc_update', { p_path: o.p, p_patch: o.d }))
+          : call(sb.from('docs').delete().eq('path', o.p)));
+    } finally { f.n -= 1; }
+    if (o.op === 'update' && !f.n && mine === f.last && !outbox.some((x) => x.p === o.p)) { cache.set(o.p, d); notify(o.p); }
+  };
   const applyOp = (o) => {
     if (o.op === 'set') cache.set(o.p, clone(o.d));
     else if (o.op === 'update') { if (cache.has(o.p)) cache.set(o.p, merge(clone(cache.get(o.p)), clone(o.d))); }
