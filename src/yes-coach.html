@@ -2204,7 +2204,7 @@ html.big-text.look2 .more-list .p-caret { grid-area: 1 / 4; }
       </section>
       <section aria-labelledby="h-look" id="look">
         <h2 id="h-look">Appearance</h2>
-        <p class="note">Auto follows your device. Saved on this device only.</p>
+        <p class="note" id="look-note">Auto follows your device. Saved on this device only.</p>
         <div id="look-row"></div>
         <div id="look2-pick" class="ver-pick" hidden>
           <h3 class="lab set-sub">Look</h3>
@@ -2663,9 +2663,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // ---- the menus of December 2026: Back works, five tabs, More is a list of pages, one kind of workout menu. M2 is on unless
   // config.js says newMenu: false (the menus from before come back for everyone), or this device chose Old under More, Appearance
   // (config.js menuSwitch: false takes that choice away again). Everything new hangs on M2 or on html.menu2, so off is the old app.
+  // newMenu: 'try' turns it round: the old app for everyone, and a device that taps the line under Appearance five times gets the new one and the choice.
   const MENU_CFG = Object.assign({ newMenu: true, menuSwitch: true }, window.YC_CONFIG || {});
-  const MENU_PICK = !!(MENU_CFG.newMenu && MENU_CFG.menuSwitch);
-  const M2 = !!MENU_CFG.newMenu && !(MENU_PICK && local.get('yc-menu') === 'old');
+  const MENU_TRY = MENU_CFG.newMenu === 'try';
+  const MENU_PICK = !!(MENU_CFG.newMenu && MENU_CFG.menuSwitch && (!MENU_TRY || local.get('yc-menu')));
+  const M2 = MENU_TRY ? MENU_PICK && local.get('yc-menu') === 'new' : !!MENU_CFG.newMenu && !(MENU_PICK && local.get('yc-menu') === 'old');
   document.documentElement.classList.toggle('menu2', M2);
   // ---- the look of December 2026 (html.look2, the styles at the end of the style block): a blue card for today, slanted shapes everywhere,
   // icons under More, pages and menus that move the same way. It needs the new menus. Off with newLook: false in config.js, or on this
@@ -2975,8 +2977,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   [$('#mark'), $('#mark2')].forEach((m) => m.addEventListener('click', () => { setView('home'); window.scrollTo({ top: 0 }); }));
   // ---- Home: the logo, how many people use Yes Coach!, and what changed lately (newest first)
   const CHANGELOG = [
-    ...(MENU_CFG.newMenu && MENU_CFG.newLook !== false ? [['22 Dec 2026', "A new look", ["Train opens with today's workout on a blue card, with one big Start button.", "Buttons, filters and switches all have the slanted shape of the logo. Every page under More has an icon.", "Plan shows your seven days on one row, and sets and reps in a column.", "A page slides in when you open it and out when you go back. If your phone is set to less motion, it does not.", "Prefer the old look? More, Appearance, Look."]]] : []),
-    ...(MENU_CFG.newMenu ? [['22 Dec 2026', "Back works, and simpler menus", ["Your phone's Back button closes what you opened last, then goes to Train. Only from Train does it leave the app. An open workout stays open.", "Each tab remembers where you were. Tap the tab you are on to go to the top. A reload stays on the same page.", "Five tabs instead of six: Feedback is under More. More is a list now, and shows what is set.", "Show calories is on the Food page, under Daily targets.", "The … menu of an exercise is in three groups. Measure switches between kg, minutes and pin.", "Prefer the old menus? More, Appearance, Menus."]]] : []),
+    ...((M2 || !MENU_TRY) && MENU_CFG.newMenu && MENU_CFG.newLook !== false ? [['22 Dec 2026', "A new look", ["Train opens with today's workout on a blue card, with one big Start button.", "Buttons, filters and switches all have the slanted shape of the logo. Every page under More has an icon.", "Plan shows your seven days on one row, and sets and reps in a column.", "A page slides in when you open it and out when you go back. If your phone is set to less motion, it does not.", "Prefer the old look? More, Appearance, Look."]]] : []),
+    ...((M2 || !MENU_TRY) && MENU_CFG.newMenu ? [['22 Dec 2026', "Back works, and simpler menus", ["Your phone's Back button closes what you opened last, then goes to Train. Only from Train does it leave the app. An open workout stays open.", "Each tab remembers where you were. Tap the tab you are on to go to the top. A reload stays on the same page.", "Five tabs instead of six: Feedback is under More. More is a list now, and shows what is set.", "Show calories is on the Food page, under Daily targets.", "The … menu of an exercise is in three groups. Measure switches between kg, minutes and pin.", "Prefer the old menus? More, Appearance, Menus."]]] : []),
     ['19 Dec 2026', "ChatGPT or Claude", ["Choose the AI you use under More, Connected AI apps: Claude or ChatGPT. The buttons and the connect steps name the AI you chose.", "On Home, Connect your AI asks which one, opens its connector page and copies the address.", "Connected AI apps is in four parts now: your AI, what is connected (the one in use is marked), after a workout, and how to connect another."]],
     ['14 Dec 2026', "Finish without a question", ["When every set is done, Finish ends the workout straight away. If sets are still open, it asks first. Keep going takes you back."]],
     ['14 Dec 2026', "Missed workouts and long breaks", ["If a planned workout was missed, Train offers Move or Skip for it. After a long break, it offers Review schedule."]],
@@ -13633,13 +13635,24 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     $('#look-row').replaceChildren(radioTabs('Appearance', THEMES, themeNow(), (k) => { local.set('yc-theme', k === 'auto' ? null : k); applyTheme(k); paintTheme(); }));
   };
   // the way back to the old menus: the page reloads with the other set, nothing is lost (unsaved sets are kept on the device)
+  const useMenus = (k, page) => {
+    local.set('yc-menu', k);
+    try { history.replaceState(null, '', location.pathname + location.search + '#' + page); } catch (e) { /* sandboxed preview */ }
+    location.reload();
+  };
+  // newMenu: 'try': five taps in a row on the line under Appearance turn the new menus and look on, on this device
+  if (MENU_TRY && MENU_CFG.menuSwitch && !MENU_PICK) {
+    let taps = 0, last = 0;
+    $('#look-note').addEventListener('click', () => {
+      taps = Date.now() - last < 1000 ? taps + 1 : 1;
+      last = Date.now();
+      if (taps === 5) useMenus('new', 'settings/look');
+    });
+  }
   if (MENU_PICK) {
     $('#menu-pick').hidden = false;
     $('#menu-row').replaceChildren(radioTabs('Menus', [['new', 'New'], ['old', 'Old']], M2 ? 'new' : 'old', (k) => {
-      if ((k === 'new') === M2) return;
-      local.set('yc-menu', k === 'old' ? 'old' : null);
-      try { history.replaceState(null, '', location.pathname + location.search + '#settings'); } catch (e) { /* sandboxed preview */ }
-      location.reload();
+      if ((k === 'new') !== M2) useMenus(k, 'settings');
     }));
     if (M2 && MENU_CFG.newLook !== false) {
       $('#look2-pick').hidden = false;

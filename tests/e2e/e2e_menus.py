@@ -1,5 +1,6 @@
 """The menus of December 2026: Back never throws you out of the app from inside it, a reload and a tab bring you back where you were, More is a
 list of pages, the exercise menu is in groups, and the old menus come back with the switch under More, Appearance or with newMenu: false."""
+import re, harness
 from harness import *
 
 HERE = "() => ({ view: ['home','train','plan','exercises','progress','food','feedback','settings','news'].find((v) => !document.querySelector('#v-' + v).hidden), session: !document.querySelector('#session').hidden && !document.querySelector('#v-train').hidden, hash: location.hash, n: history.state && history.state.yc })"
@@ -169,13 +170,42 @@ if __name__ == '__main__' and not OLD_MENUS:
         page.locator('#menu-row [role=radio]', has_text='New').click(); page.wait_for_selector('#more-list', state='visible', timeout=8000)
         check('New goes forward again', until(lambda: page.evaluate(TABS) == 5), page.evaluate(TABS))
     session_ok(pw, full(), s8, 'the switch')
+    def new_menu(page, v):
+        page.route('**/config.js*', lambda r: r.fulfill(content_type='text/javascript', body=re.sub(r"newMenu: ('try'|true|false)", 'newMenu: ' + v, (pathlib.Path(REPO) / 'config.js').read_text())))
     def off(page):
-        page.route('**/config.js*', lambda r: r.fulfill(content_type='text/javascript', body=(pathlib.Path(REPO) / 'config.js').read_text().replace('newMenu: true', 'newMenu: false')))
+        new_menu(page, 'false')
         page.goto(OUTSIDE); page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000); page.wait_for_selector('#tab-feedback:not([hidden])')
         check('newMenu: false gives everyone the old menus', page.evaluate(TABS) == 6 and not page.evaluate("document.documentElement.classList.contains('menu2')"))
         page.click('#tab-settings'); page.wait_for_selector('#v-settings .set-tog', state='visible'); page.locator('#look .set-tog').click()
         check('and hides the choice', page.is_hidden('#menu-pick')); check('the old menus leave the address alone', here(page)['hash'] == '' and here(page)['n'] is None, here(page))
     session_ok(pw, full(), off, 'config off')
+
+    # ---- newMenu: 'try': the old app for everyone, and the new one on a device that taps the line under Appearance five times
+    IS = "['menu2', 'look2'].map((c) => document.documentElement.classList.contains(c))"
+    def appearance(page):
+        page.click('#tab-settings'); page.wait_for_selector('#look .set-tog', state='visible'); page.locator('#look .set-tog').click(); page.wait_for_selector('#look-note', state='visible')
+    def trial(page):
+        new_menu(page, "'try'"); fresh(page); check('try: a device that chose nothing has the old menus and look', page.evaluate(IS) == [False, False] and page.evaluate(TABS) == 6, page.evaluate(IS))
+        page.click('#tab-settings'); page.click('#more-news'); page.wait_for_selector('#v-news', state='visible'); news = page.evaluate("document.querySelector('#v-news').textContent"); check("What's new does not mention the new ones", 'ChatGPT or Claude' in news and 'A new look' not in news and 'simpler menus' not in news)
+        appearance(page); check('and there is no choice to see', page.is_hidden('#menu-pick') and page.is_hidden('#look2-pick'))
+        for _ in range(4): page.click('#look-note')
+        page.wait_for_timeout(1300); page.click('#look-note'); page.wait_for_timeout(500); check('four taps and a late one do nothing', page.evaluate(IS) == [False, False] and page.evaluate("localStorage.getItem('yc-menu')") is None)
+        page.wait_for_timeout(1300)
+        for _ in range(5): page.click('#look-note')
+        page.wait_for_function("() => document.documentElement.classList.contains('look2')", timeout=8000); page.wait_for_selector('#look2-row', state='visible', timeout=8000)
+        check('five taps in a row turn both on', page.evaluate(IS) == [True, True] and page.evaluate(TABS) == 5, page.evaluate(IS)); check('on the page with the two choices', page.is_visible('#menu-row') and page.is_visible('#look2-row'))
+        page.reload(); page.wait_for_selector('#look2-row', state='visible', timeout=8000); check('a reload keeps them', page.evaluate(IS) == [True, True])
+        page.locator('#look2-row [role=radio]', has_text='Old').click(); page.wait_for_function("() => !document.documentElement.classList.contains('look2')", timeout=8000); page.wait_for_selector('#menu-row', state='visible', timeout=8000); check('the look can go alone', page.evaluate(IS) == [True, False])
+        page.locator('#menu-row [role=radio]', has_text='Old').click(); page.wait_for_function("() => !document.documentElement.classList.contains('menu2')", timeout=8000)
+        appearance(page); check('Old goes back, and the choice stays on this device', page.evaluate(TABS) == 6 and page.is_visible('#menu-row'))
+        page.locator('#menu-row [role=radio]', has_text='New').click(); page.wait_for_selector('#more-list', state='visible', timeout=8000); check('and New comes back', page.evaluate(IS)[0])
+        page.click('#more-news'); page.wait_for_selector('#v-news', state='visible'); check("there What's new does tell about them", 'simpler menus' in page.evaluate("document.querySelector('#v-news').textContent"))
+    def launch(page):
+        new_menu(page, 'true'); fresh(page); check('true: new for a device that chose nothing', page.evaluate(IS) == [True, True])
+        page.click('#tab-settings'); page.click('#more-look'); check('with the way back', until(lambda: page.is_visible('#menu-row') and page.is_visible('#look2-row')))
+    harness.DEFAULT_MENUS = True
+    session_ok(pw, full(), trial, 'try'); session_ok(pw, full(), launch, 'new for everyone')
+    harness.DEFAULT_MENUS = False
 
     # ---- the phone's text at 200%: rows, pages and the exercise menu stay on the screen
     def big(page):

@@ -120,7 +120,7 @@ def check(name, cond, extra=''):
 def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, lang='en'):
     br = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     ctx = br.new_context(viewport={'width': width, 'height': 900}, permissions=['clipboard-read', 'clipboard-write'], bypass_csp=not csp, **({'user_agent': ua} if ua else {}))
-    if os.environ.get('YC_MENU') == 'old': ctx.add_init_script("try { localStorage.setItem('yc-menu', '\"old\"'); } catch (e) {}")  # as in harness.menus()
+    ctx.add_init_script("try { if (localStorage.getItem('yc-menu') === null) localStorage.setItem('yc-menu', '\"%s\"'); } catch (e) {}" % ('old' if os.environ.get('YC_MENU') == 'old' else 'new'))  # as in harness.menus()
     sess = {'access_token': jwt(uid), 'token_type': 'bearer', 'expires_in': 3600, 'expires_at': 4102444800, 'refresh_token': 'r',
             'user': {'id': uid, 'email': EMAILS[uid], 'aud': 'authenticated', 'role': 'authenticated'}}
     ctx.add_init_script("localStorage.setItem('sb-qazvzhhoalkyyasakphs-auth-token', %s)" % json.dumps(json.dumps(sess)))

@@ -107,6 +107,10 @@ Anyone who has the link can read the planned workouts (names, sets, reps); the a
 
 The menus of 22 December 2026 (Back works, five tabs, More as a list, the grouped … menu of an exercise) live next to the ones from before. So does the look of the same day (the blue card on Train, slanted pickers, pages that slide). The look needs the new menus and has its own switch, so it can go while the menus stay. Nothing in anyone's log or plan depends on either choice.
 
+**Now: `newMenu: 'try'`.** Everyone keeps the old version and sees nothing of the new one. To turn it on for one device: More, Appearance, tap the grey line under the title five times in a row. It works in the installed app too (a link would not: on an iPhone the installed app does not share its storage with Safari). From then on that device has the choice below.
+
+**To give it to everyone:** set `newMenu: true` in `config.js`, put the day of the release on the two '22 Dec 2026' entries of `CHANGELOG` in `src/yes-coach.html`, run `python3 build.py`, commit, merge.
+
 - **On one device, the look only:** More, Appearance, Look, Old.
 - **On one device, menus and look:** More, Appearance, Menus, Old. The old menus have the same choice, to come back.
 - **For everyone:** set `newLook: false` (the look only) or `newMenu: false` (both) in `config.js`, run `python3 build.py`, commit `config.js` and `index.html`, merge. (Changed in GitHub's editor without the build it works too, but a phone that opens the app with no signal keeps the new menus until the next release.) A device that chose for itself follows this too.

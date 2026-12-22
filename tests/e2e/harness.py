@@ -10,7 +10,8 @@ SUPA = 'https://qazvzhhoalkyyasakphs.supabase.co'
 ALICE, OWNER = '11111111-1111-1111-1111-111111111111', '44444444-4444-4444-4444-444444444444'
 EMAILS = {ALICE: 'alice@example.com', OWNER: 'owner@example.com'}
 
-OLD_MENUS = os.environ.get('YC_MENU') == 'old'  # YC_MENU=old runs the tests on the menus from before 22 December 2026 (what newMenu: false gives everyone)
+OLD_MENUS = os.environ.get('YC_MENU') == 'old'  # YC_MENU=old runs the tests on the menus from before 22 December 2026 (what newMenu: false gives everyone, and 'try' everyone who did not turn the new ones on)
+DEFAULT_MENUS = False  # a test sets this to see what config.js gives a device that chose nothing
 OLD_LOOK = os.environ.get('YC_LOOK') == 'old'  # YC_LOOK=old: the new menus with the look from before (what newLook: false gives everyone)
 
 def jwt(uid):
@@ -373,8 +374,9 @@ def log_set(page, key, load, reps):
 
 def menus(ctx):
     """Give a browser context the menus and the look this run is about (YC_MENU, YC_LOOK). session() does it; a test that makes its own context calls it."""
-    if OLD_MENUS: ctx.add_init_script("try { localStorage.setItem('yc-menu', '\"old\"'); } catch (e) {}")
-    if OLD_LOOK: ctx.add_init_script("try { localStorage.setItem('yc-look', '\"old\"'); } catch (e) {}")
+    if DEFAULT_MENUS: return ctx
+    for key, old in (('yc-menu', OLD_MENUS), ('yc-look', OLD_LOOK)):  # only when nothing is chosen yet, so a choice made in the test stays
+        ctx.add_init_script("try { if (localStorage.getItem('%s') === null) localStorage.setItem('%s', '\"%s\"'); } catch (e) {}" % (key, key, 'old' if old else 'new'))
     return ctx
 
 def open_tab(page, tab):
