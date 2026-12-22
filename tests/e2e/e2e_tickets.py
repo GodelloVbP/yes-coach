@@ -1,5 +1,6 @@
 """End-to-end check, part of the old tickets file: sending and answering tickets, the pop-ups, the owner bar, Home link, resume bar. The real built app in headless Chrome, Supabase faked in memory."""
 from harness import *
+WHOLE = True  # the scenarios hand state to each other, so the runner does not split this file
 
 def card_of(page, title, root='#tk-admin-list'):
     return page.locator(root + ' .tk-card').filter(has=page.locator('.tk-title', has_text=title))

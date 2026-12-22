@@ -1,6 +1,7 @@
 """Imports keep the measure of the file, and two copies of one exercise can be merged."""
 import datetime
 from harness import *
+WHOLE = True  # the scenarios hand state to each other, so the runner does not split this file
 
 SAT = datetime.datetime(2026, 11, 7, 10, 0)
 TODAY = SAT.date().isoformat()

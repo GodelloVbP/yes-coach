@@ -224,8 +224,8 @@ def free_port():
         return sk.getsockname()[1]
 
 def shards_for(m, name):
-    """How many parts a file runs in: by how long it took last time. Files that did not survive being split are not."""
-    if name in m.get('noshard', []): return 1
+    """How many parts a file runs in: by how long it took last time. Files that say WHOLE = True, or that did not survive being split, are not."""
+    if name in m.get('noshard', []) or re.search(r'^WHOLE = True', (E2E / (name + '.py')).read_text(), re.M): return 1
     if not re.search(r'\b(session|session_ok|visitor)\(', (E2E / (name + '.py')).read_text()): return 1  # only the shared harness knows how to run part of a file
     dur = m['tests'].get(name, {}).get('dur', 0)
     return 1 if dur < 2 * SHARD_SECONDS - 4 else min(MAX_SHARDS, -(-int(dur) // SHARD_SECONDS))
@@ -315,6 +315,8 @@ def main():
         print('%s %s alone (%.0fs)' % ('ok  ' if r['ok'] else 'FAIL', n, r['dur']))
         results[n] = r
         if r['ok']:
+            for p in parts[n]:  # say what went wrong the first time: a check that keeps turning up here is worth a look
+                if not p['ok']: print('\n'.join(['  the first time: ' + l[:200] for l in p['out'].split('\n') if l.startswith('FAIL') or 'Error:' in l][:3]))
             if any(p['shard'] for p in parts[n]):
                 print('  (it failed split and passed whole: not split from now on)')
                 m.setdefault('noshard', []).append(n)

@@ -1,5 +1,6 @@
 """Gentler numbers: reaching a target is enough, calories get a band, entries without calories are not a verdict, and a rough entry is fine."""
 from harness import *
+WHOLE = True  # the scenarios hand state to each other, so the runner does not split this file
 
 def seed(be, kcal, protein, show_cal=True, targets=(2000, 100), no_kcal=False, entries=True):
     seed_root(be, settings={'show_calories': show_cal}, nutrition={'kcal': targets[0], 'protein': targets[1]})
