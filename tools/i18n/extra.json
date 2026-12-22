@@ -13173,13 +13173,6 @@
   "fr": "{0} remplace {1} le {2} {3}.",
   "it": "{0} sostituisce {1} il {2} {3}."
  },
- "{0} replaces {1} on {2} {3}. {1} is next in your order.": {
-  "nl": "{0} vervangt {1} op {2} {3}. {1} is de volgende in je volgorde.",
-  "es": "{0} sustituye a {1} el {2} {3}. {1} es el siguiente en tu orden.",
-  "de": "{0} ersetzt {1} am {2} {3}. {1} ist als Nächstes in deiner Reihenfolge dran.",
-  "fr": "{0} remplace {1} le {2} {3}. {1} est le suivant dans ton ordre.",
-  "it": "{0} sostituisce {1} il {2} {3}. {1} è il prossimo nel tuo ordine."
- },
  "Your week was changed": {
   "nl": "Je week is aangepast",
   "es": "Tu semana ha cambiado",
@@ -14726,5 +14719,68 @@
   "de": "Sieh dir die Tour durch alle Tabs noch einmal an.",
   "fr": "Revois la visite de tous les onglets.",
   "it": "Rivedi il giro di tutte le schede."
+ },
+ "{0} replaces {1} on {2} {3}. {1} is on {4} {5}.": {
+  "nl": "{0} vervangt {1} op {2} {3}. {1} staat op {4} {5}.",
+  "es": "{0} sustituye a {1} el {2} {3}. {1} pasa al {4} {5}.",
+  "de": "{0} ersetzt {1} am {2} {3}. {1} ist am {4} {5}.",
+  "fr": "{0} remplace {1} le {2} {3}. {1} passe au {4} {5}.",
+  "it": "{0} sostituisce {1} il {2} {3}. {1} passa a {4} {5}."
+ },
+ "When you replace a workout": {
+  "nl": "Als je een training vervangt",
+  "es": "Cuando cambias un entrenamiento por otro",
+  "de": "Wenn du ein Training ersetzt",
+  "fr": "Quand tu remplaces une séance",
+  "it": "Quando sostituisci un allenamento"
+ },
+ "Continue from it": {
+  "nl": "Ga daarna verder",
+  "es": "Seguir desde ahí",
+  "de": "Von dort weiter",
+  "fr": "Continuer à partir de là",
+  "it": "Continua da lì"
+ },
+ "Swap the two": {
+  "nl": "Wissel de twee",
+  "es": "Intercambiar los dos",
+  "de": "Die zwei tauschen",
+  "fr": "Échanger les deux",
+  "it": "Scambia i due"
+ },
+ "That day gets your choice. Your order goes on from there.": {
+  "nl": "Die dag krijgt jouw keuze. Je volgorde gaat vanaf daar verder.",
+  "es": "Ese día tiene lo que eliges. Tu orden sigue desde ahí.",
+  "de": "Der Tag bekommt deine Wahl. Deine Reihenfolge geht von dort weiter.",
+  "fr": "Ce jour prend ton choix. Ton ordre continue à partir de là.",
+  "it": "Quel giorno prende la tua scelta. Il tuo ordine continua da lì."
+ },
+ "The two workouts trade places. Your other days stay the same.": {
+  "nl": "De twee trainingen ruilen van plek. Je andere dagen blijven gelijk.",
+  "es": "Los dos entrenamientos cambian de sitio. Tus otros días siguen igual.",
+  "de": "Die zwei Trainings tauschen die Plätze. Deine anderen Tage bleiben gleich.",
+  "fr": "Les deux séances échangent leur place. Tes autres jours ne changent pas.",
+  "it": "I due allenamenti si scambiano di posto. Gli altri giorni restano uguali."
+ },
+ "Replace a day in a rolling week": {
+  "nl": "Een dag vervangen in een doorlopende week",
+  "es": "Cambiar un día en una semana rotativa",
+  "de": "Einen Tag in einer rollenden Woche ersetzen",
+  "fr": "Remplacer un jour dans une semaine tournante",
+  "it": "Sostituire un giorno in una settimana a rotazione"
+ },
+ "The day gets the workout you choose and your order goes on from there. The old workout no longer moves to the next day.": {
+  "nl": "De dag krijgt de training die je kiest en je volgorde gaat vanaf daar verder. De oude training schuift niet meer door naar de volgende dag.",
+  "es": "El día recibe el entrenamiento que eliges y tu orden sigue desde ahí. El anterior ya no pasa al día siguiente.",
+  "de": "Der Tag bekommt das Training, das du wählst, und deine Reihenfolge geht von dort weiter. Das alte Training rutscht nicht mehr auf den nächsten Tag.",
+  "fr": "Le jour prend la séance que tu choisis et ton ordre continue à partir de là. L’ancienne ne passe plus au jour suivant.",
+  "it": "Il giorno prende l'allenamento che scegli e il tuo ordine continua da lì. Quello vecchio non passa più al giorno dopo."
+ },
+ "Want the two to trade places? More, Logging, When you replace a workout.": {
+  "nl": "Wil je dat de twee ruilen? Meer, Loggen, Als je een training vervangt.",
+  "es": "¿Quieres que cambien de sitio? Más, Registro, Cuando cambias un entrenamiento por otro.",
+  "de": "Sollen die zwei tauschen? Mehr, Eintragen, Wenn du ein Training ersetzt.",
+  "fr": "Tu veux qu’elles s’échangent ? Plus, Enregistrement, Quand tu remplaces une séance.",
+  "it": "Vuoi che si scambino? Altro, Registrazione, Quando sostituisci un allenamento."
  }
 }

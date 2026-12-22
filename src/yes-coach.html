@@ -2339,6 +2339,7 @@ html.big-text.look2 .more-list .p-caret { grid-area: 1 / 4; }
         <h2 id="h-pref">Logging</h2>
         <h3 class="lab set-sub" id="h-wunit">Weight unit</h3>
         <div id="wunit-row"></div>
+        <div id="repl-row" hidden></div>
         <p class="note">Weights are shown and typed in this unit. Your log stays in kg and does not change.</p>
         <h3 class="lab set-sub">While you log</h3>
         <div class="set-opts">
@@ -3018,6 +3019,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     ...((M2 || !MENU_TRY) && MENU_CFG.newMenu && MENU_CFG.newLook !== false ? [['22 Dec 2026', "A new look", ["Train opens with today's workout on a blue card, with one big Start button.", "Buttons, filters and switches all have the slanted shape of the logo. Every page under More has an icon.", "Plan shows your seven days on one row, and sets and reps in a column.", "A page slides in when you open it and out when you go back. If your phone is set to less motion, it does not.", "Prefer the old look? More, Appearance, Look."]]] : []),
     ...((M2 || !MENU_TRY) && MENU_CFG.newMenu ? [['22 Dec 2026', "Back works, and simpler menus", ["Your phone's Back button closes what you opened last, then goes to Train. Only from Train does it leave the app. An open workout stays open.", "Each tab remembers where you were. Tap the tab you are on to go to the top. A reload stays on the same page.", "Five tabs instead of six: Feedback is under More. More is a list now, and shows what is set.", "Show calories is on the Food page, under Daily targets.", "The … menu of an exercise is in three groups. Measure switches between kg, minutes and pin.", "Prefer the old menus? More, Appearance, Menus."]]] : []),
     ['22 Dec 2026', "Tutorial", ["Five short steps show you where everything is. Open it under More, Tutorial.", "Tap ? at the top to see how a page works."]],
+    ['22 Dec 2026', "Replace a day in a rolling week", ["The day gets the workout you choose and your order goes on from there. The old workout no longer moves to the next day.", "Want the two to trade places? More, Logging, When you replace a workout."]],
     ['22 Dec 2026', "Your new plan stays on screen", ["On a slow connection, the setup questions could come back for a moment after you saved your first plan. That is fixed."]],
     ['22 Dec 2026', "No more zooming by accident", ["Two quick taps no longer zoom in. Two fingers still do.", "Want it back? More, Accessibility, Double-tap to zoom."]],
     ['19 Dec 2026', "ChatGPT or Claude", ["Choose the AI you use under More, Connected AI apps: Claude or ChatGPT. The buttons and the connect steps name the AI you chose.", "On Home, Connect your AI asks which one, opens its connector page and copies the address.", "Connected AI apps is in four parts now: your AI, what is connected (the one in use is marked), after a workout, and how to connect another."]],
@@ -4181,8 +4183,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const { dates, byDate } = weekModel(ws);
     const td = byDate[today()];
     if (td.planned.some((p) => p.tpl === tplId)) return null;
-    const replaced = td.planned.filter((p) => !rolls || !p.rolling);
-    const left = td.planned.filter((p) => rolls && p.rolling);
+    const roll = td.planned.find((p) => p.rolling);
+    if (roll) return { msg: replaceRolling(today(), roll, tplId).msg };
+    const replaced = td.planned;
     let from = null;
     if (!rolls) dates.forEach((d) => { if (!from && d !== today()) { const p = byDate[d].planned.find((x) => x.tpl === tplId); if (p) from = { d, p }; } });
     // a workout that was moved here from another week keeps its move in that week's document
@@ -4198,10 +4201,6 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     replaced.forEach((p) => setMove(p, to));
     saveWeek(ws, { moves, adds });
     Object.keys(other).forEach((o) => saveWeek(o, { moves: other[o] }));
-    if (left.length) {
-      const nx = [0, 7, 14].map((k) => weekModel(addDays(ws, k))).map((m) => m.dates.find((d) => d > today() && m.byDate[d].planned.some((p) => p.tpl === left[0].tpl))).find(Boolean);
-      return { msg: S.templates[left[0].tpl].name + (nx ? ' is next on ' + isoDow(nx) + ' ' + dm(nx) + '.' : ' is next in your order.') };
-    }
     if (!td.planned.length) return { msg: '' };
     const names = td.planned.map((p) => S.templates[p.tpl].name).join(' and ');
     return { msg: names + ' moved to ' + isoDow(to) + ' ' + dm(to) + '.' };
@@ -11330,21 +11329,16 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // A day you put on a date yourself (moved there, swapped in today, or added on a rest day) counts on that date, and the
   // days after it follow on from it. A moved day leaves its old date free. The planned day is also kept off the two days
   // before such a date, so the same day does not come up twice in a row.
+  // A workout that replaces the planned one uses up that day: nothing is pushed back. The order then goes on from the new workout, or the
+  // two trade places (settings.on_replace 'swap'). The line itself is in schedhist.js, so the connector names the same next workout.
   const ROLL_KEY = /^(.+)@(\d{4}-\d\d-\d\d)$/; // a rolling day moved in the week sheet: <day id>@<the date it was planned on>
   const rollingPlan = (sc, upto) => {
     const rot = sc.rotation;
-    let q = rot.map((_, i) => i); // places in the list, longest ago first
-    const take = (tpl) => {
-      const k = q.findIndex((i) => rot[i] === tpl);
-      if (k < 0) return -1;
-      const idx = q[k];
-      q = q.slice(0, k).concat(q.slice(k + 1), [idx]);
-      return idx;
-    };
-    Object.values(S.sessions).filter((s) => s.template && hasDone(s)).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).forEach((s) => take(s.template));
+    const line = SH().rollingAfter(rot, Object.values(S.sessions).filter((s) => s.template && hasDone(s)).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).map((s) => ({ date: s.date, tpl: s.template })), S.weeks, onReplace());
     const trainedToday = Object.values(S.sessions).some((s) => s.date === today() && hasDone(s));
     const from = trainedToday ? addDays(today(), 1) : today();
     const pins = [];
+    const outside = []; // workouts that are not in the order, on the day of one that is
     const gone = new Set(); // planned dates a moved day left
     for (let ws = mondayOf(from); ws <= upto; ws = addDays(ws, 7)) {
       const wk = S.weeks[ws] || {};
@@ -11356,10 +11350,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         if (mv[k] && mv[k] !== 'skip' && mv[k] >= from) pins.push({ key: k, tpl: m[1], date: mv[k], src: ws });
       });
       Object.keys(wk.adds || {}).forEach((d) => (wk.adds[d] || []).forEach((tpl) => {
-        if (!rot.includes(tpl)) return;
         const k = 'add:' + tpl + ':' + d;
         const to = mv[k] || d;
-        if (to !== 'skip' && to >= from) pins.push({ key: k, tpl, date: to, src: ws });
+        const old = SH().replacedOn(S.weeks, d, tpl);
+        if (!rot.includes(tpl)) { if (old && d >= from) outside.push({ tpl, date: d, old }); return; }
+        if (to !== 'skip' && to >= from) pins.push({ key: k, tpl, date: to, src: ws, old });
       }));
     }
     const slots = new Set(trainingDates(sc, from, upto).filter((d) => !gone.has(d)));
@@ -11367,12 +11362,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     for (let d = from; d <= upto; d = addDays(d, 1)) {
       const here = pins.filter((p) => p.date === d);
       // src: the week whose document holds the pin's move, so Move, Remove and drag write there and not to the week being looked at
-      here.forEach((p) => out.push({ key: p.key, tpl: p.tpl, date: d, rolling: true, placed: true, idx: take(p.tpl), src: p.src }));
+      here.forEach((p) => out.push({ key: p.key, tpl: p.tpl, date: d, rolling: true, placed: true, idx: p.old ? line.replace(p.old, p.tpl) : line.take(p.tpl), src: p.src, old: p.old }));
+      outside.filter((p) => p.date === d).forEach((p) => line.replace(p.old, p.tpl));
       if (here.length || !slots.has(d)) continue;
-      const soon = new Set(pins.filter((p) => p.date > d && p.date <= addDays(d, 2)).map((p) => p.tpl));
-      const k = Math.max(0, q.findIndex((i) => !soon.has(rot[i])));
-      const tpl = rot[q[k]];
-      out.push({ key: tpl + '@' + d, tpl, date: d, rolling: true, placed: true, idx: take(tpl) });
+      const soon = {};
+      pins.filter((p) => !p.old && p.date > d && p.date <= addDays(d, 2)).forEach((p) => { soon[p.tpl] = true; }); // a replaced day changes the days after it, never the ones before
+      const tpl = line.next(soon);
+      out.push({ key: tpl + '@' + d, tpl, date: d, rolling: true, placed: true, idx: line.take(tpl) });
     }
     return out;
   };
@@ -11750,7 +11746,56 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   $('#mo-prev').addEventListener('click', () => stepMonth(-1));
   $('#mo-next').addEventListener('click', () => stepMonth(1));
+  const onReplace = () => (S.root && S.root.settings && S.root.settings.on_replace === 'swap' ? 'swap' : 'on');
+  // A day of the rolling order gets another workout (Replace with, Change today's workout). The day's own turn is used up and marked with
+  // 'repl:<key>', so rollingPlan and schedhist.js know what stood there. Returns what to say and how to undo it.
+  const replaceRolling = (d, pl, tplId, turned) => {
+    const sc = activeSchedule();
+    const near = (id, from, n) => { for (let i = 0; i <= n; i += 1) { const x = addDays(from, i); const p = x !== d && weekModel(mondayOf(x)).byDate[x].planned.find((q) => q.tpl === id && q.rolling); if (p) return { d: x, pl: p }; } return null; };
+    const swap = onReplace() === 'swap' && sc.rotation.includes(tplId);
+    const after = swap ? near(tplId, addDays(d, 1), 20) : null;
+    // a trade with a day before this one is the same trade, seen from that day
+    if (swap && !turned && pl.key === pl.tpl + '@' + d) {
+      const before = near(tplId, today(), daysBetween(today(), d) - 1);
+      if (before && before.pl.key === tplId + '@' + before.d && (!after || daysBetween(before.d, d) < daysBetween(d, after.d))) {
+        const r = replaceRolling(before.d, before.pl, pl.tpl, true);
+        return { msg: replacedMsg(tplId, pl.tpl, d, before.d), undo: r.undo };
+      }
+    }
+    const ws = mondayOf(d), own = pl.src || ws;
+    const was = {};
+    [ws, own].forEach((w) => { was[w] = clone(S.weeks[w] || {}); });
+    const docs = {};
+    [ws, own].forEach((w) => { docs[w] = docs[w] || clone(S.weeks[w] || {}); docs[w].moves = docs[w].moves || {}; docs[w].adds = docs[w].adds || {}; });
+    const mv = docs[ws].moves, adds = docs[ws].adds;
+    let old = pl.tpl;
+    if (/^add:/.test(pl.key)) { // it was put here by hand: take that back first; a replacement still stands for the workout it replaced
+      const from = pl.key.slice(-10);
+      const a = docs[own].adds;
+      a[from] = (a[from] || []).filter((x) => x !== pl.tpl);
+      delete docs[own].moves[pl.key];
+      if (pl.old) old = pl.old;
+      else mv['repl:' + pl.tpl + '@' + d] = d;
+    } else {
+      mv['repl:' + pl.key] = d;
+      if (pl.key !== pl.tpl + '@' + d || !sc.rotation.includes(tplId)) docs[own].moves[pl.key] = 'skip'; // moved here, or a workout from outside the order: its own date stays free
+      if (own !== ws) docs[own].moves['repl:' + pl.key] = d;
+    }
+    if (pl.old && tplId === old) Object.keys(mv).forEach((k) => { if (/^repl:/.test(k) && mv[k] === d) { delete mv[k]; delete mv[k.slice(5)]; } }); // back to what the plan had
+    else adds[d] = (adds[d] || []).concat(tplId);
+    Object.keys(docs).forEach((w) => saveWeek(w, { moves: docs[w].moves, adds: docs[w].adds }));
+    const undo = () => { Object.keys(was).forEach((w) => saveWeek(w, { moves: was[w].moves || {}, adds: was[w].adds || {} })); renderWeek(); };
+    const nx = near(old, addDays(d, 1), 20);
+    return { msg: swap && nx && after ? replacedMsg(tplId, pl.tpl, d, nx.d) : replacedMsg(tplId, pl.tpl, d), undo };
+  };
+  const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+  // swapped: the date the replaced workout is on now
+  const replacedMsg = (id, was, d, swapped) => {
+    const [a, b] = [id, was].map((x) => S.templates[x].name);
+    return a + ' replaces ' + b + ' on ' + isoDow(d) + ' ' + dm(d) + '.' + (swapped ? ' ' + b + ' is on ' + isoDow(swapped) + ' ' + dm(swapped) + '.' : '');
+  };
   const replaceDay = (ws, d, pl, tplId) => {
+    if (pl.rolling) { const r = replaceRolling(d, pl, tplId); renderWeek(); showToast(r.msg, r.undo); return; }
     const own = pl.src || ws; // the week whose document holds the replaced workout's move
     const before = clone(S.weeks[ws] || {});
     const beforeOwn = own === ws ? before : clone(S.weeks[own] || {});
@@ -11758,18 +11803,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const adds = wk.adds || {};
     const ownWk = own === ws ? wk : clone(S.weeks[own] || {});
     const moves = ownWk.moves || {};
-    const sc = activeSchedule();
-    const rolls = !!(sc && sc.mode === 'rotation' && sc.rotation.includes(tplId));
     adds[d] = (adds[d] || []).concat(tplId);
-    // a rolling day the new one takes the place of moves along in the order by itself; any other is off this week.
-    // 'repl:<key>' says the removal is a replacement: the new day is trained in its place, so it is not a skipped workout (schedhist.js)
-    const along = rolls && pl.rolling;
-    if (!along) { moves[pl.key] = 'skip'; moves['repl:' + pl.key] = d; }
+    // the old workout is off this week. 'repl:<key>' says the removal is a replacement: the new day is trained in its place, so it is not a skipped workout (schedhist.js)
+    moves[pl.key] = 'skip'; moves['repl:' + pl.key] = d;
     if (own === ws) saveWeek(ws, { moves, adds });
     else { saveWeek(ws, { moves: wk.moves, adds }); saveWeek(own, { moves }); }
     renderWeek();
     const was = S.templates[pl.tpl].name;
-    showToast(S.templates[tplId].name + ' replaces ' + was + ' on ' + isoDow(d) + ' ' + dm(d) + '.' + (pl.rolling ? ' ' + was + ' is next in your order.' : ''), () => {
+    showToast(S.templates[tplId].name + ' replaces ' + was + ' on ' + isoDow(d) + ' ' + dm(d) + '.', () => {
       saveWeek(ws, { moves: before.moves || {}, adds: before.adds || {} });
       if (own !== ws) saveWeek(own, { moves: beforeOwn.moves || {} });
       renderWeek();
@@ -13430,7 +13471,17 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const o = $('#xl-f-unit').options; // the new-exercise form: its choices are in the markup
     [...o].forEach((x) => { if (x.value === 'kg') x.textContent = 'Weight in ' + u; if (x.value === 'assist') x.textContent = 'Assistance in ' + u; });
   };
-  const paintSettings = () => { paintWunit(); if (S.view === 'settings') paintPush(); if (!pushSynced && window.YC_PUSH) { pushSynced = true; window.YC_PUSH.sync(); } const cb = $('#set-rir'); cb.checked = showRir(); $('#set-prog').checked = progOn(); $('#set-cal').checked = showCal(); if (S.view === 'settings') { paintMe(); if (!$('#set-plates').contains(document.activeElement)) buildPlateSettings(); } };
+  // only a rolling order has something to go on from or to trade with
+  const paintRepl = () => {
+    const sc = S.root && S.root.schedule;
+    const row = $('#repl-row');
+    row.hidden = !(sc && sc.enabled && sc.mode === 'rotation');
+    if (row.hidden) return;
+    const pick = (k) => { saveRoot({ settings: Object.assign({}, (S.root && S.root.settings) || {}, { on_replace: k }) }).catch(() => showToast('Not saved. Check your connection.', null)); paintRepl(); };
+    row.replaceChildren(h('span', 'lab', 'When you replace a workout'), radioTabs('When you replace a workout', [['on', 'Continue from it'], ['swap', 'Swap the two']], onReplace(), pick),
+      h('p', 'note', onReplace() === 'swap' ? 'The two workouts trade places. Your other days stay the same.' : 'That day gets your choice. Your order goes on from there.'));
+  };
+  const paintSettings = () => { paintWunit(); paintRepl(); if (S.view === 'settings') paintPush(); if (!pushSynced && window.YC_PUSH) { pushSynced = true; window.YC_PUSH.sync(); } const cb = $('#set-rir'); cb.checked = showRir(); $('#set-prog').checked = progOn(); $('#set-cal').checked = showCal(); if (S.view === 'settings') { paintMe(); if (!$('#set-plates').contains(document.activeElement)) buildPlateSettings(); } };
   $('#set-cal').addEventListener('change', () => { setShowCal($('#set-cal').checked); });
   if (M2) {
     const row = $('#set-cal').closest('.settings');

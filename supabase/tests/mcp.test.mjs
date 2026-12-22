@@ -1332,6 +1332,16 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   // a session with nothing ticked does not count as trained
   seed(D, 'yc/sessions/2026-11-11', { date: '2026-11-11', template: 'b', sets: { x_1: { ex: 'row', n: 1, kind: 'work', reps: 8, load: 40, done: false } } });
   ok((await call(T, 'get_overview')).json.next_day.id === 'b', 'rotation: an empty session does not count');
+  // the same rule as the app after a day was given another workout (schedhist.js): the order goes on from it, or the two trade places
+  seed(D, 'yc/weeks/2026-11-09', { week: '2026-11-09', moves: { 'repl:b@2026-11-12': '2026-11-12' }, adds: { '2026-11-12': ['c'] } });
+  did('2026-11-12', 'c');
+  ov = (await call(T, 'get_overview')).json;
+  ok(ov.next_day.id === 'a' && /after Legs/.test(ov.next_day.why), 'rotation: Legs replaced Pull, so Push follows Legs: ' + JSON.stringify(ov.next_day));
+  rowD('yc').data.settings = Object.assign({}, rowD('yc').data.settings, { on_replace: 'swap' });
+  did('2026-11-13', 'a');
+  ov = (await call(T, 'get_overview')).json;
+  ok(ov.next_day.id === 'b', 'rotation, swap: Push as planned, then Pull on the day of Legs: ' + JSON.stringify(ov.next_day));
+  delete rowD('yc').data.settings.on_replace;
 
   // a fixed week: today's weekday has its day, unless it is already done
   const today = (await call(T, 'get_overview')).json.today;

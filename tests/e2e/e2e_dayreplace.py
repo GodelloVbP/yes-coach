@@ -43,7 +43,7 @@ with browse() as pw:
         check('Undo clears the week doc', until(lambda: not (wk().get('moves') or {}) and not any((wk().get('adds') or {}).values())), wk())
     session_ok(pw, be, s1, 'weekdays', width=390)
 
-    # 2. a rolling order: replacing today keeps the order going (the replaced day comes next), and the Plan note
+    # 2. a rolling order: a workout from outside the order takes the place of today's, the order goes on after it, and the Plan note
     be = Backend()
     old = {'enabled': True, 'mode': 'fixed', 'week': {DOW[0]: 'a', DOW[2]: 'b'}}
     seed_root(be, schedule={'enabled': True, 'mode': 'rotation', 'days': list(DOW), 'rotation': ['a', 'b'], 'per_week': 7}, schedule_before=old)
@@ -58,9 +58,9 @@ with browse() as pw:
         blk(page, T).click()
         page.locator('#wk-sheet .wk-replace select').select_option('c')
         check('today is Arms', until(lambda: 'Arms' in label(page, T)), label(page, T))
-        check('the toast says Upper A comes next', until(lambda: 'Upper A is next in your order.' in page.inner_text('#toast')), page.inner_text('#toast'))
+        check('the toast says what replaced what', until(lambda: 'Arms replaces Upper A on' in page.inner_text('#toast')), page.inner_text('#toast'))
         if T < 6:
-            check('and the order goes on: Upper A is tomorrow', until(lambda: 'Upper A' in label(page, N)), label(page, N))
+            check('and the order goes on: Lower A is tomorrow, Upper A is not pushed back', until(lambda: 'Lower A' in label(page, N)), label(page, N))
         # Plan: the note says what changed, in plain words
         page.click('#tab-plan'); page.wait_for_selector('#wk-was', timeout=8000)
         note = page.inner_text('#wk-was')

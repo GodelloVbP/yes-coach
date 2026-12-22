@@ -21,19 +21,61 @@ def nexts(page):
     return page.evaluate("Object.fromEntries([...document.querySelectorAll('.pw-card')].map((c) => [c.querySelector('.pw-name').textContent, c.querySelector('.pw-wd').textContent]))")
 
 with browse() as pw:
-    # 1. Sunday: Legs is planned, Back is swapped in before training. Next week starts with Legs, not Back.
+    # 1. Sunday: Legs is planned, Back is put in its place before training. The order goes on from Back; Legs is not pushed to Monday.
     be = Backend(); seed(be)
     def s1(page):
         page.wait_for_selector('#today-card .t-head', timeout=8000)
         check('Legs is planned today', 'LEGS' in page.inner_text('#today-card .t-head').upper())
         page.click('#btn-swap'); page.click('.swaprow[aria-label^="Train Back"]')
-        check('the toast says Legs is next on Monday', until(lambda: 'Legs is next on Mon 9 Nov.' in (page.evaluate("(document.querySelector('#toast')||document.body).innerText") or '')))
+        check('the toast says what replaced what', until(lambda: 'Back replaces Legs on Sun 8 Nov.' in (page.evaluate("(document.querySelector('#toast')||document.body).innerText") or '')))
         page.click("#sb-back"); page.wait_for_timeout(300)
         n = nexts(page)
-        check('Legs is next on Monday', 'next Mon 9 Nov' in n['Legs'], n)
+        check('Push follows Back on Monday', 'next Mon 9 Nov' in n['Push'], n)
+        check('Legs is after Push, not pushed to tomorrow', 'next Tue 10 Nov' in n['Legs'], n)
         check('Back is not tomorrow', 'next Mon' not in n['Back'] and 'next Tue' not in n['Back'], n)
-        check('Push follows Legs', 'next Tue 10 Nov' in n['Push'], n)
-    session_ok(pw, be, s1, 'swap', width=390, clock=SUN)
+    session_ok(pw, be, s1, 'replaced', width=390, clock=SUN)
+
+    # 1b. the same with Swap: Legs takes the place Back had, Push stays where it was. Set on the page, and kept.
+    be = Backend(); seed(be)
+    def s1b(page):
+        page.click('#tab-settings'); open_fold(page, '#repl-row')
+        row = page.locator('#repl-row')
+        check('the setting: Continue is on', row.locator('[aria-checked="true"]').inner_text().lower() == 'continue from it', row.inner_text())
+        row.locator('button', has_text='Swap the two').click()
+        check('Swap is saved', until(lambda: (root_data(be).get('settings') or {}).get('on_replace') == 'swap'), root_data(be).get('settings'))
+        page.click('#tab-train'); page.wait_for_selector('#btn-swap'); page.click('#btn-swap'); page.click('.swaprow[aria-label^="Train Back"]')
+        check('the toast says where Legs went', until(lambda: 'Back replaces Legs on Sun 8 Nov. Legs is on Mon 9 Nov.' in (page.evaluate("(document.querySelector('#toast')||document.body).innerText") or '')), page.inner_text('#toast'))
+        page.click("#sb-back"); page.wait_for_timeout(300)
+        n = nexts(page)
+        check('swap: Legs is on the day of Back', 'next Mon 9 Nov' in n['Legs'], n)
+        check('swap: Push stays on its day', 'next Tue 10 Nov' in n['Push'], n)
+    session_ok(pw, be, s1b, 'swap', width=390, clock=SUN)
+
+    # 1c. a day later on: only the days after it change, Undo puts all of them back, and choosing the old workout again clears it
+    be = Backend(); seed(be)
+    def s1c(page):
+        def week(): return page.evaluate("Object.fromEntries([...document.querySelectorAll('.wk-blk')].map((b) => [b.dataset.date, b.getAttribute('aria-label').split('Planned: ')[1] || '']))")
+        def put(date, name):
+            page.click('.wk-blk[data-date="%s"]' % date); page.locator('#wk-sheet .wk-replace select').first.select_option(label=name); page.wait_for_timeout(200)
+        page.wait_for_selector('#wk-rows .wk-blk'); page.click('#wk-next'); page.wait_for_timeout(200)
+        names = lambda: ' '.join(week()['2026-11-%02d' % x] for x in range(9, 16))
+        plan = 'Back Push Legs Back Push Legs Back'
+        check('the plan', names() == plan, names())
+        put('2026-11-11', 'Push')
+        check('Wednesday is Push: Monday and Tuesday stay, the order goes on from Push', names() == 'Back Push Push Legs Back Push Legs', names())
+        page.click('#toast-undo'); page.wait_for_timeout(200); check('Undo puts the week back', names() == plan, names())
+        put('2026-11-11', 'Back'); put('2026-11-11', 'Push')
+        check('replaced twice: one workout that day, the order from the last choice', names() == 'Back Push Push Legs Back Push Legs', names())
+        put('2026-11-11', 'Legs')
+        check('the old workout again: the plan, and nothing left behind', names() == plan and not (doc(be, 'yc/weeks/2026-11-09') or {}).get('moves') and not any((doc(be, 'yc/weeks/2026-11-09') or {}).get('adds', {}).values()), (names(), doc(be, 'yc/weeks/2026-11-09')))
+    session_ok(pw, be, s1c, 'a later day', width=390, clock=SUN)
+
+    # 1d. trained in its place: the next days are the ones the week showed
+    be = Backend(); seed(be, [(D, 'back')], {'2026-11-02': {'moves': {'repl:legs@' + D: D}, 'adds': {D: ['back']}}})
+    def s1d(page):
+        page.wait_for_selector('#today-card', timeout=8000); n = nexts(page)
+        check('after training it: Push, then Legs', 'next Mon 9 Nov' in n['Push'] and 'next Tue 10 Nov' in n['Legs'], n)
+    session_ok(pw, be, s1d, 'replaced and trained', width=390, clock=SUN)
 
     # 2. Back was trained today instead of Legs (logged, no swap record): the same order afterwards
     be = Backend(); seed(be, [(D, 'back')])
