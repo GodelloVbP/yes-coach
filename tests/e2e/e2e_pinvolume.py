@@ -27,7 +27,7 @@ with browse() as pw:
     be = Backend(); seed(be)
     def s2(page):
         page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000)
-        page.click('#tab-settings'); page.wait_for_selector('#v-settings .set-tog', state='visible')
+        open_more(page)
         check('no switch for it in Settings', page.locator('#set-pinvol').count() == 0)
     session_ok(pw, be, s2, 'settings', width=390)
 done()

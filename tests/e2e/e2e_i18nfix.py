@@ -113,8 +113,9 @@ with browse() as pw:
         page.evaluate("document.documentElement.style.fontSize = '200%'; window.dispatchEvent(new Event('resize'))"); page.wait_for_timeout(300)
         check('zoom: the page switches to its large-text layout', page.evaluate("document.documentElement.classList.contains('big-text')"))
         check('zoom: Train does not scroll sideways', page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.evaluate("[document.documentElement.scrollWidth, innerWidth, [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && e.getClientRects().length && getComputedStyle(e).position !== 'fixed').slice(0, 6).map((e) => e.tagName + '.' + String(e.className).slice(0, 30))]"))
-        tabs = page.evaluate("[...document.querySelectorAll('#tabs-nav .tab:not([hidden]):not(.tab-sub)')].map((t) => { const r = t.getBoundingClientRect(); return [r.left, r.right, t.getAttribute('aria-label') || t.textContent.trim()]; })")
-        check('zoom: six tabs sit side by side inside the screen, none cut off', len(tabs) == 6 and all(a >= -0.5 and b <= 360.5 for a, b, _ in tabs) and all(tabs[i][1] <= tabs[i + 1][0] + 1 for i in range(5)), tabs)
+        tabs = page.evaluate("[...document.querySelectorAll('#tabs-nav .tab:not([hidden]):not(.tab-sub)')].filter((t) => t.getClientRects().length).map((t) => { const r = t.getBoundingClientRect(); return [r.left, r.right, t.getAttribute('aria-label') || t.textContent.trim()]; })")
+        n = 6 if OLD_MENUS else 5
+        check('zoom: the tabs sit side by side inside the screen, none cut off', len(tabs) == n and all(a >= -0.5 and b <= 360.5 for a, b, _ in tabs) and all(tabs[i][1] <= tabs[i + 1][0] + 1 for i in range(n - 1)), tabs)
         check('zoom: the tabs keep their names for screen readers and voice control', all(page.locator('#tabs-nav').get_by_role('button', name=n, exact=True).count() == 1 for n in ('Train', 'Plan', 'Progress', 'Food', 'More')))
         start_day(page); page.wait_for_timeout(500)
         check('zoom: the workout does not scroll sideways', page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.evaluate("[document.documentElement.scrollWidth, innerWidth]"))

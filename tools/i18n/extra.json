@@ -14145,5 +14145,229 @@
   "de": "Verbundene KI-Apps hat jetzt vier Teile: deine KI, was verbunden ist (die in Gebrauch ist markiert), nach dem Training und wie du eine weitere verbindest.",
   "fr": "Applis d’IA connectées compte maintenant quatre parties : ton IA, ce qui est connecté (celle utilisée est signalée), après une séance, et comment en connecter une autre.",
   "it": "App AI collegate ora ha quattro parti: la tua AI, cosa è collegato (quella in uso è segnata), dopo l’allenamento e come collegarne un’altra."
+ },
+ "Training": {
+  "nl": "Training",
+  "es": "Entrenamiento",
+  "de": "Training",
+  "fr": "Entraînement",
+  "it": "Allenamento"
+ },
+ "Connected apps": {
+  "nl": "Gekoppelde apps",
+  "es": "Apps conectadas",
+  "de": "Verbundene Apps",
+  "fr": "Applis connectées",
+  "it": "App collegate"
+ },
+ "Import": {
+  "nl": "Importeren",
+  "es": "Importar",
+  "de": "Importieren",
+  "fr": "Importer",
+  "it": "Importa"
+ },
+ "Export and backup": {
+  "nl": "Export en back-up",
+  "es": "Exportar y copia de seguridad",
+  "de": "Export und Backup",
+  "fr": "Export et sauvegarde",
+  "it": "Esporta e backup"
+ },
+ "Weight step": {
+  "nl": "Gewichtsstap",
+  "es": "Salto de peso",
+  "de": "Gewichtsschritt",
+  "fr": "Palier de poids",
+  "it": "Salto di peso"
+ },
+ "Suggestion": {
+  "nl": "Suggestie",
+  "es": "Sugerencia",
+  "de": "Vorschlag",
+  "fr": "Suggestion",
+  "it": "Suggerimento"
+ },
+ "Measure": {
+  "nl": "Meten in",
+  "es": "Medir en",
+  "de": "Messen in",
+  "fr": "Mesure",
+  "it": "Misura in"
+ },
+ "On": {
+  "nl": "Aan",
+  "es": "Sí",
+  "de": "An",
+  "fr": "Oui",
+  "it": "Sì"
+ },
+ "Off": {
+  "nl": "Uit",
+  "es": "No",
+  "de": "Aus",
+  "fr": "Non",
+  "it": "No"
+ },
+ "Pin": {
+  "nl": "Pin",
+  "es": "Clavija",
+  "de": "Pin",
+  "fr": "Cran",
+  "it": "Pin"
+ },
+ "Assistance": {
+  "nl": "Ondersteuning",
+  "es": "Asistencia",
+  "de": "Unterstützung",
+  "fr": "Assistance",
+  "it": "Assistenza"
+ },
+ "Menus": {
+  "nl": "Menu's",
+  "es": "Menús",
+  "de": "Menüs",
+  "fr": "Menus",
+  "it": "Menu"
+ },
+ "Old": {
+  "nl": "Oud",
+  "es": "Anterior",
+  "de": "Alt",
+  "fr": "Ancien",
+  "it": "Vecchio"
+ },
+ "Old brings back the menus from before 22 December. Saved on this device only.": {
+  "nl": "Oud brengt de menu's van voor 22 december terug. Alleen op dit apparaat bewaard.",
+  "es": "Anterior recupera los menús de antes del 22 de diciembre. Se guarda solo en este dispositivo.",
+  "de": "Alt bringt die Menüs von vor dem 22. Dezember zurück. Nur auf diesem Gerät gespeichert.",
+  "fr": "Ancien rétablit les menus d’avant le 22 décembre. Enregistré sur cet appareil uniquement.",
+  "it": "Vecchio riporta i menu di prima del 22 dicembre. Salvato solo su questo dispositivo."
+ },
+ "Protein, carbs and fat always count. Change it any time under Daily targets.": {
+  "nl": "Eiwit, koolhydraten en vet tellen altijd mee. Pas het altijd aan onder Dagdoelen.",
+  "es": "Las proteínas, los hidratos y las grasas siempre cuentan. Cámbialo cuando quieras en Objetivos diarios.",
+  "de": "Eiweiß, Kohlenhydrate und Fett zählen immer. Du kannst es jederzeit unter Tagesziele ändern.",
+  "fr": "Protéines, glucides et lipides comptent toujours. Change-le quand tu veux dans Objectifs quotidiens.",
+  "it": "Proteine, carboidrati e grassi contano sempre. Puoi cambiarlo quando vuoi in Obiettivi giornalieri."
+ },
+ "Back works, and simpler menus": {
+  "nl": "Terug werkt, en eenvoudigere menu's",
+  "es": "Atrás funciona, y menús más sencillos",
+  "de": "Zurück funktioniert, und einfachere Menüs",
+  "fr": "Retour fonctionne, et des menus plus simples",
+  "it": "Indietro funziona, e menu più semplici"
+ },
+ "Your phone's Back button closes what you opened last, then goes to Train. Only from Train does it leave the app. An open workout stays open.": {
+  "nl": "De terugknop van je telefoon sluit wat je het laatst opende en gaat dan naar Training. Alleen vanaf Training verlaat hij de app. Een open training blijft open.",
+  "es": "El botón Atrás del móvil cierra lo último que abriste y luego va a Entrenar. Solo desde Entrenar sale de la app. Un entrenamiento abierto sigue abierto.",
+  "de": "Die Zurück-Taste deines Handys schließt, was du zuletzt geöffnet hast, und geht dann zu Training. Nur von Training aus verlässt sie die App. Ein offenes Training bleibt offen.",
+  "fr": "Le bouton Retour de ton téléphone ferme ce que tu as ouvert en dernier, puis va à Entraînement. Il ne quitte l’appli que depuis Entraînement. Une séance ouverte reste ouverte.",
+  "it": "Il tasto Indietro del telefono chiude l’ultima cosa che hai aperto, poi va ad Allenamento. Solo da Allenamento esce dall’app. Un allenamento aperto resta aperto."
+ },
+ "Each tab remembers where you were. Tap the tab you are on to go to the top. A reload stays on the same page.": {
+  "nl": "Elk tabblad onthoudt waar je was. Tik op het tabblad waar je bent om naar boven te gaan. Na herladen blijf je op dezelfde pagina.",
+  "es": "Cada pestaña recuerda dónde estabas. Toca la pestaña en la que estás para ir arriba. Al recargar te quedas en la misma página.",
+  "de": "Jeder Tab merkt sich, wo du warst. Tippe auf den Tab, in dem du bist, um nach oben zu gehen. Nach dem Neuladen bleibst du auf derselben Seite.",
+  "fr": "Chaque onglet retient où tu étais. Touche l’onglet où tu es pour remonter en haut. Un rechargement reste sur la même page.",
+  "it": "Ogni scheda ricorda dov’eri. Tocca la scheda in cui sei per tornare in alto. Ricaricando resti sulla stessa pagina."
+ },
+ "Five tabs instead of six: Feedback is under More. More is a list now, and shows what is set.": {
+  "nl": "Vijf tabbladen in plaats van zes: Feedback staat onder Meer. Meer is nu een lijst en laat zien wat er is ingesteld.",
+  "es": "Cinco pestañas en lugar de seis: Comentarios está en Más. Más es ahora una lista y muestra lo que está elegido.",
+  "de": "Fünf Tabs statt sechs: Feedback ist unter Mehr. Mehr ist jetzt eine Liste und zeigt, was eingestellt ist.",
+  "fr": "Cinq onglets au lieu de six : Retours est sous Plus. Plus est maintenant une liste et montre ce qui est réglé.",
+  "it": "Cinque schede invece di sei: Feedback è sotto Altro. Altro ora è un elenco e mostra cosa è impostato."
+ },
+ "Show calories is on the Food page, under Daily targets.": {
+  "nl": "Calorieën tonen staat op de pagina Eten, onder Dagdoelen.",
+  "es": "Mostrar calorías está en la página Comida, en Objetivos diarios.",
+  "de": "Kalorien zeigen steht auf der Seite Ernährung, unter Tagesziele.",
+  "fr": "Afficher les calories est sur la page Alimentation, sous Objectifs quotidiens.",
+  "it": "Mostra le calorie è nella pagina Cibo, sotto Obiettivi giornalieri."
+ },
+ "The … menu of an exercise is in three groups. Measure switches between kg, minutes and pin.": {
+  "nl": "Het …-menu van een oefening heeft drie groepen. Met Meten in wissel je tussen kg, minuten en pin.",
+  "es": "El menú … de un ejercicio está en tres grupos. Medir en cambia entre kg, minutos y clavija.",
+  "de": "Das …-Menü einer Übung hat drei Gruppen. Messen in wechselt zwischen kg, Minuten und Pin.",
+  "fr": "Le menu … d’un exercice est en trois groupes. Mesure passe des kg aux minutes ou au cran.",
+  "it": "Il menu … di un esercizio è in tre gruppi. Misura in passa tra kg, minuti e pin."
+ },
+ "Prefer the old menus? More, Appearance, Menus.": {
+  "nl": "Liever de oude menu's? Meer, Weergave, Menu's.",
+  "es": "¿Prefieres los menús anteriores? Más, Apariencia, Menús.",
+  "de": "Lieber die alten Menüs? Mehr, Darstellung, Menüs.",
+  "fr": "Tu préfères les anciens menus ? Plus, Apparence, Menus.",
+  "it": "Preferisci i vecchi menu? Altro, Aspetto, Menu."
+ },
+ "How do you want to measure {0}?": {
+  "nl": "Hoe wil je {0} meten?",
+  "es": "¿Cómo quieres medir {0}?",
+  "de": "Wie möchtest du {0} messen?",
+  "fr": "Comment veux-tu mesurer {0} ?",
+  "it": "Come vuoi misurare {0}?"
+ },
+ "This changes every workout. Logged sets keep their numbers and Progress starts a new trend.": {
+  "nl": "Dit geldt voor elke training. Gelogde sets houden hun cijfers en Voortgang begint een nieuwe trend.",
+  "es": "Cambia en todos los entrenamientos. Las series registradas conservan sus números y Progreso empieza una tendencia nueva.",
+  "de": "Das gilt für jedes Training. Eingetragene Sätze behalten ihre Zahlen und Fortschritt beginnt einen neuen Trend.",
+  "fr": "Cela vaut pour tous les entraînements. Les séries notées gardent leurs chiffres et Progrès commence une nouvelle tendance.",
+  "it": "Vale per ogni allenamento. Le serie registrate mantengono i loro numeri e Progressi inizia una nuova tendenza."
+ },
+ "Look": {
+  "nl": "Stijl",
+  "es": "Estilo",
+  "de": "Stil",
+  "fr": "Style",
+  "it": "Stile"
+ },
+ "Old brings back the look from before 22 December. The menus stay as they are.": {
+  "nl": "Oud brengt de stijl van voor 22 december terug. De menu's blijven zoals ze zijn.",
+  "es": "Anterior recupera el estilo de antes del 22 de diciembre. Los menús se quedan como están.",
+  "de": "Alt bringt den Stil von vor dem 22. Dezember zurück. Die Menüs bleiben, wie sie sind.",
+  "fr": "Ancien rétablit le style d’avant le 22 décembre. Les menus restent tels quels.",
+  "it": "Vecchio riporta lo stile di prima del 22 dicembre. I menu restano come sono."
+ },
+ "A new look": {
+  "nl": "Een nieuwe stijl",
+  "es": "Un estilo nuevo",
+  "de": "Ein neuer Stil",
+  "fr": "Un nouveau style",
+  "it": "Un nuovo stile"
+ },
+ "Train opens with today's workout on a blue card, with one big Start button.": {
+  "nl": "Training opent met de training van vandaag op een blauwe kaart, met één grote knop Start.",
+  "es": "Entrenar empieza con el entrenamiento de hoy en una tarjeta azul, con un solo botón grande Empezar.",
+  "de": "Training beginnt mit dem heutigen Training auf einer blauen Karte, mit einem großen Knopf Starten.",
+  "fr": "Entraînement s’ouvre sur l’entraînement du jour dans une carte bleue, avec un seul grand bouton Démarrer.",
+  "it": "Allenamento si apre con l'allenamento di oggi su una scheda blu, con un solo grande pulsante Inizia."
+ },
+ "Buttons, filters and switches all have the slanted shape of the logo. Every page under More has an icon.": {
+  "nl": "Knoppen, filters en schakelaars hebben allemaal de schuine vorm van het logo. Elke pagina onder Meer heeft een icoon.",
+  "es": "Los botones, filtros e interruptores tienen la forma inclinada del logo. Cada página de Más tiene un icono.",
+  "de": "Knöpfe, Filter und Schalter haben alle die schräge Form des Logos. Jede Seite unter Mehr hat ein Symbol.",
+  "fr": "Les boutons, filtres et interrupteurs ont tous la forme inclinée du logo. Chaque page sous Plus a une icône.",
+  "it": "Pulsanti, filtri e interruttori hanno tutti la forma inclinata del logo. Ogni pagina in Altro ha un'icona."
+ },
+ "Plan shows your seven days on one row, and sets and reps in a column.": {
+  "nl": "Plan toont je zeven dagen op één rij, en sets en herhalingen in een kolom.",
+  "es": "Plan muestra tus siete días en una fila, y las series y repeticiones en una columna.",
+  "de": "Plan zeigt deine sieben Tage in einer Reihe, und Sätze und Wiederholungen in einer Spalte.",
+  "fr": "Plan montre tes sept jours sur une ligne, et les séries et répétitions en colonne.",
+  "it": "Piano mostra i tuoi sette giorni su una riga, e serie e ripetizioni in una colonna."
+ },
+ "A page slides in when you open it and out when you go back. If your phone is set to less motion, it does not.": {
+  "nl": "Een pagina schuift in beeld als je die opent en weer weg als je teruggaat. Staat je telefoon op minder beweging, dan niet.",
+  "es": "Una página entra deslizándose al abrirla y sale al volver. Si tu teléfono está en modo de menos movimiento, no.",
+  "de": "Eine Seite gleitet herein, wenn du sie öffnest, und hinaus, wenn du zurückgehst. Ist dein Handy auf weniger Bewegung gestellt, dann nicht.",
+  "fr": "Une page glisse à l’écran quand tu l’ouvres et ressort quand tu reviens. Pas si ton téléphone est réglé sur moins de mouvement.",
+  "it": "Una pagina scorre dentro quando la apri e fuori quando torni indietro. Se il telefono è impostato su meno movimento, no."
+ },
+ "Prefer the old look? More, Appearance, Look.": {
+  "nl": "Liever de oude stijl? Meer, Weergave, Stijl.",
+  "es": "¿Prefieres el estilo anterior? Más, Apariencia, Estilo.",
+  "de": "Lieber der alte Stil? Mehr, Darstellung, Stil.",
+  "fr": "Tu préfères l’ancien style ? Plus, Apparence, Style.",
+  "it": "Preferisci il vecchio stile? Altro, Aspetto, Stile."
  }
 }

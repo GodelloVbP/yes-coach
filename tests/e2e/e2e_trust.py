@@ -61,7 +61,7 @@ def swap_to(page, uid):
         page.context.add_init_script("{ const v = localStorage.getItem('yc-test-token'); if (v !== null) { if (v) localStorage.setItem(%s, v); else localStorage.removeItem(%s); } }" % (json.dumps(TOKEN), json.dumps(TOKEN)))
         page.context._yc_swap = True
     page.evaluate("(v) => { localStorage.setItem('yc-test-token', v); if (v) localStorage.setItem(%s, v); else localStorage.removeItem(%s); }" % (json.dumps(TOKEN), json.dumps(TOKEN)), json.dumps(session_of(uid)) if uid else '')
-    page.reload()
+    reload_home(page)
     if uid:
         page.wait_for_selector('#hm-train', state='visible', timeout=10000)
         page.click('#hm-train')
@@ -77,8 +77,8 @@ def sets_in_requests(be, key, since=0, blocked=True):
 
 def to_settings(page):
     if page.is_visible('#sb-back'): page.click('#sb-back')  # the workout stays open behind
-    page.click('#tab-settings'); page.wait_for_selector('#acct', state='visible')
-    if page.get_attribute('#acct .set-tog', 'aria-expanded') == 'false': page.click('#acct .set-tog')  # the section is folded
+    page.click('#tab-settings'); page.wait_for_selector('#acct', state='attached')
+    open_fold(page, '#acct-who')  # the section is folded, or a page of its own
 
 with browse() as pw:
     # ---- 1. unsent sets and drafts belong to the account that made them (the leak: another account got them)
@@ -196,6 +196,7 @@ with browse() as pw:
         check('a double-tap does not delete', be.deleted == 0, be.deleted)
         page.click('#acct-backup')
         check('the link goes to Full backup', page.evaluate("document.activeElement.id") == 'ex-json')
+        if not OLD_MENUS: page.click('#nav-back'); page.click('#more-account')  # Full backup is on another page; the question waits on this one
         page.click('#acct-ask .confirm-keep')
         check('Keep my account closes it', not page.inner_text('#acct-ask').strip() and be.deleted == 0)
         page.click('#acct-del')

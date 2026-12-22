@@ -36,9 +36,8 @@ with browse() as pw:
     be = Backend(); seed(be)
     def s2(page):
         page.goto(BASE); page.wait_for_selector('#tab-settings'); page.click('#tab-settings')
-        page.wait_for_selector('#h-pref')
-        sec = page.locator('section:has(#h-pref) .set-tog')
-        if sec.get_attribute('aria-expanded') != 'true': sec.click()
+        page.wait_for_selector('#h-pref', state='attached')
+        open_fold(page, '#set-bar')
         page.wait_for_selector('#set-bar', state='visible')
         check('settings list the seven plates', page.locator('#set-plates input[type=checkbox]').count() == 7)
         check('all are on by default', page.locator('#set-plates input:checked').count() == 7)

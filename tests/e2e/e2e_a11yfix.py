@@ -86,7 +86,7 @@ with browse() as pw:
     be = Backend(); seed(be)
     def settings(page):
         page.click('#tab-settings'); page.wait_for_selector('#v-settings', state='visible'); page.wait_for_timeout(500)
-        page.evaluate("document.querySelectorAll('.set-body').forEach((b) => { b.hidden = false; })")
+        page.evaluate("document.querySelectorAll('.set-body').forEach((b) => { b.hidden = false; }); document.querySelectorAll('#v-settings section').forEach((s) => s.classList.add('on'))")  # every section on screen at once, in both menus
         small = page.evaluate("""[...document.querySelectorAll('#v-settings a.link, #v-settings .ed-f input, #v-settings .ed-f select, #v-settings .ysel-btn')].filter((e) => e.offsetParent !== null).map((e) => { const r = e.getBoundingClientRect(); return [e.tagName, (e.textContent || e.id).trim().slice(0, 20), Math.round(r.height)]; }).filter((x) => x[2] < 44)""")
         check('S-08: About you fields and the inline links are 44 px', not small, small)
         check('S-08: the Privacy link exists', page.locator('#v-settings a.link[href="privacy.html"]').count() >= 1)

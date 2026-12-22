@@ -104,7 +104,7 @@ def body_says(page, text):
     return text.lower() in page.inner_text('body').lower()
 
 def open_settings_conn(page):
-    page.click('#tab-settings'); page.wait_for_selector('#v-settings .set-tog', state='visible')
+    open_more(page)
     open_fold(page, '#conn-list')
     page.wait_for_selector('#conn-list .conn-row, #conn-list .note', timeout=6000)
 
@@ -239,10 +239,10 @@ with browse() as pw:
 
     # ---------------- YC-10: Settings
     def failed_settings(page, be, mode):
-        page.goto(BASE); page.wait_for_selector('#tab-settings', timeout=8000); page.click('#tab-settings'); page.wait_for_selector('#v-settings .set-tog', state='visible')
+        page.goto(BASE); page.wait_for_selector('#tab-settings', timeout=8000); open_more(page)
         open_fold(page, '#conn-list'); page.wait_for_selector('#conn-list .conn-row', timeout=6000)
         check('seen working: the connected list has a Disconnect button', page.locator('#conn-list .conn-row button').count() == 1 and 'Claude' in dom_text(page, '#conn-list'))
-        be.mode = mode; page.reload(); page.wait_for_selector('#tab-settings'); page.click('#tab-settings'); page.wait_for_selector('#v-settings .set-tog', state='visible')
+        be.mode = mode; page.reload(); page.wait_for_selector('#tab-settings'); open_more(page)
         open_fold(page, '#conn-list'); page.wait_for_selector('#conn-list .note', timeout=6000)
         check(mode + ': one button only (the recovery step), no Disconnect', page.get_by_role('button', name='Disconnect Claude').count() == 0 and page.locator('#conn-list button').count() == 1, dom_text(page, '#conn-list'))
         check(mode + ': ask-after-workout and plan settings are hidden', page.is_hidden('#conn-ask-row') and page.is_hidden('#conn-plan-row'))

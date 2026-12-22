@@ -15,5 +15,8 @@ window.YC_CONFIG = {
   effortOnly: [], // the "How did the last set feel?" tap after the last set: open to everyone
   calendarFeedOnly: [], // the calendar link on Train: open to everyone
   calendarFeed: true, // the calendar link on Train: needs calendar.sql and the calendar function (README, Calendar link); false hides it for everyone
+  newMenu: 'try', // the menus of 22 December 2026 (Back works, five tabs, More as a list). 'try': everyone keeps the menus from before, a device turns the new ones on with five taps on the line under Appearance. true: new for everyone. false: old for everyone (README, Menus)
+  newLook: true, // the look of 22 December 2026 (blue card for today, slanted shapes, icons, pages that slide). It needs newMenu. false: the look from before, for everyone (README, Menus)
+  menuSwitch: true, // More, Appearance, Look and Menus: each device can go back to the old look or the old menus itself. false hides those choices
   contactEmail: 'stijesiebelink@gmail.com', // shown on the privacy page
 };

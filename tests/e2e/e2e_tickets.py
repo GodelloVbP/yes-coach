@@ -65,7 +65,7 @@ with browse() as pw:
     tk = be.ticket(ALICE, title='Night mode', status='needs_info'); be.message(tk['id'], 'user', 'It is too bright at night'); be.message(tk['id'], 'admin', 'Which screen is too bright?')
     def s2(page):
         page.wait_for_selector('#tab-feedback.tk-dot', state='attached')
-        check('tab label mentions the question', 'question' in (page.get_attribute('#tab-feedback', 'title') or ''))
+        check('tab label mentions the question', 'question' in (page.get_attribute('#tab-feedback' if OLD_MENUS else '#tab-settings', 'title') or ''))
         open_feedback(page)
         check('the question waits at the top, in its own block', page.is_visible('#tk-ask') and 'I have a question' in page.text_content('#tk-ask h2') and page.evaluate("document.querySelector('#tk-ask').compareDocumentPosition(document.querySelector('#tk-mine')) & Node.DOCUMENT_POSITION_FOLLOWING") > 0)
         check('the status chip is there but not repeated on screen', 'I have a question' in page.text_content('#tk-ask-list .chip') and not page.is_visible('#tk-ask-list .chip'))

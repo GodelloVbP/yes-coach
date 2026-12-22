@@ -1,4 +1,4 @@
-import json, threading, http.server, functools, sys, base64, re
+import json, threading, http.server, functools, sys, base64, re, os
 from playwright.sync_api import sync_playwright
 ROOT = str(__import__('pathlib').Path(__file__).resolve().parents[2])
 H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT); H.log_message = lambda *a, **k: None
@@ -20,6 +20,7 @@ def make(pw, reject_captcha=False, block_cf=False, no_key=False, signed_in=False
     br = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     ctx = br.new_context(device_scale_factor=2, viewport={'width': 390, 'height': 800})  # CSP on: the policy itself is part of the test
     ctx.add_init_script("if (!sessionStorage.getItem('li')) { localStorage.setItem('yc-lang','en'); sessionStorage.setItem('li','1'); }")
+    ctx.add_init_script("try { if (localStorage.getItem('yc-menu') === null) localStorage.setItem('yc-menu', '\"%s\"'); } catch (e) {}" % ('old' if os.environ.get('YC_MENU') == 'old' else 'new'))  # as in harness.menus()
     if signed_in:
         sess = {'access_token': JWT, 'token_type': 'bearer', 'expires_in': 3600, 'expires_at': 4102444800, 'refresh_token': 'r', 'user': USER}
         ctx.add_init_script("localStorage.setItem('sb-qazvzhhoalkyyasakphs-auth-token', %s)" % json.dumps(json.dumps(sess)))

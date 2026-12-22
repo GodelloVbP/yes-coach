@@ -149,7 +149,7 @@ with browse() as pw:
         return be
     def ask_open(page):
         """Resume today's finished day, finish it and wait for the Claude question."""
-        page.evaluate("localStorage.setItem('yc-active', JSON.stringify({date: new Date().toISOString().slice(0, 10), tpl: 'push'}))"); page.reload(); page.wait_for_selector('#resume-fin', state='visible')
+        page.evaluate("localStorage.setItem('yc-active', JSON.stringify({date: new Date().toISOString().slice(0, 10), tpl: 'push'}))"); reload_home(page); page.wait_for_selector('#resume-fin', state='visible')
         page.evaluate("window.__opened = []; if (!window.__oc) { window.__oc = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (/claude\\.ai/.test(this.href)) { window.__opened.push(this.href); return; } return window.__oc.call(this); }; } 0")
         page.click('#resume-fin'); page.click('#finish-go'); page.wait_for_selector('#fin-done'); page.click('#fin-done'); page.wait_for_selector('#claude-review-go')
     def fin_claude(page):
@@ -165,7 +165,7 @@ with browse() as pw:
         check('request is also on the clipboard', 'Push day' in page.evaluate('navigator.clipboard.readText()'))
     session_ok(pw, finish_be([{'client': {'id': 'c-claude', 'name': 'Claude'}, 'scopes': [], 'granted_at': now()}]), fin_claude, 'finish asks', width=390)
     def fin_none(page):
-        page.evaluate("localStorage.setItem('yc-active', JSON.stringify({date: new Date().toISOString().slice(0, 10), tpl: 'push'}))"); page.reload(); page.wait_for_selector('#resume-fin', state='visible')
+        page.evaluate("localStorage.setItem('yc-active', JSON.stringify({date: new Date().toISOString().slice(0, 10), tpl: 'push'}))"); reload_home(page); page.wait_for_selector('#resume-fin', state='visible')
         page.click('#resume-fin'); page.click('#finish-go'); page.wait_for_timeout(700)
         check('no question without a connected Claude', page.locator('.ydlg').count() == 0)
     session_ok(pw, finish_be([]), fin_none, 'finish quiet', width=390)
@@ -207,8 +207,8 @@ with browse() as pw:
         page.click('#tab-progress'); page.wait_for_selector('#p-days rect', state='attached')
         check('the chart (d3) loads from this site with the policy on', page.evaluate("typeof d3") == 'object')
         check('fonts come from this site', page.evaluate("document.fonts.check('700 1em \"Barlow Condensed\"')") is True)
-        page.click('#tab-settings'); page.wait_for_selector('#look .set-tog')
-        if page.get_attribute('#look .set-tog', 'aria-expanded') != 'true': page.click('#look .set-tog')
+        open_more(page)
+        open_fold(page, '#look-row')
         page.click('#look-row >> text=Dark')
         check('policy on: dark theme still applies', page.evaluate("document.documentElement.dataset.theme") == 'dark')
         meta = page.get_attribute('meta[http-equiv="Content-Security-Policy"]', 'content')
@@ -230,16 +230,16 @@ with browse() as pw:
         page.reload(); page.wait_for_selector('#v-home', state='visible')
         check('choice survives a reload without asking again', page.query_selector('.yl-b') is None and page.evaluate("document.documentElement.lang") == 'nl')
         page.click('#hm-train'); open_tab(page, 'settings')
-        if page.get_attribute('#lang .set-tog', 'aria-expanded') != 'true': page.click('#lang .set-tog')
+        open_fold(page, '#lang-list')
         check('Settings has a languages section, titled in Dutch', page.inner_text('#h-lang').strip().lower() == 'talen', page.inner_text('#h-lang'))
         checked = page.eval_on_selector_all('#lang-list [aria-checked=true]', 'els => els.map(e => e.textContent)')
         check('the current language is marked', len(checked) == 1 and 'Nederlands' in checked[0], checked)
         check('six options in Settings', page.locator('#lang-list button').count() == 6)
         check('the notice says the translations are AI-generated', 'AI' in page.inner_text('#lang .note') and 'Engels' in page.inner_text('#lang .note'), page.inner_text('#lang .note'))
-        page.click('#lang-list button:has-text("Español")'); page.wait_for_load_state('load'); page.wait_for_selector('#v-home', state='visible')
+        page.click('#lang-list button:has-text("Español")'); page.wait_for_load_state('load'); page.wait_for_selector('#v-home' if OLD_MENUS else '#lang-list', state='visible')  # the new menus stay on the Languages page
         check('switching in Settings changes the language', page.evaluate("localStorage.getItem('yc-lang')") == 'es' and page.evaluate("document.documentElement.lang") == 'es')
-        page.click('#hm-train'); open_tab(page, 'settings')
-        if page.get_attribute('#lang .set-tog', 'aria-expanded') != 'true': page.click('#lang .set-tog')
+        if OLD_MENUS: page.click('#hm-train'); open_tab(page, 'settings')
+        open_fold(page, '#lang-list')
         check('the notice is in Spanish now', 'inglés' in page.inner_text('#lang .note'), page.inner_text('#lang .note'))
         page.click('#lang-report'); page.wait_for_selector('#v-feedback', state='visible')
         check('report button opens the form prefilled with the language', 'es' in page.input_value('#v-feedback input[maxlength="120"]'), page.input_value('#v-feedback input[maxlength="120"]'))

@@ -30,7 +30,7 @@ with browse() as pw:
         page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000); page.wait_for_timeout(300)
         check('Train: every button is orange, blue or white', not page.evaluate(AUDIT), page.evaluate(AUDIT))
         sh = lambda sel: page.eval_on_selector(sel, 'e => getComputedStyle(e).boxShadow')
-        ink = page.evaluate("() => { const e = document.createElement('i'); e.style.color = 'var(--sh)'; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; }")
+        ink = page.evaluate("() => { const e = document.createElement('i'); e.style.color = 'var(--sh)'; document.querySelector('#btn-start').parentNode.append(e); const c = getComputedStyle(e).color; e.remove(); return c; }")
         check('the orange Start stands on a hard blue shadow', sh('#btn-start') == ink + ' 4px 4px 0px 0px', sh('#btn-start'))
         white = page.locator('.skew:not(.pop):visible').first
         check('a white button has no shadow', white.evaluate('e => getComputedStyle(e).boxShadow') == 'none', white.evaluate('e => getComputedStyle(e).boxShadow'))

@@ -18,15 +18,16 @@ def exercise_text(page):
     t = page.inner_text('#session'); page.click('#sb-back'); page.wait_for_timeout(400)
     return t
 def open_settings(page):
-    page.click('#tab-settings'); page.wait_for_selector('#lang', state='visible'); page.wait_for_timeout(300)
-    if not page.is_visible('#lang-body'):   # the sections in Settings open and close
-        page.locator('#lang button').first.click(); page.wait_for_selector('#lang-body', state='visible')
+    open_more(page); page.wait_for_timeout(300)
+    open_fold(page, '#lang-list'); page.wait_for_selector('#lang-list', state='visible')
 def back_in(page):
-    # after a reload the harness' #home hash shows Home first: step into the app again
-    page.wait_for_selector('#v-home, #v-train', state='visible')
-    if page.is_visible('#v-home'):
-        try: page.click('#hm-train', timeout=4000)
-        except Exception: pass
+    # after a reload the harness' #home hash shows Home first (the new menus open the page you were on): step into the app again
+    if OLD_MENUS:
+        page.wait_for_selector('#v-home, #v-train', state='visible')
+        if page.is_visible('#v-home'):
+            try: page.click('#hm-train', timeout=4000)
+            except Exception: pass
+    else: page.wait_for_selector('#tab-train', state='visible'); page.click('#tab-train')
     page.wait_for_selector('#v-train', state='visible'); page.wait_for_timeout(500)
 
 # the dictionary files carry the names to leave alone

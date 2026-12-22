@@ -228,7 +228,8 @@
     const ask = mine.some((t) => t.status === 'needs_info');
     const tab = $('#tab-feedback');
     tab.classList.toggle('tk-dot', ask);
-    if (ask) { tab.title = 'You have a question'; tab.setAttribute('aria-description', 'You have a question'); } else { tab.removeAttribute('title'); tab.removeAttribute('aria-description'); }
+    // in the new menus Feedback sits under More, so More says it too
+    (document.documentElement.classList.contains('menu2') ? [tab, $('#tab-settings')] : [tab]).forEach((b) => { if (ask) { b.title = 'You have a question'; b.setAttribute('aria-description', 'You have a question'); } else { b.removeAttribute('title'); b.removeAttribute('aria-description'); } });
   };
   const refresh = async (force) => {
     if (!force && Date.now() - loadedAt < 30000) return;

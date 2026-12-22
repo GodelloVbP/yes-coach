@@ -150,6 +150,54 @@ body:not(.in-session) .restbar { bottom: calc(var(--nav-h) + var(--nav-safe)); p
 .more-row .p-caret { transform: rotate(-45deg); }
 .more-row .nav-dot { display: none; position: static; margin-left: 0.25rem; }
 body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; }
+/* the menus of December 2026 (html.menu2, see M2 in the script): five tabs, a back arrow in the top bar, More as a list of pages */
+.nav-back { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -0.75rem; padding: 0; background: none; border: 0; color: var(--ink); cursor: pointer; }
+.nav-back svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.nav-back:hover { background-color: var(--hover); }
+.nav-back:active { background-color: var(--press); }
+.nav-back[hidden] { display: none; }
+.menu2 .appbar.sub .mark-btn { display: none; }
+.menu2 .appbar.sub .ab-in { gap: 0.25rem; }
+.menu2 #tab-feedback { display: none !important; }
+@media (max-width: 63.99rem) { .menu2 .mainnav .tab { font-size: clamp(0.625rem, 3.34vw, 0.75rem); } }
+@media (max-width: 339px) { .menu2 .mainnav .tab { font-size: 0.625rem; } }
+@media (min-width: 64rem) { .menu2 .appbar.sub { display: block; } }
+.more-list { display: flex; flex-direction: column; }
+.more-list[hidden] { display: none; }
+.more-list .more-row { padding-inline: 0.875rem; }
+.more-list .more-row .p-caret { flex: none; margin-left: 0; }
+.more-list .more-grp:first-child { margin-top: 0; }
+.more-name { min-width: 0; overflow-wrap: anywhere; }
+html.big-text .more-list .more-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr); } /* large text: what is set goes under the name */
+html.big-text .more-list .more-name { grid-column: 1; }
+html.big-text .more-list .more-val { grid-area: 2 / 1 / auto / -1; text-align: left; }
+html.big-text .more-list .more-val:empty { display: none; }
+html.big-text .more-list .p-caret { grid-area: 1 / 3; justify-self: end; }
+.more-val { flex: 1 1 0; min-width: 3rem; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--f-body, inherit); font-size: var(--t2); font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--ink-soft); }
+.menu2 .set-wrap > section { display: none; }
+.menu2 .set-wrap > section.on:not([hidden]) { display: flex; }
+.menu2 .set-wrap > section.on.last { border-bottom: 0; }
+.menu2 .set-wrap > section.on.solo > h2 { display: none; } /* the top bar already has this title */
+.menu2 #news-back, .menu2 #h-news, .menu2 #fd-off { display: none; }
+.menu2 .fd-cal { padding-block: 0.25rem 0.5rem; }
+.menu2 #editor > .ed-status { position: absolute; right: 16px; pointer-events: none; margin: 0; min-height: 0; } /* Saving, Saved: beside the day's name, so an empty line does not push the page down */
+.menu2 #editor { position: relative; }
+.sb-back svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+.ver-pick { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
+.ver-pick[hidden] { display: none; }
+.menu2 .ex-ctl .ex-menu-btn { min-width: 44px; }
+/* the three pop-up menus in a workout look and measure the same */
+.menu2 .sb-menu, .menu2 .kmenu, .menu2 .ex-ctl .ex-menu { min-width: min(14rem, 100vw - 64px); max-width: calc(100vw - 64px); padding: 0; gap: 0; background: var(--paper); border: 2px solid var(--ink); box-shadow: 0 8px 24px rgba(16, 20, 43, 0.25); }
+.menu2 .sb-menu button, .menu2 .kmenu button, .menu2 .ex-ctl .ex-menu .pw-mi { min-height: 48px; padding: 0 1rem; font-size: var(--t2); font-weight: 600; }
+.menu2 .ex-ctl .ex-menu .pw-mi { justify-content: space-between; gap: 0 min(1.5rem, 24px); text-align: left; white-space: normal; }
+.menu2 .ex-ctl .ex-menu .pw-mi > span { min-width: 0; overflow-wrap: break-word; }
+.menu2 .ex-ctl .ex-menu .mi-val { flex: none; }
+.menu2 .ex-ctl .ex-menu .pw-mi[hidden] { display: none; }
+.menu2 .ex-ctl .ex-menu .pw-mi + .pw-mi { border-top: 0; }
+.menu2 .ex-ctl .ex-menu .pw-mi:hover, .menu2 .ex-ctl .ex-menu .pw-mi:focus-visible { background: var(--faint); }
+.mi-grp { display: flex; flex-direction: column; }
+.mi-grp + .mi-grp { border-top: 2px solid var(--line); }
+.mi-val { font-weight: 500; color: var(--ink-soft); }
 .set-wrap > section.fold { border-bottom: 1px solid var(--line); }
 .blk-row { background: var(--blk-a); padding-inline: 0.875rem; }
 .blk-row[data-tone="b"] { background: var(--blk-b); }
@@ -235,7 +283,7 @@ body:has(#tab-feedback.tk-dot) #more-feedback .nav-dot { display: inline-block; 
   body.in-session.focus-on .rest-l .lab { max-width: 100%; font-size: var(--t1); }
   body.in-session.focus-on .rest-acts { gap: 0.25rem; }
   body.in-session.focus-on .rest-acts .skew { padding-inline: 0.5rem; }
-  .restbar .rest-next.pop { background: var(--pop); border-color: var(--pop); }
+  .restbar .rest-next.pop { background: var(--pop); border-color: var(--pop); color: var(--on-pop); }
   body.in-session.focus-on main { padding-bottom: calc(var(--fb-h) + env(safe-area-inset-bottom, 0px) + 1rem); }
   body.in-session.focus-on.resting main { padding-bottom: calc(var(--rest-h) + env(safe-area-inset-bottom, 0px) + 1rem); }
 }
@@ -1425,7 +1473,7 @@ html[data-theme="dark"] { --sh: #05070f; }
   .pill:hover, .pk-chip:hover { border-color: var(--ink); }
   .pk-chip:not([aria-pressed="true"]):not([aria-checked="true"]):hover { background-color: var(--faint); }
   .tab:not([aria-selected="true"]):not([aria-current="page"]):not([aria-pressed="true"]):not([aria-checked="true"]):hover { color: var(--ink); border-bottom-color: var(--ctl); }
-  .set-tog:hover, summary:hover, .mark-btn:hover, .sb-more:hover, .sb-back:hover { background-color: var(--hover); }
+  .set-tog:hover, summary:hover, .mark-btn:hover, .sb-more:hover, .sb-back:hover, .nav-back:hover, .more-list .more-row:hover { background-color: var(--hover); }
   .arrow:not(:disabled):hover { background-color: var(--faint); border-color: var(--ink); }
   .link:hover, .textbtn:hover { text-decoration-thickness: 2px; }
   select:hover { border-bottom-color: var(--ink); cursor: pointer; }
@@ -1483,6 +1531,203 @@ html[data-theme="dark"] { --sh: #05070f; }
   html.big-text #wz-keep, html.big-text #wz-change, html.big-text #wz-keep > span, html.big-text #wz-change > span { transform: none !important; }
   html.big-text #wz-keep > span, html.big-text #wz-change > span { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.15; text-align: center; }
 }
+/* ---- the look of December 2026 (html.look2, see L2 in the script). One shape (the slant), fewer lines and boxes, one thing that leads per screen,
+   and one kind of movement. Colours come from the tokens, so light and dark follow by themselves. Off: More, Appearance, Look. ---- */
+.look2 {
+  --hero: #26358f; --hero-soft: #c9d1f5; --hero-line: rgba(255, 255, 255, 0.22); --hero-sh: #10184d; /* today's card is the same blue in light and dark */
+  --o-ink: var(--ink); --o-ink-soft: var(--ink-soft); --o-paper: var(--paper); --o-faint: var(--faint); --o-line: var(--line); --o-ctl: var(--ctl); /* the page's own colours, for what lies on that blue card */
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"].look2 { --blk-b: #1f2149; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]).look2 { --blk-b: #1f2149; } }
+
+/* the top bar: a hairline and a soft shadow; on Train it carries the whole logo, so the page does not repeat it */
+.look2 .appbar { box-shadow: 0 4px 16px rgba(16, 20, 43, 0.07); }
+.look2 .ab-logo { display: none; width: auto; height: 34px; overflow: visible; }
+.look2 .appbar.at-train .mark, .look2 .appbar.at-train .menu-cur { display: none; }
+.look2 .appbar.at-train .ab-logo { display: block; }
+.look2 #v-train .brand { display: none; }
+
+/* the bottom bar: one orange mark that glides */
+.nav-mk { display: none; }
+@media (max-width: 63.99rem) {
+  .look2 .mainnav { border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(16, 20, 43, 0.07); }
+  .look2 .mainnav .tab { letter-spacing: 0; } /* the longest label (Entraînement) keeps air at both sides at 360 px */
+  .look2 .mainnav .tab::after { display: none; }
+  .look2 .nav-mk { display: block; position: absolute; top: -2px; left: calc(100% / var(--tabs, 5) * 0.24); width: calc(100% / var(--tabs, 5) * 0.52); height: 4px; background: var(--pop); pointer-events: none;
+    transform: translateX(calc(var(--tab, 0) * 100% / 0.52)) skewX(-14deg); transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .look2 .nav-mk[hidden] { display: none; }
+}
+
+/* section headings: the orange bar of the logo in front, no line under them */
+.look2 .blk .p-head, .look2 .blk > .p-head { border-bottom: 0; padding-bottom: 0; align-items: center; }
+.look2 .blk .p-head > h2, .look2 .blk .bar > h2 { display: inline-flex; align-items: center; gap: 0.625rem; }
+.look2 .blk .p-head > h2::before, .look2 .blk .bar > h2::before { content: ''; flex: none; width: 6px; height: 0.95em; background: var(--pop); transform: skewX(-14deg); }
+
+/* arrows: one chevron, no box */
+.look2 .arrow, .look2 #fd-prev, .look2 #fd-next { display: inline-flex; align-items: center; justify-content: center; border-color: transparent; font-size: 0; }
+.look2 .arrow::before, .look2 #fd-prev::before, .look2 #fd-next::before, .look2 .swaprow .go::before { content: ''; width: 26px; height: 26px; background: currentColor; -webkit-mask: var(--chev) center / contain no-repeat; mask: var(--chev) center / contain no-repeat; }
+.look2 #wk-prev::before, .look2 #mo-prev::before, .look2 #fd-prev::before { transform: scaleX(-1); }
+.look2 .swaprow .go { font-size: 0; }
+.look2 .swaprow .go::before { display: block; width: 20px; height: 20px; }
+
+/* a choice of one: a slanted bar. The bar leans, its buttons lean back, and the colour behind the chosen one leans with the bar. */
+.look2 .seg:not(.seg-scroll) { transform: skewX(-14deg); border-color: var(--ctl); width: calc(100% - 12px); margin-inline: 6px; }
+.look2 .seg:not(.seg-scroll) .seg-b { position: relative; isolation: isolate; border: 0; background: none; transform: skewX(14deg); }
+.look2 .seg:not(.seg-scroll) .seg-b::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(-14deg); background: var(--paper); transition: background-color 0.18s; }
+.look2 .seg:not(.seg-scroll) .seg-b + .seg-b::before { border-left: 1px solid var(--line); }
+.look2 .seg:not(.seg-scroll) .seg-b[aria-checked="true"]::before { background: var(--ink); border-color: var(--ink); }
+.look2 .seg:not(.seg-scroll) .seg-b:not([aria-checked="true"]):active::before { background: var(--press); }
+/* body parts: plain words that scroll, the chosen one in its own colour */
+html.big-text.look2 .seg:not(.seg-scroll), html.big-text.look2 .seg:not(.seg-scroll) .seg-b, html.big-text.look2 .seg:not(.seg-scroll) .seg-b::before { transform: none; } /* large text makes it tall, and a tall slant sticks out past the screen */
+.look2 .seg-scroll { border: 0; gap: 0.25rem; margin-inline: -16px; padding-inline: 16px; width: auto; -webkit-mask: linear-gradient(90deg, transparent, #000 16px calc(100% - 28px), transparent); mask: linear-gradient(90deg, transparent, #000 16px calc(100% - 28px), transparent); }
+.look2 .seg-scroll .seg-b { position: relative; isolation: isolate; border: 0; background: none; color: var(--ink-soft); padding-inline: 0.75rem; }
+.look2 .seg-scroll .seg-b::before { content: ''; position: absolute; inset: 4px 0; z-index: -1; transform: skewX(-14deg); background: transparent; transition: background-color 0.18s; }
+.look2 .seg-scroll .seg-b[aria-checked="true"] { background: none; color: var(--bg); }
+.look2 .seg-scroll .seg-b[aria-checked="true"]::before { background: var(--ink); }
+.look2 .seg-scroll .seg-b[data-g][aria-checked="true"] { background: none; color: var(--on-g); }
+.look2 .seg-scroll .seg-b[data-g][aria-checked="true"]::before { background: var(--g); }
+
+/* an on/off setting is a switch */
+.look2 .set-opt input[type="checkbox"], .look2 #set-cal, .look2 #set-strava-auto, .look2 #set-claude-ask, .look2 #lang-ex { -webkit-appearance: none; appearance: none; flex: none; position: relative; width: 3rem; height: 1.625rem; margin: 0 5px; border: 2px solid var(--ctl); border-radius: 0; background: var(--paper); transform: skewX(-14deg); cursor: pointer; transition: background-color 0.18s, border-color 0.18s; }
+.look2 .set-opt input[type="checkbox"]::before, .look2 #set-cal::before, .look2 #set-strava-auto::before, .look2 #set-claude-ask::before, .look2 #lang-ex::before { content: ''; position: absolute; top: 3px; bottom: 3px; left: 3px; width: 1.125rem; background: var(--ctl); transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.18s; }
+.look2 .set-opt input[type="checkbox"]:checked, .look2 #set-cal:checked, .look2 #set-strava-auto:checked, .look2 #set-claude-ask:checked, .look2 #lang-ex:checked { background: var(--ink); border-color: var(--ink); }
+.look2 .set-opt input[type="checkbox"]:checked::before, .look2 #set-cal:checked::before, .look2 #set-strava-auto:checked::before, .look2 #set-claude-ask:checked::before, .look2 #lang-ex:checked::before { background: var(--pop); transform: translateX(calc(3rem - 1.125rem - 10px)); }
+.look2 .set-opt { align-items: center; grid-template-columns: minmax(0, 1fr) auto; }
+.look2 .set-opt input[type="checkbox"] { grid-column: 2; grid-row: 1; }
+.look2 .set-opt > span { grid-column: 1; grid-row: 1; }
+
+/* Train: today's workout is the poster of the page, in the colours of the picture you share after a workout */
+.look2 #today-card { --ink: #ffffff; --ink-soft: var(--hero-soft); --line: var(--hero-line); --ctl: var(--hero-line); --faint: rgba(255, 255, 255, 0.1); --sh: var(--hero-sh); --hover: rgba(255, 255, 255, 0.12); --press: rgba(255, 255, 255, 0.2);
+  position: relative; isolation: isolate; gap: 0.625rem; padding: 1.25rem 1.125rem 0.875rem; border-left: 0; color: var(--ink); background: var(--hero); }
+.look2 #today-card::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(104deg, transparent calc(100% - 150px), rgba(255, 255, 255, 0.07) 0 calc(100% - 124px), transparent 0 calc(100% - 110px), rgba(255, 255, 255, 0.07) 0 calc(100% - 66px), transparent 0 calc(100% - 52px), var(--stripe, rgba(255, 138, 101, 0.55)) 0 calc(100% - 40px), transparent 0); }
+.look2 #today-card[data-k] { --stripe: color-mix(in srgb, var(--g) 62%, #ffffff); } /* the colour of the kind of day, as in the week below */
+:root[data-theme="dark"].look2 #today-card[data-k] { --stripe: color-mix(in srgb, var(--g) 62%, var(--hero)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]).look2 #today-card[data-k] { --stripe: color-mix(in srgb, var(--g) 62%, var(--hero)); } }
+.look2 #today-card .t-head { color: #ffffff; font-size: 2.5rem; letter-spacing: 0.02em; overflow-wrap: anywhere; }
+.look2 #today-card .lab { color: var(--hero-soft); }
+.look2 #today-card .skew:not(.pop) { background: var(--o-paper); border-color: var(--o-paper); color: var(--o-ink); }
+.look2 #today-card .skew.big { min-height: 60px; }
+.look2 #today-card .today-acts { flex-direction: column; flex-wrap: nowrap; gap: 0.25rem; margin-top: 0.25rem; padding-inline: 6px; }
+.look2 #today-card .today-acts .skew { flex: none; width: 100%; }
+.look2 #today-card .today-swap { align-self: center; padding-inline: 0.75rem; color: #ffffff; text-decoration-color: rgba(255, 255, 255, 0.5); }
+@media (min-width: 40rem) { .look2 #today-card .today-acts { align-items: flex-start; } .look2 #today-card .today-acts .skew { max-width: 26rem; } .look2 #today-card .today-swap { align-self: flex-start; margin-left: -0.375rem; } }
+.look2 #today-card .today-grid { padding-inline: 6px; gap: 0.625rem 0.75rem; }
+.look2 #today-card > .swap { order: 2; }
+.look2 #today-card > .catchup { order: 3; }
+/* what opens inside it is a page of its own colours again */
+.look2 #today-card .swap, .look2 #today-card .catchup { --ink: var(--o-ink); --ink-soft: var(--o-ink-soft); --line: var(--o-line); --ctl: var(--o-ctl); --faint: var(--o-faint); --hover: color-mix(in srgb, var(--o-ink) 8%, transparent); --press: color-mix(in srgb, var(--o-ink) 16%, transparent);
+  color: var(--ink); background: var(--o-paper); border-top: 0; margin: 0.375rem -0.375rem 0.25rem; padding: 0.875rem 0.875rem 0.375rem; }
+.look2 #today-card .catchup { padding-bottom: 0.875rem; }
+.look2 #today-card .catchup .skew:not(.pop) { border-color: var(--ctl); }
+.look2 #today-card .swap > :last-child, .look2 #today-card .swap > :last-child .swaprow { border-bottom: 0; }
+
+/* the week: the open day is part of the block, not a box in it */
+.look2 .wk-sheet { margin-top: 0.875rem; padding: 0.875rem 0 0; background: none; border-left: 0; border-top: 1px solid var(--line); }
+.look2 .wk-sheet h3 { font-size: 1.625rem; padding-bottom: 0.25rem; }
+.look2 .wk-sheet .wk-name { font-size: var(--t3); }
+.look2 .easy-card { margin-top: 0.875rem; padding: 0.875rem 0 0; background: none; border-left: 0; border-top: 1px solid var(--line); gap: 0.25rem; }
+.look2 .easy-row { padding: 0.25rem 6px 0; gap: 0.25rem 0.75rem; }
+
+/* Plan: the name of the page is in the top bar already; Edit sits beside the day; sets and reps line up on the right; seven days are one row */
+@media (max-width: 63.99rem) { .look2 #editor .pw-top h2 { display: none; } }
+.look2 .pw-top { gap: 0.25rem 0.75rem; padding-right: 6px; }
+.look2 .pw-top .pw-status { margin-right: auto; }
+.look2 .pw-board, .look2 .pw-spare { border-top: 0; }
+.look2 .pw-rest:last-child { border-bottom: 0; }
+.look2 .pw-ai { border-left: 0; }
+.look2 .pw-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.25rem 0.75rem; padding: 0.875rem 0.375rem 1rem 0.875rem; }
+.look2 .pw-card:last-child { border-bottom: 0; }
+.look2 .pw-card > * { grid-column: 1 / -1; }
+.look2 .pw-card > .pw-chead { grid-column: 1; grid-row: 1; }
+.look2 .pw-card > .pw-acts { grid-column: 2; grid-row: 1; flex-wrap: nowrap; margin: 0; }
+.look2 .pw-card > .pw-acts .skew { padding-inline: 0.625rem; font-size: var(--t1); }
+.look2 .pw-chead { gap: 0 0.625rem; }
+.look2 .pw-ex { gap: 0.25rem; }
+.look2 .pw-ex li:not(.note) { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.look2 .pw-ex li:not(.note) span { flex: 1 1 auto; min-width: 0; font-weight: 500; }
+.look2 .pw-ex li:not(.note) b { flex: 0 0 auto; max-width: 50%; text-align: right; font-size: var(--t2); font-weight: 600; }
+.look2 .pw-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; width: 100%; max-width: 30rem; }
+.look2 .pw-days .pk-chip { min-width: 0; padding: 0; letter-spacing: 0.02em; }
+html.big-text.look2 .pw-days { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.25rem; }
+.look2 .icon.boxed { border-color: transparent; font-size: 1.5rem; }
+.look2 .icon.boxed:hover { background-color: var(--hover); }
+
+/* Progress: a lift on two lines, its change as coloured words */
+.look2 .prow { gap: 0.125rem 0.75rem; padding: 0.625rem 0.25rem 0.625rem 10px; }
+.look2 .prow .p-spark { grid-row: 1; }
+.look2 .prow .p-ch { grid-row: 1; min-width: 0; padding: 0; text-align: right; background: none; }
+.look2 .prow .p-ch-per { display: inline; margin-left: 0.25rem; font-weight: 600; color: var(--ink-soft); opacity: 1; }
+.look2 .prow .p-line { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 0.75rem; font-size: var(--t1); }
+.look2 .prow .p-line > span { white-space: nowrap; }
+.look2 .prow .p-dot { display: none; }
+.look2 .prow .p-e1 { display: inline; font-weight: inherit; }
+.look2 .p-filters { border-bottom: 0; }
+html.big-text.look2 #p-mus-box { overflow-x: auto; }
+html.big-text.look2 .p-tiles { flex-wrap: wrap; }
+html.big-text.look2 .p-tile { flex: 1 1 100%; }
+html.big-text.look2 .seg-b { padding-inline: 0.125rem; letter-spacing: 0; }
+html.big-text.look2 .seg-scroll .seg-b { padding-inline: 0.5rem; }
+.look2 .p-tile { padding-inline: 0.75rem 0.375rem; }
+.look2 .p-log:not([open]) { padding-block: 0.375rem; }
+.look2 .p-sum { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.875rem 0.75rem; }
+.look2 .p-sum:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.look2 .p-st b { white-space: nowrap; }
+.look2 .p-st b small { font-size: var(--t1); }
+.look2 .p-st { position: relative; border-left: 0; padding-left: 0.75rem; }
+.look2 .p-st::before { content: ''; position: absolute; left: 3px; top: 0; bottom: 0; width: 4px; background: var(--line); transform: skewX(-6deg); }
+@media (min-width: 40rem) { .look2 .p-sum:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Food: fuller bars, a card without a frame */
+.look2 .fd-day h2 { flex: 0 1 12rem; min-width: 0; }
+.look2 .fd-bar { height: 14px; margin-inline: 2px; border: 0; background: var(--line); transform: skewX(-14deg); }
+.look2 .fd-card { border: 0; padding: 1rem 0.875rem; }
+.look2 .fd-hits { border: 0; margin-top: 0; box-shadow: 0 6px 20px rgba(16, 20, 43, 0.14); }
+/* tags and portions lean like the buttons; only the frame, so the words stay upright */
+.look2 .fd-chip, .look2 .chip.grp { position: relative; isolation: isolate; border-color: transparent; background: none; }
+.look2 .fd-chip::before, .look2 .chip.grp::before { content: ''; position: absolute; inset: -2px; z-index: -1; transform: skewX(-14deg); border: 2px solid var(--ctl); background: var(--paper); }
+.look2 .chip.grp::before { border-color: var(--g); }
+.look2 .fd-chip-more::before { border-style: dashed; }
+.look2 .fd-chip.mine::before { border-color: var(--ink); }
+.look2 .xl-gh { border-bottom-width: 1px; border-bottom-color: var(--line); }
+.look2 .fd-chip[aria-pressed="true"], .look2 .fd-amt-row .fd-chip[aria-pressed="true"] { background: none; border-color: transparent; color: var(--bg); }
+.look2 .fd-chip[aria-pressed="true"]::before { background: var(--ink); border-color: var(--ink); }
+.look2 .fd-sug, .look2 .xr-card { border-left: 0; }
+.look2 .fd-askcal { border: 0; border-radius: 0; background: var(--blk-b); }
+
+/* More: an icon in front of every row */
+.look2 .more-list .more-row { gap: 0.875rem; }
+.look2 .more-ico { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html.big-text.look2 .more-list .more-row { grid-template-columns: auto auto auto minmax(0, 1fr); }
+html.big-text.look2 .more-list .more-ico { grid-area: 1 / 1; }
+html.big-text.look2 .more-list .more-name { grid-column: 2; }
+html.big-text.look2 .more-list .more-val { grid-area: 2 / 2 / auto / -1; }
+html.big-text.look2 .more-list .p-caret { grid-area: 1 / 4; }
+
+/* the first questions: the numbers are slanted chips, the longer answers square */
+.look2 .wz-opt, .look2 .wz-how { border-radius: 0; }
+.look2 .wz-opts:not(.wide) { padding-inline: 6px; }
+.look2 .wz-opts:not(.wide) .wz-opt { transform: skewX(-14deg); }
+.look2 .wz-opts:not(.wide) .wz-opt > * { transform: skewX(14deg); }
+.look2 .wz-opt[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); box-shadow: none; }
+.look2 .wz-opt[aria-checked="true"] .wz-sub { color: inherit; }
+
+/* a workout: the bars at the bottom end in a hairline; a finished one shows its numbers side by side */
+.look2 .focusbar { border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(16, 20, 43, 0.07); }
+.look2 .fin-t { flex: 1 1 5rem; padding-inline: 0.75rem 0.5rem; }
+.look2 .fin-t b { font-size: clamp(1.25rem, 5.6vw, 2rem); }
+
+/* the workout menus open and close with popMenu in the script; wider steps for pages that slide in */
+.look2 .sb-menu, .look2 .kmenu { animation: none; }
+/* a system high-contrast mode drops background colours, and these are drawn with them */
+@media (forced-colors: active) {
+  .look2 .arrow::before, .look2 #fd-prev::before, .look2 #fd-next::before, .look2 .swaprow .go::before { forced-color-adjust: none; background: ButtonText; }
+  .look2 .set-opt input[type="checkbox"], .look2 #set-cal, .look2 #set-strava-auto, .look2 #set-claude-ask, .look2 #lang-ex { -webkit-appearance: auto; appearance: auto; width: 1.375rem; height: 1.375rem; }
+  .look2 .set-opt input[type="checkbox"]::before, .look2 #set-cal::before, .look2 #set-strava-auto::before, .look2 #set-claude-ask::before, .look2 #lang-ex::before { content: none; }
+  .look2 .seg-b[aria-checked="true"]::before, .look2 .fd-chip[aria-pressed="true"]::before, .look2 .nav-mk { forced-color-adjust: none; background: Highlight; }
+  .look2 .seg-b[aria-checked="true"], .look2 .fd-chip[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; }
+}
 </style>
 
 <a class="skip-link" href="#main" id="skip-link">Skip to content</a>
@@ -1490,6 +1735,7 @@ html[data-theme="dark"] { --sh: #05070f; }
   <div class="savebar" id="savebar" hidden role="status" aria-live="polite"><div class="in"><span id="save-text"></span><button type="button" id="save-retry" hidden>Retry</button></div></div>
   <header class="appbar" id="appbar">
     <div class="in ab-in">
+      <button type="button" class="nav-back" id="nav-back" aria-label="Go back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button type="button" class="mark-btn" id="mark" aria-label="Yes Coach! home"><svg class="mark" viewBox="0 0 52 40" aria-hidden="true"><g transform="translate(8 0) skewX(-14)"><rect x="0" y="12" width="7" height="16" fill="var(--logo-bar)"/><rect x="9" y="2" width="9" height="36" fill="var(--logo-bar)"/><rect x="20" y="12" width="7" height="16" fill="#ff8a65"/><rect x="29" y="2" width="9" height="36" fill="var(--logo-bar)"/></g></svg></button>
       <span class="menu-cur" id="menu-cur" aria-hidden="true"></span>
     </div>
@@ -1958,8 +2204,18 @@ html[data-theme="dark"] { --sh: #05070f; }
       </section>
       <section aria-labelledby="h-look" id="look">
         <h2 id="h-look">Appearance</h2>
-        <p class="note">Auto follows your device. Saved on this device only.</p>
+        <p class="note" id="look-note">Auto follows your device. Saved on this device only.</p>
         <div id="look-row"></div>
+        <div id="look2-pick" class="ver-pick" hidden>
+          <h3 class="lab set-sub">Look</h3>
+          <div id="look2-row"></div>
+          <p class="note">Old brings back the look from before 22 December. The menus stay as they are.</p>
+        </div>
+        <div id="menu-pick" class="ver-pick" hidden>
+          <h3 class="lab set-sub">Menus</h3>
+          <div id="menu-row"></div>
+          <p class="note">Old brings back the menus from before 22 December. Saved on this device only.</p>
+        </div>
       </section>
       <section aria-labelledby="h-lang" id="lang" hidden>
         <h2 id="h-lang">Languages</h2>
@@ -2182,7 +2438,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     det.folding = true;
     foldTo(det, from, to, () => { if (det.folding) { det.folding = false; det.open = false; } });
   });
-  const setOpen = (trigger, panel, on) => { slide(panel, !!on); trigger.setAttribute('aria-expanded', String(!!on)); };
+  const setOpen = (trigger, panel, on) => { if (L2 && panel.id === 'sb-menu') popMenu(panel, !!on); else slide(panel, !!on); trigger.setAttribute('aria-expanded', String(!!on)); };
 
   // A boxed row where exactly one is chosen (chart metric, schedule type, appearance): the same look as the period choice in Progress. Returns the row.
   const radioTabs = (label, options, current, onPick, cls = '') => {
@@ -2207,6 +2463,19 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     el.classList.remove('enter');
     void el.offsetWidth;
     el.classList.add('enter');
+  };
+  // a pop-up menu in a workout: drops in from just above and leaves the same way. It is closed at once (hidden); only its picture fades.
+  const popMenu = (el, open) => {
+    const frames = [{ opacity: 0, transform: 'translateY(-0.375rem)' }, { opacity: 1, transform: 'none' }];
+    if (el.popAnim) el.popAnim.cancel();
+    if (open) { el.hidden = false; if (!calm()) el.popAnim = el.animate(frames, { duration: 160, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }); return; }
+    if (calm() || el.hidden || !el.isConnected) { el.hidden = true; return; }
+    el.style.setProperty('display', getComputedStyle(el).display, 'important');
+    el.style.pointerEvents = 'none';
+    el.hidden = true;
+    const a = el.animate(frames.slice().reverse(), { duration: 120, easing: 'ease-in' });
+    el.popAnim = a;
+    a.onfinish = a.oncancel = () => { el.style.removeProperty('display'); el.style.pointerEvents = ''; if (el.popAnim === a) el.popAnim = null; if (el.gone) el.remove(); };
   };
 
   // The two kinds of button: orange with blue letters confirms (Save, Add, Yes), white with blue letters goes back or keeps things as they are.
@@ -2391,6 +2660,20 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     get: (k) => { try { const v = localStorage.getItem(k); if (v == null) return null; try { return JSON.parse(v); } catch (e) { return v; } } catch (e) { return null; } },
     set: (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
   };
+  // ---- the menus of December 2026: Back works, five tabs, More is a list of pages, one kind of workout menu. M2 is on unless
+  // config.js says newMenu: false (the menus from before come back for everyone), or this device chose Old under More, Appearance
+  // (config.js menuSwitch: false takes that choice away again). Everything new hangs on M2 or on html.menu2, so off is the old app.
+  // newMenu: 'try' turns it round: the old app for everyone, and a device that taps the line under Appearance five times gets the new one and the choice.
+  const MENU_CFG = Object.assign({ newMenu: true, menuSwitch: true }, window.YC_CONFIG || {});
+  const MENU_TRY = MENU_CFG.newMenu === 'try';
+  const MENU_PICK = !!(MENU_CFG.newMenu && MENU_CFG.menuSwitch && (!MENU_TRY || local.get('yc-menu')));
+  const M2 = MENU_TRY ? MENU_PICK && local.get('yc-menu') === 'new' : !!MENU_CFG.newMenu && !(MENU_PICK && local.get('yc-menu') === 'old');
+  document.documentElement.classList.toggle('menu2', M2);
+  // ---- the look of December 2026 (html.look2, the styles at the end of the style block): a blue card for today, slanted shapes everywhere,
+  // icons under More, pages and menus that move the same way. It needs the new menus. Off with newLook: false in config.js, or on this
+  // device under More, Appearance, Look. Everything new hangs on L2 or on html.look2, so off is the look from before.
+  const L2 = M2 && MENU_CFG.newLook !== false && !(MENU_PICK && local.get('yc-look') === 'old');
+  document.documentElement.classList.toggle('look2', L2);
   // a plain deep copy: the store hands out frozen objects, and patches must not share references
   const clone = (o) => (o == null ? o : JSON.parse(JSON.stringify(o)));
   const sessRef = (date) => S.rootRef.collection('sessions').doc(date);
@@ -2647,12 +2930,28 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
 
   // ------------------------------------------------------------------ views
   const VIEWS = ['home', 'train', 'plan', 'exercises', 'progress', 'food', 'feedback', 'settings', 'news'];
+  // one orange mark over the bottom bar that glides to the tab you are on. It counts tabs instead of measuring them, so turning the phone or larger text needs no update.
+  const navMark = () => {
+    const bar = $('#tabs-nav');
+    const tabs = $$('.tab', bar).filter((t) => !t.classList.contains('tab-sub') && !t.hidden && t.id !== 'tab-feedback');
+    const at = tabs.findIndex((t) => t.matches('[aria-current="page"], .in-more'));
+    let m = $('.nav-mk', bar);
+    const first = !m || m.hidden;
+    if (!m) { m = h('i', 'nav-mk'); m.setAttribute('aria-hidden', 'true'); bar.append(m); }
+    m.hidden = at < 0;
+    if (at < 0) return;
+    if (first) m.style.transition = 'none'; // it starts in its place: only a move is shown
+    bar.style.setProperty('--tabs', tabs.length);
+    bar.style.setProperty('--tab', at);
+    if (first) { void m.offsetWidth; m.style.transition = ''; }
+  };
   const setView = (v) => {
     if (S.view !== v) { hideToast(); enter($('#v-' + v), 0, 0); } // switching tabs only fades in: the page must not slide or jump
     S.view = v;
     $$('[data-view]').forEach((b) => { if (b.dataset.view === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     [$('#mark'), $('#mark2')].forEach((m) => { if (v === 'home') m.setAttribute('aria-current', 'page'); else m.removeAttribute('aria-current'); });
-    $('#tab-settings').classList.toggle('in-more', v === 'exercises' || v === 'news');
+    $('#tab-settings').classList.toggle('in-more', v === 'exercises' || v === 'news' || (M2 && v === 'feedback'));
+    if (L2) { navMark(); $('#appbar').classList.toggle('at-train', v === 'train'); }
     VIEWS.forEach((x) => { $('#v-' + x).hidden = x !== v; });
     stopHiddenVideos();
     const cur = $('[data-view][aria-current="page"]');
@@ -2668,15 +2967,18 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (v === 'exercises') renderExercises();
     if (v === 'plan' && S.ready) renderPlan();
     if (v === 'progress') renderProgress();
+    if (v !== 'settings') { S.set = null; S.setFrom = null; }
     if (v === 'settings') { foldSettings(); paintExport(); paintImport(); paintConn(); paintLang(); paintPush(); paintStrava(); if (S.ready) { paintMe(); buildPlateSettings(); } }
     if (v === 'train' && S.ready) renderTrain();
     if (S.ready) paintChrome();
   };
-  $$('[data-view]').forEach((b) => b.addEventListener('click', () => { setView(b.dataset.view); window.scrollTo({ top: 0 }); }));
+  $$('[data-view]').forEach((b) => b.addEventListener('click', () => { if (M2) { NAV.tab(b.dataset.view); return; } setView(b.dataset.view); window.scrollTo({ top: 0 }); }));
   $('#skip-link').addEventListener('click', (e) => { e.preventDefault(); const m = $('#main'); m.tabIndex = -1; m.focus(); });
   [$('#mark'), $('#mark2')].forEach((m) => m.addEventListener('click', () => { setView('home'); window.scrollTo({ top: 0 }); }));
   // ---- Home: the logo, how many people use Yes Coach!, and what changed lately (newest first)
   const CHANGELOG = [
+    ...((M2 || !MENU_TRY) && MENU_CFG.newMenu && MENU_CFG.newLook !== false ? [['22 Dec 2026', "A new look", ["Train opens with today's workout on a blue card, with one big Start button.", "Buttons, filters and switches all have the slanted shape of the logo. Every page under More has an icon.", "Plan shows your seven days on one row, and sets and reps in a column.", "A page slides in when you open it and out when you go back. If your phone is set to less motion, it does not.", "Prefer the old look? More, Appearance, Look."]]] : []),
+    ...((M2 || !MENU_TRY) && MENU_CFG.newMenu ? [['22 Dec 2026', "Back works, and simpler menus", ["Your phone's Back button closes what you opened last, then goes to Train. Only from Train does it leave the app. An open workout stays open.", "Each tab remembers where you were. Tap the tab you are on to go to the top. A reload stays on the same page.", "Five tabs instead of six: Feedback is under More. More is a list now, and shows what is set.", "Show calories is on the Food page, under Daily targets.", "The … menu of an exercise is in three groups. Measure switches between kg, minutes and pin.", "Prefer the old menus? More, Appearance, Menus."]]] : []),
     ['19 Dec 2026', "ChatGPT or Claude", ["Choose the AI you use under More, Connected AI apps: Claude or ChatGPT. The buttons and the connect steps name the AI you chose.", "On Home, Connect your AI asks which one, opens its connector page and copies the address.", "Connected AI apps is in four parts now: your AI, what is connected (the one in use is marked), after a workout, and how to connect another."]],
     ['14 Dec 2026', "Finish without a question", ["When every set is done, Finish ends the workout straight away. If sets are still open, it asks first. Keep going takes you back."]],
     ['14 Dec 2026', "Missed workouts and long breaks", ["If a planned workout was missed, Train offers Move or Skip for it. After a long break, it offers Review schedule."]],
@@ -3920,7 +4222,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const addSwap = (box) => {
     const td = weekModel(mondayOf(today())).byDate[today()];
-    const b = btn('skew small', S.swapOpen ? 'Close' : (td.done.length ? 'Train another workout' : 'Change today\'s workout'));
+    const swapText = S.swapOpen ? 'Close' : (td.done.length ? 'Train another workout' : 'Change today\'s workout');
+    const b = L2 && box.querySelector('#btn-start') ? plainBtn('textbtn today-swap', swapText) : btn('skew small', swapText); // the new look: Start leads, this is the quiet way out
     b.id = 'btn-swap';
     b.setAttribute('aria-expanded', String(!!S.swapOpen));
     b.addEventListener('click', () => { S.swapOpen = !S.swapOpen; renderToday(); });
@@ -5120,11 +5423,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const esc = (ev) => { if (ev.key === 'Escape') { menuOpen(false); exMenuBtn.focus(); } };
     const menuOpen = (open) => {
       if (open === !exMenu.hidden) return;
-      exMenu.hidden = !open;
+      if (open && M2) closeMenus();
+      if (L2) popMenu(exMenu, open); else exMenu.hidden = !open;
+      exMenuShut = open && M2 ? () => menuOpen(false) : null;
       exMenuBtn.setAttribute('aria-expanded', String(open));
       document[open ? 'addEventListener' : 'removeEventListener']('pointerdown', away, true);
       document[open ? 'addEventListener' : 'removeEventListener']('keydown', esc, true);
-      if (open && !calm()) exMenu.animate([{ opacity: 0, transform: 'translateY(-0.375rem)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+      if (M2 && open) { const f = $('[role="menuitem"]:not([hidden]):not(:disabled)', exMenu); if (f) f.focus({ preventScroll: true }); }
+      if (open && !L2 && !calm()) exMenu.animate([{ opacity: 0, transform: 'translateY(-0.375rem)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
     };
     const exMenuBtn = plainBtn('icon boxed ex-menu-btn', '…', 'More for ' + ex.name, () => menuOpen(exMenu.hidden));
     exMenuBtn.setAttribute('aria-expanded', 'false');
@@ -5268,7 +5574,39 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const lbr = libOfEx(item.ex);
     const pinOk = unit === 'stack' || (measureOf(ex) === 'kg:total' && !isBarbell(item.ex) && (!lbr || /machine|cable|pec deck|leg press|smith/i.test(lbr.equipment || '')));
     const [pinBtn, pinBox] = pinOk ? measureSwitch(unit === 'stack' ? 'kg:total' : 'stack:', unit === 'stack' ? (lbsOn() ? 'Use lb instead' : 'Use kg instead') : 'Use pin instead', 'ex-pin') : [null, null];
-    const menuTop = [fill, stepBtn, sugOff, msBtn, pinBtn].filter(Boolean);
+    // Measure: one item that names the current measure and offers the others, in place of a "switch to" item for each
+    let meBtn = null;
+    let meBox = null;
+    if (M2) {
+      const short = { min: 'Minutes', stack: 'Pin', kg: KG(), assist: 'Assistance', bw: 'Bodyweight' };
+      const alts = [unit === 'min' ? 'kg:total' : 'min:'].concat(pinOk ? [unit === 'stack' ? 'kg:total' : 'stack:'] : []);
+      meBtn = plainBtn('pw-mi ex-measure', '');
+      miText(meBtn, 'Measure', short[unit] || KG());
+      meBox = h('div', 'confirm ex-measure-box ex-ms');
+      meBox.hidden = true;
+      const shut = () => { meBox.hidden = true; exMenuBtn.focus(); };
+      const to = (v) => () => { applyMeasure(item.ex, v).then(() => { renderItems(); paintSession(); }).catch(() => showToast('Not saved. Check your connection.', null)); };
+      meBtn.addEventListener('click', () => {
+        menuOpen(false);
+        const doc = S.sessions[SID()];
+        if (doc && Object.values(doc.sets || {}).some((st) => st && st.ex === item.ex && !st.removed && isDone(st))) { showToast('Untick today\'s sets of ' + ex.name + ' first.', null); return; }
+        const name = (v) => short[v.split(':')[0]];
+        confirmBox({
+          label: 'Confirm measure change',
+          text: 'How do you want to measure ' + ex.name + '?',
+          yes: name(alts[0]), onYes: to(alts[0]), keep: 'Keep', onKeep: shut,
+          alt: alts[1] ? { label: name(alts[1]), onClick: to(alts[1]) } : null,
+        }, meBox);
+        meBox.go.classList.remove('pop'); // two equal choices, so neither is orange; Keep comes last, as a link
+        const keep = $('.confirm-keep', meBox);
+        keep.className = 'textbtn confirm-keep';
+        keep.parentNode.append(keep);
+        keep.parentNode.before(h('p', 'note', 'This changes every workout. Logged sets keep their numbers and Progress starts a new trend.'));
+        slide(meBox, true);
+        meBox.go.focus();
+      });
+    }
+    const menuTop = (M2 ? [fill, stepBtn, sugOff, meBtn] : [fill, stepBtn, sugOff, msBtn, pinBtn]).filter(Boolean);
     // one tap to log the reverse-grip version of this exercise right below it
     const rid = reverseOf(item.ex);
     if (rid && !sessionItems().some((i) => i.ex === rid)) {
@@ -5296,7 +5634,18 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     }
     // rarely used, or they change data for every workout: all in the card's one "…" menu, above Move and Remove
     exMenu.prepend(...menuTop);
-    rpk.after(...[msBox, pinBox].filter(Boolean));
+    if (M2) {
+      // three groups: fill in, how this exercise is counted, move or remove
+      const all = [...exMenu.children];
+      const mid = [stepBtn, sugOff, meBtn];
+      const last3 = all.filter((b) => b.matches('.ex-up, .ex-down, .ex-x'));
+      const groups = [all.filter((b) => !mid.includes(b) && !last3.includes(b)), mid, last3].filter((g) => g.length).map((g) => { const d = h('div', 'mi-grp'); d.setAttribute('role', 'group'); g.forEach((b) => b.setAttribute('role', 'menuitem')); d.append(...g); return d; });
+      exMenu.replaceChildren(...groups);
+      exMenu.setAttribute('role', 'menu');
+      exMenu.setAttribute('aria-label', ex.name);
+      exMenuBtn.setAttribute('aria-haspopup', 'menu');
+    }
+    rpk.after(...(M2 ? [meBox] : [msBox, pinBox]).filter(Boolean));
     wrap.append(acts, notePick);
     if (plBox) wrap.append(plBox);
     const nb = buildNote(item.ex, ex.name, false);
@@ -5495,8 +5844,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
 
   // ---- set type menu (a deliberate second tap, so a stray touch cannot turn a set into a warm-up)
   let openMenu = null;
+  let exMenuShut = null; // closes the exercise menu that is open
   const closeMenus = () => {
-    if (openMenu) { openMenu.el.remove(); openMenu.btn.setAttribute('aria-expanded', 'false'); openMenu = null; }
+    if (exMenuShut) exMenuShut();
+    if (openMenu) { if (L2 && !calm()) { openMenu.el.gone = true; openMenu.el.setAttribute('aria-hidden', 'true'); popMenu(openMenu.el, false); } else openMenu.el.remove(); openMenu.btn.setAttribute('aria-expanded', 'false'); openMenu = null; }
     const m = $('#sb-menu');
     if (m && !m.hidden) setOpen($('#sb-more'), m, false);
   };
@@ -5517,6 +5868,23 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     }
     paintSession();
   };
+  // a menu item that also says what is set now: "Weight step  2.5 kg"
+  const miText = (b, label, val) => {
+    const key = label + '|' + val;
+    if (b.miKey === key) return;
+    b.miKey = key;
+    b.replaceChildren(h('span', '', label), ' ', h('span', 'mi-val', val));
+  };
+  // arrow keys, Home and End move through any of the workout menus
+  if (M2) document.addEventListener('keydown', (ev) => {
+    const m = ev.target && ev.target.closest ? ev.target.closest('[role="menu"]') : null;
+    if (!m || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(ev.key)) return;
+    ev.preventDefault();
+    const its = $$('[role^="menuitem"]', m).filter((b) => !b.disabled && b.getClientRects().length);
+    const at = its.indexOf(ev.target);
+    const to = ev.key === 'Home' ? 0 : ev.key === 'End' ? its.length - 1 : (at + (ev.key === 'ArrowDown' ? 1 : -1) + its.length) % its.length;
+    if (its[to]) its[to].focus();
+  });
   const openKindMenu = (refs) => {
     const again = openMenu && openMenu.btn === refs.num;
     closeMenus();
@@ -5541,6 +5909,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       m.append(rm);
     }
     refs.row.append(m);
+    if (L2) popMenu(m, true);
     refs.num.setAttribute('aria-expanded', 'true');
     openMenu = { el: m, btn: refs.num };
     m.querySelector('[aria-checked="true"]').focus();
@@ -6032,9 +6401,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         if (sStep) sStep.hidden = !pg;
         if (pg) {
           const sb = sStep;
-          if (sb) { const ex = S.exercises[it.item.ex] || {}; const info = incInfo(it.item.ex); const inc = info.inc; const sf = it.el.querySelector('.ex-step-from'); if (sf) sf.hidden = info.from !== 'log'; sb.textContent = 'Step ' + num(inc) + (unitWord(ex) ? ' ' + unitWord(ex) : ''); const si = it.el.querySelector('.ex-stepbox input'); if (si && document.activeElement !== si) si.value = ex.inc != null ? wS(ex.inc, ex.unit) : ''; if (si) si.placeholder = num(inc); }
+          if (sb) { const ex = S.exercises[it.item.ex] || {}; const info = incInfo(it.item.ex); const inc = info.inc; const sf = it.el.querySelector('.ex-step-from'); if (sf) sf.hidden = info.from !== 'log'; const sv = num(inc) + (unitWord(ex) ? ' ' + unitWord(ex) : ''); if (M2) miText(sb, 'Weight step', sv); else sb.textContent = 'Step ' + sv; const si = it.el.querySelector('.ex-stepbox input'); if (si && document.activeElement !== si) si.value = ex.inc != null ? wS(ex.inc, ex.unit) : ''; if (si) si.placeholder = num(inc); }
           fillWhy(sugRow.firstChild, off ? 'Showing last time’s numbers.' : pg.reason);
-          if (sOff) sOff.textContent = off ? 'Turn suggestion on' : 'Turn suggestion off';
+          if (sOff && M2) miText(sOff, 'Suggestion', off ? 'Off' : 'On');
+          else if (sOff) sOff.textContent = off ? 'Turn suggestion on' : 'Turn suggestion off';
         }
       }
       if (it.fill && it.last) {
@@ -6755,7 +7125,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       b.dataset.g = r.group;
       b.setAttribute('aria-expanded', String(open));
       const line = h('span', 'p-line');
-      line.append('Latest ', h('b', '', r.latestLabel), ' · ' + plural(r.sessions, 'workout'));
+      if (L2) {
+        const part = (...x) => { const e = h('span'); e.append(...x); return e; };
+        line.append(part('Latest ', h('b', '', r.latestLabel)), h('i', 'p-dot', ' · '), part(plural(r.sessions, 'workout')));
+      } else line.append('Latest ', h('b', '', r.latestLabel), ' · ' + plural(r.sessions, 'workout'));
       const nm = h('span', 'p-name', r.exercise);
       if (r.pr) { const pb = h('span', 'p-pr', 'PR'); pb.title = 'Personal record'; nm.append(' ', pb); }
       if (r.e1rm != null) line.append(h('span', 'p-e1', 'e1RM ' + num(Math.round(r.e1rm * 10) / 10) + ' ' + KG()));
@@ -7610,6 +7983,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       nav.append(b);
     });
   };
+  // how many exercises the library shows, for its row under More
+  let xlCount = { sig: null, n: 0 };
+  const exerciseCount = () => { const sig = xlSig(); if (xlCount.sig !== sig) xlCount = { sig, n: xlRows().length }; return xlCount.n; };
   const renderExercises = () => {
     if (S.view !== 'exercises') return;
     const ready = S.ready && S.rootRef;
@@ -8012,7 +8388,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     no.id = 'fd-cal-off';
     const fr = h('div', 'foot-row');
     fr.append(yes, no);
-    box.append(h('b', '', 'Count calories too?'), h('p', 'note', 'Protein, carbs and fat always count. Change it any time in Settings, Food.'), fr);
+    box.append(h('b', '', 'Count calories too?'), h('p', 'note', M2 ? 'Protein, carbs and fat always count. Change it any time under Daily targets.' : 'Protein, carbs and fat always count. Change it any time in Settings, Food.'), fr);
   };
   const renderFood = () => {
     if (S.view !== 'food') return;
@@ -8037,6 +8413,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     paintSuggestion();
   };
   // the day so far: calories (when shown) and protein each get a bar towards their target; carbs and fat share one line
+  const meterWas = {}; // how full each bar was, so what you add is seen going in
   const paintMeter = () => {
     const t = dayTotals(S.fday);
     const tg = targets();
@@ -8056,8 +8433,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         bar.setAttribute('role', 'img');
         bar.setAttribute('aria-label', label + ' ' + Math.round((v / tgt) * 100) + '% of your target');
         const fill = h('i');
-        fill.style.width = Math.min(100, (v / tgt) * 100) + '%';
+        const wide = Math.min(100, (v / tgt) * 100);
+        fill.style.width = wide + '%';
         bar.append(fill);
+        if (L2) { if (meterWas[cls] !== undefined && meterWas[cls] !== wide && !calm()) fill.animate([{ width: meterWas[cls] + '%' }, { width: wide + '%' }], { duration: 350, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }); meterWas[cls] = wide; }
         const say = cls === 'p' ? (v >= tgt ? 'Target reached.' : big(tgt - v) + ' ' + unit + ' left')
           : v >= tgt * 0.9 && v <= tgt * 1.1 ? 'On target.' : v < tgt ? big(tgt - v) + ' ' + unit + ' left' : big(v - tgt) + ' ' + unit + ' above your target';
         row.append(bar, h('span', 'note', say));
@@ -8293,13 +8672,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     $('#fd-add').firstChild.textContent = S.fday === today() ? 'Add to today' : 'Add to ' + isoDow(S.fday) + ' ' + dm(S.fday);
     ['#fd-kcal', '#fd-p', '#fd-c', '#fd-f'].forEach((sel) => { $(sel).value = ''; });
     closeHits();
-    if (!(history.state && history.state.fdCard)) { try { history.pushState({ fdCard: 1 }, ''); } catch (e) { /* sandboxed preview */ } }
+    if (!M2 && !(history.state && history.state.fdCard)) { try { history.pushState({ fdCard: 1 }, ''); } catch (e) { /* sandboxed preview */ } }
     enter($('#fd-form'));
   };
   const hideCard = () => { $('#fd-form').hidden = true; $('#fd-src').hidden = true; $('.fd-find').hidden = false; FD.pick = null; FD.mode = null; FD.mineFrom = null; };
   // closing the card also drops its history entry, so the back button never has to be pressed twice
-  const closeCard = () => { hideCard(); if (history.state && history.state.fdCard) { try { history.back(); } catch (e) { /* sandboxed preview */ } } };
-  window.addEventListener('popstate', () => { if (!$('#fd-form').hidden) hideCard(); });
+  const closeCard = () => { hideCard(); if (!M2 && history.state && history.state.fdCard) { try { history.back(); } catch (e) { /* sandboxed preview */ } } };
+  if (!M2) window.addEventListener('popstate', () => { if (!$('#fd-form').hidden) hideCard(); });
   $('#fd-cancel').addEventListener('click', () => { closeCard(); FD.quiet = true; $('#fd-name').focus(); FD.quiet = false; }); // focus without the recents list: it would move the page under the next tap
   $('#fd-adjust').addEventListener('click', () => { const open = $('#fd-nums').hidden; $('#fd-nums').hidden = !open; $('#fd-adjust').setAttribute('aria-expanded', String(open)); });
   ['#fd-kcal', '#fd-p', '#fd-c', '#fd-f'].forEach((sel) => $(sel).addEventListener('input', () => { paintResult(); FD.rough = false; $$('#fd-rough .fd-chip').forEach((c) => c.setAttribute('aria-pressed', 'false')); }));
@@ -10111,6 +10490,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     $('#v-home .hm-try').hidden = !!(d && d.plan); // the plan is already built
   };
   if (window.YC_WEB) {
+    window.YC_SETTING = openSettingFor;
     window.YC_HOME = closeTrial; // Back to the home page on the sign-in form
     // signed in: the visitor's screen goes; the account's own data decides what shows next
     window.addEventListener('yc-start', () => { if (W && W.trial) { W = null; $('#intro').hidden = true; $('#train-loading').hidden = false; } });
@@ -11204,7 +11584,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const paintEasyCard = (ws) => {
     let card = $('#easy-card');
-    if (!card) { card = h('div', 'pw-ai easy-card'); card.id = 'easy-card'; $('#wk-rows').before(card); }
+    if (!card) { card = h('div', 'pw-ai easy-card'); card.id = 'easy-card'; if (L2) $('#wk-sheet').after(card); else $('#wk-rows').before(card); }
     card.replaceChildren();
     const e = easyWeek();
     const now = e && e.from <= today() && e.to >= today();
@@ -11221,7 +11601,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const rule = h('p', 'note', 'For 7 days: the same weights, half the sets, and stop with 3 to 4 reps left. Your body catches up, and the next weights are worked out from the weeks before.');
     rule.hidden = !S.easyRule;
     const row = h('div', 'foot-row');
-    const go = btn('skew pop small', 'Start easier week');
+    const go = btn(L2 ? 'skew small' : 'skew pop small', 'Start easier week'); // an offer, not the next step: Start stays the one orange button on Train
     go.id = 'easy-start';
     go.addEventListener('click', () => { saveRoot({ easy: { from: today(), to: addDays(today(), 6) } }).then(() => { showToast('Easier week on until ' + dm(addDays(today(), 6)) + '.', null); renderTrain(); }).catch(() => showToast('Not saved. Check your connection.', null)); });
     const no = backBtn('Not now', () => { saveRoot({ easy_skip: today() }).then(renderTrain).catch(() => {}); });
@@ -11229,7 +11609,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const how = plainBtn('textbtn', 'How it works', null, () => { S.easyRule = !S.easyRule; rule.hidden = !S.easyRule; how.setAttribute('aria-expanded', String(!rule.hidden)); });
     how.setAttribute('aria-expanded', String(!rule.hidden));
     row.append(go, no, how);
-    card.append(row, h('p', 'note', 'Not now hides this for 2 weeks.'), rule);
+    const hides = h('p', 'note', 'Not now hides this for 2 weeks.');
+    if (L2) { row.classList.add('easy-row'); hides.hidden = rule.hidden; how.addEventListener('click', () => { hides.hidden = rule.hidden; }); }
+    card.append(row, hides, rule);
   };
   // the tappable day button shared by the week strip and the month grid
   const dayBlock = (d, { done, planned, open }, cls, extra) => {
@@ -12005,7 +12387,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     head.append(ai);
     box.append(head);
     const pcs = planCheckStatus();
-    if (pcs) box.append(pcs);
+    if (pcs) { if (L2) ai.before(pcs); else box.append(pcs); }
     if (S.planAi) {
       const p = h('div', 'pw-ai');
       p.append(h('p', '', 'Your AI gets your plan, progress and notes, and answers with a plan you check before anything changes.'));
@@ -12227,7 +12609,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const d = ED.doc;
     d.items = d.items || [];
     ED.status = h('div', 'ed-status', '');
-    box.append(barHead('Edit day', '‹ Plan', () => { saveTemplate(true); S.editing = 'list'; renderEditor(); window.scrollTo({ top: 0 }); }), ED.status);
+    if (!M2) box.append(barHead('Edit day', '‹ Plan', () => { saveTemplate(true); S.editing = 'list'; renderEditor(); window.scrollTo({ top: 0 }); }));
+    box.append(ED.status);
     const nm = edInput('ed-name', d.name);
     nm.classList.add('pw-title');
     nm.setAttribute('aria-label', 'Name of this day');
@@ -12487,6 +12870,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
 
   // Settings: every section folds; all start closed, so the list of sections is the first thing you see
   function foldSettings() {
+    if (M2) { buildPages(); paintPages(); return; }
     $$('#v-settings .set-wrap > section').forEach((sec) => {
       if (sec.classList.contains('fold')) return;
       const h2 = sec.querySelector(':scope > h2');
@@ -12555,9 +12939,132 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (lab) { lab.style.order = String(gi * 100); lab.hidden = !any || gi === 0; }
     });
   }
-  new MutationObserver(() => { if (!$('#v-settings').hidden) foldSettings(); }).observe($('#v-settings .set-wrap'), { childList: true });
+  new MutationObserver(() => { if (!$('#v-settings').hidden) foldSettings(); }).observe($('#v-settings .set-wrap'), M2 ? { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-checked'] } : { childList: true });
+  // ---- More in the new menus: a list of rows that say what is set now; each opens a page of its own (S.set), with the way back in the top bar.
+  // A page is one or two of the Settings sections; the rest of the app keeps finding its fields by id.
+  const PAGES = {
+    account: { label: 'Account', secs: ['h-acct'] },
+    logging: { label: 'Logging', secs: ['h-pref'], val: () => KG() },
+    me: { label: 'About you', secs: ['h-me'] },
+    lang: { label: 'Languages', secs: ['h-lang'], val: () => { const I = window.YC_I18N; const l = I && I.langs.find((x) => x.code === I.current()); return l ? l.name : ''; } },
+    look: { label: 'Appearance', secs: ['h-look'], val: () => (THEMES.find((x) => x[0] === themeNow()) || ['', ''])[1] },
+    apps: { label: () => ($('#strava-sec').hidden ? 'Connected AI apps' : 'Connected apps'), secs: ['h-conn', 'h-strava'], val: () => [...new Set(CONN.apps.map((g) => g.client && g.client.name).filter(Boolean))].join(', ') },
+    import: { label: 'Import', secs: ['h-imp'] },
+    backup: { label: 'Export and backup', secs: ['h-ex', 'h-bk'] },
+    exercises: { label: 'Exercises', view: 'exercises', val: () => (S.ready ? String(exerciseCount()) : '') },
+    feedback: { label: 'Feedback', view: 'feedback' },
+    news: { label: "What's new", view: 'news' },
+    privacy: { label: 'Privacy', href: 'privacy.html' },
+  };
+  const PAGE_LIST = [['', ['account']], ['Training', ['exercises', 'logging']], ['You', ['me', 'lang', 'look']], ['Your data', ['apps', 'import', 'backup']], ['Help', ['feedback', 'news', 'privacy']]];
+  // one icon per row in the line style of the bottom bar (24 x 24, stroke 2)
+  const PAGE_ICON = {
+    account: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/>',
+    exercises: '<path d="M5 18V6a2 2 0 012-2h12v17H7.5A2.5 2.5 0 015 18.5a2.5 2.5 0 012.5-2.5H19"/>',
+    logging: '<path d="M9 5H5v16h14V5h-4"/><path d="M9 3h6v4H9zM8.5 14l2.5 2.5 4.5-5"/>',
+    me: '<rect x="3" y="5" width="18" height="14"/><circle cx="8.5" cy="10.5" r="1.75"/><path d="M5.75 15.5c.5-1.75 5-1.75 5.5 0M14.5 10H18M14.5 14H18"/>',
+    lang: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3.5 3.5 14.5 0 18M12 3c-3.5 3.5-3.5 14.5 0 18"/>',
+    look: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 010 18z" fill="currentColor"/>',
+    apps: '<path d="M9 15l6-6M10.5 6.5l2-2a4.25 4.25 0 016 6l-2 2M13.5 17.5l-2 2a4.25 4.25 0 01-6-6l2-2"/>',
+    import: '<path d="M12 3v11M7.5 10l4.5 4.5 4.5-4.5M4 16v4h16v-4"/>',
+    backup: '<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M4 16v4h16v-4"/>',
+    feedback: '<path d="M4 4h16v12H9l-5 4z"/><path d="M12 7.5v5M9.5 10h5"/>',
+    news: '<path d="M4 4h13v16H6a2 2 0 01-2-2zM17 9h3v9a2 2 0 01-2 2h-1M7.5 8.5h6M7.5 12h6M7.5 15.5h3.5"/>',
+    privacy: '<rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+  };
+  const pageIcon = (id) => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('class', 'more-ico');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = PAGE_ICON[id] || '';
+    return svg;
+  };
+  const pageLabel = (id) => { const l = PAGES[id] && PAGES[id].label; return typeof l === 'function' ? l() : l || ''; };
+  const pageSecs = (id) => (PAGES[id].secs || []).map((x) => document.getElementById(x)).filter(Boolean).map((x) => x.closest('section'));
+  function buildPages() {
+    if ($('#more-list')) return;
+    const list = h('div', 'more-list');
+    list.id = 'more-list';
+    PAGE_LIST.forEach(([name, ids], gi) => {
+      if (name) { const l = h('p', 'lab more-grp', name); l.dataset.g = String(gi); list.append(l); }
+      ids.forEach((id) => {
+        const d = PAGES[id];
+        const b = h(d.href ? 'a' : 'button', 'more-row blk-row');
+        b.id = 'more-' + id;
+        b.dataset.g = String(gi);
+        b.dataset.tone = gi % 2 ? 'b' : 'a';
+        if (d.href) b.href = d.href; else b.type = 'button';
+        if (L2) b.append(pageIcon(id));
+        b.append(h('span', 'more-name', ''));
+        if (id === 'feedback') { const i = h('i', 'nav-dot'); i.setAttribute('aria-hidden', 'true'); b.append(i); }
+        const c = h('span', 'p-caret');
+        c.setAttribute('aria-hidden', 'true');
+        b.append(h('span', 'more-val', ''), c);
+        if (!d.href) b.addEventListener('click', () => openPage(id));
+        list.append(b);
+      });
+    });
+    $('#v-settings .set-wrap').prepend(list);
+  }
+  // what a row shows is compared with what it last got, not with the screen: the screen may be translated
+  const rowText = (el, t) => { if (el.was !== t) { el.was = t; el.textContent = t; } };
+  const setHidden = (el, on) => { if (el.hidden !== on) el.hidden = on; };
+  function paintPages() {
+    const list = $('#more-list');
+    if (!list) return;
+    const any = {};
+    Object.keys(PAGES).forEach((id) => {
+      const d = PAGES[id];
+      const row = $('#more-' + id);
+      const off = d.secs ? !pageSecs(id).some((x) => !x.hidden) : id === 'feedback' ? $('#tab-feedback').hidden : false;
+      setHidden(row, off);
+      if (!off) any[row.dataset.g] = true;
+      rowText($('.more-name', row), pageLabel(id));
+      rowText($('.more-val', row), d.val ? d.val() : '');
+    });
+    $$('.more-grp', list).forEach((l) => setHidden(l, !any[l.dataset.g]));
+    setHidden(list, !!S.set);
+    const on = S.set && PAGES[S.set] ? pageSecs(S.set).filter((x) => !x.hidden) : [];
+    $$('#v-settings .set-wrap > section').forEach((x) => {
+      x.classList.toggle('on', on.includes(x));
+      x.classList.toggle('solo', on.length === 1 && on[0] === x);
+      x.classList.toggle('last', on[on.length - 1] === x);
+    });
+  }
+  // from: the page a jump came from ("Add your weight" on Food), so Back returns there and not to the list
+  function openPage(id, from) {
+    const d = PAGES[id];
+    if (d.view) { setView(d.view); window.scrollTo({ top: 0 }); return; }
+    const back = from && from !== 'settings' ? from : null;
+    if (S.view !== 'settings') setView('settings');
+    S.set = id;
+    S.setFrom = back;
+    paintPages();
+    enter($('#v-settings'), 16, 0);
+    window.scrollTo({ top: 0 });
+    $('#page-h1').tabIndex = -1;
+    $('#page-h1').focus({ preventScroll: true });
+  }
+  if (L2) { const logo = $('.brand svg').cloneNode(true); logo.setAttribute('class', 'ab-logo'); logo.setAttribute('aria-hidden', 'true'); logo.removeAttribute('role'); logo.removeAttribute('aria-label'); $('#mark').append(logo); }
+  if (M2) {
+    const dot = h('i', 'nav-dot');
+    dot.setAttribute('aria-hidden', 'true');
+    $('#tab-settings').append(dot);
+    $('#sb-back').firstChild.replaceWith($('#nav-back svg').cloneNode(true)); // one arrow for every way back
+    new MutationObserver(paintPages).observe($('#tab-feedback'), { attributes: true, attributeFilter: ['hidden'] });
+  }
   // open the section that holds an element (a jump from elsewhere in the app) and bring it into view
   function openSettingFor(el, block) {
+    if (M2) {
+      buildPages();
+      const sec = el && el.closest('section');
+      const id = Object.keys(PAGES).find((k) => PAGES[k].secs && sec && pageSecs(k).includes(sec));
+      if (!id) { setView('settings'); return; }
+      openPage(id, S.view === 'settings' ? S.setFrom : S.view);
+      if (pageSecs(id)[0] !== sec || block !== 'start') requestAnimationFrame(() => el.scrollIntoView({ block: block || 'center' }));
+      return;
+    }
     setView('settings');
     const sec = el && el.closest('section.fold');
     if (sec) { const tog = $('.set-tog', sec); const body = $('.set-body', sec); body.hidden = false; tog.setAttribute('aria-expanded', 'true'); }
@@ -12695,6 +13202,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const paintSettings = () => { paintWunit(); if (S.view === 'settings') paintPush(); if (!pushSynced && window.YC_PUSH) { pushSynced = true; window.YC_PUSH.sync(); } const cb = $('#set-rir'); cb.checked = showRir(); $('#set-prog').checked = progOn(); $('#set-cal').checked = showCal(); if (S.view === 'settings') { paintMe(); if (!$('#set-plates').contains(document.activeElement)) buildPlateSettings(); } };
   $('#set-cal').addEventListener('change', () => { setShowCal($('#set-cal').checked); });
+  if (M2) {
+    const row = $('#set-cal').closest('.settings');
+    row.classList.add('fd-cal');
+    row.querySelector('label').replaceChildren($('#set-cal'), ' ', h('span', '', 'Show calories'));
+    $('#fd-off').before(row);
+  }
   $('#set-claude-ask').addEventListener('change', () => {
     saveSetting('claude_ask', $('#set-claude-ask').checked);
   });
@@ -13121,6 +13634,35 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const paintTheme = () => {
     $('#look-row').replaceChildren(radioTabs('Appearance', THEMES, themeNow(), (k) => { local.set('yc-theme', k === 'auto' ? null : k); applyTheme(k); paintTheme(); }));
   };
+  // the way back to the old menus: the page reloads with the other set, nothing is lost (unsaved sets are kept on the device)
+  const useMenus = (k, page) => {
+    local.set('yc-menu', k);
+    try { history.replaceState(null, '', location.pathname + location.search + '#' + page); } catch (e) { /* sandboxed preview */ }
+    location.reload();
+  };
+  // newMenu: 'try': five taps in a row on the line under Appearance turn the new menus and look on, on this device
+  if (MENU_TRY && MENU_CFG.menuSwitch && !MENU_PICK) {
+    let taps = 0, last = 0;
+    $('#look-note').addEventListener('click', () => {
+      taps = Date.now() - last < 1000 ? taps + 1 : 1;
+      last = Date.now();
+      if (taps === 5) useMenus('new', 'settings/look');
+    });
+  }
+  if (MENU_PICK) {
+    $('#menu-pick').hidden = false;
+    $('#menu-row').replaceChildren(radioTabs('Menus', [['new', 'New'], ['old', 'Old']], M2 ? 'new' : 'old', (k) => {
+      if ((k === 'new') !== M2) useMenus(k, 'settings');
+    }));
+    if (M2 && MENU_CFG.newLook !== false) {
+      $('#look2-pick').hidden = false;
+      $('#look2-row').replaceChildren(radioTabs('Look', [['new', 'New'], ['old', 'Old']], L2 ? 'new' : 'old', (k) => {
+        if ((k === 'new') === L2) return;
+        local.set('yc-look', k === 'old' ? 'old' : null);
+        location.reload(); // the address says #settings/look, so this page comes back
+      }));
+    }
+  }
   // ---- dropdowns: Yes Coach! styled list instead of the browser's own; the native select stays underneath (value, change events, forms)
   const enhanceSelect = (sel) => {
     if (sel._ys || sel.multiple || sel.size > 1 || !sel.parentNode) return;
@@ -13246,6 +13788,211 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const enhanceIn = (root) => { if (root.nodeType !== 1) return; if (root.matches('select')) enhanceSelect(root); else root.querySelectorAll('select').forEach(enhanceSelect); };
   new MutationObserver((muts) => muts.forEach((m) => m.addedNodes.forEach(enhanceIn))).observe(document.body, { childList: true, subtree: true });
   enhanceIn(document.body);
+  // ------------------------------------------------------------------ Back, the top bar's arrow, and where you were
+  // The app says where it is as a path from its first screen, for example train > settings > set:look > o:ask (a question on top), and
+  // the browser's history gets one step per level. So Back always closes the last thing opened: a menu, then a page, then it goes to
+  // Train, and only from Train does it leave the app. Nothing in the app has to report a move: every screen shows and hides with the
+  // hidden attribute or by adding elements, so one observer notices, and sync() brings the history and the top bar in step.
+  const NAV = (() => {
+    let landed = false; // the app started without an account on this device: the landing page is the first screen
+    const guest = () => landed && document.body.classList.contains('signed-out'); // and nobody has signed in since
+    let moving = 0; // our own history.go is on its way; its popstate is not the person's Back
+    let last = 1; // the level of the history step we are on
+    let here = ''; // the page on screen, without menus and questions
+    const pos = {}; // page -> how far it was scrolled
+    let cardY = null; // how far Food was scrolled when the food card opened
+    const press = (el, key) => el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    // what can lie on top of a page, from the bottom up: name, is it open, close it the way its own button does
+    const OVER = [
+      ['fin', () => $('.fin'), () => $('#fin-done').click()],
+      ['card', () => S.view === 'food' && !$('#fd-form').hidden, () => hideCard()],
+      ['date', () => !$('#sbar').hidden && !$('#sb-datebox').hidden, () => { $('#sb-datebox').hidden = true; }],
+      ['menu', () => openMenu || !$('#sb-menu').hidden || $('.ex-menu:not([hidden])'), () => closeMenus()],
+      ['lang', () => S.view === 'home' && !$('#hm-lang-wrap').hidden, () => popLang(false)],
+      ['list', () => $('.ysel-pop'), () => { const b = $('.ysel-btn[aria-expanded="true"]'); if (b) press(b, 'Escape'); }],
+      ['ask', () => $('.ydlg'), (el) => { const b = $('.confirm-keep', el); if (b) b.click(); else el.remove(); }],
+      ['pop', () => $('.tk-pop'), () => press(document, 'Escape')],
+    ];
+    // the questions of the plan builder; null while it is working and there is nothing to go back to
+    const wizard = () => {
+      if (!W) return ['wiz'];
+      if (W.step === 'busy' || W.step === 'saving') return null;
+      const l = ['wiz'];
+      if (W.step === 'done') return l;
+      if (W.imp) l.push('wiz:imp'); else if (!W.adjust) for (let i = 1; i <= W.q; i += 1) l.push('wiz:' + i);
+      if (W.step !== 'start') l.push('wiz:next');
+      return l;
+    };
+    const page = () => {
+      const v = S.view;
+      const out = document.body.classList.contains('signed-out');
+      const intro = v === 'train' && !$('#intro').hidden;
+      if (out) {
+        if (!landed) return null;
+        if (document.body.classList.contains('authing')) return ['home', 'auth'];
+        const w = intro ? wizard() : [];
+        return w && ['home'].concat(w);
+      }
+      if (!S.ready) return null;
+      if (intro && !S.wiz) return wizard(); // the first questions of a new account: there is no Train to go back to yet
+      const p = ['train'];
+      if (S.active && !S.away && S.templates[S.active.tpl]) p.push('session');
+      if (intro) { const w = wizard(); return w && p.concat(W && W.adjust ? ['plan'] : [], w); }
+      if (v === 'train') return p;
+      if (v === 'plan') return p.concat('plan', S.editing && S.editing !== 'list' ? ['edit'] : []);
+      if (v === 'settings' && S.set) return p.concat(S.setFrom ? (S.setFrom === 'train' ? [] : [S.setFrom]) : ['settings'], 'set:' + S.set);
+      if (v === 'exercises' || v === 'news' || v === 'feedback') return p.concat('settings', v);
+      return p.concat(v);
+    };
+    const over = () => OVER.filter((o) => o[1]()).map((o) => 'o:' + o[0]);
+    const path = () => { const p = page(); return p && p.concat(over()); };
+    // the address of a page, so a reload opens it again: #plan/<day>, #settings/look
+    const url = (p) => {
+      const k = p.filter((x) => x.slice(0, 2) !== 'o:');
+      const top = k[k.length - 1];
+      const hash = top === 'edit' ? 'plan/' + encodeURIComponent(S.editing) : top.slice(0, 4) === 'set:' ? 'settings/' + top.slice(4) : VIEWS.includes(top) && top !== 'train' && !(top === 'home' && guest()) ? top : '';
+      return location.pathname + location.search + (hash ? '#' + hash : '');
+    };
+    const put = (how, n, p) => { try { history[how]({ yc: n, p: p.join('/') }, '', url(p)); last = n; return true; } catch (e) { return false; } }; // a sandboxed preview has no history
+    // a page below another one comes in from the right; the way back brings the page above in from the left. Tabs only fade (setView).
+    let shown = null;
+    const isSub = (k) => k === 'edit' || k.slice(0, 4) === 'set:' || k === 'exercises' || k === 'news' || k === 'feedback';
+    const turn = (pg) => {
+      const was = shown;
+      const now = pg.join('/');
+      if (was && was.join('/') === now) return;
+      shown = pg;
+      if (!was) return;
+      const a = was[was.length - 1], b = pg[pg.length - 1];
+      const view = $('#v-' + S.view);
+      if (isSub(b) && pg.length > was.length && now.startsWith(was.join('/') + '/')) enter(view, 40, 0);
+      else if (isSub(a) && pg.length < was.length && was.join('/').startsWith(now + '/')) enter(view, -40, 0);
+    };
+    // a step added before anyone touched the page is one browsers skip on Back, so those wait for the first touch
+    const touched = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
+    const sync = () => {
+      const pg = page();
+      if (!pg) return;
+      here = pg.join('/');
+      if (L2) turn(pg);
+      paintTop(pg);
+      // the food card opens over the day: closed again, the day is where it was, with the total in sight
+      const card = S.view === 'food' && !$('#fd-form').hidden;
+      if (card && cardY === null) cardY = window.scrollY;
+      else if (!card && cardY !== null) { if (S.view === 'food') window.scrollTo({ top: cardY }); cardY = null; }
+      if (moving || location.hash.includes('=')) return; // an email link still waits in the address for the sign-in to read it
+      const p = pg.concat(over());
+      const st = history.state && history.state.yc ? history.state : null;
+      const n = st ? st.yc : 0;
+      const key = p.join('/');
+      if (st && n === p.length && st.p === key) return;
+      if (n > p.length) {
+        moving = setTimeout(() => { moving = 0; }, 700);
+        history.go(p.length - n);
+        return;
+      }
+      if (p.length > Math.max(n, 1) && !touched()) { if (!n) put('replaceState', 1, p); return; }
+      const from = Math.max(n, 1);
+      if (n !== from || st.p !== p.slice(0, from).join('/')) { if (!put('replaceState', from, p.slice(0, from))) return; }
+      for (let i = from + 1; i <= p.length; i += 1) if (!put('pushState', i, p.slice(0, i))) return;
+    };
+    // one level up, the way the app's own buttons do it
+    const leave = (k) => {
+      const o = OVER.find((x) => 'o:' + x[0] === k);
+      if (o) { o[2](o[1]()); return; }
+      if (k === 'auth') $('#au-back').click();
+      else if (k === 'wiz:next') wizStep('start');
+      else if (k === 'wiz:imp') { W.imp = false; if (!W.src) W.src = 'none'; W.file = null; W.rows = null; renderWizard(true); }
+      else if (k.slice(0, 4) === 'wiz:') { W.q -= 1; renderWizard(true); }
+      else if (k === 'wiz') { if (W && W.trial) closeTrial(); else { const adj = W && W.adjust; closeWizard(); if (adj) goPlan('list'); } }
+      else if (k === 'session') $('#sb-back').click();
+      else if (k === 'edit') { saveTemplate(true); S.editing = 'list'; renderEditor(); }
+      else if (k.slice(0, 4) === 'set:') { const id = S.set, from = S.setFrom; S.set = null; S.setFrom = null; if (from) setView(from); else { paintPages(); $('#more-' + id).focus({ preventScroll: true }); } }
+      else if (k === 'exercises' || k === 'news' || k === 'feedback') { setView('settings'); $('#more-' + k).focus({ preventScroll: true }); }
+      else setView('train');
+    };
+    // back to where the page was; content that is still being drawn gets half a second to reach that height
+    let still = 0;
+    const restore = () => {
+      const p = page();
+      if (!p) return;
+      here = p.join('/');
+      const y = pos[here] || 0;
+      const id = still += 1;
+      const until = Date.now() + 500;
+      const go = () => { if (id !== still) return; window.scrollTo({ top: y }); if (Math.abs(window.scrollY - y) > 1 && Date.now() < until) requestAnimationFrame(go); };
+      go();
+    };
+    const up = (steps) => {
+      const was = here;
+      for (let i = 0; i < steps; i += 1) { const p = path(); if (!p || p.length < 2) break; leave(p[p.length - 1]); }
+      const p = page();
+      if (p && p.join('/') !== was) restore();
+      sync();
+    };
+    // a page named in the address, or in a step the person goes forward to
+    const open = (name) => {
+      const [v, sub] = String(name || '').split('/');
+      if (!VIEWS.includes(v)) { if (S.view !== 'train') setView('train'); return; }
+      if (v === 'settings' && PAGES[sub] && PAGES[sub].secs) { buildPages(); openPage(sub); return; }
+      if (v === 'plan') { let id = sub; try { id = decodeURIComponent(sub || ''); } catch (e) { id = ''; } S.editing = id || 'list'; }
+      setView(v);
+    };
+    const onPop = () => {
+      if (moving) { clearTimeout(moving); moving = 0; last = (history.state && history.state.yc) || last; sync(); return; }
+      const p = path();
+      if (!p) return;
+      const n = (history.state && history.state.yc) || 0;
+      if (!n) { // an address typed by hand, or the sign-in clearing its token from the address. That step may be a new one or may have replaced ours, so it gets the level of the page it shows and nothing is stepped back over
+        if (!guest()) open(location.hash.slice(1));
+        const q = path();
+        if (q) put('replaceState', q.length, q);
+        sync();
+        return;
+      }
+      last = n;
+      if (n < p.length) { up(p.length - n); return; }
+      if (n > p.length && !guest()) { if (location.hash.length > 1) open(location.hash.slice(1)); else if (S.active && S.away) resumeSession(); restore(); }
+      sync();
+    };
+    // the top bar: the logo and the page's name on a tab, an arrow and the name on a page below one
+    let topKey = '';
+    const paintTop = (p) => {
+      const k = p[p.length - 1];
+      const sub = isSub(k);
+      const title = k === 'edit' ? 'Edit day' : k.slice(0, 4) === 'set:' ? pageLabel(k.slice(4)) : k === 'news' ? "What's new" : k === 'exercises' ? 'Exercises' : k === 'feedback' ? 'Feedback' : '';
+      const key = here + '|' + title;
+      if (key === topKey) return;
+      topKey = key;
+      $('#appbar').classList.toggle('sub', sub);
+      $('#nav-back').hidden = !sub;
+      if (sub) { $('#menu-cur').textContent = title; $('#page-h1').textContent = title; } else if (S.view === 'plan' || S.view === 'settings') { const t = S.view === 'plan' ? 'Plan' : 'More'; $('#menu-cur').textContent = t; $('#page-h1').textContent = t; }
+    };
+    // a tab: the page as you left it; the tab you are on goes to its top (from a page below it: to the tab's own page)
+    const tab = (v) => {
+      const same = v === S.view;
+      const more = v === 'settings' && (S.set || ['exercises', 'news', 'feedback'].includes(S.view));
+      if (more) { S.set = null; S.setFrom = null; }
+      if (v === 'plan' && same && S.editing && S.editing !== 'list') { saveTemplate(true); S.editing = 'list'; }
+      setView(v);
+      if (!same || more) { if (['exercises', 'news', 'feedback'].includes(v)) window.scrollTo({ top: 0 }); else restore(); } else { still += 1; window.scrollTo({ top: 0 }); }
+    };
+    const start = (isVisitor) => {
+      landed = isVisitor;
+      try { history.scrollRestoration = 'manual'; } catch (e) { /* the browser's own, then */ }
+      last = (history.state && history.state.yc) || 1;
+      window.addEventListener('popstate', onPop);
+      window.addEventListener('scroll', () => { if (here) pos[here] = window.scrollY; }, { passive: true });
+      window.addEventListener('touchstart', () => { still += 1; }, { passive: true });
+      window.addEventListener('wheel', () => { still += 1; }, { passive: true });
+      new MutationObserver(sync).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
+      ['click', 'keyup'].forEach((t) => document.addEventListener(t, sync));
+      $('#nav-back').addEventListener('click', () => up(1));
+      $('#sb-back').addEventListener('click', restore);
+      sync();
+    };
+    return { tab, start, open };
+  })();
   const boot = async () => {
     applyTheme(themeNow());
     paintTheme();
@@ -13254,14 +14001,17 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     let hasAccount = true;
     try { hasAccount = !window.YC_WEB || Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch (e) { hasAccount = !window.YC_WEB; }
     const hashView = location.hash.slice(1); // index.html#progress opens that page; #home opens the landing page
+    const hashTop = M2 ? hashView.split('/')[0] : hashView; // #settings/look: a page below More
     const fromLanding = !hasAccount;
     // a visitor who was looking at the plan they built without an account comes back to it
-    const trial = !hasAccount && window.YC_WEB && !VIEWS.includes(hashView) && (readTrial() || {}).open;
+    const trial = !hasAccount && window.YC_WEB && !VIEWS.includes(hashTop) && (readTrial() || {}).open;
     if (trial) openTrial();
+    else if (M2 && (!hasAccount || hashTop !== hashView)) { if (hasAccount) NAV.open(hashView); else setView('home'); }
     else setView(VIEWS.includes(hashView) ? hashView : hasAccount ? 'train' : 'home');
     stravaReturn();
     const a = local.get('yc-active');
     if (a && a.date && a.tpl) S.active = a;
+    if (M2) NAV.start(!hasAccount);
     let db = null, user = null;
     try { [db, user, dlCap] = await Promise.all([window.claude.use('db'), window.claude.use('user'), window.claude.use('downloads')]); } catch (e) { db = null; }
     let uid = null;
