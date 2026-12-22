@@ -250,10 +250,11 @@ def with_config(ctx, change):
 
 LOCAL = re.compile(r'^(?!(http://localhost[:/]|data:|blob:))')  # everything that is not the test's own server
 
-def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, lang='en', clock=None, sw=False, config=None, motion=None, height=900, init=None, at=None):
+def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, lang='en', clock=None, sw=False, config=None, motion=None, height=900, init=None, at=None, tour=False):
     """Open the app signed in as uid, on Train (home=True: on Home), and run scenario(page). Returns the errors of the page.
     config: settings of config.js to change (see with_config); init: a script to run before the app's own; at: what follows the address ('?strava=ok#settings',
-    and then the scenario waits for the page itself). All three save a second load."""
+    and then the scenario waits for the page itself). All three save a second load.
+    tour=True: the test works the tutorial of a new account itself; otherwise it is skipped as soon as it is in the way."""
     if skip(): return []
     _t = time.time()
     br = _browser(pw)
@@ -271,6 +272,7 @@ def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, l
     if init: ctx.add_init_script(init)
     if clock: ctx.clock.install(time=clock)  # a fixed start time that then runs on, for tests about today
     page = ctx.new_page(); errors = []
+    if not tour: skip_tour(page)
     _prof['launch'] += time.time() - _t; _prof['sessions'] += 1
     if os.environ.get('YC_PROFILE'):
         _w = page.wait_for_timeout
@@ -315,7 +317,11 @@ TURNSTILE = """window.__n = 0; window.__ts = [];
 window.turnstile = { render(box, o) { window.__ts.push({ box: box.id, key: o.sitekey, appearance: o.appearance }); window.__o = o; setTimeout(() => o.callback('TOKEN-' + (++window.__n)), 30); return 7; },
   reset() { setTimeout(() => window.__o.callback('TOKEN-' + (++window.__n)), 30); } };"""
 
-def visitor(pw, scenario, label='', be=None, uid=ALICE, lang='en', width=390, height=844, at='', captcha='ok', auth=None, config=None, init=None, motion=None, mobile=False):
+def skip_tour(page):
+    """The tutorial opens by itself on the first Train of a new account. A test that is about something else presses Skip as soon as it is in the way."""
+    page.add_locator_handler(page.locator('.tour'), lambda: page.click('#tour-skip'))
+
+def visitor(pw, scenario, label='', be=None, uid=ALICE, lang='en', width=390, height=844, at='', captcha='ok', auth=None, config=None, init=None, motion=None, mobile=False, tour=False):
     """A browser nobody is signed in to, on the start page (at: another address), with the app's own security policy on; runs scenario(page, log) and
     checks that the page raised no errors, broke no policy and asked nothing of other sites. The auth server lets uid in.
     captcha: 'ok', 'refused' (Supabase says no to the token) or 'blocked' (Cloudflare cannot be reached). auth(path, body): an answer of the test's own,
@@ -353,6 +359,7 @@ def visitor(pw, scenario, label='', be=None, uid=ALICE, lang='en', width=390, he
     if config: with_config(ctx, config)
     if init: ctx.add_init_script(init)
     def watch(page):  # also a tab the scenario opens itself
+        if not tour: skip_tour(page)
         page.on('pageerror', lambda e: log['errors'].append(str(e)) if 'Access is denied for this document' not in str(e) else None)  # the scripts above, running in about:blank
         page.on('console', lambda m: log['errors'].append('CSP: ' + m.text) if 'Content Security Policy' in m.text else None)
     ctx.on('page', watch)

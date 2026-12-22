@@ -14405,6 +14405,55 @@
   "fr": "Seul ton compte voit ce bouton. Pour revenir en arrière, va dans Apparence.",
   "it": "Solo il tuo account vede questo pulsante. Per tornare indietro vai in Aspetto."
  },
+ "Tutorial": {
+  "nl": "Uitleg",
+  "es": "Tutorial",
+  "de": "Einführung",
+  "fr": "Tutoriel",
+  "it": "Tutorial"
+ },
+ "Here is your workout for today. Tap Start and tick each set you do.": {
+  "nl": "Hier staat je training van vandaag. Tik op Start en vink elke set af die je doet.",
+  "es": "Aquí está tu entrenamiento de hoy. Toca Empezar y marca cada serie que hagas.",
+  "de": "Hier ist dein Training für heute. Tippe auf Starten und hake jeden Satz ab, den du machst.",
+  "fr": "Voici ta séance du jour. Touche Démarrer et coche chaque série que tu fais.",
+  "it": "Qui c'è il tuo allenamento di oggi. Tocca Inizia e spunta ogni serie che fai."
+ },
+ "Here is your week. Change your days and exercises.": {
+  "nl": "Hier staat je week. Pas je dagen en oefeningen aan.",
+  "es": "Aquí está tu semana. Cambia tus días y ejercicios.",
+  "de": "Hier ist deine Woche. Ändere deine Tage und Übungen.",
+  "fr": "Voici ta semaine. Change tes jours et tes exercices.",
+  "it": "Qui c'è la tua settimana. Cambia i giorni e gli esercizi."
+ },
+ "Here you see how much stronger you get.": {
+  "nl": "Hier zie je hoeveel sterker je wordt.",
+  "es": "Aquí ves cuánto más fuerte te pones.",
+  "de": "Hier siehst du, wie viel stärker du wirst.",
+  "fr": "Ici, tu vois combien tu deviens plus fort.",
+  "it": "Qui vedi quanto diventi più forte."
+ },
+ "Write down what you eat. The app counts your protein, carbs and fat.": {
+  "nl": "Schrijf op wat je eet. De app telt je eiwit, koolhydraten en vet.",
+  "es": "Apunta lo que comes. La app cuenta tu proteína, hidratos de carbono y grasa.",
+  "de": "Trage ein, was du isst. Die App zählt dein Eiweiß, deine Kohlenhydrate und dein Fett.",
+  "fr": "Note ce que tu manges. L’appli compte tes protéines, glucides et lipides.",
+  "it": "Scrivi cosa mangi. L'app conta proteine, carboidrati e grassi."
+ },
+ "Settings, exercises and help. You can open this tutorial here again.": {
+  "nl": "Instellingen, oefeningen en hulp. Hier open je deze uitleg opnieuw.",
+  "es": "Ajustes, ejercicios y ayuda. Aquí puedes abrir este tutorial otra vez.",
+  "de": "Einstellungen, Übungen und Hilfe. Hier kannst du diese Einführung wieder öffnen.",
+  "fr": "Réglages, exercices et aide. Tu peux rouvrir ce tutoriel ici.",
+  "it": "Impostazioni, esercizi e aiuto. Qui puoi riaprire questo tutorial."
+ },
+ "Five short steps show you where everything is. Open it under More, Tutorial.": {
+  "nl": "Vijf korte stappen laten zien waar alles staat. Open de uitleg onder Meer, Uitleg.",
+  "es": "Cinco pasos cortos te enseñan dónde está todo. Ábrelo en Más, Tutorial.",
+  "de": "Fünf kurze Schritte zeigen dir, wo alles ist. Öffne sie unter Mehr, Einführung.",
+  "fr": "Cinq étapes courtes te montrent où tout se trouve. Ouvre-le sous Plus, Tutoriel.",
+  "it": "Cinque brevi passaggi ti mostrano dove si trova tutto. Aprilo in Altro, Tutorial."
+ },
  "Your new plan stays on screen": {
   "nl": "Je nieuwe plan blijft in beeld",
   "es": "Tu nuevo plan se queda en pantalla",

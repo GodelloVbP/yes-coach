@@ -52,7 +52,7 @@ with browse() as pw:
         check('saved: Train opens on Full A today', until(lambda: page.is_visible('#btn-start') and 'Full A' in page.text_content('#btn-start')))
         check('saved: no rest day on day one', 'Rest day' not in page.text_content('#today-card'))
         check('saved: the start button is the primary one', 'pop' in page.get_attribute('#btn-start', 'class'))
-        check('toast: up first today', 'up first today' in page.text_content('body'))
+        check('toast: up first today', until(lambda: 'up first today' in page.text_content('body')))  # it comes when the server has the plan; Train is there before that
         sc = root_data(be)['schedule']
         check('schedule: Sat, Mon, Wed with 3 sessions a week', sorted(sc['days']) == sorted(['Sat', 'Mon', 'Wed']) and sc['per_week'] == 3, sc)
         check('schedule: days saved in week order', sc['days'] == ['Mon', 'Wed', 'Sat'], sc['days'])
@@ -75,7 +75,7 @@ with browse() as pw:
         check('preview: Full A tomorrow', 'First workout: Full A, Sun 8 Nov.' in page.text_content('#wiz') and 'Training days: Sun, Tue, Thu.' in page.text_content('#wiz'), page.text_content('#wiz')[:400])
         page.click('#wz-start')
         until(lambda: page.is_visible('#btn-start'))
-        check('toast: up first tomorrow', 'up first tomorrow' in page.text_content('body'))
+        check('toast: up first tomorrow', until(lambda: 'up first tomorrow' in page.text_content('body')))
         sc = root_data(be)['schedule']
         check('schedule: Sun, Tue, Thu', sc['days'] == ['Tue', 'Thu', 'Sun'] and sc['per_week'] == 3, sc)
         check('first day on Sunday', tpl(be, 'day-1')['weekday'] == 'Sun')

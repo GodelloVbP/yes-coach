@@ -1178,6 +1178,15 @@ body.fin-open { overflow: hidden; }
 .ydlg { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(10, 14, 40, 0.55); }
 .ydlg .confirm { width: min(100%, 26rem); background: var(--paper); border: 2px solid var(--ink); }
 .hm .foot-row { justify-content: center; }
+/* the tutorial: the page dims, one tab stays lit, a card above it (beside it on a wide screen) says what it is for */
+.tour { position: fixed; inset: 0; z-index: 75; touch-action: pinch-zoom; }
+.tour-spot { position: absolute; padding: 0; background: none; border: 3px solid var(--pop); box-shadow: 0 0 0 200vmax rgba(10, 14, 40, 0.6); cursor: pointer; transition: left 0.2s ease-out, top 0.2s ease-out; }
+.tour-card { position: absolute; left: 1rem; right: 1rem; max-width: 26rem; margin-inline: auto; padding: 0.5rem 1rem 1rem; overflow-y: auto; background: var(--paper); border: 2px solid var(--ink); display: flex; flex-direction: column; gap: 0.5rem; touch-action: pan-y pinch-zoom; }
+.tour-card h2 { margin: 0; padding: 0; border: 0; font-size: min(var(--t4), 8.5vw); }
+.tour-card p { margin: 0; }
+.tour-card .foot-row { margin-top: 0.5rem; }
+.tour-tip { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; background: var(--paper); border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: left 0.2s ease-out, top 0.2s ease-out; pointer-events: none; }
+.tour-tip.side { border-width: 0 0 2px 2px; }
 .hm > h2, .hm-free-blk h2 { margin: 3rem 0 1rem; font-family: var(--f-head); font-weight: 800; text-transform: uppercase; font-size: clamp(1.75rem, 6vw, 2.5rem); line-height: 1; border: 0; padding: 0; }
 .hm-free-blk h2 { margin: 0 0 0.75rem; }
 .changelog { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
@@ -2994,6 +3003,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const CHANGELOG = [
     ...((M2 || !MENU_TRY) && MENU_CFG.newMenu && MENU_CFG.newLook !== false ? [['22 Dec 2026', "A new look", ["Train opens with today's workout on a blue card, with one big Start button.", "Buttons, filters and switches all have the slanted shape of the logo. Every page under More has an icon.", "Plan shows your seven days on one row, and sets and reps in a column.", "A page slides in when you open it and out when you go back. If your phone is set to less motion, it does not.", "Prefer the old look? More, Appearance, Look."]]] : []),
     ...((M2 || !MENU_TRY) && MENU_CFG.newMenu ? [['22 Dec 2026', "Back works, and simpler menus", ["Your phone's Back button closes what you opened last, then goes to Train. Only from Train does it leave the app. An open workout stays open.", "Each tab remembers where you were. Tap the tab you are on to go to the top. A reload stays on the same page.", "Five tabs instead of six: Feedback is under More. More is a list now, and shows what is set.", "Show calories is on the Food page, under Daily targets.", "The … menu of an exercise is in three groups. Measure switches between kg, minutes and pin.", "Prefer the old menus? More, Appearance, Menus."]]] : []),
+    ['22 Dec 2026', "Tutorial", ["Five short steps show you where everything is. Open it under More, Tutorial."]],
     ['22 Dec 2026', "Your new plan stays on screen", ["On a slow connection, the setup questions could come back for a moment after you saved your first plan. That is fixed."]],
     ['22 Dec 2026', "No more zooming by accident", ["Two quick taps no longer zoom in. Two fingers still do.", "Want it back? More, Accessibility, Double-tap to zoom."]],
     ['19 Dec 2026', "ChatGPT or Claude", ["Choose the AI you use under More, Connected AI apps: Claude or ChatGPT. The buttons and the connect steps name the AI you chose.", "On Home, Connect your AI asks which one, opens its connector page and copies the address.", "Connected AI apps is in four parts now: your AI, what is connected (the one in use is marked), after a workout, and how to connect another."]],
@@ -6773,6 +6783,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       $('#pickday').hidden = false;
       renderPicker();
       paintAsk();
+      tourSoon();
       renderWeek();
       // no training days: the card above says so and offers the way forward, so the empty week and month stay out of sight
       const noDays = !templatesSorted().length;
@@ -10364,7 +10375,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const prev = S.root && S.root.schedule && S.root.schedule.enabled && !W.before ? clone(S.root.schedule) : null;
     if (prev) W.before = prev;
     logProfileWeight(W.profile);
-    await saveRoot(Object.assign({ schedule: { enabled: true, mode: 'rotation', days: [...plan.weekdays].sort((a, b) => WEEKDAYS.indexOf(a) - WEEKDAYS.indexOf(b)), rotation: ids, per_week: plan.weekdays.length }, profile: W.profile, intro_seen: true }, S.root && S.root.intro_seen ? {} : { ask_cal: true }, prev ? { schedule_before: prev } : {}));
+    await saveRoot(Object.assign({ schedule: { enabled: true, mode: 'rotation', days: [...plan.weekdays].sort((a, b) => WEEKDAYS.indexOf(a) - WEEKDAYS.indexOf(b)), rotation: ids, per_week: plan.weekdays.length }, profile: W.profile, intro_seen: true }, S.root && S.root.intro_seen ? {} : { ask_cal: true, ask_tour: true }, prev ? { schedule_before: prev } : {}));
     await saveHistory(rows, exIds, step);
   };
   // a day's second workout is stored as date~template, so the keys are not the dates
@@ -10577,7 +10588,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       W.saved = W.saved || [];
       await saveHistory(W.rows, exIds, (i, total) => { const m = $('#wiz .wz-msg'); if (m) m.textContent = 'Saving your history: ' + i + ' of ' + total + ' workouts…'; }, (d) => W.saved.push(d));
       S.wiz = true; // saving intro_seen ends the first-run intro; the summary must stay on screen until Done or View progress (closeWizard clears this)
-      if (!(S.root && S.root.intro_seen)) { logProfileWeight(W.profile); await saveRoot({ profile: W.profile, intro_seen: true, ask_cal: true }); }
+      if (!(S.root && S.root.intro_seen)) { logProfileWeight(W.profile); await saveRoot({ profile: W.profile, intro_seen: true, ask_cal: true, ask_tour: true }); }
       W.result = importResult(W.rows.map((r) => r.date), W.saved);
       wizStep('done');
     } catch (e) {
@@ -10700,7 +10711,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       return;
     }
     if (W.step === 'start') {
-      const skip = () => { if (!(S.root && S.root.intro_seen)) { logProfileWeight(W.profile); saveRoot({ profile: W.profile, intro_seen: true, ask_cal: true }); } closeWizard(); };
+      const skip = () => { if (!(S.root && S.root.intro_seen)) { logProfileWeight(W.profile); saveRoot({ profile: W.profile, intro_seen: true, ask_cal: true, ask_tour: true }); } closeWizard(); };
       const top = h('div', 'wz-top');
       const dots = h('div', 'wz-dots');
       dots.setAttribute('aria-hidden', 'true');
@@ -12916,7 +12927,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     ['Preferences', ['h-me', 'h-look', 'h-access', 'h-lang', 'h-pref', 'h-food-set']],
     ['Library', ['#more-exercises']],
     ['Your data', ['h-imp', 'h-ex', 'h-bk', 'h-conn', 'h-strava']],
-    ['Help', ['#more-feedback', '#more-news', '#more-privacy']],
+    ['Help', ['#more-tour', '#more-feedback', '#more-news', '#more-privacy']],
   ];
   function buildMore() {
     const wrap = $('#v-settings .set-wrap');
@@ -12934,6 +12945,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     };
     MORE_GROUPS.forEach(([name], i) => { const l = h('p', 'lab more-grp', name); l.id = 'more-g' + i; wrap.append(l); });
     row('more-exercises', 'Exercises', () => $('#tab-exercises').click());
+    row('more-tour', 'Tutorial', () => startTour());
     const fb = row('more-feedback', 'Feedback', () => $('#tab-feedback').click());
     row('more-news', "What's new", () => { setView('news'); window.scrollTo({ top: 0 }); });
     row('more-privacy', 'Privacy', null, 'privacy.html');
@@ -12957,6 +12969,106 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     });
   }
   new MutationObserver(() => { if (!$('#v-settings').hidden) foldSettings(); }).observe($('#v-settings .set-wrap'), M2 ? { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-checked'] } : { childList: true });
+  // ---- The tutorial: five steps, one per tab. Each opens its page, lights up the tab and says what it is for. It starts by itself once, on the first
+  // Train of a new account (root.ask_tour, set when the setup questions are done), and any time from More. Skip, Escape and Back end it.
+  const TOUR = [
+    ['train', 'Here is your workout for today. Tap Start and tick each set you do.'],
+    ['plan', 'Here is your week. Change your days and exercises.'],
+    ['progress', 'Here you see how much stronger you get.'],
+    ['food', 'Write down what you eat. The app counts your protein, carbs and fat.'],
+    ['settings', 'Settings, exercises and help. You can open this tutorial here again.'],
+  ];
+  let tour = null; // while it is open: { el, from, still, place }
+  function endTour() {
+    if (!tour) return;
+    const t = tour;
+    tour = null;
+    window.removeEventListener('resize', t.place);
+    document.removeEventListener('keydown', t.onKey);
+    t.still.forEach((x) => { x.inert = false; });
+    t.el.remove();
+    if (S.view !== t.from) setView(t.from);
+    window.scrollTo({ top: t.y });
+    if (t.from === 'settings') $('#more-tour').focus({ preventScroll: true });
+  }
+  function startTour() {
+    if (tour) return;
+    const el = h('div', 'tour');
+    const spot = h('button', 'tour-spot');
+    spot.type = 'button';
+    spot.tabIndex = -1; // a tap on the lit tab goes on, like Next; the keyboard and a screen reader have Next
+    spot.setAttribute('aria-hidden', 'true');
+    const card = h('div', 'tour-card');
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-modal', 'true');
+    card.setAttribute('aria-label', 'Tutorial');
+    const dots = h('div', 'wz-dots');
+    dots.setAttribute('aria-hidden', 'true');
+    TOUR.forEach(() => dots.append(h('span')));
+    const say = h('div');
+    say.setAttribute('aria-live', 'polite');
+    const next = btn('skew small pop', 'Next');
+    next.id = 'tour-next';
+    const skip = backBtn('Skip', () => endTour());
+    skip.id = 'tour-skip';
+    const fr = h('div', 'foot-row');
+    fr.append(next, skip);
+    card.append(dots, say, fr);
+    const tip = h('div', 'tour-tip');
+    el.append(spot, card, tip);
+    let i = 0;
+    const place = () => {
+      const r = $('#tab-' + TOUR[i][0]).getBoundingClientRect();
+      const wide = r.width > 0 && matchMedia('(min-width: 64rem)').matches; // the tabs stand in a column on the left
+      const px = (n) => Math.round(n) + 'px';
+      spot.hidden = tip.hidden = !r.width;
+      Object.assign(spot.style, { left: px(r.left), top: px(r.top), width: px(r.width), height: px(r.height) });
+      const nav = $('#tabs-nav').getBoundingClientRect();
+      tip.classList.toggle('side', wide);
+      if (wide) {
+        Object.assign(card.style, { left: px(nav.right + 20), right: 'auto', width: '24rem', top: px(r.top), bottom: 'auto', maxHeight: px(window.innerHeight - r.top - 16) });
+        Object.assign(tip.style, { left: px(nav.right + 21), top: px(r.top + r.height / 2) });
+      } else {
+        const up = r.width ? window.innerHeight - r.top : 16;
+        Object.assign(card.style, { left: '', right: '', width: '', top: 'auto', bottom: px(up + 16), maxHeight: px(window.innerHeight - up - 32) });
+        Object.assign(tip.style, { left: px(r.left + r.width / 2), top: px(r.top - 17) });
+      }
+    };
+    const show = () => {
+      const [view, text] = TOUR[i];
+      S.set = null;
+      setView(view);
+      window.scrollTo({ top: 0 });
+      say.replaceChildren(h('h2', '', $('#tab-' + view + ' span').textContent), h('p', '', text));
+      [...dots.children].forEach((d, k) => d.classList.toggle('on', k <= i));
+      const last = i === TOUR.length - 1;
+      next.firstChild.textContent = last ? 'Done' : 'Next';
+      skip.hidden = last;
+      place();
+    };
+    const go = () => { if (i === TOUR.length - 1) { endTour(); return; } i += 1; show(); };
+    next.addEventListener('click', go);
+    spot.addEventListener('click', go);
+    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); endTour(); } };
+    tour = { el, from: S.view, y: window.scrollY, place, onKey, still: [...document.body.children].filter((x) => !x.inert) };
+    tour.still.forEach((x) => { x.inert = true; });
+    document.body.append(el);
+    window.addEventListener('resize', place);
+    document.addEventListener('keydown', onKey);
+    show();
+    next.focus({ preventScroll: true });
+  }
+  let tourTimer = 0;
+  function tourSoon() {
+    if (tourTimer || tour || !(S.root && S.root.ask_tour)) return;
+    tourTimer = setTimeout(() => {
+      tourTimer = 0;
+      if (!(S.root && S.root.ask_tour) || S.view !== 'train' || W || showIntro() || (S.active && !S.away) || $('.ydlg, .fin, .tk-pop')) return;
+      saveRoot({ ask_tour: false }).catch(() => {});
+      startTour();
+    }, 500);
+  }
+
   // ---- More in the new menus: a list of rows that say what is set now; each opens a page of its own (S.set), with the way back in the top bar.
   // A page is one or two of the Settings sections; the rest of the app keeps finding its fields by id.
   const PAGES = {
@@ -12970,11 +13082,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     import: { label: 'Import', secs: ['h-imp'] },
     backup: { label: 'Export and backup', secs: ['h-ex', 'h-bk'] },
     exercises: { label: 'Exercises', view: 'exercises', val: () => (S.ready ? String(exerciseCount()) : '') },
+    tour: { label: 'Tutorial', run: () => startTour() },
     feedback: { label: 'Feedback', view: 'feedback' },
     news: { label: "What's new", view: 'news' },
     privacy: { label: 'Privacy', href: 'privacy.html' },
   };
-  const PAGE_LIST = [['', ['account']], ['Training', ['exercises', 'logging']], ['You', ['me', 'lang', 'look', 'access']], ['Your data', ['apps', 'import', 'backup']], ['Help', ['feedback', 'news', 'privacy']]];
+  const PAGE_LIST = [['', ['account']], ['Training', ['exercises', 'logging']], ['You', ['me', 'lang', 'look', 'access']], ['Your data', ['apps', 'import', 'backup']], ['Help', ['tour', 'feedback', 'news', 'privacy']]];
   // one icon per row in the line style of the bottom bar (24 x 24, stroke 2)
   const PAGE_ICON = {
     account: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/>',
@@ -12987,6 +13100,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     apps: '<path d="M9 15l6-6M10.5 6.5l2-2a4.25 4.25 0 016 6l-2 2M13.5 17.5l-2 2a4.25 4.25 0 01-6-6l2-2"/>',
     import: '<path d="M12 3v11M7.5 10l4.5 4.5 4.5-4.5M4 16v4h16v-4"/>',
     backup: '<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M4 16v4h16v-4"/>',
+    tour: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>',
     feedback: '<path d="M4 4h16v12H9l-5 4z"/><path d="M12 7.5v5M9.5 10h5"/>',
     news: '<path d="M4 4h13v16H6a2 2 0 01-2-2zM17 9h3v9a2 2 0 01-2 2h-1M7.5 8.5h6M7.5 12h6M7.5 15.5h3.5"/>',
     privacy: '<rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 018 0v4"/>',
@@ -13054,6 +13168,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // from: the page a jump came from ("Add your weight" on Food), so Back returns there and not to the list
   function openPage(id, from) {
     const d = PAGES[id];
+    if (d.run) { d.run(); return; }
     if (d.view) { setView(d.view); window.scrollTo({ top: 0 }); return; }
     const back = from && from !== 'settings' ? from : null;
     if (S.view !== 'settings') setView('settings');
@@ -13837,6 +13952,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       ['menu', () => openMenu || !$('#sb-menu').hidden || $('.ex-menu:not([hidden])'), () => closeMenus()],
       ['lang', () => S.view === 'home' && !$('#hm-lang-wrap').hidden, () => popLang(false)],
       ['list', () => $('.ysel-pop'), () => { const b = $('.ysel-btn[aria-expanded="true"]'); if (b) press(b, 'Escape'); }],
+      ['tour', () => $('.tour'), () => endTour()],
       ['ask', () => $('.ydlg'), (el) => { const b = $('.confirm-keep', el); if (b) b.click(); else el.remove(); }],
       ['pop', () => $('.tk-pop'), () => press(document, 'Escape')],
     ];

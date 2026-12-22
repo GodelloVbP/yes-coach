@@ -102,7 +102,7 @@ if __name__ == '__main__' and not OLD_MENUS:
         page.click('#more-backup'); check('Export and backup is one page', page.is_visible('#ex-copy') and page.is_visible('#ex-json') and page.is_hidden('#wunit-row'))
         page.click('#tab-settings'); check('tapping More goes to its list', until(lambda: page.is_visible('#more-list')) and is_at(page, 'settings', 2), here(page))
         rows = page.evaluate("[...document.querySelectorAll('#more-list .more-row')].filter((b) => b.getClientRects().length).map((b) => b.id)")
-        check('at most twelve rows', 10 <= len(rows) <= 12, rows)
+        check('at most thirteen rows', 10 <= len(rows) <= 13, rows)  # twelve, and Tutorial
         check('rows are 44 px or taller', page.evaluate("[...document.querySelectorAll('#more-list .more-row')].filter((b) => b.getClientRects().length).every((b) => b.getBoundingClientRect().height >= 44)"))
         page.click('#more-account'); page.click('#acct-del'); page.click('#acct-backup')
         check('Go to Full backup opens that page', until(lambda: page.is_visible('#ex-json')) and here(page)['view'] == 'settings')

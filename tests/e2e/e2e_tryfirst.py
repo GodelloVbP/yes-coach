@@ -128,6 +128,7 @@ with browse() as pw:
               and len((root.get('schedule') or {}).get('rotation') or []) == 3, str(root)[:400])
         saved = [doc(be, p)['name'] for p in template_paths(be)]
         check('the saved days are the ones shown before sign-up', sorted(saved) == sorted(names3), (saved, names3))
+        check('the new account gets the tutorial, once', until(lambda: root_data(be).get('ask_tour') is False), root_data(be).get('ask_tour'))
         check('yc-trial is removed', trial(page) is None)
         check('the plan starts today', 'up first today' in page.inner_text('body') or page.is_visible('#btn-start'))
         page.reload(); page.wait_for_timeout(1200)
@@ -159,6 +160,7 @@ with browse() as pw:
         check('existing: the week and answers are not overwritten', root['schedule']['rotation'] == ['mine'] and root['profile'].get('days_per_week') == 1, str(root)[:300])
         check('existing: no plan writes at all', not any(x[0] in ('POST', 'PATCH') and '/rest/v1/docs' in x[1] and 'templates' in x[2] for x in log['supa']))
         check('existing: yc-trial removed quietly', trial(page) is None and 'Plan saved' not in page.inner_text('body'))
+        check('existing: no tutorial by itself', 'ask_tour' not in root_data(be) and page.locator('.tour').count() == 0)
         check('existing: no first-run questions', page.is_hidden('#intro'))
     visitor(pw, existing, 'existing account', be=be, uid=OLD, mobile=True)
 
