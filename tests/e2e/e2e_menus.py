@@ -187,7 +187,7 @@ if __name__ == '__main__' and not OLD_MENUS:
     def trial(page):
         new_menu(page, "'try'"); fresh(page); check('try: a device that chose nothing has the old menus and look', page.evaluate(IS) == [False, False] and page.evaluate(TABS) == 6, page.evaluate(IS))
         page.click('#tab-settings'); page.click('#more-news'); page.wait_for_selector('#v-news', state='visible'); news = page.evaluate("document.querySelector('#v-news').textContent"); check("What's new does not mention the new ones", 'ChatGPT or Claude' in news and 'A new look' not in news and 'simpler menus' not in news)
-        appearance(page); check('and there is no choice to see', page.is_hidden('#menu-pick') and page.is_hidden('#look2-pick'))
+        check('no button for it either', page.is_hidden('#try-new')); appearance(page); check('and there is no choice to see', page.is_hidden('#menu-pick') and page.is_hidden('#look2-pick'))
         for _ in range(4): page.click('#look-note')
         page.wait_for_timeout(1300); page.click('#look-note'); page.wait_for_timeout(500); check('four taps and a late one do nothing', page.evaluate(IS) == [False, False] and page.evaluate("localStorage.getItem('yc-menu')") is None)
         page.wait_for_timeout(1300)
@@ -204,7 +204,21 @@ if __name__ == '__main__' and not OLD_MENUS:
         new_menu(page, 'true'); fresh(page); check('true: new for a device that chose nothing', page.evaluate(IS) == [True, True])
         page.click('#tab-settings'); page.click('#more-look'); check('with the way back', until(lambda: page.is_visible('#menu-row') and page.is_visible('#look2-row')))
     harness.DEFAULT_MENUS = True
-    session_ok(pw, full(), trial, 'try'); session_ok(pw, full(), launch, 'new for everyone')
+    # the owner has a button for it on top of More; nobody else sees it
+    def owner(page):
+        new_menu(page, "'try'"); fresh(page); page.click('#tab-settings'); check('the owner has a button for the new ones on top of More', until(lambda: page.is_visible('#try-new-go')))
+        page.click('#try-new-go'); page.wait_for_function("() => document.documentElement.classList.contains('look2')", timeout=8000); page.wait_for_selector('#look2-row', state='visible', timeout=8000)
+        check('one tap turns both on, and the button is gone', page.evaluate(IS) == [True, True] and page.is_hidden('#try-new'), page.evaluate(IS))
+    # two quick taps zoom in only where the device asked for it: read from every element on the page, because a scrolling list does not take the rule over
+    ZOOM = "() => [document.documentElement, ...document.querySelectorAll('body, body *')].filter((e) => ['auto', 'pinch-zoom'].includes(getComputedStyle(e).touchAction)).length"
+    def tapzoom(page):
+        new_menu(page, 'true'); fresh(page); check('two quick taps do not zoom in, anywhere on the page', page.evaluate(ZOOM) == 0, page.evaluate(ZOOM))
+        page.click('#tab-settings'); page.click('#more-access'); check('the choice is under Accessibility, off', page.is_visible('#set-tapzoom') and not page.is_checked('#set-tapzoom'))
+        page.check('#set-tapzoom'); check('on: they zoom in', page.evaluate(ZOOM) > 100, page.evaluate(ZOOM))
+        page.reload(); page.wait_for_selector('#set-tapzoom', state='visible', timeout=8000); check('and it stays on after a reload', page.is_checked('#set-tapzoom') and page.evaluate(ZOOM) > 100)
+        page.uncheck('#set-tapzoom'); check('off again', page.evaluate(ZOOM) == 0, page.evaluate(ZOOM))
+    session_ok(pw, full(), trial, 'try'); session_ok(pw, full(), launch, 'new for everyone'); session_ok(pw, full(), tapzoom, 'double tap')
+    be = full(); be.admins = [OWNER]; session_ok(pw, be, owner, 'owner', uid=OWNER)
     harness.DEFAULT_MENUS = False
 
     # ---- the phone's text at 200%: rows, pages and the exercise menu stay on the screen
