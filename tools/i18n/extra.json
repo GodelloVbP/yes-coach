@@ -14405,6 +14405,20 @@
   "fr": "Seul ton compte voit ce bouton. Pour revenir en arrière, va dans Apparence.",
   "it": "Solo il tuo account vede questo pulsante. Per tornare indietro vai in Aspetto."
  },
+ "Your new plan stays on screen": {
+  "nl": "Je nieuwe plan blijft in beeld",
+  "es": "Tu nuevo plan se queda en pantalla",
+  "de": "Dein neuer Plan bleibt auf dem Bildschirm",
+  "fr": "Ton nouveau programme reste affiché",
+  "it": "Il tuo nuovo piano resta sullo schermo"
+ },
+ "On a slow connection, the setup questions could come back for a moment after you saved your first plan. That is fixed.": {
+  "nl": "Bij een trage verbinding konden de startvragen even terugkomen nadat je je eerste plan had opgeslagen. Dat is opgelost.",
+  "es": "Con una conexión lenta, las preguntas iniciales podían volver un momento después de guardar tu primer plan. Ya está arreglado.",
+  "de": "Bei langsamer Verbindung konnten die Startfragen kurz zurückkommen, nachdem du deinen ersten Plan gespeichert hattest. Das ist behoben.",
+  "fr": "Avec une connexion lente, les questions de départ pouvaient revenir un instant après l’enregistrement de ton premier programme. C’est corrigé.",
+  "it": "Con una connessione lenta, le domande iniziali potevano tornare per un attimo dopo aver salvato il primo piano. Ora è risolto."
+ },
  "No more zooming by accident": {
   "nl": "Niet meer per ongeluk inzoomen",
   "es": "Se acabó ampliar sin querer",
