@@ -92,13 +92,11 @@ def main():
             def scenario(page):
                 theme(page)
                 page.add_style_tag(content=STYLE)
-                page.wait_for_selector('text=Start Push day', timeout=8000)
-                page.click('text=Start Push day')
-                page.wait_for_selector('#f-bench_1-load', state='visible')
-                for key in ('bench_1', 'bench_2'):
-                    page.fill('#f-%s-load' % key, '75'); page.fill('#f-%s-reps' % key, '8')
-                    page.locator('.set:has(#f-%s-load) .set-tick' % key).click()
-                page.click('#rest-skip')  # the rest bar would cover the third set
+                page.wait_for_selector('#btn-start', timeout=8000)
+                page.click('#btn-start')
+                page.wait_for_selector('.ex:not(.off) .set.now', state='visible')
+                page.locator('.ex:not(.off) .set.now .set-tick').click(); page.wait_for_timeout(300)
+                page.click('#rest-skip')  # the rest bar would cover the sets below
                 page.evaluate('window.scrollTo(0,0)')
                 grab(page, 'workout', out, shots)
             def rest(page):  # a quiet account without a workout open, so no resume banner sits on top
@@ -106,9 +104,9 @@ def main():
                 page.add_style_tag(content=STYLE)
                 page.click('#tab-progress'); page.wait_for_selector('#plist .prow', timeout=8000)
                 page.click('text=3M'); page.locator('#plist .prow', has_text='Bench press').click(); page.wait_for_timeout(800)
-                page.evaluate("() => { document.querySelector('#h-plist').scrollIntoView({block: 'start'}); window.scrollBy(0, -8); }")  # Your lifts under the header, the chart below
+                page.evaluate('window.scrollTo(0,0)')
                 grab(page, 'progress', out, shots)
-                page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
+                page.click('#tab-food'); page.wait_for_selector('#v-food', state='visible', timeout=8000); page.evaluate('window.scrollTo(0,0)')
                 grab(page, 'food', out, shots)
             for sc in (scenario, rest):
                 be = Backend(); seed(be)

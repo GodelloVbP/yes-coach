@@ -121,5 +121,32 @@ with browse() as pw:
             check('Use kg at the number switches it, also with a set ticked', until(lambda: s() == ('kg', 'kg:total')), s())
             page.click('#toast-undo'); check('Undo puts it back', until(lambda: s() == ('stack', 'stack')), s())
         session_ok(pw, be, pins, 'pins', width=390, clock=NOW)
+
+        # ---- the names of the exercise before and the next one stand beside the one you are at, whole
+        LONG = ['Warm-up cardio', 'Incline dumbbell press', 'Barbell row', 'Single-arm dumbbell lateral raise', 'Dumbbell preacher curl', 'Triceps pushdown']
+        SEEN = """() => { const r = document.querySelector('#sess-chips .chips').getBoundingClientRect();
+          return [...document.querySelectorAll('#sess-chips .fchip')].filter((c) => { const b = c.getBoundingClientRect(); return b.left >= r.left && b.right <= r.right + 1; })
+            .map((c) => { const t = c.firstChild; return t.textContent + (t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1 || t.clientHeight < 10 ? ' (cut)' : '') + (c.getAttribute('aria-current') === 'true' ? ' *' : ''); }); }"""
+        def six(week):
+            be = Backend(); seed_root(be, schedule={'enabled': True, 'mode': 'fixed', 'week': week})
+            for k, n in enumerate(LONG): seed_exercise(be, 'x%d' % k, n, 'Back')
+            seed_template(be, 'ua', 'Upper A', [item('x%d' % k, k + 1, 1) for k in range(6)], order=1, kind='Other', focus='')
+            return be
+        def strip(page):
+            page.click('#btn-start'); page.wait_for_selector('.ex:not(.off) .set.now'); page.wait_for_timeout(200)
+            check('the first exercise, and what comes after it', page.evaluate(SEEN) == [LONG[0] + ' *', LONG[1], LONG[2]], page.evaluate(SEEN))
+            for k in (1, 2, 3, 4): page.click('#focus-next')
+            check('in the middle of the workout: before, now, next', until(lambda: page.evaluate(SEEN) == [LONG[3], LONG[4] + ' *', LONG[5]]), page.evaluate(SEEN))
+            page.locator('.fchip').nth(3).click(); check('a tap on the one before goes there', until(lambda: page.evaluate(SEEN) == [LONG[2], LONG[3] + ' *', LONG[4]]), page.evaluate(SEEN))
+            check('Finish is there while you train', page.is_visible('#focus-finish'))
+            page.set_viewport_size({'width': 320, 'height': 640}); page.wait_for_timeout(200)
+            check('on a narrow phone no name is cut either', not [x for x in page.evaluate("[...document.querySelectorAll('#sess-chips .fchip > span')].filter((t) => t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1).map((t) => t.textContent)")])
+        session_ok(pw, six({'Wed': 'ua'}), strip, 'strip', width=390, clock=NOW)
+        be = six({'Tue': 'ua'}); seed_session(be, '2026-12-22', {'x%d_1' % k: work_set('x%d' % k, 1, 8, 50) for k in range(6)}, template='ua', finished_at=5, started_at=1)
+        def over(page):
+            page.click('#today-last'); page.wait_for_selector('.ahead'); page.wait_for_timeout(200)
+            check('a workout that is over has the names too', page.evaluate(SEEN) == [LONG[0] + ' *', LONG[1], LONG[2]], page.evaluate(SEEN))
+            check('and nothing to finish', page.locator('#session .skew:visible', has_text='Finish').count() == 0)
+        session_ok(pw, be, over, 'over', width=390, clock=NOW)
     no_outside_requests()
 done()
