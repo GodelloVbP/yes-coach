@@ -66,7 +66,7 @@ with browse() as pw:
         page.wait_for_selector('#today-card', timeout=8000)
         check('a phone in the browser is asked on Train', until(lambda: page.is_visible('#hs-ask')))
         check('the ask says why, with the rest alert on iPhone', 'when rest is over' in page.inner_text('#hs-ask'), page.inner_text('#hs-ask'))
-        check('it sits above the day', page.evaluate("document.querySelector('#hs-ask').nextElementSibling.id") == 'today-card')
+        check('it sits under the day: the picture of today is right against the bar', page.evaluate("(() => { const y = (q) => document.querySelector(q).getBoundingClientRect(); return y('#today-card').top === y('#appbar').bottom && y('#hs-ask').top > y('#today-card').bottom; })()"))
         page.click('#hs-ask-go')
         check('Put on home screen opens the steps in the ask', page.is_visible('#hs-ask-panel') and 'Add to Home Screen' in page.inner_text('#hs-ask-panel'))
         page.click('#hs-ask-later')
