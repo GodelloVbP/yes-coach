@@ -234,6 +234,23 @@ with browse() as pw:
         check('the times are kept and no set says 0 reps', got == [(True, 1), (True, 10), (True, 30)], sets_of(be, '2026-10-05'))
     session_ok(pw, be, timed, 'timed work', width=390, clock=SAT)
 
+    # ---------------- the distance of a run, and a weight in kg as the file has it
+    be = Backend()
+    def far(page):
+        rows = [('Running', '', '', '5.25', 1800), ('Bench Press (Barbell)', '61.235', 5, '', '')]
+        text = HEAD + '\n' + ''.join('"Day","5 Oct 2026, 18:00","5 Oct 2026, 19:00","","%s","","","0","normal","%s","%s","%s","%s",""\n' % r for r in rows)
+        check('a file with a run comes in', import_history(page, text), dom_text(page, '#wiz'))
+        got = doc(be, 'yc/sessions/2026-10-05')['sets'].values()
+        check('the run keeps its distance and time', [(x.get('km'), x.get('minutes')) for x in got if x.get('minutes')] == [(5.25, 30)], list(got))
+        check('and the weight is not rounded to half a kilo', [x['load'] for x in got if x.get('reps')] == [61.24] and not any('km' in x for x in got if x.get('reps')), list(got))
+    session_ok(pw, be, far, 'distance', width=390, clock=SAT)
+    be = Backend()
+    def miles(page):
+        text = 'Date,Exercise,Category,Weight (kgs),Reps,Distance,Distance Unit,Time,Comment\n' + ''.join('2026-10-05,%s,Cardio,,,%s,%s,0:30:00,\n' % r for r in (('Running', 3, 'miles'), ('Running', 5, '')))
+        check('a FitNotes file comes in', import_history(page, text, 'FitNotes'), dom_text(page, '#wiz'))
+        check('miles become km, a distance without a unit is left out', sorted(x.get('km') or 0 for x in doc(be, 'yc/sessions/2026-10-05')['sets'].values()) == [0, 4.83], doc(be, 'yc/sessions/2026-10-05')['sets'])
+    session_ok(pw, be, miles, 'miles', width=390, clock=SAT)
+
     # ---------------- two names that are one exercise, and names in another alphabet
     be = Backend()
     def one_day(page):

@@ -132,7 +132,7 @@ if __name__ == '__main__':
     # ---- the other doors: with training days of your own you first see what changes, and the plan is asked about
     be = used()
     def import_page(page):
-        until(lambda: root_data(be).get('sched_hist')); was = copy.deepcopy(be.docs)
+        until(lambda: root_data(be).get('sched_hist') and (root_data(be).get('settings') or {}).get('tz')); was = copy.deepcopy(be.docs)
         open_more(page); page.click('#more-import'); page.locator('#imp .q-b:has-text("Yes Coach backup")').click()
         check('it says that you see it first', 'You see what it adds before anything changes.' in page.inner_text('#imp-new-how'), page.inner_text('#imp-new-how'))
         pick(page, '#imp-new-file', FILE)
@@ -143,7 +143,7 @@ if __name__ == '__main__':
     session_ok(pw, be, import_page, 'import page')
     be = used()
     def plan_door(page):
-        until(lambda: root_data(be).get('sched_hist')); was = copy.deepcopy(be.docs)
+        until(lambda: root_data(be).get('sched_hist') and (root_data(be).get('settings') or {}).get('tz')); was = copy.deepcopy(be.docs)
         open_more(page); page.click('#more-import'); page.click('#imp-to-plan')
         until(lambda: page.is_visible('#wz-import')); page.click('#wz-import'); came_from(page, 'Yes Coach backup'); pick(page, '#wz-file', FILE); page.wait_for_timeout(300); page.click('#wz-go')
         check('Make a new plan, with the backup: the same page', until(lambda: page.is_visible('#restore-preview') and page.is_visible('#rs-plan')), page.inner_text('body')[:300])
@@ -177,7 +177,7 @@ if __name__ == '__main__':
     # ---- a file that is not a backup
     be = full()
     def wrong(page):
-        to_backup(page); until(lambda: root_data(be).get('sched_hist')); was = copy.deepcopy(be.docs)  # at the start the app begins its own schedule history
+        to_backup(page); until(lambda: root_data(be).get('sched_hist') and (root_data(be).get('settings') or {}).get('tz')); was = copy.deepcopy(be.docs)  # at the start the app begins its own schedule history
         for text in ('not json', '{"app":"other","sessions":{}}', '[]', '{"app":"yes-coach"}'):
             page.set_input_files('#ex-restore', files=[]); page.evaluate("document.querySelector('#restore-preview').replaceChildren()"); pick(page, '#ex-restore', text)
             check('not a backup: ' + text, until(lambda: 'not a Yes Coach! backup' in shown(page)) and page.locator('#restore-preview .skew').count() == 0, shown(page))

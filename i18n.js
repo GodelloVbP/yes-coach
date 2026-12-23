@@ -109,7 +109,17 @@
       const u = t != null ? t : depth < 2 ? pieces(rest) : null;
       if (u != null) return m[1] + u;
     }
-    return dateFix(raw);
+    const all = depth < 2 ? list(norm(raw)) : null;
+    return all != null ? all : dateFix(raw);
+  };
+  // a list in a gap ("Chest, Back, Quads"): only when every word of it is known, so a name someone typed stays whole
+  const list = (s) => {
+    for (const by of [' · ', ', ']) {
+      if (!s.includes(by)) continue;
+      const out = s.split(by).map((x) => { const t = lookup(norm(x), 2); return t != null ? t : by === ' · ' ? list(norm(x)) : null; });
+      return out.every((x) => x != null) ? out.join(by) : null;
+    }
+    return null;
   };
   const lookup = (s, depth) => {
     const hit = exact.get(s);

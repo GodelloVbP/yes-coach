@@ -15489,5 +15489,222 @@
   "de": "{0} mit {1} zusammenführen? Die geloggten Sätze, Trainingstage und Notizen wandern mit und zählen als {2}. Sätze, die in einem anderen Maß geloggt wurden, bleiben in deinem Log, werden aber nicht verglichen. Das lässt sich nicht rückgängig machen.",
   "fr": "Fusionner {0} avec {1} ? Ses séries enregistrées, jours d'entraînement et notes passent à l'autre et comptent comme {2}. Les séries enregistrées dans une autre mesure restent dans ton journal mais ne sont pas comparées. Impossible d'annuler.",
   "it": "Unire {0} a {1}? Le serie registrate, i giorni di allenamento e le note passano all'altro e contano come {2}. Le serie registrate in un'altra misura restano nel diario ma non vengono confrontate. Non si può annullare."
+ },
+ "Back to Progress": {
+  "nl": "Terug naar Voortgang",
+  "es": "Volver a Progreso",
+  "de": "Zurück zu Fortschritt",
+  "fr": "Retour à Progrès",
+  "it": "Torna a Progressi"
+ },
+ "Back to Plan": {
+  "nl": "Terug naar Plan",
+  "es": "Volver a Plan",
+  "de": "Zurück zum Plan",
+  "fr": "Retour à Plan",
+  "it": "Torna a Piano"
+ },
+ "Back to Train": {
+  "nl": "Terug naar Training",
+  "es": "Volver a Entrenar",
+  "de": "Zurück zu Training",
+  "fr": "Retour à Entraînement",
+  "it": "Torna ad Allenamento"
+ },
+ "Set a target under Daily targets to see it here.": {
+  "nl": "Stel bij Dagdoelen een doel in om het hier te zien.",
+  "es": "Fija un objetivo en Objetivos diarios para verlo aquí.",
+  "de": "Lege unter Tagesziele ein Ziel fest, um es hier zu sehen.",
+  "fr": "Fixe un objectif dans Objectifs quotidiens pour le voir ici.",
+  "it": "Imposta un obiettivo in Obiettivi giornalieri per vederlo qui."
+ },
+ "Put foods together and log them in one tap.": {
+  "nl": "Zet producten bij elkaar en log ze met één tik.",
+  "es": "Junta alimentos y regístralos con un toque.",
+  "de": "Fass Lebensmittel zusammen und trag sie mit einem Tippen ein.",
+  "fr": "Réunis des aliments et note-les en un geste.",
+  "it": "Metti insieme gli alimenti e registrali con un tocco."
+ },
+ "Give your meal a name.": {
+  "nl": "Geef je maaltijd een naam.",
+  "es": "Ponle un nombre a tu comida.",
+  "de": "Gib deiner Mahlzeit einen Namen.",
+  "fr": "Donne un nom à ton repas.",
+  "it": "Dai un nome al tuo pasto."
+ },
+ "Choose what is in it.": {
+  "nl": "Kies wat erin zit.",
+  "es": "Elige qué lleva.",
+  "de": "Wähle, was drin ist.",
+  "fr": "Choisis ce qu’il contient.",
+  "it": "Scegli cosa contiene."
+ },
+ "Give your food a name.": {
+  "nl": "Geef je product een naam.",
+  "es": "Ponle un nombre a tu alimento.",
+  "de": "Gib deinem Lebensmittel einen Namen.",
+  "fr": "Donne un nom à ton aliment.",
+  "it": "Dai un nome al tuo alimento."
+ },
+ "Numbers": {
+  "nl": "Getallen",
+  "es": "Números",
+  "de": "Zahlen",
+  "fr": "Chiffres",
+  "it": "Numeri"
+ },
+ "You find these on the package.": {
+  "nl": "Deze staan op de verpakking.",
+  "es": "Los encuentras en el envase.",
+  "de": "Sie stehen auf der Packung.",
+  "fr": "Tu les trouves sur l’emballage.",
+  "it": "Li trovi sulla confezione."
+ },
+ "Brachioradialis": {
+  "nl": "Brachioradialis",
+  "es": "Braquiorradial",
+  "de": "Brachioradialis",
+  "fr": "Brachio-radial",
+  "it": "Brachioradiale"
+ },
+ "Kettlebell": {
+  "nl": "Kettlebell",
+  "es": "Kettlebell",
+  "de": "Kettlebell",
+  "fr": "Kettlebell",
+  "it": "Kettlebell"
+ },
+ "Kettlebells": {
+  "nl": "Kettlebells",
+  "es": "Kettlebells",
+  "de": "Kettlebells",
+  "fr": "Kettlebells",
+  "it": "Kettlebell"
+ },
+ "Step": {
+  "nl": "Step",
+  "es": "Step",
+  "de": "Step",
+  "fr": "Step",
+  "it": "Step"
+ },
+ "Pool": {
+  "nl": "Zwembad",
+  "es": "Piscina",
+  "de": "Schwimmbecken",
+  "fr": "Piscine",
+  "it": "Piscina"
+ },
+ "{0} set in existing workouts": {
+  "nl": "{0} set in bestaande trainingen",
+  "es": "{0} serie en entrenamientos existentes",
+  "de": "{0} Satz in vorhandenen Trainings",
+  "fr": "{0} série dans des séances existantes",
+  "it": "{0} serie in allenamenti esistenti"
+ },
+ "{0} sets in existing workouts": {
+  "nl": "{0} sets in bestaande trainingen",
+  "es": "{0} series en entrenamientos existentes",
+  "de": "{0} Sätze in vorhandenen Trainings",
+  "fr": "{0} séries dans des séances existantes",
+  "it": "{0} serie in allenamenti esistenti"
+ },
+ "{0} note": {
+  "nl": "{0} notitie",
+  "es": "{0} nota",
+  "de": "{0} Notiz",
+  "fr": "{0} note",
+  "it": "{0} nota"
+ },
+ "{0} notes": {
+  "nl": "{0} notities",
+  "es": "{0} notas",
+  "de": "{0} Notizen",
+  "fr": "{0} notes",
+  "it": "{0} note"
+ },
+ "{0} week plan": {
+  "nl": "{0} weekplan",
+  "es": "{0} plan semanal",
+  "de": "{0} Wochenplan",
+  "fr": "{0} plan de semaine",
+  "it": "{0} piano settimanale"
+ },
+ "{0} week plans": {
+  "nl": "{0} weekplannen",
+  "es": "{0} planes semanales",
+  "de": "{0} Wochenpläne",
+  "fr": "{0} plans de semaine",
+  "it": "{0} piani settimanali"
+ },
+ "{0} day of food": {
+  "nl": "{0} dag eten",
+  "es": "{0} día de comidas",
+  "de": "{0} Tag Essen",
+  "fr": "{0} jour de repas",
+  "it": "{0} giorno di pasti"
+ },
+ "{0} days of food": {
+  "nl": "{0} dagen eten",
+  "es": "{0} días de comidas",
+  "de": "{0} Tage Essen",
+  "fr": "{0} jours de repas",
+  "it": "{0} giorni di pasti"
+ },
+ "{0} saved meal": {
+  "nl": "{0} opgeslagen maaltijd",
+  "es": "{0} comida guardada",
+  "de": "{0} gespeicherte Mahlzeit",
+  "fr": "{0} repas enregistré",
+  "it": "{0} pasto salvato"
+ },
+ "{0} saved meals": {
+  "nl": "{0} opgeslagen maaltijden",
+  "es": "{0} comidas guardadas",
+  "de": "{0} gespeicherte Mahlzeiten",
+  "fr": "{0} repas enregistrés",
+  "it": "{0} pasti salvati"
+ },
+ "{0} remembered food": {
+  "nl": "{0} onthouden product",
+  "es": "{0} alimento recordado",
+  "de": "{0} gemerktes Lebensmittel",
+  "fr": "{0} aliment mémorisé",
+  "it": "{0} alimento memorizzato"
+ },
+ "{0} remembered foods": {
+  "nl": "{0} onthouden producten",
+  "es": "{0} alimentos recordados",
+  "de": "{0} gemerkte Lebensmittel",
+  "fr": "{0} aliments mémorisés",
+  "it": "{0} alimenti memorizzati"
+ },
+ "{0} food entry in existing days": {
+  "nl": "{0} regel eten op bestaande dagen",
+  "es": "{0} registro de comida en días existentes",
+  "de": "{0} Eintrag Essen an vorhandenen Tagen",
+  "fr": "{0} ligne de repas dans des jours existants",
+  "it": "{0} voce di cibo in giorni esistenti"
+ },
+ "{0} food entries in existing days": {
+  "nl": "{0} regels eten op bestaande dagen",
+  "es": "{0} registros de comida en días existentes",
+  "de": "{0} Einträge Essen an vorhandenen Tagen",
+  "fr": "{0} lignes de repas dans des jours existants",
+  "it": "{0} voci di cibo in giorni esistenti"
+ },
+ "{0} setting": {
+  "nl": "{0} instelling",
+  "es": "{0} ajuste",
+  "de": "{0} Einstellung",
+  "fr": "{0} réglage",
+  "it": "{0} impostazione"
+ },
+ "{0} settings": {
+  "nl": "{0} instellingen",
+  "es": "{0} ajustes",
+  "de": "{0} Einstellungen",
+  "fr": "{0} réglages",
+  "it": "{0} impostazioni"
  }
 }

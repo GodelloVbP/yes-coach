@@ -1,0 +1,103 @@
+"""Small faults of the pages themselves: Back from an old workout, a form left open under Train, a reload on Progress, the ? on every page of Food,
+a height in metres, numbers and tabs that must fit a small phone, and lists of muscles in the person's language."""
+from harness import *
+
+at = lambda s: datetime.datetime.fromisoformat(s + '+00:00')
+WED = at('2026-12-23T18:00:00')
+def seed(**more):
+    be = Backend()
+    seed_root(be, schedule={'enabled': True, 'mode': 'fixed', 'week': {'Mon': 'push', 'Wed': 'push'}, 'days': ['Mon', 'Wed']}, **more)
+    seed_exercise(be, 'bench', 'Bench press'); seed_template(be, 'push', 'Push day', [item('bench', 1, 2)], weekday='Mon')
+    for d in ('2026-12-14', '2026-12-21'): seed_session(be, d, {'bench_%d' % n: work_set('bench', n, 8, 60) for n in (1, 2)}, finished_at=1)
+    return be
+title = lambda page: page.inner_text('#menu-cur').lower()
+bigger = lambda page, size: (page.evaluate("(s) => { document.documentElement.style.fontSize = s; window.dispatchEvent(new Event('resize')); }", size), page.wait_for_timeout(200))
+wide = lambda page: page.evaluate('document.documentElement.scrollWidth - innerWidth')
+
+with browse() as pw:
+    # ---- Back from a workout you looked back at goes to the page you opened it on
+    be = seed()
+    def back(page):
+        open_tab(page, 'progress'); page.locator('#plist .prow').first.click(); until(lambda: title(page) == 'bench press')
+        page.locator('.prog-wrap .gorow').first.click(); page.wait_for_selector('#session', state='visible')
+        check('the arrow says where it goes', page.get_attribute('#sb-back', 'aria-label') == 'Back to Progress', page.get_attribute('#sb-back', 'aria-label'))
+        page.go_back(); check('Back: the lift again', until(lambda: title(page) == 'bench press' and page.is_hidden('#session')), title(page))
+        page.locator('.prog-wrap .gorow').nth(1).click(); page.wait_for_selector('#session', state='visible'); page.click('#sb-back')
+        check('and so does the arrow', until(lambda: title(page) == 'bench press'), title(page))
+        page.go_back(); check('one more Back: the list of lifts', until(lambda: title(page) == 'progress' and page.is_visible('#plist')), title(page))
+        prog_tab(page, 'days'); page.locator('#p-wk .slab').first.click(); page.wait_for_selector('#session', state='visible'); page.click('#sb-back')
+        check('from the list of workouts: that list', until(lambda: page.is_visible('#p-wk')))
+        page.click('#tab-train'); page.click('#btn-start'); page.wait_for_selector('.set.now')
+        check('a workout that is going on stays open', page.get_attribute('#sb-back', 'aria-label') == 'Back to Train. The workout stays open.')
+    session_ok(pw, be, back, 'back', width=390, clock=WED)
+    def rest_day(page):
+        page.click('#today-last'); page.wait_for_selector('#session', state='visible')
+        check('opened from Train: Back to Train, and nothing about staying open', page.get_attribute('#sb-back', 'aria-label') == 'Back to Train')
+        page.click('#sb-back'); check('which it does', until(lambda: page.is_visible('#today-last')))
+    session_ok(pw, seed(), rest_day, 'back to Train', width=390, clock=at('2026-12-22T18:00:00'))
+
+    # ---- Change it with AI, left open
+    def left_open(page):
+        plan_page(page); page.click('#pl-ai'); page.fill('#wz-adjust', 'more leg work')
+        page.click('#tab-food'); page.click('#tab-train')
+        check('Train shows the workout, not the form', until(lambda: page.is_visible('#btn-start') and page.is_hidden('#intro')), page.inner_text('main')[:200])
+        plan_page(page); page.click('#pl-ai'); check('what was typed is still there', page.input_value('#wz-adjust') == 'more leg work', page.input_value('#wz-adjust'))
+        page.click('#tab-train'); check('the same straight from the form', until(lambda: page.is_visible('#btn-start') and title(page) != ''), title(page))
+    session_ok(pw, seed(), left_open, 'form left open', width=390, clock=WED)
+
+    # ---- a reload stays where you were in Progress
+    def reloads(page):
+        again = lambda: (page.reload(), page.wait_for_selector('#v-progress', state='visible'))
+        open_tab(page, 'progress'); page.locator('#plist .prow').first.click(); until(lambda: title(page) == 'bench press'); again()
+        check('a lift', until(lambda: title(page) == 'bench press'), title(page))
+        page.go_back(); check('with the lifts behind it', until(lambda: page.is_visible('#plist')))
+        for k, sel in (('body', '#bw-form'), ('days', '#p-wk')):
+            prog_tab(page, k); again(); check('the tab ' + k, until(lambda: page.is_visible(sel)), page.evaluate('location.hash'))
+        prog_tab(page, 'lifts'); check('and the first one has the plain address', until(lambda: page.evaluate('location.hash') == '#progress'), page.evaluate('location.hash'))
+    session_ok(pw, seed(), reloads, 'reload', width=390, clock=WED)
+
+    # ---- the ? does something on every page that has one
+    def helps(page):
+        def says(where):
+            page.locator('[data-help]:visible').first.click(); ok = until(lambda: page.locator('.tour').count() == 1, 3)
+            check('? on ' + where, ok, page.inner_text('main')[:80])
+            if ok: page.keyboard.press('Escape'); until(lambda: page.locator('.tour').count() == 0)
+        food_page(page, 'mine'); says('My foods and meals')
+        page.click('#fd-meal-new'); says('New meal'); page.go_back(); page.click('#fd-own-new'); says('New food'); page.click('#fd-cancel')
+        food_page(page); page.evaluate("location.hash = '#food/trend'"); until(lambda: title(page) == 'trends')
+        check('an empty Trends page has none', until(lambda: page.locator('[data-help]:visible').count() == 0))
+    session_ok(pw, seed(), helps, 'help', width=390, clock=WED)
+
+    # ---- a height in metres
+    be = seed(settings={'show_calories': True}, profile={'age': 34, 'weight_kg': 80.5, 'height_cm': 1.82, 'goal': 'muscle', 'days_per_week': 2, 'sex': 'male'})
+    def height(page):
+        kcal = lambda: page.inner_text('#fd-sug')
+        food_page(page, 'targets'); until(lambda: 'kcal' in kcal()); was = kcal()
+        check('1.82 stored: advice for a person of 182 cm', '1,000' not in was and '2,' in was, repr(was))
+        open_more(page); page.click('#more-me'); page.fill('#me-height_cm', '1,82')
+        check('typed as 1,82 it is kept as 182', until(lambda: root_data(be)['profile'].get('height_cm') == 182), root_data(be)['profile'])
+        food_page(page, 'targets'); check('and the advice is the same', until(lambda: kcal() == was), kcal())
+        open_more(page); page.click('#more-me'); page.fill('#me-height_cm', '18'); until(lambda: root_data(be)['profile'].get('height_cm') == 18)
+        food_page(page, 'targets'); check('a height that cannot be: no advice, it is asked for', until(lambda: 'kcal' not in kcal() and 'height' in kcal().lower()), kcal())
+    session_ok(pw, be, height, 'height', width=390, clock=WED)
+
+    # ---- the big number and the tabs fit
+    for size, w in (('100%', 320), ('130%', 390), ('200%', 390)):
+        def fits(page):
+            bigger(page, size); page.click('#btn-start'); page.wait_for_selector('.set.now'); page.fill('#f-bench_1-load', '107.5'); page.wait_for_timeout(200)
+            over = page.evaluate("[...document.querySelectorAll('.set.now .fld input')].map((i) => [i.value, i.scrollWidth - i.clientWidth])")
+            check('107.5 is whole at %s on %d px' % (size, w), all(o <= 0 for _, o in over), over)
+        session_ok(pw, seed(), fits, 'number ' + size, width=w, clock=WED)
+        def tabs(page):
+            bigger(page, size); page.click('#tab-progress'); page.wait_for_selector('#p-tabs .seg-b')
+            out = page.evaluate("[...document.querySelectorAll('#p-tabs .seg-b')].map((b) => (() => { const r = document.createRange(); r.selectNodeContents(b); const t = r.getBoundingClientRect(), box = b.getBoundingClientRect(); return [b.textContent, Math.round(Math.max(t.right - box.right, box.left - t.left)), Math.round(box.right - document.documentElement.clientWidth)]; })())")
+            check('the three tabs fit at %s on %d px' % (size, w), all(a <= 0 and b <= 0 for _, a, b in out) and wide(page) <= 0, (out, wide(page)))
+        for lang in ('nl', 'de', 'es'): session_ok(pw, seed(), tabs, 'tabs %s %s' % (lang, size), width=w, clock=WED, lang=lang)
+
+    # ---- lists in a sentence
+    def dutch(page):
+        def says(s): return page.evaluate("""(s) => new Promise((ok) => { const p = document.createElement('p'); p.textContent = s; document.querySelector('main').append(p); setTimeout(() => { ok(p.textContent); p.remove(); }, 100); })""", s)
+        for s, want in (('Main Upper chest · Also Front delts, triceps', 'Hoofdspier Bovenborst · Ook Voorste deltaspieren, triceps'), ('This backup adds: 1 workout, 1 note, 9 settings.', 'Deze back-up voegt toe: 1 training, 1 notitie, 9 instellingen.'), ('Next: Legs, Nordic thing', None)):
+            got = says(s); check('in Dutch: ' + s, got == want if want else 'Nordic thing' in got, got)
+    session_ok(pw, seed(), dutch, 'dutch', width=390, clock=WED, lang='nl')
+done()

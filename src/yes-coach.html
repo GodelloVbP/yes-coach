@@ -2103,7 +2103,7 @@ html.big-text:root #session .set:not(.now) .fld { flex: 1 1 0; min-width: 0; }
 :root #session.focus .set.now .pf-kg { display: block; width: 100%; min-height: 44px; margin-top: 0.25rem; font-size: 1rem; }
 :root #session.focus .set.now .fld { display: block; min-height: 0; border-bottom: 0; box-shadow: none; }
 :root #session.focus .set.now .fld::before, :root #session.focus .set.now .fld small { display: none; content: none; }
-:root #session.focus .set.now .fld input { width: 100%; height: 4.75rem; font-weight: 800; font-size: 4.625rem; line-height: 1; letter-spacing: -0.01em; text-align: center; color: var(--ink); caret-color: var(--pop); }
+:root #session.focus .set.now .fld input { width: 100%; min-width: 0; height: 4.75rem; font-weight: 800; font-size: 4.625rem; line-height: 1; letter-spacing: -0.01em; text-align: center; color: var(--ink); caret-color: var(--pop); }
 :root #session.focus .set.now .fld input::placeholder { font-family: var(--f-head); font-style: normal; font-weight: 800; font-size: inherit; color: var(--ink-soft); }
 :root #session.focus .set.now.rir .fld input { font-size: 3.25rem; }
 :root #session.focus .set.now .fld:focus-within { box-shadow: inset 0 -3px 0 var(--ink); }
@@ -2194,7 +2194,10 @@ html.big-text:root #session .set:not(.now) .fld { flex: 1 1 0; min-width: 0; }
 :root .prog-wrap[data-t="lifts"] #ptabs:not([hidden]), :root .prog-wrap[data-t="days"] #ptabs:not([hidden]) { display: flex; }
 :root .prog-wrap { gap: 0; }
 :root #p-tabs .seg { grid-auto-columns: auto; }
-:root #p-tabs .seg-b { padding-inline: 0.375rem; }
+:root #p-tabs .seg-b { padding-inline: 0.375rem; font-size: min(var(--t2), 4.2vw); }
+@media (max-width: 389px) { :root #p-tabs .seg-b { padding-inline: 0.125rem; letter-spacing: 0; } }
+html.big-text:root #p-tabs .seg { grid-auto-flow: row; }
+html.big-text:root #p-tabs .seg-b { font-size: var(--t2); }
 :root #p-say { display: grid; align-content: center; min-height: 4.125rem; margin: 1rem 0 0; }
 :root #p-say[hidden] { display: none; }
 :root #p-say.long { font-size: 1.625rem; }
@@ -5473,6 +5476,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     $('#sbar').dataset.k = kindKey(S.active.tpl);
     $('#sbar').style.setProperty('--c', tplColor(S.active.tpl));
     $('#sb-day').textContent = t ? t.name : 'Workout';
+    $('#sb-back').setAttribute('aria-label', lookingBack() ? (S.active.from.v === 'plan' ? 'Back to Plan' : 'Back to Progress') : isRunning() || isParked() ? 'Back to Train. The workout stays open.' : 'Back to Train');
     const d = S.active.date;
     const chip = $('#sb-date');
     chip.textContent = d === today() ? 'Today' : isoDow(d) + ' ' + dm(d);
@@ -5494,11 +5498,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
 
   // ------------------------------------------------------------------ train: session screen
   let R = null; // refs for the open session
-  const openSession = (date, tpl) => {
+  // from: the page it was opened on. A workout you only look back at goes back there (lookingBack)
+  const openSession = (date, tpl, from = S.view === 'progress' || S.view === 'plan' ? { v: S.view, lift: S.lift || null, pt: S.pt || null } : null) => {
     closeSheet();
     flushCorrections();
     hideToast();
-    S.active = Object.assign({ date, tpl, sid: sidFor(date, tpl) }, date === today() ? { at: Date.now() } : {}); // at: opened to do now, not to look back at
+    S.active = Object.assign({ date, tpl, sid: sidFor(date, tpl) }, date === today() ? { at: Date.now() } : {}, from ? { from } : {}); // at: opened to do now, not to look back at
     S.away = false;
     S.extraSets = {};
     local.set('yc-active', S.active);
@@ -5508,11 +5513,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     window.scrollTo({ top: 0 });
   };
   const dropActive = () => { S.active = null; S.away = false; R = null; stopRest(); local.set('yc-active', null); };
+  const lookingBack = () => !!(S.active && S.active.from && VIEWS.includes(S.active.from.v) && !isRunning() && !isParked());
   const closeSession = () => {
     flushCorrections();
     hideToast();
+    const from = lookingBack() ? S.active.from : null;
     dropActive();
-    renderTrain();
+    if (from) { if (from.v === 'progress') { S.lift = from.lift; S.pt = from.pt; } setView(from.v); } else renderTrain();
     window.scrollTo({ top: 0 });
   };
   // A workout of an earlier day that nobody pressed Finish on: its sets are in the log already, so it is over without asking.
@@ -6875,6 +6882,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const setWidths = (inps) => {
     if (inps[0] && inps[0].closest('.set.now') && R && focusOn()) {
       inps.forEach((inp) => { const len = String(inp.value || inp.placeholder || '').length; inp.style.width = ''; inp.style.fontSize = inps.length > 2 && !inp.closest('.run') ? (len < 4 ? '' : len < 5 ? '2.75rem' : '2.25rem') : len < 5 ? '' : len < 6 ? '3.5rem' : '2.5rem'; });
+      // a small phone, or larger text: as big as fits its box
+      inps.filter((inp) => inp.clientWidth && inp.scrollWidth > inp.clientWidth).map((inp) => [inp, Math.max(16, Math.floor(parseFloat(getComputedStyle(inp).fontSize) * 0.97 * inp.clientWidth / inp.scrollWidth))]).forEach(([inp, px]) => { inp.style.fontSize = px + 'px'; });
       return;
     }
     inps.forEach((inp) => {
@@ -7727,7 +7736,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const v = $('#sess-date').value;
     if (!v || v > today()) { $('#sess-date').focus(); return; }
     $('#sb-datebox').hidden = true;
-    if (S.active && v !== S.active.date) openSession(v, S.active.tpl);
+    if (S.active && v !== S.active.date) openSession(v, S.active.tpl, S.active.from || null);
   });
   // the keyboard and the rest bar take turns at the bottom
   const fieldFocused = () => { const a = document.activeElement; return !!(a && a.closest && a.closest('#session') && a.matches('input, textarea')); };
@@ -9441,9 +9450,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // No BMI, no ideal weights, no labels about bodies; nothing below what the body burns at rest; nothing for under-18s.
   const SEX_S = { male: 5, female: -161 };
   const ACT_ADD = { sit: 0, feet: 0.1, physical: 0.2 };
+  const inCm = (v) => (v > 0 && v < 3 ? Math.round(v * 100) : v); // 1,82 is a height in metres
   const suggestIntake = (p = profile()) => {
     const w = Number(p.weight_kg);
-    const ht = Number(p.height_cm);
+    const cm = inCm(Number(p.height_cm));
+    const ht = cm >= 100 && cm <= 250 ? cm : 0; // anything else is a slip: ask for it again
     const age = Number(p.age);
     const missing = [!age && 'age', !ht && 'height', !w && 'weight'].filter(Boolean);
     if (missing.length) return { missing };
@@ -10826,7 +10837,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     else for (let b = from; b <= today(); b = addDays(b, 1)) bins.push(b);
     const by = d3.group(days, (d) => (weekly ? mondayOf(d.date) : d.date));
     const data = bins.map((b) => { const ds = by.get(b) || []; return { bin: b, n: ds.length, v: ds.length ? d3.mean(ds, (d) => d[key]) : null }; });
-    $('#fd-chart-note').textContent = (weekly ? 'Average per logged day, by week' : 'Each day you logged') + ', in ' + word + '.' + (tgt ? ' The dashed line is your target.' : ' Set a target below to see it here.');
+    $('#fd-chart-note').textContent = (weekly ? 'Average per logged day, by week' : 'Each day you logged') + ', in ' + word + '.' + (tgt ? ' The dashed line is your target.' : ' Set a target under Daily targets to see it here.');
     const H = 220, mt = 16, mb = 26, mr = 8;
     const svg = chartSvg(box, H, [(key === 'kcal' ? 'Calories' : 'Protein') + ' per ' + (weekly ? 'week' : 'day')].concat(data.filter((d) => d.n).map((d) => (weekly ? 'Week of ' : 'On ') + fmtDay(parse(d.bin)) + ': ' + big(d.v) + unit)).join('; '));
     const W = Math.max(box.clientWidth, 260);
@@ -11285,10 +11296,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // which column holds what, per app (matched against the lower-case header)
   // the weight: a column with the unit in its name, or a plain one with the unit in a column of its own, or with no unit at all (askUnit)
   const WEIGHT = { w: /^weight$/, unit: /^weight unit$/, kg: /^weight\s*\(kgs?\)$/, lb: /^weight\s*\(lbs?\)$/ };
+  const DIST = { dist: /^distance$/, dunit: /^distance unit$/ };
   const COLS = {
-    strong: { date: /^date$/, workout: /^workout name$/, ex: /^exercise name$/, set: /^set order$/, ...WEIGHT, reps: /^reps$/, secs: /^seconds$/ },
-    hevy: { date: /^start_time$/, workout: /^title$/, ex: /^exercise_title$/, set: /^set_index$/, kind: /^set_type$/, kg: /^weight_kg$/, lb: /^weight_lbs$/, reps: /^reps$/, secs: /^duration_seconds$/ },
-    fitnotes: { date: /^date$/, workout: /^category$/, ex: /^exercise$/, ...WEIGHT, reps: /^reps$/, secs: /^time$/ },
+    strong: { date: /^date$/, workout: /^workout name$/, ex: /^exercise name$/, set: /^set order$/, ...WEIGHT, ...DIST, reps: /^reps$/, secs: /^seconds$/ },
+    hevy: { date: /^start_time$/, workout: /^title$/, ex: /^exercise_title$/, set: /^set_index$/, kind: /^set_type$/, kg: /^weight_kg$/, lb: /^weight_lbs$/, dkm: /^distance_km$/, dmi: /^distance_miles$/, reps: /^reps$/, secs: /^duration_seconds$/ },
+    fitnotes: { date: /^date$/, workout: /^category$/, ex: /^exercise$/, ...WEIGHT, ...DIST, reps: /^reps$/, secs: /^time$/ },
     fitbod: { date: /^date$/, ex: /^exercise$/, ...WEIGHT, reps: /^reps$/, secs: /^duration/, warm: /^iswarmup$/, mult: /^multiplier$/ },
   };
   const isoOf = (s) => {
@@ -11300,8 +11312,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return Number.isFinite(t) ? localISO(new Date(t)) : null;
   };
   const toSecs = (s) => { if (!s) return null; if (/:/.test(s)) return s.split(':').map(Number).reduce((a, x) => a * 60 + (x || 0), 0); return parseNum(s); };
+  const toKm = (v, unit) => { const f = /^(km|kilomet)/i.test(unit) ? 1 : /^mi/i.test(unit) ? 1.609344 : /^m(eters?|etres?)?$/i.test(unit) ? 0.001 : 0; return v > 0 && f ? Math.round(v * f * 100) / 100 : null; };
   // a weight in the file as kg: pounds exactly, so 225 lb shows as 225 again
-  const fileKg = (w, unit) => (unit === 'lb' ? w * LB : Math.round(w * 2) / 2);
+  const fileKg = (w, unit) => (unit === 'lb' ? w * LB : Math.round(w * 100) / 100);
   // every logged set as {date, workout, ex, kind, reps, kg, minutes}; null when the date or exercise column is missing. A weight the file gives
   // without a unit waits in w until the person has said kg or lb (setFileUnit)
   const extractSets = (table, spec) => {
@@ -11326,9 +11339,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       let reps = parseNum(get(r, 'reps'));
       if (reps === 0 && secs) reps = null; // a run or a plank: Strong and Fitbod write 0 reps next to its time
       if (reps == null && !secs) return null;
+      const km = toKm(parseNum(get(r, 'dkm')), 'km') || toKm(parseNum(get(r, 'dmi')), 'mi') || toKm(parseNum(get(r, 'dist')), get(r, 'dunit')); // left out when the file does not say in what
       const t = (get(r, 'kind') + ' ' + get(r, 'set')).trim().toLowerCase();
       const kind = /warm/.test(t) || t === 'w' || /^(true|1)$/i.test(get(r, 'warm')) ? 'warmup' : /drop/.test(t) || t === 'd' ? 'drop' : 'work';
-      return { date, workout: get(r, 'workout'), ex, kind, reps, kg: w != null && unit ? fileKg(w, unit) : null, ...(unit ? {} : { w }), minutes: reps == null && secs ? Math.round(secs / 6) / 10 : null };
+      return { date, workout: get(r, 'workout'), ex, kind, reps, kg: w != null && unit ? fileKg(w, unit) : null, ...(unit ? {} : { w }), minutes: reps == null && secs ? Math.round(secs / 6) / 10 : null, km };
     }).filter(Boolean);
   };
   const setFileUnit = (rows, unit) => rows.forEach((r) => { if (r.w != null) { r.kg = fileKg(r.w, unit); delete r.w; } });
@@ -11960,7 +11974,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         const n = (count[ex] || 0) + 1;
         count[ex] = n;
         const extra = e.unit === 'bw' && addedKg(r); // kept in kg, its own measure, on an exercise that counts reps
-        sets[ex + '_' + n] = { ex, n, order: i + 1, kind: r.kind, reps: r.reps, load: (e.unit === 'bw' && !extra) || e.unit === 'min' ? null : r.kg, minutes: r.minutes, rir: null, note: null, done: true, at: 0, ticked_at: 0, unit: extra ? 'kg:total' : unitKey(e) };
+        sets[ex + '_' + n] = { ex, n, order: i + 1, kind: r.kind, reps: r.reps, load: (e.unit === 'bw' && !extra) || e.unit === 'min' ? null : r.kg, minutes: r.minutes, rir: null, note: null, done: true, at: 0, ticked_at: 0, unit: extra ? 'kg:total' : unitKey(e), ...(r.km && isRun(ex) ? { km: r.km } : {}) };
         if (r.kind !== 'warmup') groups[groupOf(e.group)] = (groups[groupOf(e.group)] || 0) + 1;
       });
       const top = Object.entries(groups).filter(([g]) => SPLIT_BY_GROUP[g]).sort((a, b) => b[1] - a[1])[0];
@@ -12007,7 +12021,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (d.plan && d.step !== 'start') { w.plan = d.plan; w.chat = Array.isArray(d.chat) ? d.chat : []; w.local = !!d.local; w.step = d.step; }
     return w;
   };
-  const newWizard = (preset = {}) => (preset.adjust || preset.src ? (x) => x : withDraft)({ adjust: !!preset.adjust, local: false, q: 0, imp: !!preset.src, ask: preset.ask ? String(preset.ask).slice(0, 2000) : '', fix: Array.isArray(preset.fix) ? preset.fix.slice(0, 12).map((f) => ({ level: f.level, text: String(f.text).slice(0, 300) })) : null, start: 0, step: 'start', src: preset.src && WIZ_SOURCES.some(([k]) => k === preset.src) ? preset.src : 'none', file: preset.file || null, rows: null, plan: null, chat: [], msg: '', profile: Object.assign({}, profile()), notes: exportCtx });
+  const newWizard = (preset = {}) => (preset.adjust || preset.src ? (x) => x : withDraft)({ adjust: !!preset.adjust, local: false, q: 0, imp: !!preset.src, ask: String(preset.ask || (preset.adjust && !preset.fix && S.ask) || '').slice(0, 2000), fix: Array.isArray(preset.fix) ? preset.fix.slice(0, 12).map((f) => ({ level: f.level, text: String(f.text).slice(0, 300) })) : null, start: 0, step: 'start', src: preset.src && WIZ_SOURCES.some(([k]) => k === preset.src) ? preset.src : 'none', file: preset.file || null, rows: null, plan: null, chat: [], msg: '', profile: Object.assign({}, profile()), notes: exportCtx });
   const openWizard = (preset) => {
     W = newWizard(preset);
     S.wiz = true;
@@ -14774,6 +14788,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       ['.fd-find', 'Search', 'Type a food and how much you ate.'],
       ['#fd-often', 'What you eat often', 'Tap one to add it again.'],
       ['#fd-t-p', 'Protein', 'Set how much you want to eat in a day.'],
+      ['#fd-meal-new', '', 'Put foods together and log them in one tap.'],
+      ['#fd-own-new', '', 'Not in the list? Add it here.'],
+      ['#fd-meal-name', 'Name', 'Give your meal a name.'],
+      ['#fd-meal-add', '', 'Choose what is in it.'],
+      ['#fd-own-name', 'Name', 'Give your food a name.'],
+      ['#fd-kcal, #fd-p', 'Numbers', 'You find these on the package.'],
       ['#fd-metric', 'Trends', 'Choose what the chart shows.'],
     ],
     exercises: [
@@ -14812,8 +14832,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if ((S.view === 'progress' && S.lift) || (S.view === 'exercises' && S.xl)) return ''; // one lift or one exercise: nothing to explain
     return HELP[S.view] && !(S.view === 'settings' && S.set) ? S.view : '';
   };
-  const paintHelp = () => { const off = !helpKey(); $$('[data-help]').forEach((b) => { if (b.hidden !== off) b.hidden = off; }); };
   const seen = (sel) => $$(sel).find((x) => x.getClientRects().length); // the first one on screen
+  const paintHelp = () => {
+    const k = helpKey();
+    const off = !k || (k === 'food' && !!S.fsub && !HELP.food.some((x) => seen(x[0]))); // a page with nothing to point at
+    $$('[data-help]').forEach((b) => { if (b.hidden !== off) b.hidden = off; });
+  };
   $$('[data-help]').forEach((b) => b.addEventListener('click', () => {
     const steps = (HELP[helpKey()] || []).filter((x) => seen(x[0]));
     if (steps.length) startTour(steps, b);
@@ -15545,7 +15569,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     }
     return f;
   };
-  const readProfile = (f) => Object.fromEntries(PROFILE.filter((d) => f[d.key]).map((d) => [d.key, d.opts && !d.numeric ? f[d.key].value || null : d.key === 'weight_kg' ? wIn(parseNum(f[d.key].value), 'kg', f[d.key].dataset.kg) : parseNum(f[d.key].value)]));
+  const readProfile = (f) => Object.fromEntries(PROFILE.filter((d) => f[d.key]).map((d) => [d.key, d.opts && !d.numeric ? f[d.key].value || null : d.key === 'height_cm' ? inCm(parseNum(f[d.key].value)) : d.key === 'weight_kg' ? wIn(parseNum(f[d.key].value), 'kg', f[d.key].dataset.kg) : parseNum(f[d.key].value)]));
   // ---- schedule history (schedhist.js): root.sched_hist keeps what each week asked of the person, one entry per date a change took effect.
   // Whatever writes the schedule goes through saveRoot, which adds today's entry to the same write; syncHist covers the rest
   // (a training day deleted, another device, the connector) and makes the first entry of an account that has none.
@@ -16015,7 +16039,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (!S.ready) return null;
       if (intro && !S.wiz) return wizard(); // the first questions of a new account: there is no Train to go back to yet
       const p = ['train'];
-      if (S.active && !S.away && S.templates[S.active.tpl]) p.push('session');
+      if (S.active && !S.away && S.templates[S.active.tpl]) {
+        if (v === 'train' && !intro && lookingBack()) { const f = S.active.from; return p.concat(f.v, f.v === 'progress' && f.lift ? ['lift'] : [], 'session'); }
+        p.push('session');
+      }
       if (intro) { const w = wizard(); return w && p.concat(W && W.adjust ? ['plan'] : [], w); }
       if (v === 'train') return p;
       if (v === 'plan') {
@@ -16039,7 +16066,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const url = (p) => {
       const k = p.filter((x) => x.slice(0, 2) !== 'o:');
       const top = k[k.length - 1];
-      const hash = top === 'lift' ? 'progress' : top.slice(0, 3) === 'fs:' ? 'food/' + (top === 'fs:meal' || top === 'fs:madd' ? 'mine' : top.slice(3)) : top === 'edit' ? 'plan/' + encodeURIComponent(S.editing) : top === 'xl' ? 'exercises/' + encodeURIComponent(S.xl) : top.slice(0, 4) === 'sub:' ? 'plan/' + top.slice(4) : top.slice(0, 4) === 'set:' ? 'settings/' + top.slice(4) : VIEWS.includes(top) && top !== 'train' && !(top === 'home' && guest()) ? top : '';
+      const hash = top === 'lift' ? 'progress/lift/' + encodeURIComponent(S.lift) : top === 'progress' && ['body', 'days'].includes(S.pt) ? 'progress/' + S.pt : top.slice(0, 3) === 'fs:' ? 'food/' + (top === 'fs:meal' || top === 'fs:madd' ? 'mine' : top.slice(3)) : top === 'edit' ? 'plan/' + encodeURIComponent(S.editing) : top === 'xl' ? 'exercises/' + encodeURIComponent(S.xl) : top.slice(0, 4) === 'sub:' ? 'plan/' + top.slice(4) : top.slice(0, 4) === 'set:' ? 'settings/' + top.slice(4) : VIEWS.includes(top) && top !== 'train' && !(top === 'home' && guest()) ? top : '';
       return location.pathname + location.search + (hash ? '#' + hash : '');
     };
     const put = (how, n, p) => { try { history[how]({ yc: n, p: p.join('/') }, '', url(p)); last = n; return true; } catch (e) { return false; } }; // a sandboxed preview has no history
@@ -16076,8 +16103,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const st = history.state && history.state.yc ? history.state : null;
       const n = st ? st.yc : 0;
       const key = p.join('/');
-      if (OWN) { if (n !== 1 || st.p !== key) put('replaceState', 1, p); return; }
-      if (st && n === p.length && st.p === key) return;
+      const moved = p[p.length - 1] === 'progress' && url(p).split('#')[1] !== location.hash.slice(1); // another tab of Progress is the same page at another address
+      if (OWN) { if (n !== 1 || st.p !== key || moved) put('replaceState', 1, p); return; }
+      if (st && n === p.length && st.p === key) { if (moved) put('replaceState', n, p); return; }
       if (n > p.length) {
         moving = setTimeout(() => { moving = 0; }, 700);
         history.go(p.length - n);
@@ -16139,8 +16167,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     };
     // a page named in the address, or in a step the person goes forward to
     const open = (name) => {
-      const [v, sub] = String(name || '').split('/');
+      const [v, sub, one] = String(name || '').split('/');
       if (!VIEWS.includes(v)) { if (S.view !== 'train') setView('train'); return; }
+      if (v === 'progress') { let id = ''; try { id = sub === 'lift' ? decodeURIComponent(one || '') : ''; } catch (e) { id = ''; } S.lift = id || null; if (!id) S.pt = PT.some(([k]) => k === sub) ? sub : 'lifts'; }
       if (v === 'settings' && PAGES[sub] && PAGES[sub].secs) { buildPages(); openPage(sub); return; }
       if (v === 'plan') { let id = sub; try { id = decodeURIComponent(sub || ''); } catch (e) { id = ''; } S.editing = id || 'list'; }
       if (v === 'exercises') { let id = ''; try { id = decodeURIComponent(sub || ''); } catch (e) { id = ''; } S.xl = id || null; S.xlFrom = null; }
@@ -16227,6 +16256,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (v === 'plan' && same && S.editing && S.editing !== 'list') { saveTemplate(true); S.editing = 'list'; S.edFrom = null; }
       if (S.view === 'plan' && !same && S.edFrom && S.edFrom[0] !== '_') { saveTemplate(true); S.editing = 'list'; S.edFrom = null; } // it was opened from More: Plan itself starts at its own page
       if (v === 'progress' && same) S.lift = null;
+      if (v === 'train' && S.wiz && W && W.step === 'start' && (W.adjust || same)) { if (W.adjust && !W.fix) S.ask = W.ask; closeWizard(); }
       if (v === 'food' && same) { S.fsub = ''; hideCard(); }
       setView(v);
       if (!same || more) { if (['exercises', 'news', 'feedback'].includes(v)) window.scrollTo({ top: 0 }); else restore(); } else { still += 1; window.scrollTo({ top: 0 }); }
