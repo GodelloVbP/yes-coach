@@ -14703,7 +14703,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const p = profile();
     const slots = ST.SLOTS[p.where] || ST.SLOTS.gym;
     const has = new Set(days.flatMap((id) => S.templates[id].items.map((it) => (libOfEx(it.ex) || {}).id)));
-    const pick = (MUSCLE_SLOTS[m] || []).flatMap((s) => { const x = slots[s] || {}; return ((p.experience === 'new' && x.new) || []).concat(x.any || []); }).find((id) => LIB_BY_ID.has(id) && !has.has(id) && !(shoulderNote() && LIB_BY_ID.get(id).shoulder === 'skip'));
+    const pick = (MUSCLE_SLOTS[m] || []).flatMap((s) => { const x = slots[s] || {}; return ((p.experience === 'new' && x.new) || []).concat(x.any || []); }).find((id) => LIB_BY_ID.has(id) && !has.has(id) && fitsPlace(LIB_BY_ID.get(id), p.where) && !(shoulderNote() && LIB_BY_ID.get(id).shoulder === 'skip'));
     if (!pick) return null;
     const day = days.slice().sort((a, b) => (tplMinutes(a) || 0) - (tplMinutes(b) || 0))[0];
     return { lib: LIB_BY_ID.get(pick), day };
