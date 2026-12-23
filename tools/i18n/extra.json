@@ -15748,5 +15748,89 @@
   "de": "Trainingsdauer ändern",
   "fr": "Changer la durée de la séance",
   "it": "Cambia la durata dell’allenamento"
+ },
+ "Fewer workouts than days? They are spread over the week.": {
+  "nl": "Minder trainingen dan dagen? Ze worden over de week verdeeld.",
+  "es": "¿Menos entrenamientos que días? Se reparten por la semana.",
+  "de": "Weniger Trainings als Tage? Sie werden über die Woche verteilt.",
+  "fr": "Moins de séances que de jours ? Elles sont réparties sur la semaine.",
+  "it": "Meno allenamenti che giorni? Sono distribuiti nella settimana."
+ },
+ "Missed days are skipped. No day left for {0}.": {
+  "nl": "Gemiste dagen worden overgeslagen. Geen dag meer voor {0}.",
+  "es": "Los días perdidos se omiten. No queda día para {0}.",
+  "de": "Verpasste Tage werden übersprungen. Kein Tag mehr für {0}.",
+  "fr": "Les jours manqués sont sautés. Plus de jour pour {0}.",
+  "it": "I giorni persi vengono saltati. Nessun giorno rimasto per {0}."
+ },
+ "More help, {0}: {1} days since your last session": {
+  "nl": "Meer hulp, {0}: {1} dagen sinds je laatste training",
+  "es": "Más ayuda, {0}: han pasado {1} días desde tu última sesión",
+  "de": "Mehr Hilfe, {0}: {1} Tage seit deinem letzten Training",
+  "fr": "Plus d’aide, {0} : {1} jours depuis ta dernière séance",
+  "it": "Più aiuto, {0}: sono passati {1} giorni dall’ultima sessione"
+ },
+ "More help, {0}: you missed reps at this weight three sessions in a row": {
+  "nl": "Meer hulp, {0}: drie trainingen op rij herhalingen gemist met dit gewicht",
+  "es": "Más ayuda, {0}: te faltaron repeticiones con este peso tres sesiones seguidas",
+  "de": "Mehr Hilfe, {0}: dreimal in Folge Wiederholungen verpasst mit diesem Gewicht",
+  "fr": "Plus d’aide, {0} : des répétitions manquées à ce poids trois séances de suite",
+  "it": "Più aiuto, {0}: ripetizioni mancate con questo peso per tre sessioni di fila"
+ },
+ "rest {0} → {1}": {
+  "nl": "rust {0} → {1}",
+  "es": "descanso {0} → {1}",
+  "de": "Pause {0} → {1}",
+  "fr": "repos {0} → {1}",
+  "it": "recupero {0} → {1}"
+ },
+ "new note": {
+  "nl": "nieuwe notitie",
+  "es": "nota nueva",
+  "de": "neue Notiz",
+  "fr": "nouvelle note",
+  "it": "nuova nota"
+ },
+ "note removed": {
+  "nl": "notitie weg",
+  "es": "nota quitada",
+  "de": "Notiz entfernt",
+  "fr": "note retirée",
+  "it": "nota tolta"
+ },
+ "now a warm-up": {
+  "nl": "nu opwarmen",
+  "es": "ahora es calentamiento",
+  "de": "jetzt Aufwärmen",
+  "fr": "maintenant échauffement",
+  "it": "ora è riscaldamento"
+ },
+ "not a warm-up any more": {
+  "nl": "geen opwarmen meer",
+  "es": "ya no es calentamiento",
+  "de": "kein Aufwärmen mehr",
+  "fr": "n’est plus un échauffement",
+  "it": "non è più riscaldamento"
+ },
+ "not a superset any more": {
+  "nl": "geen superset meer",
+  "es": "ya no es superserie",
+  "de": "kein Supersatz mehr",
+  "fr": "n’est plus un superset",
+  "it": "non è più superserie"
+ },
+ "another order": {
+  "nl": "andere volgorde",
+  "es": "otro orden",
+  "de": "andere Reihenfolge",
+  "fr": "autre ordre",
+  "it": "altro ordine"
+ },
+ "{0} is already in {1}.": {
+  "nl": "{0} staat al in {1}.",
+  "es": "{0} ya está en {1}.",
+  "de": "{0} ist schon in {1}.",
+  "fr": "{0} est déjà dans {1}.",
+  "it": "{0} è già in {1}."
  }
 }
