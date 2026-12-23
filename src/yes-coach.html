@@ -9444,7 +9444,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const knownFoods = () => {
     const m = new Map();
     Object.keys(S.food).sort().forEach((d) => entriesOf(d).filter(([, e]) => !e.quick).forEach(([, e]) => { m.delete(e.name.toLowerCase()); m.set(e.name.toLowerCase(), e); }));
-    return [...m.values()].reverse();
+    return [...m.values()].reverse().map(ownNow);
   };
   // A suggested daily intake from age, height, weight, sex, training days, daily life and goal: a starting point, never a verdict.
   // Energy burned at rest by the Mifflin-St Jeor formula, times an activity factor; losing is a mild 15% under that, gaining 8% over.
@@ -9565,7 +9565,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const mealsRef = () => S.rootRef.collection('meals');
   const mealsList = () => Object.entries(S.meals || {})
     .filter(([, m]) => m && typeof m === 'object' && !m.gone && typeof m.name === 'string' && m.name && Array.isArray(m.items) && m.items.some(goodItem))
-    .map(([id, m]) => { const items = m.items.filter(goodItem); const t = sumItems(items); return { id, name: m.name, items, n: n0(m.n), last: n0(m.last), kcal: Math.round(t.kcal), p: r1(t.p), c: r1(t.c), f: r1(t.f) }; })
+    .map(([id, m]) => { const items = m.items.filter(goodItem).map(ownNow); const t = sumItems(items); return { id, name: m.name, items, n: n0(m.n), last: n0(m.last), kcal: Math.round(t.kcal), p: r1(t.p), c: r1(t.c), f: r1(t.f) }; })
     .sort((a, b) => b.last - a.last || b.n - a.n || a.name.localeCompare(b.name)); // the one you used or saved last is on top
   // one food becomes a normal entry the app can reopen; several become one entry with the foods inside
   const mealEntry = (m) => {
@@ -9671,12 +9671,36 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     });
     return b;
   };
+  // The food an entry came from. Numbers the person changed on it (the package says something else than the table) stay theirs: they take the place of the table's,
+  // per 100, so they follow when the amount changes. One of your own foods is corrected on the food itself, so there the food's numbers count.
+  const foodOf = (it, tables) => {
+    const hit = foodByKey(it.src, it.ref, tables);
+    if (!hit || it.src === 'own' || !isN(it.g) || !(it.g > 0)) return hit;
+    const k = it.g / 100;
+    const theirs = {};
+    [['kcal', 0.51], ['p', 0.06], ['c', 0.06], ['f', 0.06]].forEach(([n, round]) => { if (isN(it[n]) && Math.abs(it[n] - n0(hit[n]) * k) > round) theirs[n] = it[n] / k; }); // more than rounding
+    return Object.keys(theirs).length ? Object.assign({}, hit, theirs) : hit;
+  };
   // what g grams of a food hold: from the tables, or scaled from the numbers it has when the tables are not there
   const amountOf = (it, g, tables) => {
-    const hit = foodByKey(it.src, it.ref, tables);
+    const hit = foodOf(it, tables);
     if (hit) { const k = g / 100; return { kcal: Math.round(hit.kcal * k), p: r1((hit.p || 0) * k), c: r1((hit.c || 0) * k), f: r1((hit.f || 0) * k) }; }
     const k = g / it.g;
     return { kcal: Math.round(n0(it.kcal) * k), p: r1(n0(it.p) * k), c: r1(n0(it.c) * k), f: r1(n0(it.f) * k) };
+  };
+  // An entry or a food of a meal that is added again: one of your own foods goes in as it is now, so a number you corrected on it is right from then on.
+  // What is logged already keeps its numbers.
+  const ownNow = (e) => {
+    if (Array.isArray(e.items) && e.items.length) {
+      const items = e.items.map((i) => (goodItem(i) ? ownNow(i) : i));
+      if (items.every((i, k) => i === e.items[k])) return e;
+      const t = sumItems(items.filter(goodItem));
+      return Object.assign({}, e, { items, kcal: Math.round(t.kcal), p: r1(t.p), c: r1(t.c), f: r1(t.f) });
+    }
+    const it = e.src === 'own' && isN(e.g) && e.g > 0 ? foodByKey('own', e.ref) : null;
+    if (!it) return e;
+    const now = Object.assign(amountOf(e, e.g), { u: it.u });
+    return Object.keys(now).every((k) => now[k] === e[k]) ? e : Object.assign({}, e, now);
   };
   const changeAmount = async (date, id, idx, g) => {
     let tables = null;
@@ -9714,7 +9738,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const base = Date.now();
     const add = {};
     src.forEach(([, e], i) => {
-      const c = clone(e);
+      const c = clone(ownNow(e));
       delete c.via;
       c.at = base + i;
       add['e' + (base + i).toString(36) + Math.random().toString(36).slice(2, 5)] = c;
@@ -9965,7 +9989,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (extra) row.append(h('span', 'fd-mini', extra));
     return row;
   };
-  const per100 = (it) => 'per 100 ' + it.u + ': ' + (showCal() ? it.kcal + ' kcal · ' : '') + 'P ' + num(it.p || 0) + ' g · C ' + num(it.c || 0) + ' g · F ' + num(it.f || 0) + ' g';
+  const per100 = (it) => 'per 100 ' + it.u + ': ' + (showCal() ? num(r1(it.kcal)) + ' kcal · ' : '') + 'P ' + num(r1(it.p || 0)) + ' g · C ' + num(r1(it.c || 0)) + ' g · F ' + num(r1(it.f || 0)) + ' g';
   const closeHits = () => { $('#fd-often').hidden = false; $('#fd-hits').hidden = true; $('#fd-name').setAttribute('aria-expanded', 'false'); };
   // the numbers that will be added, in one line, from whatever is in the fields
   const paintResult = () => {
@@ -10016,7 +10040,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const closeCard = () => { hideCard();  };
   $('#fd-cancel').addEventListener('click', () => { closeCard(); if (S.fsub === 'mine') return; FD.quiet = true; $('#fd-name').focus(); FD.quiet = false; }); // focus without the recents list: it would move the page under the next tap
   $('#fd-adjust').addEventListener('click', () => { const open = $('#fd-nums').hidden; $('#fd-nums').hidden = !open; $('#fd-adjust').setAttribute('aria-expanded', String(open)); });
-  ['#fd-kcal', '#fd-p', '#fd-c', '#fd-f'].forEach((sel) => $(sel).addEventListener('input', () => { paintResult(); FD.rough = false; $$('#fd-rough .fd-chip').forEach((c) => c.setAttribute('aria-pressed', 'false')); }));
+  [['#fd-kcal', 'kcal'], ['#fd-p', 'p'], ['#fd-c', 'c'], ['#fd-f', 'f']].forEach(([sel, n]) => $(sel).addEventListener('input', () => {
+    // a number you type over the table's is yours: it follows when you change the amount after it
+    const g = FD.mode === 'db' && FD.pick ? fnum($('#fd-g').value) : null;
+    const v = fnum($(sel).value);
+    if (g > 0 && !Number.isNaN(v)) { FD.pick.was = FD.pick.was || FD.pick.it; FD.pick.it = Object.assign({}, FD.pick.it, { [n]: v == null ? FD.pick.was[n] : (v * 100) / g }); }
+    paintResult(); FD.rough = false; $$('#fd-rough .fd-chip').forEach((c) => c.setAttribute('aria-pressed', 'false')); }));
   // a rough guess: three sizes with a typical amount of protein, marked with a ~ afterwards
   $$('#fd-rough .fd-chip').forEach((c) => c.addEventListener('click', () => { $('#fd-p').value = c.dataset.p; paintResult(); FD.rough = true; $$('#fd-rough .fd-chip').forEach((o) => o.setAttribute('aria-pressed', String(o === c))); }));
   // ---- your own foods: numbers per 100 g or 100 ml, kept for next time
@@ -10076,6 +10105,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     S.myfoods[id] = doc;
     S.rootRef.collection('myfoods').doc(id).set(doc).catch(() => showToast('Food not saved. Check your connection.', null));
     FD.customRef = null;
+    FD.often = null; // the rows of Add food say what a food holds
+    if (FD.meal) FD.meal.items = FD.meal.items.map(ownNow); // and so does a meal that is being put together
     pickFood({ it: ownItemOf(doc), label: name, full: name }); // straight on to how much you had
     $('#fd-card-title').append(h('span', 'note', old ? 'Updated. How much?' : 'Saved. How much?'));
     showToast((old ? 'Updated ' : 'Saved ') + name + '. It shows first in search.', null);
@@ -10369,7 +10400,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // a food you logged before: one from the tables opens again by amount, starting at what you had last time; another one with the numbers it had
   const openKnown = async (e) => {
     if (e.src && !FDB) { try { await loadFoodDb(); } catch (err) { /* offline: the numbers of last time, then */ } }
-    const it = e.src && foodByKey(e.src, e.ref);
+    const it = e.src && foodOf(e);
     if (it) { pickFood({ it, label: e.name, full: e.name }, e.g); return; }
     openCard('mine', e.name, h('span', 'note', 'The same as last time'));
     FD.mineName = e.name;
@@ -10570,7 +10601,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (!it) return null;
       const own = myFoodPortions(it);
       const g = own.length ? own[0][1] : portionPlan(it).start;
-      const e = Object.assign({ name: it.loc || it.disp || d.name, src, ref, g, u: it.u }, amountOf({ src, ref, g, kcal: it.kcal, p: it.p, c: it.c, f: it.f }, g));
+      const e = Object.assign({ name: it.loc || it.disp || d.name, src, ref, g, u: it.u }, amountOf({ src, ref, g }, g));
       n.set(e.name.toLowerCase(), n0(d.n));
       return e;
     }).filter(Boolean);
