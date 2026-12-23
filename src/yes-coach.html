@@ -3266,12 +3266,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // Use kg, next to the word Pin on the card: as above when the numbers were weights, a fresh trend when they were pins. The sets ticked today go along.
   const useKg = (id) => {
     const was = clone(S.exercises[id]), kg = !lbsOn() && looksKg(pinLoads(id));
-    const ticked = Object.entries((S.sessions[SID()] || {}).sets || {}).filter(([, st]) => st && st.ex === id && !st.removed && isDone(st)).map(([k]) => k);
-    const stamp = (unit) => ticked.forEach((k) => { queueWrite(SID(), { sets: { [k]: { unit, at: Date.now() } } }, [k]); optimistic(SID(), k, { unit }); });
+    const ticked = Object.entries((S.sessions[SID()] || {}).sets || {}).filter(([, st]) => st && st.ex === id && !st.removed && isDone(st)).map(([k, st]) => [k, st.load]);
+    // in lb the number that was ticked is lb from now on, and a load is stored in kg
+    const stamp = (unit, f = 1) => ticked.forEach(([k, was]) => { const v = lbsOn() && was != null ? { unit, load: was * f } : { unit }; queueWrite(SID(), { sets: { [k]: Object.assign({ at: Date.now() }, v) } }, [k]); optimistic(SID(), k, v); });
     const show = () => { if (R) { renderItems(); paintSession(); } };
     const fail = () => showToast('Not saved. Check your connection.', null);
     (kg ? pinToKg(id) : applyMeasure(id, 'kg:total')).catch(fail);
-    stamp('kg:total');
+    stamp('kg:total', LB);
     show();
     showToast(T('{0} is in {1} now.').replace('{0}', T(was.name || id)).replace('{1}', KG()), () => {
       const back = { unit: 'stack', load_basis: was.load_basis || null, pin_kg: was.pin_kg || null, prev_unit: was.prev_unit || null, unit_since: was.unit_since || null };
