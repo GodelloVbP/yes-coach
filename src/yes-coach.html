@@ -13570,7 +13570,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const trainWeekdays = (m) => (m.mode === 'fixed' ? WEEKDAYS.filter((w) => m.week[w]) : m.days);
   const inWeek = (m) => new Set(m.mode === 'fixed' ? Object.values(m.week).filter(Boolean) : m.rotation);
   const saveSched = (m, msg, undo) => {
-    const sc = m.mode === 'fixed' ? { enabled: true, mode: 'fixed', week: m.week } : Object.assign({ enabled: true, mode: 'rotation', days: m.days, rotation: m.rotation }, m.per ? { per_week: m.per } : {});
+    // Beside a fixed week the order it was made from stays, for the way back (switchMode); the database merges, so it keeps those fields anyway.
+    // For the same reason an old number a week is cleared by name when the order has none.
+    const was = (S.root && S.root.schedule) || {};
+    const sc = m.mode === 'fixed' ? Object.assign({}, was, { enabled: true, mode: 'fixed', week: m.week }) : Object.assign({ enabled: true, mode: 'rotation', days: m.days, rotation: m.rotation }, m.per ? { per_week: m.per } : was.per_week ? { per_week: null } : {});
     saveRoot({ schedule: sc }).catch(() => showToast('Not saved. Check your connection.', null));
     if (msg) showToast(msg, undo || null);
     renderEditor();
@@ -13598,17 +13601,25 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (!m.rotation.length) m.rotation = [newDay()];
     saveSched(m);
   };
+  // a rolling order as the same week every week: its workouts in turn, on the given days
+  const weekOf = (m, days) => Object.fromEntries(WEEKDAYS.map((w) => [w, days.includes(w) && m.rotation.length ? m.rotation[days.indexOf(w) % m.rotation.length] : '']));
+  // the days it uses: all of them, or as many as its workouts a week
+  const daysUsed = (m) => SH().spread(m.days.map((w) => WEEKDAYS.indexOf(w)), Math.min(perWeekOf({ per_week: m.per }) || 7, m.days.length), [], [], null).map((i) => WEEKDAYS[i]);
   const switchMode = (m, to) => {
     if (m.mode === to) return;
     const was = clone(S.root && S.root.schedule || { enabled: false });
     const undo = () => { saveRoot({ schedule: was }).catch(() => showToast('Not saved. Check your connection.', null)); renderEditor(); };
     if (to === 'rotation') {
       const days = trainWeekdays(m);
-      saveSched({ mode: 'rotation', days, rotation: days.map((w) => m.week[w]) }, 'Missed days now move to the next training day.', undo);
+      // the week is still the one that was made from an order: that order comes back, with every workout in it and its number a week
+      // (all its days had a workout in a week made before this counted the workouts a week)
+      const from = { mode: 'rotation', days: WEEKDAYS.filter((w) => (was.days || []).includes(w)), rotation: (was.rotation || []).filter((id) => S.templates[id]), per: Number(was.per_week) || 0 };
+      const same = days.length > 0 && [daysUsed(from), from.days].some((ds) => JSON.stringify(weekOf(from, ds)) === JSON.stringify(m.week));
+      saveSched(same ? from : { mode: 'rotation', days, rotation: days.map((w) => m.week[w]) }, 'Missed days now move to the next training day.', undo);
     } else {
-      const week = Object.fromEntries(WEEKDAYS.map((w) => [w, '']));
-      m.days.forEach((w, i) => { week[w] = m.rotation.length ? m.rotation[i % m.rotation.length] : ''; });
-      saveSched({ mode: 'fixed', week }, 'Missed days are skipped.', undo);
+      const week = weekOf(m, daysUsed(m));
+      const out = [...new Set(m.rotation)].filter((id) => !Object.values(week).includes(id)).map((id) => T(S.templates[id].name));
+      saveSched({ mode: 'fixed', week }, out.length ? T('Missed days are skipped. No day left for {0}.').replace('{0}', out.join(', ')) : 'Missed days are skipped.', undo);
     }
   };
   const exLine = (it) => {
