@@ -72,6 +72,19 @@ BOB = '22222222-2222-2222-2222-222222222222'
 EMAILS[BOB] = 'bob@example.com'
 
 with browse() as pw:
+    # ---- a deletion on another device is not sent to this one: a window that stays open looks again when it is used
+    be = new(); seed_session(be, days_ago(1), {'bench_1': work_set('bench', 1)}, label='Push day')
+    def elsewhere(page):
+        plan_page(page); block = '#wk-rows .wk-blk[data-date="%s"]' % days_ago(1)
+        has = lambda: 'Done' in (page.get_attribute(block, 'aria-label') or '')
+        if not page.locator(block).count(): page.click('#wk-prev')
+        check('the workout of yesterday is in the week', until(has), page.get_attribute(block, 'aria-label'))
+        be.docs = [d for d in be.docs if d['path'] != 'yc/sessions/' + days_ago(1)]
+        page.evaluate("window.dispatchEvent(new Event('focus'))"); page.wait_for_timeout(500); check('read a moment ago: not again', has())
+        page.evaluate("() => { const n = Date.now; Date.now = () => n() + 61000; window.dispatchEvent(new Event('focus')); }")
+        check('used again a minute later: it is gone here too', until(lambda: not has()), page.get_attribute(block, 'aria-label'))
+    session_ok(pw, be, elsewhere, 'deleted elsewhere', width=1000)
+
     # ---- 1. a known account signs in on a new phone and the first read takes longer than the app waits for it
     be = new(profile={'goal': 'muscle', 'weight_kg': 80}, settings={'weight_unit': 'lb'}, nutrition={'kcal': 2500, 'protein': 150}); be.hold = []
     def slow(page, log):

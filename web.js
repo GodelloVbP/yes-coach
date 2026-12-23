@@ -298,7 +298,7 @@
     try { ['yc-active', 'yc-rest'].forEach((k) => localStorage.removeItem(k)); } catch (e) { /* storage off: nothing was kept */ }
     return window.caches ? caches.delete(MIRROR).catch(() => {}) : Promise.resolve();
   };
-  let readNo = 0, readDone = 0;
+  let readNo = 0, readDone = 0, readAt = 0;
   const resync = async () => {
     // a session that could not be renewed offline must not read as an empty account: without a token the server answers with no rows at all
     if (!navigator.onLine) { const e = new Error('Offline'); e.code = 'unavailable'; throw e; } // the client would retry its token for half a minute
@@ -307,6 +307,7 @@
     const rows = [];
     const since = new Set();
     const n = readNo += 1;
+    readAt = Date.now();
     reads.add(since);
     try {
       for (let from = 0; ; from += 1000) {
@@ -376,6 +377,8 @@
     // catch up after the phone slept or lost signal
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') resync().catch(() => {}); else if (mirrorTimer) saveMirror(); });
     window.addEventListener('online', () => resync().catch(() => {}));
+    // deletions made on another device are not sent (schema.sql): a window that stays open beside others looks again when it is used, at most once a minute
+    window.addEventListener('focus', () => { if (Date.now() - readAt > 60000) resync().catch(() => {}); });
   };
 
   // ------------------------------------------------------------------ what the app asks for
