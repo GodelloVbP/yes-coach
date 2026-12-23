@@ -29,6 +29,7 @@ const same = (what, a, b) => { n++; if (a == null || b == null || a.length === 0
   same('dumbbell exercises', ids(/dumbbell|kettlebell/i), inFn('LIB_DUMBBELL'));
   same('cable exercises', ids(/cable/i), inFn('LIB_CABLE'));
   same('barbell exercises', ids(/barbell|ez-bar|trap bar|safety squat/i), inFn('LIB_BARBELL'));
+  same('barbell exercises that can be done lighter than the bar', lib.filter((l) => /barbell|ez-bar|trap bar|safety squat/i.test(l.equipment) && /ez-bar|machine/i.test(l.equipment) && !/dumbbell|kettlebell|cable/i.test(l.equipment)).map((l) => l.id), inFn('LIB_LIGHTBAR'));
   const prog = fs.readFileSync(new URL('../progression.js', import.meta.url), 'utf8');
   for (const re of ['/dumbbell|kettlebell/i', '/cable/i', '/barbell|ez-bar|trap bar|safety squat/i']) { n++; if (!prog.includes(re) || !fn0.includes(re)) { console.error('FAIL the equipment words differ:', re); process.exit(1); } }
 }

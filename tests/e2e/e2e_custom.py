@@ -339,6 +339,8 @@ with browse() as pw:
         # fewer days than sessions is said, not guessed
         plan_page(page, 'days')
         for w in ('Sat', 'Sun', 'Fri'): page.click('.pw-days[aria-label="Days you train"] .pk-chip:has-text("%s")' % w)
+        check('a workout every day: with three days off there are three workouts less', until(lambda: root_data(be)['schedule'].get('per_week') == 4) and page.locator('.pw-per-note').count() == 0, root_data(be)['schedule'])
+        per_week(page, 7)
         check('too few days for the sessions: it says so', 'more than the days you picked' in page.text_content('.pw-per-note'), page.text_content('.pw-per-note'))
     session_ok(pw, be, s5, 'schedule', width=390)
 

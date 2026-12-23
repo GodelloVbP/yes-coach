@@ -790,8 +790,10 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   ok(!r.err && rowA('yc/meals/bar-and-egg').data.items[0].p === 5, 'a meal with a food of her own: ' + r.text.slice(0, 160));
   rowA('yc/myfoods/own-test-bar').data.own.p = 30;
   r = await call(T, 'log_meals', { date: '2026-10-26', meals: [{ saved: 'bar-and-egg' }] });
+  const told = (await call(T, 'get_my_foods')).json.meals.find((m) => m.id === 'bar-and-egg');
   const bar = Object.values(rowA('yc/food/2026-10-26').data.entries).find((e) => e.name === 'Bar and egg') || {};
   ok(!r.err && bar.items && bar.items[0].p === 15 && bar.items[0].g === 50 && rowA('yc/meals/bar-and-egg').data.items[0].p === 5, 'logged with the numbers it has now: ' + JSON.stringify(bar).slice(0, 200));
+  ok(told.protein_g === bar.p, 'and the meal is told with those numbers too: ' + told.protein_g + ' ' + bar.p);
   await call(T, 'remove_saved', { meal: 'bar-and-egg' }); await call(T, 'remove_saved', { food: 'own:test-bar' });
 
   // removing: forgotten foods and removed meals go away, and a forgotten food can come back

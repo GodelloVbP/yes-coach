@@ -128,6 +128,16 @@ with browse() as pw:
         check('tried again after a failed save: one Pull', sorted(d['data']['name'] for d in docs_under(be, 'yc/templates/')) == ['Legs', 'Pull', 'Push', 'Upper B'], [d['data']['name'] for d in docs_under(be, 'yc/templates/')])
     session_ok(pw, be, s3, 'a new workout', width=390)
 
+    # ---- an order without a number of workouts a week of its own: Undo of a plan with fewer days brings the old week back whole. And the wish that was carried out is gone from the box
+    root_data(be)['schedule'] = {'enabled': True, 'mode': 'rotation', 'days': ['Mon', 'Tue', 'Thu', 'Fri'], 'rotation': ['a', 'b', 'c']}
+    def s3b(page):
+        per = lambda: root_data(be)['schedule'].get('per_week')
+        plan_page(page); page.click('#pl-ai'); page.fill('#wz-adjust', 'Take out Upper B'); page.click('#tab-train') # left open: it waits there
+        ask(page, PULL, 'Take out Upper B'); page.click('#wz-start'); check('the plan of three days: three a week', until(lambda: per() == 3), root_data(be)['schedule'])
+        page.click('#toast button:has-text("Undo")'); check('Undo: a workout on all four days again', until(lambda: not per() and len(root_data(be)['schedule']['days']) == 4), root_data(be)['schedule'])
+        plan_page(page); page.click('#pl-ai'); page.wait_for_selector('#wz-adjust'); check('the box for a new wish is empty', page.input_value('#wz-adjust') == '', page.input_value('#wz-adjust'))
+    session_ok(pw, be, s3b, 'undo without a number a week', width=390)
+
     # ---- a fixed week with a workout twice, rests of their own, one number of reps, an order of their own: the same plan back changes nothing
     be = Backend()
     seed_root(be, profile={'experience': 'some', 'days_per_week': 3, 'where': 'gym'}, schedule={'enabled': True, 'mode': 'fixed', 'week': {'Mon': 'a', 'Tue': '', 'Wed': 'b', 'Thu': '', 'Fri': 'a', 'Sat': '', 'Sun': ''}})

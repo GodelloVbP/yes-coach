@@ -3309,6 +3309,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // the parts of a merge, on a copy: also used on a backup from before the merge (sinceMerged)
   const mergeSets = (doc, from, to, e) => {
     const sets = doc.sets || (doc.sets = {});
+    // was one of the two on the page of that workout, with a set, added or in its plan? Then the one that stays is
+    const has = (x) => Object.values(sets).some((st) => st && st.ex === x && !st.removed);
+    const on = (x) => !(doc.skipped && doc.skipped[x]) && (!!(doc.added && doc.added[x]) || ((S.templates[doc.template] || {}).items || []).some((it) => it.ex === x));
+    const shown = [from, to].some((x) => has(x) || on(x));
     let n = Object.entries(sets).reduce((m, [k, st]) => (st && st.ex === to ? Math.max(m, st.n || 0, Number(k.slice(to.length + 1)) || 0) : m), 0);
     Object.entries(sets).filter(([, st]) => st && st.ex === from).sort((x, y) => (x[1].n || 0) - (y[1].n || 0)).forEach(([k, st]) => {
       n += 1;
@@ -3323,6 +3327,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const { [from]: v, ...rest } = m;
       doc[f] = Object.assign(rest, { [to]: m[to] == null ? v : f === 'skipped' ? v && m[to] : f === 'added' ? v || m[to] : v + m[to] });
     });
+    if (shown && doc.skipped && doc.skipped[to]) doc.skipped = Object.assign({}, doc.skipped, { [to]: false });
     if (Array.isArray(doc.order)) doc.order = [...new Set(doc.order.map((x) => (x === from ? to : x)))];
     return doc;
   };
@@ -3412,6 +3417,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   // a plain deep copy: the store hands out frozen objects, and patches must not share references
   const clone = (o) => (o == null ? o : JSON.parse(JSON.stringify(o)));
+  // the same document: the database gives the fields back in an order of its own, so the order says nothing
+  const byField = (o) => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
   const sessRef = (date) => S.rootRef.collection('sessions').doc(date);
   // The id of a new training day. Never one that was used before: logged workouts keep the id of their day, so a new day under the number of a deleted one
   // would give its name to the old workouts. And two phones that each make a day with no signal must not pick the same.
@@ -3436,7 +3443,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const queueWrite = (date, patch, setKeys) => {
     const q = queueFor(date);
-    if (!q.tpl && S.active && SID() === date) q.tpl = S.active.tpl;
+    if (S.active && SID() === date) q.tpl = S.active.tpl; // not the one that was deleted before it: both have the date as their id
     // the working sets the day planned, kept with the workout: whether it was partial must not change when the plan does (see schedhist.js)
     // (and not added to an old workout that is only corrected now)
     if (patch.sets && S.active && SID() === date && !(S.sessions[date] || {}).plan_sets && !q.patch.plan_sets && !(S.templates[S.active.tpl] || {}).adhoc && (isRunning() || !hasDone(S.sessions[date]))) {
@@ -5574,7 +5581,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const notesOf = (sid) => (Object.entries(S.sessions).some(([k, x]) => k !== sid && dateOf(k) === sid && hasDone(x)) ? [] : Object.keys(S.notes).filter((id) => id.startsWith(sid + '_')));
   const noteGoes = (box, sid) => { if (notesOf(sid).some((id) => (S.notes[id] || {}).text)) box.insertBefore(h('p', 'note', 'Its note goes too.'), box.lastChild); };
   // nothing still on its way may bring a deleted workout back (see run)
-  const stopWrites = (sid) => { const q = Q[sid]; if (q) { q.patch = {}; q.keys = new Set(); q.error = null; q.cut = q.running; } return q; };
+  const stopWrites = (sid) => { const q = Q[sid]; if (q) { q.held = [...q.keys, ...q.inflight]; q.patch = {}; q.keys = new Set(); q.error = null; q.cut = q.running; } return q; };
   const wroteAll = async (sid, q) => {
     for (let i = 0; i < 30 && Q[sid] && Q[sid].running; i += 1) await new Promise((r) => setTimeout(r, 100)); // a write already in flight lands first
     if (q && q.running) q.cut = 'late';
@@ -5606,7 +5613,15 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const restore = async () => {
       if (q) q.cut = false;
       if (tplDoc) { S.templates[tpl] = tplDoc; await S.rootRef.collection('templates').doc(tpl).set(tplDoc); }
-      if (doc) { S.sessions[sid] = doc; await sessRef(sid).set(doc); S.onServer.add(sid); }
+      if (doc) { // through the queue: with no signal it waits there, with the sets that were not sent yet
+        S.sessions[sid] = doc;
+        const back = clone(doc);
+        delete back._local;
+        const w = queueFor(sid);
+        w.tpl = tpl || w.tpl || null;
+        w.waited = true; // looks at the server first: the delete may have arrived, or not
+        queueWrite(sid, back, w.held || []);
+      }
       if (ds) { S.drafts[sid] = ds; saveDrafts(); }
       for (const [id, n] of notes) { S.notes[id] = n; await noteRef(id).set(n); }
       if (going && !S.active) { S.active = going; S.away = true; local.set('yc-active', going); } // it goes on where it was
@@ -5948,7 +5963,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const lib = typeof libOfEx === 'function' ? libOfEx(exId) : null;
     const plates = typeof plateCfg === 'function' && PL() ? plateCfg().plates : [];
     const lb = lbsOn() && isMass(e.unit);
-    return { inc: Number(e.inc) > 0 ? Number(e.inc) / (lb ? LB : 1) : null, unit: e.unit, load_basis: e.load_basis, equipment: lib && lib.equipment, plates: isBarbell(exId), bar: barFor(exId), name: e.name, group: lib ? lib.group : e.group, minPlate: plates.length ? Math.min(...plates) : null, lb };
+    return { inc: Number(e.inc) > 0 ? Number(e.inc) / (lb ? LB : 1) : null, unit: e.unit, load_basis: e.load_basis, equipment: lib && lib.equipment, plates: isBarbell(exId), bar: barFor(exId), ownBar: !!(local.get(barKey()) || {})[exId], name: e.name, group: lib ? lib.group : e.group, minPlate: plates.length ? Math.min(...plates) : null, lb };
   };
   const incInfo = (exId) => {
     const ck = 'inc|' + exId + '|' + KG();
@@ -7005,7 +7020,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     lastEl.addEventListener('click', () => fillRowFromLast(refs));
     const bump = (field, by) => {
       const inp = refs.flds[field];
-      const cur = parseNum(inp.value.trim() === '' && inp.dataset.clr !== undefined ? inp.dataset.clr : inp.value);
+      const cur = fieldNum(field, inp.value.trim() === '' && inp.dataset.clr !== undefined ? inp.dataset.clr : inp.value);
       const step = field === 'load' ? incInfo(item.ex).inc : field === 'km' ? 0.5 : 1;
       inp.value = num(Math.max(field === 'reps' || field === 'minutes' ? 1 : 0, Math.round(((cur == null ? 0 : cur) + by * step) * 1000) / 1000));
       onField(refs, field, inp);
@@ -7604,7 +7619,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const lastSt = (() => { const l = kindNow === 'warmup' ? null : lastTime(refs.item); return (l && l.sets[workIndex(refs.item, refs.n) - 1]) || null; })();
     const lastWas = lastSt ? fmtSet(lastSt, refs.unit, '') : '–';
     if (refs.lastEl.dataset.v !== lastWas) { refs.lastEl.dataset.v = lastWas; refs.lastEl.replaceChildren(h('span', '', 'Use last time'), ' ', h('b', '', lastSt ? setsLine([lastSt], refs.unit, '') : '')); }
-    const same = lastSt && ['load', 'reps', 'minutes'].every((f) => !refs.flds[f] || (parseNum(refs.flds[f].value.trim() === '' && refs.flds[f].dataset.clr !== undefined ? refs.flds[f].dataset.clr : refs.flds[f].value) || 0) === ((f === 'load' ? (lastSt.load == null ? 0 : wN(lastSt.load, refs.unit)) : lastSt[f]) || 0));
+    const same = lastSt && ['load', 'reps', 'minutes'].every((f) => !refs.flds[f] || (fieldNum(f, refs.flds[f].value.trim() === '' && refs.flds[f].dataset.clr !== undefined ? refs.flds[f].dataset.clr : refs.flds[f].value) || 0) === ((f === 'load' ? (lastSt.load == null ? 0 : wN(lastSt.load, refs.unit)) : lastSt[f]) || 0));
     refs.lastEl.hidden = !lastSt || !!same;
     refs.lastEl.disabled = !lastSt || on;
     refs.lastEl.setAttribute('aria-label', lastSt ? 'Use last time for set ' + refs.n + ': ' + lastWas : 'Set ' + refs.n + ': nothing last time');
@@ -7807,16 +7822,35 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (!v || v > today()) { $('#sess-date').focus(); return; }
     $('#sb-datebox').hidden = true;
     if (!S.active || v === S.active.date) return;
-    const was = SID(), { tpl, from } = S.active;
+    const was = SID(), { tpl, from } = S.active, old = S.sessions[was];
+    if (!(S.templates[tpl] || {}).adhoc || hasDone(old)) { openSession(v, tpl, from || null); return; }
+    // a custom workout is in the log from the start: one with nothing ticked moves along, with what is in it
+    flushNotes();
+    const notes = notesOf(was).map((id) => [id, S.notes[id]]);
+    const typed = S.drafts[was];
+    const keep = {};
+    ['added', 'skipped', 'order', 'rows', 'sets'].forEach((k) => { if (old && old[k]) keep[k] = clone(old[k]); });
+    const q = stopWrites(was);
+    delete S.sessions[was];
+    S.onServer.delete(was);
+    persistQueue();
+    const sid = sidFor(v, tpl);
+    if (typed) { S.drafts[sid] = Object.assign({}, S.drafts[sid], typed); delete S.drafts[was]; saveDrafts(); }
+    const ramp = local.get('yc-warmgen') || {};
+    Object.keys(ramp).forEach((k) => { if (k.startsWith(was + '|')) ramp[sid + k.slice(was.length)] = 1; }); // its warm-up sets are there already
+    local.set('yc-warmgen', ramp);
+    const ref = (id) => S.rootRef.collection('notes').doc(id);
+    notes.forEach(([id, n]) => {
+      const to = sid + id.slice(was.length), there = S.notes[to];
+      const doc = Object.assign(clone(n), { date: v }, there && there.text ? { text: n.text ? there.text + '\n' + n.text : there.text } : {});
+      delete S.notes[id];
+      S.notes[to] = doc;
+      ref(to).set(doc).then(() => ref(id).delete()).catch(() => showToast('Not saved. Check your connection.', null));
+    });
+    deepMerge(localDoc(sid, tpl), clone(keep));
     openSession(v, tpl, from || null);
-    if ((S.templates[tpl] || {}).adhoc && !hasDone(S.sessions[was])) { // a custom workout is in the log from the start: an empty one moves along
-      const q = stopWrites(was);
-      delete S.sessions[was];
-      S.onServer.delete(was);
-      persistQueue();
-      queueWrite(SID(), { started_at: Date.now() });
-      wroteAll(was, q).then(() => sessRef(was).delete()).catch(() => {});
-    }
+    queueWrite(sid, Object.assign({ started_at: Date.now() }, keep));
+    wroteAll(was, q).then(() => sessRef(was).delete()).catch(() => {});
   });
   // the keyboard and the rest bar take turns at the bottom
   const fieldFocused = () => { const a = document.activeElement; return !!(a && a.closest && a.closest('#session') && a.matches('input, textarea')); };
@@ -9596,7 +9630,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const use = btn('skew small', same ? 'These are your targets' : tg.kcal || tg.protein ? 'Use these instead' : 'Use these as my targets');
       use.disabled = same;
       use.addEventListener('click', () => {
-        saveRoot({ nutrition: Object.assign({}, tg, { kcal: cal ? sg.kcal : tg.kcal || null, protein: sg.protein }) }).catch(() => showToast('Not saved. Check your connection.', null));
+        saveRoot({ nutrition: Object.assign({}, tg, cal ? { kcal: sg.kcal } : {}, { protein: sg.protein }) }).catch(() => showToast('Not saved. Check your connection.', null));
         renderFood();
         showToast(cal ? 'Targets set: ' + big(sg.kcal) + ' kcal and ' + sg.protein + ' g protein.' : 'Protein target set: ' + sg.protein + ' g a day.', null);
       });
@@ -10940,7 +10974,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     tgtTimer = setTimeout(() => {
       const next = Object.assign({}, targets());
       if (typed.some(([, v]) => Number.isNaN(v))) { $('#fd-t-state').textContent = 'Enter targets as numbers, or leave them empty.'; return; }
-      typed.forEach(([k, v]) => { if (k !== 'kcal' || showCal()) next[k] = v || null; }); // hidden calories keep their target
+      typed.forEach(([k, v]) => { if ((k !== 'kcal' || showCal()) && (v || k in next)) next[k] = v || null; }); // hidden calories keep their target; null: there was one and it was taken away
       saveRoot({ nutrition: next }).then(() => { $('#fd-t-state').textContent = 'Saved.'; }).catch(() => { $('#fd-t-state').textContent = 'Not saved. Check your connection.'; });
       paintMeter();
       paintFoodTrend();
@@ -11697,7 +11731,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const name = (i) => (S.templates[ids[i]] || {}).name || ids[i];
     const logged = loggedPerWeek();
     const text = (m.mode === 'fixed'
-      ? 'A fixed week: ' + WEEKDAYS.filter((w) => m.week[w]).map((w) => w + ' ' + (S.templates[m.week[w]] || {}).name).join(', ') + '. The app keeps this week: a day that stays keeps its weekdays. Write each day once.'
+      ? 'A fixed week: ' + WEEKDAYS.filter((w) => m.week[w]).map((w) => w + ' ' + (S.templates[m.week[w]] || {}).name).join(', ') + '. Write each day once. With as many days as weekdays, the app puts them on the weekdays in the order you write them: keep a day that stays in its place, and write a new day in the place of the one that leaves. With fewer days than weekdays, a day that stays keeps its weekdays.'
       : 'A rotation: the days come in this order, then start again: ' + order.map(name).join(', ') + '. About ' + per + ' sessions a week, on any of ' + m.days.join(', ') + '. The app keeps this order: a day that stays keeps its places in it, a new day takes the places of a day that leaves, else it is added once at the end.')
       + (logged != null ? ' Over the last weeks they logged about ' + logged + ' sessions a week.' : '');
     return { per, logged, text };
@@ -12086,7 +12120,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const matchDays = (days) => sameDays(W.chat[0].plan.days, days).map((i) => (S.templates[W.baseIds[i]] ? W.baseIds[i] : null));
   // The week after the change: the workouts (null: a new one), the order as places in that list, and with fixed days what is on each weekday.
   // A workout that stays keeps its places or weekdays; a new one takes those of a workout that leaves, else it comes once at the end.
-  // Fixed days stay fixed. Only with more workouts than days they become an order: some would never come up.
+  // Fixed days stay fixed; with a workout for every weekday they go in the order of the answer, the only way it can say which day a workout moves to.
+  // Only with more workouts than days they become an order: some would never come up.
   const weekAfter = (plan) => {
     const m = schedModel();
     const ids = matchDays(plan.days);
@@ -12144,6 +12179,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         }
         await saveRoot({ schedule: before });
       };
+      if (!W.fix) S.ask = ''; // that wish is done
       return;
     }
     const ts = templatesSorted();
@@ -13850,9 +13886,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const inWeek = (m) => new Set(m.mode === 'fixed' ? Object.values(m.week).filter(Boolean) : m.rotation);
   const saveSched = (m, msg, undo) => {
     // Beside a fixed week the order it was made from stays, for the way back (switchMode); the database merges, so it keeps those fields anyway.
-    // For the same reason an old number a week is cleared by name when the order has none.
     const was = (S.root && S.root.schedule) || {};
-    const sc = m.mode === 'fixed' ? Object.assign({}, was, { enabled: true, mode: 'fixed', week: m.week }) : Object.assign({ enabled: true, mode: 'rotation', days: m.days, rotation: m.rotation }, m.per ? { per_week: m.per } : was.per_week ? { per_week: null } : {});
+    const sc = m.mode === 'fixed' ? Object.assign({}, was, { enabled: true, mode: 'fixed', week: m.week }) : Object.assign({ enabled: true, mode: 'rotation', days: m.days, rotation: m.rotation }, m.per ? { per_week: m.per } : {});
     saveRoot({ schedule: sc }).catch(() => showToast('Not saved. Check your connection.', null));
     if (msg) showToast(msg, undo || null);
     renderEditor();
@@ -15519,7 +15554,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     plan.counts.sessions = plan.sessions.length;
     plan.counts.sets = plan.sessionSets.reduce((n, [, add]) => n + Object.keys(add).length, 0);
     // the plan as it was: days whose content differs from today's, and the schedule
-    plan.days = Object.entries(bk.templates || {}).filter(([id, t]) => S.templates[id] && JSON.stringify(t) !== JSON.stringify(S.templates[id]));
+    plan.days = Object.entries(bk.templates || {}).filter(([id, t]) => S.templates[id] && byField(t) !== byField(S.templates[id]));
     plan.schedule = bk.root && bk.root.schedule && bk.root.schedule.enabled && !sameSchedule(bk.root.schedule, S.root && S.root.schedule) ? bk.root.schedule : null;
     plan.tpls = Object.assign({}, S.templates, bk.templates || {});
     const cur = S.root || {};
@@ -15530,7 +15565,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     let fields = 0;
     ['profile', 'settings', 'nutrition'].forEach((k) => {
       const from = (bk.root && bk.root[k]) || {}, have = cur[k] || {};
-      const miss = Object.keys(from).filter((f) => !blank(from[f]) && blank(have[f]) && !(k === 'settings' && AUTO_SETTINGS.includes(f)));
+      const miss = Object.keys(from).filter((f) => !blank(from[f]) && blank(have[f]) && !(k === 'settings' && AUTO_SETTINGS.includes(f)) && !(k === 'nutrition' && f in have));
       if (miss.length) plan.rootAdd[k] = Object.assign({}, have, ...miss.map((f) => ({ [f]: from[f] })));
       fields += Math.max(0, miss.length - 1); // the count below adds one for each part
     });
@@ -15721,6 +15756,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (p) saveRoot({ sched_hist: p }).catch(() => {});
   };
   const saveRoot = (data) => {
+    // The database merges, so an order without a number a week would keep the number of the one before it: cleared by name. (A fixed week keeps those fields
+    // on purpose, for the way back.)
+    ['schedule', 'schedule_before'].forEach((k) => {
+      const sc = data[k], was = (S.root || {})[k];
+      if (sc && sc.mode === 'rotation' && sc.per_week === undefined && was && was.per_week) data = Object.assign({}, data, { [k]: Object.assign({}, sc, { per_week: null }) });
+    });
     const n = data.schedule ? scheduleDays(data.schedule) : 0;
     if (n && Number((data.profile || profile()).days_per_week) !== n) data = Object.assign({}, data, { profile: Object.assign({}, data.profile || profile(), { days_per_week: n }) });
     if (data.schedule && SH()) {

@@ -27,6 +27,11 @@ def settled(page, secs=10):
         page.wait_for_timeout(100)
     return False
 
+def as_jsonb(v):
+    """What Postgres makes of a document (jsonb): the fields in its own order, by length and then by letter. The app may not count on the order it wrote."""
+    if isinstance(v, dict): return {k: as_jsonb(v[k]) for k in sorted(v, key=lambda k: (len(k.encode()), k.encode()))}
+    return [as_jsonb(x) for x in v] if isinstance(v, list) else v
+
 class Backend:
     def __init__(self, admins=()):
         self.tickets, self.messages, self.calls, self.requests = [], [], [], []
@@ -121,6 +126,7 @@ class Backend:
             if q.get('order', [''])[0].startswith('path'): rows.sort(key=lambda d: d['path'], reverse=q['order'][0].endswith('.desc'))
             lo = int(q.get('offset', ['0'])[0]); hi = lo + int(q['limit'][0]) if 'limit' in q else None  # paged like PostgREST, so a big account ends
             rows = rows[lo:hi]
+            rows = [dict(d, data=as_jsonb(d['data'])) for d in rows]
             sel = q.get('select', ['*'])[0]
             return ok(rows if sel == '*' else [{c: r[c] for c in sel.split(',') if c in r} for r in rows])
         if path == '/rest/v1/rpc/yc_update':
@@ -130,7 +136,7 @@ class Backend:
                 return a
             cur = next((d for d in self.docs if d['path'] == body['p_path']), None)
             if cur is None: return ok({'code': 'P0002', 'message': 'not found', 'details': None, 'hint': None}, 500)  # as the real one: an update never makes a document
-            cur['data'] = dm(cur['data'], body['p_patch']); return ok(cur['data'])
+            cur['data'] = dm(cur['data'], body['p_patch']); return ok(as_jsonb(cur['data']))
         if path == '/rest/v1/docs' and req.method == 'DELETE':
             gone = q.get('path', [''])[0][3:]; self.docs = [d for d in self.docs if d['path'] != gone]; return empty()
         if path == '/rest/v1/docs' and req.method in ('POST', 'PATCH') and body is not None:

@@ -86,6 +86,9 @@ with browse() as pw:
     def s6(page):
         tick = lambda page, key: page.locator('.set:has(#f-%s-minutes) .set-tick' % key).click()  # a run has no weight
         start_workout(page, 'run', ready='#f-run_1-minutes'); m = lambda: (sess(be).get('sets') or {}).get('run_1', {})
+        v = lambda: page.input_value('#f-run_1-minutes'); pm = page.locator('.set:has(#f-run_1-minutes) .pf-minutes .pf-b')
+        page.fill('#f-run_1-minutes', '27:45'); pm.nth(1).click(); check('+ on 27:45 is a minute more', v() == '28.75', v())
+        page.fill('#f-run_1-minutes', '27:45'); pm.nth(0).click(); check('and - a minute less', v() == '26.75', v())
         page.fill('#f-run_1-minutes', '27:45'); page.fill('#f-run_1-km', '5'); tick(page, 'run_1')
         check('27:45 is 27.75 minutes', until(lambda: m().get('minutes') == 27.75), m())
         page.fill('#f-run_1-minutes', '28:'); page.wait_for_timeout(1000); check('half typed changes nothing', m().get('minutes') == 27.75, m())

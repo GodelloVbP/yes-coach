@@ -136,6 +136,21 @@ with browse() as pw:
         page.click('#sb-more'); page.click('#m-date'); page.fill('#sess-date', '2026-12-22'); page.click('#sb-date-go')
         check('on another date it is there, and not on both', until(lambda: ids() == ['2026-12-22']), ids())
     session_ok(pw, be, custom, 'custom on another date', width=390, clock=WED)
+    be = seed()
+    def filled(page):
+        page.click('#btn-swap'); page.click('#swap-custom'); page.fill('#custom-name', 'Hotel gym'); page.click('#custom-go'); page.wait_for_selector('#session', state='visible')
+        page.locator('button:visible', has_text='Add exercise').first.click(); page.wait_for_selector('.pk-search:visible'); page.fill('.pk-search:visible', 'Bench press'); page.wait_for_timeout(300); page.locator('.pk-item:visible .pk-go').first.click()
+        page.wait_for_selector('.set.now'); page.locator('.set.now input').first.fill('42.5'); page.wait_for_timeout(300)
+        page.locator('.ex-note-btn:visible, .note-day:visible').first.scroll_into_view_if_needed(); page.evaluate("(() => { const t = document.querySelector('#session textarea[aria-label^=\"Workout note\"]'); t.value = 'Small room'; t.dispatchEvent(new Event('input', { bubbles: true })); })()")
+        page.click('#sb-more'); page.click('#m-date'); page.fill('#sess-date', '2026-12-22'); page.click('#sb-date-go'); page.wait_for_timeout(500)
+        rows = lambda: {d['path'].split('/')[-1]: d['data'] for d in docs_under(be, 'yc/sessions/')}
+        mine = lambda: next((d for k, d in rows().items() if k.startswith('2026-12-22') and d.get('label') == 'Hotel gym'), {})
+        check('nothing ticked yet: the exercise moves along', page.locator('#session .ex').count() == 1 and until(lambda: any((mine().get('added') or {}).values())), (page.inner_text('#session')[:200], mine()))
+        check('the weight that was typed too', page.locator('.set.now input').first.input_value() == '42.5', page.locator('.set.now input').first.input_value())
+        notes = lambda: {d['path'].split('/')[-1]: d['data'].get('text') for d in docs_under(be, 'yc/notes/')}
+        check('and the note, which is not under today any more', until(lambda: list(notes().values()) == ['Small room'] and all(k.startswith('2026-12-22') for k in notes())), notes())
+        check('today is free again', not any(k.startswith('2026-12-23') for k in rows()), list(rows()))
+    session_ok(pw, be, filled, 'custom with things in it on another date', width=390, clock=WED)
 
     # ---- Food: the amount on the card, Enter in the search, Undo, a food of your own with an amount in front
     be = seed(settings={'show_calories': True})

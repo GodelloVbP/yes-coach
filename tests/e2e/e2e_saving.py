@@ -25,7 +25,7 @@ class Fake(Backend):
             self.requests.append((m, path, 'failed', json.loads(r.post_data or 'null')))
             return out(self.fail[0], {'code': self.fail[1], 'message': 'not now', 'details': None, 'hint': None})
         if path.startswith('/rest/v1/docs') and 'select=path' in r.url and self.hold is not None:
-            self.hold.append((route, json.dumps([{'path': d['path'], 'data': d['data']} for d in sorted(self.docs, key=lambda d: d['path'])]))); return
+            self.hold.append((route, json.dumps([{'path': d['path'], 'data': as_jsonb(d['data'])} for d in sorted(self.docs, key=lambda d: d['path'])]))); return
         if path == '/auth/v1/token':
             if 'refresh_token' in r.url and self.ended: return out(400, {'code': 400, 'error_code': 'refresh_token_not_found', 'msg': 'Invalid Refresh Token: Refresh Token Not Found'})
             self.ended = False
@@ -248,6 +248,17 @@ with browse() as pw:
         check('the sign-in, the open workout and the copy of the data are gone from the phone', page.evaluate("(async () => !localStorage.getItem('yc-active') && !(await caches.has('yc-data')))()"))
     session_ok(pw, be, leave, 'sign out with no signal', init=OFF)
 
+    # the same with the app open twice: the other tab does not stay open with everything in it
+    be = new(); seed_session(be, days_ago(1), {'bench_1': work_set('bench', 1)}, label='Push day')
+    def leave_twice(t1):
+        t1.context.add_init_script("if (localStorage.getItem('left')) localStorage.removeItem('%s');" % TOKEN)  # the harness puts the sign-in back on every load
+        t2 = t1.context.new_page(); skip_tour(t2); t2.goto(t1.url.split('#')[0]); t2.wait_for_selector('#v-train', state='visible'); t2.wait_for_timeout(800)
+        open_more(t1); t1.wait_for_selector('#acct-out', state='attached'); off(t1); t1.evaluate("localStorage.setItem('left', '1')")
+        t1.evaluate("document.getElementById('acct-out').click()")
+        check('signed out in one tab with no signal: the other goes to the start page too', until(lambda: t2.evaluate("document.body.classList.contains('signed-out')")), t2.url)
+        check('and has nothing of the log left', 'Bench press' not in t2.inner_text('body'), t2.inner_text('body')[:200])
+    session_ok(pw, be, leave_twice, 'sign out with the app open twice', init=OFF)
+
     # ---- 11. a new workout never takes the id of a deleted one: the log would show the old workouts under the new name
     be = new(); seed_template(be, 'day-1', 'Leg day', [item('bench', 1, 3)], order=2); seed_session(be, days_ago(2), {'bench_1': work_set('bench', 1)}, template='day-1', label='Leg day')
     be.docs = [d for d in be.docs if d['path'] != 'yc/templates/day-1']
@@ -257,4 +268,59 @@ with browse() as pw:
         got = [d['path'].split('/')[-1] for d in docs_under(be, 'yc/templates/')]
         check('a new workout gets an id of its own', len(got) == 2 and 'day-1' not in got, got)
     session_ok(pw, be, ids, 'new workout')
+
+    # ---- 12. two changes to one workout of the plan with no signal: both are there afterwards, and nobody says another device did it
+    be = new(); seed_exercise(be, 'curl', 'Curl', 'Arms')
+    def both(page):
+        def add(name):
+            if not page.is_visible('.pk-search:visible'): page.get_by_role('button', name='Add exercise').first.click(); page.wait_for_selector('.pk-search:visible')
+            page.fill('.pk-search:visible', name); page.wait_for_timeout(300); page.locator('.pk-item:visible .pk-go').first.click(); page.wait_for_timeout(900)
+        exs = lambda: [i['ex'] for i in doc(be, 'yc/templates/push')['items']]
+        off(page); plan_workout(page, 'Push day'); add('Row'); add('Curl'); check('two changes wait', waiting(page) >= 2, waiting(page))
+        off(page, False); check('both exercises are saved', until(lambda: waiting(page) == 0) and exs() == ['bench', 'row', 'curl'], exs())
+        check('and no message about another device', 'another device' not in page.inner_text('#toast'), page.inner_text('#toast'))
+    session_ok(pw, be, both, 'two changes with no signal', init=OFF)
+
+    # ---- 13. a workout deleted with no signal, and Undo with no signal: the sets that still had to be sent are not lost
+    be = new()
+    def no_delete(page):
+        keys = lambda: sorted(k for k, s in ((doc(be, 'yc/sessions/' + TODAY) or {}).get('sets') or {}).items() if s.get('done'))
+        def away(): page.click('#sb-more'); page.click('#m-delete'); page.click('#delete-day-go')
+        start_workout(page); log_set(page, 'bench_1', 60, 8); until(lambda: keys() == ['bench_1']); off(page); log_set(page, 'bench_2', 60, 7); page.wait_for_timeout(300)
+        away(); check('no signal: it says the workout was not deleted', until(lambda: 'was not deleted' in page.inner_text('#toast')), page.inner_text('#toast'))
+        off(page, False); check('and both sets are saved once there is signal', until(lambda: keys() == ['bench_1', 'bench_2'], 12), keys())
+        page.click('#btn-continue') if page.is_visible('#btn-continue') else None; page.wait_for_selector('#session', state='visible')
+        away(); until(lambda: doc(be, 'yc/sessions/' + TODAY) is None); off(page); page.click('#toast-undo'); page.wait_for_timeout(600)
+        check('Undo with no signal: the workout is back on the phone', page.is_visible('#btn-continue') or page.is_visible('#session'), page.inner_text('main')[:200])
+        off(page, False); check('and on the server once there is signal', until(lambda: keys() == ['bench_1', 'bench_2'], 12), keys())
+    session_ok(pw, be, no_delete, 'delete with no signal', init=OFF)
+
+    # ---- 14. a workout deleted, and another one the same day without a reload: it is saved under its own name
+    be = new(); seed_exercise(be, 'squat', 'Squat', 'Legs'); seed_template(be, 'legs', 'Legs day', [item('squat', 1, 2)], order=2, kind='Legs', focus='')
+    def after_delete(page):
+        start_workout(page); log_set(page, 'bench_1', 60, 8); until(lambda: doc(be, 'yc/sessions/' + TODAY))
+        page.click('#sb-more'); page.click('#m-delete'); page.click('#delete-day-go'); until(lambda: doc(be, 'yc/sessions/' + TODAY) is None)
+        swap_today(page, 'Legs day'); until(lambda: 'LEGS DAY' in page.inner_text('#today-card').upper()); page.click('#btn-start'); page.wait_for_selector('#f-squat_1-load', state='visible'); log_set(page, 'squat_1', 100, 5)
+        d = lambda: doc(be, 'yc/sessions/' + TODAY) or {}
+        check('Legs day after a deleted Push day is Legs day in the log', until(lambda: 'squat_1' in (d().get('sets') or {})) and (d().get('template'), d().get('label')) == ('legs', 'Legs day'), (d().get('template'), d().get('label')))
+    session_ok(pw, be, after_delete, 'another workout after a deleted one')
+
+    # ---- 15. the storage of the phone is full: every waiting change is sent once, also the one that did not fit
+    be = new()
+    def full(page):
+        settled(page); off(page); weigh(page, 80); check('a weight waits', waiting(page) > 0, waiting(page))
+        page.evaluate("""() => { for (let n = 4000000; n >= 1; n = Math.floor(n / 2)) { try { localStorage.setItem('filler', (localStorage.getItem('filler') || '') + 'x'.repeat(n)); } catch (e) { /* full at this size */ } } }""")
+        rename(page, 'Push day', 'Chest day'); was = len(be.writers); off(page, False)
+        check('the name is saved too', until(lambda: doc(be, 'yc/templates/push')['name'] == 'Chest day'), doc(be, 'yc/templates/push')['name'])
+        page.wait_for_timeout(1500); sent = [b for _, b in be.writers[was:] if 'body/' in json.dumps(b)]
+        check('the weight went out once, and nothing waits any more', len(sent) == 1 and waiting(page) == 0 and weight(be) == 80, (len(sent), waiting(page), weight(be)))
+    session_ok(pw, be, full, 'storage full', init=OFF)
+
+    # ---- 16. a first read that takes long is not asked again while it is coming in
+    be = new()
+    def patient(page):
+        be.hold = []; page.reload(); page.wait_for_timeout(26000)
+        check('one read of all rows on its way after 26 seconds', len(be.hold) == 1, len(be.hold))
+        be.let_go(); check('and its answer is used', until(lambda: page.is_visible('#btn-start') or page.is_visible('#today-card')))
+    session_ok(pw, be, patient, 'slow first read')
 done()

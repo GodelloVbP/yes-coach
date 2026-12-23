@@ -177,12 +177,15 @@
   const OUTBOX = () => 'yc-outbox-' + uid;
   let outbox = [];
   const unstored = new Set();
+  const gone = new Set(); // sent or given up in this tab: the stored list can still have them when the storage was full
   const opId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const readBox = () => {
     let kept = null;
     try { kept = JSON.parse(localStorage.getItem(OUTBOX()) || '[]'); } catch (e) { return; } // no storage: the list in memory is the only one
     if (!Array.isArray(kept)) kept = [];
-    outbox = kept.filter((o) => o && o.p).concat(outbox.filter((o) => unstored.has(o.i)));
+    kept = kept.filter((o) => o && o.p && !gone.has(o.i));
+    const there = new Set(kept.map((o) => o.i));
+    outbox = kept.concat(outbox.filter((o) => unstored.has(o.i) && !there.has(o.i) && !gone.has(o.i)));
   };
   const saveBox = () => {
     try {
@@ -194,7 +197,14 @@
   // changes kept by a version without ids; that one also wrote the first food of a day as a whole document, over what another device had logged
   const loadOutbox = () => { readBox(); if (outbox.some((o) => !o.i)) { outbox.forEach((o) => { if (o.i) return; o.i = opId(); if (o.op === 'set' && /^(yc\/)?food\//.test(o.p)) o.op = 'merge'; }); saveBox(); } };
   const keepOp = (o) => { readBox(); outbox.push(o); saveBox(); };
-  const dropOp = (o) => { readBox(); outbox = outbox.filter((x) => x.i !== o.i); saveBox(); };
+  const dropOp = (o) => {
+    gone.add(o.i);
+    readBox();
+    saveBox();
+    if (unstored.size) { try { localStorage.removeItem(OUTBOX()); } catch (e) { /* storage off */ } saveBox(); } // full: the old list has to make room for the shorter one
+  };
+  // signed out in another tab with no signal: nobody else says so
+  window.addEventListener('storage', (ev) => { if (ev.newValue === null && /^sb-.+-auth-token$/.test(ev.key || '')) signedOut(); });
   window.addEventListener('storage', (ev) => { if (uid && ev.key === OUTBOX()) { readBox(); window.dispatchEvent(new Event('yc-outbox')); } });
   const boxed = (p) => !/^(yc\/)?sessions\//.test(p); // yc/sessions/<date> has the app's own queue
   // The server answers an update with its whole document. That copy is taken only when nothing newer was written to the document in the meantime and no
@@ -231,7 +241,9 @@
   };
   // A whole document that waited here (hours, or days) was made from the copy this device had then (o.b). What another device or the connector changed since
   // stays: field by field, a field only one side changed takes that change, and one that both changed keeps the server's.
-  const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+  // (The database gives the fields of a document back in an order of its own, so the order says nothing.)
+  const sorted = (v) => (Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object' ? Object.keys(v).sort().map((k) => [k, sorted(v[k])]) : v);
+  const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b) || JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
   const plain = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
   const mergeLate = (was, mine, now) => {
     let clash = false;
@@ -326,7 +338,7 @@
     old.forEach((d, p) => { if (ours(p)) cache.set(p, d); });
     outbox.forEach((o) => applyOp(o)); // changes still waiting stay what the person sees
     old.forEach((d, p) => { if (!cache.has(p)) notify(p); });
-    cache.forEach((d, p) => { if (!old.has(p) || JSON.stringify(old.get(p)) !== JSON.stringify(d)) notify(p); });
+    cache.forEach((d, p) => { if (!old.has(p) || !same(old.get(p), d)) notify(p); });
     if (!synced) { synced = true; notify(); } // the first answer of the server: the app may now tell a new account from a slow line
     saveMirror();
   };
@@ -739,11 +751,14 @@
     window.dispatchEvent(new Event('yc-start'));
     // the first copy of the rows comes from the server; when it does not answer within a few seconds (no signal, a bad line) the copy of the last visit
     // is used, and the server's answer replaces it when it arrives. The app queues writes and retries them.
-    const first = await Promise.race([resync().then(() => true, () => false), new Promise((r) => setTimeout(() => r(false), 5000))]);
+    let asked = 0; // when the read that is still coming in was asked for
+    const ask = () => { asked = Date.now(); return resync().finally(() => { asked = 0; }); };
+    const first = await Promise.race([ask().then(() => true, () => false), new Promise((r) => setTimeout(() => r(false), 5000))]);
     if (!first && !cache.size && await loadMirror()) outbox.forEach((o) => applyOp(o));
     startSync();
-    // the first read failed (a server that is starting up, a line that broke): ask again until there is an answer, the app shows Loading until then
-    const again = setInterval(() => { if (synced) clearInterval(again); else resync().catch(() => {}); }, 10000);
+    // the first read failed (a server that is starting up, a line that broke): ask again until there is an answer, the app shows Loading until then.
+    // One that is still coming in on a slow line gets a minute: asking twice makes both slower.
+    const again = setInterval(() => { if (synced) clearInterval(again); else if (Date.now() - asked > 60000) ask().catch(() => {}); }, 10000);
     accountSection();
     resolveSignedIn();
     if (otherLink && window.YC_TOAST) { otherLink = false; setTimeout(() => window.YC_TOAST('That link is for another account. Sign out first, then use it.'), 600); }
@@ -770,6 +785,11 @@
       }
     } catch (e) { /* not stored: it is fetched when it is first needed, as before */ }
   };
+  // signed out in another tab, or the token could not be renewed: unsent sets stay; with none, go back to the start
+  const signedOut = () => {
+    if (!started || leaving) return;
+    if ((window.YC_PENDING && window.YC_PENDING()) || outbox.length) authLost(); else wipeMirror().then(() => location.reload());
+  };
   const openSignIn = () => { mode = 'in'; paint(); document.body.classList.add('signed-out'); openAuth(); $('#au-email').focus(); };
   window.YC_LOST = () => lost;
   window.YC_SIGN_IN = openSignIn; // the Sign in button of the "You were signed out" bar: the form opens, the queue stays
@@ -780,12 +800,7 @@
   sb.auth.onAuthStateChange((event, sess) => {
     // every open tab hears of a reset link; only the one it was opened in asks for the password, the others go on
     if (event === 'PASSWORD_RECOVERY') { if (recoveryLink) showNewPass(); return; }
-    if (event === 'SIGNED_OUT') {
-      if (!started || leaving) return;
-      // signed out in another tab, or the token could not be renewed: unsent sets stay; with none, go back to the start
-      if ((window.YC_PENDING && window.YC_PENDING()) || outbox.length) authLost(); else wipeMirror().then(() => location.reload());
-      return;
-    }
+    if (event === 'SIGNED_OUT') { signedOut(); return; }
     if (sess && started) {
       if (sess.user.id !== uid) { wipeMirror().then(() => location.reload()); return; } // another account: its own data, this one's sets stay untouched on the phone
       if (lost) { // the same person is back: the form closes and the waiting sets go out (the app retries on 'online')

@@ -151,6 +151,9 @@ with browse() as pw:
     seed_session(be, '2026-10-12', {'mine_1': pin(1, 66.3), 'mine_2': pin(2, 66.3), 'bench_1': work_set('bench', 1)}, 'push', finished_at=5, added={'mine': True}, order=['mine', 'bench'], rows={'mine': 2, 'bench': 1}, skipped={'mine': False})
     seed_session(be, '2026-10-19', {'bench_1': work_set('bench', 1)}, 'push', finished_at=5, added={'mine': True}, order=['bench', 'mine'])
     seed_session(be, '2026-10-20', {'gym_1': work_set('gym', 1, 8, 70, unit='kg:total')}, 'legs', finished_at=5)
+    # Replace in the workout of the plan: the one of the plan taken off for that day, the other in its place
+    seed_session(be, '2026-10-06', {'mine_1': pin(1, 66.3)}, 'legs', finished_at=5, added={'mine': True}, skipped={'gym': True}, order=['mine'])
+    seed_session(be, '2026-10-07', {'bench_1': work_set('bench', 1)}, 'legs', finished_at=5, added={'mine': False}, skipped={'gym': True})
     old = json.dumps(dict({k: {d['path'].split('/')[2]: d['data'] for d in docs_under(be, 'yc/%s/' % k)} for k in ('exercises', 'templates', 'sessions', 'notes')}, app='yes-coach', schema=1, exported_at='2026-11-06T10:00:00Z', root={}))
     ses = lambda d: doc(be, 'yc/sessions/' + d)
     def s7(page):
@@ -169,6 +172,8 @@ with browse() as pw:
         check('7: added, order and rows of the old workout name the one that stayed', d['added'] == {'gym': True} and d['order'] == ['gym', 'bench'] and d['rows'] == {'gym': 2, 'bench': 1} and d['skipped'] == {'gym': False}, d)
         d = ses('2026-10-19')
         check('7: also where it stood without a set', d['added'] == {'gym': True} and d['order'] == ['bench', 'gym'], d)
+        d = ses('2026-10-06'); check('7: put in the place of the one that stays: it is on the page of that workout, not taken off', not (d.get('skipped') or {}).get('gym') and [s['ex'] for s in d['sets'].values()] == ['gym'], d)
+        d = ses('2026-10-07'); check('7: taken off, and the other was not there: still taken off', d['skipped'] == {'gym': True}, d)
         page.click('#tab-progress'); page.wait_for_selector('#plist .prow')
         row = page.locator('#plist .prow', has_text='Leg press').first.inner_text()
         check('7: Progress goes on from its workouts', '70 kg × 8' in row and '+3.7 kg' in row, row)

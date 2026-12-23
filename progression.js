@@ -74,7 +74,12 @@
   function gridOf(ex) {
     ex = ex || {};
     var unit = ex.unit || 'kg';
-    if (unit === 'kg' && ex.load_basis !== 'per_side' && onBar(ex)) return { by: round2(plateOf(ex) * 2), from: Number(ex.bar) > 0 ? Number(ex.bar) : ex.lb ? 45 : 20 };
+    if (unit === 'kg' && ex.load_basis !== 'per_side' && onBar(ex)) {
+      var g = { by: round2(plateOf(ex) * 2), from: Number(ex.bar) > 0 ? Number(ex.bar) : ex.lb ? 45 : 20 };
+      // also done with dumbbells, a cable or a light EZ-bar: then the bar is not the lightest weight there is (min). ownBar: the person chose the bar for this exercise
+      if (!ex.ownBar && /dumbbell|kettlebell|ez-bar|cable|machine/i.test(String(ex.equipment || ''))) g.min = 0;
+      return g;
+    }
     return ex.lb && (unit === 'kg' || unit === 'assist') ? { by: defaultInc(ex), from: 0 } : null;
   }
   // a kg weight that is a whole or half number of pounds: it was logged in lb, before the person changed to kg
@@ -85,10 +90,12 @@
   // does not know. The 0.15 forgives a step or a weight that was rounded itself, and a step is never rounded away.
   var baseOf = function (L, grid, lb) { return grid && grid.from != null && (lb || wasLb(L)) ? Number(grid.from) : L; };
   var byOf = function (inc, grid) { return grid && Number(grid.by) > 0 ? Math.min(Number(grid.by), inc) : inc; };
+  // the lightest weight to go down to: the bar, unless there is something lighter (min)
+  var floorOf = function (L, grid) { var m = grid ? Number(grid.min != null ? grid.min : grid.from) : 0; return m > 0 && L >= m ? m : 0; };
   function oneStep(L, dir, inc, grid, lb) {
     var from = baseOf(L, grid, lb), by = byOf(inc, grid), n = (L + dir * inc - from) / by;
     var to = from === L ? round2(L + dir * inc) : round2(from + by * (dir > 0 ? Math.ceil(n - 0.15) : Math.floor(n + 0.15)));
-    return dir > 0 ? to : Math.max(to, grid && L >= grid.from ? Number(grid.from) : 0); // no lighter than the bar
+    return dir > 0 ? to : Math.max(to, floorOf(L, grid));
   }
 
   // The step the log shows: the smallest gap between two neighbouring weights that were each used for two sets or more.
@@ -239,7 +246,7 @@
     // ten percent easier: the nearest weight that exists, at least one step away. L itself when there is nothing lighter (an empty bar)
     var easier = function () {
       if (assist) return onto(Math.max(Math.round(nth(L * 1.1)), Math.floor(nth(L) + 1e-6) + 1));
-      var x = Math.max(onto(Math.min(Math.ceil(nth(L * 0.9) - 0.5 - 1e-6), Math.ceil(nth(L) - 1e-6) - 1)), grid && L >= grid.from ? Number(grid.from) : 0);
+      var x = Math.max(onto(Math.min(Math.ceil(nth(L * 0.9) - 0.5 - 1e-6), Math.ceil(nth(L) - 1e-6) - 1)), floorOf(L, grid));
       return x > 0 && x < L ? x : L;
     };
     var repsFor = function (n) { return plan.mode === 'range' ? plan.lo : plan.mode === 'fixed' ? plan.n : n; };
@@ -264,8 +271,11 @@
     var tooHard = rirs.length > 0 && rirs.reduce(function (a, x) { return a + x.rir; }, 0) / rirs.length < 1;
     var allTop = at.length >= planned && work.every(function (x) { return x.reps >= top; });
     var short = work.some(function (x) { return x.reps < lowTarget; });
+    // a heavier weight tried first, missed, and then the sets done lighter: it took the place of a planned set, so the same weight comes again
+    var lastWork = Math.max.apply(null, work.map(function (x) { return x.n; }));
+    var tried = work.length < planned && at.some(function (x) { return x.load !== L && x.n < lastWork && x.reps < lowTarget; });
 
-    if (allTop) {
+    if (allTop && !tried) {
       if (tooHard) return out({ load: L, reps: repsFor(0), repsBySet: null, kind: 'same', delta: 0, reason: R.at_limit, lastLoad: L });
       // a big jump (8 to 10 kg dumbbells is 25%): a few more reps first, about 1 for every 3% above 10%, at most 4.
       // Only for a range on kg or assistance, worked out here each time, nothing stored.
@@ -282,7 +292,7 @@
       return out({ load: up, reps: repsFor(0), repsBySet: null, kind: assist ? 'down' : 'up', delta: up - L, reason: reached === 1 ? fill(assist ? R.less_help_one : R.up_one, [amt(step), top]) : fill(assist ? R.less_help : R.up, [amt(step), reached, top]), lastLoad: L });
     }
 
-    if (short) {
+    if (short || (allTop && tried)) {
       // sessions in a row that were short at this same weight
       var c = 0;
       for (var j = 0; j < sess.length; j += 1) {

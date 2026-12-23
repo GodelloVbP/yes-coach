@@ -51,6 +51,20 @@ t('one set: the sentence speaks of your set', () => {
   assert.equal(S({ sets: 1, history: [H('2026-11-02', [60], 8)] }).reason, '+2.5 kg: your set reached 8 last time');
   assert.equal(S({ sets: 1, unit: 'assist', inc: 5, history: [H('2026-11-02', [30], 8)] }).reason, '-5 kg: your set reached 8 last time');
 });
+t('the new weight missed, then the sets done lighter: no step up', () => {
+  const day = (d) => H(d, [62.5, 60, 60], [6, 8, 8]);
+  for (const history of [[day('2026-11-02')], [day('2026-11-02'), day('2026-10-30'), day('2026-10-27'), day('2026-10-24')]]) {
+    const r = S({ history }); assert.equal(r.load, 60); assert.equal(r.kind, 'same'); assert.equal(r.reason, 'Same weight again: not every set reached 8');
+  }
+  assert.equal(S({ history: [H('2026-11-02', [70, 60, 60, 60], [3, 8, 8, 8])] }).load, 62.5); // a top set first, and then every planned set
+  assert.equal(S({ history: [H('2026-11-02', [60, 60, 70], [8, 8, 3])] }).load, 62.5); // and one at the end
+});
+t('what is also done with dumbbells or an EZ-bar can go below the bar', () => {
+  const at = (equipment, more) => S(Object.assign({ today: '2026-12-20', grid: P.gridOf(Object.assign({ unit: 'kg', equipment, bar: 20 }, more)), history: [H('2026-11-02', [20, 20, 20], 8)] })).load;
+  assert.equal(at('Barbell'), 20);
+  for (const e of ['Dumbbells or barbell', 'EZ-bar', 'Barbell or cable', 'Barbell or machine']) assert.ok(at(e) < 20, e + ' ' + at(e));
+  assert.equal(at('EZ-bar', { ownBar: true }), 20); // the bar the person chose for it
+});
 t('fixed reps, every set reached: add the step', () => {
   const r = S({ history: [H('2026-11-02', [60, 60, 60], 8)] });
   assert.equal(r.load, 62.5); assert.equal(r.reps, 8); assert.equal(r.kind, 'up'); assert.equal(r.delta, 2.5);

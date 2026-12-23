@@ -128,6 +128,12 @@ if __name__ == '__main__':
         page.set_input_files('#ex-restore', files=[]); pick(page, '#ex-restore', json.dumps(bk))
         check('the second time there is nothing left', until(lambda: 'Nothing to restore' in shown(page)), shown(page))
     session_ok(pw, be, fields, 'field by field')
+    # a target the person took away (null) stays away; one that was never filled in comes along
+    be = Backend(); seed_root(be, profile={'experience': 'new', 'where': 'gym', 'days_per_week': 3}, settings={'show_calories': True}, nutrition={'protein': 120, 'kcal': None})
+    def emptied(page):
+        to_backup(page); pick(page, '#ex-restore', json.dumps(bk)); until(lambda: 'settings' in shown(page)); page.locator('#restore-preview .skew').click()
+        check('a calorie target that was taken away does not come back', until(lambda: root_data(be)['profile'].get('sex') == 'female') and root_data(be)['nutrition'].get('kcal') is None, root_data(be)['nutrition'])
+    session_ok(pw, be, emptied, 'a target taken away')
 
     # ---- the other doors: with training days of your own you first see what changes, and the plan is asked about
     be = used()

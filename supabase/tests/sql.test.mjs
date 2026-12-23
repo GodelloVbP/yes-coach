@@ -124,6 +124,11 @@ try {
   ok(!req(BEN, `insert into docs (path) values ('yc/small')`).error && !req(BEN, `update docs set data = '{"t": "short"}' where path = 'yc/f/1'`).error, 'small saves and making room still work');
   ok(!req(BEN, `insert into docs (path) select 'yc/s/' || i from generate_series(1, 40) i`).error && /too much data/.test(req(BEN, `update docs set data = ${noise(240)} where path like 'yc/s/%'`).error || ''), 'growing small documents afterwards is not a way around it');
   ok(!req(BEN, `update docs set data = ${noise(150)} where path = 'yc/f/2'`).error && !req(BEN, `select yc_update('yc/small', '{"n": 1}')`).error, 'nor does the limit stop a big document that gets smaller, or a small edit');
+  // a day of food packs well: as it comes in it looks bigger than it lies on the disk. Taking one food away has to work in a full account too
+  const many = `jsonb_build_object('entries', (select jsonb_object_agg('e' || i, jsonb_build_object('name', 'Wholemeal bread', 'kcal', 100, 'p', 4)) from generate_series(1, 120) i))`;
+  ok(!req(BEN, `insert into docs (path, data) values ('yc/food/x', ${many})`).error, 'a day of food');
+  for (let k = 240; k >= 1; k = Math.floor(k / 2)) while (!fill(5000 + k * 100 + Math.floor(Math.random() * 90), 0, k).error && !req(BEN, `insert into docs (path, data) values ('yc/g/' || gen_random_uuid(), ${noise(k)})`).error);
+  ok(!req(BEN, `select yc_update('yc/food/x', '{"entries": {"e1": null}}')`).error, 'one food less in a full account');
   // what counts is the room a document takes on the disk: text that compresses well takes little, and may not be swapped for text that does not
   const used = (who) => Number(sql(`select sum(pg_column_size(data)) from public.docs where user_id = '${who}'`));
   sql(`insert into auth.users values ('${CARL}', 'carl@example.com'), ('${DORA}', 'dora@example.com')`);
