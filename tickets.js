@@ -117,10 +117,22 @@
     if (open) { d.open = true; ensure(); }
     return d;
   };
-  // repaint a list of cards and keep the ones that were open
+  // repaint a list of cards and keep the ones that were open, and what is typed in them: the list is read again when you come back to the app
   const paintCards = (list, tickets, make, empty) => {
     const open = new Set($$('.tk-card[open]', list).map((d) => d.dataset.id));
+    const typed = [];
+    $$('.tk-card', list).forEach((d) => $$('textarea', d).forEach((b, n) => {
+      const here = document.activeElement === b;
+      if (b.value !== b.defaultValue || here) typed.push({ id: d.dataset.id, n, text: b.value, at: here ? [b.selectionStart, b.selectionEnd] : null });
+    }));
     list.replaceChildren(...(tickets.length ? tickets.map((t) => make(t, open.has(t.id))) : empty ? [h('p', 'note', empty)] : []));
+    typed.forEach((o) => {
+      const d = $$('.tk-card', list).find((x) => x.dataset.id === o.id);
+      const b = d && $$('textarea', d)[o.n];
+      if (!b) return;
+      b.value = o.text;
+      if (o.at) { b.focus({ preventScroll: true }); b.setSelectionRange(o.at[0], o.at[1]); }
+    });
   };
 
   // ------------------------------------------------------------------ the user: send something
@@ -179,7 +191,7 @@
       const body = text.value.trim();
       if (!body) return;
       go.disabled = true;
-      try { await sendReply(t.id, body); await refresh(true); } catch (e) { msg.textContent = problem(e); }
+      try { await sendReply(t.id, body); text.value = ''; await refresh(true); } catch (e) { msg.textContent = problem(e); }
       go.disabled = false;
     });
     box.append(field(t.status === 'needs_info' ? 'Your answer' : 'Add a message', text), go, msg);
@@ -339,7 +351,7 @@
     const send = (ask) => async () => {
       const body = text.value.trim();
       if (!body) return;
-      try { await run(db().rpc('admin_reply', { p_ticket: t.id, p_body: body, p_ask: ask })); await loadAdmin(); } catch (e) { msg.textContent = e.message; }
+      try { await run(db().rpc('admin_reply', { p_ticket: t.id, p_body: body, p_ask: ask })); text.value = ''; await loadAdmin(); } catch (e) { msg.textContent = e.message; }
     };
     const row = h('div', 'foot-row');
     row.append(skew('small', 'Ask a question', send(true)), skew('small', 'Send message', send(false)));
@@ -353,7 +365,7 @@
     const outcome = select([['built', 'Built'], ['fixed', 'Fixed'], ['thanks', 'Thank you']]);
     outcome.value = t.outcome || DEFAULT_OUTCOME[t.type];
     const note = textarea(3, 2000);
-    note.value = t.resolution_note || '';
+    note.defaultValue = t.resolution_note || '';
     note.placeholder = 'Message to the user, in plain words';
     const hasKids = all.some((x) => x.duplicate_of === t.id);
     const dup = select([['', 'Not a duplicate'], ...all.filter((x) => x.id !== t.id && !x.duplicate_of).map((x) => [x.id, TYPES[x.type].slice(0, 12) + ' · ' + x.title.slice(0, 40) + ' · ' + x.id.slice(0, 6)])]);
@@ -368,6 +380,7 @@
     const save = skew('pop small', 'Save', async () => {
       try {
         await run(db().rpc('admin_set_ticket', { p_id: t.id, p_status: status.value, p_outcome: status.value === 'resolved' ? outcome.value : null, p_note: note.value, p_duplicate_of: dup.value || null }));
+        note.value = note.defaultValue; // saved: what comes back from the server is shown
         await loadAdmin();
       } catch (e) { msg.textContent = e.message; }
     });

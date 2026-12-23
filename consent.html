@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-nopick><head><meta charset="utf-8"><!--sec--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-StSx0UQhqQcD7Ki76jO4vKCLrABsjXCqk5hCZxjSup4=' 'sha256-wIOtMU0BZJosjHnYbzYWBft2EK9cnS4dh4hqfq6HXZ8=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'self' https://qazvzhhoalkyyasakphs.supabase.co wss://qazvzhhoalkyyasakphs.supabase.co https://challenges.cloudflare.com; base-uri 'none'; object-src 'none'; form-action 'self'"><style id="fb">html{display:none}</style><script>if(self===top){document.getElementById("fb").remove()}else{top.location=self.location}</script><!--/sec--><script src="i18n.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!doctype html><html lang="en" data-nopick><head><meta charset="utf-8"><!--sec--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-k19yVynxSZhebLKHA8/0TztaDGX6WEO53bKNfSuToCo=' 'sha256-wIOtMU0BZJosjHnYbzYWBft2EK9cnS4dh4hqfq6HXZ8=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'self' https://qazvzhhoalkyyasakphs.supabase.co wss://qazvzhhoalkyyasakphs.supabase.co https://challenges.cloudflare.com; base-uri 'none'; object-src 'none'; form-action 'self'"><style id="fb">html{display:none}</style><script>if(self===top){document.getElementById("fb").remove()}else{top.location=self.location}</script><!--/sec--><script src="i18n.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Yes Coach! connect an AI</title>
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -105,7 +105,7 @@
     const r = await sb.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value, options: { captchaToken: token } });
     YC_CAPTCHA.spent();
     $('#login-go').disabled = false;
-    if (r.error) { $('#login-err').textContent = /captcha/i.test(r.error.message || '') ? 'The human check failed. Try again.' : 'Email or password is not right.'; return; }
+    if (r.error) { $('#login-err').textContent = /captcha/i.test(r.error.message || '') ? 'The human check failed. Try again.' : /not confirmed/i.test(r.error.message || '') ? 'Open the link in the confirmation email first.' : 'Email or password is not right.'; return; }
     ask();
   };
 

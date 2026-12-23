@@ -95,7 +95,6 @@ html { scroll-padding-top: calc(var(--stick-h, 56px) + 0.75rem); scrollbar-gutte
 /* the save warning floats under the top bar and never pushes the page */
 .savebar { position: absolute; top: 100%; left: 0; right: 0; box-shadow: 0 6px 16px rgba(16, 20, 43, 0.25); }
 .savebar > div { display: flex; align-items: center; gap: 0.75rem; justify-content: space-between; padding-block: 0.5rem; font-weight: 600; }
-.savebar.pending { background: var(--faint); color: var(--ink); }
 .savebar.error { background: var(--warn); color: #fff; }
 :root[data-theme="dark"] .savebar.error { color: #10142b; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .savebar.error { color: #10142b; } }
@@ -2392,7 +2391,7 @@ html.big-text:root .more-list .p-caret { grid-area: 1 / 4; }
 
 <a class="skip-link" href="#main" id="skip-link">Skip to content</a>
 <div class="stick" id="stick">
-  <div class="savebar" id="savebar" hidden role="status" aria-live="polite"><div class="in"><span id="save-text"></span><button type="button" id="save-retry" hidden>Retry</button></div></div>
+  <div class="savebar" id="savebar" hidden role="status" aria-live="polite"><div class="in"><span id="save-text"></span><button type="button" id="save-retry">Retry</button></div></div>
   <header class="appbar" id="appbar">
     <div class="in ab-in">
       <button type="button" class="nav-back" id="nav-back" aria-label="Go back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -3361,6 +3360,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // a plain deep copy: the store hands out frozen objects, and patches must not share references
   const clone = (o) => (o == null ? o : JSON.parse(JSON.stringify(o)));
   const sessRef = (date) => S.rootRef.collection('sessions').doc(date);
+  // The id of a new training day. Never one that was used before: logged workouts keep the id of their day, so a new day under the number of a deleted one
+  // would give its name to the old workouts. And two phones that each make a day with no signal must not pick the same.
+  const newDayId = () => { let id; do id = 'day-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); while (S.templates[id]); return id; };
 
   // ------------------------------------------------------------------ write queue (one write at a time per session doc)
   const Q = {}; // date -> {patch, sets:Set(keys), running, error}
@@ -3374,6 +3376,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return a;
   };
   const queueFor = (date) => Q[date] || (Q[date] = { patch: {}, keys: new Set(), inflight: new Set(), running: false, error: null, tpl: null });
+  // A set that waited can be older than what is saved by now: corrected on another phone, or in a second tab that had already sent this one. The newer one stays.
+  const dropOlder = (patch, doc) => {
+    Object.keys(patch.sets || {}).forEach((k) => { const cur = ((doc && doc.sets) || {})[k], p = patch.sets[k]; if (cur && cur.at && p && p.at && cur.at > p.at) delete patch.sets[k]; });
+    if (patch.sets && !Object.keys(patch.sets).length) delete patch.sets;
+  };
   const queueWrite = (date, patch, setKeys) => {
     const q = queueFor(date);
     if (!q.tpl && S.active && SID() === date) q.tpl = S.active.tpl;
@@ -3402,10 +3409,15 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     paintSave();
     const ref = sessRef(date);
     const tplId = q.tpl;
+    const waited = q.waited;
     const attempt = async () => {
       let exists = S.onServer.has(date);
       // another device may have created today's doc before our listener saw it: check, never overwrite
-      if (!exists) { const snap = await ref.get(); exists = !!(snap && snap.exists); }
+      if (!exists || waited) {
+        const snap = await ref.get();
+        exists = !!(snap && snap.exists);
+        if (exists && waited) { dropOlder(patch, snap.data()); if (!Object.keys(patch).length) return; }
+      }
       if (exists) { await ref.update(Object.assign({ updated_at: Date.now() }, patch)); S.onServer.add(date); }
       else {
         const t = S.templates[tplId] || null;
@@ -3423,14 +3435,22 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         if (e && e.code === 'unavailable') { await new Promise((r) => setTimeout(r, 800 + Math.random() * 800)); await attempt(); } else throw e;
       }
       keys.forEach((k) => q.inflight.delete(k));
+      q.waited = false;
+      // the workout was deleted while this was on its way and arrived after the delete: take it away again
+      if (q.cut === 'late') { S.onServer.delete(date); await ref.delete().catch(() => {}); }
     } catch (e) {
-      // put the patch back in front of anything queued since
-      q.patch = deepMerge(patch, q.patch);
-      keys.forEach((k) => { q.inflight.delete(k); q.keys.add(k); });
-      q.error = e && e.code === 'unavailable' ? 'offline' : (e && (e.message || e.code)) || 'error';
+      keys.forEach((k) => q.inflight.delete(k));
+      if (!q.cut) {
+        // put the patch back in front of anything queued since
+        q.patch = deepMerge(patch, q.patch);
+        keys.forEach((k) => q.keys.add(k));
+        q.waited = true;
+        q.error = e && e.code === 'unavailable' ? 'offline' : (e && (e.message || e.code)) || 'error';
+      } // else the workout was deleted in the meantime: nothing may bring it back
     }
     q.running = false;
     q.flight = null;
+    q.cut = false;
     persistQueue();
     paintSave();
     if (!q.error && Object.keys(q.patch).length) run(date);
@@ -3451,21 +3471,23 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const err = hasError();
     const notes = noteDirty();
     // signed out (or the token could not be renewed) with sets waiting: say so, with a way to sign in that keeps them
-    const lost = !!(window.YC_LOST && window.YC_LOST()) && n > 0;
+    // The other changes (plan, food, notes, weight) wait in web.js. They say nothing while there is no signal: they are sent by themselves. Without a sign-in they are not.
+    const more = window.YC_OUTBOX ? window.YC_OUTBOX() : 0;
+    const lost = !!(window.YC_LOST && window.YC_LOST()) && n + more > 0;
+    const stuck = !err && !lost && !!(window.YC_STUCK && window.YC_STUCK()); // the server cannot take them right now
     // quiet while saving; only a failure shows, so you know sets are waiting on this phone
-    if (!err && !lost) { bar.hidden = true; if (n || notes) paintTickFlags(); return; }
+    if (!err && !lost && !stuck) { bar.hidden = true; if (n || notes) paintTickFlags(); return; }
     bar.hidden = false;
-    bar.classList.toggle('error', err || lost);
-    bar.classList.toggle('pending', !err && !lost);
+    bar.classList.add('error');
     $('#save-retry').textContent = lost ? 'Sign in' : 'Retry';
-    $('#save-text').textContent = lost ? (n === 1 ? 'You were signed out. Sign in to save 1 set' : 'You were signed out. Sign in to save ' + n + ' sets') : err
+    $('#save-text').textContent = lost ? (!n ? 'You were signed out. Sign in to save your changes' : n === 1 ? 'You were signed out. Sign in to save 1 set' : 'You were signed out. Sign in to save ' + n + ' sets') : err
       ? (n ? n + (n === 1 ? ' set' : ' sets') : 'Changes') + ' not saved. ' + (Object.values(Q).some((q) => q.error === 'offline') ? 'No connection. Kept on this phone, retrying when signal is back.' : 'Kept on this phone.')
-      : n ? 'Saving ' + n + (n === 1 ? ' set' : ' sets') + '…' : 'Saving notes…';
-    $('#save-retry').hidden = !(err || lost);
+      : 'Changes not saved. Kept on this phone.';
     paintTickFlags();
   };
-  $('#save-retry').addEventListener('click', () => { if (window.YC_LOST && window.YC_LOST() && window.YC_SIGN_IN) window.YC_SIGN_IN(); else retryAll(); });
+  $('#save-retry').addEventListener('click', () => { if (window.YC_LOST && window.YC_LOST() && window.YC_SIGN_IN) window.YC_SIGN_IN(); else { retryAll(); if (window.YC_FLUSH) window.YC_FLUSH(); } });
   window.addEventListener('yc-auth', paintSave);
+  window.addEventListener('yc-outbox', paintSave);
 
   // ------------------------------------------------------------------ helpers over data
   // colour groups: day type and body part
@@ -3558,7 +3580,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const checkUnit = () => {
     const u = KG();
-    const was = local.get('yc-draft-unit') === 'lb' ? 'lb' : 'kg';
+    const was = (mineGet('yc-draft-unit') || { u: local.get('yc-draft-unit') }).u === 'lb' ? 'lb' : 'kg'; // kept with the typed values, under the account; an older version kept it for the whole phone
     if (was === u) return;
     const conv = (txt) => { const v = parseNum(txt); if (v == null) return txt; return u === 'lb' ? String(Math.round((v / LB) * 10) / 10) : num(v * LB); };
     Object.values(S.drafts || {}).forEach((ds) => Object.entries(ds || {}).forEach(([k, d]) => {
@@ -3566,7 +3588,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (d && d.load !== undefined && isMass(e.unit)) d.load = conv(d.load);
     }));
     saveDrafts();
-    local.set('yc-draft-unit', u === 'lb' ? 'lb' : null);
+    mineSet('yc-draft-unit', u === 'lb' ? { u } : null);
     if (R) R.sig = ''; // the unit words beside the fields are built with the rows
   };
   const fmtSet = (st, unit, uw) => {
@@ -4716,34 +4738,50 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     mineSet(DRAFT_KEY, S.drafts);
   };
   const loadDrafts = () => { const d = mineGet(DRAFT_KEY); S.drafts = d || {}; };
-  // a copy of every unconfirmed write, so a closed tab or a crash loses nothing
+  // A copy of every unconfirmed write, so a closed tab or a crash loses nothing. The app can be open twice on one device and both share this copy: each
+  // takes out only what it had put in itself (stored: day -> the sets and fields), so what waits in the other one stays.
+  let stored = {};
+  const partsOf = (patch) => Object.keys(patch).flatMap((k) => (k === 'sets' ? Object.keys(patch.sets || {}).map((s) => 'sets/' + s) : [k]));
   const persistQueue = () => {
-    const out = {};
+    const out = clone(mineGet(QUEUE_KEY)) || {};
+    Object.keys(stored).forEach((d) => {
+      const it = out[d];
+      if (!it || !it.patch) { delete out[d]; return; }
+      stored[d].forEach((p) => { if (p.startsWith('sets/')) { const k = p.slice(5); if (it.patch.sets) delete it.patch.sets[k]; it.keys = (it.keys || []).filter((x) => x !== k); } else delete it.patch[p]; });
+      if (it.patch.sets && !Object.keys(it.patch.sets).length) delete it.patch.sets;
+      if (!Object.keys(it.patch).length) delete out[d];
+    });
+    stored = {};
     Object.keys(Q).forEach((d) => {
       const q = Q[d];
       const patch = deepMerge(clone(q.flight || {}), clone(q.patch));
-      if (Object.keys(patch).length) out[d] = { patch, keys: [...new Set([...q.keys, ...q.inflight])], tpl: q.tpl };
+      if (!Object.keys(patch).length) return;
+      const it = out[d] || { patch: {}, keys: [], tpl: null };
+      stored[d] = partsOf(patch);
+      out[d] = { patch: deepMerge(it.patch, patch), keys: [...new Set([...(it.keys || []), ...q.keys, ...q.inflight])], tpl: q.tpl || it.tpl };
     });
     mineSet(QUEUE_KEY, out);
   };
   const resumeQueue = () => {
     const saved = mineGet(QUEUE_KEY); // only this account's own unsent sets
     if (!saved) return;
+    Object.keys(saved).forEach((d) => { if (saved[d] && saved[d].patch) stored[d] = partsOf(saved[d].patch); }); // from here on they wait in this one
     Object.keys(saved).forEach((d) => {
       const it = saved[d];
       if (!it || !it.patch || !Object.keys(it.patch).length) return;
       const q = queueFor(d);
       if (!q.tpl) q.tpl = it.tpl || null;
+      q.waited = true;
       const doc = localDoc(d, it.tpl || null);
       doc.sets = doc.sets || {};
       // a newer value saved from another device wins over an old queued one
       const patch = clone(it.patch);
-      Object.keys(patch.sets || {}).forEach((k) => { const cur = doc.sets[k]; if (cur && cur.at && patch.sets[k].at && cur.at > patch.sets[k].at && !doc._local) delete patch.sets[k]; });
-      if (patch.sets && !Object.keys(patch.sets).length) delete patch.sets;
+      if (!doc._local) dropOlder(patch, doc);
       if (!Object.keys(patch).length) return;
       deepMerge(doc, clone(patch));
       queueWrite(d, patch, (it.keys || []).filter((k) => patch.sets && patch.sets[k]));
     });
+    persistQueue();
   };
   // sets being corrected keep their local value until the debounced write is queued
   const HOLD = {};
@@ -5470,7 +5508,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const tplDoc = dropTpl ? clone(t) : null;
     const name = (t && t.name) || (doc && doc.label) || 'The day';
     const q = Q[sid];
-    if (q) { q.patch = {}; q.keys = new Set(); q.error = null; } // nothing still on its way may bring the day back
+    if (q) { q.patch = {}; q.keys = new Set(); q.error = null; q.cut = q.running; } // nothing still on its way may bring the day back (see run)
     const ds = S.drafts[sid] ? clone(S.drafts[sid]) : null;
     delete S.drafts[sid];
     saveDrafts();
@@ -5483,7 +5521,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (S.view !== 'train') setView('train'); else { renderTrain(); }
     window.scrollTo({ top: 0 });
     for (let i = 0; i < 30 && Q[sid] && Q[sid].running; i += 1) await new Promise((r) => setTimeout(r, 100)); // a write already in flight lands first
+    if (q && q.running) q.cut = 'late';
     const restore = async () => {
+      if (q) q.cut = false;
       if (tplDoc) { S.templates[tpl] = tplDoc; await S.rootRef.collection('templates').doc(tpl).set(tplDoc); }
       if (doc) { S.sessions[sid] = doc; await sessRef(sid).set(doc); S.onServer.add(sid); }
       if (ds) { S.drafts[sid] = ds; saveDrafts(); }
@@ -9383,6 +9423,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     };
     fill($('#fd-sug'), false);
   };
+  // Entries go into the day as it is on the server: this phone may not know yet that the connector or another phone logged something for it.
+  const putEntries = (date, entries, had) => { const r = foodRef(date); return r.merge ? r.merge({ date, entries }) : had ? r.update({ entries }) : r.set({ date, entries }); };
   const addFood = async (e, date = S.fday) => {
     const id = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     const entry = { name: e.name, kcal: e.kcal, p: e.p == null ? null : e.p, c: e.c == null ? null : e.c, f: e.f == null ? null : e.f, at: Date.now() };
@@ -9395,10 +9437,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     S.food[date] = Object.assign({ date }, S.food[date] || {});
     S.food[date].entries = Object.assign({}, S.food[date].entries || {}, { [id]: entry });
     renderFood();
-    try {
-      if (had) await foodRef(date).update({ entries: { [id]: entry } });
-      else await foodRef(date).set({ date, entries: { [id]: entry } });
-    } catch (err) { showToast('Not saved. Check your connection.', null); }
+    try { await putEntries(date, { [id]: entry }, had); } catch (err) { showToast('Not saved. Check your connection.', null); }
     return id;
   };
   // take entries off a day: the doc keeps the other entries, so another phone's or the connector's new entry is not wiped
@@ -9585,10 +9624,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     S.food[date] = Object.assign({ date }, S.food[date] || {});
     S.food[date].entries = Object.assign({}, S.food[date].entries || {}, add);
     renderFood();
-    try {
-      if (had) await foodRef(date).update({ entries: add });
-      else await foodRef(date).set({ date, entries: add });
-    } catch (err) { showToast('Not saved. Check your connection.', null); return null; }
+    try { await putEntries(date, add, had); } catch (err) { showToast('Not saved. Check your connection.', null); return null; }
     return Object.keys(add);
   };
   const copyYesterday = async () => {
@@ -11744,13 +11780,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     }
     const ts = templatesSorted();
     let order = ts.length ? Math.max(...ts.map((t) => t.order || 0)) : 0;
-    let n = 1;
     const ids = [];
     W.tplIds = W.tplIds || [];
     for (const [i, d] of plan.days.entries()) {
       if (W.tplIds[i]) { ids.push(W.tplIds[i]); continue; } // written before a failed save
-      while (S.templates['day-' + n]) n += 1;
-      const id = 'day-' + n;
+      const id = newDayId();
       order += 1;
       const doc = { name: d.name, order, weekday: plan.weekdays[i % plan.weekdays.length], kind: d.kind, focus: d.focus, items: d.items.map((it, k) => ({ ex: libToMine[it.ex], order: k + 1, sets: it.sets, reps: it.reps, target: it.target, target_at: today(), rest_s: it.rest_s, note: it.note, ...(it.kind === 'warmup' ? { kind: 'warmup' } : {}) })) };
       S.templates[id] = doc;
@@ -12568,7 +12602,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
 
   // ------------------------------------------------------------------ rest timer
   const REST = { ends: 0, label: '', ex: null, timer: 0, rang: false, audio: null };
-  const saveRest = () => local.set('yc-rest', REST.ends ? { ends: REST.ends, label: REST.label, ex: REST.ex } : null);
+  const saveRest = () => local.set('yc-rest', REST.ends || REST.pushId ? { ends: REST.ends, label: REST.label, ex: REST.ex, push: REST.pushId || undefined } : null);
   const fmtClock = (ms) => { const t = Math.round(Math.abs(ms) / 1000); return Math.floor(t / 60) + ':' + pad2(t % 60); };
   const beep = () => {
     try {
@@ -12628,6 +12662,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     clearInterval(REST.timer);
     REST.timer = setInterval(paintRest, 250);
     paintRest();
+    if (window.YC_PUSH && window.YC_PUSH.on()) window.YC_PUSH.ready(secs); // the sign-in has to outlive the rest for the alert to come
   };
   const stopRest = () => {
     REST.ends = 0;
@@ -12669,16 +12704,18 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const rem = Math.ceil((REST.ends - Date.now()) / 1000);
     if (rem < 2) return;
     REST.pushing = true;
-    P.schedule(rem).then((id) => { REST.pushing = false; REST.pushId = id; if (id && document.visibilityState === 'visible') pushBack(); });
+    P.schedule(rem).then((id) => { REST.pushing = false; REST.pushId = id; saveRest(); if (id && document.visibilityState === 'visible') pushBack(); });
   };
   const pushBack = () => {
     const P = window.YC_PUSH;
     if (!P || !REST.pushId) return;
     const id = REST.pushId;
     REST.pushId = null;
+    saveRest();
     P.cancel(id);
   };
   const savedRest = local.get('yc-rest');
+  if (savedRest && savedRest.push) { REST.pushId = savedRest.push; window.addEventListener('yc-start', () => setTimeout(() => { if (document.visibilityState === 'visible') pushBack(); }, 1000), { once: true }); } // the phone closed the app during the rest: the alert is still set
   if (savedRest && savedRest.ends > Date.now() - 5 * 60000) { REST.ends = savedRest.ends; REST.label = savedRest.label; REST.ex = savedRest.ex || null; REST.rang = savedRest.ends < Date.now(); REST.timer = setInterval(paintRest, 250); }
 
   // ------------------------------------------------------------------ keep the screen on while a session is open
@@ -13242,24 +13279,32 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
           if (r && r.error) throw r.error;
           calFeed.row = (r.data && r.data[0]) || null;
           calFeed.err = false;
-        } catch (e) { calFeed.err = true; }
-        calFeed.loaded = true;
+          calFeed.loaded = true;
+        } catch (e) { calFeed.err = true; calFeed.at = Date.now(); calFeed.p = null; } // asked again later (syncCalFeed, or when the panel opens)
       })();
     }
     return calFeed.p;
   };
+  const calForget = () => { calFeed.loaded = false; calFeed.p = null; };
+  // Only the text of the link this phone knows: another device can have made a new link or stopped sharing since, and that must stay so.
+  const calText = async (ics) => {
+    const r = await window.YC_API.sb.from('calendar_feeds').update({ ics, updated_at: new Date().toISOString() }).eq('token', calFeed.row.token).select('token');
+    if (r && r.error) throw r.error;
+    if (r.data && r.data.length) calFeed.row = Object.assign({}, calFeed.row, { ics }); else { calForget(); await calLoad(); }
+  };
   // after any change of the plan: store the new text, a moment later and only when it differs
   const syncCalFeed = () => {
     if (!calOn()) return;
-    if (!calFeed.loaded) { calLoad().then(syncCalFeed); return; }
+    if (!calFeed.loaded) { if (!calFeed.err || Date.now() - calFeed.at > 30000) calLoad().then(() => { if (calFeed.loaded) syncCalFeed(); }); return; }
     if (!calFeed.row || !S.ready) return;
     clearTimeout(calTimer);
     calTimer = setTimeout(() => {
       if (!calFeed.row) return;
       const text = calBuild().text;
-      if (text !== calFeed.row.ics) calStore(Object.assign({}, calFeed.row, { ics: text })).catch(() => {});
+      if (text !== calFeed.row.ics) calText(text).catch(() => {});
     }, 2500);
   };
+  window.addEventListener('online', () => { if (calFeed.err) { calFeed.at = 0; syncCalFeed(); } });
   const calOutlook = (tok) => 'https://outlook.live.com/calendar/0/addfromweb?url=' + encodeURIComponent(calUrl(tok)) + '&name=' + encodeURIComponent('Yes Coach!');
   // one small step at a time, never more than three buttons: home -> when you train -> which calendar -> done; "More" holds the link itself
   let calMsg = '';
@@ -13268,6 +13313,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (!box.hidden) { box.hidden = true; $('#btn-cal').setAttribute('aria-expanded', 'false'); return; }
     box.hidden = false;
     $('#btn-cal').setAttribute('aria-expanded', 'true');
+    if (calOn()) { calForget(); calFeed.err = false; } // read again: the link can have changed on another device
     let step = 'home';
     let draft = null; // the time and length picked before the link exists
     let which = '';
@@ -13290,7 +13336,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       msg.setAttribute('aria-live', 'polite');
       msg.textContent = calMsg;
       calMsg = '';
-      if (feed && !calFeed.loaded) { box.append(text('Loading…')); calLoad().then(() => { if (!box.hidden) paint(); }); return; }
+      if (feed && !calFeed.loaded && !calFeed.err) { box.append(text('Loading…')); calLoad().then(() => { if (!box.hidden) paint(); }); return; }
       const on = feed && !!calFeed.row;
       const finish = (...kids) => { box.append(...kids, msg); };
       const lenOf = (du) => {
@@ -13424,7 +13470,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         stopB.addEventListener('click', () => {
           ask.replaceChildren(confirmBox({ label: 'Stop sharing your calendar', text: 'The link stops working. Your calendar app keeps the old events until you remove the calendar there.', yes: 'Stop sharing', keep: 'Keep it', danger: true, yesId: 'cal-stop-yes',
             onKeep: () => ask.replaceChildren(),
-            onYes: async () => { const r = await window.YC_API.sb.from('calendar_feeds').delete().eq('token', tok); if (r && r.error) { msg.textContent = 'Not stopped. Check your connection.'; return; } calFeed.row = null; calMsg = 'Stopped. The link no longer works.'; step = 'home'; paint(); } }));
+            onYes: async () => { const r = await window.YC_API.sb.from('calendar_feeds').delete().not('token', 'is', null); /* the person's own row, whatever its link is by now */ if (r && r.error) { msg.textContent = 'Not stopped. Check your connection.'; return; } calFeed.row = null; calMsg = 'Stopped. The link no longer works.'; step = 'home'; paint(); } }));
         });
         const row = h('div', 'foot-row');
         row.append(bCopy, newB, stopB);
@@ -13515,9 +13561,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     renderEditor();
   };
   const newDay = (name) => {
-    let n = 1;
-    while (S.templates['day-' + n]) n += 1;
-    const id = 'day-' + n;
+    const id = newDayId();
     const ts = templatesSorted();
     const doc = { name: name || 'Day ' + String.fromCharCode(64 + Math.min(26, ts.length + 1)), order: ts.length ? Math.max(...ts.map((t) => t.order || 0)) + 1 : 1, kind: 'Other', focus: '', items: [] };
     S.templates[id] = doc;
@@ -15995,9 +16039,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     S.rootRef = db.doc('data/users/' + uid + '/yc');
     const onErr = (e) => { if (e && e.code === 'revoked') fail('Access to your data ended. Reload the page.'); };
     S.rootRef.onSnapshot((snap) => {
+      if (!snap.exists && window.YC_SYNCED && !window.YC_SYNCED()) return; // not read yet (a slow line on a new phone): that is no new account, and Loading stays
       S.root = snap.exists ? clone(snap.data()) : null;
       if (S.root && typeof S.root.export_ctx === 'string' && document.activeElement !== $('#ex-ctx')) exportCtx = S.root.export_ctx;
-      if (!S.root) S.rootRef.set({ app: 'yes-coach', schema: 1, created_at: Date.now() }).catch(() => {});
+      if (!S.root) { const first = { app: 'yes-coach', schema: 1, created_at: Date.now() }; (S.rootRef.merge ? S.rootRef.merge(first) : S.rootRef.set(first)).catch(() => {}); }
       S.loaded.root = true;
       refresh();
     }, onErr);

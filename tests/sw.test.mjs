@@ -35,7 +35,7 @@ const net = { up: true, delay: 0, status: 200, files: {} }; // the network stand
 const fakeFetch = async (r) => {
   const url = typeof r === 'string' ? r : r.url;
   if (net.delay) await new Promise((ok) => setTimeout(ok, net.delay));
-  if (!net.up) throw new TypeError('Failed to fetch');
+  if (!net.up || (net.lost && url.endsWith(net.lost))) throw new TypeError('Failed to fetch');
   const res = new Response(net.files[url.split('?')[0]] ?? ('body of ' + url), { status: net.status });
   Object.defineProperty(res, 'type', { value: 'basic' });
   return res;
@@ -94,7 +94,7 @@ ok((await fetchEv(req(O + 'data.bin'))) === undefined && stored().length === 0, 
 // online: the network answer is returned and a copy is kept
 net.files[O + 'index.html'] = html('202601010000');
 let r = await fetchEv(nav());
-ok((await r.text()) === html('202601010000') && stored().join() === O + 'index.html', 'online the page comes from the network and is stored: ' + stored());
+ok((await r.text()) === html('202601010000') && stored().sort().join() === [O + 'index.html', O + 'web.js?v=202601010000'].join(), 'online the page comes from the network and is stored with the files it names: ' + stored());
 net.files[O + 'foods-usda.json'] = 'x'.repeat(1000);
 r = await fetchEv(req(O + 'foods-usda.json?v=202601010000'));
 ok((await r.text()).length === 1000 && stored().includes(O + 'foods-usda.json?v=202601010000'), 'online a file comes from the network and is stored');
@@ -131,7 +131,23 @@ net.delay = 200; net.files[O + 'index.html'] = html('202601020000');
 r = await fetchEv(nav());
 ok((await r.text()) === html('202601010000'), 'a page slower than the wait is answered from the stored copy');
 ok((await textOf(O + 'index.html')) === html('202601020000'), 'and the slow answer is stored for the next time');
+ok(stored().includes(O + 'web.js?v=202601020000'), 'with its files, so it opens with no signal the next time');
 net.delay = 0;
+// the page on screen is the old one: its files are the old ones too, although the site answers any ?v= with the new release
+net.files[O + 'web.js'] = 'new web.js';
+r = await fetchEv(req(O + 'web.js?v=202601010000'));
+ok((await r.text()) === 'body of ' + O + 'web.js?v=202601010000', 'a stored page that is shown gets the files of its own release');
+r = await fetchEv(req(O + 'plates.js?v=202601010000'));
+ok((await r.text()) === 'body of ' + O + 'plates.js?v=202601010000', 'and a file of it that is not stored comes from the network');
+r = await fetchEv(nav());
+r = await fetchEv(req(O + 'web.js?v=202601020000'));
+ok((await r.text()) === 'new web.js', 'once the page comes from the network again, so do its files');
+delete net.files[O + 'web.js'];
+// the signal goes away after the new page came in, before its files did: the page before it stays, because that one opens with no signal
+net.files[O + 'index.html'] = html('202601025000'); net.lost = 'web.js?v=202601025000';
+r = await fetchEv(nav());
+ok((await r.text()) === html('202601025000') && (await textOf(O + 'index.html')) === html('202601020000'), 'a new page whose files did not come in is shown but not stored');
+net.lost = '';
 net.status = 503; net.files[O + 'index.html'] = 'error page';
 r = await fetchEv(nav());
 ok((await r.text()) === html('202601020000'), 'a server error on the page falls back to the stored copy');
@@ -151,7 +167,7 @@ for (const v of ['202601010000', '202601020000', '202601030000']) {
   await fetchEv(nav());
 }
 const left = stored();
-ok(!left.some((u) => u.includes('202601010000')) && left.includes(O + 'web.js?v=202601020000') && left.includes(O + 'web.js?v=202601030000'), 'only the last two releases stay: ' + left);
+ok(!left.some((u) => u.includes('202601010000')) && !left.includes(O + 'web.js?v=202601010000') && left.includes(O + 'web.js?v=202601020000') && left.includes(O + 'web.js?v=202601030000'), 'only the last two releases stay: ' + left);
 ok(left.includes(O + 'icon-192.png?v=3') && left.includes(O + 'index.html'), 'icons and the page stay');
 await run('push', {});
 ok(shown[shown.length - 1].title === 'Pause', 'the push words are untouched by the app cache');

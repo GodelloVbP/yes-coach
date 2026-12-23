@@ -80,8 +80,12 @@ class Backend:
         if path == '/rest/v1/calendar_feeds':  # the calendar link: the person's own row
             if req.method == 'GET': return ok([dict(x) for x in self.feeds if x.get('user_id') == me])
             if req.method == 'DELETE':
-                tok = (q.get('token', [''])[0] or '').replace('eq.', '', 1)
-                self.feeds = [x for x in self.feeds if x['token'] != tok]; return empty()
+                tok = q.get('token', [''])[0]  # one link, or (not.is.null) whatever link the person has
+                self.feeds = [x for x in self.feeds if not (x.get('user_id') == me and (tok == 'not.is.null' or tok == 'eq.' + x['token']))]; return empty()
+            if req.method == 'PATCH':
+                hit = [x for x in self.feeds if x.get('user_id') == me and q.get('token', [''])[0] == 'eq.' + x['token']]
+                for x in hit: x.update(body)
+                return ok([{'token': x['token']} for x in hit])
             rows = body or []
             for r in (rows if isinstance(rows, list) else [rows]):
                 self.feeds = [x for x in self.feeds if x.get('user_id') != me] + [dict(r, user_id=me)]
@@ -125,7 +129,7 @@ class Backend:
                 for k, v in b.items(): a[k] = dm(a.get(k), v) if isinstance(v, dict) and isinstance(a.get(k), dict) else v
                 return a
             cur = next((d for d in self.docs if d['path'] == body['p_path']), None)
-            if cur is None: cur = {'path': body['p_path'], 'data': {}}; self.docs.append(cur)
+            if cur is None: return ok({'code': 'P0002', 'message': 'not found', 'details': None, 'hint': None}, 500)  # as the real one: an update never makes a document
             cur['data'] = dm(cur['data'], body['p_patch']); return ok(cur['data'])
         if path == '/rest/v1/docs' and req.method == 'DELETE':
             gone = q.get('path', [''])[0][3:]; self.docs = [d for d in self.docs if d['path'] != gone]; return empty()
@@ -133,6 +137,7 @@ class Backend:
             for row in (body if isinstance(body, list) else [body]):
                 if 'path' not in row: continue
                 cur = next((d for d in self.docs if d['path'] == row['path']), None)
+                if cur and 'ignore-duplicates' in (req.headers.get('prefer') or ''): continue
                 if cur: cur.update({k: v for k, v in row.items() if k in ('data', 'path')})
                 else: self.docs.append({k: v for k, v in row.items() if k in ('data', 'path')})
             return ok([], 201)

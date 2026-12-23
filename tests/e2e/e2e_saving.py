@@ -1,0 +1,247 @@
+"""End-to-end check that nothing logged or changed gets lost on its way to the server: a slow first read, a server that is down for a moment, changes made
+with no signal while another device or the connector changed the same thing, the app open twice, a workout deleted while a set is being sent, and a sign-in
+that ended or was taken over by somebody else in the meantime."""
+import json
+from harness import *
+
+HDR = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'content-type': 'application/json'}
+TOKEN = 'sb-qazvzhhoalkyyasakphs-auth-token'
+STUB = "window.turnstile = { render(box, o) { window.__o = o; setTimeout(() => o.callback('T'), 20); return 1; }, reset() { setTimeout(() => window.__o.callback('T'), 20); } };"
+# no signal for one page only: a context has one switch for all its pages
+OFF = STUB + """Object.defineProperty(Navigator.prototype, 'onLine', { get: () => !window.__off });
+(() => { const f = window.fetch; window.fetch = (...a) => (window.__off ? Promise.reject(new TypeError('Failed to fetch')) : f(...a)); })();"""
+
+class Fake(Backend):
+    """Switches for what goes wrong. fail: (status, code) for every write; hold: reads of all rows are answered with what was there when they were asked, but only
+    when the test lets them go; ended: the sign-in was ended on another device; login: who signs in with the form."""
+    fail, hold, ended, login, lag = None, None, False, ALICE, 0
+    def handle(self, route):
+        r = route.request; path = r.url.split('?')[0].replace(SUPA, ''); m = r.method
+        def out(status, body): route.fulfill(status=status, headers=HDR, body=json.dumps(body))
+        if m == 'OPTIONS': return Backend.handle(self, route)
+        write = path == '/rest/v1/rpc/yc_update' or (path == '/rest/v1/docs' and m in ('POST', 'PATCH', 'DELETE'))
+        if self.fail and write:
+            self.requests.append((m, path, 'failed', json.loads(r.post_data or 'null')))
+            if self.fail == 'cut': PAGE['p'].wait_for_timeout(self.lag); return route.abort('internetdisconnected')
+            return out(self.fail[0], {'code': self.fail[1], 'message': 'not now', 'details': None, 'hint': None})
+        if path.startswith('/rest/v1/docs') and 'select=path' in r.url and self.hold is not None:
+            self.hold.append((route, json.dumps([{'path': d['path'], 'data': d['data']} for d in sorted(self.docs, key=lambda d: d['path'])]))); return
+        if path == '/auth/v1/token':
+            if 'refresh_token' in r.url and self.ended: return out(400, {'code': 400, 'error_code': 'refresh_token_not_found', 'msg': 'Invalid Refresh Token: Refresh Token Not Found'})
+            self.ended = False
+            return out(200, session_of(self.login))
+        if path == '/auth/v1/logout': return route.fulfill(status=204, headers=HDR)
+        if path.startswith('/rest/v1/') and write and not self.uid(r): self.requests.append((m, path, 'nobody', None)); return out(401, {'code': '42501', 'message': 'permission denied for table docs'})
+        self.who = self.uid(r)
+        if write: self.writers.append((self.who, json.loads(r.post_data or 'null')))
+        return Backend.handle(self, route)
+    def let_go(self):
+        held, self.hold = self.hold, None
+        for route, body in held: route.fulfill(status=200, headers=HDR, body=body)
+
+def new(**root):
+    be = Fake(); be.writers = []
+    seed_root(be, **root); seed_exercise(be, 'bench', 'Bench press'); seed_exercise(be, 'row', 'Row', 'Back'); seed_template(be, 'push', 'Push day', [item('bench', 1, 3)], weekday=WEEKDAY)
+    return be
+
+def session_of(uid):
+    return {'access_token': jwt(uid), 'token_type': 'bearer', 'expires_in': 3600, 'expires_at': 4102444800, 'refresh_token': 'r', 'user': {'id': uid, 'email': EMAILS[uid], 'aud': 'authenticated', 'role': 'authenticated'}}
+
+def off(page, on=True): page.evaluate("(on) => { window.__off = on; window.dispatchEvent(new Event(on ? 'offline' : 'online')); }", on)
+def waiting(page): return page.evaluate('window.YC_OUTBOX()')
+def names(be): return sorted(e['name'] for e in food_entries(be))
+def yesterday(be, name='Rice'): seed_food(be, days_ago(1), {'a': {'name': name, 'p': 7, 'c': 80, 'f': 1, 'kcal': 360, 'at': 2}})
+def same_as_yesterday(page):
+    page.click('#tab-food'); page.wait_for_selector('#fd-yday', state='visible'); page.click('#fd-yday'); page.wait_for_timeout(300)
+def weigh(page, kg):
+    page.click('#tab-progress'); prog_tab(page, 'body'); page.fill('#bw-kg', str(kg)); page.click('#bw-save'); page.wait_for_timeout(300)
+def weight(be): return (doc(be, 'yc/body/' + TODAY) or {}).get('kg')
+def rename(page, day, name):
+    plan_workout(page, day); page.fill('#ed-name', name); page.keyboard.press('Tab'); page.wait_for_timeout(900)
+def out_of_workout(page):
+    """An open workout opens again by itself; the tabs are there after Back."""
+    if until(lambda: page.is_visible('#sb-back'), 3): page.click('#sb-back')
+def yes_to_leaving(page):
+    page._impl_obj.remove_all_listeners('dialog'); page.asked = []
+    page.on('dialog', lambda d: (page.asked.append(d.type), d.accept()))
+def end_sign_in(page):
+    """The token has run out and the server refuses a new one: the person signed out on another device."""
+    page.evaluate("(k) => { const s = JSON.parse(localStorage.getItem(k)); s.expires_at = 1; localStorage.setItem(k, JSON.stringify(s)); }", TOKEN)
+
+BOB = '22222222-2222-2222-2222-222222222222'
+EMAILS[BOB] = 'bob@example.com'
+
+with browse() as pw:
+    # ---- 1. a known account signs in on a new phone and the first read takes longer than the app waits for it
+    be = new(profile={'goal': 'muscle', 'weight_kg': 80}, settings={'weight_unit': 'lb'}, nutrition={'kcal': 2500, 'protein': 150}); be.hold = []
+    def slow(page, log):
+        page.click('#hm-login'); page.fill('#au-email', EMAILS[ALICE]); page.fill('#au-pass', 'password1'); page.click('#au-go')
+        until(lambda: be.hold); page.wait_for_timeout(5600)
+        check('slow first read: the app says it is loading, and asks no first questions', page.is_visible('#train-loading') and not page.is_visible('#intro'), page.inner_text('body')[:200])
+        check('slow first read: nothing is written before it is answered', not be.writers, be.writers)
+        be.let_go()
+        check('slow first read: the plan is there once the answer comes', until(lambda: page.is_visible('#btn-start')))
+        r = root_data(be)
+        check('slow first read: profile, targets and settings are still on the server', r.get('profile', {}).get('weight_kg') == 80 and r.get('nutrition') and r['settings'].get('weight_unit') == 'lb', r)
+    visitor(pw, slow, be=be)
+
+    # ---- 2. the server cannot take a change for a moment (restart, time-out, full disk, too busy): it waits, and the bar says so
+    be = new()
+    def moment(page):
+        for i, fail in enumerate([(503, 'PGRST002'), (500, '57014'), (500, '25006'), (429, 'over')]):
+            be.fail = fail; weigh(page, 80 + i)
+            check('%s %s: the change waits on the phone' % fail, until(lambda: waiting(page) >= 1) and weight(be) != 80 + i, waiting(page))
+            page.evaluate('window.YC_FLUSH()')
+            check('%s %s: the bar says it is not saved' % fail, until(lambda: page.is_visible('#savebar') and 'Changes not saved. Kept on this phone.' in page.inner_text('#savebar')), page.inner_text('#savebar'))
+            be.fail = None; page.click('#save-retry')
+            check('%s %s: Retry saves it and the bar goes' % fail, until(lambda: weight(be) == 80 + i and not waiting(page) and not page.is_visible('#savebar')), (weight(be), waiting(page)))
+        # a real refusal does not hold up the rest, and is told
+        off(page); weigh(page, 90); page.wait_for_timeout(300)
+        be.fail = (500, '54000'); off(page, False)
+        check('an account that is full: the change is dropped and the person is told', until(lambda: waiting(page) == 0 and 'could not be saved' in page.inner_text('#toast')), page.inner_text('#toast'))
+        be.fail = None
+    session_ok(pw, be, moment, 'server down for a moment', init=OFF)
+
+    # ---- 3. the first food of the day, logged with no signal, while the connector logged breakfast
+    be = new(); yesterday(be)
+    def food(page):
+        off(page); same_as_yesterday(page)
+        check('food with no signal waits', waiting(page) == 1 and names(be) == [])
+        seed_food(be, TODAY, {'c1': {'name': 'Oatmeal', 'at': 1, 'kcal': 300}})
+        off(page, False)
+        check('both are in the day afterwards', until(lambda: names(be) == ['Oatmeal', 'Rice']), names(be))
+        check('and on screen', until(lambda: 'Oatmeal' in page.inner_text('#fd-list') and 'Rice' in page.inner_text('#fd-list')), page.inner_text('#fd-list'))
+    session_ok(pw, be, food, 'first food', init=OFF)
+    be = new(); yesterday(be)
+    def food_new(page):
+        same_as_yesterday(page)
+        check('the first food of a day makes the day', until(lambda: names(be) == ['Rice']) and doc(be, 'yc/food/' + TODAY)['date'] == TODAY, doc(be, 'yc/food/' + TODAY))
+    session_ok(pw, be, food_new, 'first food online')
+
+    # ---- 4. every row is read again when the app comes to the front; that answer can be older than what was done meanwhile
+    be = new(); yesterday(be)
+    def older(page):
+        start_workout(page, ready='#f-bench_1-load'); page.wait_for_timeout(600)
+        be.hold = []; page.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); until(lambda: be.hold)
+        log_set(page, 'bench_1', 60, 8); until(lambda: stored_set(be, 'bench_1'))
+        page.click('#sb-back'); same_as_yesterday(page); until(lambda: names(be) == ['Rice'])
+        be.let_go(); page.wait_for_timeout(600)
+        check('an older read does not take the food off the screen', 'Rice' in page.inner_text('#fd-list'), page.inner_text('#fd-list'))
+        page.click('#tab-train'); page.click('#btn-continue'); page.wait_for_selector('#f-bench_2-load', state='visible')
+        said = page.locator('.set:has(#f-bench_1-load) .set-tick').get_attribute('aria-label') or page.locator('.set:has(#f-bench_1-load) .set-tick').get_attribute('aria-pressed')
+        check('nor the tick off the set', page.locator('.set:has(#f-bench_1-load) .set-tick').get_attribute('aria-pressed') == 'true', said)
+    session_ok(pw, be, older, 'older read')
+
+    # ---- 5. a training day changed with no signal, and on the laptop (or by Claude) too
+    be = new()
+    def late(page):
+        off(page); rename(page, 'Push day', 'Chest day')
+        check('the new name waits', waiting(page) >= 1)
+        d = doc(be, 'yc/templates/push'); d['items'] = d['items'] + [item('row', 2, 4)]
+        off(page, False)
+        check('the name of the phone and the exercise of the laptop are both kept', until(lambda: doc(be, 'yc/templates/push')['name'] == 'Chest day' and [i['ex'] for i in doc(be, 'yc/templates/push')['items']] == ['bench', 'row']), doc(be, 'yc/templates/push'))
+        check('and nothing is said about it', not page.is_visible('#toast') or 'another device' not in page.inner_text('#toast'))
+        off(page); rename(page, 'Chest day', 'Bench day'); page.wait_for_timeout(200)
+        doc(be, 'yc/templates/push')['name'] = 'Heavy day'
+        off(page, False)
+        check('the same thing changed on both: the one on the server stays', until(lambda: waiting(page) == 0) and doc(be, 'yc/templates/push')['name'] == 'Heavy day', doc(be, 'yc/templates/push')['name'])
+        check('and the person is told', 'Heavy day was also changed on another device. That version is kept.' in page.inner_text('#toast'), page.inner_text('#toast'))
+    session_ok(pw, be, late, 'late edit', init=OFF)
+
+    # ---- 6. the app open twice on one device
+    be = new()
+    def twice(t1):
+        ctx = t1.context
+        def another():
+            t = ctx.new_page(); skip_tour(t); t.goto(BASE); t.wait_for_selector('#v-train', state='visible'); t.wait_for_selector('#btn-start, #btn-continue, #f-bench_1-load', timeout=10000); return t
+        t2 = another()
+        start_workout(t1, ready='#f-bench_1-load'); off(t1); log_set(t1, 'bench_1', 60, 8); t1.wait_for_timeout(300)
+        t2.click('#btn-start, #btn-continue'); t2.wait_for_selector('#f-bench_2-load', state='visible'); log_set(t2, 'bench_2', 60, 7)
+        check('two tabs: the set of the tab with signal is saved', until(lambda: stored_set(be, 'bench_2')))
+        t2.wait_for_timeout(300)
+        kept = t2.evaluate("localStorage.getItem('yc-queue') || ''")
+        check('two tabs: the set of the other one is still kept on the phone', 'bench_1' in kept and 'bench_2' not in kept, kept)
+        t1.close(run_before_unload=False); t2.close(run_before_unload=False)
+        t3 = another(); PAGE['p'] = t3
+        check('two tabs: it is sent when the app opens again', until(lambda: stored_set(be, 'bench_1').get('reps') == 8), stored_set(be, 'bench_1'))
+        check('and nothing is left behind', until(lambda: 'bench_1' not in t3.evaluate("localStorage.getItem('yc-queue') || ''")))
+        # the older copy of a change in one tab does not come back over the correction made in the other
+        out_of_workout(t3)
+        off(t3); weigh(t3, 91.5); check('one tab waits with a weight', waiting(t3) >= 1)
+        t4 = another(); PAGE['p'] = t4
+        check('the other tab sends it', until(lambda: weight(be) == 91.5), weight(be))
+        out_of_workout(t4); weigh(t4, 81.5); until(lambda: weight(be) == 81.5)
+        off(t3, False); t3.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); t4.wait_for_timeout(1200)
+        check('the first tab does not send it again', weight(be) == 81.5 and waiting(t3) == 0, weight(be))
+        PAGE['p'] = t1
+    session_ok(pw, be, twice, 'open twice', init=OFF)
+
+    # ---- 7. a workout deleted while a set of it is on its way
+    be = new()
+    def deleted(page):
+        start_workout(page, ready='#f-bench_1-load'); log_set(page, 'bench_1', 60, 8); until(lambda: stored_set(be, 'bench_1')); page.wait_for_timeout(200)
+        be.fail = 'cut'; be.lag = 0; log_set(page, 'bench_2', 60, 8)
+        until(lambda: any(r[2] == 'failed' for r in be.requests), 3)
+        delete_workout(page)
+        page.wait_for_timeout(200); be.fail = None
+        check('the workout is deleted', until(lambda: doc(be, 'yc/sessions/' + TODAY) is None), doc(be, 'yc/sessions/' + TODAY))
+        page.evaluate("window.dispatchEvent(new Event('online'))"); page.wait_for_timeout(2500)
+        check('and the set that was still on its way does not bring it back', doc(be, 'yc/sessions/' + TODAY) is None, doc(be, 'yc/sessions/' + TODAY))
+    def delete_workout(page):
+        page.click('#sb-more'); page.click('#m-delete'); page.wait_for_selector('#delete-day-go', state='visible'); page.click('#delete-day-go')
+    session_ok(pw, be, deleted, 'deleted while sending')
+
+    # ---- 8. signed out on another device while changes wait here
+    be = new()
+    def elsewhere(page):
+        off(page); weigh(page, 77); n = waiting(page); check('a weight waits', n >= 1, n)
+        be.ended = True; end_sign_in(page); off(page, False)
+        check('signed out elsewhere: the bar says so', until(lambda: 'You were signed out. Sign in to save your changes' in page.inner_text('#savebar')), page.inner_text('#savebar'))
+        weigh(page, 78); page.wait_for_timeout(600)
+        check('changes made after that wait as well', waiting(page) > n and weight(be) is None, (waiting(page), weight(be)))
+        check('and nothing is sent without a sign-in', not any(r[2] == 'nobody' for r in be.requests))
+        page.click('#save-retry'); page.fill('#au-email', EMAILS[ALICE]); page.fill('#au-pass', 'password1'); page.click('#au-go')
+        check('after signing in again they are saved', until(lambda: weight(be) == 78 and waiting(page) == 0), (weight(be), waiting(page)))
+        check('and the bar is gone', until(lambda: not page.is_visible('#savebar')))
+    session_ok(pw, be, elsewhere, 'signed out elsewhere', init=OFF)
+
+    # ---- 9. somebody else signs in on the form that asks the first person to sign in again
+    be = new(); be.login = BOB
+    def other(page):
+        yes_to_leaving(page)
+        start_workout(page, ready='#f-bench_1-load'); page.wait_for_timeout(300)
+        be.ended = True; end_sign_in(page); log_set(page, 'bench_1', 61, 11)
+        check('the set waits and the bar asks to sign in', until(lambda: 'Sign in to save 1 set' in page.inner_text('#savebar')), page.inner_text('#savebar'))
+        page.context.add_init_script("localStorage.setItem(%s, %s)" % (json.dumps(TOKEN), json.dumps(json.dumps(session_of(BOB)))))
+        page.click('#save-retry'); page.fill('#au-email', EMAILS[BOB]); page.fill('#au-pass', 'password1')
+        n = len(be.writers); page.click('#au-go'); page.wait_for_timeout(2500)
+        check('nothing is asked, the page opens for the other person', not page.asked and page.evaluate("window.YC_API.uid()") == BOB, (page.asked, page.evaluate("window.YC_API.uid()")))
+        check('the set is not written under their account', not any(w == BOB and 'bench_1' in json.dumps(b) for w, b in be.writers[n:]), be.writers[n:])
+        kept = page.evaluate("localStorage.getItem('yc-queue') || ''")
+        check('and waits for the first person', 'bench_1' in kept and ALICE in kept, kept)
+        check('the open workout of the first person is not theirs', page.evaluate("localStorage.getItem('yc-active')") is None)
+    session_ok(pw, be, other, 'somebody else signs in', init=STUB)
+
+    # ---- 10. signing out with no signal, with a token that ran out
+    be = new(settings={'weight_unit': 'lb'})
+    def leave(page):
+        yes_to_leaving(page)
+        page.evaluate("localStorage.setItem('yc-active', JSON.stringify({ date: '%s', tpl: 'push' }))" % TODAY)
+        page.context.add_init_script("if (sessionStorage.getItem('left')) localStorage.removeItem(%s);" % json.dumps(TOKEN))
+        open_more(page); page.wait_for_selector('#acct-out', state='attached')
+        off(page); end_sign_in(page); page.evaluate("sessionStorage.setItem('left', '1')")
+        t0 = time.time(); page.evaluate("document.getElementById('acct-out').click()")
+        check('no signal: signing out takes no half minute', until(lambda: page.evaluate("document.body.classList.contains('signed-out')") and page.evaluate("typeof window.YC_API.uid() !== 'string'"), 12) and time.time() - t0 < 10, time.time() - t0)
+        check('the sign-in, the open workout and the copy of the data are gone from the phone', page.evaluate("(async () => !localStorage.getItem('yc-active') && !(await caches.has('yc-data')))()"))
+    session_ok(pw, be, leave, 'sign out with no signal', init=OFF)
+
+    # ---- 11. a new workout never takes the id of a deleted one: the log would show the old workouts under the new name
+    be = new(); seed_template(be, 'day-1', 'Leg day', [item('bench', 1, 3)], order=2); seed_session(be, days_ago(2), {'bench_1': work_set('bench', 1)}, template='day-1', label='Leg day')
+    be.docs = [d for d in be.docs if d['path'] != 'yc/templates/day-1']
+    def ids(page):
+        plan_page(page, 'workouts')
+        page.locator('button:visible', has_text='New workout').first.click(); page.wait_for_timeout(900)
+        got = [d['path'].split('/')[-1] for d in docs_under(be, 'yc/templates/')]
+        check('a new workout gets an id of its own', len(got) == 2 and 'day-1' not in got, got)
+    session_ok(pw, be, ids, 'new workout')
+done()

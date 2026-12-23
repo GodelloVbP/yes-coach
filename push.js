@@ -3,7 +3,13 @@
 (function () {
   const cfg = window.YC_CONFIG || {};
   const FLAG = 'yc-push';
-  const store = { get: () => { try { return localStorage.getItem(FLAG) === '1'; } catch (e) { return false; } }, set: (on) => { try { if (on) localStorage.setItem(FLAG, '1'); else localStorage.removeItem(FLAG); } catch (e) { /* storage off */ } } };
+  // Which accounts switched alerts on here: the next person to sign in on this phone does not get them. An older version kept only '1', for whoever is signed in.
+  const me = () => (window.YC_API && window.YC_API.uid && window.YC_API.uid()) || '1';
+  const store = {
+    all: () => { try { return (localStorage.getItem(FLAG) || '').split(',').filter(Boolean); } catch (e) { return []; } },
+    get: () => store.all().some((x) => x === '1' || x === me()),
+    set: (on) => { try { const l = store.all().filter((x) => x !== '1' && x !== me()).concat(on ? me() : []); if (l.length) localStorage.setItem(FLAG, l.join(',')); else localStorage.removeItem(FLAG); } catch (e) { /* storage off */ } },
+  };
   const t = (s) => (window.YC_I18N && window.YC_I18N.t && window.YC_I18N.t(s)) || s; // English has no translation: the text itself
   const supported = () => !!(cfg.vapidPublicKey && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window);
   const standalone = () => { try { return navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } };
@@ -48,21 +54,38 @@
       if (s) { const ep = s.endpoint; await s.unsubscribe(); await sb().from('push_subs').delete().eq('endpoint', ep); }
     } catch (e) { /* the device is forgotten the next time the push service says it is gone */ }
   };
+  // signing out: the alerts of this account stop on this device. The switch stays on for the account, so they are back when it signs in here again.
+  const forget = async () => {
+    if (!store.get()) return;
+    store.set(true); // an old '1' becomes this account's
+    const r = await navigator.serviceWorker.getRegistration();
+    const s = r && (await r.pushManager.getSubscription());
+    if (s) await sb().from('push_subs').delete().eq('endpoint', s.endpoint);
+  };
   // after sign-in: keep the saved device and the words up to date (the language may have changed)
   const sync = async () => {
     if (!supported() || !store.get() || Notification.permission !== 'granted') return;
-    try { const r = await reg(); const s = await r.pushManager.getSubscription(); if (s) { await save(s); await sendText(r); } else store.set(false); } catch (e) { /* try again next time */ }
+    try { const r = await reg(); const s = await r.pushManager.getSubscription(); if (s) { await save(s); await sendText(r); store.set(true); } else store.set(false); } catch (e) { /* try again next time */ }
   };
-  const call = async (body) => {
+  // The server waits with the person's own sign-in, which lasts an hour and is renewed only at its very end: it has to outlive the rest, or the alert
+  // never comes. The app asks for this when a rest starts; there may be no time for it once the phone is locked.
+  const ready = async (seconds) => {
     const s = sb();
     const { data } = await s.auth.getSession();
-    const token = data && data.session && data.session.access_token;
+    const now = data && data.session;
+    if (!now || !now.expires_at || now.expires_at * 1000 - Date.now() > (seconds + 60) * 1000) return now;
+    try { const r = await s.auth.refreshSession(); return (r.data && r.data.session) || now; } catch (e) { return now; }
+  };
+  const call = async (body) => {
+    const session = await ready(body.seconds || 0);
+    const token = session && session.access_token;
     if (!token) return null;
     const r = await fetch(cfg.supabaseUrl + '/functions/v1/rest-push', { method: 'POST', keepalive: true, headers: { authorization: 'Bearer ' + token, apikey: cfg.supabaseAnonKey, 'content-type': 'application/json' }, body: JSON.stringify(body) });
     return r.ok ? r.json() : null;
   };
   window.YC_PUSH = {
-    supported, needsInstall, on: () => supported() && store.get(), status, enable, disable, sync,
+    supported, needsInstall, on: () => supported() && store.get(), status, enable, disable, forget, sync,
+    ready: (seconds) => ready(seconds).then(() => {}, () => {}),
     schedule: (seconds) => call({ action: 'schedule', seconds }).then((j) => (j && j.scheduled ? j.id : null)).catch(() => null),
     cancel: (id) => call({ action: 'cancel', id }).catch(() => null),
   };

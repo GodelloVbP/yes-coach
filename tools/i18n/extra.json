@@ -15370,5 +15370,40 @@
   "de": "Noch nicht bestätigt. Öffne zuerst den Link in der E-Mail.",
   "fr": "Pas encore confirmé. Ouvre d'abord le lien dans l'e-mail.",
   "it": "Non ancora confermato. Apri prima il link nell'email."
+ },
+ "You were signed out. Sign in to save your changes": {
+  "nl": "Je bent uitgelogd. Log in om je wijzigingen op te slaan",
+  "es": "Se cerró tu sesión. Inicia sesión para guardar tus cambios",
+  "de": "Du wurdest abgemeldet. Melde dich an, um deine Änderungen zu speichern",
+  "fr": "Tu as été déconnecté. Connecte-toi pour enregistrer tes modifications",
+  "it": "Sei stato disconnesso. Accedi per salvare le tue modifiche"
+ },
+ "A change made earlier could not be saved.": {
+  "nl": "Een eerdere wijziging kon niet worden opgeslagen.",
+  "es": "Un cambio anterior no se ha podido guardar.",
+  "de": "Eine frühere Änderung konnte nicht gespeichert werden.",
+  "fr": "Une modification précédente n’a pas pu être enregistrée.",
+  "it": "Una modifica precedente non è stata salvata."
+ },
+ "{0} was also changed on another device. That version is kept.": {
+  "nl": "{0} is ook op een ander apparaat aangepast. Die versie blijft staan.",
+  "es": "{0} también se cambió en otro dispositivo. Se queda esa versión.",
+  "de": "{0} wurde auch auf einem anderen Gerät geändert. Diese Version bleibt.",
+  "fr": "{0} a aussi été modifié sur un autre appareil. Cette version est gardée.",
+  "it": "{0} è stato modificato anche su un altro dispositivo. Resta quella versione."
+ },
+ "This was also changed on another device. That version is kept.": {
+  "nl": "Dit is ook op een ander apparaat aangepast. Die versie blijft staan.",
+  "es": "Esto también se cambió en otro dispositivo. Se queda esa versión.",
+  "de": "Das wurde auch auf einem anderen Gerät geändert. Diese Version bleibt.",
+  "fr": "Cela a aussi été modifié sur un autre appareil. Cette version est gardée.",
+  "it": "Questo è stato modificato anche su un altro dispositivo. Resta quella versione."
+ },
+ "That is taking too long. Look in your email first: the link may be there already.": {
+  "nl": "Dit duurt te lang. Kijk eerst in je e-mail: misschien staat de link er al.",
+  "es": "Está tardando demasiado. Mira primero tu correo: puede que el enlace ya esté ahí.",
+  "de": "Das dauert zu lange. Sieh zuerst in deinen E-Mails nach: Der Link ist vielleicht schon da.",
+  "fr": "Ça prend trop de temps. Regarde d’abord tes e-mails : le lien y est peut-être déjà.",
+  "it": "Ci sta mettendo troppo. Guarda prima nella tua email: il link potrebbe essere già lì."
  }
 }
