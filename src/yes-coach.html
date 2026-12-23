@@ -10495,7 +10495,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const name = (FD.mode === 'new' ? $('#fd-own-name').value : FD.mode === 'mine' ? FD.mineName : FD.pick ? FD.pick.label : '').trim();
     const vals = { kcal: fnum($('#fd-kcal').value), p: fnum($('#fd-p').value), c: fnum($('#fd-c').value), f: fnum($('#fd-f').value) };
     if (!name) { msg.textContent = 'Give it a name.'; $('#fd-own-name').focus(); return; }
-    if (!showCal() && !FD.pick) vals.kcal = null;
+    if (!showCal() && !FD.pick) vals.kcal = FD.mode === 'mine' && isN(FD.mineFrom.kcal) ? FD.mineFrom.kcal : null; // hidden, but known from last time
     if (showCal() && vals.kcal != null && Number.isNaN(vals.kcal)) { msg.textContent = 'Enter calories (kcal) as a number.'; $('#fd-nums').hidden = false; $('#fd-kcal').focus(); return; }
     // a rough entry is fine: calories or protein, either one
     if (showCal() && vals.kcal == null && (vals.p == null || Number.isNaN(vals.p))) { msg.textContent = 'Fill in calories (kcal) or protein.'; $('#fd-nums').hidden = false; $('#fd-kcal').focus(); return; }

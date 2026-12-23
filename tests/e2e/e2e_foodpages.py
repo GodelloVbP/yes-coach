@@ -187,6 +187,21 @@ with browse() as pw:
         check('the meal opens with the right number', until(lambda: '222 kcal' in page.inner_text('#fd-meal')), page.inner_text('#fd-meal'))
     session_ok(pw, be, corrected, 'own food corrected', width=390)
 
+    # ---- calories hidden: opening what you had before and adding it does not lose them
+    be = Backend(); seed_root(be, settings={'show_calories': False}, nutrition={'protein': 100})
+    MEAL = [at(EGG, 100), at(BREAD, 70)]
+    seed_food(be, days_ago(1), {'a': {'name': 'Pizza out', 'at': 1, 'kcal': 900, 'p': 35, 'c': None, 'f': None}, 'b': {'name': 'Breakfast', 'at': 2, 'kcal': sum(i['kcal'] for i in MEAL), 'p': 19, 'c': 28, 'f': 11, 'items': MEAL}})
+    def hidden(page):
+        kcal = lambda: sorted(((e['name'], e['kcal']) for e in food_entries(be)), key=str)
+        want = [('Breakfast', sum(i['kcal'] for i in MEAL)), ('Pizza out', 900)]
+        for name in ('Pizza out', 'Breakfast'):
+            food_page(page, 'add'); page.locator('.fo-row', has_text=name).locator('.fo-t').click(); page.wait_for_selector('#fd-add', state='visible')
+            check('no calories on the card: ' + name, 'kcal' not in page.inner_text('#fd-form'), page.inner_text('#fd-form')); page.click('#fd-add'); until(lambda: vis(page, '#fd-meter'))
+        check('the calories stay in the log', until(lambda: kcal() == want, 4), kcal())
+        food_page(page, 'add'); page.locator('.fo-row', has_text='Pizza out').locator('.fo-add').click()
+        check('also the next time', until(lambda: kcal() == want + [('Pizza out', 900)], 4), kcal())
+    session_ok(pw, be, hidden, 'calories hidden', width=390)
+
     # ---- small phone, German: nothing is wider than the screen
     def small(page):
         page.click('#tab-food'); page.wait_for_selector('#fd-go-add', state='visible')
