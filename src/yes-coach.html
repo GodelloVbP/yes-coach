@@ -1538,6 +1538,7 @@ html[data-theme="dark"] { --sh: #05070f; }
 .look2 .ab-logo { display: none; width: auto; height: 34px; overflow: visible; }
 .look2 .appbar.at-train .mark, .look2 .appbar.at-train .menu-cur { display: none; }
 .look2 .appbar.at-train .ab-logo { display: block; }
+.look2 .appbar.at-train .help-q { margin-left: auto; }
 .look2 #v-train .brand { display: none; }
 
 /* the bottom bar: one orange mark that glides */
@@ -1761,19 +1762,21 @@ button.slab:active { filter: brightness(0.9); }
 .look2 .pw-inweek > .lab { display: block; margin-bottom: 0.5rem; font-family: var(--f-head); font-weight: 700; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink); }
 .look2 .danger-zone { margin-top: 1rem; }
 
-/* Training days: what a choice does, shown on four days */
+/* Training days: one header, one line above it and one row of buttons for each choice */
+.look2 .sec.part { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 2px solid var(--ctl); }
+.look2 .sec.part:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.look2 .pw-nums + .pw-per-note { margin-top: 0.5rem; }
 .look2 .pw-days { padding: 0 5px; max-width: none; gap: 4px; }
 .look2 .pw-days .pk-chip { height: 48px; min-height: 48px; font-size: 1.0625rem; }
-.look2 .pw-days:not(.pw-nums) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); max-width: 30rem; } /* the seven days on one row */
-.look2 .pw-days:not(.pw-nums) .pk-chip { min-width: 0; padding: 0; text-align: center; letter-spacing: 0; }
-html.big-text.look2 .pw-days:not(.pw-nums) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.look2 .opts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.opt { display: block; width: 100%; padding: 0.75rem 0.875rem; border: 2px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.opt b { font-family: var(--f-head); font-size: 1.25rem; font-weight: 700; text-transform: uppercase; }
-.opt[aria-checked="true"] { border-color: var(--ink); background: var(--tint); }
+.look2 .pw-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); max-width: 30rem; } /* seven on one row: the days, and how many */
+.look2 .pw-days .pk-chip { min-width: 0; padding: 0; text-align: center; letter-spacing: 0; }
+html.big-text.look2 .pw-days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .mini { display: flex; gap: 3px; margin-top: 0.5rem; padding: 0 4px; }
 .mini i { flex: 1 1 0; min-width: 0; height: 34px; padding: 0 0.25rem; line-height: 34px; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; background: var(--c); color: #ffffff; font-family: var(--f-head); font-size: 0.9375rem; font-weight: 700; font-style: normal; transform: skewX(-12deg); }
 .mini i.no { background: none; border: 2px dashed var(--ctl); line-height: 30px; color: var(--ink-soft); }
+.ways { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 0.5rem; }
+.ways b { margin-top: 0.5rem; }
+.ways .mini { margin-top: 0.25rem; }
 .ords { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .ord { display: flex; align-items: stretch; gap: 4px; }
 .ord > .icon-b { height: auto; }
@@ -2246,8 +2249,10 @@ html.big-text.look2 #session .set:not(.now) .fld { flex: 1 1 0; min-width: 0; }
 .look2 .prog-wrap { gap: 0; }
 .look2 #p-tabs .seg { grid-auto-columns: auto; }
 .look2 #p-tabs .seg-b { padding-inline: 0.375rem; }
-.look2 #p-say { margin: 1.375rem 0 0; }
-.look2 #p-chart, .look2 #bw-chart { margin-top: 0.25rem; }
+.look2 #p-say { display: grid; align-content: center; min-height: 4.125rem; margin: 1rem 0 0; }
+.look2 #p-say[hidden] { display: none; }
+.look2 #p-say.long { font-size: 1.625rem; }
+.look2 #bw-chart { margin-top: 0.25rem; }
 .look2 .p-filters { display: flex; flex-direction: column; gap: 0.625rem; margin: 0.875rem 0 0; padding: 0; border-bottom: 0; background: none; }
 .look2 .p-filters[hidden] { display: none; }
 .look2 .prog-wrap .chart .val-lab { font-family: var(--f-head); font-weight: 700; font-size: 1.125rem; }
@@ -2270,7 +2275,7 @@ html.big-text.look2 #session .set:not(.now) .fld { flex: 1 1 0; min-width: 0; }
 .look2 .prow .p-ch.up { color: var(--good); }
 .look2 .prow .p-ch.down { color: var(--warn); }
 .look2 .prow:active { background: var(--press); }
-.look2 .figs, .look2 #p-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; margin: 0.75rem 0 0.5rem; padding: 0; }
+.look2 .figs, .look2 .prog-wrap[data-t="days"] #p-tiles:not([hidden]) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; margin: 0.75rem 0 0.5rem; padding: 0; }
 .look2 #p-tiles { margin-top: 1rem; }
 .look2 .figs > div, .look2 #p-tiles .p-tile { display: block; padding: 0 0.625rem; background: none; border: 0; border-left: 2px solid var(--line); transform: none; text-align: left; }
 .look2 #p-tiles .p-tile::before { content: none; }
@@ -5343,9 +5348,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   if (L2) $('#today-card').after(TODAY_MORE);
   const liftRow = (name, count, load, tag = 'li') => { const li = h(tag, 'lift'); li.append(h('span', 'lf-n', name), h('b', 'lf-c', count)); if (load !== undefined) li.append(h('span', 'lf-w', load)); return li; };
   // what is planned: every exercise with its sets, and the weight the app will fill in
-  const planRows = (tplId) => {
+  const planRows = (tplId, d = today()) => {
     const ul = h('ul', 'lifts');
-    sessionItems({ date: today(), tpl: tplId, sid: sidFor(today(), tplId) }).forEach((it) => ul.append(liftRow(exName(it.ex), it.sets + ' × ' + repsText(it.reps), nextLoad(it))));
+    sessionItems({ date: d, tpl: tplId, sid: sidFor(d, tplId) }).forEach((it) => ul.append(liftRow(exName(it.ex), it.sets + ' × ' + repsText(it.reps), nextLoad(it))));
     return ul;
   };
   // what was done: per exercise its sets and the heaviest weight
@@ -5455,11 +5460,15 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     addCatchup(TODAY_MORE);
     const loose = !td.planned.length && !nx ? nextTemplate() : null; // no training days chosen: the workout whose turn it is
     if (!td.planned.length && !loose) {
-      poster(null, 'Rest day', next);
+      poster(null, 'Rest day');
       const go = btn('skew pop big', 'Train anyway');
       go.id = 'btn-anyway';
       go.addEventListener('click', () => todaySheet('Train today'));
       box.append(go);
+      const bar = (id, tpl, name, d, side, fn) => { const b = slab({ tpl, name, date: d, wd: isoDow(d), side, aria: T(name) + ', ' + T(fmtLong(parse(d))) + (side ? ', ' + T(side) : ''), tag: fn ? 'button' : 'div', onClick: fn }); b.id = id; return b; };
+      if (nx) TODAY_MORE.append(sec('Next workout'), bar('today-next', nx.tpl, S.templates[nx.tpl].name, nx.date, minText(nx.tpl), () => showDay(nx.date)), planRows(nx.tpl, nx.date));
+      const was = sessionsSorted().find((s) => hasDone(s) && s.date < today());
+      if (was) { const t = S.templates[was.template]; TODAY_MORE.append(sec('Last workout'), bar('today-last', t ? was.template : null, t ? t.name : was.label || was.split || 'Workout', was.date, plural(workDone(was), 'set'), t ? () => openSession(was.date, was.template) : null)); }
       return;
     }
     const id = loose || td.planned[0].tpl;
@@ -8690,7 +8699,6 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     ['take', 'p-start'].forEach((id) => wrap.insertBefore($('#' + id), filters));
     add('say', 'h2', 'say', filters);
     wrap.insertBefore($('#p-tiles'), filters);
-    add('chart', 'div', 'chart', filters).dataset.pt = 'lifts';
     wrap.insertBefore($('#bw-note'), filters).dataset.pt = 'body';
     wrap.insertBefore($('#bw-chart'), filters).dataset.pt = 'body';
     add('last', 'div', '', filters.nextSibling).dataset.pt = 'lift';
@@ -8718,8 +8726,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return { text: d ? signed(d) + ' ' + (Math.abs(d) === 1 ? 'rep' : 'reps') : 'Same', by: plural(Math.abs(d), 'rep'), trend: d > 0 ? 'up' : d < 0 ? 'down' : 'flat', rel: r.unit === 'bw' ? Math.abs(d) / Math.max(1, a.reps) : 0.001 * Math.abs(d) };
   };
   const openLift = (id) => { S.lift = id; S.picked = null; if (S.view === 'progress') renderProgress(); else setView('progress'); window.scrollTo({ top: 0 }); };
-  const heavyPts = (r) => { const m = r.unit === 'bw' ? METRICS.reps : r.unit === 'assist' ? METRICS.assist : METRICS.load; return r.series.map((p) => ({ date: p.date, top: m.top(p), label: m.label ? m.label(p) : p.label, sets: p.sets })).filter((p) => p.top != null); };
-  const paintSay = (text) => { PW.say.textContent = text || ''; PW.say.hidden = !text; };
+  // two lines high on every tab, so nothing below it moves when you change tabs; a text that needs a third line gets smaller letters
+  const paintSay = (text) => {
+    PW.say.textContent = text || '';
+    PW.say.hidden = !text;
+    PW.say.classList.remove('long');
+    if (text) PW.say.classList.toggle('long', PW.say.offsetHeight > parseFloat(getComputedStyle(PW.say).minHeight) + 1);
+  };
   const sayBody = () => {
     if (!L2 || S.pt !== 'body' || S.lift) return;
     const from = rangeFrom();
@@ -8733,7 +8746,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const from = rangeFrom();
     const inG = (s) => S.ptab === 'All' || Object.values(s.sets || {}).some((st) => st && isDone(st) && countsAsWork(st) && groupOf((S.exercises[st.ex] || {}).group) === S.ptab);
     const list = sessionsSorted().filter((s) => hasDone(s) && s.date >= from && inG(s));
-    paintSay(list.length ? T(list.length === 1 ? '1 workout in {1}' : '{0} workouts in {1}').replace('{0}', String(list.length)).replace('{1}', T(rangeWord())) : '');
+    paintSay(list.length ? T(list.length === 1 ? '1 workout in {1}' : '{0} workouts in {1}').replace('{0}', String(list.length)).replace('{1}', T(rangeWord())) : 'Your workouts');
     const n = 10 + wkMore;
     PW.wk.replaceChildren(...list.slice(0, n).map((s) => {
       const t = S.templates[s.template];
@@ -8809,16 +8822,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     paintConsistency(!none);
     if (S.lift) { paintSay(''); drawLift(); return; }
     if (body) { sayBody(); return; }
-    if (none) { paintSay('Nothing logged yet'); $('#take').textContent = 'Progress shows up after your first ticked set.'; PW.chart.replaceChildren(); PW.wk.replaceChildren(); $('#p-tiles').hidden = true; return; }
+    if (none) { paintSay('Nothing logged yet'); $('#take').textContent = 'Progress shows up after your first ticked set.'; PW.wk.replaceChildren(); $('#p-tiles').hidden = true; return; }
     const lifts = progressRows(rangeFrom());
     if (S.pt === 'days') { fillTotals(rows, lifts.filter(inGroup)); paintWorkouts(); drawVolume(rows); drawTables(rows); return; }
-    const mine = lifts.filter(inGroup).map((r) => ({ r, g: gainOf(r) }));
-    const up = mine.filter((x) => x.g && x.g.trend === 'up').sort((a, b) => b.g.rel - a.g.rel)[0];
-    const lead = up || mine.find((x) => x.g);
-    paintSay(up ? T('{0} is up {1}').replace('{0}', T(up.r.exercise)).replace('{1}', T(up.g.by)) : lead ? T(lead.r.exercise) : '');
-    PW.chart.replaceChildren();
-    const pts = lead ? heavyPts(lead.r) : [];
-    if (pts.length > 1) lineChart(PW.chart, pts, { name: 'Heaviest set per workout for ' + lead.r.exercise, lower: lead.r.unit === 'assist', tip: (p) => [{ text: 'Best set ' + p.label }] });
+    const mine = lifts.filter(inGroup);
+    const up = mine.filter((r) => { const g = gainOf(r); return g && g.trend === 'up'; }).length;
+    paintSay(up ? T(up === 1 ? '1 lift is up' : '{0} lifts are up').replace('{0}', String(up)) : mine.length ? T(mine.length === 1 ? '1 lift in {1}' : '{0} lifts in {1}').replace('{0}', String(mine.length)).replace('{1}', T(rangeWord())) : 'Your lifts');
     drawList(lifts);
     drawMuscles();
   };
@@ -15087,32 +15096,37 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (was) box.append(was);
     planRowsBox(box);
   };
-  // ---- Training days: which ones, and what a missed or a replaced day does. Every choice shows what the next four days look like.
+  // ---- Training days: which ones, and what a missed or a replaced day does. The ? shows what each choice does with the next four days.
   const sec = (t) => h('h2', 'sec', t);
-  const miniWeek = (ids) => { const w = h('span', 'mini'); w.setAttribute('aria-hidden', 'true'); ids.forEach((id) => { const i = h('i', id ? '' : 'no', id ? S.templates[id].name : '–'); if (id) i.style.setProperty('--c', tplColor(id)); w.append(i); }); return w; };
-  const optCards = (label, opts, cur, onPick, id) => {
-    const g = h('div', 'opts');
+  const miniWeek = (ids) => {
+    const w = h('span', 'mini');
+    w.setAttribute('role', 'img');
+    w.setAttribute('aria-label', ids.map((id) => T(id ? S.templates[id].name : 'Rest day')).join(', '));
+    ids.forEach((id) => { const i = h('i', id ? '' : 'no', id ? S.templates[id].name : '–'); if (id) i.style.setProperty('--c', tplColor(id)); w.append(i); });
+    return w;
+  };
+  const MISS = [['rotation', 'Do it next time'], ['fixed', 'Skip it']];
+  const REPLACE = [['on', 'Continue from it'], ['swap', 'Swap the two']];
+  const twoWays = (id, label, opts, cur, onPick) => {
+    const g = radioTabs(label, opts, cur, (k) => { if (k !== cur) onPick(k); });
     g.id = id;
-    g.setAttribute('role', 'radiogroup');
-    g.setAttribute('aria-label', label);
-    opts.forEach(([k, l, ids]) => {
-      const b = h('button', 'opt');
-      b.type = 'button';
-      b.dataset.f = id + k;
-      b.setAttribute('role', 'radio');
-      b.setAttribute('aria-checked', String(cur === k));
-      b.append(h('b', '', l));
-      if (ids) b.append(miniWeek(ids));
-      b.addEventListener('click', () => { if (cur !== k) onPick(k); });
-      g.append(b);
-    });
+    [...g.children].forEach((b, i) => { b.dataset.f = id + opts[i][0]; });
     return g;
   };
   // the first day is replaced: what the rule itself makes of the days after it
   const daysAfter = (rot, how, id) => { const L = SH().rolling(rot, how); L.replace(L.next(), id); const out = [id]; for (let i = 0; i < 3; i += 1) { const n = L.next(); L.take(n); out.push(n); } return out; };
+  // for the ?: under each choice of a pair, what the four days look like
+  const inPictures = (opts, days) => { const w = h('div', 'ways'); opts.forEach(([k, l]) => w.append(h('b', '', l), miniWeek(days(k)))); return w; };
+  const orderNow = () => { const m = schedModel(); return m.mode === 'fixed' ? trainWeekdays(m).map((w) => m.week[w]) : m.rotation; };
+  const missPictures = () => { const o = orderNow(); const r = (i) => o[i % o.length]; return o.length > 1 ? inPictures(MISS, (k) => (k === 'fixed' ? [null, r(1), r(2), r(3)] : [null, r(0), r(1), r(2)])) : null; };
+  const replaceOther = () => { const o = orderNow(); return [o[2], o[1]].find((id) => id && id !== o[0]); };
+  const replacePictures = () => { const x = replaceOther(); return x ? inPictures(REPLACE, (k) => daysAfter(orderNow(), k, x)) : null; };
+  const missText = () => (orderNow().length > 1 ? 'Here you miss the first day.' : 'Do that workout the next time, or skip it.');
+  const replaceText = () => { const x = replaceOther(); return x ? T('Here {0} replaces {1} on the first day.').replace('{0}', T(S.templates[x].name)).replace('{1}', T(S.templates[orderNow()[0]].name)) : 'Go on from the workout you did, or swap the two.'; };
   const saveReplace = (v) => saveRoot({ settings: Object.assign({}, S.root.settings || {}, { on_replace: v }) }).catch(() => showToast('Not saved. Check your connection.', null));
   const dayMenu = (title, rows) => openSheet(title, (body) => rows.filter(Boolean).forEach(([l, fn, id]) => body.append(goRow(l, '', () => { closeSheet(); fn(); }, id))));
   const paintDaysPage = (box) => {
+    const part = (t) => { const x = sec(t); x.classList.add('part'); return x; };
     const m = schedModel();
     const on = trainWeekdays(m);
     const chips = h('div', 'pw-days');
@@ -15125,14 +15139,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       b.addEventListener('click', () => toggleWeekday(schedModel(), w));
       chips.append(b);
     });
-    box.append(sec('Which days?'), chips);
-    const order = m.mode === 'fixed' ? on.map((w) => m.week[w]) : m.rotation;
+    box.append(part('Which days?'), chips);
     if (m.mode === 'rotation') {
       const per = perWeekOf({ per_week: m.per }) || on.length;
-      const less = h('details', 'pw-moreset');
-      less.id = 'pw-less';
-      less.open = per !== on.length || !!S.lessOpen;
-      less.addEventListener('toggle', () => { S.lessOpen = less.open; });
       const nums = h('div', 'pw-days pw-nums');
       nums.setAttribute('role', 'group');
       nums.setAttribute('aria-label', 'Workouts a week');
@@ -15143,20 +15152,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         b.addEventListener('click', () => { const mm = schedModel(); mm.per = n; saveSched(mm); });
         nums.append(b);
       });
-      less.append(h('summary', '', plural(per, 'workout') + ' a week'), nums);
-      if (per !== on.length) less.append(h('p', 'note pw-per-note', per < on.length ? 'Your workouts spread over these days, so they can land on different ones each week.' : 'That is more than the days you picked.'));
-      box.append(less);
+      box.append(part('Workouts a week'), nums);
+      if (per > on.length) box.append(h('p', 'note pw-per-note', 'That is more than the days you picked.'));
     }
-    const r = (i) => order[i % order.length];
-    box.append(sec('Miss a day?'), optCards('If you miss a day', [['rotation', 'Do it next time', order.length ? [null, r(0), r(1), r(2)] : null], ['fixed', 'Skip it', order.length > 1 ? [null, r(1), r(2), r(3)] : null]], m.mode, (k) => switchMode(schedModel(), k), 'pw-mode'));
-    if (m.mode === 'rotation') {
-      const how = onReplace();
-      const other = [m.rotation[2], m.rotation[1]].find((id) => id && id !== m.rotation[0]);
-      box.append(sec('Replace a day?'), optCards('If you replace a day', [['on', 'Continue from it', other ? daysAfter(m.rotation, 'on', other) : null], ['swap', 'Swap the two', other ? daysAfter(m.rotation, 'swap', other) : null]], how, (k) => { saveReplace(k); renderEditor(); }, 'pw-replace'));
-      if (other) box.append(h('p', 'note', T('Here {0} replaces {1} on the first day.').replace('{0}', T(S.templates[other].name)).replace('{1}', T(S.templates[m.rotation[0]].name))));
-    }
+    box.append(part('Miss a day?'), twoWays('pw-mode', 'If you miss a day', MISS, m.mode, (k) => switchMode(schedModel(), k)));
+    if (m.mode === 'rotation') box.append(part('Replace a day?'), twoWays('pw-replace', 'If you replace a day', REPLACE, onReplace(), (k) => { saveReplace(k); renderEditor(); }));
     const rn = repeatNote(m);
-    box.append(sec(m.mode === 'fixed' ? 'Your days' : 'Your order'));
+    box.append(part(m.mode === 'fixed' ? 'Your days' : 'Your order'));
     if (rn) box.append(rn);
     const list = h('div', 'ords');
     list.id = 'pw-board';
@@ -15210,7 +15212,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       add.addEventListener('click', () => pickWorkout('Add a workout', allTpls(), (id) => { const mm = schedModel(); mm.rotation.push(id); if (!mm.days.length) mm.days = ['Mon', 'Wed', 'Fri']; saveSched(mm); }));
       box.append(acts(add));
     }
-    box.append(sec('In your phone'), CAL_BOX);
+    box.append(part('In your phone'), CAL_BOX);
   };
   // ---- Workouts: all of them, in the week or not
   const paintWorkoutsPage = (box) => {
@@ -15517,6 +15519,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       ['#today-more .lifts', 'Exercises', 'This is what you do today.'],
       ['#btn-swap', '', 'Do another workout today.'],
       ['#btn-today-edit', '', 'Change what is in this workout.'],
+      ['#btn-anyway', '', 'Pick a workout and do it today.'],
+      ['#today-next', 'Next workout', 'This is what comes next. Tap it to see it in your week.'],
+      ['#today-last', 'Last workout', 'Tap it to look back or correct something.'],
     ],
     workout: [
       ['#sess-chips .chips', 'Exercises', 'Tap an exercise to open it.'],
@@ -15535,8 +15540,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     ],
     _days: [
       ['.pw-days', 'Which days?', 'Tap the days you train.'],
-      ['#pw-mode', 'Miss a day?', 'Skip that workout, or do it the next day.'],
-      ['#pw-replace', 'Replace a day?', 'Go on from the workout you did, or swap the two.'],
+      ['.pw-nums', 'Workouts a week', 'Fewer workouts than days? They land on different days each week.'],
+      ['#pw-mode', 'Miss a day?', missText, missPictures],
+      ['#pw-replace', 'Replace a day?', replaceText, replacePictures],
+      ['#pw-board', 'Your workouts', 'Tap a workout to change it.'],
     ],
     _workouts: [
       ['.ords', 'Your workouts', 'Tap a workout to change it.'],
@@ -15671,10 +15678,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       Object.assign(tip.style, { left: px(Math.max(c.left + 20, Math.min((L + R0) / 2, c.right - 20))), top: px(above ? top - 17 : end + 17) });
     };
     const show = () => {
-      const [where, name, text] = steps ? list[i] : [list[i][0], '', list[i][1]];
+      const [where, name, text, more] = steps ? list[i] : [list[i][0], '', list[i][1]]; // more: a picture under the text
       if (!steps) { S.set = null; setView(where); window.scrollTo({ top: 0 }); }
       const x = at();
-      say.replaceChildren(h('h2', '', name || (x ? ($('.more-name', x) || $('span', x) || x).textContent : '')), h('p', '', text));
+      say.replaceChildren(h('h2', '', name || (x ? ($('.more-name', x) || $('span', x) || x).textContent : '')), h('p', '', typeof text === 'function' ? text() : text));
+      const pic = more && more();
+      if (pic) say.append(pic);
       if (steps && x) window.scrollTo({ top: window.scrollY + x.getBoundingClientRect().top - barEnd(x) - 24, behavior: 'instant' });
       [...dots.children].forEach((d, k) => d.classList.toggle('on', k <= i));
       const last = i === list.length - 1;

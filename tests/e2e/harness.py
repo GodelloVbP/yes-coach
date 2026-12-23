@@ -535,7 +535,6 @@ def per_week(page, n):
     """On Plan: pick n workouts a week."""
     plan_page(page, 'days')
     chips = page.locator('.pw-days[aria-label="Workouts a week"] .pk-chip')
-    if LOOK2 and not chips.first.is_visible(): page.click('#pw-less summary')
     chips.nth(n - 1).click()
 
 def plan_workout(page, name):

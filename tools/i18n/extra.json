@@ -13803,13 +13803,6 @@
   "fr": "Quels jours ?",
   "it": "Quali giorni?"
  },
- "Your workouts spread over these days, so they can land on different ones each week.": {
-  "nl": "Je trainingen verdelen zich over deze dagen, dus ze kunnen elke week op andere dagen vallen.",
-  "es": "Tus entrenamientos se reparten entre estos días, así que pueden caer en días distintos cada semana.",
-  "de": "Deine Trainings verteilen sich auf diese Tage und können jede Woche auf andere fallen.",
-  "fr": "Tes séances se répartissent sur ces jours et peuvent tomber sur d’autres jours chaque semaine.",
-  "it": "Gli allenamenti si dividono su questi giorni, quindi ogni settimana possono cadere in giorni diversi."
- },
  "That is more than the days you picked.": {
   "nl": "Dat is meer dan de dagen die je koos.",
   "es": "Son más que los días que elegiste.",
@@ -14166,13 +14159,6 @@
   "de": "Satz {0} fertig",
   "fr": "Série {0} faite",
   "it": "Serie {0} fatta"
- },
- "{0} is up {1}": {
-  "nl": "{0} is {1} omhoog",
-  "es": "{0} ha subido {1}",
-  "de": "{0}: {1} mehr",
-  "fr": "{0} : {1} de plus",
-  "it": "{0}: {1} in più"
  },
  "{0} lighter in {1}": {
   "nl": "{0} lichter in {1}",
@@ -15559,5 +15545,110 @@
   "de": "Wähle unter Über dich ein Ziel, dann passt es besser zu dir.",
   "fr": "Choisis un objectif dans À propos de toi pour l’adapter.",
   "it": "Scegli un obiettivo in Su di te per adattarlo."
+ },
+ "1 lift is up": {
+  "nl": "1 oefening gaat vooruit",
+  "es": "1 ejercicio sube",
+  "de": "1 Übung gesteigert",
+  "fr": "1 exercice en progrès",
+  "it": "1 esercizio in crescita"
+ },
+ "{0} lifts are up": {
+  "nl": "{0} oefeningen gaan vooruit",
+  "es": "{0} ejercicios suben",
+  "de": "{0} Übungen gesteigert",
+  "fr": "{0} exercices en progrès",
+  "it": "{0} esercizi in crescita"
+ },
+ "1 lift in {1}": {
+  "nl": "1 oefening in {1}",
+  "es": "1 ejercicio en {1}",
+  "de": "1 Übung in {1}",
+  "fr": "1 exercice sur {1}",
+  "it": "1 esercizio in {1}"
+ },
+ "{0} lifts in {1}": {
+  "nl": "{0} oefeningen in {1}",
+  "es": "{0} ejercicios en {1}",
+  "de": "{0} Übungen in {1}",
+  "fr": "{0} exercices sur {1}",
+  "it": "{0} esercizi in {1}"
+ },
+ "Your lifts": {
+  "nl": "Jouw oefeningen",
+  "es": "Tus ejercicios",
+  "de": "Deine Übungen",
+  "fr": "Tes exercices",
+  "it": "I tuoi esercizi"
+ },
+ "Next workout": {
+  "nl": "Volgende training",
+  "es": "Próximo entrenamiento",
+  "de": "Nächstes Training",
+  "fr": "Prochaine séance",
+  "it": "Prossimo allenamento"
+ },
+ "Last workout": {
+  "nl": "Laatste training",
+  "es": "Último entrenamiento",
+  "de": "Letztes Training",
+  "fr": "Dernière séance",
+  "it": "Ultimo allenamento"
+ },
+ "Do that workout the next time, or skip it.": {
+  "nl": "Doe die training de volgende keer, of sla hem over.",
+  "es": "Haz ese entrenamiento la próxima vez, o sáltatelo.",
+  "de": "Mach das Training beim nächsten Mal oder lass es aus.",
+  "fr": "Fais cette séance la fois suivante, ou saute-la.",
+  "it": "Fai quell'allenamento la volta dopo, o saltalo."
+ },
+ "Here you miss the first day.": {
+  "nl": "Hier mis je de eerste dag.",
+  "es": "Aquí faltas el primer día.",
+  "de": "Hier verpasst du den ersten Tag.",
+  "fr": "Ici, tu manques le premier jour.",
+  "it": "Qui salti il primo giorno."
+ },
+ "Pick a workout and do it today.": {
+  "nl": "Kies een training en doe die vandaag.",
+  "es": "Elige un entrenamiento y hazlo hoy.",
+  "de": "Wähle ein Training und mach es heute.",
+  "fr": "Choisis une séance et fais-la aujourd'hui.",
+  "it": "Scegli un allenamento e fallo oggi."
+ },
+ "This is what comes next.": {
+  "nl": "Dit komt hierna.",
+  "es": "Esto es lo que viene después.",
+  "de": "Das kommt als Nächstes.",
+  "fr": "Voici ce qui vient ensuite.",
+  "it": "Questo è quello che viene dopo."
+ },
+ "Tap it to see it in your week.": {
+  "nl": "Tik erop om hem in je week te zien.",
+  "es": "Tócalo para verlo en tu semana.",
+  "de": "Tippe darauf, um es in deiner Woche zu sehen.",
+  "fr": "Touche-la pour la voir dans ta semaine.",
+  "it": "Toccalo per vederlo nella tua settimana."
+ },
+ "Tap it to look back or correct something.": {
+  "nl": "Tik erop om terug te kijken of iets te corrigeren.",
+  "es": "Tócalo para revisarlo o corregir algo.",
+  "de": "Tippe darauf, um es anzusehen oder etwas zu korrigieren.",
+  "fr": "Touche-la pour la revoir ou corriger quelque chose.",
+  "it": "Toccalo per rivederlo o correggere qualcosa."
+ },
+ "Fewer workouts than days?": {
+  "nl": "Minder trainingen dan dagen?",
+  "es": "¿Menos entrenamientos que días?",
+  "de": "Weniger Trainings als Tage?",
+  "fr": "Moins de séances que de jours ?",
+  "it": "Meno allenamenti che giorni?"
+ },
+ "They land on different days each week.": {
+  "nl": "Ze vallen elke week op andere dagen.",
+  "es": "Caen en días distintos cada semana.",
+  "de": "Sie fallen jede Woche auf andere Tage.",
+  "fr": "Elles tombent sur des jours différents chaque semaine.",
+  "it": "Cadono in giorni diversi ogni settimana."
  }
 }

@@ -139,8 +139,8 @@ with browse() as pw:
     be.docs.append({'path': 'yc/templates/pull', 'data': {'name': 'Pull day', 'order': 1, 'kind': 'Pull', 'focus': 'Back', 'weekday': 'Thu', 'items': [{'ex': 'bench', 'order': 1, 'sets': 3, 'reps': '8', 'target': '', 'target_at': '2026-11-01', 'rest_s': 90, 'note': None}]}})
     def s5(page):
         page.wait_for_selector('#today-card .t-head', timeout=8000)
-        card = page.inner_text('#today-card')
-        check('a rest day says what is next', 'rest day' in card.lower() and 'next: pull day, thu' in card.lower(), card)
+        card = page.inner_text('#today-card') + (' ' + page.inner_text('#today-more') if LOOK2 else '')
+        check('a rest day says what is next', 'rest day' in card.lower() and (page.get_attribute('#today-next', 'aria-label').startswith('Pull day, Thu') if LOOK2 else 'next: pull day, thu' in card.lower()), card)
     session_ok(pw, be, s5, 'rest day', width=390, clock=CLOCK)
 
     # ---- 6. Repeat this workout, from the day sheet of a past day

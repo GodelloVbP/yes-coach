@@ -116,7 +116,7 @@ with browse() as pw:
         tab = lambda t, sel: (page.click('#tab-' + t), page.wait_for_selector(sel, state='visible'), page.wait_for_timeout(300))
         on_train(page); page.wait_for_timeout(300); explain(page, size + ' Train', ['Start', 'Exercises', 'Another workout', 'Change exercises'])
         tab('plan', '#pl-days'); explain(page, size + ' Plan', ['Week or month', 'Your week', 'Training days', 'Workouts', 'Plan check', 'Change it with AI'])
-        for which, parts in (('days', ['Which days?', 'Miss a day?']), ('workouts', ['Your workouts', 'New workout']), ('check', ['Plan check', 'Sets a week'])):
+        for which, parts in (('days', ['Which days?', 'Miss a day?', 'Your workouts']), ('workouts', ['Your workouts', 'New workout']), ('check', ['Plan check', 'Sets a week'])):
             plan_page(page, which); page.wait_for_timeout(300); explain(page, size + ' Plan, ' + which, parts)
         plan_workout(page, 'Push day'); page.wait_for_timeout(300); explain(page, size + ' a workout in Plan', ['Colour', 'Exercises'])
         tab('progress', '#plist .prow'); explain(page, size + ' Progress', ['Three pages', 'Period', 'Body part', 'Your lifts'])
@@ -149,6 +149,22 @@ with browse() as pw:
             page.click('#tab-train'); page.click('#btn-start'); page.wait_for_selector('.set'); page.wait_for_timeout(300)
             explain(page, size + ' Workout', ['Exercises', 'Target', 'Sets', 'Finish workout'])
         session_ok(pw, full(), pages, size + ', every page', width=w, height=h, tour=True)
+
+    # ---- Training days: the ? shows in pictures what each choice does with the next four days
+    if LOOK2:
+        be = account(); names = {'a': 'Upper body and arms', 'b': 'Legs', 'c': 'Shoulders', 'd': 'Conditioning'}
+        for i, (k, n) in enumerate(names.items()): seed_template(be, k, n, [item('bench', 1, 3)], order=i + 1)
+        root_data(be)['schedule'] = {'enabled': True, 'mode': 'rotation', 'days': ['Mon', 'Tue', 'Thu', 'Fri'], 'per_week': 3, 'rotation': list(names)}
+        def pictures(page):
+            plan_page(page, 'days'); page.wait_for_timeout(300); explain(page, 'rolling days', ['Which days?', 'Workouts a week', 'Miss a day?', 'Replace a day?', 'Your workouts'])
+            page.click('[data-help]:visible'); page.click('#tour-next'); page.click('#tour-next')
+            rows = lambda: [[{v: k for k, v in names.items()}.get(x, x) for x in r.locator('i').all_text_contents()] for r in page.locator('.tour-card .mini').all()]
+            check('a missed day is done the next time, or skipped', page.locator('.tour-card .ways b').all_text_contents() == ['Do it next time', 'Skip it'] and rows() == [['–', 'a', 'b', 'c'], ['–', 'b', 'c', 'd']], rows())
+            page.click('#tour-next')
+            check('a replaced day: go on from the new workout, or the two trade places', page.locator('.tour-card .ways b').all_text_contents() == ['Continue from it', 'Swap the two'] and rows() == [['c', 'd', 'a', 'b'], ['c', 'b', 'a', 'd']], rows())
+            check('and it reads aloud', page.locator('.tour-card .mini').first.get_attribute('aria-label') == 'Shoulders, Conditioning, Upper body and arms, Legs', page.locator('.tour-card .mini').first.get_attribute('aria-label'))
+            page.keyboard.press('Escape')
+        session_ok(pw, be, pictures, 'the pictures', width=320, height=640, tour=True)
 
     # ---- every language: translated, and the card fits a small phone; then with text at 200%, lying down, and beside the tabs on a wide screen
     for lang in ('en', 'nl', 'de', 'es', 'fr', 'it'):

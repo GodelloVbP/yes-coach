@@ -37,7 +37,10 @@ with browse() as pw:
         on_train(page, '#today-card .t-head')
         card = page.text_content('#today-card')
         if LOOK2:
-            check('a rest day says so in the heading alone, then what comes next', page.text_content('#today-card .t-head') == 'Rest day' and card.lower().count('rest day') == 1 and 'Next: Push day' in card and 'No workout planned today.' not in card, card)
+            check('a rest day says so in the heading alone', page.text_content('#today-card .t-head') == 'Rest day' and card.lower().count('rest day') == 1 and 'No workout planned today.' not in card, card)
+            more = page.inner_text('#today-more').lower()
+            check('under it the next workout with its exercises', 'next workout' in more and page.text_content('#today-next .sl-n') == 'Push day' and page.locator('#today-more .lifts .lift').count() > 0, more)
+            page.click('#today-next'); check('a tap shows it in the week', until(lambda: page.is_visible('#v-plan') and page.locator('.dayin').count() == 1)); page.click('#tab-train'); page.wait_for_selector('#btn-anyway')
             page.click('#btn-anyway'); pick_slab(page, 'Push day')
             check('the next workout can still be started', until(lambda: page.locator('#btn-start').count() == 1) and page.text_content('#today-card .t-head') == 'Push day', page.text_content('#today-card'))
             return
