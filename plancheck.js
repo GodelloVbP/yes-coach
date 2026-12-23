@@ -121,12 +121,14 @@
       unknown: false, shoulder: ex.shoulder || '', unit: ex.unit || 'kg', warmupName: WARMUP_NAME.test(low) };
   }
 
-  // reps text: a range, a fixed number, max, or a time; per arm or leg doubles the work
+  // reps text: a range, a fixed number, max, or a time; per arm or leg doubles the work. Read in every language of the app: people type it
+  // the way it is shown to them ("8 bis 12 pro Arm")
   function repsInfo(text) {
     var t = String(text == null ? '' : text).toLowerCase();
     var timed = /\d\s*(s|sec|secs|seconds|min|mins|minutes)\b/.test(t);
     var mins = t.match(/(\d+(\.\d+)?)\s*(min|mins|minutes)\b/);
-    return { range: /\d+(\.\d+)?\s*(-|–|—|to)\s*\d+/.test(t), max: /max|amrap/.test(t), timed: timed, perSide: /per (arm|leg|side)|each (arm|leg|side)|per kant|per been/.test(t),
+    return { range: /\d+(\.\d+)?\s*(-|–|—|to|tot|bis|a|à)\s*\d+/.test(t), max: /m[aá]x|amrap/.test(t), timed: timed,
+      perSide: /per (arm|leg|side|kant|been|braccio|gamba|lato)|each (arm|leg|side)|pro (arm|bein|seite)|por (brazo|pierna|lado)|par (bras|jambe|côté)/.test(t),
       minutes: mins ? Number(mins[1]) : null };
   }
 

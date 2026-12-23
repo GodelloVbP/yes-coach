@@ -3551,18 +3551,18 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const setShowCal = (on) => saveRoot({ settings: Object.assign({}, (S.root && S.root.settings) || {}, { show_calories: !!on }) }).catch(() => {});
   const sessionsSorted = () => Object.values(S.sessions).sort((a, b) => (a.date < b.date ? 1 : -1));
   let lastCache = null;
-  const lastSetsFor = (ex, beforeDate) => {
-    const ck = ex + '|' + (beforeDate || '');
+  const lastSetsFor = (ex, beforeDate, tpls) => {
+    const ck = ex + '|' + (beforeDate || '') + '|' + (tpls || '');
     if (lastCache && lastCache.has(ck)) return lastCache.get(ck);
-    const r = lastSetsForRaw(ex, beforeDate);
+    const r = lastSetsForRaw(ex, beforeDate, tpls);
     if (lastCache) lastCache.set(ck, r);
     return r;
   };
   // done working sets of one exercise in one session that compare with today (same measure, after a fresh trend)
   const workSets = (s, ex) => { const e = S.exercises[ex] || {}; return Object.values(s.sets || {}).filter((st) => st && st.ex === ex && isDone(st) && countsAsWork(st) && comparable(e, s, st)); };
-  const lastSetsForRaw = (ex, beforeDate) => {
+  const lastSetsForRaw = (ex, beforeDate, tpls) => {
     for (const s of sessionsSorted()) {
-      if (beforeDate && s.date >= beforeDate) continue;
+      if ((beforeDate && s.date >= beforeDate) || (tpls && !tpls.includes(s.template))) continue;
       const sets = workSets(s, ex).sort((a, b) => a.n - b.n);
       if (sets.length) return { date: s.date, sets };
     }
@@ -4214,7 +4214,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (x === 'max') return T('max');
     let m = x.match(/^(.+) (per leg|per side|per arm|each|rolls)$/);
     if (m) return T('{0} ' + m[2]).replace('{0}', repsText(m[1]));
-    m = x.match(/^(\d+) to (\d+)$/);
+    m = x.match(/^(\d+) (?:to|tot|bis|a|à) (\d+)$/); // also as typed in another language of the app
     return m ? T('{0} to {1}').replace('{0}', m[1]).replace('{1}', m[2]) : x;
   };
   const shareData = (sum) => {
@@ -5078,14 +5078,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return minutesSeen[id].min;
   };
   // the weight for the next time, in words: what the app would fill in for a set today; '' for an exercise without one
-  const nextLoad = (it, date = today()) => {
+  const nextLoad = (it, tpl, date = today()) => {
     const e = S.exercises[it.ex] || {};
     if (e.unit === 'bw') return '';
     if (e.unit === 'min') return it.target ? withUnit(tgtShow(it.target, e.unit), 'min') : '';
-    const sug = it.kind === 'warmup' ? null : progFor(Object.assign({ planned: true }, it), true, date);
+    const sug = it.kind === 'warmup' ? null : progFor(Object.assign({ planned: true }, it), true, date, tpl);
     if (sug && sug.load != null) return wS(sug.load, e.unit) + ' ' + unitWord(e);
     if (it.target) return withUnit(tgtShow(it.target, e.unit), unitWord(e));
-    const last = lastSetsFor(it.ex, addDays(date, 1));
+    const last = lastTime(it, addDays(date, 1), tpl);
     const st = last && last.sets[0];
     return st && st.load != null ? wS(st.load, e.unit) + ' ' + unitWord(e) : '';
   };
@@ -5234,7 +5234,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // what is planned: every exercise with its sets, and the weight the app will fill in
   const planRows = (tplId, d = today()) => {
     const ul = h('ul', 'lifts');
-    sessionItems({ date: d, tpl: tplId, sid: sidFor(d, tplId) }).forEach((it) => ul.append(liftRow(exName(it.ex), it.sets + ' × ' + repsText(it.reps), nextLoad(it))));
+    sessionItems({ date: d, tpl: tplId, sid: sidFor(d, tplId) }).forEach((it) => ul.append(liftRow(exName(it.ex), it.sets + ' × ' + repsText(it.reps), nextLoad(it, tplId))));
     return ul;
   };
   // what was done: per exercise its sets and the heaviest weight
@@ -5845,7 +5845,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     }
     return { load: nums[0], word: null };
   };
-  const isMaxItem = (item) => /max/i.test(item.reps || '');
+  const isMaxItem = (item) => /m[aá]x/i.test(item.reps || '');
   // the type of one row (work, warm-up, drop, test), from what is saved, else what was typed, else the exercise's own
   const kindAt = (item, key) => {
     const st = storedSet(key);
@@ -5912,54 +5912,73 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   // a made-up lb number onto that grid: up rounds up, down rounds down (so a step is never lost), else the nearest
   const onGrid = (v, grid, dir) => { const q = v / grid; const n = dir > 0 ? Math.ceil(q - 1e-9) : dir < 0 ? Math.floor(q + 1e-9) : Math.round(q); return Math.round(n * grid * 100) / 100; };
-  // In lb the step is in lb too: an own step (stored in kg) as shown, the log's loads as shown, the usual lb jumps and the lb plates.
+  // In lb the step is in lb too: an own step (stored in kg), the log's loads as shown, the usual lb jumps, the lb bar and the lb plates.
+  const stepOf = (exId) => {
+    const e = S.exercises[exId] || {};
+    const lib = typeof libOfEx === 'function' ? libOfEx(exId) : null;
+    const plates = typeof plateCfg === 'function' && PL() ? plateCfg().plates : [];
+    const lb = lbsOn() && isMass(e.unit);
+    return { inc: Number(e.inc) > 0 ? Number(e.inc) / (lb ? LB : 1) : null, unit: e.unit, load_basis: e.load_basis, equipment: lib && lib.equipment, plates: isBarbell(exId), bar: barFor(exId), name: e.name, group: lib ? lib.group : e.group, minPlate: plates.length ? Math.min(...plates) : null, lb };
+  };
   const incInfo = (exId) => {
     const ck = 'inc|' + exId + '|' + KG();
     if (lastCache && lastCache.has(ck)) return lastCache.get(ck);
     const e = S.exercises[exId] || {};
-    const lib = typeof libOfEx === 'function' ? libOfEx(exId) : null;
-    const plates = typeof plateCfg === 'function' && PL() ? plateCfg().plates : [];
     const loads = [];
     if (!(Number(e.inc) > 0)) {
       sessionsSorted().slice(0, 60).forEach((s) => workSets(s, exId).forEach((st) => { if (st.load != null && (st.kind == null || st.kind === 'work')) loads.push(wN(st.load, e.unit)); }));
     }
-    const lb = lbsOn() && isMass(e.unit);
-    const r = window.YC_PROGRESSION.resolveInc({ inc: Number(e.inc) > 0 ? wN(e.inc, e.unit) : null, unit: e.unit, load_basis: e.load_basis, equipment: lib && lib.equipment, name: e.name, group: lib ? lib.group : e.group, minPlate: plates.length ? Math.min(...plates) : null, lb }, loads);
+    const r = window.YC_PROGRESSION.resolveInc(stepOf(exId), loads);
     if (lastCache) lastCache.set(ck, r);
     return r;
   };
   const incFor = (exId) => incInfo(exId).inc;
+  // The same exercise in another workout of your week with other reps (heavy on one day, light on the other): each has its own weights, so what
+  // was done in the one says nothing about the next weight in the other. The workouts of the week with these reps, or null: the exercise has one
+  // number of reps in your week, and every time it was done counts.
+  const sameReps = (item, tpl = S.active && S.active.tpl) => {
+    const P = window.YC_PROGRESSION;
+    const mine = P && P.parseReps(item.reps);
+    if (!mine || item.kind === 'warmup' || !item.planned) return null;
+    const ids = planDayIds();
+    if (!ids.includes(tpl)) return null;
+    const has = ids.map((id) => {
+      const it = id === tpl ? item : oncePerDay((S.templates[id] || {}).items || []).find((x) => x.ex === item.ex && x.kind !== 'warmup');
+      const r = it && P.parseReps(it.reps);
+      return r ? JSON.stringify(r) === JSON.stringify(mine) : null; // null: not in this workout
+    });
+    return has.includes(false) ? ids.filter((id, i) => has[i]) : null;
+  };
+  // the last time an exercise was done, as the cards show it: with these reps when it has others elsewhere in the week, else in any workout
+  const lastTime = (item, date = S.active.date, tpl) => { const own = sameReps(Object.assign({ planned: true }, item), tpl); return (own && lastSetsFor(item.ex, date, own)) || lastSetsFor(item.ex, date); };
   // ignoreOff: the line under the name still needs the suggestion when today's switch to "last time" is on
-  const progFor = (item, ignoreOff, date = S.active && S.active.date) => {
+  const progFor = (item, ignoreOff, date = S.active && S.active.date, tpl = S.active && S.active.tpl) => {
     const P = window.YC_PROGRESSION;
     if (!P || !date || !item.planned || !progOn() || (!ignoreOff && sugOffFor(item))) return null;
-    const ck = 'prog|' + item.ex + '|' + (item.reps || '') + '|' + (item.target || '') + '|' + (item.target_at || '') + '|' + item.sets + '|' + date + '|' + KG();
+    const ck = 'prog|' + item.ex + '|' + (tpl || '') + '|' + (item.reps || '') + '|' + (item.target || '') + '|' + (item.target_at || '') + '|' + item.sets + '|' + date + '|' + KG();
     if (lastCache && lastCache.has(ck)) return lastCache.get(ck);
     const e = S.exercises[item.ex] || {};
     let r = null;
     if (e.unit !== 'min') {
-      // in lb the rule works on the loads as shown (so +5 lb lands on 140, not 139.9), and its answer goes back to kg: a weight that
-      // shows the same as one logged keeps that exact kg
+      // the rule works on the loads as shown (so in lb +5 lands on 140, not 139.9), and its answer goes back to kg: a weight that shows the
+      // same as one logged keeps that exact kg. It only makes up weights that exist, so the reason, the field and the plates say the same.
       const history = [];
       const kgs = [];
+      const own = sameReps(item, tpl);
+      let seen = null; // the last time in any workout: days off count from there
       for (const s of sessionsSorted()) {
         if (s.date >= date || inEasy(s.date)) continue;
         const sets = workSets(s, item.ex).sort((a, b) => a.n - b.n);
+        if (sets.length && !seen) seen = s.date;
+        if (own && !own.includes(s.template)) continue;
         sets.forEach((st) => kgs.push(st.load));
         if (sets.length) history.push({ date: s.date, sets: sets.map((st) => ({ n: st.n, load: st.load == null ? null : wN(st.load, e.unit), reps: st.reps, rir: st.rir, kind: st.kind || 'work' })) });
         if (history.length >= 4) break;
       }
-      r = P.suggest({ unit: e.unit || 'kg', reps: item.reps, sets: item.sets, inc: incFor(item.ex), uw: unitWord(e), today: date, target: item.target, targetAt: item.target_at, history, lb: lbsOn() && isMass(e.unit) });
-      if (r && lbsOn() && isMass(e.unit)) {
-        // a new weight (up or down) goes onto the lb grid; the same weight as last time stays what was logged
-        if (r.load != null && r.lastLoad != null && r.load !== r.lastLoad) {
-          const lib = libOfEx(item.ex);
-          const grid = lbGrid({ inc: Number(e.inc) > 0 ? wN(e.inc, e.unit) : null, unit: e.unit, load_basis: e.load_basis, equipment: lib && lib.equipment });
-          const g = onGrid(r.load, grid, r.load > r.lastLoad ? 1 : -1);
-          r = Object.assign({}, r, { load: g === r.lastLoad ? r.load : g });
-        }
+      r = P.suggest({ unit: e.unit || 'kg', reps: item.reps, sets: item.sets, inc: incFor(item.ex), grid: P.gridOf(stepOf(item.ex)), uw: unitWord(e), today: date, target: item.target, targetAt: item.target_at, history, seen, lb: lbsOn() && isMass(e.unit) });
+      if (r && isMass(e.unit)) {
         const back = (v) => (v == null ? v : wIn(v, e.unit, ...kgs));
-        r = Object.assign({}, r, { load: back(r.load), lastLoad: back(r.lastLoad), delta: (r.delta || 0) * LB });
+        r = Object.assign({}, r, { load: back(r.load), lastLoad: back(r.lastLoad), delta: (r.delta || 0) * (lbsOn() ? LB : 1) });
       }
       if (r && inEasy(date)) {
         const pr = P.parseReps(item.reps) || {};
@@ -5971,7 +5990,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const prefill = (item, n) => {
     const ex = S.exercises[item.ex] || {};
-    const last = lastSetsFor(item.ex, S.active.date);
+    const last = lastTime(item);
     const wn = workIndex(item, n);
     const src = last ? (last.sets[wn - 1] || last.sets[last.sets.length - 1]) : null;
     const isMax = isMaxItem(item);
@@ -6640,7 +6659,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     stepBtn.hidden = true;
     sugOff.hidden = true;
     // the facts about this exercise today, as one panel: what to do, what happened last time, why the weight moved and the plan's cue
-    const last = lastSetsFor(item.ex, S.active.date);
+    const last = lastTime(item);
     const brief = h('div', 'ex-brief');
     const ebRow = (label, body) => { const r = h('div', 'eb-row'); r.append(h('span', 'eb-k', label), body); return r; };
     const cap = h('div', 'ex-cap');
@@ -7334,7 +7353,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // ---- Fill from last: fills untouched rows row by row, ticks nothing, Undo for 8 s
   const fillFromLast = (item) => {
     const date = SID();
-    const last = lastSetsFor(item.ex, S.active.date);
+    const last = lastTime(item);
     if (!last) return;
     const ds = draftsFor(date);
     const n = rowCount(item);
@@ -7369,7 +7388,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const fillRowFromLast = (refs) => {
     const item = refs.item;
     if (isDone(storedSet(refs.key)) || kindAt(item, refs.key) === 'warmup') return;
-    const last = lastSetsFor(item.ex, S.active.date);
+    const last = lastTime(item);
     const src = last && last.sets[workIndex(item, refs.n) - 1];
     if (!src) return;
     const ds = draftsFor(SID());
@@ -7522,7 +7541,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     }
     const kindNow = currentKind(refs);
     paintKind(refs, kindNow);
-    const lastSt = (() => { const l = kindNow === 'warmup' ? null : lastSetsFor(refs.item.ex, S.active.date); return (l && l.sets[workIndex(refs.item, refs.n) - 1]) || null; })();
+    const lastSt = (() => { const l = kindNow === 'warmup' ? null : lastTime(refs.item); return (l && l.sets[workIndex(refs.item, refs.n) - 1]) || null; })();
     const lastWas = lastSt ? fmtSet(lastSt, refs.unit, '') : '–';
     if (refs.lastEl.dataset.v !== lastWas) { refs.lastEl.dataset.v = lastWas; refs.lastEl.replaceChildren(h('span', '', 'Use last time'), ' ', h('b', '', lastSt ? setsLine([lastSt], refs.unit, '') : '')); }
     const same = lastSt && ['load', 'reps', 'minutes'].every((f) => !refs.flds[f] || (parseNum(refs.flds[f].value.trim() === '' && refs.flds[f].dataset.clr !== undefined ? refs.flds[f].dataset.clr : refs.flds[f].value) || 0) === ((f === 'load' ? (lastSt.load == null ? 0 : wN(lastSt.load, refs.unit)) : lastSt[f]) || 0));
@@ -7654,7 +7673,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         if (sStep) sStep.hidden = !pg;
         if (pg) {
           const sb = sStep;
-          if (sb) { const ex = S.exercises[it.item.ex] || {}; const info = incInfo(it.item.ex); const inc = info.inc; const sf = it.el.querySelector('.ex-step-from'); if (sf) sf.hidden = info.from !== 'log'; const sv = num(inc) + (unitWord(ex) ? ' ' + unitWord(ex) : ''); miText(sb, 'Weight step', sv); const si = it.el.querySelector('.ex-stepbox input'); if (si && document.activeElement !== si) si.value = ex.inc != null ? wS(ex.inc, ex.unit) : ''; if (si) si.placeholder = num(inc); }
+          if (sb) { const ex = S.exercises[it.item.ex] || {}; const info = incInfo(it.item.ex); const inc = info.inc; const sf = it.el.querySelector('.ex-step-from'); if (sf) sf.hidden = info.from !== 'log'; const sv = num(inc) + (unitWord(ex) ? ' ' + unitWord(ex) : ''); miText(sb, 'Weight step', sv); const si = it.el.querySelector('.ex-stepbox input'); if (si && document.activeElement !== si) si.value = ex.inc != null ? num(inc) : ''; if (si) si.placeholder = num(inc); }
           fillWhy(sugRow.firstChild, off ? 'Showing last time’s numbers.' : pg.reason);
           if (sOff) miText(sOff, 'Suggestion', off ? 'Off' : 'On');
         }
@@ -11651,7 +11670,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (Object.values(S.templates).some((x) => ((x && x.items) || []).some((i) => String(i.target == null ? '' : i.target) === String(t)))) return t;
     const own = String(id).startsWith('ex:') ? S.exercises[String(id).slice(3)] || {} : {};
     const l = String(id).startsWith('ex:') ? libOfEx(String(id).slice(3)) : LIB_BY_ID.get(String(id));
-    const grid = lbGrid({ inc: Number(own.inc) > 0 ? wN(own.inc, u) : null, unit: u, load_basis: own.load_basis, equipment: l && l.equipment });
+    const grid = lbGrid({ inc: Number(own.inc) > 0 ? own.inc / LB : null, unit: u, load_basis: own.load_basis, equipment: l && l.equipment });
     return kgText(onGrid(Number(t) / LB, grid, 0) * LB);
   };
   const cleanPlan = (p) => {
@@ -13951,7 +13970,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         const tags = [it.kind === 'warmup' ? T('warm-up') : '', it.group ? T('superset') : ''].filter(Boolean).join(', ');
         const nn = h('span', 'pw-iname', n);
         if (tags) nn.append(h('small', '', tags));
-        tap.replaceChildren(nn, h('span', 'pw-idesc lf-c', it.sets + ' × ' + repsText(it.reps)), h('span', 'lf-w', nextLoad(it)));
+        tap.replaceChildren(nn, h('span', 'pw-idesc lf-c', it.sets + ' × ' + repsText(it.reps)), h('span', 'lf-w', nextLoad(it, tplId)));
       };
       tap.dataset.f = 'ex' + i; paintTap();
       tap.addEventListener('click', () => { ED.open = open ? null : i; redraw(); });
@@ -14057,7 +14076,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         const note = edInput('ed-note-' + i, it.note);
         note.addEventListener('input', () => { it.note = note.value || null; saveTemplate(); });
         const f = h('div', 'ed-fields');
-        const inc = edInput('ed-inc-' + i, e.inc != null ? wS(e.inc, e.unit) : '', 'number');
+        const inc = edInput('ed-inc-' + i, e.inc != null ? (window.YC_PROGRESSION ? num(incFor(it.ex)) : wS(e.inc, e.unit)) : '', 'number');
         inc.min = '0'; inc.step = 'any'; inc.inputMode = 'decimal';
         inc.placeholder = window.YC_PROGRESSION ? num(incFor(it.ex)) : '';
         inc.addEventListener('change', () => {

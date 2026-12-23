@@ -197,7 +197,7 @@ const inWeek = (root: Json): Set<string> => {
 const dayOut = (id: string, d: Json, ex: Record<string, Json>, week: Set<string>, w: Weights): Json => ({
   id, name: d.name, kind: d.kind || 'Other', focus: d.focus || '', in_week: week.has(id),
   exercises: (d.items || []).map((it: Json) => {
-    const last = w.last(it.ex, it.reps), lb = (w.step(it.ex) || {} as Json).lb;
+    const last = w.last(it.ex, it.reps, w.own(id, it.ex, it.reps)) ?? w.last(it.ex, it.reps), lb = (w.step(it.ex) || {} as Json).lb;
     return { exercise_id: it.ex, exercise: exName(ex, it.ex), ...stepOut(w, it.ex), last_load: kg2(last), ...(lb && last != null ? { last_load_lb: toLb(last) } : {}), sets: it.sets, reps: it.reps, target_kg: it.target || '', ...(lb ? { target_lb: textLb(it.target) } : {}), rest_s: it.rest_s, note: it.note || null, superset: it.group || null, ...(it.kind === 'warmup' ? { warmup: true } : {}) };
   }),
 });
@@ -331,12 +331,14 @@ const PLANCHECK: any = (() => { const module: any = { exports: {} };
       unknown: false, shoulder: ex.shoulder || '', unit: ex.unit || 'kg', warmupName: WARMUP_NAME.test(low) };
   }
 
-  // reps text: a range, a fixed number, max, or a time; per arm or leg doubles the work
+  // reps text: a range, a fixed number, max, or a time; per arm or leg doubles the work. Read in every language of the app: people type it
+  // the way it is shown to them ("8 bis 12 pro Arm")
   function repsInfo(text) {
     var t = String(text == null ? '' : text).toLowerCase();
     var timed = /\d\s*(s|sec|secs|seconds|min|mins|minutes)\b/.test(t);
     var mins = t.match(/(\d+(\.\d+)?)\s*(min|mins|minutes)\b/);
-    return { range: /\d+(\.\d+)?\s*(-|–|—|to)\s*\d+/.test(t), max: /max|amrap/.test(t), timed: timed, perSide: /per (arm|leg|side)|each (arm|leg|side)|per kant|per been/.test(t),
+    return { range: /\d+(\.\d+)?\s*(-|–|—|to|tot|bis|a|à)\s*\d+/.test(t), max: /m[aá]x|amrap/.test(t), timed: timed,
+      perSide: /per (arm|leg|side|kant|been|braccio|gamba|lato)|each (arm|leg|side)|pro (arm|bein|seite)|por (brazo|pierna|lado)|par (bras|jambe|côté)/.test(t),
       minutes: mins ? Number(mins[1]) : null };
   }
 
@@ -523,6 +525,8 @@ const PROGRESSION: any = (() => { const module: any = { exports: {} };
     rep_up: 'Same weight, aim for one more rep',
     back: 'Back after {0} days: same weight as last time',
     long_off: 'Down to {0}: {1} days since your last session',
+    deload_help: 'More help, {0}: you missed reps at this weight three sessions in a row', // assistance goes up to make it easier
+    long_off_help: 'More help, {0}: {1} days since your last session',
     fewer_sets: 'Same weight: last time you did {0} of {1} sets',
     max: 'Beat last time: {0} reps',
     bw_up: 'One more rep on each set',
@@ -538,24 +542,62 @@ const PROGRESSION: any = (() => { const module: any = { exports: {} };
   var numStr = function (x) { return String(round2(x)); };
   var fill = function (tpl, args) { return tpl.replace(/\{(\d)\}/g, function (_, i) { return args[Number(i)]; }); };
 
+  // Weights come in these steps. A log or an own step made in the other unit reads 5.51 lb (2.5 kg) or 2.27 kg (5 lb): take the nearest.
+  var LB_STEPS = [1, 2.5, 5, 7.5, 10, 12.5, 15, 20, 25];
+  var KG_STEPS = [0.5, 1, 1.25, 2, 2.5, 4, 5, 7.5, 10];
+  function nearStep(g, steps) { return steps.reduce(function (b, x) { return Math.abs(x - g) < Math.abs(b - g) ? x : b; }); }
+  var lbStep = function (g) { return nearStep(g, LB_STEPS); };
+  var isOdd = function (v) { return Math.abs(v * 20 - Math.round(v * 20)) > 0.01; }; // no step anyone types or has: made in the other unit
+  // the person's own step, or null
+  function ownInc(ex) {
+    var v = Number(ex.inc);
+    if (!(v > 0)) return null;
+    return isOdd(v) && ex.unit !== 'stack' ? nearStep(v, ex.lb ? LB_STEPS : KG_STEPS) : round2(v);
+  }
+  var plateOf = function (ex) { return Number(ex.minPlate) > 0 ? Number(ex.minPlate) : ex.lb ? 2.5 : 1.25; };
+  // lifted with a bar and plates. plates: true, the person's own mark on an exercise that is not in the library
+  var onBar = function (ex) { return ex.plates === true || BARBELL.test(String(ex.equipment || '')); };
+
   // The step for one exercise: an own setting wins, else the smallest usual jump for the kind of equipment.
-  // ex: { inc, unit, load_basis, equipment, name, group, minPlate, lb }. minPlate: the smallest plate the person has (a bar goes up by two of them).
+  // ex: { inc, unit, load_basis, equipment, plates, name, group, minPlate, bar, lb }. minPlate: the smallest plate the person has (a bar goes up by two of them).
   // lb: the person works in pounds, and every number here (inc, minPlate, the loads) is in lb: dumbbells and cables go by 5 lb,
   // a bar by two of the smallest plates (2.5 lb, so 5), assistance by 10.
   function defaultInc(ex) {
     ex = ex || {};
-    var own = Number(ex.inc);
-    if (own > 0) return own;
+    var own = ownInc(ex);
+    if (own) return own;
     var lb = !!ex.lb;
-    var plate = Number(ex.minPlate) > 0 ? Number(ex.minPlate) : lb ? 2.5 : 1.25;
+    var plate = plateOf(ex);
     if (ex.unit === 'stack') return 1;
     if (ex.unit === 'assist') return lb ? 10 : 5;
     if (ex.unit === 'kg' && ex.load_basis === 'per_side') return plate;
     var eq = String(ex.equipment || '');
     if (/dumbbell|kettlebell/i.test(eq)) return lb ? 5 : 2;
     if (/cable/i.test(eq)) return lb ? 5 : 2.5;
-    if (BARBELL.test(eq)) return round2(plate * 2);
+    if (onBar(ex)) return round2(plate * 2);
     return lb ? 5 : INC_DEFAULT;
+  }
+
+  // The weights that exist, for a weight the rule makes up: { by, from }, every so much counted from a weight. On a bar that is what the
+  // plates make (bar: its weight). In lb it is a multiple of the usual step, since the log may be kg. null: whole steps from the last weight.
+  function gridOf(ex) {
+    ex = ex || {};
+    var unit = ex.unit || 'kg';
+    if (unit === 'kg' && ex.load_basis !== 'per_side' && onBar(ex)) return { by: round2(plateOf(ex) * 2), from: Number(ex.bar) > 0 ? Number(ex.bar) : ex.lb ? 45 : 20 };
+    return ex.lb && (unit === 'kg' || unit === 'assist') ? { by: defaultInc(ex), from: 0 } : null;
+  }
+  // a kg weight that is a whole or half number of pounds: it was logged in lb, before the person changed to kg
+  function wasLb(x) { var p = (x / 0.45359237) * 2; return Math.abs(x * 4 - Math.round(x * 4)) > 0.01 && Math.abs(p - Math.round(p)) < 0.04; }
+
+  // One step heavier (dir 1) or lighter (-1) than L, to a weight that exists. Counted from the grid in lb and for a weight that was logged in lb;
+  // any other weight in kg is counted from itself: one the plates cannot make (61 on a 20 kg bar) says the person has a bar or plates the app
+  // does not know. The 0.15 forgives a step or a weight that was rounded itself, and a step is never rounded away.
+  var baseOf = function (L, grid, lb) { return grid && grid.from != null && (lb || wasLb(L)) ? Number(grid.from) : L; };
+  var byOf = function (inc, grid) { return grid && Number(grid.by) > 0 ? Math.min(Number(grid.by), inc) : inc; };
+  function oneStep(L, dir, inc, grid, lb) {
+    var from = baseOf(L, grid, lb), by = byOf(inc, grid), n = (L + dir * inc - from) / by;
+    var to = from === L ? round2(L + dir * inc) : round2(from + by * (dir > 0 ? Math.ceil(n - 0.15) : Math.floor(n + 0.15)));
+    return dir > 0 ? to : Math.max(to, grid && L >= grid.from ? Number(grid.from) : 0); // no lighter than the bar
   }
 
   // The step the log shows: the smallest gap between two neighbouring weights that were each used for two sets or more.
@@ -574,39 +616,32 @@ const PROGRESSION: any = (() => { const module: any = { exports: {} };
     return best;
   }
 
-  // History is kept in kg, so a log made in kg and read in lb gives steps like 5.51 (2.5 kg).
-  // Pounds come in these steps; take the nearest.
-  var LB_STEPS = [1, 2.5, 5, 7.5, 10, 12.5, 15, 20, 25];
-  function lbStep(g) { return LB_STEPS.reduce(function (b, x) { return Math.abs(x - g) < Math.abs(b - g) ? x : b; }); }
-
   // The step and where it comes from: 'set' (the person's own), 'log' (learned from what they lifted) or 'usual' (the kind of equipment).
   function resolveInc(ex, loads) {
     ex = ex || {};
-    if (Number(ex.inc) > 0) return { inc: Number(ex.inc), from: 'set' };
+    if (ownInc(ex)) return { inc: ownInc(ex), from: 'set' };
     var usual = defaultInc(ex);
     var unit = ex.unit || 'kg';
     var learned = unit === 'kg' || unit === 'stack' || unit === 'assist' ? learnInc(loads, usual) : null;
     if (learned != null && ex.lb && unit !== 'stack') learned = lbStep(learned);
+    else if (learned != null && unit !== 'stack' && isOdd(learned)) learned = null; // 2.27 kg is 5 lb: it says nothing about the weights in kg
     return learned != null ? { inc: learned, from: 'log' } : { inc: usual, from: 'usual' };
   }
 
   // Plan reps: "8" or "10 per arm" is fixed, "8-12" is a range, "max" is as many as possible. Anything else gives null.
+  // A range is read in every language of the app, since people type it the way it is shown: 8 tot 12, 8 bis 12, 8 a 12, 8 à 12.
   function parseReps(text) {
     var t = String(text == null ? '' : text).toLowerCase().replace(/,/g, '.').trim();
     if (!t) return null;
-    if (/max|amrap/.test(t)) return { mode: 'max' };
+    if (/m[aá]x|amrap/.test(t)) return { mode: 'max' };
     var nums = (t.match(/\d+(\.\d+)?/g) || []).map(Number);
     if (!nums.length) return null;
-    if (nums.length >= 2 && /^\s*\d+(\.\d+)?\s*(-|–|—|to)\s*\d+/.test(t)) {
+    if (nums.length >= 2 && /^\s*\d+(\.\d+)?\s*(-|–|—|to|tot|bis|a|à)\s*\d+/.test(t)) {
       var lo = Math.min(nums[0], nums[1]), hi = Math.max(nums[0], nums[1]);
       return lo === hi ? { mode: 'fixed', n: lo } : { mode: 'range', lo: lo, hi: hi };
     }
     return { mode: 'fixed', n: nums[0] };
   }
-
-  // the smallest weight step the suggestion is rounded to (in lb: half of a 5 lb step)
-  function stepFor(inc, lb) { return lb ? (inc >= 5 ? 2.5 : inc >= 2 ? 1 : inc) : inc >= 2.5 ? 1.25 : inc >= 2 ? 1 : inc; }
-  function snap(x, step) { return round2(Math.round(x / step) * step); }
 
   // extra reps before a jump that is more than 10% of the load
   function bigJumpReps(unit, plan, inc, load) {
@@ -640,10 +675,13 @@ const PROGRESSION: any = (() => { const module: any = { exports: {} };
        sets:    planned number of sets
        inc:     step for one jump (see defaultInc)
        uw:      unit word shown after a weight ("kg", "pin", "lb")
-       lb:      true when every load here (history, inc) is in pounds
+       lb:      true when every load here (history, inc, grid) is in pounds
+       grid:    the weights that exist (see gridOf); left out: whole steps from the last weight
        today:   'YYYY-MM-DD'
        target, targetAt: the plan's own target and the day it was set
        history: sessions of this exercise, newest first: [{ date, sets: [{ n, load, reps, rir, kind }] }]
+       seen:    the last day this exercise was done, when that was in a workout that is not in history (see "The same exercise in another
+                workout" in the app): time off counts from there
      }
      output: null when the rule has nothing to say (the screen then shows what it always did), else
        { load, reps, repsBySet, kind: 'up' | 'down' | 'same', delta, reason, lastLoad }  */
@@ -694,21 +732,31 @@ const PROGRESSION: any = (() => { const module: any = { exports: {} };
     }).filter(function (s) { return s.sets.length; });
     if (!sess.length) return null;
     var inc = Number(input.inc) > 0 ? Number(input.inc) : INC_DEFAULT;
-    var step = stepFor(inc, !!input.lb);
     var atOrAbove = function (s, L) { return s.sets.filter(function (x) { return assist ? x.load <= L : x.load >= L; }); };
+    // the working sets themselves. A heavier set on top fills the number of sets, but its few reps are no miss at the working weight.
+    var atLoad = function (s, L) { return s.sets.filter(function (x) { return x.load === L; }); };
     var lowTarget = plan.mode === 'range' ? plan.lo : plan.mode === 'fixed' ? plan.n : 0;
     var L = modeLoad(sess[0].sets, assist);
-    var at = atOrAbove(sess[0], L);
-    var days = daysBetween(sess[0].date, input.today || sess[0].date);
-    var harder = function (x, d) { return assist ? Math.max(0, x - d) : x + d; };
-    var easier = function (x) { return assist ? snap(x * 1.1, step) : snap(x * 0.9, step); };
-    var easierThan = function (x) { var y = easier(x); return assist ? (y <= x ? x + step : y) : (y >= x ? Math.max(0, x - step) : y); };
+    var at = atOrAbove(sess[0], L), work = atLoad(sess[0], L);
+    var seen = input.seen && String(input.seen) > String(sess[0].date) ? input.seen : sess[0].date;
+    var days = daysBetween(seen, input.today || seen);
+    // A new weight is one that exists (gridOf), and the reason names that same weight.
+    var grid = input.grid || null;
+    var by = byOf(inc, grid), from = baseOf(L, grid, input.lb);
+    var onto = function (n) { return round2(from + n * by); };
+    var nth = function (x) { return (x - from) / by; };
+    // ten percent easier: the nearest weight that exists, at least one step away. L itself when there is nothing lighter (an empty bar)
+    var easier = function () {
+      if (assist) return onto(Math.max(Math.round(nth(L * 1.1)), Math.floor(nth(L) + 1e-6) + 1));
+      var x = Math.max(onto(Math.min(Math.ceil(nth(L * 0.9) - 0.5 - 1e-6), Math.ceil(nth(L) - 1e-6) - 1)), grid && L >= grid.from ? Number(grid.from) : 0);
+      return x > 0 && x < L ? x : L;
+    };
     var repsFor = function (n) { return plan.mode === 'range' ? plan.lo : plan.mode === 'fixed' ? plan.n : n; };
 
     // ---- time off
-    if (days > 28) {
-      var back = easierThan(L);
-      return out({ load: back, reps: repsFor(0), repsBySet: null, kind: 'down', delta: back - L, reason: fill(R.long_off, [amt(back), days]), lastLoad: L });
+    var back = easier();
+    if (days > 28 && back !== L) {
+      return out({ load: back, reps: repsFor(0), repsBySet: null, kind: 'down', delta: back - L, reason: fill(assist ? R.long_off_help : R.long_off, [amt(back), days]), lastLoad: L });
     }
     if (days >= 15) {
       return out({ load: L, reps: repsFor(0), repsBySet: null, kind: 'same', delta: 0, reason: fill(R.back, [days]), lastLoad: L });
@@ -721,24 +769,26 @@ const PROGRESSION: any = (() => { const module: any = { exports: {} };
     }
 
     var top = plan.mode === 'range' ? plan.hi : plan.n;
-    var rirs = at.filter(function (x) { return x.rir != null; });
+    var rirs = work.filter(function (x) { return x.rir != null; });
     var tooHard = rirs.length > 0 && rirs.reduce(function (a, x) { return a + x.rir; }, 0) / rirs.length < 1;
-    var allTop = at.length >= planned && at.every(function (x) { return x.reps >= top; });
-    var short = at.some(function (x) { return x.reps < lowTarget; });
+    var allTop = at.length >= planned && work.every(function (x) { return x.reps >= top; });
+    var short = work.some(function (x) { return x.reps < lowTarget; });
 
     if (allTop) {
       if (tooHard) return out({ load: L, reps: repsFor(0), repsBySet: null, kind: 'same', delta: 0, reason: R.at_limit, lastLoad: L });
       // a big jump (8 to 10 kg dumbbells is 25%): a few more reps first, about 1 for every 3% above 10%, at most 4.
       // Only for a range on kg or assistance, worked out here each time, nothing stored.
-      var extra = bigJumpReps(unit, plan, inc, L);
-      if (extra && !at.every(function (x) { return x.reps >= top + extra; })) {
-        var ordB = at.slice().sort(function (a, b) { return a.n - b.n; });
+      var up = oneStep(L, assist ? -1 : 1, inc, grid, input.lb), step = Math.abs(up - L);
+      if (!step) return out({ load: L, reps: top, repsBySet: null, kind: 'same', delta: 0, reason: fill(R.bw_load, [top]), lastLoad: L }); // no help left to take away
+      var extra = bigJumpReps(unit, plan, step, L);
+      if (extra && !work.every(function (x) { return x.reps >= top + extra; })) {
+        var ordB = work.slice().sort(function (a, b) { return a.n - b.n; });
         var perB = [];
         for (var q = 0; q < Math.max(planned, ordB.length); q += 1) perB.push(Math.min(top + extra, (q < ordB.length ? ordB[q].reps : ordB[ordB.length - 1].reps) + 1));
-        return out({ load: L, reps: perB[0], repsBySet: perB, kind: 'same', delta: 0, reason: fill(R.big_jump, [amt(inc), top + extra]), lastLoad: L });
+        return out({ load: L, reps: perB[0], repsBySet: perB, kind: 'same', delta: 0, reason: fill(R.big_jump, [amt(step), top + extra]), lastLoad: L });
       }
-      var up = harder(L, inc);
-      return out({ load: up, reps: repsFor(0), repsBySet: null, kind: assist ? 'down' : 'up', delta: up - L, reason: fill(assist ? R.less_help : R.up, [amt(inc), at.length, top]), lastLoad: L });
+      var reached = at.filter(function (x) { return x.reps >= top; }).length;
+      return out({ load: up, reps: repsFor(0), repsBySet: null, kind: assist ? 'down' : 'up', delta: up - L, reason: fill(assist ? R.less_help : R.up, [amt(step), reached, top]), lastLoad: L });
     }
 
     if (short) {
@@ -746,15 +796,13 @@ const PROGRESSION: any = (() => { const module: any = { exports: {} };
       var c = 0;
       for (var j = 0; j < sess.length; j += 1) {
         if (modeLoad(sess[j].sets, assist) !== L) break;
-        var atJ = atOrAbove(sess[j], L);
-        if (!atJ.some(function (x) { return x.reps < lowTarget; })) break;
+        if (!atLoad(sess[j], L).some(function (x) { return x.reps < lowTarget; })) break;
         c += 1;
       }
-      if (c >= 3) {
-        var d = easierThan(L);
-        return out({ load: d, reps: repsFor(0), repsBySet: null, kind: 'down', delta: d - L, reason: fill(R.deload, [amt(d)]), lastLoad: L });
+      if (c >= 3 && back !== L) {
+        return out({ load: back, reps: repsFor(0), repsBySet: null, kind: 'down', delta: back - L, reason: fill(assist ? R.deload_help : R.deload, [amt(back)]), lastLoad: L });
       }
-      return out({ load: L, reps: repsFor(0), repsBySet: null, kind: 'same', delta: 0, reason: c === 2 ? fill(R.stuck, [amt(L)]) : fill(R.short, [lowTarget]), lastLoad: L });
+      return out({ load: L, reps: repsFor(0), repsBySet: null, kind: 'same', delta: 0, reason: c >= 2 ? fill(R.stuck, [amt(L)]) : fill(R.short, [lowTarget]), lastLoad: L });
     }
 
     if (at.length < planned) {
@@ -763,7 +811,7 @@ const PROGRESSION: any = (() => { const module: any = { exports: {} };
 
     // no short sets, not all at the top of the range: one more rep than last time
     if (plan.mode === 'range') {
-      var ordered = at.slice().sort(function (a, b) { return a.n - b.n; });
+      var ordered = work.slice().sort(function (a, b) { return a.n - b.n; });
       var per2 = [];
       for (var k = 0; k < Math.max(planned, ordered.length); k += 1) {
         var r1 = k < ordered.length ? ordered[k].reps : ordered[ordered.length - 1].reps;
@@ -774,7 +822,7 @@ const PROGRESSION: any = (() => { const module: any = { exports: {} };
     return out({ load: L, reps: plan.n, repsBySet: null, kind: 'same', delta: 0, reason: fill(R.short, [plan.n]), lastLoad: L }); // not reached for fixed reps: a miss is already a short set
   }
 
-  var api = { suggest: suggest, parseReps: parseReps, defaultInc: defaultInc, learnInc: learnInc, resolveInc: resolveInc, stepFor: stepFor, bigJumpReps: bigJumpReps, REASONS: R };
+  var api = { suggest: suggest, parseReps: parseReps, defaultInc: defaultInc, learnInc: learnInc, resolveInc: resolveInc, gridOf: gridOf, oneStep: oneStep, bigJumpReps: bigJumpReps, REASONS: R };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.YC_PROGRESSION = api;
 })(typeof window !== 'undefined' ? window : this);
@@ -872,24 +920,26 @@ const countsLb = (root: Json): boolean => !!(root && root.settings && root.setti
 const kg2 = (v: Json): Json => (typeof v === 'number' ? round2(v) : v); // 135 lb is kept as 61.23496995 kg and read as 61.23
 const toLb = (kg: number): number => Math.round((kg / LB) * 10) / 10; // as the app shows it: 61.23 kg is 135 lb
 const textLb = (t: Json): string => String(t ?? '').replace(/\d+(?:[.,]\d+)?/g, (m) => String(toLb(Number(m.replace(',', '.'))))); // a target such as "60 to 65"
-// inc: one step, and grid: what a new weight is a multiple of, both in lb when lb is true (for someone who counts in lb, on anything but a pin), else as the exercise counts
-type Step = { inc: number; from: string; grid: number; lb: boolean };
-// one step up or down from a load in kg, in kg: in lb onto the next weight that exists there, the way the app rounds a suggestion
-const onGrid = (s: Step, v: number, dir: number): number => round2((dir > 0 ? Math.ceil(v / s.grid - 1e-9) : Math.floor(v / s.grid + 1e-9)) * s.grid);
-const stepped = (s: Step, kg: number, dir: number): number => Math.max(0, s.lb ? onGrid(s, toLb(kg) + dir * s.inc, dir) * LB : kg + dir * s.inc);
-type Weights = { step: (id: string) => Step | null; last: (id: string, reps?: Json) => number | null; history: (id: string) => Json[] };
+// inc: one step, and grid: the weights that exist (progression.js: gridOf), both in lb when lb is true (for someone who counts in lb, on anything but a pin), else as the exercise counts
+type Step = { inc: number; from: string; grid: Json; lb: boolean };
+// one step up or down from a load in kg, in kg, onto a weight that exists, as the app does it
+const stepped = (s: Step, kg: number, dir: number): number => PROGRESSION.oneStep(s.lb ? toLb(kg) : round2(kg), dir, s.inc, s.grid, s.lb) * (s.lb ? LB : 1);
+// own: the days of the week with these reps, when the exercise has other reps on another day of it (heavy and light); null when every session counts.
+// last and history take it: what was done on the heavy day says nothing about the weight of the light one (the app's sameReps)
+type Weights = { step: (id: string) => Step | null; own: (day: string, id: string, reps: Json) => string[] | null; last: (id: string, reps?: Json, own?: string[] | null) => number | null; history: (id: string) => Json[] };
 // the reps a plan line asks for, as one number (the low end of a range); null for max, time and the like
 const planReps = (t: Json): number | null => {
   const x = String(t == null ? '' : t).toLowerCase();
   const m = x.match(/\d+(\.\d+)?/);
-  return m && !/max|amrap|\d\s*(s|sec|secs|seconds|min|mins|minutes)\b/.test(x) ? Number(m[0]) : null;
+  return m && !/m[aá]x|amrap|\d\s*(s|sec|secs|seconds|min|mins|minutes)\b/.test(x) ? Number(m[0]) : null;
 };
 // what the log says about every exercise: its step, and its last working weight (see last below)
-const weightsOf = (root: Json | null, ex: Record<string, Json>, sessions: { path: string; data: Json }[]): Weights => {
+const weightsOf = (root: Json | null, ex: Record<string, Json>, sessions: { path: string; data: Json }[], days: Record<string, Json> = {}): Weights => {
   const lbs = countsLb(root), own = root && root.settings && root.settings[lbs ? 'plates_lb' : 'plates'];
   const plates = Array.isArray(own) ? own.map(Number).filter((x: number) => x > 0) : [];
   const easy = root && root.easy && root.easy.from && root.easy.to ? root.easy : null;
-  const loads: Record<string, number[]> = {}, lastSets: Record<string, { load: number; reps: number | null }[]> = {}, easySets: typeof lastSets = {};
+  const bar = Number(root && root.settings && root.settings[lbs ? 'plate_bar_lb' : 'plate_bar']) || null;
+  const loads: Record<string, number[]> = {}, lastSets: Record<string, { day: string; sets: { load: number; reps: number | null }[] }[]> = {}, easySets: typeof lastSets = {};
   const hist: Record<string, Json[]> = {}; // per exercise, newest first, the way progression.js reads a log
   sessions.slice().sort((a, b) => (String(a.data.date) < String(b.data.date) ? 1 : -1)).forEach((r) => {
     const sets = Object.values(r.data.sets || {}).filter((st: Json) => isDone(st) && st.ex && comparable(ex[st.ex], r.data.date, st)) as Json[];
@@ -897,12 +947,12 @@ const weightsOf = (root: Json | null, ex: Record<string, Json>, sessions: { path
     const light = !!easy && r.data.date >= easy.from && r.data.date <= easy.to;
     const mine: Record<string, Json[]> = {};
     if (!light) sets.forEach((st) => { (mine[st.ex] = mine[st.ex] || []).push({ n: st.n, load: st.load, reps: st.reps, rir: st.rir, kind: st.kind }); });
-    Object.entries(mine).forEach(([id, ss]) => (hist[id] = hist[id] || []).push({ date: r.data.date, sets: ss }));
+    Object.entries(mine).forEach(([id, ss]) => (hist[id] = hist[id] || []).push({ date: r.data.date, day: r.data.template, sets: ss }));
     const by: Record<string, { load: number; reps: number | null }[]> = {}, last = light ? easySets : lastSets;
     sets.forEach((st) => { if ((st.kind == null || st.kind === 'work') && typeof st.load === 'number') (by[st.ex] = by[st.ex] || []).push({ load: st.load, reps: typeof st.reps === 'number' ? st.reps : null }); });
     Object.entries(by).forEach(([id, ss]) => {
       (loads[id] = loads[id] || []).push(...ss.map((x) => x.load));
-      if (last[id] === undefined) last[id] = ss;
+      (last[id] = last[id] || []).push({ day: r.data.template, sets: ss });
     });
   });
   return {
@@ -912,15 +962,27 @@ const weightsOf = (root: Json | null, ex: Record<string, Json>, sessions: { path
       const unit = e ? e.unit || 'kg' : '';
       if (!e || (unit !== 'kg' && unit !== 'stack' && unit !== 'assist')) return null;
       const lb = lbs && unit !== 'stack', shown = lb ? toLb : (x: number) => x;
-      const kind = { unit, load_basis: e.load_basis, equipment: equipmentOf(e), minPlate: plates.length ? Math.min(...plates) : null, inc: Number(e.inc) > 0 ? shown(Number(e.inc)) : null, lb };
-      return { ...PROGRESSION.resolveInc(kind, (loads[id] || []).map(shown)), grid: PROGRESSION.defaultInc(kind), lb };
+      const kind = { unit, load_basis: e.load_basis, equipment: equipmentOf(e), plates: e.plates === true, bar, minPlate: plates.length ? Math.min(...plates) : null, inc: Number(e.inc) > 0 ? Number(e.inc) / (lb ? LB : 1) : null, lb };
+      return { ...PROGRESSION.resolveInc(kind, (loads[id] || []).map(shown)), grid: PROGRESSION.gridOf(kind), lb };
+    },
+    own: (day, id, reps) => {
+      const mine = PROGRESSION.parseReps(reps), sc = root && root.schedule;
+      const ids = [...new Set((sc && sc.enabled && sc.mode === 'rotation' ? (sc.rotation || []).filter((d: string) => days[d]) : Object.values(SCHEDHIST.effective(sc, days).week || {})) as string[])];
+      if (!mine || !ids.includes(day)) return null;
+      const has = ids.map((d) => {
+        const it = d === day ? { reps } : (days[d].items || []).find((x: Json) => x && x.ex === id && x.kind !== 'warmup');
+        const r = it && PROGRESSION.parseReps(it.reps);
+        return r ? JSON.stringify(r) === JSON.stringify(mine) : null; // null: not on this day
+      });
+      return has.includes(false) ? ids.filter((_d, i) => has[i]) : null;
     },
     // The weight of the last session's working sets (one in an easier week only when there is no other): the heaviest one at which the sets reached the reps the plan asks for (the lightest
     // help on an assisted machine); with no reps to measure by, or none that reached them, the median working weight. A ramp (45, 47.3, 52,
     // then 5 reps at 59) gives 52, not the top set.
-    last: (id, reps) => {
-      const ss = lastSets[id] || easySets[id];
-      if (!ss || !ss.length) return null;
+    last: (id, reps, own) => {
+      const of = (m: typeof lastSets) => (m[id] || []).find((x) => !own || own.includes(x.day));
+      const ss = (of(lastSets) || of(easySets) || { sets: [] }).sets;
+      if (!ss.length) return null;
       const assist = !!ex[id] && ex[id].unit === 'assist';
       const want = planReps(reps);
       const hit = want == null ? [] : ss.filter((x) => x.reps != null && x.reps >= want).map((x) => x.load);
@@ -931,7 +993,7 @@ const weightsOf = (root: Json | null, ex: Record<string, Json>, sessions: { path
   };
 };
 const stepOut = (w: Weights, id: string): Json => { const s = w.step(id); return { weight_step: s ? (s.lb ? round2(s.inc * LB) : s.inc) : null, ...(s && s.lb ? { weight_step_lb: s.inc } : {}), weight_step_from: s ? s.from : null }; };
-const loadWeights = async (db: Db, root: Json | null, ex: Record<string, Json>): Promise<Weights> => weightsOf(root, ex, await db.list('yc/sessions/', { desc: true, limit: STEP_SESSIONS }));
+const loadWeights = async (db: Db, root: Json | null, ex: Record<string, Json>, days?: Record<string, Json>): Promise<Weights> => weightsOf(root, ex, await db.list('yc/sessions/', { desc: true, limit: STEP_SESSIONS }), days);
 // a run set also carries distance (km), climb (m) and where it happened; the pace follows from time and distance
 const runOut = (st: Json): Json => {
   if (st.km == null && st.elev == null && !st.where) return {};
@@ -2284,20 +2346,20 @@ const findExercise = (ex: Record<string, Json>, said: Json): string => {
 };
 
 // ---------------------------------------------------------------- plan writes: one exercise of a day, a whole day, and the day as it was
-type PlanCtx = { root: Json; ex: Record<string, Json>; days: Record<string, Json>; w: Weights };
+type PlanCtx = { root: Json; ex: Record<string, Json>; days: Record<string, Json>; w: Weights; day: string }; // day: the id of the one being changed, '' for a new one
 // "up" the way the app works it out (progression.js): a step up when every set reached the top of the reps; the same weight when the last
 // sets were close to failure, when the step is big for the load (more reps first), when reps fell short or after time off.
 // null when the rule has nothing to say (no log to read, or a rep scheme it does not know)
 const nextUp = (c: PlanCtx, id: string, it: Json): Json | null => {
-  const step = c.w.step(id), hist = c.w.history(id), unit = c.ex[id].unit || 'kg';
+  const step = c.w.step(id), all = c.w.history(id), own = c.w.own(c.day, id, it.reps), unit = c.ex[id].unit || 'kg';
+  const hist = own ? all.filter((h) => own.includes(h.day)) : all;
   if (!step || !hist.length) return null;
-  const say = (kg: Json) => (step.lb && kg != null ? toLb(Number(kg)) : kg);
-  const r = PROGRESSION.suggest({ unit, reps: it.reps, sets: it.sets, inc: step.inc, uw: unit === 'stack' ? 'pin' : step.lb ? 'lb' : 'kg', lb: step.lb, today: todayOf(c.root), history: hist.map((h) => ({ ...h, sets: h.sets.map((st: Json) => ({ ...st, load: say(st.load) })) })) });
+  const say = (kg: Json) => (kg == null ? kg : step.lb ? toLb(Number(kg)) : round2(Number(kg)));
+  const r = PROGRESSION.suggest({ unit, reps: it.reps, sets: it.sets, inc: step.inc, grid: step.grid, uw: unit === 'stack' ? 'pin' : step.lb ? 'lb' : 'kg', lb: step.lb, today: todayOf(c.root), seen: all[0].date, history: hist.map((h) => ({ ...h, sets: h.sets.map((st: Json) => ({ ...st, load: say(st.load) })) })) });
   if (!r || r.load == null || r.lastLoad == null) return null;
-  if (!step.lb) return r;
-  // the rule ran in lb, as in the app: a new weight goes onto one that exists in lb, and the same weight as last time is the kg that was logged
-  const kgs = hist.flatMap((h) => h.sets.map((st: Json) => st.load)), back = (v: number) => kgs.find((kg) => kg != null && say(kg) === v) ?? v * LB;
-  return { ...r, load: back(r.load === r.lastLoad ? r.load : onGrid(step, r.load, r.load > r.lastLoad ? 1 : -1)), lastLoad: back(r.lastLoad) };
+  // the rule ran on the weights as shown, as in the app: one that shows the same as a weight in the log is the kg that was logged
+  const kgs = hist.flatMap((h) => h.sets.map((st: Json) => st.load)), back = (v: number) => kgs.find((kg) => kg != null && say(kg) === v) ?? (step.lb ? v * LB : v);
+  return { ...r, load: back(r.load), lastLoad: back(r.lastLoad) };
 };
 // one exercise of a day as it is stored. weights collects what was done with each weight asked for, so the AI can tell the person.
 // dayId: the day being replaced, for what the app keeps on an exercise (warm-up mark, the day a target was set).
@@ -2321,12 +2383,13 @@ const buildItem = (c: PlanCtx, it: Json, k: number, dayId: string, weights: Json
   if (it.note && String(it.note).trim().length > 140) fail(at + 'note is at most 140 characters, one short cue. Nothing was saved.');
   let target = kept(it.target_kg) ? String(old.target ?? '') : str(it.target_kg, 20);
   const move = PROGRESS.includes(it.progress) ? it.progress : '';
-  const step = w.step(exId), last = w.last(exId, reps);
+  const own = w.own(c.day, exId, reps);
+  const step = w.step(exId), last = w.last(exId, reps, own), near = last ?? w.last(exId, reps); // near: a weight they can load, for the steps from it
   const assist = ex[exId].unit === 'assist'; // heavier there means less help
   const told = (o: Json, from: number): void => { weights.push({ exercise_id: exId, ...o, last_load: round2(from), ...stepOut(w, exId), target_kg: target, ...(step && step.lb ? { last_load_lb: toLb(from), target_lb: textLb(target) } : {}) }); };
   if (move === 'auto') target = '';
   else if (move && (!step || last == null)) {
-    weights.push({ exercise_id: exId, progress: move, target_kg: target, note: 'No working weight in the last ' + STEP_SESSIONS + ' sessions to move from, so ' + (target ? 'target_kg was kept.' : 'the app suggests the weight.') });
+    weights.push({ exercise_id: exId, progress: move, target_kg: target, note: 'No working weight in the last ' + STEP_SESSIONS + ' sessions ' + (own ? 'with these reps ' : '') + 'to move from, so ' + (target ? 'target_kg was kept.' : 'the app suggests the weight.') });
   } else if (move && step) {
     const rule = move === 'up' ? nextUp(c, exId, { reps, sets }) : null;
     if (rule) {
@@ -2338,10 +2401,10 @@ const buildItem = (c: PlanCtx, it: Json, k: number, dayId: string, weights: Json
       target = String(round2(move === 'hold' ? last! : stepped(step, last!, (move === 'up') !== assist ? 1 : -1)));
       told({ progress: move }, last!);
     }
-  } else if (!kept(it.target_kg) && target && /^\d+([.,]\d+)?$/.test(target.trim()) && step && step.from !== 'usual' && last != null) {
+  } else if (!kept(it.target_kg) && target && /^\d+([.,]\d+)?$/.test(target.trim()) && step && step.from !== 'usual' && near != null) {
     const asked = Number(target.trim().replace(',', '.')), say = (kg: number) => (step.lb ? toLb(kg) : kg);
-    const to = round2(Math.max(0, say(last) + Math.round((say(asked) - say(last)) / step.inc) * step.inc));
-    if (to !== say(asked)) { target = String(round2(step.lb ? to * LB : to)); told({ asked_kg: asked, note: 'Moved to the nearest weight the person can load.' }, last); }
+    const to = round2(Math.max(0, say(near) + Math.round((say(asked) - say(near)) / step.inc) * step.inc));
+    if (to !== say(asked)) { target = String(round2(step.lb ? to * LB : to)); told({ asked_kg: asked, note: 'Moved to the nearest weight the person can load.' }, near); }
   }
   const was = old || ((days[dayId] || {}).items || []).find((o: Json) => o && o.ex === exId);
   const warm = it.warmup === true || (it.warmup !== false && !!was && was.kind === 'warmup'); // a day replaced without the flag keeps the warm-ups the person marked
@@ -2443,7 +2506,7 @@ const TOOLS: Tool[] = [
     run: async (db, _a, ctx) => {
       const [root, ex, days] = await Promise.all([db.get('yc'), loadExercises(db), loadDays(db)]);
       const week = inWeek(root);
-      const w = await loadWeights(db, root, ex);
+      const w = await loadWeights(db, root, ex, days);
       const chk = planCheckOut(root, days, ex, await libraryOf(ctx));
       return { schedule: readSchedule(root, days), days: byOrder(days).map((id) => dayOut(id, days[id], ex, week, w)), ...(chk ? { check: chk } : {}) };
     },
@@ -2565,7 +2628,7 @@ const TOOLS: Tool[] = [
       // a retry of a new day must not make a second one
       const twin = id ? null : byOrder(days).find((d) => String(days[d].name).trim().toLowerCase() === name.toLowerCase());
       if (twin) fail('A day called "' + days[twin].name + '" already exists (id ' + twin + '). Send id: "' + twin + '" to replace it, or give the new day another name. Nothing was saved.');
-      const c: PlanCtx = { root, ex, days, w: await loadWeights(db, root, ex) };
+      const c: PlanCtx = { root, ex, days, w: await loadWeights(db, root, ex, days), day: id };
       const weights: Json[] = [];
       const items = a.exercises.map((it: Json, k: number) => (undo ? itemBack(it, k) : buildItem(c, it, k, id, weights)));
       const twice = undo ? null : items.find((x: Json, k: number) => items.findIndex((y: Json) => y.ex === x.ex) < k);
@@ -2601,7 +2664,7 @@ const TOOLS: Tool[] = [
       const id = str(a.day_id, 40);
       if (!id || !days[id]) fail('Unknown day id "' + id + '". Call get_plan.');
       const day = days[id];
-      const c: PlanCtx = { root, ex, days, w: await loadWeights(db, root, ex) };
+      const c: PlanCtx = { root, ex, days, w: await loadWeights(db, root, ex, days), day: id };
       const weights: Json[] = [], notes: string[] = [];
       const list = (v: Json): Json[] => (Array.isArray(v) ? v : []);
       const rename = a.rename == null ? '' : str(a.rename, 40);
