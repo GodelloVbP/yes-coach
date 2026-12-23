@@ -79,4 +79,17 @@ with browse() as pw:
 
     # ---- 4. nothing left the machine
     no_outside_requests()
+    # ---- a day saved with the same exercise twice (heavy sets, then lighter ones): one card with all its sets, and every tick is kept
+    be = Backend(); seed_root(be); seed_exercise(be, 'bench', 'Bench press'); seed_exercise(be, 'row', 'Row', 'Back')
+    seed_template(be, 'push', 'Push day', [item('bench', 1, 3, '5 to 8', target='80', group='s1'), item('row', 2, 2, '10', group='s1'), item('bench', 3, 2, '8 to 12', target='60')])
+    def twice(page):
+        start_day(page)
+        rows = page.locator('.set:has(input[id^="f-bench_"])')
+        check('one card, with the sets of both', page.locator('.ex[data-ex=bench], .ex:has(#f-bench_1-load)').count() == 1 and rows.count() == 5 and page.locator('.set').count() == 7, (rows.count(), page.locator('.set').count()))
+        check('every row has its number and a weight to start from', page.locator('.set input[id^="f-bench_"][id$="-load"]').evaluate_all('(l) => l.map((x) => x.id)') == ['f-bench_%d-load' % n for n in (1, 2, 3, 4, 5)] and all('80' in (rows.nth(i).inner_text() + rows.nth(i).locator('input').first.input_value() + (rows.nth(i).locator('input').first.get_attribute('placeholder') or '')) for i in range(5)))
+        check('its tip says how the other sets were meant', 'After that 2 × 8 to 12, with 75% of the weight.' in (page.locator('.ex:has(#f-bench_1-load) .ex-how').text_content() or ''))
+        for n, (load, reps) in enumerate([(80, 6)] * 3 + [(60, 10)] * 2): log_set(page, 'bench_%d' % (n + 1), load, reps)
+        check('all five are saved', until(lambda: [(stored_set(be, 'bench_%d' % n).get('load'), stored_set(be, 'bench_%d' % n).get('reps')) for n in (1, 2, 3, 4, 5)] == [(80, 6)] * 3 + [(60, 10)] * 2), (doc(be, 'yc/sessions/' + TODAY) or {}).get('sets'))
+        check('the plan itself is not touched', len(doc(be, 'yc/templates/push')['items']) == 3)
+    session_ok(pw, be, twice, 'twice on one day', width=390)
 done()

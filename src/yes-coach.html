@@ -5547,6 +5547,25 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (sum) showFinish(Object.assign(sum, { sid: finishedSid, tpl: a.tpl }), after); else after();
   };
 
+  // ---- the same exercise twice on one day (heavy sets, then lighter ones; an AI writes days like that): sets are kept per exercise, so two cards
+  // would write over each other's sets. It is one exercise with all its sets, and its tip says how the rest was meant. A warm-up line next to the
+  // work adds no sets: + Warm-up in the workout is for that.
+  const joinItems = (a, b) => {
+    if ((a.kind === 'warmup') !== (b.kind === 'warmup')) return a.kind === 'warmup' ? b : a;
+    const la = firstNum(a.target), lb = firstNum(b.target);
+    const part = la && lb ? Math.round((lb / la) * 20) * 5 : 100;
+    const how = String(a.reps) === String(b.reps) && part === 100 ? '' : T(part === 100 ? 'After that {0} × {1}.' : 'After that {0} × {1}, with {2}% of the weight.').replace('{0}', b.sets).replace('{1}', repsText(b.reps)).replace('{2}', part);
+    return Object.assign({}, a, { sets: (Number(a.sets) || 3) + (Number(b.sets) || 3), note: [String(a.note || '').slice(0, 139 - how.length).trim(), how].filter(Boolean).join(' ') || null });
+  };
+  // keyOf: which exercise of yours an item is
+  const oncePerDay = (items, keyOf = (it) => it.ex) => {
+    const m = new Map();
+    items.forEach((it) => { const k = keyOf(it); m.set(k, m.has(k) ? joinItems(m.get(k), it) : it); });
+    if (m.size === items.length) return items;
+    const out = [...m.values()].map((it) => Object.assign({}, it));
+    normGroups(out);
+    return out;
+  };
   // the session doc of a day when it belongs to that training day (a date can hold another day's workout)
   const ownDoc = (a = S.active) => { const doc = S.sessions[a.sid || a.date]; return doc && (!doc.template || doc.template === a.tpl) ? doc : null; };
   // the exercise cards of a day: the plan, then what was added or logged, in the order chosen for that day
@@ -5554,7 +5573,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const t = S.templates[a.tpl] || { items: [] };
     const doc = ownDoc(a);
     const half = inEasy(a.date);
-    const items = (t.items || []).map((it) => ({ ex: it.ex, sets: Number(it.sets) || 3, reps: it.reps, target: it.target, target_at: it.target_at || null, rest_s: it.rest_s, note: it.note, kind: it.kind || null, group: it.group || null, planned: true })).map((x) => (half && x.kind !== 'warmup' ? Object.assign(x, { sets: Math.max(1, Math.ceil(x.sets / 2)) }) : x));
+    const items = oncePerDay(t.items || []).map((it) => ({ ex: it.ex, sets: Number(it.sets) || 3, reps: it.reps, target: it.target, target_at: it.target_at || null, rest_s: it.rest_s, note: it.note, kind: it.kind || null, group: it.group || null, planned: true })).map((x) => (half && x.kind !== 'warmup' ? Object.assign(x, { sets: Math.max(1, Math.ceil(x.sets / 2)) }) : x));
     const seen = new Set(items.map((i) => i.ex));
     const added = doc && doc.added ? Object.keys(doc.added).filter((k) => doc.added[k]) : [];
     added.forEach((ex) => {
@@ -7736,9 +7755,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const resolveExercise = (r) => (r.id.indexOf('ex:') === 0 ? Promise.resolve(r.id.slice(3)) : ensureExercise(r));
   // how a library exercise is counted when it is first created: by weight, also on machines and cables
   const libUnit = (lib) => { const eq = lib.equipment.toLowerCase(); return lib.unit ? lib.unit : /assisted dip/.test(eq) ? 'assist' : /bodyweight|^bar$/.test(eq) ? 'bw' : 'kg'; };
+  // the exercise of yours that stands for a library one; null when you do not have it yet
+  const ownOf = (lib) => (Object.entries(S.exercises).find(([, e]) => e.library_id === lib.id || nameKey(e.name) === nameKey(lib.name)) || [null])[0];
   const ensureExercise = (lib) => {
-    const found = Object.entries(S.exercises).find(([, e]) => e.library_id === lib.id || nameKey(e.name) === nameKey(lib.name));
-    if (found) return Promise.resolve(found[0]);
+    const found = ownOf(lib);
+    if (found) return Promise.resolve(found);
     const id = lib.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const unit = libUnit(lib);
     const doc = {
@@ -11308,6 +11329,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     rules.push('Each session (' + ({ short: 'about 45 minutes: 4 or 5 exercises, about 12 to 16 hard sets', medium: 'about 60 minutes: 5 or 6 exercises, about 16 to 20 hard sets', long: 'about 90 minutes: 6 to 8 exercises, about 20 to 26 hard sets' }[len] || 'about 60 minutes: 5 or 6 exercises') + ') in this order: main lift, other compound lifts, isolation, core.');
     rules.push('Reps as a range for every weighted exercise, never one number: the main lift "' + ({ new: '8 to 10', years: '5 to 8' }[p.experience] || '6 to 10') + '" with rest_s 150 to 180, other compound lifts "8 to 12" with rest_s 90 to 120, isolation "10 to 15" ("12 to 20" for calves and side delts) with rest_s 60 to 90, core "10 to 15" or "30 to 45 s". The app adds reps before weight.');
     rules.push('A warm-up exercise (a mobility drill, easy cardio) gets "warmup": true; it is not counted and gets no next weight. A drill they log with a weight and build up (shoulder rehab, for one) is work, not a warm-up. Do not write warm-up sets as working sets: the app adds ramp-up sets itself.');
+    rules.push('Each exercise once per day: put all its sets in one item. A second item for the same exercise is not possible.');
     rules.push('Only use exercise ids from the list, and only equipment they have. Leave out exercises marked hard on shoulders if their notes mention a shoulder.');
     if (W.adjust) rules.push('target: for an exercise that stays, copy its current target as it is; the app moves the weight on from their log. For an exercise new to the plan: about 90% of the recent best set of that lift or a similar one they have done, at the planned reps, or "" when there is none. A load is a weight that exists at their gym: round it to the weight step listed with that exercise in their progress, else to the usual jump (2.5 kg for barbells and cables, 2 kg for dumbbells). Use "" for bodyweight work and for machines with numbered pins.');
     else rules.push('target is the starting load in kg as a plain number in a string ("60"). With history: start each lift at about 90% of the load of its recent best set, at the planned reps, so the first weeks leave 2 to 3 reps in reserve; for a lift they have not done, scale from a similar lift they have done, or leave it "". Without history: never guess loads from age, sex or bodyweight; use "" and make that exercise\'s note a calibration cue such as "First session: find a weight you could lift about 12 times, then do 10". Use "" for bodyweight work and for machines with numbered pins. A load is a weight that exists at their gym: round it to their weight step when they gave one, else to the usual jump (2.5 kg for barbells and cables, 2 kg for dumbbells), and raise a weight by one step at a time.');
@@ -11543,7 +11565,15 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
           ...(it.kind === 'warmup' || it.warmup === true ? { kind: 'warmup' } : {}),
         };
       }),
-    })).map((d) => Object.assign(d, { items: fixItems(d.items) })).filter((d) => d.items.length);
+    })).map((d) => {
+      const mine = (it) => (it.ex.startsWith('ex:') ? it.ex.slice(3) : ownOf(LIB_BY_ID.get(it.ex)) || it.ex);
+      const once = oncePerDay(d.items, mine);
+      if (once !== d.items) once.filter((it) => d.items.filter((x) => mine(x) === mine(it)).length > 1).forEach((it) => {
+        it.sets = Math.min(8, it.sets);
+        notes.unshift(planExName(it.ex) + ' was twice in ' + d.name + '. It is one exercise now, with ' + plural(it.sets, 'set') + '.');
+      });
+      return Object.assign(d, { items: fixItems(once) });
+    }).filter((d) => d.items.length);
     if (!days.length) return null;
     let wd = [...new Set((Array.isArray(p.weekdays) ? p.weekdays : []).map(weekdayOf).filter(Boolean))];
     const chosen = !wd.length; // no usable training days in the answer: the app picks them
