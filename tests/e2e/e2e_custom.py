@@ -247,6 +247,15 @@ with browse() as pw:
         check('a food Claude saved under a long name is changed, not doubled', until(lambda: got() == [('own-albert-heijn-terra-plantaardige-drink', 'own:albert-heijn-terra-plantaardige-drink-have', 47)]), got())
         food_page(page, 'mine')
         check('both are in the list', 'volle melk' in page.inner_text('#fd-own-list').lower() and 'volle yoghurt' in page.inner_text('#fd-own-list').lower(), page.inner_text('#fd-own-list'))
+        # Edit and Delete find it by its key, not by the id of its document
+        CUT = 'yc/myfoods/own-albert-heijn-terra-plantaardige-drink'; row = page.locator('#fd-own-list .gorow', has_text='plantaardige')
+        row.click(); page.click('text=Edit this food'); page.fill('#fd-kcal', '48'); page.click('#fd-add')
+        check('Edit changes it', until(lambda: got() == [(CUT.split('/')[-1], 'own:albert-heijn-terra-plantaardige-drink-have', 48)]), got()); page.click('#fd-cancel')
+        food_page(page, 'mine'); row.click(); page.click('text=Delete this food')
+        check('Delete takes it off the list', until(lambda: (doc(be, CUT) or {}).get('gone') is True and row.count() == 0 and not vis(page, '#fd-form')), (doc(be, CUT), page.inner_text('#fd-own-list')))
+        check('and says so, with Undo', 'Deleted ' + OAT in page.inner_text('#toast-text') and vis(page, '#toast-undo'))
+        page.click('#toast-undo') if vis(page, '#toast-undo') else None
+        check('that puts it back where it was', until(lambda: got() == [(CUT.split('/')[-1], 'own:albert-heijn-terra-plantaardige-drink-have', 48)] and row.count() == 1), got())
     session_ok(pw, be, long_names, 'long names', width=390)
 
     # ---- 3a. a food Claude looked up shows where its numbers came from

@@ -9484,7 +9484,17 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // yc/food/<date> = { date, entries: { id: { name, kcal, p, c, f, at, [src, ref, g, u, est], [items] } } }; targets live in root.nutrition = { kcal, protein, [carbs, fat] }
   // A meal logged by a connected AI is one entry with its foods in items: [{ src, ref, name, g, u, kcal, p, c, f, est }]; est marks a guessed amount.
   const foodRef = (date) => S.rootRef.collection('food').doc(date);
-  const fnum = (v) => { const t = String(v == null ? '' : v).trim().replace(',', '.'); if (!t) return null; const n = Number(t); return Number.isFinite(n) && n >= 0 ? Math.round(n * 10) / 10 : NaN; };
+  // A typed number: "2,5" and "2.5" are the same. Three figures behind a dot, comma or space are thousands, the way big() writes them ("1.200", "1,200", "1 200" and
+  // "1.200,5"): one decimal is all that is kept here, so nobody means a thousandth.
+  const THOUSANDS = /^[1-9]\d{0,2}([.,\s'’])\d{3}(\1\d{3})*((?!\1)[.,]\d+)?$/;
+  const fnum = (v) => {
+    let t = String(v == null ? '' : v).trim();
+    if (!t) return null;
+    const m = THOUSANDS.exec(t);
+    if (m) t = t.slice(0, t.length - (m[3] || '').length).replace(/\D/g, '') + (m[3] || '');
+    const n = Number(t.replace(',', '.'));
+    return Number.isFinite(n) && n >= 0 ? Math.round(n * 10) / 10 : NaN;
+  };
   const big = (n) => Math.round(n).toLocaleString(window.YC_I18N ? window.YC_I18N.current() : 'en-US'); // 1,200 or 1.200, as the language writes it
   // a removed entry can be left empty (null) in the day, and a connected app could store anything: only real entries count
   const entriesOf = (date) => Object.entries(((S.food[date] || {}).entries) || {}).filter(([, e]) => e && typeof e === 'object' && typeof e.name === 'string' && e.name).sort((a, b) => (a[1].at || 0) - (b[1].at || 0));
@@ -9496,7 +9506,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const knownFoods = () => {
     const m = new Map();
     Object.keys(S.food).sort().forEach((d) => entriesOf(d).filter(([, e]) => !e.quick).forEach(([, e]) => { m.delete(e.name.toLowerCase()); m.set(e.name.toLowerCase(), e); }));
-    return [...m.values()].reverse();
+    return [...m.values()].reverse().map(ownNow);
   };
   // A suggested daily intake from age, height, weight, sex, training days, daily life and goal: a starting point, never a verdict.
   // Energy burned at rest by the Mifflin-St Jeor formula, times an activity factor; losing is a mild 15% under that, gaining 8% over.
@@ -9619,7 +9629,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const mealsRef = () => S.rootRef.collection('meals');
   const mealsList = () => Object.entries(S.meals || {})
     .filter(([, m]) => m && typeof m === 'object' && !m.gone && typeof m.name === 'string' && m.name && Array.isArray(m.items) && m.items.some(goodItem))
-    .map(([id, m]) => { const items = m.items.filter(goodItem); const t = sumItems(items); return { id, name: m.name, items, n: n0(m.n), last: n0(m.last), kcal: Math.round(t.kcal), p: r1(t.p), c: r1(t.c), f: r1(t.f) }; })
+    .map(([id, m]) => { const items = m.items.filter(goodItem).map(ownNow); const t = sumItems(items); return { id, name: m.name, items, n: n0(m.n), last: n0(m.last), kcal: Math.round(t.kcal), p: r1(t.p), c: r1(t.c), f: r1(t.f) }; })
     .sort((a, b) => b.last - a.last || b.n - a.n || a.name.localeCompare(b.name)); // the one you used or saved last is on top
   // one food becomes a normal entry the app can reopen; several become one entry with the foods inside
   const mealEntry = (m) => {
@@ -9695,11 +9705,29 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const paintMeals = () => { // they are on the pages Add food and My foods and meals
   };
+  // Tapping a button closes the amount you are typing in, and that draws its list again. Between the press and the release this would take the button from
+  // under the finger and the tap would do nothing: while a tap is going on the drawing waits. (A phone sends these mouse events with a tap too.)
+  let tapping = false;
+  let tapEnd = 0;
+  const tapWait = new Set();
+  const tapOver = (ms) => { clearTimeout(tapEnd); tapEnd = setTimeout(() => { tapping = false; const fns = [...tapWait]; tapWait.clear(); fns.forEach((fn) => fn()); }, ms); };
+  document.addEventListener('mousedown', () => { tapping = true; tapOver(2000); }, true); // at most this long: the release can be outside the window
+  document.addEventListener('click', () => { tapping = false; }, true); // it reached its button: what that draws does not wait
+  document.addEventListener('mouseup', () => tapOver(0), true); // the click comes first
+  const afterTap = (fn) => { if (tapping) tapWait.add(fn); else setTimeout(fn, 0); };
+  // Takes away what is in a list to draw it again, except the part with an amount that is being typed: that part stays, so the field keeps its focus and its text.
+  const clearAround = (box) => {
+    const a = document.activeElement;
+    const typing = a && a.matches('.fd-amt-in:not([data-done])') && box.contains(a);
+    [...box.children].forEach((c) => { if (!typing || !c.contains(a)) c.remove(); });
+    return box.firstElementChild;
+  };
   // the amount of a food in an entry: tap it, type another, press enter. A food from the tables gets its numbers worked out again.
   const amountEl = (g, u, est, label, onSet, redraw = paintFoodList) => {
-    const b = h('button', 'fd-amt', (est ? '~' : '') + num(g) + ' ' + u);
+    const b = h('button', 'fd-amt');
     b.type = 'button';
-    b.setAttribute('aria-label', 'Change the amount of ' + label + ': ' + num(g) + ' ' + u);
+    const say = () => { b.textContent = (est ? '~' : '') + num(g) + ' ' + u; b.setAttribute('aria-label', 'Change the amount of ' + label + ': ' + num(g) + ' ' + u); };
+    say();
     b.addEventListener('click', () => {
       const inp = h('input', 'fd-amt-in');
       inp.type = 'text';
@@ -9711,11 +9739,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const finish = (save) => {
         if (done) return;
         done = true;
+        inp.dataset.done = '1'; // enter leaves it in focus, but nobody types in it any more
         const v = fnum(inp.value);
-        if (save && v > 0 && v <= 5000) { if (v !== g) onSet(v); else redraw(); } else {
-          if (save) showToast('Enter an amount above 0, up to 5000.', null);
-          redraw();
-        }
+        const ok = v > 0 && v <= 5000;
+        if (save && !ok) showToast('Enter an amount above 0, up to 5000.', null);
+        const set = save && ok && v !== g;
+        if (set) { g = v; est = false; say(); onSet(v); } // saved at once, so the button that is being tapped already works with it
+        afterTap(() => { inp.replaceWith(b); if (!set) redraw(); });
       };
       inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); finish(true); } if (ev.key === 'Escape') finish(false); });
       inp.addEventListener('blur', () => finish(true));
@@ -9725,12 +9755,36 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     });
     return b;
   };
+  // The food an entry came from. Numbers the person changed on it (the package says something else than the table) stay theirs: they take the place of the table's,
+  // per 100, so they follow when the amount changes. One of your own foods is corrected on the food itself, so there the food's numbers count.
+  const foodOf = (it, tables) => {
+    const hit = foodByKey(it.src, it.ref, tables);
+    if (!hit || it.src === 'own' || !isN(it.g) || !(it.g > 0)) return hit;
+    const k = it.g / 100;
+    const theirs = {};
+    [['kcal', 0.51], ['p', 0.06], ['c', 0.06], ['f', 0.06]].forEach(([n, round]) => { if (isN(it[n]) && Math.abs(it[n] - n0(hit[n]) * k) > round) theirs[n] = it[n] / k; }); // more than rounding
+    return Object.keys(theirs).length ? Object.assign({}, hit, theirs) : hit;
+  };
   // what g grams of a food hold: from the tables, or scaled from the numbers it has when the tables are not there
   const amountOf = (it, g, tables) => {
-    const hit = foodByKey(it.src, it.ref, tables);
+    const hit = foodOf(it, tables);
     if (hit) { const k = g / 100; return { kcal: Math.round(hit.kcal * k), p: r1((hit.p || 0) * k), c: r1((hit.c || 0) * k), f: r1((hit.f || 0) * k) }; }
     const k = g / it.g;
     return { kcal: Math.round(n0(it.kcal) * k), p: r1(n0(it.p) * k), c: r1(n0(it.c) * k), f: r1(n0(it.f) * k) };
+  };
+  // An entry or a food of a meal that is added again: one of your own foods goes in as it is now, so a number you corrected on it is right from then on.
+  // What is logged already keeps its numbers.
+  const ownNow = (e) => {
+    if (Array.isArray(e.items) && e.items.length) {
+      const items = e.items.map((i) => (goodItem(i) ? ownNow(i) : i));
+      if (items.every((i, k) => i === e.items[k])) return e;
+      const t = sumItems(items.filter(goodItem));
+      return Object.assign({}, e, { items, kcal: Math.round(t.kcal), p: r1(t.p), c: r1(t.c), f: r1(t.f) });
+    }
+    const it = e.src === 'own' && isN(e.g) && e.g > 0 ? foodByKey('own', e.ref) : null;
+    if (!it) return e;
+    const now = Object.assign(amountOf(e, e.g), { u: it.u });
+    return Object.keys(now).every((k) => now[k] === e[k]) ? e : Object.assign({}, e, now);
   };
   const changeAmount = async (date, id, idx, g) => {
     let tables = null;
@@ -9768,7 +9822,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const base = Date.now();
     const add = {};
     src.forEach(([, e], i) => {
-      const c = clone(e);
+      const c = clone(ownNow(e));
       delete c.via;
       c.at = base + i;
       add['e' + (base + i).toString(36) + Math.random().toString(36).slice(2, 5)] = c;
@@ -9846,22 +9900,28 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     paintLeft(box, t, tg);
   };
   const paintFoodList = () => {
+    if (tapping) { tapWait.add(paintFoodList); return; }
     const box = $('#fd-list');
-    box.replaceChildren();
-    const list = entriesOf(S.fday);
+    const date = S.fday;
+    const list = entriesOf(date);
+    let held = clearAround(box); // the row with the amount that is being typed
+    if (held && !list.some(([id]) => id === held.dataset.id)) { held.remove(); held = null; }
+    const put = (r) => (held ? held.before(r) : box.append(r));
     $('#fd-count').textContent = list.length ? String(list.length) : '';
     if (!list.length) { box.append(h('p', 'note', 'Nothing logged ' + (S.fday === today() ? 'today' : 'on this day') + ' yet.')); return; }
     list.forEach(([id, e]) => {
+      if (held && held.dataset.id === id) { held = null; return; } // the rest comes after it
       if (e.quick) { // a one-tap entry from an earlier version: it holds no numbers, and can only be removed now
         const q = h('div', 'fd-row fd-quickrow');
         const when = new Date(isN(e.at) ? e.at : Date.now());
         const nm = h('span', 'fd-row-name');
         nm.append('Ate something', ' · ' + clock(when));
         q.append(nm, cross('Remove this entry', () => removeFood(id)));
-        box.append(q);
+        put(q);
         return;
       }
       const row = h('div', 'fd-row');
+      row.dataset.id = id;
       const x = cross('Remove ' + e.name, () => removeFood(id));
       const cal = showCal();
       const nameEl = h('span', 'fd-row-name');
@@ -9869,7 +9929,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const under = h('span', 'fd-row-mac'); // the amount, carbs and fat; protein has its own place
       if (isN(e.g) && e.g > 0) {
         // a food from the tables has its amount changed in place; the numbers follow
-        under.append(e.src && e.ref != null ? amountEl(e.g, e.u === 'ml' ? 'ml' : 'g', !!e.est, e.name, (g) => changeAmount(S.fday, id, null, g)) : (e.est ? '~' : '') + num(e.g) + ' ' + (e.u === 'ml' ? 'ml' : 'g'));
+        under.append(e.src && e.ref != null ? amountEl(e.g, e.u === 'ml' ? 'ml' : 'g', !!e.est, e.name, (g) => changeAmount(date, id, null, g)) : (e.est ? '~' : '') + num(e.g) + ' ' + (e.u === 'ml' ? 'ml' : 'g'));
       }
       row.append(nameEl, h('span', 'fd-row-kcal', cal && isN(e.kcal) ? big(e.kcal) + ' kcal' : ''), x);
       const rest = [isN(e.c) ? 'C ' + num(e.c) + ' g' : '', isN(e.f) ? 'F ' + num(e.f) + ' g' : ''].filter(Boolean).join(' · ');
@@ -9888,14 +9948,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
           const li = h('li');
           const u = i.u === 'ml' ? 'ml' : 'g';
           li.append(i.name);
-          if (isN(i.g)) { li.append(' · '); li.append(i.src && i.ref != null ? amountEl(i.g, u, !!i.est, i.name, (g) => changeAmount(S.fday, id, idx, g)) : (i.est ? '~' : '') + num(i.g) + ' ' + u); }
+          if (isN(i.g)) { li.append(' · '); li.append(i.src && i.ref != null ? amountEl(i.g, u, !!i.est, i.name, (g) => changeAmount(date, id, idx, g)) : (i.est ? '~' : '') + num(i.g) + ' ' + u); }
           if (isN(i.p)) li.append(' · ', 'P ' + num(i.p) + ' g');
           ul.append(li);
         });
         det.append(h('summary', '', 'What is in it'), ul, saveMealUi(e));
         row.append(det);
       }
-      box.append(row);
+      put(row);
     });
   };
   // ---- food search: NEVO (Dutch) and USDA (international) tables, loaded the first time someone searches
@@ -10019,7 +10079,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (extra) row.append(h('span', 'fd-mini', extra));
     return row;
   };
-  const per100 = (it) => 'per 100 ' + it.u + ': ' + (showCal() ? it.kcal + ' kcal · ' : '') + 'P ' + num(it.p || 0) + ' g · C ' + num(it.c || 0) + ' g · F ' + num(it.f || 0) + ' g';
+  const per100 = (it) => 'per 100 ' + it.u + ': ' + (showCal() ? num(r1(it.kcal)) + ' kcal · ' : '') + 'P ' + num(r1(it.p || 0)) + ' g · C ' + num(r1(it.c || 0)) + ' g · F ' + num(r1(it.f || 0)) + ' g';
   const closeHits = () => { $('#fd-often').hidden = false; $('#fd-hits').hidden = true; $('#fd-name').setAttribute('aria-expanded', 'false'); };
   // the numbers that will be added, in one line, from whatever is in the fields
   const paintResult = () => {
@@ -10070,7 +10130,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const closeCard = () => { hideCard();  };
   $('#fd-cancel').addEventListener('click', () => { closeCard(); if (S.fsub === 'mine') return; FD.quiet = true; $('#fd-name').focus(); FD.quiet = false; }); // focus without the recents list: it would move the page under the next tap
   $('#fd-adjust').addEventListener('click', () => { const open = $('#fd-nums').hidden; $('#fd-nums').hidden = !open; $('#fd-adjust').setAttribute('aria-expanded', String(open)); });
-  ['#fd-kcal', '#fd-p', '#fd-c', '#fd-f'].forEach((sel) => $(sel).addEventListener('input', () => { paintResult(); FD.rough = false; $$('#fd-rough .fd-chip').forEach((c) => c.setAttribute('aria-pressed', 'false')); }));
+  [['#fd-kcal', 'kcal'], ['#fd-p', 'p'], ['#fd-c', 'c'], ['#fd-f', 'f']].forEach(([sel, n]) => $(sel).addEventListener('input', () => {
+    // a number you type over the table's is yours: it follows when you change the amount after it
+    const g = FD.mode === 'db' && FD.pick ? fnum($('#fd-g').value) : null;
+    const v = fnum($(sel).value);
+    if (g > 0 && !Number.isNaN(v)) { FD.pick.was = FD.pick.was || FD.pick.it; FD.pick.it = Object.assign({}, FD.pick.it, { [n]: v == null ? FD.pick.was[n] : (v * 100) / g }); }
+    paintResult(); FD.rough = false; $$('#fd-rough .fd-chip').forEach((c) => c.setAttribute('aria-pressed', 'false')); }));
   // a rough guess: three sizes with a typical amount of protein, marked with a ~ afterwards
   $$('#fd-rough .fd-chip').forEach((c) => c.addEventListener('click', () => { $('#fd-p').value = c.dataset.p; paintResult(); FD.rough = true; $$('#fd-rough .fd-chip').forEach((o) => o.setAttribute('aria-pressed', String(o === c))); }));
   // ---- your own foods: numbers per 100 g or 100 ml, kept for next time
@@ -10130,14 +10195,18 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     S.myfoods[id] = doc;
     S.rootRef.collection('myfoods').doc(id).set(doc).catch(() => showToast('Food not saved. Check your connection.', null));
     FD.customRef = null;
+    FD.often = null; // the rows of Add food say what a food holds
+    if (FD.meal) FD.meal.items = FD.meal.items.map(ownNow); // and so does a meal that is being put together
     pickFood({ it: ownItemOf(doc), label: name, full: name }); // straight on to how much you had
     $('#fd-card-title').append(h('span', 'note', old ? 'Updated. How much?' : 'Saved. How much?'));
     showToast((old ? 'Updated ' : 'Saved ') + name + '. It shows first in search.', null);
   };
   const forgetOwn = (it) => {
-    const id = 'own-' + it.ref;
+    // its document can have another id than its key (Claude cut the id shorter for a while), and there can be two with one key: then it is the one you opened
+    const ids = Object.keys(S.myfoods || {}).filter((k) => ownOk(S.myfoods[k], it.ref));
+    const id = ids.find((k) => { const x = ownItemOf(S.myfoods[k]); return ['name', 'u', 'kcal', 'p', 'c', 'f'].every((n) => x[n] === it[n]); }) || ids[0];
+    if (!id) return;
     const doc = S.myfoods[id];
-    if (!doc) return;
     S.myfoods[id] = { gone: true };
     S.rootRef.collection('myfoods').doc(id).set({ gone: true }).catch(() => showToast('Not saved. Check your connection.', null));
     if (!$('#fd-form').hidden) closeCard();
@@ -10305,14 +10374,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const { official, pcs, slm, sz, start: planStart } = portionPlan(it);
     const mineP = myFoodPortions(it);
     const start = mineP.length ? mineP[0][1] : planStart;
-    const inp = edInput('fd-g', String(grams || start));
+    const inp = edInput('fd-g', num(grams || start));
     inp.inputMode = 'decimal';
     inp.addEventListener('input', fillFromPick);
     row.append(edField('How much (' + it.u + ')', inp));
     const addChip = (label, v, unit, cls) => {
       const b = h('button', 'fd-chip' + (cls ? ' ' + cls : ''), label + ' · ' + unit);
       b.type = 'button';
-      b.addEventListener('click', () => { inp.value = String(v); fillFromPick(); markChip(row, b); });
+      b.addEventListener('click', () => { inp.value = num(v); fillFromPick(); markChip(row, b); });
       row.append(b);
     };
     mineP.forEach(([l, v]) => addChip(l, v, num(v) + ' ' + it.u, 'mine'));
@@ -10423,7 +10492,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // a food you logged before: one from the tables opens again by amount, starting at what you had last time; another one with the numbers it had
   const openKnown = async (e) => {
     if (e.src && !FDB) { try { await loadFoodDb(); } catch (err) { /* offline: the numbers of last time, then */ } }
-    const it = e.src && foodByKey(e.src, e.ref);
+    const it = e.src && foodOf(e);
     if (it) { pickFood({ it, label: e.name, full: e.name }, e.g); return; }
     openCard('mine', e.name, h('span', 'note', 'The same as last time'));
     FD.mineName = e.name;
@@ -10518,7 +10587,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const name = (FD.mode === 'new' ? $('#fd-own-name').value : FD.mode === 'mine' ? FD.mineName : FD.pick ? FD.pick.label : '').trim();
     const vals = { kcal: fnum($('#fd-kcal').value), p: fnum($('#fd-p').value), c: fnum($('#fd-c').value), f: fnum($('#fd-f').value) };
     if (!name) { msg.textContent = 'Give it a name.'; $('#fd-own-name').focus(); return; }
-    if (!showCal() && !FD.pick) vals.kcal = null;
+    if (!showCal() && !FD.pick) vals.kcal = FD.mode === 'mine' && isN(FD.mineFrom.kcal) ? FD.mineFrom.kcal : null; // hidden, but known from last time
     if (showCal() && vals.kcal != null && Number.isNaN(vals.kcal)) { msg.textContent = 'Enter calories (kcal) as a number.'; $('#fd-nums').hidden = false; $('#fd-kcal').focus(); return; }
     // a rough entry is fine: calories or protein, either one
     if (showCal() && vals.kcal == null && (vals.p == null || Number.isNaN(vals.p))) { msg.textContent = 'Fill in calories (kcal) or protein.'; $('#fd-nums').hidden = false; $('#fd-kcal').focus(); return; }
@@ -10624,7 +10693,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (!it) return null;
       const own = myFoodPortions(it);
       const g = own.length ? own[0][1] : portionPlan(it).start;
-      const e = Object.assign({ name: it.loc || it.disp || d.name, src, ref, g, u: it.u }, amountOf({ src, ref, g, kcal: it.kcal, p: it.p, c: it.c, f: it.f }, g));
+      const e = Object.assign({ name: it.loc || it.disp || d.name, src, ref, g, u: it.u }, amountOf({ src, ref, g }, g));
       n.set(e.name.toLowerCase(), n0(d.n));
       return e;
     }).filter(Boolean);
@@ -10689,10 +10758,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const paintMeal = () => {
     const box = $('#fd-meal');
     if (S.fsub !== 'meal') { box.replaceChildren(); return; }
-    if (box.contains(document.activeElement) && document.activeElement.id === 'fd-meal-name' && box.dataset.n === String(FD.meal.items.length)) return; // someone is typing the name
+    if (box.contains(document.activeElement) && document.activeElement.id === 'fd-meal-name' && box.dataset.n === String(FD.meal.items.length)) { FD.mealLate = true; return; } // someone is typing the name: the rest is drawn after it
+    if (tapping) { tapWait.add(paintMeal); return; }
+    FD.mealLate = false;
     const m = FD.meal;
     box.dataset.n = String(m.items.length);
-    box.replaceChildren();
+    const kept = clearAround(box); // the list, with the amount that is being typed
+    const above = (e) => (kept ? kept.before(e) : box.append(e));
     const inp = edInput('fd-meal-name', m.name);
     inp.className = 'tf';
     inp.maxLength = 60;
@@ -10700,7 +10772,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const named = () => { const v = inp.value.trim().slice(0, 60); if (v || !m.id) m.name = v; };
     inp.addEventListener('input', () => { if (!m.id) named(); });
     inp.addEventListener('change', () => { named(); inp.value = m.name; storeMeal(); });
-    box.append(edField('Name', inp));
+    inp.addEventListener('blur', () => { if (FD.mealLate) afterTap(paintMeal); });
+    above(edField('Name', inp));
     if (m.items.length) {
       const t = sumItems(m.items);
       const figs = h('div', 'figs');
@@ -10708,27 +10781,33 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       fig(big(t.p), 'g protein');
       if (showCal()) fig(big(t.kcal), 'kcal');
       fig(String(m.items.length), m.items.length === 1 ? 'food' : 'foods');
-      box.append(figs);
+      above(figs);
     }
-    const list = h('div', 'fd-list');
+    const list = kept || h('div', 'fd-list');
+    let held = kept && clearAround(kept);
     m.items.forEach((i, k) => {
+      if (held && held.dataset.k === String(k)) { held = null; return; }
       const r = h('div', 'fd-row');
+      r.dataset.k = k;
       const nm = h('span', 'fd-row-name', i.name);
       const u = i.u === 'ml' ? 'ml' : 'g';
       const sub = h('span', 'fd-row-mac');
       sub.append(i.src ? amountEl(i.g, u, !!i.est, i.name, async (g) => {
         let tables = null;
         try { tables = await loadFoodDb(); } catch (err) { tables = null; } // offline: the stored numbers are scaled instead
-        m.items = m.items.map((x) => { if (x !== i) return x; const n = Object.assign({}, x, amountOf(x, g, tables), { g }); delete n.est; return n; });
+        const n = Object.assign({}, i, amountOf(i, g, tables), { g });
+        delete n.est;
+        m.items = m.items.map((x) => (x === i ? n : x));
+        i = n; // this row can stay on the page: its next change is about the food as it is now
         storeMeal();
         renderFood();
       }, paintMeal) : num(i.g) + ' ' + u);
       r.append(nm, h('span', 'fd-row-p', num(r1(n0(i.p))) + ' g'), h('span', 'fd-row-kcal', showCal() ? big(n0(i.kcal)) + ' kcal' : ''));
       if (!m.id || m.items.length > 1) r.append(cross('Remove ' + i.name, () => { m.items = m.items.filter((x) => x !== i); storeMeal(); renderFood(); showToast('Removed ' + i.name + '.', () => { m.items.splice(k, 0, i); storeMeal(); renderFood(); }); }));
       r.append(sub);
-      list.append(r);
+      if (held) held.before(r); else list.append(r);
     });
-    box.append(list);
+    if (!kept) box.append(list);
     const more = btn('skew' + (m.items.length ? '' : ' pop'), 'Add a food');
     more.id = 'fd-meal-add';
     more.addEventListener('click', () => openFood('madd'));
@@ -10850,7 +10929,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const from = [S.frange ? addDays(today(), -S.frange + 1) : '', logged[0] || today()].sort()[1];
     const inRange = logged.filter((d) => d >= from);
     const cal = showCal();
-    const days = inRange.map((d) => Object.assign({ date: d }, dayTotals(d))).filter((d) => (cal ? d.k : d.m));
+    // a day can have calories, protein, or both: every average and chart takes the days that have its number
+    const sums = inRange.map((d) => Object.assign({ date: d }, dayTotals(d)));
+    const kDays = cal ? sums.filter((d) => d.k) : [];
+    const pDays = sums.filter((d) => d.m);
     const box = $('#fd-chart');
     const sum = $('#fd-sum');
     box.replaceChildren();
@@ -10859,7 +10941,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     $('#fd-chart-note').textContent = '';
     // with nothing to chart, only a note stays: no blank chart-sized region, and the period control only while a longer period could help
     const take = $('#fd-take');
-    const empty = !days.length;
+    const empty = !kDays.length && !pDays.length;
     [$('#fd-sum'), $('#fd-metric'), $('#fd-chart-note'), box].forEach((e) => { e.hidden = empty; });
     $('#fd-range').hidden = empty && !logged.length;
     take.hidden = !empty;
@@ -10867,20 +10949,21 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (empty) return;
     const tg = targets();
     const span = Math.round(dayNum(today()) - dayNum(from)) + 1;
-    const avg = (k) => d3.mean(days, (d) => d[k]);
+    const avg = (ds, k) => d3.mean(ds, (d) => d[k]);
     const stat = (value, label, of) => { const w = h('span', 'p-st'); const b = h('b', '', String(value)); if (of) b.append(h('small', '', of)); w.append(b, h('span', '', label)); sum.append(w); };
-    if (cal) stat(big(avg('kcal')), 'kcal a day');
-    stat(big(avg('p')), 'g protein a day');
-    if (!cal) stat(big(avg('c')), 'g carbs a day');
+    if (kDays.length) stat(big(avg(kDays, 'kcal')), 'kcal a day');
+    if (pDays.length) stat(big(avg(pDays, 'p')), 'g protein a day');
+    if (!cal) stat(big(avg(pDays, 'c')), 'g carbs a day');
     stat(inRange.length, 'days logged', ' of ' + (S.frange || span)); // "1 of 30 days logged": the whole period, not the days since the first entry
-    if (cal && tg.kcal) stat(days.filter((d) => Math.abs(d.kcal - tg.kcal) <= tg.kcal * 0.1).length, 'days within 10% of target');
-    else if (!cal && tg.protein) stat(days.filter((d) => d.p >= tg.protein * 0.9).length, 'days at your protein target');
+    if (kDays.length && tg.kcal) stat(kDays.filter((d) => Math.abs(d.kcal - tg.kcal) <= tg.kcal * 0.1).length, 'days within 10% of target');
+    else if (!cal && tg.protein) stat(pDays.filter((d) => d.p >= tg.protein * 0.9).length, 'days at your protein target');
     // one or two days make a lone bar and no trend: the chart waits for the third logged day
-    const chartOn = days.length >= 3;
+    const charts = [['kcal', 'Calories', kDays], ['p', 'Protein', pDays]].filter(([, , ds]) => ds.length >= 3);
+    const chartOn = charts.length > 0;
     [$('#fd-metric'), $('#fd-chart-note'), box].forEach((e) => { e.hidden = !chartOn; });
     if (!chartOn) return;
-    const key = cal && S.fmetric !== 'p' ? 'kcal' : 'p';
-    if (cal) $('#fd-metric').append(radioTabs('Chart', [['kcal', 'Calories'], ['p', 'Protein']], key, (k) => { S.fmetric = k; paintFoodTrend(); }));
+    const [key, , days] = charts.find(([k]) => k === S.fmetric) || charts[0];
+    if (cal) $('#fd-metric').append(charts.length > 1 ? radioTabs('Chart', charts, key, (k) => { S.fmetric = k; paintFoodTrend(); }) : h('h2', 'lab', charts[0][1])); // one chart: nothing to choose, only its name
     const tgt = key === 'kcal' ? tg.kcal : tg.protein;
     const unit = key === 'kcal' ? ' kcal' : ' g protein';
     // bins: every day up to about 3 months, weeks (average of the days you logged) beyond
@@ -11009,9 +11092,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       out.push('- ' + all.sessions + ' logged sessions in ' + all.weeks + ' weeks since ' + dm(all.first) + ', about ' + all.perWeek + ' a week.');
       out.push('- ' + all.sets + ' working sets across ' + all.exercises + ' exercises; ' + all.repeated + ' were repeated in more than one session.', '');
     }
-    const fdays = Object.keys(S.food).filter((d) => d >= addDays(today(), -27) && d <= today() && dayTotals(d).k).map(dayTotals);
+    const fdays = Object.keys(S.food).filter((d) => d >= addDays(today(), -27) && d <= today()).map(dayTotals).filter((d) => d.k || d.m);
+    const md = fdays.filter((d) => d.m); // the days with protein, carbs or fat; a day can have calories only, and the other way round
     if (!showCal()) {
-      const md = Object.keys(S.food).filter((d) => d >= addDays(today(), -27) && d <= today() && dayTotals(d).m).map(dayTotals);
       if (md.length) {
         const av = (k) => Math.round(d3.mean(md, (d) => d[k]));
         out.push('## Nutrition, past 4 weeks', '', '- Logged protein, carbs and fat on ' + md.length + ' of 28 days. Average per logged day: ' + av('p') + ' g protein, ' + av('c') + ' g carbs, ' + av('f') + ' g fat.' + (targets().protein ? ' Protein target ' + targets().protein + ' g a day.' : ''), '- The lifter does not track calories. Do not ask for calorie numbers unless they bring it up.', '');
@@ -11019,9 +11102,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     }
     else if (fdays.length) {
       const tg = targets();
-      const av = (k) => Math.round(d3.mean(fdays, (d) => d[k]));
+      const kd = fdays.filter((d) => d.k);
+      const av = (ds, k) => Math.round(d3.mean(ds, (d) => d[k]));
+      const on = (ds) => (ds.length < fdays.length ? ' (on the ' + plural(ds.length, 'day') + ' with a number for it)' : '');
       out.push('## Nutrition, past 4 weeks', '');
-      out.push('- Logged ' + fdays.length + ' of 28 days. Average per logged day: ' + av('kcal') + ' kcal, ' + av('p') + ' g protein, ' + av('c') + ' g carbs, ' + av('f') + ' g fat. Days are only as complete as the lifter logged them.');
+      out.push('- Logged ' + fdays.length + ' of 28 days. Average per logged day: ' + [kd.length && av(kd, 'kcal') + ' kcal' + on(kd), md.length && av(md, 'p') + ' g protein, ' + av(md, 'c') + ' g carbs, ' + av(md, 'f') + ' g fat' + on(md)].filter(Boolean).join(', ') + '. Days are only as complete as the lifter logged them.');
       if (tg.kcal || tg.protein) out.push('- Targets: ' + [tg.kcal ? tg.kcal + ' kcal' : '', tg.protein ? tg.protein + ' g protein' : ''].filter(Boolean).join(', ') + ' a day.');
       out.push('');
     }
