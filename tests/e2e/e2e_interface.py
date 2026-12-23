@@ -100,4 +100,40 @@ with browse() as pw:
         for s, want in (('Main Upper chest · Also Front delts, triceps', 'Hoofdspier Bovenborst · Ook Voorste deltaspieren, triceps'), ('This backup adds: 1 workout, 1 note, 9 settings.', 'Deze back-up voegt toe: 1 training, 1 notitie, 9 instellingen.'), ('Curl is out of Push day.', 'Curl staat niet meer in Push day.'), ('Next: Legs, Nordic thing', None)):
             got = says(s); check('in Dutch: ' + s, got == want if want else 'Nordic thing' in got, got)
     session_ok(pw, seed(), dutch, 'dutch', width=390, clock=WED, lang='nl')
+
+    # ---- the keyboard: a superset, and Tab stays inside a question and the page after a workout
+    be = seed(); seed_exercise(be, 'row', 'Row', 'Back')
+    seed_template(be, 'push', 'Push day', [item('bench', 1, 2, group='a'), item('row', 2, 2, group='a')], weekday='Mon')
+    def keys(page):
+        focus = lambda: page.evaluate("(() => { const e = document.activeElement, x = e.closest('.ydlg, .fin, .ex'); return [e.className, x ? x.className : '', x && x.querySelector('.ex-name') ? x.querySelector('.ex-name').textContent : '']; })()")
+        page.click('#btn-start'); page.wait_for_selector('.set.now'); page.fill('#f-bench_1-load', '60'); page.locator('.set.now .set-tick:visible').focus(); page.keyboard.press('Enter')
+        check('after the first of a superset the keyboard is on the second', until(lambda: 'set-tick' in focus()[0] and 'Row' in focus()[2]), focus())
+        page.click('#sb-more'); page.click('#m-finish'); page.wait_for_selector('.ydlg')
+        seen = []
+        for _ in range(5): seen.append(focus()[1]); page.keyboard.press('Tab')
+        check('Tab stays in the question', all('ydlg' in x for x in seen), seen)
+        page.click('#finish-go'); page.wait_for_selector('.fin'); page.locator('#fin-done').focus(); seen = []
+        for _ in range(12): page.keyboard.press('Tab'); seen.append(focus()[1])
+        check('and on the page after the workout', all('fin' in x for x in seen), seen)
+    session_ok(pw, be, keys, 'keyboard', width=390, clock=WED)
+
+    # ---- a rest after a reload, a deleted workout brought back, a custom workout on another day
+    be = seed()
+    def small(page):
+        page.click('#btn-start'); page.wait_for_selector('.set.now'); page.fill('#f-bench_1-load', '60'); tick(page, 'bench_1'); page.wait_for_selector('#restbar:not([hidden])')
+        until(lambda: stored_set(be, 'bench_1', '2026-12-23')); page.reload(); page.wait_for_selector('#restbar:not([hidden])')
+        if page.is_visible('#btn-continue'): page.click('#btn-continue')
+        show_all(page) if not page.is_visible('#s-bench_1') else None; tick(page, 'bench_1')
+        check('after a reload too, unticking the set ends its rest', until(lambda: page.is_hidden('#restbar')))
+        tick(page, 'bench_1'); page.click('#sb-more'); page.click('#m-delete'); page.click('#delete-day-go'); page.click('#toast-undo')
+        check('Undo of deleting a workout that is going on: it can be continued', until(lambda: page.is_visible('#btn-continue')), page.inner_text('#v-train')[:200])
+    session_ok(pw, be, small, 'rest and undo', width=390, clock=WED)
+    be = seed()
+    def custom(page):
+        page.click('#btn-swap'); page.click('#swap-custom'); page.fill('#custom-name', 'Evening swim'); page.click('#custom-go'); page.wait_for_selector('#session', state='visible')
+        ids = lambda: sorted(d['path'].split('/')[-1][:10] for d in docs_under(be, 'yc/sessions/') if d['data'].get('label') == 'Evening swim')
+        check('a custom workout is in the log at once', until(lambda: ids() == ['2026-12-23']), ids())
+        page.click('#sb-more'); page.click('#m-date'); page.fill('#sess-date', '2026-12-22'); page.click('#sb-date-go')
+        check('on another date it is there, and not on both', until(lambda: ids() == ['2026-12-22']), ids())
+    session_ok(pw, be, custom, 'custom on another date', width=390, clock=WED)
 done()

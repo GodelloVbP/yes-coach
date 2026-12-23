@@ -3158,6 +3158,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return box;
   };
 
+  // Tab goes round inside a dialog. first: what has the focus when it opens, when that is not a button
+  const keepTab = (box, first) => box.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const f = [...box.querySelectorAll('button, input, select, textarea, a[href]')].filter((el) => !el.disabled && el.getClientRects().length);
+    if (!f.length) return;
+    const at = document.activeElement;
+    if (e.shiftKey && (at === f[0] || (first && at === first))) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && at === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
   // A confirm panel as a modal: Escape or a tap outside keeps things as they are; Yes closes it first. cls adds classes to the backdrop.
   const confirmDialog = (cfg, cls = '') => {
     const wrap = h('div', 'ydlg' + cls);
@@ -3169,6 +3177,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) close(); });
     document.addEventListener('keydown', onKey);
     document.body.append(wrap);
+    keepTab(box);
     box.go.focus();
     return box;
   };
@@ -4265,6 +4274,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     wrap.setAttribute('role', 'dialog');
     wrap.setAttribute('aria-modal', 'true');
     wrap.setAttribute('aria-labelledby', 'fin-h');
+    keepTab(wrap);
     const inn = h('div', 'fin-in');
     // most sets left undone: say how many were done instead of a plain celebration
     // (the one rule, in schedhist.js, which Progress also reads: no second copy of it here)
@@ -5147,12 +5157,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     wrap.append(box);
     wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) { e.preventDefault(); closeSheet(); } });
     wrap.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { e.stopPropagation(); closeSheet(); return; }
-      if (e.key !== 'Tab') return;
-      const f = [...box.querySelectorAll('button, input, select, textarea, a[href]')].filter((el) => !el.disabled && el.getClientRects().length);
-      if (!f.length) return;
-      if (e.shiftKey && (document.activeElement === f[0] || document.activeElement === hd)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      if (e.key === 'Escape') { e.stopPropagation(); closeSheet(); }
     });
+    keepTab(box, hd);
     document.documentElement.classList.add('has-sheet');
     document.body.append(wrap);
     hd.focus({ preventScroll: true });
@@ -5556,14 +5563,20 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // Its notes go with it. (Notes of a second workout on one day were once kept under the date alone, so with another workout that day those stay.)
   const notesOf = (sid) => (Object.entries(S.sessions).some(([k, x]) => k !== sid && dateOf(k) === sid && hasDone(x)) ? [] : Object.keys(S.notes).filter((id) => id.startsWith(sid + '_')));
   const noteGoes = (box, sid) => { if (notesOf(sid).some((id) => (S.notes[id] || {}).text)) box.insertBefore(h('p', 'note', 'Its note goes too.'), box.lastChild); };
+  // nothing still on its way may bring a deleted workout back (see run)
+  const stopWrites = (sid) => { const q = Q[sid]; if (q) { q.patch = {}; q.keys = new Set(); q.error = null; q.cut = q.running; } return q; };
+  const wroteAll = async (sid, q) => {
+    for (let i = 0; i < 30 && Q[sid] && Q[sid].running; i += 1) await new Promise((r) => setTimeout(r, 100)); // a write already in flight lands first
+    if (q && q.running) q.cut = 'late';
+  };
   const deleteSession = async (sid, tpl) => {
     const doc = S.sessions[sid] ? clone(S.sessions[sid]) : null;
+    const going = S.active && SID() === sid && isRunning() ? S.active : null;
     const t = S.templates[tpl];
     const dropTpl = !!(t && t.adhoc) && !Object.entries(S.sessions).some(([k, x]) => k !== sid && x.template === tpl); // a custom workout's hidden day goes with it
     const tplDoc = dropTpl ? clone(t) : null;
     const name = (t && t.name) || (doc && doc.label) || 'The day';
-    const q = Q[sid];
-    if (q) { q.patch = {}; q.keys = new Set(); q.error = null; q.cut = q.running; } // nothing still on its way may bring the day back (see run)
+    const q = stopWrites(sid);
     const ds = S.drafts[sid] ? clone(S.drafts[sid]) : null;
     if (S.active && SID() === sid) Object.keys(noteTimers).forEach((k) => { clearTimeout(noteTimers[k]); noteTimers[k] = null; });
     const notes = notesOf(sid).map((id) => [id, clone(S.notes[id])]);
@@ -5579,14 +5592,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     hideToast();
     if (S.view !== 'train') setView('train'); else { renderTrain(); }
     window.scrollTo({ top: 0 });
-    for (let i = 0; i < 30 && Q[sid] && Q[sid].running; i += 1) await new Promise((r) => setTimeout(r, 100)); // a write already in flight lands first
-    if (q && q.running) q.cut = 'late';
+    await wroteAll(sid, q);
     const restore = async () => {
       if (q) q.cut = false;
       if (tplDoc) { S.templates[tpl] = tplDoc; await S.rootRef.collection('templates').doc(tpl).set(tplDoc); }
       if (doc) { S.sessions[sid] = doc; await sessRef(sid).set(doc); S.onServer.add(sid); }
       if (ds) { S.drafts[sid] = ds; saveDrafts(); }
       for (const [id, n] of notes) { S.notes[id] = n; await noteRef(id).set(n); }
+      if (going && !S.active) { S.active = going; S.away = true; local.set('yc-active', going); } // it goes on where it was
       renderTrain();
     };
     try {
@@ -7274,6 +7287,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const tag = row && row.querySelector('.pr');
       if (tag) { [tag, row].forEach((el, i) => { const c = i ? 'pr-hit' : 'slam'; el.classList.remove(c); void el.offsetWidth; el.classList.add(c); }); }
     }
+    const mate = refs.item.group && R && focusOn() && R.cur !== refs.item.ex ? R.items[R.cur] : null;
+    const next = mate && mate.el ? mate.el.querySelector('.set.now .set-tick') : null;
+    if (next) next.focus({ preventScroll: true }); // on to the partner of the superset: the keyboard too
   };
 
   // keep the screen responsive before the server confirms
@@ -7737,7 +7753,17 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const v = $('#sess-date').value;
     if (!v || v > today()) { $('#sess-date').focus(); return; }
     $('#sb-datebox').hidden = true;
-    if (S.active && v !== S.active.date) openSession(v, S.active.tpl, S.active.from || null);
+    if (!S.active || v === S.active.date) return;
+    const was = SID(), { tpl, from } = S.active;
+    openSession(v, tpl, from || null);
+    if ((S.templates[tpl] || {}).adhoc && !hasDone(S.sessions[was])) { // a custom workout is in the log from the start: an empty one moves along
+      const q = stopWrites(was);
+      delete S.sessions[was];
+      S.onServer.delete(was);
+      persistQueue();
+      queueWrite(SID(), { started_at: Date.now() });
+      wroteAll(was, q).then(() => sessRef(was).delete()).catch(() => {});
+    }
   });
   // the keyboard and the rest bar take turns at the bottom
   const fieldFocused = () => { const a = document.activeElement; return !!(a && a.closest && a.closest('#session') && a.matches('input, textarea')); };
@@ -12779,7 +12805,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
 
   // ------------------------------------------------------------------ rest timer
   const REST = { ends: 0, label: '', ex: null, timer: 0, rang: false, audio: null };
-  const saveRest = () => local.set('yc-rest', REST.ends || REST.pushId ? { ends: REST.ends, label: REST.label, ex: REST.ex, push: REST.pushId || undefined } : null);
+  const saveRest = () => local.set('yc-rest', REST.ends || REST.pushId ? { ends: REST.ends, label: REST.label, ex: REST.ex, key: REST.key || undefined, push: REST.pushId || undefined } : null);
   const fmtClock = (ms) => { const t = Math.round(Math.abs(ms) / 1000); return Math.floor(t / 60) + ':' + pad2(t % 60); };
   const beep = () => {
     try {
@@ -12893,7 +12919,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const savedRest = local.get('yc-rest');
   if (savedRest && savedRest.push) REST.pushId = savedRest.push; // the phone closed the app during the rest: the alert is still set, and is taken back once the person is known (refreshNow)
-  if (savedRest && savedRest.ends > Date.now() - 5 * 60000) { REST.ends = savedRest.ends; REST.label = savedRest.label; REST.ex = savedRest.ex || null; REST.rang = savedRest.ends < Date.now(); REST.timer = setInterval(paintRest, 250); }
+  if (savedRest && savedRest.ends > Date.now() - 5 * 60000) { REST.ends = savedRest.ends; REST.label = savedRest.label; REST.ex = savedRest.ex || null; REST.key = savedRest.key || null; REST.rang = savedRest.ends < Date.now(); REST.timer = setInterval(paintRest, 250); }
 
   // ------------------------------------------------------------------ keep the screen on while a session is open
   let lock = null;
