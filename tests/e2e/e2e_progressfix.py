@@ -1,5 +1,6 @@
 """Progress: one message and one next step (Build my plan, Start training) and nothing else before the first session, one scrollable row of body parts, the period is remembered and named in the change, the best set is a number, sets per muscle, German weekday initials."""
 from harness import *
+DETAIL = '#v-progress' if LOOK2 else LIFT  # the trends of a lift stand under it
 
 def seed(be, sessions=True):
     seed_root(be)
@@ -60,12 +61,12 @@ with browse() as pw:
         check('it is still 3M after a reload', page.get_attribute('#prange .seg-b:has-text("3M")', 'aria-checked') == 'true' and (LOOK2 or 'in 3M' in page.locator('#plist .prow').first.locator('.p-ch').inner_text()))
         # P-05
         page.locator('#plist .prow', has_text='Bench press').click()
-        det = page.locator(LIFT)
+        det = page.locator(DETAIL)
         check('the best set is a stat', until(lambda: det.locator('.figs' if LOOK2 else '.p-best .p-st b').count() == 1) and 'kg' in det.locator('.figs' if LOOK2 else '.p-best b').inner_text(), det.inner_text())
         check('no sentence about the best set or the dashed line', 'Best in this period' not in det.inner_text() and 'dashed line' not in det.inner_text(), det.inner_text())
-        check('a new trend waits behind a tap', not page.locator(LIFT + ' .p-more:has-text("trend") button').last.is_visible())
-        page.locator(LIFT + ' .p-more > summary', has_text='Trend options').click()
-        check('and starts from there', until(lambda: page.locator(LIFT + ' .p-more:has-text("trend") button').last.is_visible()) and 'start a new trend' in page.locator(LIFT + ' .p-more', has_text='Trend options').inner_text().lower())
+        check('a new trend waits behind a tap', not page.locator(DETAIL + ' .p-more:has-text("trend") button').last.is_visible())
+        page.locator(DETAIL + ' .p-more > summary', has_text='Trend options').click()
+        check('and starts from there', until(lambda: page.locator(DETAIL + ' .p-more:has-text("trend") button').last.is_visible()) and 'start a new trend' in page.locator(DETAIL + ' .p-more', has_text='Trend options').inner_text().lower())
         if LOOK2: page.click('#nav-back'); page.wait_for_selector('#plist .prow')
         # P-06
         check('the volume note no longer says where workouts are listed', 'listed below' not in page.text_content('#weekly-note'), page.text_content('#weekly-note'))

@@ -131,7 +131,7 @@ with browse() as pw:
         page.click('#wk-next') if page.locator('#wk-next').count() else None
         page.wait_for_timeout(300)
         lab = page.get_attribute('.wk-blk[data-date="2026-11-09"]', 'aria-label') or ''
-        check('Monday is a rest day', lab.endswith('rest'), lab)
+        check('Monday is a rest day', lab.lower().endswith('rest day' if LOOK2 else 'rest'), lab)
         lab = page.get_attribute('.wk-blk[data-date="2026-11-12"]', 'aria-label') or ''
         check('Thursday after the moved Legs is Push', 'Planned: Push' in lab, lab)
     session_ok(pw, be, s6, 'moved', width=390, clock=SUN)

@@ -196,13 +196,13 @@ with browse() as pw:
         be.docs.append({'path': 'yc/sessions/' + day, 'data': {'date': day, 'label': 'Legs', 'finished_at': 1, 'sets': {'a': {'ex': 'squat', 'n': 1, 'order': 1, 'kind': 'work', 'reps': r1, 'load': l1, 'done': True}, 'b': {'ex': 'squat', 'n': 2, 'order': 1, 'kind': 'work', 'reps': r2, 'load': l2, 'done': True}}}})
     def trends(page):
         open_tab(page, 'progress'); page.wait_for_selector('.prow'); page.click('.prow')
-        page.wait_for_selector('.p-detail svg')
-        check('heaviest set is the default chart', 'heaviest set per workout' in (page.get_attribute('.p-detail svg', 'aria-label') or '').lower() or 'heaviest set' in page.inner_text('.p-detail').lower(), page.inner_text('.p-detail')[:200])
-        nums = page.evaluate("[...document.querySelectorAll('.p-detail svg text')].map(t => parseFloat(t.textContent)).filter(n => !isNaN(n))")
+        page.wait_for_selector(LIFT + ' svg')
+        check('heaviest set is the default chart', 'heaviest set per workout' in (page.get_attribute(LIFT + ' svg', 'aria-label') or '').lower() or 'heaviest set' in page.inner_text(LIFT).lower(), page.inner_text(LIFT)[:200])
+        nums = page.evaluate("[...document.querySelectorAll('%s svg text')].map(t => parseFloat(t.textContent)).filter(n => !isNaN(n))" % LIFT)
         check('axis stays at lifted weights (no estimated 1RM above 80 kg)', nums and max(nums) <= 90, nums)
-        page.click('.p-detail >> text=Est. strength')
-        check('estimate chart says it is an estimate', 'An estimate of the most you could lift once' in page.inner_text('.p-detail'))
-        labs = page.evaluate("[...document.querySelectorAll('.p-detail .val-lab')].map(t => t.textContent)")
+        page.click(LIFT + ' >> text=Est. strength')
+        check('estimate chart says it is an estimate', 'An estimate of the most you could lift once' in page.inner_text(LIFT))
+        labs = page.evaluate("[...document.querySelectorAll('%s .val-lab')].map(t => t.textContent)" % LIFT)
         check('estimate points are labelled as estimates', labs and all(l.startswith('≈') for l in labs), labs)
     session_ok(pw, be, trends, 'trends', width=1000)
 
@@ -221,7 +221,7 @@ with browse() as pw:
         for tab in ('train', 'plan', 'progress', 'food', 'feedback', 'settings', 'home'):
             if page.is_visible('#tab-' + tab): page.click('#tab-' + tab)
             page.wait_for_timeout(250)
-        page.click('#tab-progress'); page.wait_for_selector('#p-days rect', state='attached')
+        page.click('#tab-progress'); prog_tab(page, 'days'); page.wait_for_selector('#p-days rect', state='attached')
         check('the chart (d3) loads from this site with the policy on', page.evaluate("typeof d3") == 'object')
         check('fonts come from this site', page.evaluate("document.fonts.check('700 1em \"Barlow Condensed\"')") is True)
         open_more(page)

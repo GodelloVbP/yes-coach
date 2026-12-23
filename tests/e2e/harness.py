@@ -587,7 +587,7 @@ def prog_tab(page, name):
     """On Progress: the part to look at, 'lifts', 'body' or 'days' (the old look has everything on one page)."""
     if LOOK2: page.locator('#p-tabs .seg-b').nth(('lifts', 'body', 'days').index(name)).click(); page.wait_for_timeout(100)
 
-LIFT = '#v-progress' if LOOK2 else '#plist .p-detail'  # where a lift's details are once it is tapped
+LIFT = '#p-lift' if LOOK2 else '#plist .p-detail'  # where a lift's details are once it is tapped
 
 def food_page(page, which='day'):
     """Food, or one of its pages in the new look: 'add', 'mine' (your foods and meals), 'targets' or 'trend'. In the old look all of it is on Food; a folded part is opened."""

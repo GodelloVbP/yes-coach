@@ -40,7 +40,7 @@ with browse() as pw:
         mus = {li.locator('.mb-n').text_content().lower(): li.locator('b').text_content() for li in page.locator('.pc-mus li').all()}
         got = re.match(r'([\d.]+) of (\d+) to \d+$', mus.get(m.group(1).lower() if m else '', ''))
         check('the muscle under its range is in the list with its sets and its range, and the number of sets asked for closes the gap', got and float(got.group(1)) < int(got.group(2)) <= float(got.group(1)) + int(m.group(2)) < int(got.group(2)) + 1, (head, mus))
-        check('and it is not an error (not red)', page.locator('#editor .tips li').count() > 0 and page.locator('#editor .tips li.bad').count() == 0, page.inner_text('#editor'))
+        check('and it is not an error (not red)', page.locator('#editor .bad').count() == 0 and page.evaluate("getComputedStyle(document.querySelector('#pc-head')).color === getComputedStyle(document.body).color"), page.inner_text('#editor'))
         check('no Fix my plan for suggestions', page.locator('#pc-fix').count() == 0)
         check('the names and the numbers do not wrap', one_line(page, '.pc-mus .mb-n') and one_line(page, '.pc-mus b'))
     def s1(page):
