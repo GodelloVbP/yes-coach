@@ -133,6 +133,14 @@ try {
   sql(`delete from auth.users where id in ('${CARL}', '${DORA}')`);
   ok(!req(ANNA, doc('yc/other')).error, 'someone else notices nothing');
 
+  // ---- live sync: a deletion is sent to everyone who listens, whoever it belongs to (row-level security does not apply to it), so it is not sent at all
+  sql("select pg_create_logical_replication_slot('live', 'pgoutput')");
+  const live = () => { const l = sql("select string_agg(chr(get_byte(data, 0)), '') from pg_logical_slot_get_binary_changes('live', null, null, 'proto_version', '1', 'publication_names', 'supabase_realtime')"); return ['I', 'U', 'D'].map((x) => l.split(x).length - 1).join(' '); };
+  req(ANNA, doc('yc/body/2026-12-20')); req(ANNA, `select yc_update('yc/body/2026-12-20', '{"kg": 71}')`);
+  ok(live() === '1 1 0', 'her other devices hear of what she adds and changes');
+  req(ANNA, "delete from docs where path = 'yc/body/2026-12-20'");
+  ok(live() === '0 0 0', 'nobody hears of what she deletes');
+
   // ---- deleting the account takes everything with it; the files can be run again
   ok(!req(ANNA, 'select delete_me()').error && ['docs', 'tickets', 'calendar_feeds', 'push_subs', 'rest_alerts'].every((t) => sql(`select count(*) from public.${t} where user_id = '${ANNA}'`) === '0') && sql('select count(*) from auth.users') === '2', 'her account and all her rows are gone, the others stay');
   FILES.forEach(install);

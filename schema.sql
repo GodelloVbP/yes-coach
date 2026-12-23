@@ -95,6 +95,9 @@ grant execute on function public.yc_update(text, jsonb) to authenticated;
 do $$ begin
   alter publication supabase_realtime add table public.docs;
 exception when duplicate_object then null; end $$;
+-- Deletions are not sent. Row-level security does not apply to them: everyone who listens would get the account id and the name of the document
+-- (the date of a workout or a weigh-in, the name of a food). Another device sees a deletion when it next reads all rows (web.js, resync).
+alter publication supabase_realtime set (publish = 'insert, update');
 
 -- The number of accounts, for the Home page ("N people train with Yes Coach!"). Returns a count only, no emails.
 create or replace function public.user_count() returns integer
