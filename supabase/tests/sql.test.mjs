@@ -103,7 +103,17 @@ try {
 
   // ---- limits
   ok(/push_subs_https/.test(req(ANNA, "insert into push_subs (endpoint) values ('http://10.0.0.1/')").error || ''), 'a device address has to be https');
+  const PUSH = (keys) => `insert into push_subs (endpoint, p256dh, auth) values ('https://web.push.apple.com/keys', ${keys})`;
+  ok(!req(BEN, PUSH("repeat('k', 88), repeat('a', 24)")).error, 'the keys of a device fit');
+  ok(/push_subs_keys/.test(req(ANNA, PUSH("repeat('k', 100000), 'a'")).error || '') && /push_subs_keys/.test(req(ANNA, PUSH("'k', repeat('a', 100000)")).error || ''), 'and have a size limit');
+  const FEED = (prefs) => `insert into calendar_feeds (token, prefs) values ('${'c'.repeat(48)}', ${prefs}) on conflict (user_id) do update set prefs = excluded.prefs`;
+  ok(!req(BEN, FEED(`'{"time": "18:00", "min": 75}'`)).error && /calendar_feeds_prefs/.test(req(BEN, FEED("jsonb_build_object('t', repeat('x', 100000))")).error || ''), 'the time and length of the calendar link fit, anything big does not');
   ok(/too_many_alerts/.test(req(ANNA, 'insert into rest_alerts select from generate_series(1, 9)').error || ''), 'a handful of rest alerts per person');
+  const open = sql(`select string_agg(c.table_name || '.' || c.column_name, ' ') from information_schema.columns c
+    where c.table_schema = 'public' and c.data_type in ('text', 'jsonb') and has_column_privilege('authenticated', 'public.' || c.table_name, c.column_name, 'insert')
+      and not exists (select 1 from pg_constraint k join pg_attribute a on a.attrelid = k.conrelid and a.attnum = any (k.conkey)
+        where k.contype = 'c' and k.conrelid = ('public.' || c.table_name)::regclass and a.attname = c.column_name)`);
+  ok(open === '', 'every text a person can save has a limit: ' + open);
   ok(/docs_size/.test(req(BEN, `insert into docs (path, data) select 'yc/big', jsonb_build_object('t', repeat('x', 300000))`).error || ''), 'a document has a size limit');
   ok(/docs_path_len/.test(req(BEN, `insert into docs (path) values (repeat('p', 400))`).error || ''), 'and so has its name');
   const noise = (kb) => `jsonb_build_object('t', (select string_agg(md5(random()::text), '') from generate_series(1, ${kb * 32})))`; // text that does not compress
@@ -118,6 +128,11 @@ try {
   ok(!req(ANNA, 'select delete_me()').error && ['docs', 'tickets', 'calendar_feeds', 'push_subs', 'rest_alerts'].every((t) => sql(`select count(*) from public.${t} where user_id = '${ANNA}'`) === '0') && sql('select count(*) from auth.users') === '2', 'her account and all her rows are gone, the others stay');
   FILES.forEach(install);
   ok(req(BEN, "select data from docs where path = 'yc'").out === '{"b": 2}', 'all files can be run again, the data stays');
+  // rows from before a limit existed do not stop the files, and stay
+  sql(`alter table public.calendar_feeds drop constraint calendar_feeds_prefs; alter table public.push_subs drop constraint push_subs_keys;
+    update public.calendar_feeds set prefs = jsonb_build_object('t', repeat('x', 5000)) where user_id = '${BEN}'; update public.push_subs set p256dh = repeat('k', 5000) where user_id = '${BEN}';`);
+  FILES.forEach(install);
+  ok(sql(`select octet_length(prefs::text) > 5000 from public.calendar_feeds where user_id = '${BEN}'`) === 't' && /calendar_feeds_prefs/.test(req(BEN, FEED("jsonb_build_object('t', repeat('x', 5000))")).error || ''), 'also over rows that are too big, and the limit holds from then on');
   console.log(n + ' checks passed');
 } finally {
   server.kill('SIGINT'); // under runuser the signal goes on to Postgres

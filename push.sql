@@ -26,6 +26,10 @@ create index if not exists rest_alerts_user on public.rest_alerts (user_id);
 do $$ begin
   alter table public.push_subs add constraint push_subs_https check (endpoint ~ '^https://') not valid;
 exception when duplicate_object then null; end $$;
+-- The keys of a device are 87 and 22 characters; without a limit these columns could fill the database.
+do $$ begin
+  alter table public.push_subs add constraint push_subs_keys check (char_length(p256dh) <= 200 and char_length(auth) <= 100) not valid;
+exception when duplicate_object then null; end $$;
 
 revoke all on public.push_subs from anon;
 revoke all on public.rest_alerts from anon;

@@ -17,6 +17,10 @@ create table if not exists public.calendar_feeds (
   constraint calendar_feeds_size check (octet_length(ics) <= 200000)
 );
 create unique index if not exists calendar_feeds_token on public.calendar_feeds (token);
+-- The picked time and length are a few words; without a limit this column could fill the database.
+do $$ begin
+  alter table public.calendar_feeds add constraint calendar_feeds_prefs check (octet_length(prefs::text) <= 2000) not valid;
+exception when duplicate_object then null; end $$;
 
 revoke all on public.calendar_feeds from anon;
 grant select, insert, update, delete on public.calendar_feeds to authenticated;
