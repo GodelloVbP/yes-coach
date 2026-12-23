@@ -83,6 +83,27 @@ if __name__ == '__main__' and LOOK2:
         check('a day opens in its week', until(lambda: page.is_visible('#wk-sheet')) and day_bar(page, date).get_attribute('aria-expanded') == 'true', date)
     session_ok(pw, account(), month, 'month', width=390)
 
+    # ---- a replaced day, with movement on: every day that changes opens over its old colour, the day itself first; nothing stays behind
+    be = account()
+    # keeps which days had the old bar over them, in the order they started
+    WATCH = """() => { window.__seen = []; new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((n) => { if (n.className === 'wipe') window.__seen.push(n.parentElement.dataset.date); })))
+      .observe(document.querySelector('#wk-rows'), { childList: true, subtree: true }); }"""
+    def moving(page):
+        on_week(page); was = week_names(page); page.evaluate(WATCH)
+        day_replace(page, '2026-11-04', 'Leg day')
+        at = page.evaluate('window.__seen.slice()'); now_ = week_names(page); changed = [d for d in now_ if now_[d] != was[d]]
+        check('replaced: the day has the new workout, and the days after it moved up', now_['2026-11-04'] == 'Leg day' and len(changed) > 1, (was, now_))
+        check('the days that changed open, and only those', sorted(at) == sorted(changed), (at, changed))
+        check('the day itself goes first', at[:1] == ['2026-11-04'], at)
+        clean = lambda: page.locator('#wk-rows .wipe').count() == 0 and week_names(page) == now_
+        check('then the week stands still, with nothing left on top', until(clean), page.locator('#wk-rows .wipe').count())
+        page.evaluate('window.__seen.length = 0'); page.click('#toast-undo')
+        check('Undo shows the same way back', until(lambda: week_names(page) == was) and sorted(page.evaluate('window.__seen')) == sorted(changed), page.evaluate('window.__seen'))
+        check('and ends clean too', until(lambda: page.locator('#wk-rows .wipe').count() == 0))
+        page.click('#tab-train'); page.wait_for_selector('#btn-swap'); swap_today(page, 'Leg day')
+        check('on Train the poster changes', 'leg day' in page.inner_text('#today-card h2').lower() and until(lambda: page.locator('#today-card .wipe-hero').count() == 0), page.inner_text('#today-card'))
+    session_ok(pw, be, moving, 'movement', width=390, clock=MON, motion=True)
+
     # ---- the plan check: one thing to do, one tap to do it, Undo
     be = Backend()
     def checked(page):

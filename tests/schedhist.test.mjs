@@ -6,7 +6,6 @@ import { createRequire } from 'node:module';
 const SH = createRequire(import.meta.url)('../schedhist.js');
 let n = 0;
 const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n += 1; };
-const ok = (c, msg) => { assert.ok(c, msg); n += 1; };
 
 const TODAY = '2027-02-03';
 const W = ['2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25']; // the Mondays of the four weeks
@@ -141,8 +140,8 @@ eq(pick(run({ sessions: full().filter((s) => s.date !== at(W[1], 2)), weeks: { [
   const stale = run({ sessions: full(), weeks: { [W[0]]: { moves: { 'push@Tue': 'skip', 'add:pull:2027-01-05': 'skip', 'push@2027-01-04': 'skip' } } } });
   eq([stale.planned, stale.skipped], [12, 0], 'keys that are not planned workouts of that week change nothing');
   // everything skipped on purpose: no 0 of 0
-  const moves = (ws) => ({ 'push@Mon': 'skip', 'push@Wed': 'skip', 'push@Fri': 'skip' });
-  const all = run({ weeks: Object.fromEntries(W.map((w) => [w, { moves: moves(w) }])) });
+  const moves = { 'push@Mon': 'skip', 'push@Wed': 'skip', 'push@Fri': 'skip' };
+  const all = run({ weeks: Object.fromEntries(W.map((w) => [w, { moves }])) });
   eq([all.ok, all.planned, all.skipped], [true, 0, 12], 'a whole period skipped: nothing to count, 12 skipped');
 }
 

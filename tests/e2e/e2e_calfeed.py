@@ -8,7 +8,7 @@ def seed(be):
     seed_root(be, schedule={'enabled': True, 'mode': 'rotation', 'days': list(WEEKDAYS), 'per_week': 3, 'rotation': ['day-a', 'day-b']})
     seed_exercise(be, 'bench', 'Bench press')
     for i, tid in enumerate(('day-a', 'day-b')):
-        seed_template(be, tid, 'Day ' + 'AB'[i], [item('bench', 1, 3, '8 to 12', target_at='2026-10-01', target='60')], order=i, kind='Other', focus='')
+        seed_template(be, tid, 'Day ' + 'AB'[i], [item('bench', 1, 3, '8 to 12', target_at='2026-10-01', target='60')], order=i, kind='Other', focus='heavy; slow, strict' if i == 0 else '')
 
 ALICE_ONLY = {'calendarFeedOnly': ['alice@example.com']}
 
@@ -63,6 +63,7 @@ with browse() as pw:
         check('the picked time and length are kept', f['prefs'] == {'time': '06:45', 'min': 50}, f['prefs'])
         ev = events(f['ics'])
         check('the calendar text has the next 8 weeks of workouts', f['ics'].startswith('BEGIN:VCALENDAR') and 20 <= len(ev) <= 26, len(ev))
+        check('commas and semicolons of the person are marked as text, not as the end of a field', 'heavy\\; slow\\, strict' in f['ics'], re.findall(r'^DESCRIPTION.*$', f['ics'], re.M)[:1])
         check('named, with a refresh hint, stable event ids', 'X-WR-CALNAME:Yes Coach!' in f['ics'] and 'REFRESH-INTERVAL' in f['ics'] and all(u.startswith('yes-coach-') for u in re.findall(r'^UID:(.*)$', f['ics'], re.M)))
         u = last(page)
         check('Google gets the subscription address, outside the app', 'calendar.google.com/calendar/r?cid=' in u and 'webcal' in u and f['token'] in u, u)

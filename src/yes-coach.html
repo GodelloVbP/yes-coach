@@ -1882,7 +1882,6 @@ html.big-text .pickb .seg { grid-auto-flow: row; }
 .look2 .set-plates fieldset label:has(input:checked) { background: var(--ink); color: var(--bg); }
 .look2 .set-plates fieldset label:has(input:focus-visible) { outline: 3px solid var(--pop); outline-offset: 2px; }
 .look2 .set-plates fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.look2 .set-plates fieldset small { display: none; }
 .look2 #repl-row { margin-top: 1rem; border-top: 1px solid var(--line); }
 
 .look2 #intro.paged #h-intro { display: none; }
@@ -2009,7 +2008,7 @@ body.signed-out .hm2 > .hm-bar { margin-inline: 0; padding-inline: 0; border-bot
 .look2 .asks .qs { margin-bottom: 1rem; }
 .look2 .wz-opt.q-b { display: flex; justify-content: center; align-items: flex-start; min-height: 66px; padding: 0.375rem 1.25rem; border: 0; border-radius: 0; background: var(--tint); font-size: 1.625rem; }
 .look2 .wz-opt.q-b b { font: inherit; }
-.look2 .wz-opt.q-b[aria-checked="true"] { background: var(--ink); color: var(--bg); }
+.look2 .wz-opt.q-b[aria-checked="true"] { background: var(--ink); color: var(--bg); box-shadow: none; }
 .look2 .qs.n { grid-template-columns: repeat(5, minmax(0, 1fr)); padding-inline: 8px; }
 .look2 .qs.n .q-b { min-width: 0; min-height: 86px; padding: 0; align-items: center; font-size: 2.375rem; transform: skewX(-10deg); }
 .look2 .qs.n .q-b b { transform: skewX(10deg); }
@@ -2435,10 +2434,9 @@ html.big-text.look2 .fd-row-name { grid-column: 1 / 3; } html.big-text.look2 .fd
 html.big-text.look2 .fd-row-p { grid-column: 1; grid-row: 3; justify-self: start; } html.big-text.look2 .fd-row-kcal { grid-column: 2; grid-row: 3; } html.big-text.look2 .fd-row .icon-b { grid-column: 3; }
 html.big-text.look2 .fd-row > .fd-items, html.big-text.look2 .fd-row > .fd-row-copy { grid-row: auto; }
 @media (forced-colors: active) { .fw-b i { forced-color-adjust: none; background: CanvasText; } .fw-b[aria-current] i { background: Highlight; } .look2 .fd-left .fd-bar i { forced-color-adjust: none; background: Highlight; } }
-/* tags and portions lean like the buttons; only the frame, so the words stay upright */
-.look2 .fd-chip, .look2 .chip.grp { position: relative; isolation: isolate; border-color: transparent; background: none; }
-.look2 .fd-chip::before, .look2 .chip.grp::before { content: ''; position: absolute; inset: -2px; z-index: -1; transform: skewX(-14deg); border: 2px solid var(--ctl); background: var(--paper); }
-.look2 .chip.grp::before { border-color: var(--g); }
+/* portions lean like the buttons; only the frame, so the words stay upright */
+.look2 .fd-chip { position: relative; isolation: isolate; border-color: transparent; background: none; }
+.look2 .fd-chip::before { content: ''; position: absolute; inset: -2px; z-index: -1; transform: skewX(-14deg); border: 2px solid var(--ctl); background: var(--paper); }
 .look2 .fd-chip-more::before { border-style: dashed; }
 .look2 .fd-chip.mine::before { border-color: var(--ink); }
 .look2 .xl-gh { border-bottom-width: 1px; border-bottom-color: var(--line); }
@@ -2454,16 +2452,6 @@ html.big-text.look2 .more-list .more-ico { grid-area: 1 / 1; }
 html.big-text.look2 .more-list .more-name { grid-column: 2; }
 html.big-text.look2 .more-list .more-val { grid-area: 2 / 2 / auto / -1; }
 html.big-text.look2 .more-list .p-caret { grid-area: 1 / 4; }
-
-/* the first questions: the numbers are slanted chips, the longer answers square */
-.look2 .wz-opt, .look2 .wz-how { border-radius: 0; }
-.look2 .wz-opts:not(.wide) { padding-inline: 6px; }
-.look2 .wz-opts:not(.wide) .wz-opt { transform: skewX(-14deg); }
-.look2 .wz-opts:not(.wide) .wz-opt > * { transform: skewX(14deg); }
-.look2 .wz-opt[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); box-shadow: none; }
-.look2 .wz-opt[aria-checked="true"] .wz-sub { color: inherit; }
-
-/* a workout: the bars at the bottom end in a hairline; a finished one shows its numbers side by side */
 
 /* the workout menus open and close with popMenu in the script; wider steps for pages that slide in */
 .look2 .sb-menu, .look2 .kmenu { animation: none; }

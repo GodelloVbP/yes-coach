@@ -3,7 +3,7 @@
 // do not commit it, paste it into a chat or put it in a file of this repository.
 import { generateKeyPairSync } from 'node:crypto';
 const b64u = (buf) => Buffer.from(buf).toString('base64url');
-const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
 const jwk = privateKey.export({ format: 'jwk' });
 const pub = Buffer.concat([Buffer.from([4]), Buffer.from(jwk.x, 'base64url'), Buffer.from(jwk.y, 'base64url')]);
 const email = process.argv[2] || 'you@example.com';

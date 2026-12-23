@@ -1,6 +1,5 @@
 import fs from 'fs';
 import * as acorn from 'acorn';
-import * as walk from 'acorn-walk';
 import { fileURLToPath } from 'url';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const out = { plain: new Set(), tpl: new Set(), lib: new Set() };

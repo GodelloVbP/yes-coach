@@ -37,7 +37,7 @@ const mock = http.createServer((req, res) => {
     if (url.pathname !== '/rest/v1/docs') return send(404, {});
     if (req.method === 'GET') {
       let out = rows.filter((r) => r.user_id === uid); // row-level security
-      for (const [k, v] of url.searchParams.getAll('path').map((x) => ['path', x])) {
+      for (const v of url.searchParams.getAll('path')) {
         const [op, ...rest] = v.split('.'); const val = rest.join('.');
         if (op === 'like') out = out.filter((r) => like(r.path, val));
         if (op === 'eq') out = out.filter((r) => r.path === val);
