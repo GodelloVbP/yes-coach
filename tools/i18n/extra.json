@@ -9911,13 +9911,6 @@
   "fr": "Enregistrer une série en pleine séance, avec la charge de la dernière fois et la charge suivante suggérée",
   "it": "Registrare una serie a metà allenamento, con il peso dell’ultima volta e il peso successivo suggerito"
  },
- "The Progress screen: a chart of the bench press going up over three months, with the best lifts listed above it": {
-  "nl": "Het scherm Voortgang: een grafiek van de bankdruk die in drie maanden omhoog gaat, met de beste lifts erboven",
-  "es": "La pantalla Progreso: un gráfico del press de banca subiendo durante tres meses, con los mejores levantamientos arriba",
-  "de": "Der Bildschirm Fortschritt: ein Diagramm des Bankdrückens, das über drei Monate steigt, mit den besten Übungen darüber",
-  "fr": "L’écran Progrès : une courbe du développé couché qui monte sur trois mois, avec les meilleurs exercices au-dessus",
-  "it": "La schermata Progressi: un grafico della panca piana che sale in tre mesi, con gli esercizi migliori sopra"
- },
  "The Food screen: today's calories and protein, with the meals eaten so far": {
   "nl": "Het scherm Eten: de calorieën en eiwitten van vandaag, met de maaltijden tot nu toe",
   "es": "La pantalla Comida: las calorías y proteínas de hoy, con las comidas de hasta ahora",
@@ -15797,5 +15790,12 @@
   "de": "Deine Sätze sind gespeichert.",
   "fr": "Tes séries sont enregistrées.",
   "it": "Le tue serie sono salvate."
+ },
+ "The Progress screen: a chart of the bench press going up over three months, with the last workouts listed below it": {
+  "nl": "Het scherm Voortgang: een grafiek van de bench press die in drie maanden stijgt, met de laatste trainingen eronder",
+  "es": "La pantalla Progreso: un gráfico del press de banca que sube durante tres meses, con los últimos entrenamientos debajo",
+  "de": "Der Bildschirm Fortschritt: ein Diagramm vom Bankdrücken, das über drei Monate steigt, darunter die letzten Trainings",
+  "fr": "L'écran Progrès : un graphique du développé couché qui monte sur trois mois, avec les dernières séances en dessous",
+  "it": "La schermata Progressi: un grafico della panca che sale in tre mesi, con gli ultimi allenamenti sotto"
  }
 }

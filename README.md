@@ -111,13 +111,12 @@ Anyone who has the link can read the planned workouts (names, sets, reps); the a
 
 The menus of 22 December 2026 (Back works, five tabs, More as a list, the grouped … menu of an exercise) live next to the ones from before. So does the new design of every page (code: `L2` and `.look2`). The design needs the new menus and has its own switch, so it can go while the menus stay. Nothing in anyone's log or plan depends on either choice.
 
-**Now: `newMenu: 'try'`.** Everyone keeps the old version and sees nothing of the new one. To turn it on for one device: the owner (the account in `admins`, see `tickets.sql`) has a button on top of More, Try the new menus and look. On any other account: More, Appearance, tap the grey line under the title five times in a row. It works in the installed app too (a link would not: on an iPhone the installed app does not share its storage with Safari). From then on that device has the choice below.
-
-**To give it to everyone:** set `newMenu: true` in `config.js`, put the day of the release on the entries "The whole app has a new design" and "Back works, and simpler menus" of `CHANGELOG` in `src/yes-coach.html`, run `python3 build.py`, commit, merge.
+**Now: `newMenu: true`**, since 23 December 2026: everyone has the new menus and the new design, and can go back on their own device. The ways back:
 
 - **On one device, the look only:** More, Appearance, Look, Old.
 - **On one device, menus and look:** More, Appearance, Menus, Old. The old menus have the same choice, to come back.
 - **For everyone:** set `newLook: false` (the look only) or `newMenu: false` (both) in `config.js`, run `python3 build.py`, commit `config.js` and `index.html`, merge. (Changed in GitHub's editor without the build it works too, but a phone that opens the app with no signal keeps the new menus until the next release.) A device that chose for itself follows this too.
+- **Old for everyone, new on a device that asks for it:** set `newMenu: 'try'`. The owner (the account in `admins`, see `tickets.sql`) has a button on top of More, Try the new menus and look. On any other account: More, Appearance, tap the grey line under the title five times in a row. It works in the installed app too.
 - `menuSwitch: false` hides both choices and gives everyone what `newMenu` and `newLook` say.
 - **For good:** once the new ones stay, delete the old branches of `M2` and `L2` and the three settings.
 

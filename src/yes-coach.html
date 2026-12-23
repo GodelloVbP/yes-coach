@@ -1601,11 +1601,15 @@ html.big-text.look2 .seg:not(.seg-scroll), html.big-text.look2 .seg:not(.seg-scr
 :root[data-theme="dark"].look2 { --tint: #1a2044; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]).look2 { --tint: #1a2044; } }
 .look2 .blk, .look2 .blk[data-tone="b"] { background: none; padding: 0; }
-.look2 .appbar, :root[data-theme="dark"].look2 .appbar { box-shadow: none; border-bottom: 0; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]).look2 .appbar { box-shadow: none; } }
+/* the bar at the top stands above the page: a little darker toward its lower edge, with a soft shadow under it */
+.look2 { --bar-sh: 0 1px 2px rgba(16, 20, 43, 0.16), 0 5px 16px rgba(16, 20, 43, 0.2); }
+:root[data-theme="dark"].look2 { --bar-sh: 0 1px 2px rgba(0, 0, 0, 0.6), 0 6px 20px rgba(0, 0, 0, 0.65); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]).look2 { --bar-sh: 0 1px 2px rgba(0, 0, 0, 0.6), 0 6px 20px rgba(0, 0, 0, 0.65); } }
+.look2 .appbar, .look2 .sbar, :root[data-theme="dark"].look2 .appbar { border-bottom: 0; background-image: linear-gradient(transparent 30%, color-mix(in srgb, var(--ink) 9%, transparent)); box-shadow: var(--bar-sh); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]).look2 .appbar { box-shadow: var(--bar-sh); } }
 .look2 .ab-in { height: 56px; gap: 0.25rem; }
 .look2 .menu-cur { font-size: 1.5rem; letter-spacing: 0.02em; }
-.look2 .appbar.col, :root[data-theme="dark"].look2 .appbar.col { background: var(--c); color: #ffffff; }
+.look2 .appbar.col, :root[data-theme="dark"].look2 .appbar.col { background: linear-gradient(transparent 30%, rgba(0, 0, 0, 0.2)), var(--c); color: #ffffff; }
 .look2 .appbar.col .menu-cur, .look2 .appbar.col .nav-back, .look2 .appbar.col .help-q { color: #ffffff; }
 .look2 .appbar.col .help-q span::before { border-color: rgba(255, 255, 255, 0.6); }
 .ico { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -2102,7 +2106,7 @@ body.signed-out .hm2 > .hm-bar { margin-inline: 0; padding-inline: 0; border-bot
 .look2 .wz-wish { margin: 0.75rem 0 0; flex-wrap: wrap; overflow: visible; }
 
 /* ---- the workout: one exercise, two big numbers, one big button */
-.look2 .sbar { background: var(--c, var(--hero)); color: #ffffff; border-bottom: 0; }
+.look2 .sbar { background: linear-gradient(transparent 30%, rgba(0, 0, 0, 0.2)), var(--c, var(--hero)); color: #ffffff; border-bottom: 0; }
 .look2 .sb-in { height: 56px; gap: 0.25rem; }
 .look2 .sbar .sb-back, .look2 .sbar .sb-more, .look2 .sbar .help-q, .look2 .sbar .sb-day, .look2 .sbar .sb-count { color: #ffffff; }
 .look2 .sbar .sb-back-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -2231,19 +2235,24 @@ html.big-text.look2 #session .set:not(.now) .fld { flex: 1 1 0; min-width: 0; }
 .look2 #session.focus .set.now .pf:nth-of-type(1) .pf-l { padding-left: 2.25rem; text-align: center; }
 .look2 #session .ex-go { display: none; }
 .look2 #session.focus .ex.all-done .ex-go { display: inline-flex; width: calc(100% - 12px); min-height: 62px; margin: 1.25rem 6px 1rem; font-size: 1.625rem; }
+.look2 #session.over .ex.all-done .ex-go, .look2 #session.over .sess-foot .fin-row { display: none; }
 .look2 #session .ex-actions { gap: 0.625rem 0.75rem; margin: 1rem 6px 0; }
 .look2 #session .ex-pr { order: 0; margin-top: 0.75rem; background: var(--tint); border-left: 0; }
 .look2 #session .ex-effort { margin-top: 0.75rem; background: var(--tint); }
 .look2 #session .ex-effort button.eff { flex: 1 1 0; justify-content: center; border-radius: 0; }
+.look2 #session .ex-effort button.eff:not([aria-pressed="true"]) { background: var(--bg); }
 .look2 .ahead { gap: 0.625rem 0.75rem; }
 @media (max-width: 63.99rem) {
   .look2 #session .chips-wrap { border-bottom: 0; }
-  .look2 #session.focus .chips { gap: 5px; padding: 0 16px; overflow: visible; }
+  /* three blocks at a time: the exercise before, this one, the next one. The rest is a swipe away. The line in a block is how far it is. */
+  .look2 #session.focus .chips { gap: 6px; padding: 10px 20px 8px; align-items: stretch; scroll-snap-type: x proximity; scroll-padding-inline: 20px; }
   .look2 #session.focus .focus-toggle { display: none; }
-  .look2 #session.focus .fchip { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 0; }
-  .look2 #session.focus .fchip > span, .look2 #session.focus .fchip small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .look2 #session.focus .fchip::before { inset: 12px 0 auto; height: 8px; border: 0; transform: skewX(-20deg); background: linear-gradient(90deg, var(--c) var(--p, 0%), var(--line) var(--p, 0%)); }
-  .look2 #session.focus .fchip[aria-current="true"]::before { inset-block-start: 10px; height: 12px; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--c); }
+  .look2 #session.focus .fchip { --ang-bd: var(--line); flex: 1 0 calc((100% - 12px) / 3); width: calc((100% - 12px) / 3); min-width: 0; min-height: 56px; padding: 5px 9px 13px; justify-content: center; align-items: center; text-align: center; font-size: 0.875rem; line-height: 1.1; letter-spacing: 0; scroll-snap-align: start; }
+  .look2 #session.focus .fchip > span:first-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; white-space: normal; overflow-wrap: break-word; text-wrap: balance; }
+  .look2 #session.focus .fchip small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .look2 #session.focus .fchip::after { content: ''; position: absolute; inset: auto 12px 6px 6px; height: 3px; transform: skewX(-14deg); background: linear-gradient(90deg, var(--on, var(--c)) var(--p, 0%), color-mix(in srgb, var(--on, var(--ink)) 22%, transparent) var(--p, 0%)); }
+  .look2 #session.focus .fchip.is-done:not([aria-current="true"]) { --ang-bg: color-mix(in srgb, var(--c) 14%, var(--bg)); --ang-bd: color-mix(in srgb, var(--c) 45%, var(--bg)); color: var(--ink); }
+  .look2 #session.focus .fchip[aria-current="true"] { --ang-bg: var(--c); --ang-bd: var(--c); --on: #ffffff; color: #ffffff; }
   .look2 #session .chips-wrap.all { padding: 0.25rem 1rem; }
   .look2 .focusbar { gap: 0.25rem; padding: 6px 16px calc(6px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); box-shadow: none; align-items: center; }
   .look2 { --fb-h: 57px; }
@@ -2588,7 +2597,7 @@ html.big-text.look2 .more-list .p-caret { grid-area: 1 / 4; }
         </li>
         <li class="hm-feat rv">
           <div class="hm-ftext"><p class="hm-kicker">Progress</p><h3>Track progress for every lift</h3><p>Watch every lift go up on a chart. See your best sets, how much work each muscle gets per week, and your body weight.</p></div>
-          <figure class="hm-phone"><img src="shots/progress.webp" data-shot="progress" width="585" height="1266" loading="lazy" decoding="async" alt="The Progress screen: a chart of the bench press going up over three months, with the best lifts listed above it"></figure>
+          <figure class="hm-phone"><img src="shots/progress.webp" data-shot="progress" width="585" height="1266" loading="lazy" decoding="async" alt="The Progress screen: a chart of the bench press going up over three months, with the last workouts listed below it"></figure>
         </li>
         <li class="hm-feat rv">
           <div class="hm-ftext"><p class="hm-kicker">Food</p><h3>Food without the busywork</h3><p>Search the Dutch and US food tables in your own language, or type “half a bag of crisps”. Your protein target follows your weight.</p><p>With Claude or ChatGPT connected, say what you ate or send a photo of your plate. It logs the meal for you.</p><p>Other AI food trackers let the AI guess the calories. This one has strict rules and is calibrated on real food databases: it's more accurate than any other AI tracker.</p></div>
@@ -3796,7 +3805,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // ---- Home: the logo, how many people use Yes Coach!, and what changed lately (newest first)
   const CHANGELOG = [
     ...((M2 || !MENU_TRY) && MENU_CFG.newMenu && MENU_CFG.newLook !== false ? [['23 Dec 2026', "The whole app has a new design", ["Every workout has its own colour: on Train, in your week and in the month. You can change it.", "Train shows today's workout and one Start button.", "Plan shows your week. Tap a day to change it, or drag a workout to another day. Training days, Workouts and Plan check have their own pages.", "Change sets, reps and weight with − and +.", "Plan check names the first thing to change. It can add the exercise for you.", "Prefer the old look? More, Appearance, Look."]]] : []),
-    ...((M2 || !MENU_TRY) && MENU_CFG.newMenu ? [['22 Dec 2026', "Back works, and simpler menus", ["Your phone's Back button closes what you opened last, then goes to Train. Only from Train does it leave the app. An open workout stays open.", "Each tab remembers where you were. Tap the tab you are on to go to the top. A reload stays on the same page.", "Five tabs instead of six: Feedback is under More. More is a list now, and shows what is set.", "Show calories is on the Food page, under Daily targets.", "The … menu of an exercise is in three groups. Measure switches between kg, minutes and pin.", "Prefer the old menus? More, Appearance, Menus."]]] : []),
+    ...((M2 || !MENU_TRY) && MENU_CFG.newMenu ? [['23 Dec 2026', "Back works, and simpler menus", ["Your phone's Back button closes what you opened last, then goes to Train. Only from Train does it leave the app. An open workout stays open.", "Each tab remembers where you were. Tap the tab you are on to go to the top. A reload stays on the same page.", "Five tabs instead of six: Feedback is under More. More is a list now, and shows what is set.", "Show calories is on the Food page, under Daily targets.", "The … menu of an exercise is in three groups. Measure switches between kg, minutes and pin.", "Prefer the old menus? More, Appearance, Menus."]]] : []),
     ['23 Dec 2026', "Machines in kg, and a better rolling week", ["Machines and cables where you filled in a weight now say kg instead of pin. Your numbers and trends stay the same.", "In a rolling week, the same muscles no longer come two days in a row, unless your own order has them so.", "A workout you move to a later day no longer comes back the next day.", "A workout from yesterday that you did not finish closes by itself. Your sets are saved."]],
     ['22 Dec 2026', "Tutorial", ["Five short steps show you where everything is. Open it under More, Tutorial.", "Tap ? at the top to see how a page works."]],
     ['22 Dec 2026', "Replace a day in a rolling week", ["The day gets the workout you choose and your order goes on from there. The old workout no longer moves to the next day.", "Want the two to trade places? More, Logging, When you replace a workout."]],
@@ -6298,8 +6307,16 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const showChip = () => {
     const c = $('#sess-chips .fchip[aria-current="true"]');
     const row = c && c.parentElement;
-    if (!row || row.scrollWidth <= row.clientWidth + 1) return;
+    if (!row || !row.clientWidth) return;
+    const jump = L2 && !R.chipAt; // just opened: it stands there at once
+    R.chipAt = R.cur;
+    if (row.scrollWidth <= row.clientWidth + 1) return;
     const r = row.getBoundingClientRect(), b = c.getBoundingClientRect();
+    if (L2) { // this exercise in the middle, so the one before and the next one stand beside it
+      const to = row.scrollLeft + b.left - r.left - (r.width - b.width) / 2;
+      if (Math.abs(to - row.scrollLeft) > 1) row.scrollTo({ left: to, behavior: jump ? 'auto' : motion() });
+      return;
+    }
     const pad = 24;
     let dx = 0;
     if (b.left < r.left + pad) dx = b.left - r.left - pad;
@@ -6392,7 +6409,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const f = btn('skew small', 'Finish');
       f.id = 'focus-finish';
       f.addEventListener('click', askFinish);
-      bar.append(step('focus-prev', 'prev', 'Exercise before', items[at - 1]), mid, step('focus-next', 'next', 'Next exercise', nx), f);
+      // a workout that is over is only looked back at: nothing to finish (the … menu still has it)
+      const over = hasDone(S.sessions[SID()]) && !isRunning();
+      box.classList.toggle('over', over);
+      bar.append(step('focus-prev', 'prev', 'Exercise before', items[at - 1]), mid, step('focus-next', 'next', 'Next exercise', nx), ...(over ? [] : [f]));
+      if (R.chipAt !== R.cur) showChip();
       if (held && document.getElementById(held)) document.getElementById(held).focus({ preventScroll: true });
       paintRestNext(nx);
       return;
