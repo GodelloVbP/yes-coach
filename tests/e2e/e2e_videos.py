@@ -1,4 +1,4 @@
-"""Exercise videos: a library exercise with a DeltaBolic video (and your own exercise linked to one) shows Watch how to do it under
+"""Exercise videos: a library exercise with a DeltaBolic video (and your own exercise linked to one) shows Play video under
 How to do it in a workout and in the exercise list; one without a video shows no button. Nothing is asked of YouTube before the tap;
 the tap puts in the youtube-nocookie.com player (allowed by the page's policy) with the credit to the channel under it. The player is
 muted and inline, so music keeps playing, and it is taken out once it is out of sight: How to closed, another exercise, another screen."""
@@ -35,7 +35,7 @@ with browse() as pw:
         check('a library exercise without a video has none', page.locator('#how-chin').count() == 1 and page.locator('#how-chin .ex-video-btn').count() == 0)
         check('no iframe before the tap', page.locator('iframe').count() == 0)
         page.click('#how-lp summary')
-        check('the button reads Watch how to do it', page.locator('#how-lp .ex-video-btn').text_content().strip() == 'Watch how to do it', page.locator('#how-lp .ex-video-btn').text_content())
+        check('the button reads Play video', page.locator('#how-lp .ex-video-btn').text_content().strip() == 'Play video', page.locator('#how-lp .ex-video-btn').text_content())
         page.wait_for_timeout(500)
         check('nothing goes to YouTube before the tap', not yt(reqs), yt(reqs))
         page.click('#how-lp .ex-video-btn')
@@ -95,7 +95,7 @@ with browse() as pw:
         reqs = []; stub(page, reqs)
         page.click('#tab-train'); page.wait_for_selector('#btn-start', state='visible', timeout=8000); page.click('#btn-start')
         page.wait_for_selector('#how-lp', state='attached'); page.click('#how-lp summary')
-        check('German: the button is translated', until(lambda: page.locator('#how-lp .ex-video-btn').text_content().strip() == 'Ansehen, wie es geht'), page.locator('#how-lp .ex-video-btn').text_content())
+        check('German: the button is translated', until(lambda: page.locator('#how-lp .ex-video-btn').text_content().strip() == 'Video abspielen'), page.locator('#how-lp .ex-video-btn').text_content())
         page.click('#how-lp .ex-video-btn')
         check('German: the credit is translated', until(lambda: page.inner_text('#how-lp .ex-video-credit').startswith('Video: DeltaBolic')), page.inner_text('#how-lp .ex-video-credit'))
         check('German: the title is translated', until(lambda: (page.locator('#how-lp iframe').get_attribute('title') or '').startswith('Übungsvideo')), page.locator('#how-lp iframe').get_attribute('title'))

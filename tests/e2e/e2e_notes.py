@@ -24,7 +24,9 @@ with browse() as pw:
         ta = page.locator('#stick-legext')
         check('your note is visible without a tap', ta.is_visible() and 'Seat on 4' in ta.input_value())
         check('the note box is big enough to write in (at least 80 px)', ta.bounding_box()['height'] >= 80, ta.bounding_box())
+        if LOOK2: page.locator('.ex:not(.off) .ex-how summary').click()  # the plan's cue stands in How to do it
         check('the plan cue is shown too, plainly', 'Look at the angle' in page.inner_text('.ex-tip'))
+        if LOOK2: page.locator('.ex:not(.off) .ex-how summary').click()
         # edit it: saved to the exercise, not to the day
         ta.fill('Seat on 4. Knee in line with the pivot. Slow down.')
         check('the edit is saved on the exercise', until(lambda: (doc(be, 'yc/exercises/legext') or {}).get('my_note') == 'Seat on 4. Knee in line with the pivot. Slow down.'), doc(be, 'yc/exercises/legext'))

@@ -72,8 +72,8 @@ with browse() as pw:
         page.uncheck('#set-claude-ask')
         check('it is saved', until(lambda: (doc(be, 'yc') or {}).get('settings', {}).get('claude_ask') is False), doc(be, 'yc'))
         # finish a workout: no question
-        page.evaluate("localStorage.setItem('yc-active', JSON.stringify({date: '%s', tpl: 'legs'}))" % TODAY); reload_home(page); page.wait_for_selector('#resume-fin', state='visible')
-        page.click('#resume-fin'); page.wait_for_selector('#finish-delete'); page.wait_for_timeout(1200)
+        page.evaluate("localStorage.setItem('yc-active', JSON.stringify({date: '%s', tpl: 'legs'}))" % TODAY); reload_home(page); page.wait_for_selector(RESUME, state='visible')
+        end_workout(page); page.wait_for_selector('#finish-delete'); page.wait_for_timeout(1200)
         check('finishing an empty day says there is nothing to save, and asks nothing', 'Nothing to save' in page.inner_text('.fin-ask') and page.locator('#claude-review-go').count() == 0)
     session_ok(pw, be, s3, 'setting', width=390)
 

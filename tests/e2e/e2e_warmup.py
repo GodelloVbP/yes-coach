@@ -62,7 +62,7 @@ with browse() as pw:
         check('the warm-up is there without a tap', page.locator('.set').count() == 4, page.locator('.set').count())
         page.reload()
         page.wait_for_selector('#f-bench_1-load', state='visible', timeout=10000) if page.is_visible('#f-bench_1-load') else None
-        if page.is_visible('#resume-btn'): page.click('#resume-btn')
+        if page.is_visible(RESUME): page.click(RESUME)
         page.wait_for_selector('#f-bench_1-load', state='visible', timeout=10000)
         check('a reload does not add it again', page.locator('.set').count() == 4, page.locator('.set').count())
     session_ok(pw, be, s4, 'auto', width=390)

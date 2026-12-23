@@ -39,8 +39,8 @@ with browse() as pw:
         # a reload shows the tag without the slam, once the sets are saved (the app asks before leaving with unsent sets)
         check('the sets are saved before the reload', settled(page))
         page.reload()
-        until(lambda: page.is_visible('#resume-btn') or page.is_visible('#f-bench_1-load'), 10)
-        if page.is_visible('#resume-btn'): page.click('#resume-btn')
+        until(lambda: page.is_visible(RESUME) or page.is_visible('#f-bench_1-load'), 10)
+        if page.is_visible(RESUME): page.click(RESUME)
         page.wait_for_selector('#f-bench_1-load', state='attached')
         # one tag per exercise, on its best set: 71 kg on set 2 beats 70 kg on set 1
         B2 = '.set:has(#f-bench_2-load)'

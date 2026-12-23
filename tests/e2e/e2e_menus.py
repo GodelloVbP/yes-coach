@@ -58,12 +58,12 @@ if __name__ == '__main__' and not OLD_MENUS:
         back(page); check('Back answers Keep to a question', until(lambda: page.locator('#delete-day-go').count() == 0) and here(page)['session'])
         check('and the history is back at the workout', until(lambda: here(page)['n'] == 2), here(page))
         back(page); check('Back leaves the workout for Train', is_at(page, 'train', 1, False), here(page))
-        check('the workout is still open', page.is_visible('#resume-btn') and '1/' in page.inner_text('#resume-text'), page.inner_text('#resume-text'))
-        page.click('#resume-btn'); check('Resume brings it back', is_at(page, 'train', 2, True))
+        check('the workout is still open', page.is_visible(RESUME) and ('1 of' in page.inner_text('#today-card') if LOOK2 else '1/' in page.inner_text('#resume-text')), page.inner_text('#pickday'))
+        page.click(RESUME); check('Resume brings it back', is_at(page, 'train', 2, True))
         page.reload(); page.wait_for_selector('#f-bench_1-load', state='visible')
         check('a reload stays in the workout', here(page)['session'])
         page.click('#sb-back'); check('the arrow does what Back does', is_at(page, 'train', 1, False), here(page))
-        page.click('#resume-btn'); is_at(page, 'train', 2, True)
+        page.click(RESUME); is_at(page, 'train', 2, True)
         page.click('#sb-more'); page.click('#m-finish')
         for _ in range(3):
             if page.locator('.fin').count(): break

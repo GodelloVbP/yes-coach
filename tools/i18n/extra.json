@@ -11241,13 +11241,6 @@
   "fr": "Une série, c'est un nombre de répétitions d'affilée. « 3 séries de 10 répétitions chacune » veut dire : soulever 10 fois, se reposer, et faire ça 3 fois.",
   "it": "Una serie è un numero di sollevamenti di fila, detti ripetizioni. “3 serie, da 10 ripetizioni ciascuna” significa: solleva 10 volte, riposa e fallo 3 volte."
  },
- "Watch how to do it": {
-  "nl": "Bekijk hoe het moet",
-  "es": "Ver cómo se hace",
-  "de": "Ansehen, wie es geht",
-  "fr": "Voir comment faire",
-  "it": "Guarda come si fa"
- },
  "Exercise video": {
   "nl": "Oefenvideo",
   "es": "Vídeo del ejercicio",
@@ -15650,5 +15643,159 @@
   "de": "Sie fallen jede Woche auf andere Tage.",
   "fr": "Elles tombent sur des jours différents chaque semaine.",
   "it": "Cadono in giorni diversi ogni settimana."
+ },
+ "{0} is in {1} now.": {
+  "nl": "{0} staat nu in {1}.",
+  "es": "{0} está ahora en {1}.",
+  "de": "{0} ist jetzt in {1}.",
+  "fr": "{0} est maintenant en {1}.",
+  "it": "{0} è ora in {1}."
+ },
+ "Tip": {
+  "nl": "Tip",
+  "es": "Consejo",
+  "de": "Tipp",
+  "fr": "Conseil",
+  "it": "Consiglio"
+ },
+ "Steps": {
+  "nl": "Stappen",
+  "es": "Pasos",
+  "de": "Schritte",
+  "fr": "Étapes",
+  "it": "Passaggi"
+ },
+ "Muscles": {
+  "nl": "Spieren",
+  "es": "Músculos",
+  "de": "Muskeln",
+  "fr": "Muscles",
+  "it": "Muscoli"
+ },
+ "Use {0}": {
+  "nl": "Gebruik {0}",
+  "es": "Usar {0}",
+  "de": "{0} nutzen",
+  "fr": "Utiliser {0}",
+  "it": "Usa {0}"
+ },
+ "Use {0} for {1}": {
+  "nl": "Gebruik {0} voor {1}",
+  "es": "Usar {0} para {1}",
+  "de": "{0} nutzen für {1}",
+  "fr": "Utiliser {0} pour {1}",
+  "it": "Usa {0} per {1}"
+ },
+ "Play video": {
+  "nl": "Video afspelen",
+  "es": "Ver vídeo",
+  "de": "Video abspielen",
+  "fr": "Lire la vidéo",
+  "it": "Guarda il video"
+ },
+ "{0} is off {1}.": {
+  "nl": "{0} is van {1} af.",
+  "es": "{0} ya no está el {1}.",
+  "de": "{0} ist am {1} raus.",
+  "fr": "{0} n'est plus prévu le {1}.",
+  "it": "{0} non è più {1}."
+ },
+ "Move {0}": {
+  "nl": "{0} verplaatsen",
+  "es": "Mover {0}",
+  "de": "{0} verschieben",
+  "fr": "Déplacer {0}",
+  "it": "Sposta {0}"
+ },
+ "Tap a free day.": {
+  "nl": "Tik op een vrije dag.",
+  "es": "Toca un día libre.",
+  "de": "Tippe auf einen freien Tag.",
+  "fr": "Touche un jour libre.",
+  "it": "Tocca un giorno libero."
+ },
+ "{0} already has {1}. Tap a free day.": {
+  "nl": "Op {0} staat al {1}. Tik op een vrije dag.",
+  "es": "El {0} ya tiene {1}. Toca un día libre.",
+  "de": "Am {0} ist schon {1}. Tippe auf einen freien Tag.",
+  "fr": "Le {0} a déjà {1}. Touche un jour libre.",
+  "it": "{0} ha già {1}. Tocca un giorno libero."
+ },
+ "Go back to your workout.": {
+  "nl": "Ga terug naar je training.",
+  "es": "Vuelve a tu entrenamiento.",
+  "de": "Zurück zu deinem Training.",
+  "fr": "Reviens à ta séance.",
+  "it": "Torna al tuo allenamento."
+ },
+ "Change today": {
+  "nl": "Vandaag veranderen",
+  "es": "Cambiar hoy",
+  "de": "Heute ändern",
+  "fr": "Changer aujourd'hui",
+  "it": "Cambia oggi"
+ },
+ "Do another workout, move it to another day, or take it off.": {
+  "nl": "Doe een andere training, verplaats hem of haal hem weg.",
+  "es": "Haz otro entrenamiento, muévelo a otro día o quítalo.",
+  "de": "Mach ein anderes Training, verschiebe es oder nimm es raus.",
+  "fr": "Fais une autre séance, déplace-la ou enlève-la.",
+  "it": "Fai un altro allenamento, spostalo o toglilo."
+ },
+ "Main": {
+  "nl": "Hoofdspier",
+  "es": "Principal",
+  "de": "Hauptmuskel",
+  "fr": "Principal",
+  "it": "Principale"
+ },
+ "Machines in kg, and a better rolling week": {
+  "nl": "Machines in kg, en een betere doorlopende week",
+  "es": "Máquinas en kg y una semana rotativa mejor",
+  "de": "Geräte in kg und eine bessere rollende Woche",
+  "fr": "Machines en kg, et une meilleure semaine tournante",
+  "it": "Macchine in kg e una settimana a rotazione migliore"
+ },
+ "Machines and cables where you filled in a weight now say kg instead of pin.": {
+  "nl": "Bij machines en kabels waar je een gewicht invulde staat nu kg in plaats van pin.",
+  "es": "Las máquinas y poleas donde pusiste un peso ahora dicen kg en vez de clavija.",
+  "de": "Geräte und Kabelzüge, bei denen du ein Gewicht eingetragen hast, zeigen jetzt kg statt Pin.",
+  "fr": "Les machines et poulies où tu as noté un poids affichent maintenant kg au lieu de cran.",
+  "it": "Le macchine e i cavi dove hai scritto un peso ora dicono kg invece di pin."
+ },
+ "Your numbers and trends stay the same.": {
+  "nl": "Je getallen en trends blijven hetzelfde.",
+  "es": "Tus números y tendencias siguen igual.",
+  "de": "Deine Zahlen und Trends bleiben gleich.",
+  "fr": "Tes chiffres et tendances restent les mêmes.",
+  "it": "I tuoi numeri e le tendenze restano uguali."
+ },
+ "In a rolling week, the same muscles no longer come two days in a row, unless your own order has them so.": {
+  "nl": "In een doorlopende week komen dezelfde spieren niet meer twee dagen achter elkaar, behalve als jouw volgorde dat zo heeft.",
+  "es": "En una semana rotativa, los mismos músculos ya no tocan dos días seguidos, salvo que tu propio orden lo tenga así.",
+  "de": "In einer rollenden Woche kommen dieselben Muskeln nicht mehr zwei Tage hintereinander dran, außer deine Reihenfolge will es so.",
+  "fr": "Dans une semaine tournante, les mêmes muscles ne reviennent plus deux jours de suite, sauf si ton ordre le prévoit.",
+  "it": "In una settimana a rotazione gli stessi muscoli non tornano più due giorni di fila, a meno che il tuo ordine non lo preveda."
+ },
+ "A workout you move to a later day no longer comes back the next day.": {
+  "nl": "Een training die je naar een latere dag verplaatst, komt niet meer de volgende dag terug.",
+  "es": "Un entrenamiento que mueves a un día posterior ya no vuelve al día siguiente.",
+  "de": "Ein Training, das du auf einen späteren Tag verschiebst, kommt nicht mehr am nächsten Tag zurück.",
+  "fr": "Une séance déplacée à un jour plus tard ne revient plus le lendemain.",
+  "it": "Un allenamento che sposti a un giorno successivo non torna più il giorno dopo."
+ },
+ "A workout from yesterday that you did not finish closes by itself.": {
+  "nl": "Een training van gisteren die je niet hebt afgerond, sluit vanzelf.",
+  "es": "Un entrenamiento de ayer que no terminaste se cierra solo.",
+  "de": "Ein Training von gestern, das du nicht beendet hast, schließt sich von selbst.",
+  "fr": "Une séance d'hier que tu n'as pas terminée se ferme toute seule.",
+  "it": "Un allenamento di ieri che non hai finito si chiude da solo."
+ },
+ "Your sets are saved.": {
+  "nl": "Je sets zijn bewaard.",
+  "es": "Tus series están guardadas.",
+  "de": "Deine Sätze sind gespeichert.",
+  "fr": "Tes séries sont enregistrées.",
+  "it": "Le tue serie sono salvate."
  }
 }

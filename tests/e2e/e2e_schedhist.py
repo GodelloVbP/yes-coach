@@ -45,7 +45,8 @@ with browse() as pw:
             check('the line names the workout (' + how + ')', 'Push day was not completed on' in t, t)
             check('no entry was written by showing it', list(root_data(be).get('sched_hist') or {}) == [days_ago(10)], root_data(be).get('sched_hist'))
             if how == 'move':
-                page.select_option('#catchup-move', TODAY)
+                if LOOK2: page.click('#catchup-move'); page.click('.sheet [data-date="%s"]' % TODAY)
+                else: page.select_option('#catchup-move', TODAY)
                 check('Move writes the new date in the week it was planned in', until(lambda: wk().get('push') == TODAY), wk())
             else:
                 page.click('#btn-catchup-skip')
@@ -202,7 +203,9 @@ with browse() as pw:
         on_week(page)
         sheet = day_open(page, TODAY)
         if LOOK2: sheet.locator('.wk-move').click()
-        offered = lambda d: page.locator(('.sheet [data-date="%s"]' if LOOK2 else '#wk-sheet .wk-mv >> nth=0 >> option[value="%s"]') % d).count()
+        def offered(d):
+            if LOOK2 and not page.locator('.sheet [data-date="%s"]' % d).count(): page.click('.sheet .mv-next')  # in the next month
+            return page.locator(('.sheet .free[data-date="%s"]' if LOOK2 else '#wk-sheet .wk-mv >> nth=0 >> option[value="%s"]') % d).count()
         check('a day with a planned workout is not offered', offered(NEXT) == 0)
         check('a free day is', offered(FREE) == 1)
         if LOOK2: page.click('.sheet .icon-b')

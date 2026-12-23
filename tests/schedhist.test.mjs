@@ -401,6 +401,16 @@ eq(pick(run({ sessions: full().filter((s) => s.date !== at(W[1], 2)), weeks: { [
   eq(run(SH.rollingAfter(rot, log, marked, 'swap'), 4), 'lb ub la ub', 'log, swap: the other half of the trade still comes');
   eq(run(SH.rollingAfter(rot, log, {}, 'on'), 4), 'ub lb la ua', 'log: trained without replacing a day, what waited longest is next');
   eq(run(SH.rollingAfter(rot, log.concat({ date: '2027-01-06', tpl: 'la' }, { date: '2027-01-07', tpl: 'ub' }), marked, 'on'), 4), 'lb ua la ub', 'log, on: and it holds in the days after');
+  // the same muscles are kept off two days in a row, unless the order itself has them so
+  const five = ['ua', 'la', 'ub', 'lb', 'bb'], kind = (id) => ({ la: 'legs', lb: 'legs', ua: 'push', bb: 'pull', pull: 'pull' })[id] || 'other';
+  eq(SH.notAfter(five, kind, 'lb'), { la: true, lb: true }, 'notAfter: no Legs A the day after Legs B');
+  eq(SH.notAfter(five, kind, 'pull'), { bb: true }, 'notAfter: also after a workout that is not in the order');
+  eq(SH.notAfter(five, kind, 'ub'), {}, 'notAfter: a workout without a kind keeps nothing off');
+  eq(SH.notAfter(['la', 'lb', 'ua'], kind, 'la'), { la: true }, 'notAfter: the order has Legs B right after Legs A, so it may');
+  // moved to a later date: its turn is used on the day it left
+  const mv = { '2027-01-04': { moves: { 'la@2027-01-05': '2027-01-12', 'ua@2027-01-08': '2027-01-06', 'ub@2027-01-06': 'skip', 'x@2027-01-06': '2027-01-09' } } };
+  eq(SH.movedOn(five, mv, '2027-01-05'), [{ tpl: 'la', was: '2027-01-05', date: '2027-01-12' }], 'movedOn: only what went to a later date');
+  eq(SH.movedOn(five, mv, '2027-01-13'), [], 'movedOn: not once that date is over');
 }
 
 console.log('schedhist: ' + n + ' checks passed');

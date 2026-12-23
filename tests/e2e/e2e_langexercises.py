@@ -10,7 +10,7 @@ def seed(be):
 def exercise_text(page):
     # the names as they show while training
     if not page.is_visible('#session'):
-        if page.is_visible('#resume-btn'): page.click('#resume-btn')
+        if page.is_visible(RESUME): page.click(RESUME)
         else:
             page.locator('#v-train button:visible', has_text='Push day').first.click(); page.wait_for_timeout(300)
             if not page.is_visible('#session'): page.locator('#v-train button.skew:visible').first.click()

@@ -34,15 +34,15 @@ with browse() as pw:
 
         # 3. after stepping out of the day with Back
         page.click('#sb-back')
-        check('after Back the Resume pill and the timer show', until(lambda: vis(page, '#resume-btn') and vis(page, '#restbar')))
+        check('after Back the Resume pill and the timer show', until(lambda: vis(page, RESUME) and vis(page, '#restbar')))
         page.click('#rest-go')
-        check('from the pill screen: back on the exercise', until(lambda: vis(page, '#f-bench_2-load') and not vis(page, '#resume-btn')))
+        check('from the pill screen: back on the exercise', until(lambda: vis(page, '#f-bench_2-load') and not vis(page, RESUME)))
 
         # 4. survives a reload
         settled(page); page.reload()
-        until(lambda: page.is_visible('#resume-btn') or page.is_visible('#f-bench_1-load'), 10)
+        until(lambda: page.is_visible(RESUME) or page.is_visible('#f-bench_1-load'), 10)
         check('the timer is restored after a reload', until(lambda: vis(page, '#restbar'), 10))
-        if page.is_visible('#resume-btn'):
+        if page.is_visible(RESUME):
             page.click('#rest-go')
             check('after a reload it still knows the exercise', until(lambda: vis(page, '#f-bench_2-load'), 10))
         check('no horizontal overflow', page.evaluate("document.documentElement.scrollWidth <= innerWidth"))

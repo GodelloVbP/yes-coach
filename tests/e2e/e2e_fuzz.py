@@ -313,8 +313,8 @@ class Fuzz:
         try:
             self.page.click('#tab-train', timeout=1500)
             self.say('start workout')
-            until(lambda: self.page.is_visible('#btn-start') or self.page.is_visible('#resume-btn') or self.page.is_visible('.set'), 5)
-            for b in ('#btn-start', '#resume-btn'):
+            until(lambda: self.page.is_visible('#btn-start') or self.page.is_visible(RESUME) or self.page.is_visible('.set'), 5)
+            for b in ('#btn-start', RESUME):
                 if self.page.is_visible(b): self.page.click(b, timeout=1500); break
             until(lambda: self.page.is_visible('.set'), 5)
         except Exception as e: self.say('  (start failed: %s)' % str(e).split('\n')[0][:80])
