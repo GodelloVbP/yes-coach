@@ -15846,5 +15846,75 @@
   "de": "-{0}: dein Satz hat letztes Mal {1} erreicht",
   "fr": "-{0} : ta série a atteint {1} la dernière fois",
   "it": "-{0}: la tua serie ha raggiunto {1} l’ultima volta"
+ },
+ "Many mistakes fixed": {
+  "nl": "Veel fouten opgelost",
+  "es": "Muchos errores corregidos",
+  "de": "Viele Fehler behoben",
+  "fr": "Beaucoup d’erreurs corrigées",
+  "it": "Molti errori corretti"
+ },
+ "What you log without signal stays safe and is sent later, also when you close the app.": {
+  "nl": "Wat je zonder bereik logt blijft bewaard en wordt later verstuurd, ook als je de app sluit.",
+  "es": "Lo que registras sin cobertura queda guardado y se envía más tarde, también si cierras la app.",
+  "de": "Was du ohne Empfang einträgst, bleibt gespeichert und wird später gesendet, auch wenn du die App schließt.",
+  "fr": "Ce que tu notes sans réseau reste enregistré et part plus tard, même si tu fermes l’app.",
+  "it": "Quello che registri senza rete resta salvato e viene inviato più tardi, anche se chiudi l’app."
+ },
+ "After midnight the app goes to the new day by itself.": {
+  "nl": "Na middernacht gaat de app vanzelf naar de nieuwe dag.",
+  "es": "Después de medianoche la app pasa sola al nuevo día.",
+  "de": "Nach Mitternacht wechselt die App von selbst auf den neuen Tag.",
+  "fr": "Après minuit, l’app passe toute seule au nouveau jour.",
+  "it": "Dopo mezzanotte l’app passa da sola al nuovo giorno."
+ },
+ "Workouts are spread over the week. With fewer workouts than training days there is rest between them.": {
+  "nl": "Trainingen zijn verdeeld over de week. Met minder trainingen dan trainingsdagen zit er rust tussen.",
+  "es": "Los entrenamientos se reparten por la semana. Con menos entrenamientos que días de entrenamiento hay descanso entre ellos.",
+  "de": "Trainings sind über die Woche verteilt. Bei weniger Trainings als Trainingstagen liegen Pausen dazwischen.",
+  "fr": "Les séances sont réparties sur la semaine. Avec moins de séances que de jours d’entraînement, il y a du repos entre elles.",
+  "it": "Gli allenamenti sono distribuiti sulla settimana. Con meno allenamenti che giorni di allenamento c’è riposo tra uno e l’altro."
+ },
+ "A suggested weight is always one you can load. A heavy and a light day each keep their own weight.": {
+  "nl": "Een voorgesteld gewicht kun je altijd laden. Een zware en een lichte dag houden elk hun eigen gewicht.",
+  "es": "Un peso sugerido siempre se puede cargar. Un día pesado y uno ligero conservan cada uno su propio peso.",
+  "de": "Ein vorgeschlagenes Gewicht lässt sich immer laden. Ein schwerer und ein leichter Tag behalten jeweils ihr eigenes Gewicht.",
+  "fr": "Un poids suggéré peut toujours être chargé. Un jour lourd et un jour léger gardent chacun leur propre poids.",
+  "it": "Un peso suggerito si può sempre caricare. Un giorno pesante e uno leggero mantengono ciascuno il proprio peso."
+ },
+ "Import asks if a file is in kg or lb, and keeps the distance of your runs.": {
+  "nl": "Importeren vraagt of een bestand in kg of lb is, en bewaart de afstand van je runs.",
+  "es": "Al importar se pregunta si el archivo está en kg o lb, y se conserva la distancia de tus carreras.",
+  "de": "Beim Import wird gefragt, ob eine Datei in kg oder lb ist, und die Strecke deiner Läufe bleibt erhalten.",
+  "fr": "L’import demande si un fichier est en kg ou en lb, et garde la distance de tes courses.",
+  "it": "L’importazione chiede se un file è in kg o lb e mantiene la distanza delle tue corse."
+ },
+ "Numbers you correct on a food stay corrected.": {
+  "nl": "Cijfers die je bij een voedingsmiddel verbetert, blijven verbeterd.",
+  "es": "Los números que corriges en un alimento se quedan corregidos.",
+  "de": "Zahlen, die du bei einem Lebensmittel korrigierst, bleiben korrigiert.",
+  "fr": "Les chiffres que tu corriges sur un aliment restent corrigés.",
+  "it": "I numeri che correggi su un alimento restano corretti."
+ },
+ "Strava gets each workout once, on the right day.": {
+  "nl": "Strava krijgt elke training één keer, op de juiste dag.",
+  "es": "Strava recibe cada entrenamiento una sola vez, en el día correcto.",
+  "de": "Strava bekommt jedes Training einmal, am richtigen Tag.",
+  "fr": "Strava reçoit chaque séance une seule fois, au bon jour.",
+  "it": "Strava riceve ogni allenamento una sola volta, nel giorno giusto."
+ },
+ "Changing your plan with an AI does what the preview says.": {
+  "nl": "Je plan aanpassen met een AI doet wat het voorbeeld laat zien.",
+  "es": "Cambiar tu plan con una IA hace lo que dice la vista previa.",
+  "de": "Deinen Plan mit einer KI ändern macht, was die Vorschau zeigt.",
+  "fr": "Modifier ton programme avec une IA fait ce que montre l’aperçu.",
+  "it": "Modificare il tuo piano con un’IA fa quello che mostra l’anteprima."
+ },
+ "Back takes you to where you came from.": {
+  "nl": "Terug brengt je naar waar je vandaan kwam.",
+  "es": "Atrás te lleva a donde estabas.",
+  "de": "Zurück bringt dich dorthin, wo du herkamst.",
+  "fr": "Retour te ramène là d’où tu viens.",
+  "it": "Indietro ti riporta da dove venivi."
  }
 }
