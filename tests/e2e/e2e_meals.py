@@ -24,7 +24,7 @@ with browse() as pw:
         rows = page.locator('#fd-list .fd-row')
         check('three entries, a meal is one of them, not four lines', rows.count() == 3 and page.locator('.fd-items').count() == 1, rows.count())
         meal = page.locator('.fd-row:has(.fd-items)')
-        check('the meal shows its own words and its protein', MEAL in meal.inner_text() and ('16.4 g' if LOOK2 else 'P 16.4 g') in meal.inner_text())
+        check('the meal shows its own words and its protein', MEAL in meal.inner_text() and '16.4 g' in meal.inner_text())
         check('its foods are tucked away until opened', not vis(page, '.fd-items li') and page.get_attribute('.fd-items', 'open') is None)
         check('a single food and a plain entry have nothing to open', page.locator('.fd-row:has-text("Appel") .fd-items').count() == 0 and page.locator('.fd-row:has-text("Banana") .fd-items').count() == 0)
         check('a guessed amount on a single food shows a ~', '~120 g' in page.locator('.fd-row:has-text("Appel")').inner_text())

@@ -24,7 +24,7 @@ with browse() as pw:
         open_feedback(page)
         check('tab selected', page.get_attribute('#tab-feedback', 'aria-current') == 'page' and not page.is_visible('#v-settings'))
         heads = page.eval_on_selector_all('#v-feedback h2', 'e => e.map(x => x.textContent)')
-        check('one visible heading, nothing to show yet below it', [x for x in heads if x] == ['What is it about?' if LOOK2 else 'Send me something', 'I have a question', 'Your messages'] and page.is_visible('#tk') and not page.is_visible('#tk-ask') and not page.is_visible('#tk-mine'), heads)
+        check('one visible heading, nothing to show yet below it', [x for x in heads if x] == ['What is it about?', 'I have a question', 'Your messages'] and page.is_visible('#tk') and not page.is_visible('#tk-ask') and not page.is_visible('#tk-mine'), heads)
         check('one short line of why, no wall of text', len(page.inner_text('#tk .tk-lead').split()) <= 25 and 'one person' in page.inner_text('#tk .tk-lead'), page.inner_text('#tk .tk-lead'))
         tiles = page.eval_on_selector_all('#tk .tk-type', 'e => e.map(x => x.dataset.type)')
         check('three things to send, as the main choice', tiles == ['bug', 'feature', 'feedback'] and not page.is_visible('#tk form'), tiles)
@@ -66,7 +66,7 @@ with browse() as pw:
     tk = be.ticket(ALICE, title='Night mode', status='needs_info'); be.message(tk['id'], 'user', 'It is too bright at night'); be.message(tk['id'], 'admin', 'Which screen is too bright?')
     def s2(page):
         page.wait_for_selector('#tab-feedback.tk-dot', state='attached')
-        check('tab label mentions the question', 'question' in (page.get_attribute('#tab-feedback' if OLD_MENUS else '#tab-settings', 'title') or ''))
+        check('tab label mentions the question', 'question' in (page.get_attribute('#tab-settings', 'title') or ''))
         open_feedback(page)
         check('the question waits at the top, in its own block', page.is_visible('#tk-ask') and 'I have a question' in page.text_content('#tk-ask h2') and page.evaluate("document.querySelector('#tk-ask').compareDocumentPosition(document.querySelector('#tk-mine')) & Node.DOCUMENT_POSITION_FOLLOWING") > 0)
         check('the status chip is there but not repeated on screen', 'I have a question' in page.text_content('#tk-ask-list .chip') and not page.is_visible('#tk-ask-list .chip'))

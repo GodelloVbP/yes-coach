@@ -29,7 +29,7 @@ def seed(be, show_cal=False):
         'lunch': dict(name='Lunch', at=now, via='connector', items=[dict(i) for i in ITEMS], **t),
         'apple': dict(name=APPLE, at=now + 1, src='nevo', ref=str(row(APPLE)[0]), g=120, u='g', est=True, **{k: v for k, v in at(APPLE, 120).items() if k in ('kcal', 'p', 'c', 'f')}),
     })
-ROW, ADD = ('#fd-often .fo-row', '.fo-add') if LOOK2 else ('.fd-sm', '.skew')  # a saved meal, and its button that logs it
+ROW, ADD = ('#fd-often .fo-row', '.fo-add')  # a saved meal, and its button that logs it
 def day(be): return doc(be, 'yc/food/' + TODAY)
 def meal_doc(be, id): return doc(be, 'yc/meals/' + id)
 
@@ -38,19 +38,13 @@ with browse() as pw:
     def phone(page):
         page.click('#tab-food'); page.wait_for_selector('#fd-list .fd-row', timeout=8000)
         # ---- the list
-        if LOOK2:
-            food_page(page, 'mine')
-            names = page.locator('#fd-own-list .gorow b').all_inner_texts()
-            check('My foods and meals lists all eight, the one used last first', len(names) == 8 and names[0] == 'My usual breakfast', names)
-            check('removed and broken meals are not listed', 'Broken' not in names, names)
-            food_page(page, 'add'); rows = page.locator(ROW)
-            check('Add food has six meals, then the foods', rows.locator('b').all_inner_texts()[:6] == names[:6] and sorted(rows.locator('b').all_inner_texts()[6:]) == sorted([APPLE, 'Lunch']), rows.locator('b').all_inner_texts())
-            check('with how many foods and how much protein, and no calories', rows.first.locator('small').inner_text() == '3 foods · %g g protein' % totals(ITEMS)['p'], rows.first.inner_text())
-        else:
-            rows = page.locator('#fd-sm-list > .fd-sm')
-            check('your meals shows six, the rest are under More meals', rows.count() == 6 and page.locator('.fd-sm-more .fd-sm').count() == 2 and vis(page, '#fd-meals'), rows.count())
-            check('removed and broken meals are not listed', 'Broken' not in page.inner_text('#fd-meals') and page.locator('#fd-meals .fd-sm').count() == 8)
-            check('the one used last comes first, with its protein and no calories', page.locator('#fd-sm-list .fd-sm-name').first.inner_text() == 'My usual breakfast' and 'P ' in rows.first.inner_text() and 'kcal' not in page.inner_text('#fd-meals'))
+        food_page(page, 'mine')
+        names = page.locator('#fd-own-list .gorow b').all_inner_texts()
+        check('My foods and meals lists all eight, the one used last first', len(names) == 8 and names[0] == 'My usual breakfast', names)
+        check('removed and broken meals are not listed', 'Broken' not in names, names)
+        food_page(page, 'add'); rows = page.locator(ROW)
+        check('Add food has six meals, then the foods', rows.locator('b').all_inner_texts()[:6] == names[:6] and sorted(rows.locator('b').all_inner_texts()[6:]) == sorted([APPLE, 'Lunch']), rows.locator('b').all_inner_texts())
+        check('with how many foods and how much protein, and no calories', rows.first.locator('small').inner_text() == '3 foods · %g g protein' % totals(ITEMS)['p'], rows.first.inner_text())
         # ---- one tap
         page.locator(ROW + ':has-text("My usual breakfast") ' + ADD).click()
         check('one tap logs the meal', until(lambda: page.locator('#fd-list .fd-row:has-text("My usual breakfast")').count() == 1))
@@ -76,9 +70,8 @@ with browse() as pw:
             for rr in range(page.locator('#fd-list .fd-row:has-text("%s")' % nm).count()): page.locator('#fd-list .fd-row:has-text("%s") [aria-label^="Remove"]' % nm).first.click(); page.wait_for_timeout(300)
 
         # ---- removing a meal, with undo
-        saved = '#fd-own-list' if LOOK2 else '#fd-meals'
-        if LOOK2: food_page(page, 'mine'); page.locator('#fd-own-list .gorow', has_text='Meal 0').click(); page.click('text=Remove this meal')
-        else: page.click('button[aria-label="Remove Meal 0"]')
+        saved = '#fd-own-list'
+        food_page(page, 'mine'); page.locator('#fd-own-list .gorow', has_text='Meal 0').click(); page.click('text=Remove this meal')
         check('a removed meal leaves the list', until(lambda: 'Meal 0' not in page.inner_text(saved)) and meal_doc(be, 'm0') is None, meal_doc(be, 'm0'))
         page.click('#toast-undo')
         check('undo brings it back', until(lambda: 'Meal 0' in page.inner_text(saved) and meal_doc(be, 'm0') is not None))
@@ -90,8 +83,8 @@ with browse() as pw:
         inp = page.locator('#fd-list input[aria-label="Name this meal"]')
         check('the name starts as the entry name', inp.input_value() == 'Lunch')
         inp.fill('Lunch deluxe'); page.press('#fd-list input[aria-label="Name this meal"]', 'Enter')
-        if LOOK2: page.wait_for_timeout(300); food_page(page, 'add')
-        check('it appears at the top of your meals', until(lambda: page.locator(ROW + ' b' if LOOK2 else '#fd-sm-list .fd-sm-name').first.inner_text() == 'Lunch deluxe'))
+        page.wait_for_timeout(300); food_page(page, 'add')
+        check('it appears at the top of your meals', until(lambda: page.locator(ROW + ' b').first.inner_text() == 'Lunch deluxe'))
         food_page(page)
         d = meal_doc(be, 'lunch-deluxe')
         check('saved with its foods, totals and no uses', d is not None and len(d['items']) == 3 and d['p'] == totals(ITEMS)['p'] and d['n'] == 0, d)
@@ -99,7 +92,7 @@ with browse() as pw:
         page.click('#fd-list .fd-row:has-text("Lunch") >> text=Save as a meal')
         page.fill('#fd-list input[aria-label="Name this meal"]', 'lunch DELUXE'); page.press('#fd-list input[aria-label="Name this meal"]', 'Enter')
         page.wait_for_timeout(500)
-        check('the same name replaces it, it is not saved twice', len(docs_under(be, 'yc/meals/lunch-deluxe')) == 1 and page.locator((saved + ' .gorow' if LOOK2 else '#fd-meals .fd-sm') + ':has-text("eluxe")').count() == 1)
+        check('the same name replaces it, it is not saved twice', len(docs_under(be, 'yc/meals/lunch-deluxe')) == 1 and page.locator((saved + ' .gorow') + ':has-text("eluxe")').count() == 1)
 
         # ---- change an amount in a meal
         page.locator('#fd-list .fd-row:has-text("Lunch") .fd-items').first.evaluate('d => { d.open = true; }')
@@ -139,7 +132,7 @@ with browse() as pw:
     be = Backend(); seed(be, True)
     def shown(page):
         page.click('#tab-food'); page.wait_for_selector('#fd-list .fd-row', timeout=8000)
-        if LOOK2: food_page(page, 'add')
+        food_page(page, 'add')
         check('with calories on, a saved meal shows them', 'kcal' in page.locator(ROW).first.inner_text())
     session_ok(pw, be, shown, 'calories shown', width=390)
 

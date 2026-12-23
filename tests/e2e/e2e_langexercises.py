@@ -21,13 +21,8 @@ def open_settings(page):
     open_more(page); page.wait_for_timeout(300)
     open_fold(page, '#lang-list'); page.wait_for_selector('#lang-list', state='visible')
 def back_in(page):
-    # after a reload the harness' #home hash shows Home first (the new menus open the page you were on): step into the app again
-    if OLD_MENUS:
-        page.wait_for_selector('#v-home:visible, #v-train:visible')
-        if page.is_visible('#v-home'):
-            try: page.click('#hm-train', timeout=4000)
-            except Exception: pass
-    else: page.wait_for_selector('#tab-train', state='visible'); page.click('#tab-train')
+    # after a reload the harness' #home hash shows Home first (without it the app opens the page you were on): step into the app again
+    page.wait_for_selector('#tab-train', state='visible'); page.click('#tab-train')
     page.wait_for_selector('#v-train', state='visible'); page.wait_for_timeout(500)
 
 # the dictionary files carry the names to leave alone

@@ -1,4 +1,4 @@
-"""Progress, 10 Dec: an index under the top bar jumps to each section and marks the one you are in; Sets per muscle is a table with
+"""Progress in three parts, each with its own sentence and its own sections; Sets per muscle is a table with
 every other row tinted and the numbers lined up; a low number has an arrow as well as red; the note about the table is in
 Simplified Technical English, under the table, folded shut."""
 from harness import *
@@ -13,27 +13,7 @@ def seed(be):
         sets['squat_1'] = work_set('squat', 1, 5, 100)
         seed_session(be, days_ago(d), sets)
 
-IDX = "[...document.querySelectorAll('#p-index .pi-b')].map((b) => [b.dataset.to, b.getAttribute('aria-current') === 'true'])"
-
-def index(page):
-    """The old look: every section on one page, with an index that jumps to them."""
-    idx = page.evaluate(IDX)
-    check('the index lists the sections that are there, in page order', [i[0] for i in idx] == ['p-body-sec', 'p-lifts-sec', 'p-days-sec', 'p-vol-sec', 'p-mus-sec', 'p-log'], idx)
-    check('at the top, the first one is marked', idx[0][1] and not any(i[1] for i in idx[1:]), idx)
-    check('every chip is 44 px high', all(h >= 44 for h in page.evaluate("[...document.querySelectorAll('#p-index .pi-b')].map((b) => b.getBoundingClientRect().height)")))
-    page.click('.pi-b[data-to="p-mus-sec"]')
-    top = lambda sel: page.evaluate("document.querySelector('%s').getBoundingClientRect().top" % sel)
-    bar = lambda: page.evaluate("document.querySelector('#p-index').getBoundingClientRect().bottom")
-    check('a tap scrolls to the section, just under the index', until(lambda: abs(top('#p-mus-sec') - bar() - 8) <= 3 or page.evaluate('innerHeight + scrollY >= document.documentElement.scrollHeight - 2')), (top('#p-mus-sec'), bar()))
-    check('the index stays on screen', 0 <= page.evaluate("document.querySelector('#p-index').getBoundingClientRect().top") <= 120)
-    check('and marks the tapped section', until(lambda: dict(page.evaluate(IDX)).get('p-mus-sec')), page.evaluate(IDX))
-    page.click('.pi-b[data-to="p-log"]')
-    check('the workout log opens when you jump to it', until(lambda: page.evaluate("document.querySelector('#p-log').open")))
-    page.evaluate('scrollTo(0, 0)')
-    check('scrolling back up marks the first section again', until(lambda: page.evaluate(IDX)[0][1]), page.evaluate(IDX))
-
 def tabs(page):
-    """The new look: three parts, each with its own sentence and its own sections."""
     seen = lambda: [k for k in ('p-lifts-sec', 'p-mus-sec', 'p-body-sec', 'p-wk', 'p-days-sec', 'p-vol-sec', 'p-log') if vis(page, '#' + k)]
     check('Lifts: the lifts and the sets per muscle', seen() == ['p-lifts-sec', 'p-mus-sec'], seen())
     check('every tab is 44 px high', all(h >= 44 for h in page.evaluate("[...document.querySelectorAll('#p-tabs .seg-b')].map((b) => b.getBoundingClientRect().height)")))
@@ -56,8 +36,7 @@ with browse() as pw:
     def s1(page):
         page.goto(BASE); page.wait_for_timeout(800)
         open_tab(page, 'progress'); page.wait_for_selector('#p-mus-sec', state='visible', timeout=8000); page.wait_for_timeout(400)
-        if LOOK2: tabs(page)
-        else: index(page)
+        tabs(page)
         # the table
         heads = [t.strip().lower() for t in page.locator('#p-mus thead th').all_inner_texts()]
         check('a table with Muscle, Sets each week and Range', heads == ['muscle', 'sets each week', 'range'], heads)
@@ -81,7 +60,7 @@ with browse() as pw:
     def s2(page):
         page.goto(BASE); page.wait_for_timeout(800)
         open_tab(page, 'progress'); page.wait_for_selector('#p-mus-sec', state='visible', timeout=8000); page.wait_for_timeout(400)
-        check('German: the index and the table are translated', ('Körpergewicht' in page.text_content('#p-tabs') if LOOK2 else 'Sätze pro Muskel' in page.text_content('#p-index')) and 'Muskel' in page.text_content('#p-mus thead'), page.text_content('#p-tabs' if LOOK2 else '#p-index'))
+        check('German: the index and the table are translated', ('Körpergewicht' in page.text_content('#p-tabs')) and 'Muskel' in page.text_content('#p-mus thead'), page.text_content('#p-tabs'))
     session_ok(pw, be, s2, 'de', width=390, lang='de')
     no_outside_requests()
 done()

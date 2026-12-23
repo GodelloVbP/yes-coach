@@ -75,9 +75,9 @@ A file that needs another "today" (a fixed clock) keeps its own `TODAY = ...` af
 | `vis(page, sel)` | Is it visible now? | `vis(page, '#rest-skip')` |
 | `open_tab(page, tab)` | Click a tab; `feedback` and `exercises` go through Settings | `open_tab(page, 'feedback')` |
 
-## The week and the plan, in both looks
+## The week and the plan
 
-The new look (what the tests run on) has the week on Plan, and a page of its own for every part of Plan. The old look (`YC_LOOK=old`) has the week on Train and all of Plan on one page. `LOOK2` says which one a run is about. These helpers do the same thing in both:
+The week is on Plan, and every part of Plan has a page of its own:
 
 - `on_week(page)`: go to the page with the week. `on_month(page)`: from there to the month. `day_bar(page, date)`: the bar of a date. `day_open(page, date)`: open it, gives back what is inside.
 - `day_replace(page, date, name)`, `day_add(page, date, name)`, `day_move(page, date, to)`, `day_remove(page, date)`: change one day, with the menu.
@@ -85,7 +85,7 @@ The new look (what the tests run on) has the week on Plan, and a page of its own
 - `swap_today(page, name)`: another workout for today, on Train.
 - `plan_page(page, which=None)`: Plan, or its page `'days'`, `'workouts'` or `'check'`. `plan_workout(page, name)`: a workout with its exercises. `per_week(page, n)`: pick n workouts a week there.
 
-Other pages that differ between the looks:
+Other pages:
 
 - `prog_tab(page, 'lifts' | 'body' | 'days')`: a part of Progress. `LIFT`: where the details of a lift are once it is tapped.
 - `food_page(page, 'day' | 'add' | 'mine' | 'targets' | 'trend')`: Food or one of its pages. `find_food(page, q)`: search a food. `day_ate(page, 'Protein')`: what the day says you ate.

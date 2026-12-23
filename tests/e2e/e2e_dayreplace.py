@@ -25,15 +25,13 @@ with browse() as pw:
         st = page.evaluate("""(() => { const b = document.querySelector('#btn-start'); const s = b.querySelector('small'), n = b.querySelector('b');
             if (!s || !n) return null; const rs = s.getBoundingClientRect(), rn = n.getBoundingClientRect();
             return { small: s.textContent, name: n.textContent, above: rs.bottom <= rn.top + 1, oneLine: rn.height < parseFloat(getComputedStyle(n).lineHeight) * 1.5, aria: b.getAttribute('aria-label') }; })()""")
-        if LOOK2: check('Start says Start; the name is above it in big letters', st and st['small'] == 'Start' and 'PUSH DAY' in page.inner_text('#today-card .t-head').upper(), st)
-        else: check('Start is a small word on top, the name on one line under it', st and st['small'] == 'Start' and st['name'] == 'Push day' and st['above'] and st['oneLine'], st)
+        check('Start says Start; the name is above it in big letters', st and st['small'] == 'Start' and 'PUSH DAY' in page.inner_text('#today-card .t-head').upper(), st)
         check('the button reads as one phrase', st and st['aria'] == 'Start Push day', st)
         on_week(page)
         sheet = day_open(page, date_at(N))
-        if LOOK2: sheet.locator('.wk-replace').click(); opts = page.locator('.sheet .sl-n').all_text_contents()
-        else: opts = sheet.locator('.wk-replace select option').all_text_contents()
+        sheet.locator('.wk-replace').click(); opts = page.locator('.sheet .sl-n').all_text_contents()
         check('Replace lists the other workouts, not this one', 'Pull day' in opts and 'Push day' in opts and 'Legs day' not in opts, opts)
-        if LOOK2: page.click('.sheet .icon-b')
+        page.click('.sheet .icon-b')
         day_replace(page, date_at(N), 'Pull day')
         check('the day now has Pull day, not Legs day', until(lambda: 'Pull day' in label(page, N) and 'Legs day' not in label(page, N)), label(page, N))
         check('saved: the old one skipped, the new one added on that date', until(lambda: 'skip' in [v for k, v in (wk().get('moves') or {}).items() if k.startswith('legs')] and (wk().get('adds') or {}).get(date_at(N)) == ['pull']), wk())

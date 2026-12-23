@@ -1,6 +1,6 @@
 """Progress: one message and one next step (Build my plan, Start training) and nothing else before the first session, one scrollable row of body parts, the period is remembered and named in the change, the best set is a number, sets per muscle, German weekday initials."""
 from harness import *
-DETAIL = '#v-progress' if LOOK2 else LIFT  # the trends of a lift stand under it
+DETAIL = '#v-progress'  # the trends of a lift stand under it
 
 def seed(be, sessions=True):
     seed_root(be)
@@ -22,7 +22,7 @@ with browse() as pw:
     be = Backend(); seed(be, sessions=False)
     def empty(page):
         page.click('#tab-progress'); page.wait_for_function("(document.querySelector('#take').textContent + (document.querySelector('#p-say') || {}).textContent).includes('Nothing logged yet')", timeout=8000)
-        check('no sessions: the one message', (page.inner_text('#p-say').lower() == 'nothing logged yet' and 'first ticked set' in page.inner_text('#take')) if LOOK2 else page.inner_text('#take').startswith('Nothing logged yet.'), page.inner_text('#take'))
+        check('no sessions: the one message', (page.inner_text('#p-say').lower() == 'nothing logged yet' and 'first ticked set' in page.inner_text('#take')), page.inner_text('#take'))
         check('and no filters, lifts, volume or muscle block', not any(vis(page, s) for s in ('#ptabs', '#prange', '#p-grid', '#plist', '#weekly', '#p-mus-sec', '#p-tiles')), [s for s in ('#ptabs', '#prange', '#p-grid', '#plist', '#weekly', '#p-mus-sec') if vis(page, s)])
         nxt = page.inner_text('#p-next').lower() if vis(page, '#p-next') else ''
         check('no plan yet: the one next step is Build my plan', nxt == 'build my plan', nxt)
@@ -53,21 +53,21 @@ with browse() as pw:
         check('nothing scrolls sideways on the page', page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
         # P-03: the period in the change, and remembered
         ch = page.locator('#plist .prow').first.locator('.p-ch')
-        check('the change says which period it is over', LOOK2 and ch.inner_text() == '+5 kg' or 'in 1M' in ch.inner_text(), ch.inner_text())
+        check('the change says which period it is over', ch.inner_text() == '+5 kg' or 'in 1M' in ch.inner_text(), ch.inner_text())
         page.locator('#prange .seg-b', has_text='3M').click()
         check('3M is chosen', page.get_attribute('#prange .seg-b:has-text("3M")', 'aria-checked') == 'true')
         check('and stored on this device', page.evaluate("localStorage.getItem('yc-prog-range')") == '91')
         page.reload(); page.wait_for_selector('#tab-progress'); page.click('#tab-progress'); page.wait_for_selector('#plist .prow', timeout=8000)
-        check('it is still 3M after a reload', page.get_attribute('#prange .seg-b:has-text("3M")', 'aria-checked') == 'true' and (LOOK2 or 'in 3M' in page.locator('#plist .prow').first.locator('.p-ch').inner_text()))
+        check('it is still 3M after a reload', page.get_attribute('#prange .seg-b:has-text("3M")', 'aria-checked') == 'true')
         # P-05
         page.locator('#plist .prow', has_text='Bench press').click()
         det = page.locator(DETAIL)
-        check('the best set is a stat', until(lambda: det.locator('.figs' if LOOK2 else '.p-best .p-st b').count() == 1) and 'kg' in det.locator('.figs' if LOOK2 else '.p-best b').inner_text(), det.inner_text())
+        check('the best set is a stat', until(lambda: det.locator('.figs').count() == 1) and 'kg' in det.locator('.figs').inner_text(), det.inner_text())
         check('no sentence about the best set or the dashed line', 'Best in this period' not in det.inner_text() and 'dashed line' not in det.inner_text(), det.inner_text())
         check('a new trend waits behind a tap', not page.locator(DETAIL + ' .p-more:has-text("trend") button').last.is_visible())
         page.locator(DETAIL + ' .p-more > summary', has_text='Trend options').click()
         check('and starts from there', until(lambda: page.locator(DETAIL + ' .p-more:has-text("trend") button').last.is_visible()) and 'start a new trend' in page.locator(DETAIL + ' .p-more', has_text='Trend options').inner_text().lower())
-        if LOOK2: page.click('#nav-back'); page.wait_for_selector('#plist .prow')
+        page.click('#nav-back'); page.wait_for_selector('#plist .prow')
         # P-06
         check('the volume note no longer says where workouts are listed', 'listed below' not in page.text_content('#weekly-note'), page.text_content('#weekly-note'))
         # sets per muscle: warm-ups left out, a helping muscle counts half

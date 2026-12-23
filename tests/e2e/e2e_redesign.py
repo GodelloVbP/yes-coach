@@ -1,6 +1,6 @@
 """What the redesign of December 2026 brought to Plan and Train: a workout has one colour everywhere and it stays, sets, reps and weight go up and
 down with one tap, a removed exercise comes back with Undo, the month opens the week, the plan check adds what is missing, and without
-training days Train still has a workout to start. Only for the new look."""
+training days Train still has a workout to start."""
 from harness import *
 
 MON = '2026-11-02T10:00:00'
@@ -20,7 +20,7 @@ def account(schedule=True, **more):
 def tpl(be, i): return doc(be, 'yc/templates/' + i)
 def bars(page, root): return dict(page.eval_on_selector_all(root + ' .slab[data-tpl]', "(l) => l.map((e) => [e.dataset.tpl, getComputedStyle(e).getPropertyValue('--c').trim()])"))
 
-if __name__ == '__main__' and LOOK2:
+if __name__ == '__main__':
   with browse() as pw:
     # ---- the colour: the one that was chosen, else the first that is free; the same everywhere; it stays when another workout goes
     be = account()

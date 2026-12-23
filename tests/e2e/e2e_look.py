@@ -1,14 +1,11 @@
 """The look of December 2026: one orange button leads Train, the mark in the bottom bar glides to the tab, pages below another slide in and out,
-the workout menus open and close the same way, nothing moves with reduced motion, everything stays readable and big enough to tap, and the look
-from before comes back with the switch under More, Appearance or with newLook: false."""
+the workout menus open and close the same way, nothing moves with reduced motion, and everything stays readable and big enough to tap."""
 import harness
 from harness import *
 
 harness.MOTION = True  # this file is about what moves
 
 OUTSIDE = BASE.replace('index.html', 'privacy.html')
-LOOK = "document.documentElement.classList.contains('look2')"
-MENU = "document.documentElement.classList.contains('menu2')"
 # how the page on screen came in: the distance it started from and whether it moved at all
 SLID = """() => { const v = document.querySelector('.view:not([hidden])'); return { dx: v.style.getPropertyValue('--dx'), on: v.classList.contains('enter') && getComputedStyle(v).animationName !== 'none' }; }"""
 # the middle of the orange mark against the middle of the tab you are on
@@ -38,14 +35,11 @@ def full():
 def fresh(page, sel='#btn-start'):
     page.goto(OUTSIDE); page.goto(BASE); page.wait_for_selector(sel, timeout=8000)
 
-def look_page(page):
-    page.click('#tab-settings'); page.click('#more-look'); page.wait_for_selector('#look2-row [role=radio]', state='visible')
-
-if __name__ == '__main__' and not OLD_MENUS and not OLD_LOOK:
+if __name__ == '__main__':
   with browse() as pw:
     # ---- Train: one thing leads
     def s1(page):
-        fresh(page); check('the new look is on', page.evaluate(LOOK))
+        fresh(page)
         orange = page.evaluate("[...document.querySelectorAll('#v-train .skew.pop')].filter((b) => b.getClientRects().length).map((b) => b.id)")
         check('Start is the one orange button on Train', orange == ['btn-start'], orange)
         g = page.evaluate("(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return { start: r('#btn-start').width, card: r('#today-card').width, below: r('#btn-swap').top >= r('#btn-start').bottom }; })()")
@@ -125,7 +119,7 @@ if __name__ == '__main__' and not OLD_MENUS and not OLD_LOOK:
         page.click('#more-logging'); page.wait_for_selector('#set-rir', state='visible'); check('a switch is a switch you can tap', page.evaluate("document.querySelector('#set-rir').closest('label').offsetHeight") >= 44)
         on = page.is_checked('#set-rir'); page.click('#set-rir'); check('and it switches', page.is_checked('#set-rir') != on)
         page.click('#tab-settings'); icons = page.evaluate("[...document.querySelectorAll('#more-list .more-row')].filter((r) => { const s = r.querySelector('svg.more-ico'); return !s || !s.childElementCount || s.getAttribute('aria-hidden') !== 'true'; }).map((r) => r.id)"); check('every row of More has an icon', not icons, icons)
-        page.click('#tab-train'); page.click('#btn-start'); page.wait_for_selector('.ex:not(.off) .ex-menu-btn', state='visible'); r = page.locator('.ex:not(.off) .ex-menu-btn').bounding_box(); check('the … button is 44 px', min(r['width'], r['height']) >= 44, r)
+        page.click('#tab-train'); page.click('#btn-start'); page.wait_for_selector('.ex:not(.off) .ex-menu-btn', state='visible'); r = page.locator('.ex:not(.off) .ex-menu-btn').bounding_box(); check('the … button is 44 px', round(min(r['width'], r['height']), 2) >= 44, r)
     session_ok(pw, full(), s6, 'sizes', width=390)
     WIDE = "document.documentElement.scrollWidth - innerWidth"
     for name, kw, size in (('German at 360 px', dict(width=360, lang='de'), None), ('200% text', dict(width=390), '200%')):
@@ -139,21 +133,5 @@ if __name__ == '__main__' and not OLD_MENUS and not OLD_LOOK:
             cut = page.evaluate("[...document.querySelectorAll('.pw-days .pk-chip')].filter((b) => b.firstElementChild.offsetWidth > b.clientWidth).map((b) => b.textContent)"); check(name + ': no day is cut off', not cut, cut)
         session_ok(pw, full(), s7, name, **kw)
 
-    # ---- the way back, on this device and for everyone
-    def s8(page):
-        fresh(page); look_page(page); page.locator('#look2-row [role=radio]', has_text='Old').click(); page.wait_for_function('() => !' + LOOK, timeout=8000)
-        check('Old brings the look from before', until(lambda: page.is_visible('#look2-row')) and page.evaluate(MENU)); check('on the page you were on', page.evaluate('location.hash') == '#settings/look', page.evaluate('location.hash'))
-        page.click('#tab-train'); check('with its two buttons side by side and the logo on the page', until(lambda: page.is_visible('#v-train .brand')) and page.evaluate("document.querySelector('#btn-swap').classList.contains('skew')")); check('and no mark or icons of the new one', page.locator('.nav-mk, .more-ico').count() == 0)
-        look_page(page); page.locator('#look2-row [role=radio]', has_text='New').click(); page.wait_for_function('() => ' + LOOK, timeout=8000); check('New goes forward again', page.evaluate(LOOK))
-        page.wait_for_selector('#menu-row [role=radio]', state='visible'); page.locator('#menu-row [role=radio]', has_text='Old').click(); page.wait_for_function('() => !' + MENU, timeout=8000)
-        check('the old menus take the new look with them', not page.evaluate(LOOK))
-    session_ok(pw, full(), s8, 'the switch')
-    def off(page):
-        page.route('**/config.js*', lambda r: r.fulfill(content_type='text/javascript', body=(pathlib.Path(REPO) / 'config.js').read_text().replace('newLook: true', 'newLook: false')))
-        fresh(page); check('newLook: false gives everyone the look from before', not page.evaluate(LOOK) and page.evaluate(MENU))
-        page.click('#tab-settings'); page.click('#more-look'); page.wait_for_selector('#menu-row', state='visible'); check('and hides the choice', page.is_hidden('#look2-pick'))
-        page.click('#nav-back'); page.click('#more-news'); page.wait_for_selector('#v-news:not([hidden])'); check("and What's new does not mention it", 'new look' not in page.inner_text('#v-news').lower())
-    session_ok(pw, full(), off, 'config off')
     no_outside_requests()
     done()
-elif __name__ == '__main__': print('passed 0 failed 0 (this file is about the new look; YC_MENU=old and YC_LOOK=old run the ones from before)')

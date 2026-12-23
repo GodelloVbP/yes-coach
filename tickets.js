@@ -228,8 +228,8 @@
     const ask = mine.some((t) => t.status === 'needs_info');
     const tab = $('#tab-feedback');
     tab.classList.toggle('tk-dot', ask);
-    // in the new menus Feedback sits under More, so More says it too
-    (document.documentElement.classList.contains('menu2') ? [tab, $('#tab-settings')] : [tab]).forEach((b) => { if (ask) { b.title = 'You have a question'; b.setAttribute('aria-description', 'You have a question'); } else { b.removeAttribute('title'); b.removeAttribute('aria-description'); } });
+    // Feedback sits under More, so More says it too
+    [tab, $('#tab-settings')].forEach((b) => { if (ask) { b.title = 'You have a question'; b.setAttribute('aria-description', 'You have a question'); } else { b.removeAttribute('title'); b.removeAttribute('aria-description'); } });
   };
   const refresh = async (force) => {
     if (!force && Date.now() - loadedAt < 30000) return;
@@ -462,7 +462,7 @@
   };
   // the top block: pick what you want to send, and the form opens under your choice
   const buildIntro = () => {
-    const sec = section('tk', document.documentElement.classList.contains('look2') ? 'What is it about?' : 'Send me something');
+    const sec = section('tk', 'What is it about?');
     const state = liveNote();
     const form = newForm(() => { form.hidden = true; paintTiles(); state.textContent = 'Sent. Thank you! You can follow it below.'; refresh(true); });
     const tiles = h('div', 'tk-types');
@@ -642,7 +642,7 @@
     $('#tab-feedback').hidden = false;
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
     refresh(true);
-    if (owner) { wrap.prepend(buildAdmin()); loadAdmin(); document.dispatchEvent(new Event('yc-owner')); }
+    if (owner) { wrap.prepend(buildAdmin()); loadAdmin(); }
   };
   // the app calls this when the tab is opened; before the tab is built there is nothing to refresh
   window.YC_FEEDBACK = { show: () => { if ($('#tk-sum')) refresh(); }, compose: (kind, ttl) => { if (composeNow) composeNow(kind, ttl); } };

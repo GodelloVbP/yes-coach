@@ -608,20 +608,6 @@
   "fr": "Plus",
   "it": "Altro"
  },
- "Preferences": {
-  "nl": "Voorkeuren",
-  "es": "Preferencias",
-  "de": "Einstellungen",
-  "fr": "Préférences",
-  "it": "Preferenze"
- },
- "Library": {
-  "nl": "Bibliotheek",
-  "es": "Biblioteca",
-  "de": "Bibliothek",
-  "fr": "Bibliothèque",
-  "it": "Libreria"
- },
  "Your data": {
   "nl": "Jouw gegevens",
   "es": "Tus datos",
@@ -691,13 +677,6 @@
   "de": "Trainingstag wählen",
   "fr": "Choisis un jour d'entraînement",
   "it": "Scegli un giorno di allenamento"
- },
- "Train on this day": {
-  "nl": "Train op deze dag",
-  "es": "Entrenar este día",
-  "de": "An diesem Tag trainieren",
-  "fr": "S'entraîner ce jour-là",
-  "it": "Allenati in questo giorno"
  },
  "Look back or correct": {
   "nl": "Terugkijken of corrigeren",
@@ -845,13 +824,6 @@
   "de": "Stange für den Scheibenrechner",
   "fr": "Barre pour le calculateur de disques",
   "it": "Bilanciere per il calcolo dei dischi"
- },
- "Plates you have (per side)": {
-  "nl": "Schijven die je hebt (per kant)",
-  "es": "Discos que tienes (por lado)",
-  "de": "Scheiben, die du hast (pro Seite)",
-  "fr": "Disques que tu as (par côté)",
-  "it": "Dischi che hai (per lato)"
  },
  "Plate calculator": {
   "nl": "Schijvenrekenaar",
@@ -1343,13 +1315,6 @@
   "fr": "Alimentation et nutriments",
   "it": "Cibo e nutrienti"
  },
- "Bring your history": {
-  "nl": "Neem je geschiedenis mee",
-  "es": "Trae tu historial",
-  "de": "Bring deinen Verlauf mit",
-  "fr": "Apporte ton historique",
-  "it": "Porta il tuo storico"
- },
  "Free and private": {
   "nl": "Gratis en privé",
   "es": "Gratis y privado",
@@ -1454,13 +1419,6 @@
   "de": "Deine Mahlzeiten",
   "fr": "Tes repas",
   "it": "I tuoi pasti"
- },
- "More meals": {
-  "nl": "Meer maaltijden",
-  "es": "Más comidas",
-  "de": "Weitere Mahlzeiten",
-  "fr": "Plus de repas",
-  "it": "Altri pasti"
  },
  "Save as a meal": {
   "nl": "Bewaar als maaltijd",
@@ -2302,26 +2260,12 @@
   "fr": "Rien d'enregistré pour l'instant.",
   "it": "Ancora niente di salvato."
  },
- "Log it": {
-  "nl": "Loggen",
-  "es": "Registrar",
-  "de": "Eintragen",
-  "fr": "Enregistrer",
-  "it": "Registra"
- },
  "Edit": {
   "nl": "Aanpassen",
   "es": "Editar",
   "de": "Bearbeiten",
   "fr": "Modifier",
   "it": "Modifica"
- },
- "Forget": {
-  "nl": "Vergeten",
-  "es": "Olvidar",
-  "de": "Vergessen",
-  "fr": "Oublier",
-  "it": "Dimentica"
  },
  "+ Log “{0}” once": {
   "nl": "+ “{0}” eenmalig loggen",
@@ -2371,13 +2315,6 @@
   "de": "Fett (g) pro 100 {0}",
   "fr": "Lipides (g) pour 100 {0}",
   "it": "Grassi (g) per 100 {0}"
- },
- "Days you can train": {
-  "nl": "Dagen waarop je kunt trainen",
-  "es": "Días en los que puedes entrenar",
-  "de": "Tage, an denen du trainieren kannst",
-  "fr": "Jours où tu peux t'entraîner",
-  "it": "Giorni in cui puoi allenarti"
  },
  "Sessions a week": {
   "nl": "Trainingen per week",
@@ -2666,13 +2603,6 @@
   "fr": "Expérience d’entraînement",
   "it": "Esperienza di allenamento"
  },
- "I will build my own": {
-  "nl": "Ik maak het zelf",
-  "es": "Lo haré yo",
-  "de": "Ich baue selbst",
-  "fr": "Je fais le mien",
-  "it": "Lo creo io"
- },
  "Choose your export file first.": {
   "nl": "Kies eerst je exportbestand.",
   "es": "Elige primero tu archivo de exportación.",
@@ -2694,13 +2624,6 @@
   "fr": "Pas encore de fichier.",
   "it": "Nessun file ancora."
  },
- "How often do you want to train?": {
-  "nl": "Hoe vaak wil je trainen?",
-  "es": "¿Cuántas veces quieres entrenar?",
-  "de": "Wie oft willst du trainieren?",
-  "fr": "Combien de fois veux-tu t’entraîner ?",
-  "it": "Quante volte vuoi allenarti?"
- },
  "Days a week. You can change it any time.": {
   "nl": "Dagen per week. Je kunt het altijd aanpassen.",
   "es": "Días a la semana. Puedes cambiarlo cuando quieras.",
@@ -2715,13 +2638,6 @@
   "fr": "Où t’entraînes-tu ?",
   "it": "Dove ti alleni?"
  },
- "Machines, cables and barbells": {
-  "nl": "Machines, kabels en halters",
-  "es": "Máquinas, poleas y barras",
-  "de": "Maschinen, Kabelzüge und Langhanteln",
-  "fr": "Machines, poulies et barres",
-  "it": "Macchine, cavi e bilancieri"
- },
  "At home": {
   "nl": "Thuis",
   "es": "En casa",
@@ -2729,54 +2645,12 @@
   "fr": "À la maison",
   "it": "A casa"
  },
- "With dumbbells": {
-  "nl": "Met dumbbells",
-  "es": "Con mancuernas",
-  "de": "Mit Kurzhanteln",
-  "fr": "Avec des haltères",
-  "it": "Con manubri"
- },
  "No equipment": {
   "nl": "Zonder materiaal",
   "es": "Sin material",
   "de": "Ohne Geräte",
   "fr": "Sans matériel",
   "it": "Senza attrezzi"
- },
- "How long have you been training?": {
-  "nl": "Hoe lang train je al?",
-  "es": "¿Cuánto tiempo llevas entrenando?",
-  "de": "Wie lange trainierst du schon?",
-  "fr": "Depuis combien de temps t’entraînes-tu ?",
-  "it": "Da quanto tempo ti alleni?"
- },
- "Less than half a year": {
-  "nl": "Korter dan een half jaar",
-  "es": "Menos de medio año",
-  "de": "Weniger als ein halbes Jahr",
-  "fr": "Moins de six mois",
-  "it": "Meno di sei mesi"
- },
- "About a year, on and off": {
-  "nl": "Ongeveer een jaar, af en aan",
-  "es": "Más o menos un año, a ratos",
-  "de": "Etwa ein Jahr, mit Pausen",
-  "fr": "Environ un an, par périodes",
-  "it": "Circa un anno, a periodi"
- },
- "Steadily, for two years or more": {
-  "nl": "Vast, twee jaar of langer",
-  "es": "De forma constante, dos años o más",
-  "de": "Regelmäßig, zwei Jahre oder länger",
-  "fr": "Régulièrement, depuis deux ans ou plus",
-  "it": "Con costanza, da due anni o più"
- },
- "Coming from Strong, Hevy or FitNotes? Import your history": {
-  "nl": "Kom je van Strong, Hevy of FitNotes? Importeer je geschiedenis",
-  "es": "¿Vienes de Strong, Hevy o FitNotes? Importa tu historial",
-  "de": "Kommst du von Strong, Hevy oder FitNotes? Importiere deinen Verlauf",
-  "fr": "Tu viens de Strong, Hevy ou FitNotes ? Importe ton historique",
-  "it": "Arrivi da Strong, Hevy o FitNotes? Importa la tua cronologia"
  },
  "Change my answers": {
   "nl": "Mijn antwoorden aanpassen",
@@ -2798,13 +2672,6 @@
   "de": "Auch Kalorien zählen?",
   "fr": "Compter aussi les calories ?",
   "it": "Contare anche le calorie?"
- },
- "Protein, carbs and fat always count. Change it any time in Settings, Food.": {
-  "nl": "Eiwit, koolhydraten en vet tellen altijd mee. Pas het altijd aan in Instellingen, Eten.",
-  "es": "Las proteínas, los carbohidratos y las grasas siempre cuentan. Cámbialo cuando quieras en Ajustes, Comida.",
-  "de": "Eiweiß, Kohlenhydrate und Fett zählen immer. Ändere es jederzeit unter Einstellungen, Ernährung.",
-  "fr": "Les protéines, les glucides et les lipides comptent toujours. Change-le à tout moment dans Réglages, Alimentation.",
-  "it": "Proteine, carboidrati e grassi contano sempre. Cambialo quando vuoi in Impostazioni, Cibo."
  },
  "Show calories": {
   "nl": "Calorieën tonen",
@@ -2973,13 +2840,6 @@
   "de": "In diesem Zeitraum wurde kein Essen erfasst.",
   "fr": "Aucun repas enregistré sur cette période.",
   "it": "Nessun cibo registrato in questo periodo."
- },
- "Best set per workout. Tap a lift for details.": {
-  "nl": "Beste set per training. Tik op een oefening voor details.",
-  "es": "Mejor serie por entrenamiento. Toca un ejercicio para ver detalles.",
-  "de": "Bester Satz pro Training. Tippe auf eine Übung für Details.",
-  "fr": "Meilleure série par séance. Touche un exercice pour les détails.",
-  "it": "Migliore serie per allenamento. Tocca un esercizio per i dettagli."
  },
  "Best set per workout. Tap a lift for details.{0}": {
   "nl": "Beste set per training. Tik op een oefening voor details.{0}",
@@ -3198,13 +3058,6 @@
   "fr": " : plus élevé pendant une perte de poids, pour garder ton muscle.",
   "it": ": di più mentre dimagrisci, per mantenere i muscoli."
  },
- "A free, ad-free workout tracker. Your account keeps your log and plan on all your devices.": {
-  "nl": "Een gratis, reclamevrije workouttracker. Met je account staan je logboek en plan op al je apparaten.",
-  "es": "Un registro de entrenamientos gratis y sin anuncios. Tu cuenta mantiene tu registro y tu plan en todos tus dispositivos.",
-  "de": "Ein kostenloser Trainingstracker ohne Werbung. Dein Konto hält deine Einträge und deinen Plan auf allen deinen Geräten bereit.",
-  "fr": "Un tracker d’entraînement gratuit et sans pub. Ton compte garde ton journal et ton programme sur tous tes appareils.",
-  "it": "Un tracker di allenamento gratuito e senza pubblicità. Il tuo account conserva registro e piano su tutti i tuoi dispositivi."
- },
  "A full backup holds everything, including your plan and schedule. Restoring adds what is missing and can bring your plan back as it was. It never deletes anything or edits a logged workout.": {
   "nl": "Een volledige back-up bevat alles, ook je plan en schema. Herstellen voegt toe wat ontbreekt en kan je plan terugzetten zoals het was. Er wordt nooit iets verwijderd en een gelogde training verandert niet.",
   "es": "Una copia de seguridad completa incluye todo, también tu plan y tu horario. Al restaurar se añade lo que falta y se puede recuperar tu plan tal como estaba. Nunca elimina nada ni cambia un entrenamiento registrado.",
@@ -3239,13 +3092,6 @@
   "de": "Konto nicht gelöscht: {0}",
   "fr": "Compte non supprimé : {0}",
   "it": "Account non eliminato: {0}"
- },
- "Add a day again": {
-  "nl": "Voeg weer een dag toe",
-  "es": "Volver a añadir un día",
-  "de": "Einen Tag wieder hinzufügen",
-  "fr": "Ajouter de nouveau un jour",
-  "it": "Aggiungi di nuovo un giorno"
  },
  "Add a reverse-grip card for {0}": {
   "nl": "Voeg een kaart met omgekeerde greep toe voor {0}",
@@ -3288,13 +3134,6 @@
   "de": "Füge diese Adresse in Claude als benutzerdefinierten Konnektor hinzu und tippe dann auf Erlauben.",
   "fr": "Ajoute cette adresse dans Claude comme connecteur personnalisé, puis Allow.",
   "it": "Aggiungi questo indirizzo in Claude come connettore personalizzato, poi premi Consenti."
- },
- "Add to your week": {
-  "nl": "Aan je week toevoegen",
-  "es": "Añadir a tu semana",
-  "de": "Zu deiner Woche hinzufügen",
-  "fr": "Ajouter à ta semaine",
-  "it": "Aggiungi alla tua settimana"
  },
  "After training, a button takes you to Food if you have not logged today.": {
   "nl": "Na het trainen brengt een knop je naar Eten als je vandaag nog niets hebt gelogd.",
@@ -3919,40 +3758,12 @@
   "fr": "Plus contient Réglages, Exercices, Retours, Demandes et Nouveautés.",
   "it": "In Altro trovi Impostazioni, Esercizi, Feedback, Richieste e Novità."
  },
- "More: rest, measure, warm-up, note": {
-  "nl": "Meer: rust, meten, warming-up, notitie",
-  "es": "Más: descanso, medición, calentamiento, nota",
-  "de": "Mehr: Pause, Messung, Aufwärmen, Notiz",
-  "fr": "Plus : repos, mesure, échauffement, note",
-  "it": "Altro: recupero, misura, riscaldamento, nota"
- },
  "Most people know an exercise by its English name.": {
   "nl": "De meeste mensen kennen een oefening onder de Engelse naam.",
   "es": "La mayoría de la gente conoce un ejercicio por su nombre en inglés.",
   "de": "Die meisten kennen eine Übung unter ihrem englischen Namen.",
   "fr": "La plupart des gens connaissent un exercice par son nom anglais.",
   "it": "La maggior parte delle persone conosce un esercizio dal suo nome inglese."
- },
- "Move earlier": {
-  "nl": "Eerder zetten",
-  "es": "Mover antes",
-  "de": "Früher verschieben",
-  "fr": "Décaler plus tôt",
-  "it": "Sposta prima"
- },
- "Move later": {
-  "nl": "Later zetten",
-  "es": "Mover después",
-  "de": "Später verschieben",
-  "fr": "Décaler plus tard",
-  "it": "Sposta dopo"
- },
- "Move to next day": {
-  "nl": "Naar volgende dag",
-  "es": "Pasar al día siguiente",
-  "de": "Auf den nächsten Tag verschieben",
-  "fr": "Au jour suivant",
-  "it": "Sposta al giorno successivo"
  },
  "Moving between exercises now slides and scrolls to your first open set.": {
   "nl": "Wisselen tussen oefeningen schuift nu en scrolt naar je eerste open set.",
@@ -4023,13 +3834,6 @@
   "de": "Keine Einheiten in diesem Zeitraum.",
   "fr": "Aucune séance sur cette période.",
   "it": "Nessuna sessione in questo periodo."
- },
- "No training days in your week yet. Add one below.": {
-  "nl": "Nog geen trainingsdagen in je week. Voeg hieronder een toe.",
-  "es": "Aún no hay días de entrenamiento en tu semana. Añade uno abajo.",
-  "de": "Noch keine Trainingstage in deiner Woche. Füge unten einen hinzu.",
-  "fr": "Aucun jour d’entraînement dans ta semaine pour l’instant. Ajoutes-en un ci-dessous.",
-  "it": "Ancora nessun giorno di allenamento nella tua settimana. Aggiungine uno qui sotto."
  },
  "Not in your week yet.": {
   "nl": "Nog niet in je week.",
@@ -4213,13 +4017,6 @@
   "fr": "Choisir un autre jour",
   "it": "Scegli un altro giorno"
  },
- "Pick today's workout. Each one shows when you last trained it.": {
-  "nl": "Kies de training van vandaag. Bij elke training zie je wanneer je die voor het laatst deed.",
-  "es": "Elige el entrenamiento de hoy. Cada uno muestra cuándo lo entrenaste por última vez.",
-  "de": "Wähle das heutige Training. Bei jedem steht, wann du es zuletzt trainiert hast.",
-  "fr": "Choisis la séance du jour. Chacune indique quand tu l’as faite pour la dernière fois.",
-  "it": "Scegli l'allenamento di oggi. Ognuno mostra quando l'hai fatto l'ultima volta."
- },
  "Pick what you want to send and the form opens under it. A question from us waits at the top, and your messages are grouped below.": {
   "nl": "Kies wat je wilt sturen en het formulier opent eronder. Een vraag van ons staat bovenaan en je berichten staan hieronder gegroepeerd.",
   "es": "Elige lo que quieres enviar y el formulario se abre debajo. Una pregunta nuestra espera arriba y tus mensajes están agrupados abajo.",
@@ -4290,13 +4087,6 @@
   "fr": "Retirer {0} du {1} {2} ? Seule cette semaine change, pas ton programme.",
   "it": "Rimuovere {0} da {1} {2}? Cambia solo questa settimana, non il tuo piano."
  },
- "Repeat a day…": {
-  "nl": "Herhaal een dag…",
-  "es": "Repetir un día…",
-  "de": "Einen Tag wiederholen…",
-  "fr": "Répéter un jour…",
-  "it": "Ripeti un giorno…"
- },
  "Repeats on {0}: {1}.": {
   "nl": "Herhaalt op {0}: {1}.",
   "es": "Se repite en {0}: {1}.",
@@ -4310,13 +4100,6 @@
   "de": "Wunsch-Tab unten",
   "fr": "Onglet Demande en bas",
   "it": "Scheda Richiesta in basso"
- },
- "Rest day.": {
-  "nl": "Rustdag.",
-  "es": "Día de descanso.",
-  "de": "Ruhetag.",
-  "fr": "Jour de repos.",
-  "it": "Giorno di riposo."
  },
  "Restore stopped after {0} of {1} items: {2}. Pick the file again to finish. Nothing is restored twice.": {
   "nl": "Herstellen stopte na {0} van {1} items: {2}. Kies het bestand opnieuw om af te maken. Er wordt niets dubbel hersteld.",
@@ -4457,13 +4240,6 @@
   "de": "Beim Registrieren kannst du dein Passwort beim Tippen anzeigen und die Bestätigungs-E-Mail erneut senden.",
   "fr": "L’inscription peut afficher ton mot de passe pendant la saisie et renvoyer l’e-mail de confirmation.",
   "it": "La registrazione può mostrare la password mentre scrivi e reinviare l’email di conferma."
- },
- "Signed in as {0}. Your data is the same on all your devices.": {
-  "nl": "Ingelogd als {0}. Je gegevens zijn hetzelfde op al je apparaten.",
-  "es": "Sesión iniciada como {0}. Tus datos son los mismos en todos tus dispositivos.",
-  "de": "Angemeldet als {0}. Deine Daten sind auf allen deinen Geräten gleich.",
-  "fr": "Connecté en tant que {0}. Tes données sont les mêmes sur tous tes appareils.",
-  "it": "Accesso eseguito come {0}. I tuoi dati sono gli stessi su tutti i tuoi dispositivi."
  },
  "Six languages": {
   "nl": "Zes talen",
@@ -4772,13 +4548,6 @@
   "de": "Yes Coach! öffnet im Training, wenn du angemeldet bist.",
   "fr": "Yes Coach! s’ouvre sur Entraînement quand tu es connecté.",
   "it": "Yes Coach! si apre su Allenamento quando hai effettuato l'accesso."
- },
- "Your AI gets your plan, progress and notes, and answers with a plan you check before anything changes.": {
-  "nl": "Je AI krijgt je plan, voortgang en notities en antwoordt met een plan dat je controleert voordat er iets verandert.",
-  "es": "Tu IA recibe tu plan, progreso y notas, y responde con un plan que revisas antes de que cambie nada.",
-  "de": "Deine KI bekommt deinen Plan, Fortschritt und Notizen und antwortet mit einem Plan, den du prüfst, bevor sich etwas ändert.",
-  "fr": "Ton IA reçoit ton programme, tes progrès et tes notes, et répond avec un programme que tu vérifies avant que quoi que ce soit change.",
-  "it": "La tua AI riceve piano, progressi e note, e risponde con un piano che controlli prima che cambi qualcosa."
  },
  "Your browser blocked copying. Select the text below and copy it.": {
   "nl": "Je browser heeft kopiëren geblokkeerd. Selecteer de tekst hieronder en kopieer die.",
@@ -5130,13 +4899,6 @@
   "fr": "Lu par Claude",
   "it": "Letto da Claude"
  },
- "Remove workout": {
-  "nl": "Training weghalen",
-  "es": "Quitar entrenamiento",
-  "de": "Training entfernen",
-  "fr": "Retirer la séance",
-  "it": "Rimuovi allenamento"
- },
  "Review and log the workout of {0}": {
   "nl": "Bekijk en log de training van {0}",
   "es": "Revisar y registrar el entrenamiento de {0}",
@@ -5157,13 +4919,6 @@
   "de": "Training an Claude senden",
   "fr": "Envoyer la séance à Claude",
   "it": "Invia l’allenamento a Claude"
- },
- "Start workout": {
-  "nl": "Training starten",
-  "es": "Empezar entrenamiento",
-  "de": "Training starten",
-  "fr": "Démarrer la séance",
-  "it": "Inizia l’allenamento"
  },
  "Tap a bar for workouts.": {
   "nl": "Tik op een balk voor de trainingen.",
@@ -6390,13 +6145,6 @@
   "fr": "Une séance dure de {0} à {1} minutes. Tu en as {2}.",
   "it": "Un allenamento dura da {0} a {1} minuti. Ne hai {2}."
  },
- "Nothing to fix.": {
-  "nl": "Niets om te verbeteren.",
-  "es": "Nada que corregir.",
-  "de": "Nichts zu verbessern.",
-  "fr": "Rien à corriger.",
-  "it": "Niente da correggere."
- },
  "Show less": {
   "nl": "Minder tonen",
   "es": "Mostrar menos",
@@ -6410,13 +6158,6 @@
   "de": "Sätze pro Muskel",
   "fr": "Séries par muscle",
   "it": "Serie per muscolo"
- },
- "Hide sets per muscle": {
-  "nl": "Sets per spier verbergen",
-  "es": "Ocultar series por músculo",
-  "de": "Sätze pro Muskel ausblenden",
-  "fr": "Masquer les séries par muscle",
-  "it": "Nascondi serie per muscolo"
  },
  "Fix my plan": {
   "nl": "Verbeter mijn schema",
@@ -7496,13 +7237,6 @@
   "fr": "La question de Retirer s’ouvre maintenant juste sous le nom de l’exercice, au-dessus du bloc Objectif et Dernière fois.",
   "it": "La domanda di Rimuovi ora si apre subito sotto il nome dell'esercizio, sopra il blocco Obiettivo e Ultima volta."
  },
- "Today’s finished workout is in the card at the top.": {
-  "nl": "Je afgeronde training van vandaag staat in de kaart bovenaan.",
-  "es": "El entrenamiento terminado de hoy está en la tarjeta de arriba.",
-  "de": "Das heute beendete Training steht in der Karte oben.",
-  "fr": "La séance terminée du jour est dans la carte tout en haut.",
-  "it": "L'allenamento finito di oggi è nella scheda in alto."
- },
  "One place for today's finished workout": {
   "nl": "Eén plek voor je afgeronde training van vandaag",
   "es": "Un solo lugar para el entrenamiento terminado de hoy",
@@ -8216,20 +7950,6 @@
   "de": "in {0}",
   "fr": "sur {0}",
   "it": "in {0}"
- },
- "all time": {
-  "nl": "ooit",
-  "es": "en total",
-  "de": "insgesamt",
-  "fr": "au total",
-  "it": "in totale"
- },
- "Best set in this period": {
-  "nl": "Beste set in deze periode",
-  "es": "Mejor serie de este periodo",
-  "de": "Bester Satz in diesem Zeitraum",
-  "fr": "Meilleure série de cette période",
-  "it": "Miglior serie di questo periodo"
  },
  "Trend options": {
   "nl": "Trendopties",
@@ -9022,20 +8742,6 @@
   "fr": "Yes Coach! confidentialité",
   "it": "Yes Coach! privacy"
  },
- "Plan check: nothing to fix": {
-  "nl": "Schemacheck: niets te verbeteren",
-  "es": "Revisión del plan: nada que corregir",
-  "de": "Plan-Check: nichts zu korrigieren",
-  "fr": "Vérification du plan : rien à corriger",
-  "it": "Controllo del piano: niente da correggere"
- },
- "Plan check: 1 thing to fix": {
-  "nl": "Schemacheck: 1 ding te verbeteren",
-  "es": "Revisión del plan: 1 cosa que corregir",
-  "de": "Plan-Check: 1 Sache zu korrigieren",
-  "fr": "Vérification du plan : 1 chose à corriger",
-  "it": "Controllo del piano: 1 cosa da correggere"
- },
  "Plan check: {0} things to fix": {
   "nl": "Schemacheck: {0} dingen te verbeteren",
   "es": "Revisión del plan: {0} cosas que corregir",
@@ -9043,26 +8749,12 @@
   "fr": "Vérification du plan : {0} choses à corriger",
   "it": "Controllo del piano: {0} cose da correggere"
  },
- "Plan check: 1 suggestion": {
-  "nl": "Schemacheck: 1 suggestie",
-  "es": "Revisión del plan: 1 sugerencia",
-  "de": "Plan-Check: 1 Vorschlag",
-  "fr": "Vérification du plan : 1 suggestion",
-  "it": "Controllo del piano: 1 suggerimento"
- },
  "Plan check: {0} suggestions": {
   "nl": "Schemacheck: {0} suggesties",
   "es": "Revisión del plan: {0} sugerencias",
   "de": "Plan-Check: {0} Vorschläge",
   "fr": "Vérification du plan : {0} suggestions",
   "it": "Controllo del piano: {0} suggerimenti"
- },
- "Nothing is broken. Some suggestions:": {
-  "nl": "Er is niets stuk. Enkele suggesties:",
-  "es": "Nada está mal. Algunas sugerencias:",
-  "de": "Nichts ist kaputt. Ein paar Vorschläge:",
-  "fr": "Rien n'est cassé. Quelques suggestions :",
-  "it": "Niente è rotto. Qualche suggerimento:"
  },
  "{0} {1} sets a week, range {2} to {3}.": {
   "nl": "{0} {1} sets per week, bereik {2} tot {3}.",
@@ -9126,13 +8818,6 @@
   "de": "Am {0}. Ändere das unter Plan.",
   "fr": "Le {0}. Modifie cela dans Programme.",
   "it": "Il {0}. Cambialo in Piano."
- },
- "‹ Plan": {
-  "nl": "‹ Plan",
-  "es": "‹ Plan",
-  "de": "‹ Plan",
-  "fr": "‹ Programme",
-  "it": "‹ Piano"
  },
  "Move up": {
   "nl": "Omhoog",
@@ -9203,13 +8888,6 @@
   "de": "Ziel für {0} gelöscht.",
   "fr": "Objectif effacé pour {0}.",
   "it": "Obiettivo cancellato per {0}."
- },
- "Add to a training day": {
-  "nl": "Aan een trainingsdag toevoegen",
-  "es": "Añadir a un día de entrenamiento",
-  "de": "Zu einem Trainingstag hinzufügen",
-  "fr": "Ajouter à un jour d'entraînement",
-  "it": "Aggiungi a un giorno di allenamento"
  },
  "Show more ({0} left)": {
   "nl": "Toon meer ({0} over)",
@@ -9596,13 +9274,6 @@
   "fr": "Sans suggestion",
   "it": "Senza suggerimento"
  },
- "Turn suggestion on": {
-  "nl": "Suggestie aan",
-  "es": "Usar sugerencia",
-  "de": "Vorschlag an",
-  "fr": "Avec suggestion",
-  "it": "Usa il suggerimento"
- },
  "Minus 15 seconds": {
   "nl": "15 seconden minder",
   "es": "15 segundos menos",
@@ -9855,20 +9526,6 @@
   "es": "Sin sugerencias según tus últimas 4 semanas.",
   "it": "Nessun suggerimento in base alle tue ultime 4 settimane."
  },
- "Workouts stay on their weekday. A missed one is skipped.": {
-  "nl": "Trainingen blijven op hun weekdag. Een gemiste training wordt overgeslagen.",
-  "de": "Trainings bleiben an ihrem Wochentag. Ein verpasstes wird übersprungen.",
-  "fr": "Les séances restent sur leur jour de la semaine. Une séance manquée est sautée.",
-  "es": "Los entrenamientos se quedan en su día de la semana. Si te saltas uno, se omite.",
-  "it": "Gli allenamenti restano nel loro giorno della settimana. Uno saltato viene omesso."
- },
- "Workouts follow in order. A missed one moves to your next training day.": {
-  "nl": "Trainingen volgen op volgorde. Een gemiste training schuift door naar je volgende trainingsdag.",
-  "de": "Trainings folgen der Reihe nach. Ein verpasstes rückt auf deinen nächsten Trainingstag.",
-  "fr": "Les séances se suivent dans l’ordre. Une séance manquée passe à ton prochain jour d’entraînement.",
-  "es": "Los entrenamientos siguen en orden. Uno que te saltes pasa a tu próximo día de entrenamiento.",
-  "it": "Gli allenamenti seguono l’ordine. Uno saltato passa al tuo prossimo giorno di allenamento."
- },
  "Easier to use, on every screen": {
   "nl": "Makkelijker te gebruiken, op elk scherm",
   "de": "Leichter zu bedienen, auf jedem Bildschirm",
@@ -9924,13 +9581,6 @@
   "de": "Ich habe eine Frage",
   "fr": "J’ai une question",
   "it": "Ho una domanda"
- },
- "Send me something": {
-  "nl": "Stuur me iets",
-  "es": "Escríbeme algo",
-  "de": "Schick mir etwas",
-  "fr": "Écris-moi",
-  "it": "Scrivimi qualcosa"
  },
  "feedback": {
   "nl": "feedback",
@@ -10989,13 +10639,6 @@
   "fr": "Assistance en lb",
   "it": "Assistenza in lb"
  },
- "Switch to lb": {
-  "nl": "Wissel naar lb",
-  "es": "Cambiar a lb",
-  "de": "Auf lb wechseln",
-  "fr": "Passer en lb",
-  "it": "Passa a lb"
- },
  "Total load (lb)": {
   "nl": "Totaal gewicht (lb)",
   "es": "Carga total (lb)",
@@ -11661,27 +11304,6 @@
   "fr": "Passer en lecture seule. Il peut faire tout ce qui figure sur la page de connexion, y compris remplacer les exercices d’un jour d’entraînement.",
   "it": "Essere impostato in sola lettura. Può fare tutto quello che c’è nella pagina di accesso, compresa la sostituzione degli esercizi di un giorno di allenamento."
  },
- "Use pin instead": {
-  "nl": "Gebruik pin",
-  "de": "Pin verwenden",
-  "fr": "Utiliser le cran",
-  "es": "Usar la clavija",
-  "it": "Usa il pin"
- },
- "Use kg instead": {
-  "nl": "Gebruik kg",
-  "de": "kg verwenden",
-  "fr": "Utiliser les kg",
-  "es": "Usar kg",
-  "it": "Usa i kg"
- },
- "Use lb instead": {
-  "nl": "Gebruik lb",
-  "de": "lb verwenden",
-  "fr": "Utiliser les lb",
-  "es": "Usar lb",
-  "it": "Usa le lb"
- },
  "{0} lifts beat their previous best today.": {
   "nl": "{0} oefeningen beter dan je vorige beste vandaag.",
   "de": "{0} Übungen über deiner bisherigen Bestleistung heute.",
@@ -11899,13 +11521,6 @@
   "fr": "Remplacer par",
   "it": "Sostituisci con"
  },
- "Choose a workout": {
-  "nl": "Kies een training",
-  "es": "Elige un entrenamiento",
-  "de": "Training wählen",
-  "fr": "Choisis une séance",
-  "it": "Scegli un allenamento"
- },
  "{0} replaces {1} on {2} {3}.": {
   "nl": "{0} vervangt {1} op {2} {3}.",
   "es": "{0} sustituye a {1} el {2} {3}.",
@@ -11982,20 +11597,6 @@
   "de": "Jeden Tag",
   "fr": "Tous les jours",
   "it": "Ogni giorno"
- },
- "The table shows the number of working sets each week for each muscle in your plan.": {
-  "nl": "De tabel toont het aantal werksets per week voor elke spier in je plan.",
-  "es": "La tabla muestra el número de series efectivas por semana para cada músculo de tu plan.",
-  "de": "Die Tabelle zeigt die Zahl der Arbeitssätze pro Woche für jeden Muskel in deinem Plan.",
-  "fr": "Le tableau montre le nombre de séries de travail par semaine pour chaque muscle de ton plan.",
-  "it": "La tabella mostra il numero di serie allenanti a settimana per ogni muscolo del tuo piano."
- },
- "Sets per muscle in your plan": {
-  "nl": "Sets per spier in je plan",
-  "es": "Series por músculo en tu plan",
-  "de": "Sätze pro Muskel in deinem Plan",
-  "fr": "Séries par muscle dans ton plan",
-  "it": "Serie per muscolo nel tuo piano"
  },
  "{0} workouts a week on {1}": {
   "nl": "{0} trainingen per week op {1}",
@@ -12970,13 +12571,6 @@
   "fr": "Ancien",
   "it": "Vecchio"
  },
- "Old brings back the menus from before 22 December. Saved on this device only.": {
-  "nl": "Oud brengt de menu's van voor 22 december terug. Alleen op dit apparaat bewaard.",
-  "es": "Anterior recupera los menús de antes del 22 de diciembre. Se guarda solo en este dispositivo.",
-  "de": "Alt bringt die Menüs von vor dem 22. Dezember zurück. Nur auf diesem Gerät gespeichert.",
-  "fr": "Ancien rétablit les menus d’avant le 22 décembre. Enregistré sur cet appareil uniquement.",
-  "it": "Vecchio riporta i menu di prima del 22 dicembre. Salvato solo su questo dispositivo."
- },
  "Protein, carbs and fat always count. Change it any time under Daily targets.": {
   "nl": "Eiwit, koolhydraten en vet tellen altijd mee. Pas het altijd aan onder Dagdoelen.",
   "es": "Las proteínas, los hidratos y las grasas siempre cuentan. Cámbialo cuando quieras en Objetivos diarios.",
@@ -13026,13 +12620,6 @@
   "fr": "Le menu … d’un exercice est en trois groupes. Mesure passe des kg aux minutes ou au cran.",
   "it": "Il menu … di un esercizio è in tre gruppi. Misura in passa tra kg, minuti e pin."
  },
- "Prefer the old menus? More, Appearance, Menus.": {
-  "nl": "Liever de oude menu's? Meer, Weergave, Menu's.",
-  "es": "¿Prefieres los menús anteriores? Más, Apariencia, Menús.",
-  "de": "Lieber die alten Menüs? Mehr, Darstellung, Menüs.",
-  "fr": "Tu préfères les anciens menus ? Plus, Apparence, Menus.",
-  "it": "Preferisci i vecchi menu? Altro, Aspetto, Menu."
- },
  "How do you want to measure {0}?": {
   "nl": "Hoe wil je {0} meten?",
   "es": "¿Cómo quieres medir {0}?",
@@ -13054,20 +12641,6 @@
   "fr": "Style",
   "it": "Stile"
  },
- "Old brings back the look from before 22 December. The menus stay as they are.": {
-  "nl": "Oud brengt de stijl van voor 22 december terug. De menu's blijven zoals ze zijn.",
-  "es": "Anterior recupera el estilo de antes del 22 de diciembre. Los menús se quedan como están.",
-  "de": "Alt bringt den Stil von vor dem 22. Dezember zurück. Die Menüs bleiben, wie sie sind.",
-  "fr": "Ancien rétablit le style d’avant le 22 décembre. Les menus restent tels quels.",
-  "it": "Vecchio riporta lo stile di prima del 22 dicembre. I menu restano come sono."
- },
- "Prefer the old look? More, Appearance, Look.": {
-  "nl": "Liever de oude stijl? Meer, Weergave, Stijl.",
-  "es": "¿Prefieres el estilo anterior? Más, Apariencia, Estilo.",
-  "de": "Lieber der alte Stil? Mehr, Darstellung, Stil.",
-  "fr": "Tu préfères l’ancien style ? Plus, Apparence, Style.",
-  "it": "Preferisci il vecchio stile? Altro, Aspetto, Stile."
- },
  "Accessibility": {
   "nl": "Toegankelijkheid",
   "es": "Accesibilidad",
@@ -13088,20 +12661,6 @@
   "de": "Aus: Zweimal schnell tippen zoomt nicht. Mit zwei Fingern geht es immer. Nur auf diesem Gerät gespeichert.",
   "fr": "Désactivé : deux appuis rapides ne zooment pas. Avec deux doigts, tu peux toujours zoomer. Enregistré sur cet appareil seulement.",
   "it": "Disattivato: due tocchi rapidi non ingrandiscono. Con due dita puoi sempre ingrandire. Salvato solo su questo dispositivo."
- },
- "Try the new menus and look": {
-  "nl": "Probeer de nieuwe menu’s en stijl",
-  "es": "Probar los menús y el estilo nuevos",
-  "de": "Neue Menüs und neuen Stil testen",
-  "fr": "Essayer les nouveaux menus et le style",
-  "it": "Prova i nuovi menu e lo stile"
- },
- "Only your account sees this button. The way back is under Appearance.": {
-  "nl": "Alleen jouw account ziet deze knop. Teruggaan kan onder Weergave.",
-  "es": "Solo tu cuenta ve este botón. Para volver, ve a Apariencia.",
-  "de": "Nur dein Konto sieht diesen Button. Zurück geht es unter Darstellung.",
-  "fr": "Seul ton compte voit ce bouton. Pour revenir en arrière, va dans Apparence.",
-  "it": "Solo il tuo account vede questo pulsante. Per tornare indietro vai in Aspetto."
  },
  "Tutorial": {
   "nl": "Uitleg",
@@ -13215,26 +12774,12 @@
   "fr": "Touche ici et ta séance s’ouvre.",
   "it": "Tocca qui e si apre il tuo allenamento."
  },
- "Do another workout today.": {
-  "nl": "Doe vandaag een andere training.",
-  "es": "Haz hoy otro entrenamiento.",
-  "de": "Mach heute ein anderes Training.",
-  "fr": "Fais une autre séance aujourd’hui.",
-  "it": "Fai un altro allenamento oggi."
- },
  "Tap a day to see it. Drag a workout to another day.": {
   "nl": "Tik op een dag om die te bekijken. Sleep een training naar een andere dag.",
   "es": "Toca un día para verlo. Arrastra un entrenamiento a otro día.",
   "de": "Tippe auf einen Tag, um ihn zu sehen. Zieh ein Training auf einen anderen Tag.",
   "fr": "Touche un jour pour le voir. Fais glisser une séance vers un autre jour.",
   "it": "Tocca un giorno per vederlo. Trascina un allenamento su un altro giorno."
- },
- "Put your workouts in the calendar on your phone.": {
-  "nl": "Zet je trainingen in de agenda op je telefoon.",
-  "es": "Pon tus entrenamientos en el calendario de tu teléfono.",
-  "de": "Trag deine Trainings in den Kalender auf deinem Handy ein.",
-  "fr": "Mets tes séances dans le calendrier de ton téléphone.",
-  "it": "Metti i tuoi allenamenti nel calendario del telefono."
  },
  "Tap an exercise to open it.": {
   "nl": "Tik op een oefening om die te openen.",
@@ -13243,26 +12788,12 @@
   "fr": "Touche un exercice pour l’ouvrir.",
   "it": "Tocca un esercizio per aprirlo."
  },
- "This is what to lift today.": {
-  "nl": "Dit til je vandaag.",
-  "es": "Esto es lo que levantas hoy.",
-  "de": "Das hebst du heute.",
-  "fr": "Voici ce que tu soulèves aujourd’hui.",
-  "it": "Questo è ciò che sollevi oggi."
- },
  "Sets": {
   "nl": "Sets",
   "es": "Series",
   "de": "Sätze",
   "fr": "Séries",
   "it": "Serie"
- },
- "Fill in what you did and tick the box.": {
-  "nl": "Vul in wat je deed en vink het vakje aan.",
-  "es": "Escribe lo que hiciste y marca la casilla.",
-  "de": "Trag ein, was du gemacht hast, und hake das Kästchen ab.",
-  "fr": "Note ce que tu as fait et coche la case.",
-  "it": "Scrivi cosa hai fatto e spunta la casella."
  },
  "Tap here when you are done.": {
   "nl": "Tik hier als je klaar bent.",
@@ -13278,26 +12809,12 @@
   "fr": "Touche les jours où tu t’entraînes.",
   "it": "Tocca i giorni in cui ti alleni."
  },
- "Skip that workout, or do it the next day.": {
-  "nl": "Sla die training over, of doe hem de volgende dag.",
-  "es": "Sáltate ese entrenamiento o hazlo al día siguiente.",
-  "de": "Lass das Training aus oder mach es am nächsten Tag.",
-  "fr": "Saute cette séance ou fais-la le lendemain.",
-  "it": "Salta quell'allenamento o fallo il giorno dopo."
- },
  "Your workouts": {
   "nl": "Jouw trainingen",
   "es": "Tus entrenamientos",
   "de": "Deine Trainings",
   "fr": "Tes séances",
   "it": "I tuoi allenamenti"
- },
- "Tap Edit day to change exercises, sets and reps.": {
-  "nl": "Tik op Dag aanpassen om oefeningen, sets en herhalingen te wijzigen.",
-  "es": "Toca Editar día para cambiar ejercicios, series y repeticiones.",
-  "de": "Tippe auf Tag bearbeiten, um Übungen, Sätze und Wiederholungen zu ändern.",
-  "fr": "Touche Modifier le jour pour changer les exercices, les séries et les répétitions.",
-  "it": "Tocca Modifica giorno per cambiare esercizi, serie e ripetizioni."
  },
  "See if every muscle gets enough sets.": {
   "nl": "Zie of elke spier genoeg sets krijgt.",
@@ -13306,33 +12823,12 @@
   "fr": "Vois si chaque muscle reçoit assez de séries.",
   "it": "Guarda se ogni muscolo riceve abbastanza serie."
  },
- "Choose when you do this workout.": {
-  "nl": "Kies wanneer je deze training doet.",
-  "es": "Elige cuándo haces este entrenamiento.",
-  "de": "Wähle, wann du dieses Training machst.",
-  "fr": "Choisis quand tu fais cette séance.",
-  "it": "Scegli quando fai questo allenamento."
- },
  "Tap an exercise to change it. Drag it to move it.": {
   "nl": "Tik op een oefening om die te wijzigen. Sleep om te verplaatsen.",
   "es": "Toca un ejercicio para cambiarlo. Arrástralo para moverlo.",
   "de": "Tippe auf eine Übung, um sie zu ändern. Zieh sie, um sie zu verschieben.",
   "fr": "Touche un exercice pour le changer. Fais-le glisser pour le déplacer.",
   "it": "Tocca un esercizio per cambiarlo. Trascinalo per spostarlo."
- },
- "Body part and period": {
-  "nl": "Spiergroep en periode",
-  "es": "Parte del cuerpo y periodo",
-  "de": "Körperpartie und Zeitraum",
-  "fr": "Groupe musculaire et période",
-  "it": "Gruppo muscolare e periodo"
- },
- "Choose what you want to see.": {
-  "nl": "Kies wat je wilt zien.",
-  "es": "Elige lo que quieres ver.",
-  "de": "Wähle, was du sehen willst.",
-  "fr": "Choisis ce que tu veux voir.",
-  "it": "Scegli cosa vuoi vedere."
  },
  "Fill in your weight and tap Save.": {
   "nl": "Vul je gewicht in en tik op Opslaan.",
@@ -13368,13 +12864,6 @@
   "de": "Leg fest, wie viel du am Tag essen willst.",
   "fr": "Règle combien tu veux manger par jour.",
   "it": "Imposta quanto vuoi mangiare in un giorno."
- },
- "Suggestions from your last 4 weeks of training.": {
-  "nl": "Suggesties op basis van je laatste 4 weken training.",
-  "es": "Sugerencias según tus últimas 4 semanas de entrenamiento.",
-  "de": "Vorschläge aus deinen letzten 4 Trainingswochen.",
-  "fr": "Suggestions selon tes 4 dernières semaines d’entraînement.",
-  "it": "Suggerimenti dalle tue ultime 4 settimane di allenamento."
  },
  "Type a name, a muscle or a machine.": {
   "nl": "Typ een naam, een spier of een apparaat.",
@@ -13452,20 +12941,6 @@
   "de": "Die zwei tauschen",
   "fr": "Échanger les deux",
   "it": "Scambia i due"
- },
- "That day gets your choice. Your order goes on from there.": {
-  "nl": "Die dag krijgt jouw keuze. Je volgorde gaat vanaf daar verder.",
-  "es": "Ese día tiene lo que eliges. Tu orden sigue desde ahí.",
-  "de": "Der Tag bekommt deine Wahl. Deine Reihenfolge geht von dort weiter.",
-  "fr": "Ce jour prend ton choix. Ton ordre continue à partir de là.",
-  "it": "Quel giorno prende la tua scelta. Il tuo ordine continua da lì."
- },
- "The two workouts trade places. Your other days stay the same.": {
-  "nl": "De twee trainingen ruilen van plek. Je andere dagen blijven gelijk.",
-  "es": "Los dos entrenamientos cambian de sitio. Tus otros días siguen igual.",
-  "de": "Die zwei Trainings tauschen die Plätze. Deine anderen Tage bleiben gleich.",
-  "fr": "Les deux séances échangent leur place. Tes autres jours ne changent pas.",
-  "it": "I due allenamenti si scambiano di posto. Gli altri giorni restano uguali."
  },
  "Replace a day in a rolling week": {
   "nl": "Een dag vervangen in een doorlopende week",

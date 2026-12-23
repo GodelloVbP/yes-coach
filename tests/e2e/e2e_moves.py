@@ -27,7 +27,7 @@ if __name__ == '__main__':
   with browse() as pw:
     be = account()
     def week(page):
-        panel = lambda: [x.split('\n')[0] for x in page.locator('#wk-sheet:visible, dialog[open]').all_inner_texts()]  # the old look always shows one day: today
+        panel = lambda: [x.split('\n')[0] for x in page.locator('#wk-sheet:visible, dialog[open]').all_inner_texts()]
         on_week(page); was = week_names(page); before = panel()
         check('the week is as planned', was['2026-11-04'] == 'Pull day' and was['2026-11-05'] == '', was)
         row = lambda d: mid(page, page.locator('#wk-rows .wk-day[data-date="%s"]' % d))
@@ -39,19 +39,18 @@ if __name__ == '__main__':
         check('it did not open the day as a tap would', panel() == before, panel())
         saved = until(lambda: any('2026-11-05' in (v or '') for v in (doc(be, 'yc/weeks/2026-11-02') or {'moves': {}})['moves'].values()))
         check('and it is saved', saved, doc(be, 'yc/weeks/2026-11-02'))
-        if LOOK2:
-            page.click('#toast-undo'); check('Undo puts it back', until(lambda: week_names(page) == was), week_names(page))
-            # a finger: moving at once scrolls the page; holding first picks the workout up
-            a, b = row('2026-11-04'), row('2026-11-05')
-            finger(page, 'pointerdown', a); finger(page, 'pointermove', (a[0], a[1] + 30)); finger(page, 'pointerup', b); page.wait_for_timeout(200)
-            check('a quick swipe moves nothing', week_names(page) == was, week_names(page))
-            finger(page, 'pointerdown', a); page.wait_for_timeout(450)
-            check('held: the workout is picked up', page.locator('.wk-blk.held').count() == 1)
-            finger(page, 'pointermove', (a[0], a[1] + 12)); finger(page, 'pointermove', b); finger(page, 'pointerup', b)
-            check('and goes along to the other day', until(lambda: week_names(page)['2026-11-05'] == 'Pull day' and page.locator('.ghost, .held').count() == 0), week_names(page))
-            page.click('#toast-undo'); until(lambda: week_names(page) == was)
-            finger(page, 'pointerdown', a); page.wait_for_timeout(450); finger(page, 'pointermove', b); finger(page, 'pointercancel', b); page.wait_for_timeout(200)
-            check('a call that comes in between moves nothing', week_names(page) == was and page.locator('.ghost, .dragging').count() == 0, week_names(page))
+        page.click('#toast-undo'); check('Undo puts it back', until(lambda: week_names(page) == was), week_names(page))
+        # a finger: moving at once scrolls the page; holding first picks the workout up
+        a, b = row('2026-11-04'), row('2026-11-05')
+        finger(page, 'pointerdown', a); finger(page, 'pointermove', (a[0], a[1] + 30)); finger(page, 'pointerup', b); page.wait_for_timeout(200)
+        check('a quick swipe moves nothing', week_names(page) == was, week_names(page))
+        finger(page, 'pointerdown', a); page.wait_for_timeout(450)
+        check('held: the workout is picked up', page.locator('.wk-blk.held').count() == 1)
+        finger(page, 'pointermove', (a[0], a[1] + 12)); finger(page, 'pointermove', b); finger(page, 'pointerup', b)
+        check('and goes along to the other day', until(lambda: week_names(page)['2026-11-05'] == 'Pull day' and page.locator('.ghost, .held').count() == 0), week_names(page))
+        page.click('#toast-undo'); until(lambda: week_names(page) == was)
+        finger(page, 'pointerdown', a); page.wait_for_timeout(450); finger(page, 'pointermove', b); finger(page, 'pointercancel', b); page.wait_for_timeout(200)
+        check('a call that comes in between moves nothing', week_names(page) == was and page.locator('.ghost, .dragging').count() == 0, week_names(page))
     session_ok(pw, be, week, 'the week', width=390, clock=MON)
 
     be = account()

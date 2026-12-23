@@ -37,7 +37,6 @@ with browse() as pw:
         page.click('.fchip >> nth=0')
         check('moving back: no sideways slide either', dx(page, '#f-bench_9-load') == '0px', dx(page, '#f-bench_9-load'))
         check('the page scrolls down to the first open set', until(lambda: scroll_settled(page) and in_view(page, '.set:has(#f-bench_9-load)'), 8), page.evaluate('scrollY'))
-        check('and not all the way down', LOOK2 or page.evaluate('scrollY') > 0) # the new look has the set to do at the top
 
         next_exercise(page)
         check('the next exercise starts at the top again', until(lambda: scroll_settled(page) and page.evaluate('scrollY') == 0 and vis(page, '#f-row_1-load')))
@@ -65,8 +64,7 @@ with browse() as pw:
         inview = page.evaluate("(() => { const r = document.querySelector('#sess-chips .chips').getBoundingClientRect(); const b = document.querySelectorAll('#sess-chips .fchip')[1].getBoundingClientRect(); return b.left >= r.left + 24 && b.right <= r.right - 24; })()")
         check('(the second chip is in view)', inview)
         page.click('#sess-chips .fchip >> nth=1'); page.wait_for_timeout(500)
-        if LOOK2: check('the exercise you open stands in the middle: the one before and the next one beside it', page.evaluate("(() => { const r = document.querySelector('#sess-chips .chips').getBoundingClientRect(); return [...document.querySelectorAll('#sess-chips .fchip')].slice(0, 3).every((c) => { const b = c.getBoundingClientRect(); return b.left >= r.left && b.right <= r.right; }); })()"))
-        else: check('a chip in view: the row stays where it is', page.evaluate("(s) => document.querySelector(s).scrollLeft", row) == 0, page.evaluate("(s) => document.querySelector(s).scrollLeft", row))
+        check('the exercise you open stands in the middle: the one before and the next one beside it', page.evaluate("(() => { const r = document.querySelector('#sess-chips .chips').getBoundingClientRect(); return [...document.querySelectorAll('#sess-chips .fchip')].slice(0, 3).every((c) => { const b = c.getBoundingClientRect(); return b.left >= r.left && b.right <= r.right; }); })()"))
         for k in range(5): next_exercise(page); page.wait_for_timeout(350)
         vis_chip = page.evaluate("(() => { const c = document.querySelector('#sess-chips .fchip[aria-current=true]'), r = c.parentElement.getBoundingClientRect(), b = c.getBoundingClientRect(); return b.left >= r.left && b.right <= r.right; })()")
         check('a chip out of view: the row brings it in', vis_chip)

@@ -14,18 +14,14 @@ def sched(be): return root_data(be)['schedule']
 
 def plan(page):
     on_train(page, '#today-card')
-    if LOOK2: plan_page(page, 'days'); page.wait_for_selector('#pw-board .slab', timeout=6000); return
-    page.click('.mainnav [data-view="plan"]'); page.wait_for_selector('.pw-board .pw-card', timeout=6000); page.wait_for_timeout(300)
+    plan_page(page, 'days'); page.wait_for_selector('#pw-board .slab', timeout=6000)
 
 with browse() as pw:
     be = Backend(); seed(be)
     def s1(page):
         plan(page)
         check('Legs, Upper, Legs: nothing to spread', page.locator('#pw-repeat').count() == 0)
-        if LOOK2: page.click('#pw-board .slab >> nth=0'); page.click('.sheet #pw-other'); pick_slab(page, 'Upper')
-        else:
-            page.click('.pw-card >> nth=0 >> .pw-more-btn')  # the change-to select is in the card's menu
-            page.select_option('select[aria-label="Change number 1 in your order to another day"]', 'upper')
+        page.click('#pw-board .slab >> nth=0'); page.click('.sheet #pw-other'); pick_slab(page, 'Upper')
         check('the first place is now Upper', until(lambda: sched(be)['rotation'] == ['upper', 'upper', 'legs']), sched(be))
         check('3 a week and the days are kept', sched(be)['per_week'] == 3 and sched(be)['days'] == ['Mon', 'Wed', 'Fri'])
         check('it says Upper comes twice in a row', until(lambda: page.locator('#pw-repeat').count() == 1 and 'Upper comes twice in a row' in page.inner_text('#pw-repeat')), page.locator('#pw-repeat').count())
@@ -71,9 +67,7 @@ with browse() as pw:
         plan(page)
         note = page.inner_text('#pw-repeat')
         check('Dutch: the note is translated', 'twee keer achter elkaar' in note and 'Spreid ze' in note, note)
-        if LOOK2:
-            page.click('#pw-board .slab >> nth=0')
-            check('Dutch: the menu of a place in the order is translated', until(lambda: page.locator('.sheet .gr-t').all_text_contents() == ['Naam, kleur en oefeningen', 'Hier een andere training', 'Omlaag', 'Eruit halen']), page.locator('.sheet .gr-t').all_text_contents())
-        else: check('Dutch: the change select is translated', 'Wijzig naar' in page.locator('.pw-board select').first.inner_text(), page.locator('.pw-board select').first.inner_text())  # in the menu, hidden: its text is still there
+        page.click('#pw-board .slab >> nth=0')
+        check('Dutch: the menu of a place in the order is translated', until(lambda: page.locator('.sheet .gr-t').all_text_contents() == ['Naam, kleur en oefeningen', 'Hier een andere training', 'Omlaag', 'Eruit halen']), page.locator('.sheet .gr-t').all_text_contents())  # in the menu, hidden: its text is still there
     session_ok(pw, be, s5, 'nl', width=390, lang='nl')
 done()

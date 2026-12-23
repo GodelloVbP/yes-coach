@@ -1,6 +1,5 @@
-"""More in the new look: About you in buttons, Training days and the colours from here, an exercise on a page of its own, the import by app, and the account rows."""
+"""More: About you in buttons, Training days and the colours from here, an exercise on a page of its own, the import by app, and the account rows."""
 from harness import *
-if not LOOK2: print('skipped: the pages are part of the new look'); done()
 
 title = lambda page: page.inner_text('#menu-cur').lower()
 toast = lambda page: page.inner_text('#toast-text')

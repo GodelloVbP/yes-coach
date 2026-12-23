@@ -32,7 +32,7 @@ with browse() as pw:
         return be
     be = plan_be('fixed')
     NATIVE = "[...document.querySelectorAll('select')].every(s => s.classList.contains('ysel-native') && getComputedStyle(s).opacity === '0')"
-    def plan_fixed2(page):  # the new look: the weekday is on Training days, the choice is a sheet
+    def plan_fixed(page):  # the weekday is on Training days, the choice is a sheet
         plan_workout(page, 'Pull')
         check('no native dropdown is visible any more', page.evaluate(NATIVE) and page.locator('#ed-kind').count() == 1)
         plan_page(page, 'workouts')
@@ -47,20 +47,6 @@ with browse() as pw:
         page.click('#pw-board [aria-label^="Fri"]'); pick_slab(page, 'Pull')
         page.wait_for_function("document.querySelector('#pw-board').textContent.includes('Pull')")
         check('picking from the list sets Fri', until(lambda: doc(be, 'yc')['schedule']['week'].get('Fri') == 'pull'), doc(be, 'yc'))
-    def plan_fixed(page):
-        if LOOK2: return plan_fixed2(page)
-        open_tab(page, 'plan'); page.wait_for_selector('.pw-srow')
-        check('no native dropdown is visible any more', page.evaluate(NATIVE))
-        check('styled dropdown button replaces the select', page.locator('.pw-srow .ysel-btn').count() == 1)
-        gap = page.evaluate("(() => { const a = document.querySelector('.pw-spare').getBoundingClientRect(); const b = document.querySelector('.pw-more > .foot-row').getBoundingClientRect(); return b.top - a.bottom; })()")
-        check('room between Not in your week and New training day', gap >= 16, gap)
-        page.click('.pw-srow .ysel-btn'); page.wait_for_selector('.ysel-pop')
-        opts = page.eval_on_selector_all('.ysel-pop [role=option]', 'e => e.map(x => x.textContent)')
-        check('dropdown lists Put on and the weekdays', opts[0] == 'Put on…' and 'Fri' in opts and any(o.startswith('Mon (instead of Push') for o in opts), opts)
-        page.keyboard.press('Escape'); check('Escape closes it', page.locator('.ysel-pop').count() == 0)
-        page.click('.pw-srow .ysel-btn'); page.click('.ysel-pop >> text=Fri')
-        page.wait_for_function("document.querySelector('.pw-board').textContent.includes('Pull')")
-        check('picking from the list sets Fri', doc(be, 'yc')['schedule']['week'].get('Fri') == 'pull', doc(be, 'yc'))
     session_ok(pw, be, plan_fixed, 'plan dropdown', width=1000)
 
     be = plan_be('fixed')
@@ -69,21 +55,21 @@ with browse() as pw:
         check('editor shows In your week with weekday chips', page.locator('.pw-inweek .pk-chip').count() == 7 and 'Not in your week yet' in page.inner_text('.pw-inweek'))
         page.click('.pw-inweek .pk-chip >> text=Fri')
         check('Fri chip is on and saved', page.get_attribute('.pw-inweek .pk-chip:has-text("Fri")', 'aria-pressed') == 'true' and doc(be, 'yc')['schedule']['week'].get('Fri') == 'pull')
-        if LOOK2: check('the chip keeps the focus after a tap', page.evaluate("document.activeElement.textContent.trim()") == 'Fri', page.evaluate("document.activeElement.outerHTML.slice(0, 200)"))
+        check('the chip keeps the focus after a tap', page.evaluate("document.activeElement.textContent.trim()") == 'Fri', page.evaluate("document.activeElement.outerHTML.slice(0, 200)"))
         page.click('.pw-inweek .pk-chip >> text=Mon')
         check('taking a taken day replaces it and says so', doc(be, 'yc')['schedule']['week']['Mon'] == 'pull' and 'Push is no longer on Mon' in page.inner_text('#toast'), page.inner_text('#toast'))
         page.click('#toast-undo')
         check('undo puts Push back on Monday', until(lambda: doc(be, 'yc')['schedule']['week']['Mon'] == 'push'), doc(be, 'yc'))
         page.click('.pw-inweek .pk-chip >> text=Fri')
         check('tapping an on chip takes it out of the week', until(lambda: doc(be, 'yc')['schedule']['week'].get('Fri') == ''))
-        check('delete is visible without opening anything', page.is_visible('#ed-delete') and page.inner_text('#ed-delete').lower() == ('delete this workout' if LOOK2 else 'delete this day'))
+        check('delete is visible without opening anything', page.is_visible('#ed-delete') and page.inner_text('#ed-delete').lower() == 'delete this workout')
         gap = page.evaluate("(() => { const a = document.querySelector('.pw-daymore').getBoundingClientRect(); const b = document.querySelector('#ed-delete').getBoundingClientRect(); return b.top - a.bottom; })()")
         check('delete has room above it', gap >= 24, gap)
         page.click('.pw-daymore summary'); page.wait_for_timeout(300); page.click('#ed-kind ~ .ysel-btn, .pw-daymore .ysel-btn')
         check('type picker is a styled list', until(lambda: page.locator('.ysel-pop').count() == 1))
         page.keyboard.press('Escape')
         page.click('#ed-delete'); check('first tap asks again', 'tap again' in page.inner_text('#ed-delete').lower())
-        page.click('#ed-delete'); page.wait_for_selector('#pw-new' if LOOK2 else '.pw-top')
+        page.click('#ed-delete'); page.wait_for_selector('#pw-new')
         left = [l for l in page.inner_text('#editor').splitlines() if re.search(r'\bpull\b(?![-\w])', l, re.I)]  # the plan check may say "pull-up"; the day's name is gone
         check('second tap deletes the day', doc(be, 'yc/templates/pull') is None and not left, left)
     session_ok(pw, be, plan_week, 'plan week', width=390)
@@ -104,10 +90,9 @@ with browse() as pw:
     be.docs.append({'path': 'yc', 'data': {'intro_seen': True, 'app': 'yes-coach'}})
     def home_a(page):
         page.wait_for_selector('#v-home', state='visible')
-        if LOOK2:
-            for i in range(page.locator('.hm-fold').count()): page.locator('.hm-fold > summary').nth(i).click()
+        for i in range(page.locator('.hm-fold').count()): page.locator('.hm-fold > summary').nth(i).click()
         txt = page.inner_text('#v-home')
-        for want in ('Feedback', 'Send bugs and feature requests', '100% free. Forever.', 'No ads.', 'No tracking.', 'export it any time', 'Your next weight, worked out', 'Bring your own AI') if LOOK2 else ('Feedback', 'Send bugs and feature requests', 'Free and private', '100% free. Forever.', 'No ads.', 'No tracking.', 'export it any time', 'What makes it different', 'Your next weight, worked out', 'Your own AI coach'):
+        for want in ('Feedback', 'Send bugs and feature requests', '100% free. Forever.', 'No ads.', 'No tracking.', 'export it any time', 'Your next weight, worked out', 'Bring your own AI'):
             check('home says: ' + want, want.lower() in txt.lower(), txt[:200])
         check('home no longer promises 24 hours', '24 hours' not in txt and 'Made with you' not in txt)
         check('bullets are ticks', page.locator('.hm-checks li').count() == 5)
@@ -257,9 +242,8 @@ with browse() as pw:
         check('the current language is marked', len(checked) == 1 and 'Nederlands' in checked[0], checked)
         check('six options in Settings', page.locator('#lang-list button').count() == 6)
         check('the notice says the translations are AI-generated', 'AI' in page.inner_text('#lang .note') and 'Engels' in page.inner_text('#lang .note'), page.inner_text('#lang .note'))
-        page.click('#lang-list button:has-text("Español")'); page.wait_for_load_state('load'); page.wait_for_selector('#v-home' if OLD_MENUS else '#lang-list', state='visible')  # the new menus stay on the Languages page
+        page.click('#lang-list button:has-text("Español")'); page.wait_for_load_state('load'); page.wait_for_selector('#lang-list', state='visible')  # it stays on the Languages page
         check('switching in Settings changes the language', page.evaluate("localStorage.getItem('yc-lang')") == 'es' and page.evaluate("document.documentElement.lang") == 'es')
-        if OLD_MENUS: page.click('#hm-train'); open_tab(page, 'settings')
         open_fold(page, '#lang-list')
         check('the notice is in Spanish now', 'inglés' in page.inner_text('#lang .note'), page.inner_text('#lang .note'))
         page.click('#lang-report'); page.wait_for_selector('#v-feedback', state='visible')

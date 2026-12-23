@@ -28,7 +28,7 @@ with browse() as pw:
         check('the value is marked as suggested', page.locator('#f-bench_1-load').evaluate('e => e.parentElement.classList.contains("sug")'))
         page.click('.ex:not(.off) .ex-menu-btn'); page.click('.ex:not(.off) .ex-sug-undo')
         check('Turn suggestion off shows last time', until(lambda: page.input_value('#f-bench_1-load') == '60'), page.input_value('#f-bench_1-load'))
-        check('and the menu offers the suggestion again', ('Turn suggestion on' if OLD_MENUS else 'Suggestion Off') in page.text_content('.ex:not(.off) .ex-sug-undo'), page.text_content('.ex:not(.off) .ex-sug-undo'))
+        check('and the menu offers the suggestion again', 'Suggestion Off' in page.text_content('.ex:not(.off) .ex-sug-undo'), page.text_content('.ex:not(.off) .ex-sug-undo'))
         page.click('.ex:not(.off) .ex-menu-btn'); page.click('.ex:not(.off) .ex-sug-undo')
         check('the suggestion comes back', until(lambda: page.input_value('#f-bench_1-load') == '62.5'))
         tick(page, 'bench_1')
@@ -109,7 +109,7 @@ with browse() as pw:
     def s9b(page):
         open_day(page)
         diff = lambda n: page.locator('.set:has(#f-bench_%d-load) .fld-d' % n)
-        check('the jump is shown', '+2.5' in page.inner_text('.ex-sug') if LOOK2 else diff(1).is_visible() and diff(1).text_content() == '+2.5', diff(1).text_content())
+        check('the jump is shown', ('+2.5' in page.inner_text('.ex-sug')), diff(1).text_content())
         page.fill('#f-bench_1-load', '55')
         check('a typed weight shows its own difference', until(lambda: diff(1).text_content() == '−5'), diff(1).text_content())
         page.fill('#f-bench_1-load', '60')

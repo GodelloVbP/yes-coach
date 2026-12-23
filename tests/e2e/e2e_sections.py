@@ -63,7 +63,6 @@ with browse() as pw:
     be = Backend(); seed(be)
     def p1(page):
         page.click('#tab-progress'); page.wait_for_selector('#plist .prow', timeout=8000); page.wait_for_timeout(500)
-        check('lift list note', LOOK2 or page.inner_text('#plist-note').startswith('Best set per workout. Tap a lift for details.'), page.inner_text('#plist-note'))
         prog_tab(page, 'days')
         check('training days note, without the orange border line', 'training day' in page.inner_text('#days-note') and 'orange' not in page.inner_text('#days-note') and page.inner_text('#days-note').endswith('.'), page.inner_text('#days-note'))
         check('the legend is still there', page.locator('#days-legend').count() == 1 and page.inner_text('#days-legend').strip() != '', page.inner_text('#days-legend'))
@@ -72,7 +71,6 @@ with browse() as pw:
     session_ok(pw, be, p1, 'progress', width=390)
     def p2(page):
         page.click('#tab-progress'); page.wait_for_selector('#plist .prow', timeout=8000); page.wait_for_timeout(500)
-        check('German: lift list note', LOOK2 or page.inner_text('#plist-note').startswith('Bester Satz pro Training. Tippe auf eine Übung für Details.'), page.inner_text('#plist-note'))
         prog_tab(page, 'days')
         check('German: volume note', page.inner_text('#weekly-note').startswith('Arbeitssätze nach Körperpartie, '), page.inner_text('#weekly-note'))
         check('German: training days note', 'Trainingstag' in page.inner_text('#days-note'), page.inner_text('#days-note'))
@@ -92,7 +90,7 @@ with browse() as pw:
         body = page.text_content('#v-exercises')
         for bad in ('you know your body best', 'Nice.', 'You like', 'might like'):
             check('gone: ' + bad, bad not in body, body[:200])
-        whys = page.locator('#xr-list .gr-t small' if LOOK2 else '.xr-why').all_text_contents()
+        whys = page.locator('#xr-list .gr-t small').all_text_contents()
         check('reasons are factual', whys and all(w.startswith(('No ', 'Little ', 'Alternative to ')) for w in whys), whys)
     session_ok(pw, be, r2, 'suggestions', width=390)
 
@@ -104,7 +102,7 @@ with browse() as pw:
         day(page)
         check('phone, one at a time: the bar has Finish', page.is_visible('#focusbar') and page.is_visible('#focus-finish'))
         check('and the footer does not repeat it, nor its note', page.locator('.sess-foot .fin-row').is_hidden())
-        check('the next button says Next exercise, not a long name', page.get_attribute('#focus-next', 'aria-label') == 'Next exercise: Row' if LOOK2 else page.text_content('#focus-next').strip() == 'Next exercise')
+        check('the next button says Next exercise, not a long name', (page.get_attribute('#focus-next', 'aria-label') == 'Next exercise: Row'))
         check('the destination is in the tab strip', 'Row' in page.locator('.fchip').nth(1).text_content())
         show_all(page)
         check('all exercises: no bar, and the footer has Finish and its note', page.is_hidden('#focusbar') and page.locator('.sess-foot .fin-row').is_visible() and 'Ticked sets are already saved' in page.inner_text('.sess-foot .fin-row') and page.locator('.sess-foot .fin-row button').inner_text().strip().lower() == 'finish workout')
@@ -121,7 +119,7 @@ with browse() as pw:
     session_ok(pw, be, w2, 'workout, desktop', width=1280)
     def w3(page):
         day(page)
-        check('German: the next button is one complete accessible name', page.get_attribute('#focus-next', 'aria-label') == 'Nächste Übung: Row' and (LOOK2 or page.text_content('#focus-next').strip() == 'Nächste Übung'), page.get_attribute('#focus-next', 'aria-label'))
+        check('German: the next button is one complete accessible name', page.get_attribute('#focus-next', 'aria-label') == 'Nächste Übung: Row', page.get_attribute('#focus-next', 'aria-label'))
         check('German: the button text fits its box', page.evaluate("(() => { const b = document.querySelector('#focus-finish'); const s = b.querySelector('span'); return s.scrollWidth <= s.clientWidth + 1; })()"))
     session_ok(pw, be, w3, 'workout, German', width=360, lang='de')
 done()

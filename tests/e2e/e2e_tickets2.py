@@ -55,9 +55,9 @@ with browse() as pw:
         page.evaluate("localStorage.setItem('yc-active', JSON.stringify({date: new Date().toISOString().slice(0, 10), tpl: 'push'}))"); reload_home(page); page.wait_for_selector(RESUME, state='visible'); page.click(RESUME); page.wait_for_selector('#session', state='visible')
         check('bottom button says Finish workout', page.locator('#session >> text=Finish workout').count() >= 1)
         page.click('#sb-back'); page.wait_for_selector(RESUME, state='visible')
-        if LOOK2: check('the poster says how far you are, and there is no bar above it', '1 of 3' in page.inner_text('#today-card') and page.is_hidden('#resume') and page.is_visible('#btn-continue'), page.inner_text('#today-card'))
+        check('the poster says how far you are, and there is no bar above it', '1 of 3' in page.inner_text('#today-card') and page.is_hidden('#resume') and page.is_visible('#btn-continue'), page.inner_text('#today-card'))
         check('Finish workout is offered there', page.is_visible(FINISH) and 'finish workout' in page.inner_text(FINISH).lower())
-        page.click(FINISH); page.click('#finish-go'); page.wait_for_selector('#btn-finish' if LOOK2 else '#resume', state='hidden')
+        page.click(FINISH); page.click('#finish-go'); page.wait_for_selector('#btn-finish', state='hidden')
         check('finishing clears the open day', page.evaluate("localStorage.getItem('yc-active')") in (None, 'null'))
         page.reload(); page.wait_for_timeout(800)
         check('not shown again after a reload', not page.is_visible('#resume') and page.locator('#btn-finish').count() == 0)
@@ -79,7 +79,7 @@ with browse() as pw:
     def desk(page):
         page.wait_for_selector('#tab-feedback:not([hidden])', state='attached')
         check('wide: sidebar on the left', page.evaluate("(() => { const r = document.querySelector('#tabs-nav').getBoundingClientRect(); return r.left === 0 && r.top === 0 && r.width < 300 && r.height >= innerHeight - 1; })()"))
-        check('wide: the main entries are visible; Request is one of them in the old menus only', all(page.is_visible('#tab-' + t) for t in ('train', 'plan', 'progress', 'food', 'settings')) and page.is_visible('#tab-feedback') == OLD_MENUS)
+        check('wide: the main entries are visible, Feedback is not one of them', all(page.is_visible('#tab-' + t) for t in ('train', 'plan', 'progress', 'food', 'settings')) and not page.is_visible('#tab-feedback'))
         check('wide: Exercises is not in the bar', not page.is_visible('#tab-exercises'))
         page.wait_for_timeout(600)
         check('wide: no horizontal overflow', page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
@@ -87,7 +87,7 @@ with browse() as pw:
     def phone(page):
         page.wait_for_selector('#tab-feedback', state='attached'); page.wait_for_timeout(300)
         check('phone: bottom bar at the bottom', page.evaluate("(() => { const r = document.querySelector('#tabs-nav').getBoundingClientRect(); return Math.abs(r.bottom - innerHeight) < 1 && r.left === 0 && r.right <= innerWidth + 0.5; })()"))
-        check('phone: the entries in order; Request between Food and More in the old menus only', all(page.is_visible('#tab-' + t) for t in ('train', 'plan', 'progress', 'food', 'settings')) and page.is_visible('#tab-feedback') == OLD_MENUS and page.evaluate("[...document.querySelectorAll('.mainnav .tab:not(.tab-sub)')].map((t) => t.id).join()") == 'tab-train,tab-plan,tab-progress,tab-food,tab-feedback,tab-settings')
+        check('phone: the entries in order, Feedback is not one of them', all(page.is_visible('#tab-' + t) for t in ('train', 'plan', 'progress', 'food', 'settings')) and not page.is_visible('#tab-feedback') and page.evaluate("[...document.querySelectorAll('.mainnav .tab:not(.tab-sub)')].map((t) => t.id).join()") == 'tab-train,tab-plan,tab-progress,tab-food,tab-feedback,tab-settings')
         check('phone: no hamburger', page.query_selector('#menu-btn') is None)
         check('phone: Train is selected on start', page.get_attribute('#tab-train', 'aria-current') == 'page' and page.is_visible('#v-train'))
         check('phone: no horizontal overflow', page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
@@ -96,20 +96,16 @@ with browse() as pw:
         check('phone: More lists Exercises and Feedback', page.is_visible('#more-exercises') and page.is_visible('#more-feedback'))
         check('phone: More stays marked in the bar', page.get_attribute('#tab-settings', 'aria-current') == 'page')
         page.click('#more-feedback'); page.wait_for_selector('#tk', state='visible')
-        check('phone: Feedback opens from More, the bar marks the tab it belongs to', page.get_attribute('#tab-feedback', 'aria-current') == 'page' and ('in-more' in (page.get_attribute('#tab-settings', 'class') or '')) == (not OLD_MENUS), page.get_attribute('#tab-settings', 'class'))
+        check('phone: Feedback opens from More, the bar marks the tab it belongs to', page.get_attribute('#tab-feedback', 'aria-current') == 'page' and 'in-more' in (page.get_attribute('#tab-settings', 'class') or ''), page.get_attribute('#tab-settings', 'class'))
         page.click('#tab-train'); page.wait_for_selector('#v-train', state='visible')
-        if OLD_MENUS:
-            page.click('#tab-feedback'); page.wait_for_selector('#tk', state='visible')
-            check('phone: the Request tab opens it in one tap', page.get_attribute('#tab-feedback', 'aria-current') == 'page' and not page.is_visible('#v-train'))
-        else:
-            open_tab(page, 'feedback'); page.wait_for_selector('#tk', state='visible')
-            check('phone: Feedback opens again from More', page.get_attribute('#tab-feedback', 'aria-current') == 'page' and not page.is_visible('#v-train'))
+        open_tab(page, 'feedback'); page.wait_for_selector('#tk', state='visible')
+        check('phone: Feedback opens again from More', page.get_attribute('#tab-feedback', 'aria-current') == 'page' and not page.is_visible('#v-train'))
         page.click('#tab-plan'); page.wait_for_selector('#v-plan', state='visible')
         check('phone: switching tabs works', page.get_attribute('#tab-plan', 'aria-current') == 'page')
     be2 = Backend(); be2.ticket(ALICE, title='Q', status='needs_info')
     def dot(page):
         page.wait_for_selector('#tab-feedback.tk-dot', state='attached')
-        bar = '#tab-feedback' if OLD_MENUS else '#tab-settings'  # the tab in the bar that leads to Feedback
+        bar = '#tab-settings'  # the tab in the bar that leads to Feedback
         check('phone: a dot in the bar', page.locator(bar + ' .nav-dot').is_visible(), bar)
         page.click('#tab-settings'); page.wait_for_selector('#more-feedback', state='visible')
         check('phone: a dot on the Feedback row', page.evaluate("getComputedStyle(document.querySelector('#more-feedback .nav-dot')).display") != 'none')
@@ -180,7 +176,7 @@ with browse() as pw:
         page.wait_for_selector('#tab-settings'); open_more(page)
     def conn_off(page):
         conn_open(page); page.wait_for_timeout(400)
-        check('connected apps hidden when the OAuth server is off', page.is_hidden('#conn') and (OLD_MENUS or page.is_hidden('#more-apps')))
+        check('connected apps hidden when the OAuth server is off', page.is_hidden('#conn') and (page.is_hidden('#more-apps')))
     be = Backend(); session_ok(pw, be, conn_off, 'conn off', width=1000)
     be = Backend(); be.grants = [{'client': {'id': 'c-claude', 'name': 'Claude', 'uri': 'https://claude.ai'}, 'scopes': ['openid'], 'granted_at': now()}, {'client': {'id': 'c-x', 'name': 'Other AI'}, 'scopes': [], 'granted_at': now()}]
     def conn_on(page):

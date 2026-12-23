@@ -5,7 +5,6 @@ from harness import *
 BACK = days_ago(5)
 MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 BACK_TXT = '%d %s' % (int(BACK[8:10]), MON[int(BACK[5:7]) - 1])
-TODAY_TXT = '%d %s' % (int(TODAY[8:10]), MON[int(TODAY[5:7]) - 1])
 
 def seed(be, my_note=None):
     seed_root(be)
@@ -29,8 +28,7 @@ with browse() as pw:
         today = ex.locator('.notebox.nt-in-ex .nt-tag')
         check('the note about the exercise in this workout says so', today.is_visible() and 'this workout' in today.inner_text().lower() and 'About Bench press, today only' in today.inner_text(), today.inner_text())
         day = page.locator('.sess-foot .notebox.nt-in-day .nt-tag')
-        if LOOK2: check('the note at the foot is called Workout note, with one label', 'workout note' in page.inner_text('.sess-foot').lower() and page.is_visible('#note-general') and day.is_hidden())
-        else: check('the workout note says it is the whole workout, with the day and date', day.is_visible() and 'whole workout' in day.inner_text().lower() and ('Upper A · %s' % TODAY_TXT) in day.inner_text(), day.inner_text())
+        check('the note at the foot is called Workout note, with one label', 'workout note' in page.inner_text('.sess-foot').lower() and page.is_visible('#note-general') and day.is_hidden())
         chip = lambda sel: page.evaluate("(s) => { const c = getComputedStyle(document.querySelector(s)); return c.backgroundColor; }", sel)
         a, b, c = chip('.ex-stick .nt-tag .chip'), chip('.nt-in-ex .nt-tag .chip'), chip('.nt-in-day .nt-tag .chip')
         check('three notes, three looks (orange, outlined, solid blue)', len({a, b, c}) == 3, (a, b, c))

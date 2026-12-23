@@ -10,11 +10,8 @@ SUPA = 'https://qazvzhhoalkyyasakphs.supabase.co'
 ALICE, OWNER = '11111111-1111-1111-1111-111111111111', '44444444-4444-4444-4444-444444444444'
 EMAILS = {ALICE: 'alice@example.com', OWNER: 'owner@example.com'}
 
-OLD_MENUS = os.environ.get('YC_MENU') == 'old'  # YC_MENU=old runs the tests on the menus from before 22 December 2026 (what newMenu: false gives everyone, and 'try' everyone who did not turn the new ones on)
-DEFAULT_MENUS = False  # a test sets this to see what config.js gives a device that chose nothing
 MOTION = False  # animations are off (the browser asks for less motion): they cost a fifth of a run and make tests wait. A file about motion sets
 # harness.MOTION = True, one session passes motion=True, and YC_MOTION=full turns them on for everything.
-OLD_LOOK = os.environ.get('YC_LOOK') == 'old'  # YC_LOOK=old: the new menus with the look from before (what newLook: false gives everyone)
 
 def jwt(uid):
     b = lambda d: base64.urlsafe_b64encode(json.dumps(d).encode()).rstrip(b'=').decode()
@@ -267,7 +264,6 @@ def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, l
             'user': {'id': uid, 'email': EMAILS[uid], 'aud': 'authenticated', 'role': 'authenticated'}}
     ctx.add_init_script("localStorage.setItem('sb-qazvzhhoalkyyasakphs-auth-token', %s)" % json.dumps(json.dumps(sess)))
     if not sw: ctx.add_init_script("try { ServiceWorkerContainer.prototype.register = () => Promise.reject(new Error('no service worker in this test')); } catch (e) {}")  # the app registers sw.js on every load; only tests about it want the real one
-    menus(ctx)
     if lang: ctx.add_init_script("if (!sessionStorage.getItem('lang-init')) { localStorage.setItem('yc-lang', %s); sessionStorage.setItem('lang-init', '1'); }" % json.dumps(lang))
     ctx.route(LOCAL, lambda r: (EXTERNAL.append(r.request.url), r.abort()))  # nothing leaves the machine; the app's own files do not pass through Python
     ctx.route(SUPA + '/**', be.handle)
@@ -333,7 +329,6 @@ def visitor(pw, scenario, label='', be=None, uid=ALICE, lang='en', width=390, he
     _t = time.time(); be = be or Backend()
     still = not (MOTION if motion is None else motion) and os.environ.get('YC_MOTION') != 'full'
     ctx = _browser(pw).new_context(viewport={'width': width, 'height': height}, is_mobile=mobile, has_touch=mobile, **({'reduced_motion': 'reduce'} if still else {}))
-    menus(ctx)
     if lang: ctx.add_init_script("if (!sessionStorage.getItem('li')) { localStorage.setItem('yc-lang', %s); sessionStorage.setItem('li', '1'); }" % json.dumps(lang))
     ctx.add_init_script("try { ServiceWorkerContainer.prototype.register = () => Promise.reject(new Error('no service worker in this test')); } catch (e) {}")
     log = {'auth': [], 'supa': [], 'cf': [], 'other': [], 'errors': []}
@@ -460,23 +455,20 @@ def food_entries(be, date=TODAY):
     """The food entries stored for that date, without the deleted (None) ones."""
     return [e for e in ((doc(be, 'yc/food/' + date) or {}).get('entries') or {}).values() if e]
 
-# ---- the week and the plan, in both looks. In the new look the week is on Plan and every part of Plan has a page of its own; in the old look the week is on Train.
-LOOK2 = not (DEFAULT_MENUS or OLD_MENUS or OLD_LOOK)
-# the way back into the workout that is open: the bar at the top, or in the new look the poster on Train
-RESUME, FINISH = ('#resume-btn:visible, #btn-continue:visible, #btn-start:visible', '#resume-fin:visible, #btn-finish:visible') if LOOK2 else ('#resume-btn', '#resume-fin')
+# ---- the week and the plan. The week is on Plan and every part of Plan has a page of its own.
+# the way back into the workout that is open: the bar at the top, or the poster on Train
+RESUME, FINISH = ('#resume-btn:visible, #btn-continue:visible, #btn-start:visible', '#resume-fin:visible, #btn-finish:visible')
 
 def on_week(page):
-    """Go to the page with the week (Plan in the new look, Train in the old one) and wait for its days."""
-    if LOOK2:
-        if not page.locator('#week').is_visible():
-            page.click('#tab-plan')
-            if not page.locator('#week').is_visible(): page.click('#tab-plan')  # a page of Plan was open
-    elif not page.locator('#week').is_visible(): page.click('#tab-train')
+    """Go to the page with the week (Plan) and wait for its days."""
+    if not page.locator('#week').is_visible():
+        page.click('#tab-plan')
+        if not page.locator('#week').is_visible(): page.click('#tab-plan')
     page.wait_for_selector('#wk-rows .wk-blk', timeout=8000)
 
 def on_month(page):
-    """From the week (on_week) to the month: the other half of the switch in the new look, under the week in the old one."""
-    if LOOK2: page.locator('#plan-view [role=radio]').nth(1).click()
+    """From the week (on_week) to the month: the other half of the switch."""
+    page.locator('#plan-view [role=radio]').nth(1).click()
     page.wait_for_selector('#mo-grid .mo-blk', timeout=5000)
 
 def day_bar(page, date):
@@ -486,7 +478,7 @@ def day_bar(page, date):
 def day_open(page, date):
     """Open a day of the week that has a workout (nothing happens when it is open), and give back what is in it."""
     b = day_bar(page, date)
-    if not page.locator('#wk-sheet').is_visible() or (b.get_attribute('aria-expanded') == 'false' if LOOK2 else b.get_attribute('aria-pressed') != 'true'): b.click()
+    if not page.locator('#wk-sheet').is_visible() or (b.get_attribute('aria-expanded') == 'false'): b.click()
     page.wait_for_selector('#wk-sheet', state='visible', timeout=5000)
     return page.locator('#wk-sheet')
 
@@ -497,37 +489,31 @@ def pick_slab(page, name):
 def day_replace(page, date, name):
     """Give a planned day another workout."""
     sheet = day_open(page, date)
-    if LOOK2: sheet.locator('.wk-replace').click(); pick_slab(page, name)
-    else: sheet.locator('.wk-replace select').first.select_option(label=name)
+    sheet.locator('.wk-replace').click(); pick_slab(page, name)
     page.wait_for_timeout(200)
 
 def end_workout(page):
-    """Finish the open workout from another page: straight from the bar, or in the new look (where the bar only leads back) in the workout."""
-    if LOOK2: page.click(RESUME); page.wait_for_selector('#session', state='visible'); page.click('#sb-more'); page.click('#m-finish')
-    else: page.click(FINISH)
+    """Finish the open workout from another page: the bar only leads back, so it goes through the workout."""
+    page.click(RESUME); page.wait_for_selector('#session', state='visible'); page.click('#sb-more'); page.click('#m-finish')
 
 def day_add(page, date, name):
     """Put a workout on a rest day."""
-    if LOOK2: day_bar(page, date).click(); pick_slab(page, name)
-    else: day_bar(page, date).click(); page.locator('#wk-sheet .wk-add select, #wk-sheet select').first.select_option(label=name)
+    day_bar(page, date).click(); pick_slab(page, name)
     page.wait_for_timeout(200)
 
 def day_move(page, date, to):
     """Move a planned workout to another date, with the menu (not by dragging)."""
     sheet = day_open(page, date)
-    if LOOK2: 
-        sheet.locator('.wk-move').click(); page.wait_for_selector('.sheet.move')
-        for _ in range(3):
-            if page.locator('.sheet [data-date="%s"]' % to).count(): break
-            page.click('.sheet .mv-next')
-        page.click('.sheet [data-date="%s"]' % to)
-    else: sheet.locator('.wk-mv select').first.select_option(to)
+    sheet.locator('.wk-move').click(); page.wait_for_selector('.sheet.move')
+    for _ in range(3):
+        if page.locator('.sheet [data-date="%s"]' % to).count(): break
+        page.click('.sheet .mv-next')
+    page.click('.sheet [data-date="%s"]' % to)
     page.wait_for_timeout(200)
 
 def day_remove(page, date):
-    """Take a planned workout off its day (the old look asks first; the new one does it at once and offers Undo)."""
+    """Take a planned workout off its day (at once, with an Undo)."""
     day_open(page, date).locator('.wk-remove').click()
-    if not LOOK2: page.click('#wk-sheet .confirm button.danger')
 
 def week_names(page):
     """{date: the names planned on it} of the week on screen ('' on a rest day)."""
@@ -536,13 +522,11 @@ def week_names(page):
 def swap_today(page, name):
     """On Train: choose another workout for today."""
     page.click('#btn-swap')
-    if LOOK2: pick_slab(page, name)
-    else: page.click('.swaprow[aria-label^="Train %s"]' % name)
+    pick_slab(page, name)
 
 def plan_page(page, which=None):
-    """Go to Plan, or to one of its pages in the new look: 'days', 'workouts' or 'check'. In the old look all of it is on Plan."""
+    """Go to Plan, or to one of its pages: 'days', 'workouts' or 'check'."""
     page.click('#tab-plan')
-    if not LOOK2: page.wait_for_selector('#editor', state='visible', timeout=8000); return
     if not page.locator('#pl-days').is_visible(): page.click('#tab-plan')
     if which: page.click('#pl-' + which); page.wait_for_function("document.querySelector('#nav-back') && !document.querySelector('#nav-back').hidden")
 
@@ -555,8 +539,7 @@ def per_week(page, n):
 def plan_workout(page, name):
     """Open a workout to change its exercises."""
     plan_page(page, 'workouts')
-    if LOOK2: page.locator('#editor .slab', has=page.get_by_text(name, exact=True)).first.click()
-    else: page.locator('#editor button[aria-label="Edit day, %s"], #editor button[aria-label="Edit, %s"]' % (name, name)).first.click()
+    page.locator('#editor .slab', has=page.get_by_text(name, exact=True)).first.click()
     page.wait_for_selector('#ed-name', timeout=5000)
 
 def on_train(page, sel='#btn-start'):
@@ -575,9 +558,8 @@ def start_workout(page, ex='bench', button='#btn-start', settle=300, ready=None)
 
 def start_any(page, name):
     """Start a workout today, also when the week has none today (which weekday the tests run on decides that): Train anyway, and choose it."""
-    if LOOK2:
-        page.wait_for_selector('#btn-start:visible, #btn-anyway:visible')
-        if page.is_visible('#btn-anyway'): page.click('#btn-anyway'); pick_slab(page, name)
+    page.wait_for_selector('#btn-start:visible, #btn-anyway:visible')
+    if page.is_visible('#btn-anyway'): page.click('#btn-anyway'); pick_slab(page, name)
     page.click('#btn-start')
 
 def tick(page, key):
@@ -595,8 +577,8 @@ def next_exercise(page):
 def show_all(page, on=True):
     """While logging: every exercise on one page, or one at a time again."""
     if page.locator('#session').evaluate("(n) => n.classList.contains('focus')") != on: return
-    if LOOK2 and on and page.locator('#rest-skip').is_visible(): page.click('#rest-skip')  # the rest bar covers the bar with the list
-    if LOOK2 and on and page.locator('#focus-list').is_visible(): page.click('#focus-list'); page.locator('.sheet .acts button').last.click(); page.wait_for_selector('.sheet', state='detached')
+    if on and page.locator('#rest-skip').is_visible(): page.click('#rest-skip')  # the rest bar covers the bar with the list
+    if on and page.locator('#focus-list').is_visible(): page.click('#focus-list'); page.locator('.sheet .acts button').last.click(); page.wait_for_selector('.sheet', state='detached')
     else: page.click('#focus-toggle')
 
 def last_of(page, key):
@@ -605,57 +587,44 @@ def last_of(page, key):
     return (b.text_content() or '').strip() if b.count() else ''
 
 def prog_tab(page, name):
-    """On Progress: the part to look at, 'lifts', 'body' or 'days' (the old look has everything on one page)."""
-    if LOOK2: page.locator('#p-tabs .seg-b').nth(('lifts', 'body', 'days').index(name)).click(); page.wait_for_timeout(100)
+    """On Progress: the part to look at, 'lifts', 'body' or 'days'."""
+    page.locator('#p-tabs .seg-b').nth(('lifts', 'body', 'days').index(name)).click(); page.wait_for_timeout(100)
 
-LIFT = '#p-lift' if LOOK2 else '#plist .p-detail'  # where a lift's details are once it is tapped
+LIFT = '#p-lift'  # where a lift's details are once it is tapped
 
 def food_page(page, which='day'):
-    """Food, or one of its pages in the new look: 'add', 'mine' (your foods and meals), 'targets' or 'trend'. In the old look all of it is on Food; a folded part is opened."""
+    """Food, or one of its pages: 'add', 'mine' (your foods and meals), 'targets' or 'trend'."""
     if not page.locator('#v-food').is_visible(): page.click('#tab-food')
     page.wait_for_selector('#fd-body', state='visible', timeout=8000)
-    if not LOOK2:
-        fold = {'mine': '#fd-ownfoods', 'targets': '#fd-targets'}.get(which)
-        if fold and page.get_attribute(fold, 'open') is None: page.click(fold + ' > summary')
-        return
     if not page.locator('#fd-go').is_visible(): page.click('#tab-food')  # a page of Food was open
     if which != 'day': page.click('#fd-go-' + which)
 
 def find_food(page, q):
-    """Type in the search box of Food (on the page Add food in the new look)."""
-    if LOOK2 and not page.locator('#fd-name').is_visible():
+    """Type in the search box of Food (on the page Add food)."""
+    if not page.locator('#fd-name').is_visible():
         if page.locator('#fd-meal-add').is_visible(): page.click('#fd-meal-add')
         else: food_page(page, 'add')
     page.fill('#fd-name', q)
 
 def day_ate(page, what='Protein'):
     """How much 'Protein' or 'Calories' the day on Food says you ate, as text."""
-    if not LOOK2: return page.locator('#fd-meter .fd-mrow:has-text("%s") b' % what).first.inner_text()
     r = page.locator('#fd-meter .fd-left.' + ('p' if what == 'Protein' else 'k'))
     small = r.locator('small')
     return small.inner_text().split(' of ')[0] if small.count() and ' of ' in small.inner_text() else r.locator('b').inner_text()
 
-def menus(ctx):
-    """Give a browser context the menus and the look this run is about (YC_MENU, YC_LOOK). session() does it; a test that makes its own context calls it."""
-    if DEFAULT_MENUS: return ctx
-    for key, old in (('yc-menu', OLD_MENUS), ('yc-look', OLD_LOOK)):  # only when nothing is chosen yet, so a choice made in the test stays
-        ctx.add_init_script("try { if (localStorage.getItem('%s') === null) localStorage.setItem('%s', '\"%s\"'); } catch (e) {}" % (key, key, 'old' if old else 'new'))
-    return ctx
-
-XL = '#xl-one' if LOOK2 else '#xl-list'  # where an exercise from the list opens: a page of its own in the new look
-XL_DETAIL = '#xl-one' if LOOK2 else '.xl-detail'
+XL = '#xl-one'  # where an exercise from the list opens: a page of its own
+XL_DETAIL = '#xl-one'
 
 def wz_next(page, suggested=(1, 0, 1)):
-    """The setup question on screen, answered with what the app suggests: its Next button in the old look; in the new look, which has none, a tap on
+    """The setup question on screen, answered with what the app suggests: a tap on
     the answer that is marked already, or else on the suggested one (3 days, gym, about a year)."""
     page.wait_for_selector('#wiz .wz-opt', state='visible')
-    if not LOOK2: return page.click('#wz-go')
     mark = page.locator('#wiz .wz-opt[aria-checked=true]')
     (mark if mark.count() else page.locator('#wiz .wz-opt').nth(suggested[page.locator('#wiz .wz-dots span.on').count() - 1])).click()
 
 def came_from(page, name):
     """The import step of the setup: say which app the history comes from."""
-    page.locator('#wiz').get_by_role('button' if LOOK2 else 'radio', name=name, exact=True).click()
+    page.locator('#wiz').get_by_role('button', name=name, exact=True).click()
 
 # init=LATE: what the app writes is answered window.__late milliseconds later (0 until a test sets it), for a tap that comes before the answer
 LATE = """(() => { const f = window.fetch; window.fetch = async (...a) => { const r = await f(...a);
@@ -663,14 +632,13 @@ LATE = """(() => { const f = window.fetch; window.fetch = async (...a) => { cons
 
 def close_exercise(page, name):
     """In the list of exercises: close the one that is open."""
-    if LOOK2: page.click('#nav-back'); page.wait_for_selector('#xl-list', state='visible')
-    else: page.locator('#xl-list .xl-row:visible').filter(has=page.locator('.xl-name:text-is("%s")' % name)).click()
+    page.click('#nav-back'); page.wait_for_selector('#xl-list', state='visible')
 
 def bar_weight(page, to=None):
     """Settings, Logging: the weight of the bar that is chosen, or choose another."""
-    if to and LOOK2: page.locator('#set-plates .set-bar [role=radio]', has_text=re.compile('^%s ' % to)).click()
+    if to: page.locator('#set-plates .set-bar [role=radio]', has_text=re.compile('^%s ' % to)).click()
     elif to: page.select_option('#set-bar', to)
-    return page.locator('#set-plates .set-bar [aria-checked=true]').inner_text().split()[0] if LOOK2 else page.locator('#set-bar').input_value()
+    return page.locator('#set-plates .set-bar [aria-checked=true]').inner_text().split()[0]
 
 def open_tab(page, tab):
     """Go to a tab; feedback and exercises sit behind Settings."""
@@ -684,9 +652,8 @@ def session_ok(pw, be, scenario, label='', uid=ALICE, **kw):
     check('no page errors' + (' (%s)' % label if label else ''), not errs, errs)
 
 def open_fold(page, sel):
-    """Open the Settings section that holds sel, if it is not on screen: its fold in the old menus, its page under More in the new ones."""
+    """Open the page under More that holds sel, if it is not on screen."""
     if page.locator(sel).is_visible(): return
-    if OLD_MENUS: page.locator('#v-settings section.fold').filter(has=page.locator(sel)).locator('.set-tog').click(); return
     open_more(page)
     page.click('#more-' + SETTING_PAGE[page.evaluate("(s) => document.querySelector(s).closest('section').getAttribute('aria-labelledby')", sel)])
 
@@ -695,7 +662,7 @@ SETTING_PAGE = {'h-acct': 'account', 'h-pref': 'logging', 'h-me': 'me', 'h-lang'
 
 def step_text(v):
     """How the exercise menu names the weight step."""
-    return ('Step ' if OLD_MENUS else 'Weight step ') + v
+    return 'Weight step ' + v
 
 def reload_home(page):
     """Reload and start on Home, as session() does. A plain reload stays on the page you were on."""
@@ -703,7 +670,7 @@ def reload_home(page):
 
 def open_more(page):
     """More, with its list of rows on screen."""
-    page.click('#tab-settings'); page.wait_for_selector('#v-settings .set-tog' if OLD_MENUS else '#more-list', state='visible')
+    page.click('#tab-settings'); page.wait_for_selector('#more-list', state='visible')
 
 def no_outside_requests():
     """Check that nothing tried to leave localhost and the Supabase stand-in."""

@@ -17,16 +17,13 @@ def seed(be, history=None, weeks=None):
 
 def nexts(page):
     """{day name: 'next <date>', the first day after today it is planned on}, from the Plan page"""
-    if LOOK2:
-        out = {}; on_week(page)
-        for w in range(2):
-            for d, n in week_names(page).items():
-                if n and d > D and n not in out: x = datetime.date.fromisoformat(d); out[n] = 'next ' + x.strftime('%a ') + str(x.day) + x.strftime(' %b')
-            page.click('#wk-next'); page.wait_for_timeout(100)
-        page.click('#wk-prev'); page.click('#wk-prev')
-        return out
-    page.click('#tab-plan'); page.wait_for_selector('.pw-card', timeout=8000)
-    return page.evaluate("Object.fromEntries([...document.querySelectorAll('.pw-card')].map((c) => [c.querySelector('.pw-name').textContent, c.querySelector('.pw-wd').textContent]))")
+    out = {}; on_week(page)
+    for w in range(2):
+        for d, n in week_names(page).items():
+            if n and d > D and n not in out: x = datetime.date.fromisoformat(d); out[n] = 'next ' + x.strftime('%a ') + str(x.day) + x.strftime(' %b')
+        page.click('#wk-next'); page.wait_for_timeout(100)
+    page.click('#wk-prev'); page.click('#wk-prev')
+    return out
 
 with browse() as pw:
     # 1. Sunday: Legs is planned, Back is put in its place before training. The order goes on from Back; Legs is not pushed to Monday.
@@ -47,8 +44,8 @@ with browse() as pw:
     be = Backend(); seed(be)
     def s1b(page):
         page.click('#tab-settings'); open_fold(page, '#repl-row')
-        if LOOK2: check('its row under Logging says Continue', 'Continue from it' in page.inner_text('#repl-row'), page.inner_text('#repl-row')); page.click('#set-repl')
-        row = page.locator('#pw-replace' if LOOK2 else '#repl-row')
+        check('its row under Logging says Continue', 'Continue from it' in page.inner_text('#repl-row'), page.inner_text('#repl-row')); page.click('#set-repl')
+        row = page.locator('#pw-replace')
         check('the setting: Continue is on', row.locator('[aria-checked="true"]').inner_text().lower().startswith('continue from it'), row.inner_text())
         row.locator('button', has_text='Swap the two').click()
         check('Swap is saved', until(lambda: (root_data(be).get('settings') or {}).get('on_replace') == 'swap'), root_data(be).get('settings'))
@@ -168,7 +165,7 @@ with browse() as pw:
         page.click('#wk-next') if page.locator('#wk-next').count() else None
         page.wait_for_timeout(300)
         lab = page.get_attribute('.wk-blk[data-date="2026-11-09"]', 'aria-label') or ''
-        check('Monday is a rest day', lab.lower().endswith('rest day' if LOOK2 else 'rest'), lab)
+        check('Monday is a rest day', lab.lower().endswith('rest day'), lab)
         lab = page.get_attribute('.wk-blk[data-date="2026-11-12"]', 'aria-label') or ''
         check('Thursday after the moved Legs is Push', 'Planned: Push' in lab, lab)
     session_ok(pw, be, s6, 'moved', width=390, clock=SUN)

@@ -27,7 +27,7 @@ with browse() as pw:
         pg.wait_for_selector('#hm-signup', state='visible'); pg.wait_for_timeout(300)
         check('the drawings are not fetched on the home page', not asked, asked)
         pg.click('#hm-login'); pg.wait_for_selector('#au-email', state='visible')
-        check('they are when the form opens' if LOOK2 else 'the look from before has none', until(lambda: bool(asked)) if LOOK2 else not asked, asked)
+        check('they are when the form opens', until(lambda: bool(asked)), asked)
         check('signing in asks for the password once', pg.is_hidden('#au-pass2'))
         check('the logo is the way home, and there is no separate link for it', pg.locator('#auth').get_by_text('home page', exact=False).count() == 0 and pg.get_attribute('#au-back', 'aria-label') == 'Yes Coach! home' and pg.locator('#au-back svg').count() == 1)
         pg.click('#au-back'); check('a tap on it goes home', until(lambda: pg.is_visible('#hm-signup')) and pg.is_hidden('#auth'))
@@ -72,7 +72,7 @@ with browse() as pw:
     def later(pg, log):
         pg.click('#hm-login'); pg.fill('#au-email', 'sanne@example.com'); pg.fill('#au-pass', GOOD); pg.click('#au-go')
         check('signing in without having confirmed: the same page, and it says why', until(lambda: TITLE(pg) == 'check your email') and 'Not confirmed yet' in pg.inner_text('#au-msg') and pg.is_visible('#au-resend'), pg.inner_text('#auth'))
-        pg.go_back(); check('Back goes home', OLD_MENUS or until(lambda: pg.is_visible('#hm-signup')))
+        pg.go_back(); check('Back goes home', until(lambda: pg.is_visible('#hm-signup')))
     visitor(pw, later, 'signing in before confirming', auth=Accounts())
 
     # from the home screen of a phone the link opens in the browser, which does not share its sign-in: come back and tap
