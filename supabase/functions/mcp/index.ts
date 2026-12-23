@@ -161,9 +161,9 @@ const nextDay = (root: Json, days: Record<string, Json>, logged: { date: string;
       const line = SCHEDHIST.rollingAfter(rot, done.map((s) => ({ date: s.date, tpl: s.template })), weeks, how);
       SCHEDHIST.movedOn(rot, weeks, SCHEDHIST.addDays(today, 1)).filter((p) => p.was <= today).forEach((p) => line.take(p.tpl));
       const prev = done[done.length - 1];
-      // the same muscles are kept off two days in a row, as in the app
-      const kind = (t: string) => String((days[t] || {}).kind || '').toLowerCase();
-      const off: Record<string, boolean> = Object.assign({}, ...done.filter((s) => !doneToday && s.date === SCHEDHIST.addDays(today, -1)).map((s) => SCHEDHIST.notAfter(rot, kind, s.template)));
+      // the same day (Legs A and Legs B) is kept off two days in a row, as in the app
+      const group = (t: string) => SCHEDHIST.groupOf(String((days[t] || {}).kind || '').toLowerCase(), (days[t] || {}).name);
+      const off: Record<string, boolean> = Object.assign({}, ...done.filter((s) => !doneToday && s.date === SCHEDHIST.addDays(today, -1)).map((s) => SCHEDHIST.notAfter(rot, group, s.template)));
       const id = line.next(off);
       if (prev && days[prev.template] && SCHEDHIST.replacedOn(weeks, prev.date, prev.template)) return pick(id, 'Rotation: next in the order after ' + days[prev.template].name + '.');
       return pick(id, last[id] ? 'Rotation: trained longest ago (' + last[id] + ').' : 'Rotation: not trained yet.');
@@ -1900,12 +1900,18 @@ const SCHEDHIST: any = (() => { const module: any = { exports: {} };
       next: function (avoid) { for (var k = 0; k < q.length; k += 1) if (!avoid || !avoid[on(q[k])]) return on(q[k]); return on(q[0]); },
     };
   }
-  // The workouts of the order to keep off the day after tpl: they work the same muscles (kind: id -> 'push', 'pull', 'legs' or anything
-  // else for no kind). Two that stand right after each other in the order itself are the person's own choice and stay.
-  function notAfter(rot, kind, tpl) {
-    var k = kind(tpl), out = {};
-    if (k !== 'push' && k !== 'pull' && k !== 'legs') return out;
-    rot.forEach(function (id) { if (kind(id) === k && !rot.some(function (x, i) { return x === tpl && rot[(i + 1) % rot.length] === id; })) out[id] = true; });
+  // What makes two workouts the same day: push, pull or legs, or else the name without its letter or number (Upper A and Upper B).
+  function groupOf(kind, name) {
+    if (kind === 'push' || kind === 'pull' || kind === 'legs') return kind;
+    var n = String(name || '').toLowerCase().replace(/\([^)]*\)\s*$/, '').trim(), base = n.replace(/(?:[\s._–-]+(?:[a-f]|i{1,3}|iv)|[\s._–-]*\d{1,2})$/, '').trim();
+    return 'name:' + (base || n);
+  }
+  // The workouts of the order to keep off the day after tpl: the same day again (group: id -> groupOf). Two that stand right after each
+  // other in the order itself are the person's own choice and stay, and so does an order that is one and the same day (Full body A, B, C).
+  function notAfter(rot, group, tpl) {
+    var k = group(tpl), out = {};
+    if (rot.every(function (id) { return group(id) === k; })) return out;
+    rot.forEach(function (id) { if (group(id) === k && !rot.some(function (x, i) { return x === tpl && rot[(i + 1) % rot.length] === id; })) out[id] = true; });
     return out;
   }
   // The workout that tpl took the place of on a date, or null: the marker 'repl:<workout>@<date it was planned on>' in the week's moves,
@@ -1934,7 +1940,7 @@ const SCHEDHIST: any = (() => { const module: any = { exports: {} };
     return L;
   }
 
-  root.YC_SCHEDHIST = { rolling: rolling, notAfter: notAfter, movedOn: movedOn, replacedOn: replacedOn, rollingAfter: rollingAfter, WD: WD, addDays: addDays, mondayOf: mondayOf, effective: effective, same: same, dates: dates, entryAt: entryAt, reconcile: reconcile, restoreEntries: restoreEntries, isPartial: isPartial, coverageStart: coverageStart, weekPlan: weekPlan, weekMoves: weekMoves, weekSlots: weekSlots, consistency: consistency };
+  root.YC_SCHEDHIST = { rolling: rolling, groupOf: groupOf, notAfter: notAfter, movedOn: movedOn, replacedOn: replacedOn, rollingAfter: rollingAfter, WD: WD, addDays: addDays, mondayOf: mondayOf, effective: effective, same: same, dates: dates, entryAt: entryAt, reconcile: reconcile, restoreEntries: restoreEntries, isPartial: isPartial, coverageStart: coverageStart, weekPlan: weekPlan, weekMoves: weekMoves, weekSlots: weekSlots, consistency: consistency };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.YC_SCHEDHIST;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));
 return module.exports; })();

@@ -402,11 +402,14 @@ eq(pick(run({ sessions: full().filter((s) => s.date !== at(W[1], 2)), weeks: { [
   eq(run(SH.rollingAfter(rot, log, {}, 'on'), 4), 'ub lb la ua', 'log: trained without replacing a day, what waited longest is next');
   eq(run(SH.rollingAfter(rot, log.concat({ date: '2027-01-06', tpl: 'la' }, { date: '2027-01-07', tpl: 'ub' }), marked, 'on'), 4), 'lb ua la ub', 'log, on: and it holds in the days after');
   // the same muscles are kept off two days in a row, unless the order itself has them so
-  const five = ['ua', 'la', 'ub', 'lb', 'bb'], kind = (id) => ({ la: 'legs', lb: 'legs', ua: 'push', bb: 'pull', pull: 'pull' })[id] || 'other';
-  eq(SH.notAfter(five, kind, 'lb'), { la: true, lb: true }, 'notAfter: no Legs A the day after Legs B');
-  eq(SH.notAfter(five, kind, 'pull'), { bb: true }, 'notAfter: also after a workout that is not in the order');
-  eq(SH.notAfter(five, kind, 'ub'), {}, 'notAfter: a workout without a kind keeps nothing off');
-  eq(SH.notAfter(['la', 'lb', 'ua'], kind, 'la'), { la: true }, 'notAfter: the order has Legs B right after Legs A, so it may');
+  const five = ['ua', 'la', 'ub', 'lb', 'bb'], G = { ua: ['other', 'Upper A'], ub: ['other', 'Upper B'], la: ['legs', 'Legs A'], lb: ['legs', 'Legs B'], bb: ['pull', 'Back B and arms'], pull: ['pull', 'Pull'], fa: ['other', 'Full body A'], fb: ['other', 'Full body B'], fc: ['other', 'Full body C'] }, g = (id) => SH.groupOf(...G[id]);
+  eq(SH.notAfter(five, g, 'lb'), { la: true, lb: true }, 'notAfter: no Legs A the day after Legs B');
+  eq(SH.notAfter(five, g, 'ua'), { ua: true, ub: true }, 'notAfter: no Upper B the day after Upper A');
+  eq(SH.notAfter(five, g, 'pull'), { bb: true }, 'notAfter: also after a workout that is not in the order');
+  eq(SH.notAfter(['la', 'lb', 'ua'], g, 'la'), { la: true }, 'notAfter: the order has Legs B right after Legs A, so it may');
+  eq(SH.notAfter(['fa', 'fb', 'fc'], g, 'fa'), {}, 'notAfter: an order of only Full body goes on as it is');
+  eq(['Upper A', 'upper b', 'Upper 2', 'Upper-A', 'Upper II', 'Upper B (light)', 'Upper'].map((n) => SH.groupOf('other', n)), Array(7).fill('name:upper'), 'groupOf: the letter or number does not count');
+  eq(['Conditioning', 'Arms and abs', 'A', '5'].map((n) => SH.groupOf('other', n)), ['name:conditioning', 'name:arms and abs', 'name:a', 'name:5'], 'groupOf: other names stay whole');
   // moved to a later date: its turn is used on the day it left
   const mv = { '2027-01-04': { moves: { 'la@2027-01-05': '2027-01-12', 'ua@2027-01-08': '2027-01-06', 'ub@2027-01-06': 'skip', 'x@2027-01-06': '2027-01-09' } } };
   eq(SH.movedOn(five, mv, '2027-01-05'), [{ tpl: 'la', was: '2027-01-05', date: '2027-01-12' }], 'movedOn: only what went to a later date');

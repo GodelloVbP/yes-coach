@@ -4,7 +4,7 @@ the reading is under How to do it. And the rolling order: no two leg days in a r
 from harness import *
 
 NOW = '2026-12-23T10:14:00'  # a Wednesday
-NAMES = {'ua': ('Upper A', 'Push'), 'la': ('Legs A', 'Legs'), 'ub': ('Upper B', ''), 'lb': ('Legs B', 'Legs'), 'bb': ('Back B and arms', 'Pull')}
+NAMES = {'ua': ('Upper A', 'Other'), 'la': ('Legs A', 'Legs'), 'ub': ('Upper B', 'Other'), 'lb': ('Legs B', 'Legs'), 'bb': ('Back B and arms', 'Pull')}
 ALL = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 CUE = 'Elbows down toward your hips.'
 
@@ -33,6 +33,11 @@ with browse() as pw:
         twice = [d for d, e in zip(ds, ds[1:]) if 'Legs' in w[d] and 'Legs' in w[e]]
         check('trained out of turn: still no two leg days in a row, for four weeks', not twice and sum('Legs' in x for x in w.values()) >= 6, [(d, w[d]) for d in ds])
     session_ok(pw, be, legs, 'legs', width=390, clock=NOW)
+    be = Backend(); seed(be, [('2026-12-09', 'ua'), ('2026-12-10', 'ub'), ('2026-12-19', 'bb'), ('2026-12-20', 'la'), ('2026-12-22', 'lb')])
+    def upper(page):
+        w = weeks_ahead(page, 4); ds = sorted(w)
+        check('nor two upper days, when both waited longest', not [d for d, e in zip(ds, ds[1:]) if w[d][:5] == w[e][:5] and w[d][:5] in ('Upper', 'Legs ')] and sum('Upper' in x for x in w.values()) >= 6, [(d, w[d]) for d in ds])
+    session_ok(pw, be, upper, 'upper', width=390, clock=NOW)
 
     be = Backend(); seed(be, STEADY, {'2026-12-21': {'moves': {'la@2026-12-23': '2026-12-29'}}})
     def moved(page):

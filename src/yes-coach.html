@@ -13339,6 +13339,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (k === 'Legs' || split === 'Legs') return 'legs';
     return 'other';
   };
+  const dayGroup = (id) => SH().groupOf(kindOf(id), (S.templates[id] || {}).name); // the same for Legs A and Legs B, and for Upper A and Upper B
   const activeSchedule = () => {
     const sc = S.root && S.root.schedule;
     if (!sc || !sc.enabled) return null;
@@ -13402,8 +13403,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (here.length || !slots.has(d)) continue;
       const soon = {};
       pins.filter((p) => !p.old && p.date > d && p.date <= addDays(d, 2)).forEach((p) => { soon[p.tpl] = true; }); // a replaced day changes the days after it, never the ones before
-      const off = Object.assign({}, soon, ...(trained[addDays(d, -1)] || []).map((x) => SH().notAfter(rot, kindOf, x)));
-      (chosen[addDays(d, 1)] || []).forEach((x) => rot.forEach((id) => { if (kindOf(id) !== 'other' && kindOf(id) === kindOf(x)) off[id] = true; }));
+      const off = Object.assign({}, soon, ...(trained[addDays(d, -1)] || []).map((x) => SH().notAfter(rot, dayGroup, x)));
+      (chosen[addDays(d, 1)] || []).forEach((x) => rot.forEach((id) => { if (dayGroup(id) === dayGroup(x)) off[id] = true; }));
       let tpl = line.next(off);
       if (off[tpl]) tpl = line.next(soon); // nothing else in the order
       on(d, tpl);
