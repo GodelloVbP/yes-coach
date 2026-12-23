@@ -137,6 +137,22 @@ with browse() as pw:
             check(label + ': finishing posts nothing and says nothing of Strava', not be.strava_posts and all(c['action'] == 'status' for c in be.strava_calls) and 'Strava' not in (page.text_content('#toast') or '') and page.locator('.fin button.st-day').count() == (1 if linked else 0), (be.strava_calls, page.text_content('#toast')))
         session_ok(pw, be, s4b, label, width=390, config=strava())
 
+    # ---- 4d. logged on another day than it was done (typed in later, or added by a connected AI): on Strava it stands on its own day
+    wed = datetime.datetime(2026, 12, 16, 10, 0)
+    be = Backend(); seed(be, finished=None); be.strava_connected = True
+    def ms(d): return int(d.timestamp() * 1000)
+    late, night = ms(wed - datetime.timedelta(minutes=30)), ms(datetime.datetime(2026, 12, 14, 23, 40))
+    for date, at, step in (('2026-12-15', late, 60000), ('2026-12-14', night, 900000)):
+        seed_session(be, date, {'legext_%d' % i: work_set('legext', i, 10, 25, at=at + i * step, ticked_at=at + i * step, unit='kg:total', order=i) for i in (1, 2, 3)}, template='legs', split='Legs', label='Legs', started_at=at, finished_at=at + 4 * step)
+    def s4d(page):
+        on_train(page, '#today-card'); on_week(page)
+        for date in ('2026-12-15', '2026-12-14'):
+            day = day_open(page, date); until(lambda: day.locator('button.st-day').count() == 1); n = len(be.strava_posts); day.locator('button.st-day').click(); until(lambda: len(be.strava_posts) > n)
+        p = be.strava_posts
+        check("Tuesday's workout typed in on Wednesday is posted on Tuesday, with a guess for how long it took", p[0]['start'] == '2026-12-15T12:00:00' and p[0]['seconds'] == 600, p[0])
+        check('one that started on the day itself keeps its own time, also when it ran past midnight', p[1]['start'] == '2026-12-14T23:40:00' and p[1]['seconds'] == 2700, p[1])
+    session_ok(pw, be, s4d, 'another day', width=390, config=strava(), clock=wed)
+
     # ---- 5. the switch is off: nothing is posted by itself; the button does it once
     be = Backend(); seed(be, finished=True); be.strava_connected = True
     def s5(page):

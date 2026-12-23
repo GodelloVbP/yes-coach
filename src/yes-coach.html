@@ -14880,12 +14880,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     });
     const ticks = done.map((st) => st.ticked_at || st.at).filter((t) => t > 1e12);
     const first = doc.started_at && doc.started_at > 1e12 ? Math.min(doc.started_at, ...(ticks.length ? ticks : [doc.started_at])) : ticks.length ? Math.min(...ticks) : null;
-    const spanMin = first && ticks.length ? (Math.max(...ticks) - first) / 60000 : null;
+    // Typed in later than the day itself, or added by a connected AI: the times say when it was logged, not when it was done. Then it goes to noon of its own day.
+    const day = dateOf(sid);
+    const live = !!first && localIso(first).slice(0, 10) === day;
+    const spanMin = live && ticks.length ? (Math.max(...ticks) - first) / 60000 : null;
     const minutes = spanMin != null && spanMin >= 5 && spanMin < 300 ? spanMin : Math.max(10, done.length * 2.5); // no ticks to go by: a guess from the number of sets
-    const startMs = first || (parse(doc.date).getTime() + 12 * 3600000);
     const t = S.templates[doc.template];
     return {
-      name: (t ? t.name : doc.label || 'Workout').slice(0, 100), start: localIso(startMs), seconds: Math.round(minutes * 60),
+      name: (t ? t.name : doc.label || 'Workout').slice(0, 100), start: live ? localIso(first) : day + 'T12:00:00', seconds: Math.round(minutes * 60),
       description: lines.join('\n') + (doc.note ? '\n\n' + String(doc.note).slice(0, 500) : '') + '\n\nLogged with Yes Coach!',
     };
   };
