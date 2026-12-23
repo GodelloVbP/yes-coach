@@ -16630,5 +16630,47 @@
   "de": "Startseite",
   "fr": "Page d'accueil",
   "it": "Pagina iniziale"
+ },
+ "The whole app has a new design": {
+  "nl": "De hele app heeft een nieuw ontwerp",
+  "es": "Toda la app tiene un diseño nuevo",
+  "de": "Die ganze App hat ein neues Design",
+  "fr": "Toute l'app a un nouveau design",
+  "it": "Tutta l'app ha un nuovo design"
+ },
+ "Every workout has its own colour: on Train, in your week and in the month. You can change it.": {
+  "nl": "Elke training heeft een eigen kleur: op Training, in je week en in de maand. Je kunt hem veranderen.",
+  "es": "Cada entrenamiento tiene su color: en Entrenar, en tu semana y en el mes. Puedes cambiarlo.",
+  "de": "Jedes Training hat eine eigene Farbe: unter Training, in deiner Woche und im Monat. Du kannst sie ändern.",
+  "fr": "Chaque séance a sa couleur : dans Entraînement, dans ta semaine et dans le mois. Tu peux la changer.",
+  "it": "Ogni allenamento ha il suo colore: in Allenamento, nella tua settimana e nel mese. Puoi cambiarlo."
+ },
+ "Train shows today's workout and one Start button.": {
+  "nl": "Training toont de training van vandaag en één startknop.",
+  "es": "Entrenar muestra el entrenamiento de hoy y un solo botón para empezar.",
+  "de": "Training zeigt dein Training von heute und einen Startknopf.",
+  "fr": "Entraînement montre la séance du jour et un seul bouton pour commencer.",
+  "it": "Allenamento mostra l'allenamento di oggi e un solo pulsante per iniziare."
+ },
+ "Plan shows your week. Tap a day to change it, or drag a workout to another day. Training days, Workouts and Plan check have their own pages.": {
+  "nl": "Plan toont je week. Tik op een dag om hem te veranderen, of sleep een training naar een andere dag. Trainingsdagen, Trainingen en Schemacheck hebben een eigen pagina.",
+  "es": "Plan muestra tu semana. Toca un día para cambiarlo o arrastra un entrenamiento a otro día. Días de entrenamiento, Entrenamientos y Revisión del plan tienen su propia página.",
+  "de": "Plan zeigt deine Woche. Tippe auf einen Tag, um ihn zu ändern, oder ziehe ein Training auf einen anderen Tag. Trainingstage, Trainings und Plan-Check haben eigene Seiten.",
+  "fr": "Plan montre ta semaine. Touche un jour pour le changer, ou glisse une séance vers un autre jour. Jours d’entraînement, Séances et Vérification du plan ont leur propre page.",
+  "it": "Piano mostra la tua settimana. Tocca un giorno per cambiarlo, o trascina un allenamento su un altro giorno. Giorni di allenamento, Allenamenti e Controllo del piano hanno una pagina propria."
+ },
+ "Change sets, reps and weight with − and +.": {
+  "nl": "Verander sets, herhalingen en gewicht met − en +.",
+  "es": "Cambia series, repeticiones y peso con − y +.",
+  "de": "Ändere Sätze, Wiederholungen und Gewicht mit − und +.",
+  "fr": "Change les séries, les répétitions et le poids avec − et +.",
+  "it": "Cambia serie, ripetizioni e peso con − e +."
+ },
+ "Plan check names the first thing to change. It can add the exercise for you.": {
+  "nl": "Schemacheck noemt wat je als eerste moet veranderen. Hij kan de oefening voor je toevoegen.",
+  "es": "Revisión del plan dice qué cambiar primero. Puede añadir el ejercicio por ti.",
+  "de": "Der Plan-Check nennt, was du zuerst ändern solltest. Er kann die Übung für dich hinzufügen.",
+  "fr": "Vérification du plan dit quoi changer en premier. Elle peut ajouter l'exercice pour toi.",
+  "it": "Controllo del piano dice cosa cambiare per prima. Può aggiungere l'esercizio per te."
  }
 }
