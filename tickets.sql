@@ -73,6 +73,11 @@ create policy "send own" on public.tickets for insert to authenticated
 create policy "mark own seen" on public.tickets for update to authenticated
   using (user_id = (select auth.uid()) and status in ('resolved', 'declined')) with check (user_id = (select auth.uid()));
 
+-- A connected AI app has no part in tickets. connector.sql says the same; it stands here too because this file starts by dropping every
+-- policy on these tables, so running it again by itself would otherwise open the tickets to a connected app.
+create policy "connected apps: no tickets" on public.tickets as restrictive for all to authenticated
+  using (not public.is_oauth_client()) with check (not public.is_oauth_client());
+
 -- Save the email of the account with the ticket, so the owner knows who they are talking to. It comes from the account, not from the form.
 create or replace function public.tickets_fill() returns trigger
 language plpgsql security definer set search_path = public as $$
@@ -121,6 +126,9 @@ create policy "reply own" on public.ticket_messages for insert to authenticated
   with check (author = 'user' and exists (
     select 1 from public.tickets t
      where t.id = ticket_messages.ticket_id and t.user_id = (select auth.uid()) and t.status not in ('resolved', 'declined')));
+
+create policy "connected apps: no ticket messages" on public.ticket_messages as restrictive for all to authenticated
+  using (not public.is_oauth_client()) with check (not public.is_oauth_client());
 
 -- At most 30 replies per user per day.
 create or replace function public.ticket_messages_limit() returns trigger

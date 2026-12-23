@@ -4,9 +4,11 @@
 // Secrets: STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET (from strava.com/settings/api). SUPABASE_SERVICE_ROLE_KEY is there already.
 //
 // Sign-in with Strava is the usual OAuth redirect: the app asks this function for the address ("start"), the person agrees on Strava,
-// Strava sends them back here ("callback") with a code, the function swaps it for tokens and keeps them in strava_links (strava.sql),
-// then sends the person back to the app. The tokens never go to the browser. The service key is used only for that table, and only
-// after the person's own sign-in token has been checked.
+// Strava sends them back here ("callback") with a code, the function sends the person on to the app with it, and the app hands it in
+// ("finish") with the person's own sign-in. Only then the code is swapped for tokens, which are kept in strava_links (strava.sql). That last
+// step is there so a link made by one person can not tie someone else's Strava to the wrong account: the one who finishes has to be the one
+// who started. The code alone is worth nothing: swapping it takes the client secret. The tokens never go to the browser. The service key is
+// used only for that table, and only after the person's own sign-in token has been checked.
 //
 // A workout is posted as a Strava activity of the type Weight Training, with the exercises and sets in the description.
 
@@ -68,7 +70,8 @@ export const createHandler = (env: Env, f: typeof fetch = fetch, now: () => numb
     return { ok: r.ok, status: r.status, json: await r.json().catch(() => null) };
   };
   // why: a short reason for the person (and whoever helps them), never a secret; the app shows it with the error
-  const back = (result: string, why = '') => new Response(null, { status: 302, headers: { location: env.appUrl + '?strava=' + result + (why ? '&why=' + encodeURIComponent(why.replace(/[^a-zA-Z0-9_ .-]/g, '').slice(0, 40)) : '') + '#settings', 'cache-control': 'no-store' } });
+  const plainWhy = (why: string): string => why.replace(/[^a-zA-Z0-9_ .-]/g, '').slice(0, 40);
+  const back = (result: string, why = '', more: Record<string, string> = {}) => new Response(null, { status: 302, headers: { location: env.appUrl + '?' + new URLSearchParams({ strava: result, ...(why ? { why: plainWhy(why) } : {}), ...more }).toString().replace(/\+/g, '%20') + '#settings', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
   // what Strava said was wrong, e.g. "client_secret invalid", without the values themselves
   const stravaWhy = (t: { status: number; json: Json }): string => { const e = t.json && Array.isArray(t.json.errors) ? t.json.errors[0] : null; return 'Strava ' + t.status + (e ? ' ' + str(e.field, 20) + ' ' + str(e.code, 20) : ''); };
   // an access token that is good for a while, refreshed when it is about to end; null when the link is gone or was cancelled in Strava
@@ -88,18 +91,13 @@ export const createHandler = (env: Env, f: typeof fetch = fetch, now: () => numb
     // Strava sends the person back here
     if (req.method === 'GET' && url.pathname.endsWith('/callback')) {
       if (url.searchParams.get('error')) return back('denied');
-      const uid = await unsign(url.searchParams.get('state') || '');
+      const state = url.searchParams.get('state') || '';
       const code = url.searchParams.get('code') || '';
-      if (!uid || !code) return back('error', !code ? 'no code' : 'state expired or invalid');
+      if (!code || !(await unsign(state))) return back('error', !code ? 'no code' : 'state expired or invalid');
       // the person has to have agreed to what the app asks for
       const granted = url.searchParams.get('scope') || '';
       if (!granted.split(',').includes(SCOPE)) return back('scope');
-      try {
-        const t = await token({ grant_type: 'authorization_code', code });
-        if (!t.ok || !t.json || !t.json.access_token) return back('error', stravaWhy(t));
-        try { await saveLink(uid, t.json, granted); } catch (e) { return back('error', String((e as Error).message || 'database')); }
-        return back('ok');
-      } catch (e) { return back('error', 'no answer from Strava'); }
+      return back('finish', '', { sc: code, ss: state }); // nothing is kept yet: whoever opened this address may not be the one who started it
     }
     if (req.method !== 'POST') return reply({ error: 'POST only' }, 405);
     const bearer = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
@@ -112,6 +110,18 @@ export const createHandler = (env: Env, f: typeof fetch = fetch, now: () => numb
       if (a.action === 'start') {
         const q = new URLSearchParams({ client_id: env.clientId, redirect_uri: env.publicUrl + '/callback', response_type: 'code', approval_prompt: 'auto', scope: SCOPE, state: await sign(uid) });
         return reply({ url: STRAVA + '/oauth/authorize?' + q.toString() });
+      }
+      // the app hands in what Strava sent back, signed in as the person who started it
+      if (a.action === 'finish') {
+        const code = str(a.code, 400);
+        const by = await unsign(str(a.state, 600));
+        if (!code || !by) return reply({ error: 'finish', why: !code ? 'no code' : 'state expired or invalid' }, 400);
+        if (by !== uid) return reply({ error: 'finish', why: 'started by another account' }, 403);
+        let t: { ok: boolean; status: number; json: Json };
+        try { t = await token({ grant_type: 'authorization_code', code }); } catch (e) { return reply({ error: 'finish', why: 'no answer from Strava' }, 502); }
+        if (!t.ok || !t.json || !t.json.access_token) return reply({ error: 'finish', why: plainWhy(stravaWhy(t)) }, 502);
+        try { await saveLink(uid, t.json, SCOPE); } catch (e) { return reply({ error: 'finish', why: plainWhy(String((e as Error).message || 'database')) }, 502); }
+        return reply({ connected: true });
       }
       if (a.action === 'disconnect') {
         const l = await getLink(uid);

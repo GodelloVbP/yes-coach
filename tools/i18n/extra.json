@@ -15797,5 +15797,33 @@
   "de": "Der Bildschirm Fortschritt: ein Diagramm vom Bankdrücken, das über drei Monate steigt, darunter die letzten Trainings",
   "fr": "L'écran Progrès : un graphique du développé couché qui monte sur trois mois, avec les dernières séances en dessous",
   "it": "La schermata Progressi: un grafico della panca che sale in tre mesi, con gli ultimi allenamenti sotto"
+ },
+ "Sign in to finish connecting Strava.": {
+  "nl": "Log in om Strava te koppelen.",
+  "es": "Inicia sesión para terminar de conectar Strava.",
+  "de": "Melde dich an, um Strava fertig zu verbinden.",
+  "fr": "Connecte-toi pour terminer la connexion à Strava.",
+  "it": "Accedi per completare il collegamento a Strava."
+ },
+ "That link is for another account. Sign out first, then use it.": {
+  "nl": "Die link is voor een ander account. Log eerst uit en gebruik hem dan.",
+  "es": "Ese enlace es de otra cuenta. Cierra sesión primero y luego úsalo.",
+  "de": "Dieser Link ist für ein anderes Konto. Melde dich zuerst ab und nutze ihn dann.",
+  "fr": "Ce lien est pour un autre compte. Déconnecte-toi d'abord, puis utilise-le.",
+  "it": "Quel link è di un altro account. Esci prima, poi usalo."
+ },
+ "After you allow it, another app on this device opens ({0}).": {
+  "nl": "Nadat je het toestaat, opent een andere app op dit apparaat ({0}).",
+  "es": "Cuando lo permitas, se abrirá otra app en este dispositivo ({0}).",
+  "de": "Wenn du es erlaubst, öffnet sich eine andere App auf diesem Gerät ({0}).",
+  "fr": "Si tu l'autorises, une autre app s'ouvre sur cet appareil ({0}).",
+  "it": "Quando lo permetti, si apre un'altra app su questo dispositivo ({0})."
+ },
+ "It does not say where you go after you allow it.": {
+  "nl": "Er staat niet bij waar je heen gaat nadat je het toestaat.",
+  "es": "No dice adónde irás cuando lo permitas.",
+  "de": "Es steht nicht dabei, wohin du kommst, wenn du es erlaubst.",
+  "fr": "Il n'est pas indiqué où tu iras si tu l'autorises.",
+  "it": "Non dice dove andrai quando lo permetti."
  }
 }

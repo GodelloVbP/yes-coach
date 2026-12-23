@@ -10,8 +10,10 @@ create table if not exists public.docs (
   primary key (user_id, path)
 );
 
--- Signed-in users may use the table; the policy below limits them to their own rows.
+-- Signed-in users may use the table; the policy below limits them to their own rows. Someone who is not signed in gets nothing at all:
+-- Supabase hands new tables to everyone by default, and that is taken back here, so the policy is not the only thing in the way.
 grant usage on schema public to authenticated;
+revoke all on public.docs from anon;
 grant select, insert, update, delete on public.docs to authenticated;
 
 alter table public.docs enable row level security;
@@ -19,22 +21,31 @@ drop policy if exists "own docs" on public.docs;
 create policy "own docs" on public.docs for all to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
--- Limits, so one account cannot fill the database: 256 KB per document and 20,000 documents per account.
+-- Limits, so one account cannot fill the database: 256 KB per document, 20,000 documents and 30 MB per account (ten years of training and
+-- food every day is about half of that).
 do $$ begin
   alter table public.docs add constraint docs_size check (octet_length(data::text) <= 262144) not valid;
 exception when duplicate_object then null; end $$;
+do $$ begin
+  alter table public.docs add constraint docs_path_len check (char_length(path) <= 300) not valid;
+exception when duplicate_object then null; end $$;
 create or replace function public.docs_limit() returns trigger
 language plpgsql set search_path = public as $$
+declare many bigint; used bigint;
 begin
-  -- a save of a document that already exists (an upsert fires this trigger too) is never a new document
-  if not exists (select 1 from public.docs where user_id = new.user_id and path = new.path)
-     and (select count(*) from public.docs where user_id = new.user_id) >= 20000 then
-    raise exception 'too many documents' using errcode = '54000';
+  if tg_op = 'INSERT' then
+    -- a save of a document that already exists (an upsert fires this trigger too) is never a new document; the update that follows is looked at below
+    if exists (select 1 from public.docs where user_id = new.user_id and path = new.path) then return new; end if;
+  elsif pg_column_size(new.data) <= 8192 or octet_length(new.data::text) <= octet_length(old.data::text) then
+    return new; -- a small document, or one that gets no bigger: nothing to count
   end if;
+  select count(*), coalesce(sum(pg_column_size(data)), 0) into many, used from public.docs where user_id = new.user_id and path <> new.path;
+  if tg_op = 'INSERT' and many >= 20000 then raise exception 'too many documents' using errcode = '54000'; end if;
+  if used + pg_column_size(new.data) > 31457280 then raise exception 'too much data' using errcode = '54000'; end if;
   return new;
 end $$;
 drop trigger if exists docs_limit on public.docs;
-create trigger docs_limit before insert on public.docs for each row execute function public.docs_limit();
+create trigger docs_limit before insert or update of data on public.docs for each row execute function public.docs_limit();
 
 -- Nested objects merge; anything else is replaced. The app relies on this for partial updates.
 create or replace function public.jsonb_deep_merge(a jsonb, b jsonb) returns jsonb

@@ -66,6 +66,28 @@ with browse() as pw:
         check('Disconnect tells the function and shows Connect again', until(lambda: any(c.get('action') == 'disconnect' for c in be.strava_calls)) and until(lambda: page.is_visible('#strava-connect')))
     session_ok(pw, be, s3, 'back', width=390, config=strava(), at='?strava=ok#settings')
 
+    # Strava brings the person back with a code: the app hands it in as the person signed in here, and only that connects
+    be = Backend(); seed(be, finished=None)
+    def s3b(page):
+        page.wait_for_selector('#v-settings', state='visible', timeout=8000)
+        check('back with a code: it is handed in, and then it says connected', until(lambda: 'Connected to Strava.' in page.text_content('#toast')) and {'action': 'finish', 'code': 'abc', 'state': 'mine'} in be.strava_calls, (page.text_content('#toast'), be.strava_calls))
+        check('the code is gone from the address', not re.search('strava=|sc=|ss=', page.url), page.url)
+        open_row(page)
+        check('and Settings shows Disconnect', until(lambda: page.is_visible('#strava-off')) and page.locator('#strava-connect').is_hidden())
+    session_ok(pw, be, s3b, 'finish', width=390, config=strava(), at='?strava=finish&sc=abc&ss=mine#settings')
+    be = Backend(); seed(be, finished=None)
+    def s3c(page):
+        page.wait_for_selector('#v-settings', state='visible', timeout=8000)
+        check("someone else's link: not connected, and it says why", until(lambda: 'Could not connect Strava (started by another account)' in page.text_content('#toast')) and not be.strava_connected, page.text_content('#toast'))
+    session_ok(pw, be, s3c, 'started by another account', width=390, config=strava(), at='?strava=finish&sc=abc&ss=theirs#settings')
+    # back in a browser where nobody is signed in: it asks to sign in, and finishes by itself after that
+    be = Backend(); seed(be, finished=None)
+    def s3d(page, log):
+        check('nobody signed in: it asks for that and connects nothing yet', until(lambda: page.is_visible('#au-msg') and 'Sign in to finish connecting Strava.' in page.text_content('#au-msg')) and not be.strava_calls, (page.text_content('#au-msg'), be.strava_calls))
+        page.fill('#au-email', 'a@b.nl'); page.fill('#au-pass', 'longenough'); page.click('#au-go')
+        check('after signing in it is finished by itself', until(lambda: be.strava_connected and 'Connected to Strava.' in page.text_content('#toast')), be.strava_calls)
+    visitor(pw, s3d, 'finish after signing in', be=be, config=strava(), at='?strava=finish&sc=abc&ss=mine#settings')
+
     for r, msg in (('denied', 'Strava was not connected.'), ('scope', 'Allow Yes Coach! to add activities'), ('error', 'Could not connect Strava')):
         be = Backend(); seed(be, finished=None)
         def sx(page, r=r, msg=msg):

@@ -82,7 +82,17 @@ ok(su.origin + su.pathname === 'https://www.strava.com/oauth/authorize' && su.se
 ok(!start.includes('shh-secret') && !start.includes(SERVICE), 'no secret in the address');
 
 let r = await cb({ code: 'good-code', state: su.searchParams.get('state'), scope: 'read,activity:write' });
-ok(r.status === 302 && r.headers.get('location') === 'https://app.example/?strava=ok#settings', 'back to the app, connected: ' + r.headers.get('location'));
+const home = new URL(r.headers.get('location'));
+ok(r.status === 302 && home.origin + home.pathname + home.hash === 'https://app.example/#settings' && home.searchParams.get('strava') === 'finish' && home.searchParams.get('sc') === 'good-code' && home.searchParams.get('ss') === su.searchParams.get('state'), 'back to the app, which has to finish it: ' + home);
+ok(rows.length === 0 && strava.calls.length === 0, 'coming back alone connects nothing: nobody knows yet who opened that address');
+const finish = (token, code, state) => post(token, { action: 'finish', code, state });
+
+// ---- only the person who started it can finish it: a link made by Anna and opened by Ben does not tie his Strava to her account
+r = await finish(TOK.ben, 'good-code', home.searchParams.get('ss'));
+ok(r.status === 403 && r.json.why === 'started by another account' && rows.length === 0 && strava.calls.length === 0, 'Ben can not finish what Anna started: ' + r.text);
+ok((await finish(null, 'good-code', home.searchParams.get('ss'))).status === 401 && (await finish(TOK.app, 'good-code', home.searchParams.get('ss'))).status === 401 && rows.length === 0, 'nor someone who is not signed in, nor a connected AI app');
+r = await finish(TOK.anna, 'good-code', home.searchParams.get('ss'));
+ok(r.status === 200 && r.json.connected === true && !/AT1|RT1|shh-secret/.test(r.text), 'Anna can: ' + r.text);
 ok(rows.length === 1 && rows[0].user_id === 'u-anna' && rows[0].access_token === 'AT1' && rows[0].athlete_id === 777, 'tokens kept for her');
 ok(mockLog.every((m) => m.tok === SERVICE), 'only the service key touched the table');
 ok(strava.calls[0].body.code === 'good-code' && strava.calls[0].body.grant_type === 'authorization_code', 'the code was swapped with the secret');
@@ -96,24 +106,27 @@ const tamper = su.searchParams.get('state').replace(/^./, (c) => (c === 'a' ? 'b
 ok((await cb({ code: 'good-code', state: tamper, scope: 'activity:write' })).headers.get('location').includes('strava=error'), 'a made-up state is refused');
 ok((await cb({ code: 'good-code', scope: 'activity:write' })).headers.get('location').includes('strava=error'), 'no state is refused');
 ok((await cb({ error: 'access_denied', state: su.searchParams.get('state') })).headers.get('location').includes('strava=denied'), 'the person said no');
+for (const [code, state, why] of [['good-code', tamper, 'state expired or invalid'], ['good-code', '', 'state expired or invalid'], ['', su.searchParams.get('state'), 'no code']]) { r = await finish(TOK.anna, code, state); ok(r.status === 400 && r.json.why === why, 'finish refuses: ' + r.text); }
 const st2 = await stateOf();
 ok((await cb({ code: 'good-code', state: st2, scope: 'read' })).headers.get('location').includes('strava=scope'), 'activity:write not granted');
 clock += 11 * 60 * 1000;
 ok((await cb({ code: 'good-code', state: st2, scope: 'activity:write' })).headers.get('location').includes('strava=error'), 'an old state is refused');
+ok((await finish(TOK.anna, 'good-code', st2)).status === 400, 'also when finishing');
 ok(JSON.stringify(rows) === rowsBefore, 'none of that changed what is kept');
 clock -= 11 * 60 * 1000;
-ok((await cb({ code: 'bad-code', state: await stateOf(), scope: 'activity:write' })).headers.get('location').includes('strava=error'), 'Strava refusing the code is an error');
+r = await finish(TOK.anna, 'bad-code', await stateOf());
+ok(r.status === 502 && !r.json.connected && JSON.stringify(rows) === rowsBefore, 'Strava refusing the code is an error');
 
 // ---- an error says why, in a few safe words
 const whyOf = (r) => new URL(r.headers.get('location')).searchParams.get('why');
-ok(whyOf(await cb({ code: 'bad-code', state: await stateOf(), scope: 'activity:write' })) === 'Strava 400', 'Strava refusing the code: ' + whyOf(await cb({ code: 'bad-code', state: await stateOf(), scope: 'activity:write' })));
+ok(r.json.why === 'Strava 400', 'Strava refusing the code: ' + r.text);
 strava.tokenReply = () => new Response(JSON.stringify({ message: 'Bad Request', errors: [{ resource: 'Application', field: 'client_secret', code: 'invalid' }] }), { status: 400, headers: { 'content-type': 'application/json' } });
-r = await cb({ code: 'good-code', state: await stateOf(), scope: 'activity:write' });
-ok(whyOf(r) === 'Strava 400 client_secret invalid' && !r.headers.get('location').includes('shh-secret'), 'a wrong secret says which field: ' + whyOf(r));
+r = await finish(TOK.anna, 'good-code', await stateOf());
+ok(r.json.why === 'Strava 400 client_secret invalid' && !r.text.includes('shh-secret'), 'a wrong secret says which field: ' + r.text);
 strava.tokenReply = null;
 dbStatus = 404;
-r = await cb({ code: 'good-code', state: await stateOf(), scope: 'activity:write' });
-ok(r.headers.get('location').includes('strava=error') && whyOf(r) === 'database 404', 'a missing table says database: ' + whyOf(r));
+r = await finish(TOK.anna, 'good-code', await stateOf());
+ok(r.status === 502 && r.json.why === 'database 404', 'a missing table says database: ' + r.text);
 dbStatus = 0;
 ok(whyOf(await cb({ code: 'good-code', scope: 'activity:write' })) === 'state expired or invalid', 'no state says so');
 
@@ -142,11 +155,11 @@ rows[0].expires_at = new Date(clock - 1000).toISOString(); strava.tokenReply = (
 r = await post(TOK.anna, { action: 'post', ...GOOD });
 ok(r.status === 409 && r.json.error === 'reconnect' && rows.length === 0, 'a refresh Strava refuses drops the link and asks to reconnect');
 strava.tokenReply = null;
-await cb({ code: 'good-code', state: await stateOf(), scope: 'activity:write' });
+await finish(TOK.anna, 'good-code', await stateOf());
 strava.activityStatus = 401;
 r = await post(TOK.anna, { action: 'post', ...GOOD });
 ok(r.status === 409 && rows.length === 0, 'a 401 from Strava drops the link');
-await cb({ code: 'good-code', state: await stateOf(), scope: 'activity:write' });
+await finish(TOK.anna, 'good-code', await stateOf());
 strava.activityStatus = 429;
 r = await post(TOK.anna, { action: 'post', ...GOOD });
 ok(r.status === 429 && r.json.error === 'busy' && rows.length === 1, 'busy keeps the link');

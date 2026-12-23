@@ -62,5 +62,6 @@ input { display: block; width: 100%; min-height: 54px; padding: 0 0.875rem; bord
 #cap { margin-top: 1rem; }
 .who { margin: 1rem 0; padding: 0.875rem 1rem; background: var(--tint); }
 .who b { display: block; font-size: 1.25rem; overflow-wrap: anywhere; }
+#dest { overflow-wrap: anywhere; } /* a long address of an app wraps on a small phone */
 .err { min-height: 1.5em; color: var(--warn); font-weight: 600; }
 .warn { color: var(--warn); font-weight: 700; }

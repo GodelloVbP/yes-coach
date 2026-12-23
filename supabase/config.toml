@@ -9,3 +9,11 @@ verify_jwt = false
 [functions.calendar]
 # A calendar app sends no sign-in: the long random token in the address is the key. Do not switch this on.
 verify_jwt = false
+
+[functions.rest-push]
+# The function checks the sign-in itself, and refuses a connected AI app.
+verify_jwt = false
+
+[functions.strava]
+# Strava sends the person back here without a sign-in; every other request is checked by the function itself.
+verify_jwt = false

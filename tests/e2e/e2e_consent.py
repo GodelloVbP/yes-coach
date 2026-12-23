@@ -7,10 +7,12 @@ OWN = 'https://claude.ai/api/mcp/auth_callback'
 
 class Asks:
     """The authorization server: an app called <b>Claude</b> asks for access and wants to go back to dest."""
+    back = None # an answer of the test's own to Allow
     def __init__(self, dest=OWN, bad=False, already=False, invalid=False):
         self.dest, self.bad, self.already, self.invalid = dest, bad, already, invalid
     def __call__(self, path, body):
         if path == '/auth/v1/token' and self.bad: return 400, {'error': 'invalid_grant', 'error_description': 'Invalid login credentials'}
+        if path.endswith('/consent') and self.back: return 200, {'redirect_url': self.back}
         if path.endswith('/consent'): return 200, {'redirect_url': 'https://claude.ai/cb?' + ('code=1' if body['action'] == 'approve' else 'error=access_denied')}
         if '/oauth/authorizations/' in path:
             if self.invalid: return 404, {'msg': 'gone'}
@@ -79,6 +81,15 @@ with browse() as pw:
                             ('https://chatgpt.com/somewhere/else', False), ('https://chatgpt.com/connector/oauth/a/b', False), ('https://chatgpt.com.evil.example/connector/oauth/x', False)):
             text, button, _ = seen(dest)
             check('ChatGPT callback %s known=%s' % (dest, known), ('not Claude' in text and button == 'allow anyway') != known and ('chatgpt' in pg.inner_text('#h').lower()) == known, (text, button, pg.inner_text('#h')))
+        # Claude is a web address: an app that opens on the device under claude.ai's name is not Claude, and neither is an address without the lock
+        for dest, known, says in (('someapp://claude.ai/cb', False, 'another app on this device opens (someapp://claude.ai/cb)'), ('com.some.app:/cb', False, 'another app on this device opens'), ('http://claude.ai/cb', False, 'claude.ai'), ('ftp://chatgpt.com/connector/oauth/x', False, 'another app'),
+                                  ('', False, 'does not say where'), ('http://localhost:33418/callback', True, 'localhost'), ('http://127.0.0.1:5000/cb', True, '127.0.0.1'), ('https://claude.com/api/mcp/auth_callback', True, 'claude.com')):
+            text, button, _ = seen(dest)
+            check('destination %r known=%s' % (dest, known), says in text and ('not Claude' in text and button == 'allow anyway') != known and (known or pg.inner_text('#h').lower() == 'let this app into your log?'), (text, button, pg.inner_text('#h')))
+        # an address that is code is never followed
+        where.dest, where.back = OWN, "javascript:document.title='ran'"
+        pg.goto('about:blank'); pg.goto(BASE.replace('/index.html', AT)); pg.wait_for_selector('#ask:not([hidden])'); pg.click('#ok')
+        check('an address that is code is refused, with a message', until(lambda: 'did not go through' in pg.inner_text('#ask-err')) and pg.title() != 'ran' and 'consent.html' in pg.url, pg.inner_text('#ask-err'))
     where = Asks(); visitor(pw, destinations, 'destinations', at=AT, auth=where)
 
     # 7b in the language of the app: no sentence is left in English on the page that asks for permission
