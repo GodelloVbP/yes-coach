@@ -10829,7 +10829,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const from = [S.frange ? addDays(today(), -S.frange + 1) : '', logged[0] || today()].sort()[1];
     const inRange = logged.filter((d) => d >= from);
     const cal = showCal();
-    const days = inRange.map((d) => Object.assign({ date: d }, dayTotals(d))).filter((d) => (cal ? d.k : d.m));
+    // a day can have calories, protein, or both: every average and chart takes the days that have its number
+    const sums = inRange.map((d) => Object.assign({ date: d }, dayTotals(d)));
+    const kDays = cal ? sums.filter((d) => d.k) : [];
+    const pDays = sums.filter((d) => d.m);
     const box = $('#fd-chart');
     const sum = $('#fd-sum');
     box.replaceChildren();
@@ -10838,7 +10841,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     $('#fd-chart-note').textContent = '';
     // with nothing to chart, only a note stays: no blank chart-sized region, and the period control only while a longer period could help
     const take = $('#fd-take');
-    const empty = !days.length;
+    const empty = !kDays.length && !pDays.length;
     [$('#fd-sum'), $('#fd-metric'), $('#fd-chart-note'), box].forEach((e) => { e.hidden = empty; });
     $('#fd-range').hidden = empty && !logged.length;
     take.hidden = !empty;
@@ -10846,20 +10849,21 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (empty) return;
     const tg = targets();
     const span = Math.round(dayNum(today()) - dayNum(from)) + 1;
-    const avg = (k) => d3.mean(days, (d) => d[k]);
+    const avg = (ds, k) => d3.mean(ds, (d) => d[k]);
     const stat = (value, label, of) => { const w = h('span', 'p-st'); const b = h('b', '', String(value)); if (of) b.append(h('small', '', of)); w.append(b, h('span', '', label)); sum.append(w); };
-    if (cal) stat(big(avg('kcal')), 'kcal a day');
-    stat(big(avg('p')), 'g protein a day');
-    if (!cal) stat(big(avg('c')), 'g carbs a day');
+    if (kDays.length) stat(big(avg(kDays, 'kcal')), 'kcal a day');
+    if (pDays.length) stat(big(avg(pDays, 'p')), 'g protein a day');
+    if (!cal) stat(big(avg(pDays, 'c')), 'g carbs a day');
     stat(inRange.length, 'days logged', ' of ' + (S.frange || span)); // "1 of 30 days logged": the whole period, not the days since the first entry
-    if (cal && tg.kcal) stat(days.filter((d) => Math.abs(d.kcal - tg.kcal) <= tg.kcal * 0.1).length, 'days within 10% of target');
-    else if (!cal && tg.protein) stat(days.filter((d) => d.p >= tg.protein * 0.9).length, 'days at your protein target');
+    if (kDays.length && tg.kcal) stat(kDays.filter((d) => Math.abs(d.kcal - tg.kcal) <= tg.kcal * 0.1).length, 'days within 10% of target');
+    else if (!cal && tg.protein) stat(pDays.filter((d) => d.p >= tg.protein * 0.9).length, 'days at your protein target');
     // one or two days make a lone bar and no trend: the chart waits for the third logged day
-    const chartOn = days.length >= 3;
+    const charts = [['kcal', 'Calories', kDays], ['p', 'Protein', pDays]].filter(([, , ds]) => ds.length >= 3);
+    const chartOn = charts.length > 0;
     [$('#fd-metric'), $('#fd-chart-note'), box].forEach((e) => { e.hidden = !chartOn; });
     if (!chartOn) return;
-    const key = cal && S.fmetric !== 'p' ? 'kcal' : 'p';
-    if (cal) $('#fd-metric').append(radioTabs('Chart', [['kcal', 'Calories'], ['p', 'Protein']], key, (k) => { S.fmetric = k; paintFoodTrend(); }));
+    const [key, , days] = charts.find(([k]) => k === S.fmetric) || charts[0];
+    if (cal) $('#fd-metric').append(charts.length > 1 ? radioTabs('Chart', charts, key, (k) => { S.fmetric = k; paintFoodTrend(); }) : h('h2', 'lab', charts[0][1])); // one chart: nothing to choose, only its name
     const tgt = key === 'kcal' ? tg.kcal : tg.protein;
     const unit = key === 'kcal' ? ' kcal' : ' g protein';
     // bins: every day up to about 3 months, weeks (average of the days you logged) beyond
@@ -10988,9 +10992,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       out.push('- ' + all.sessions + ' logged sessions in ' + all.weeks + ' weeks since ' + dm(all.first) + ', about ' + all.perWeek + ' a week.');
       out.push('- ' + all.sets + ' working sets across ' + all.exercises + ' exercises; ' + all.repeated + ' were repeated in more than one session.', '');
     }
-    const fdays = Object.keys(S.food).filter((d) => d >= addDays(today(), -27) && d <= today() && dayTotals(d).k).map(dayTotals);
+    const fdays = Object.keys(S.food).filter((d) => d >= addDays(today(), -27) && d <= today()).map(dayTotals).filter((d) => d.k || d.m);
+    const md = fdays.filter((d) => d.m); // the days with protein, carbs or fat; a day can have calories only, and the other way round
     if (!showCal()) {
-      const md = Object.keys(S.food).filter((d) => d >= addDays(today(), -27) && d <= today() && dayTotals(d).m).map(dayTotals);
       if (md.length) {
         const av = (k) => Math.round(d3.mean(md, (d) => d[k]));
         out.push('## Nutrition, past 4 weeks', '', '- Logged protein, carbs and fat on ' + md.length + ' of 28 days. Average per logged day: ' + av('p') + ' g protein, ' + av('c') + ' g carbs, ' + av('f') + ' g fat.' + (targets().protein ? ' Protein target ' + targets().protein + ' g a day.' : ''), '- The lifter does not track calories. Do not ask for calorie numbers unless they bring it up.', '');
@@ -10998,9 +11002,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     }
     else if (fdays.length) {
       const tg = targets();
-      const av = (k) => Math.round(d3.mean(fdays, (d) => d[k]));
+      const kd = fdays.filter((d) => d.k);
+      const av = (ds, k) => Math.round(d3.mean(ds, (d) => d[k]));
+      const on = (ds) => (ds.length < fdays.length ? ' (on the ' + plural(ds.length, 'day') + ' with a number for it)' : '');
       out.push('## Nutrition, past 4 weeks', '');
-      out.push('- Logged ' + fdays.length + ' of 28 days. Average per logged day: ' + av('kcal') + ' kcal, ' + av('p') + ' g protein, ' + av('c') + ' g carbs, ' + av('f') + ' g fat. Days are only as complete as the lifter logged them.');
+      out.push('- Logged ' + fdays.length + ' of 28 days. Average per logged day: ' + [kd.length && av(kd, 'kcal') + ' kcal' + on(kd), md.length && av(md, 'p') + ' g protein, ' + av(md, 'c') + ' g carbs, ' + av(md, 'f') + ' g fat' + on(md)].filter(Boolean).join(', ') + '. Days are only as complete as the lifter logged them.');
       if (tg.kcal || tg.protein) out.push('- Targets: ' + [tg.kcal ? tg.kcal + ' kcal' : '', tg.protein ? tg.protein + ' g protein' : ''].filter(Boolean).join(', ') + ' a day.');
       out.push('');
     }
