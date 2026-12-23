@@ -73,6 +73,38 @@ with browse() as pw:
         check('coming back cancels it, by its id', until(lambda: any(c.get('action') == 'cancel' and c.get('id') == 'alert-1' for c in be.rest_calls)), be.rest_calls)
     session_ok(pw, be, s3, 'rest', width=390, **with_key())
 
+    # ---- 3b. the server waits with the person's sign-in: one that ends during the rest is renewed first. And an alert is not lost when the phone closes the app.
+    be = Backend(); seed(be); be.renewed = 0
+    def s3b(page):
+        def token(route):
+            be.renewed += 1
+            route.fulfill(status=200, headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'content-type': 'application/json'}, body=json.dumps({'access_token': jwt(ALICE), 'token_type': 'bearer', 'expires_in': 3600, 'expires_at': 4102444800, 'refresh_token': 'r2', 'user': auth_user(ALICE)}))
+        page.context.route(SUPA + '/auth/v1/token*', token)
+        open_more(page); open_fold(page, '#push-row'); page.wait_for_selector('#set-push', state='visible'); page.check('#set-push'); until(lambda: page.evaluate('window.YC_PUSH.on()'))
+        page.click('#tab-train'); page.click('#btn-start'); page.wait_for_selector('#f-bench_1-load', state='visible')
+        page.evaluate("() => { const k = 'sb-qazvzhhoalkyyasakphs-auth-token'; const s = JSON.parse(localStorage.getItem(k)); s.expires_at = Math.floor(Date.now() / 1000) + 130; localStorage.setItem(k, JSON.stringify(s)); }")
+        log_set(page, 'bench_1', 60, 8)
+        check('a sign-in that ends during the rest is renewed when the rest starts', until(lambda: be.renewed == 1), be.renewed)
+        log_set(page, 'bench_2', 60, 8); page.wait_for_timeout(400)
+        check('and one that lasts long enough is left alone', be.renewed == 1, be.renewed)
+        page.evaluate(HIDE); until(lambda: any(c.get('action') == 'schedule' for c in be.rest_calls)); page.wait_for_timeout(200)
+        page._impl_obj.remove_all_listeners('dialog'); page.on('dialog', lambda d: d.accept())
+        page.goto(BASE)
+        check('opened again after the phone closed the app: the alert is taken back', until(lambda: any(c.get('action') == 'cancel' and c.get('id') == 'alert-1' for c in be.rest_calls), 6), be.rest_calls)
+    session_ok(pw, be, s3b, 'sign-in and rest', width=390, **with_key())
+
+    # ---- 3c. signing out: this phone gets no more alerts of this account, and the next person who signs in here does not get them switched on
+    be = Backend(); seed(be)
+    def s3c(page):
+        open_more(page); open_fold(page, '#push-row'); page.wait_for_selector('#set-push', state='visible'); page.check('#set-push')
+        check('the switch is kept for this account', until(lambda: page.evaluate("localStorage.getItem('yc-push')") == ALICE), page.evaluate("localStorage.getItem('yc-push')"))
+        page.evaluate("window.YC_PUSH.forget()")
+        check('signing out takes this phone off the list', until(lambda: not be.push_subs), be.push_subs)
+        check('and leaves the switch on for the next time', page.evaluate('window.YC_PUSH.on()'))
+        page.evaluate("window.YC_API.uid = () => 'someone-else'; window.YC_PUSH.sync()"); page.wait_for_timeout(300)
+        check('somebody else has it off, and their account does not get this phone', not page.evaluate('window.YC_PUSH.on()') and not be.push_subs, be.push_subs)
+    session_ok(pw, be, s3c, 'signing out', width=390, **with_key())
+
     # ---- 4. switched off: going away asks nothing
     be = Backend(); seed(be)
     def s4(page):

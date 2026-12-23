@@ -45,7 +45,6 @@ with browse() as pw:
         page.click('#cal-sub'); page.wait_for_selector('#cal-len')
         check('step 2: when do you train, with a Next and a Go back', buttons(page) == 2 and 'when do you train' in page.inner_text('#cal-panel').lower(), page.inner_text('#cal-panel')[:80])
         check('nothing is stored yet', be.feeds == [])
-        page.go_back if False else None
         page.click('#cal-panel button:has-text("Go back")')
         check('Go back returns to step 1', until(lambda: page.locator('#cal-sub').count() == 1))
         page.click('#cal-sub'); page.wait_for_selector('#cal-len')
@@ -129,4 +128,43 @@ with browse() as pw:
         check('Dutch: the choices are translated', 'welke agenda' in t and 'apple agenda' in t, t[:300])
         check('Dutch: Go back says terug', 'terug' in t and '\nrug' not in t, t)
     session_ok(pw, be, s3, 'nl', width=390, lang='nl', config=ALICE_ONLY)
+
+    # 8. the link was replaced or stopped on another device while this one stayed open: it must not write its old link back
+    row = {'user_id': ALICE, 'token': 'ab' * 24, 'ics': 'old', 'prefs': {'time': '18:00', 'min': 75}}
+    def change_plan(page, n): per_week(page, n); page.wait_for_timeout(3200)  # the text is stored two and a half seconds after a change
+    for what in ('replaced', 'stopped'):
+        be = Backend(); seed(be); be.feeds.append(dict(row))
+        def s4(page):
+            check('%s: the text follows the plan' % what, until(lambda: be.feeds[0]['ics'] != 'old', 12))
+            be.feeds = [dict(row, token='cd' * 24, ics='new', prefs={'time': '07:00', 'min': 45})] if what == 'replaced' else []
+            change_plan(page, 5)
+            if what == 'stopped':
+                check('stopped on another device: a change here does not share it again', be.feeds == [], be.feeds); return
+            check('replaced on another device: the new link and its times stay', len(be.feeds) == 1 and be.feeds[0]['token'] == 'cd' * 24 and be.feeds[0]['prefs'] == {'time': '07:00', 'min': 45}, be.feeds)
+            check('and its text follows the plan from here too', until(lambda: be.feeds[0]['ics'] != 'new', 8), be.feeds[0]['ics'][:40])
+            be.feeds[0]['token'] = 'ef' * 24
+            page.click('#btn-cal'); page.wait_for_selector('#cal-more'); page.click('#cal-more'); page.wait_for_selector('#cal-link')
+            check('the panel reads the link again', 'ef' * 24 in page.input_value('#cal-link'), page.input_value('#cal-link'))
+            be.feeds[0]['token'] = '01' * 24
+            page.click('#cal-stop'); page.click('#cal-stop-yes')
+            check('Stop sharing stops whatever link there is by now', until(lambda: be.feeds == []), be.feeds)
+        session_ok(pw, be, s4, what + ' elsewhere', width=390, config=ALICE_ONLY)
+
+    # 9. opened with no signal: the link is read later, not only after the app was closed
+    be = Backend(); seed(be); be.feeds.append(dict(row)); be.lost = True
+    def s5(page):
+        plan_page(page, 'days'); page.click('#btn-cal'); page.wait_for_selector('#cal-file', timeout=15000)  # the client asks a few times before it gives up
+        check('no answer: it says so, and a file is still possible', 'not available right now' in page.inner_text('#cal-panel'), page.inner_text('#cal-panel'))
+        be.lost = False
+        page.evaluate("window.dispatchEvent(new Event('online'))")
+        check('with signal again the calendar follows the plan', until(lambda: be.feeds[0]['ics'] != 'old', 12), be.feeds[0]['ics'][:40])
+        page.click('#btn-cal'); page.click('#btn-cal')
+        check('and the panel has the link', until(lambda: page.locator('#cal-more').count() == 1), page.inner_text('#cal-panel'))
+    class Lost(Backend):
+        lost = True
+        def handle(self, route):
+            if self.lost and '/rest/v1/calendar_feeds' in route.request.url and route.request.method != 'OPTIONS': return route.abort('internetdisconnected')
+            return Backend.handle(self, route)
+    be.__class__ = Lost
+    session_ok(pw, be, s5, 'no signal at first', width=390, config=ALICE_ONLY)
 done()

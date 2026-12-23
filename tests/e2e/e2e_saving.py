@@ -13,16 +13,16 @@ OFF = STUB + """Object.defineProperty(Navigator.prototype, 'onLine', { get: () =
 
 class Fake(Backend):
     """Switches for what goes wrong. fail: (status, code) for every write; hold: reads of all rows are answered with what was there when they were asked, but only
-    when the test lets them go; ended: the sign-in was ended on another device; login: who signs in with the form."""
-    fail, hold, ended, login, lag = None, None, False, ALICE, 0
+    when the test lets them go; cut: the line drops while something is sent, a delete does get through; ended: the sign-in was ended on another device; login: who signs in with the form."""
+    fail, cut, hold, ended, login = None, False, None, False, ALICE
     def handle(self, route):
         r = route.request; path = r.url.split('?')[0].replace(SUPA, ''); m = r.method
         def out(status, body): route.fulfill(status=status, headers=HDR, body=json.dumps(body))
         if m == 'OPTIONS': return Backend.handle(self, route)
         write = path == '/rest/v1/rpc/yc_update' or (path == '/rest/v1/docs' and m in ('POST', 'PATCH', 'DELETE'))
+        if self.cut and write and m != 'DELETE': self.requests.append((m, path, 'failed', None)); return route.abort('internetdisconnected')
         if self.fail and write:
             self.requests.append((m, path, 'failed', json.loads(r.post_data or 'null')))
-            if self.fail == 'cut': PAGE['p'].wait_for_timeout(self.lag); return route.abort('internetdisconnected')
             return out(self.fail[0], {'code': self.fail[1], 'message': 'not now', 'details': None, 'hint': None})
         if path.startswith('/rest/v1/docs') and 'select=path' in r.url and self.hold is not None:
             self.hold.append((route, json.dumps([{'path': d['path'], 'data': d['data']} for d in sorted(self.docs, key=lambda d: d['path'])]))); return
@@ -180,11 +180,11 @@ with browse() as pw:
     be = new()
     def deleted(page):
         start_workout(page, ready='#f-bench_1-load'); log_set(page, 'bench_1', 60, 8); until(lambda: stored_set(be, 'bench_1')); page.wait_for_timeout(200)
-        be.fail = 'cut'; be.lag = 0; log_set(page, 'bench_2', 60, 8)
-        until(lambda: any(r[2] == 'failed' for r in be.requests), 3)
+        be.cut = True; log_set(page, 'bench_2', 60, 8)
+        until(lambda: any(r[2] == 'failed' for r in be.requests), 3)  # it is tried once more about a second later, and the workout is deleted before that
         delete_workout(page)
-        page.wait_for_timeout(200); be.fail = None
         check('the workout is deleted', until(lambda: doc(be, 'yc/sessions/' + TODAY) is None), doc(be, 'yc/sessions/' + TODAY))
+        page.wait_for_timeout(1500); be.cut = False
         page.evaluate("window.dispatchEvent(new Event('online'))"); page.wait_for_timeout(2500)
         check('and the set that was still on its way does not bring it back', doc(be, 'yc/sessions/' + TODAY) is None, doc(be, 'yc/sessions/' + TODAY))
     def delete_workout(page):
