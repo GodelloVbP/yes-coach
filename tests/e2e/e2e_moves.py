@@ -123,6 +123,25 @@ if __name__ == '__main__':
         check('it says so', 'Target cleared for' in page.inner_text('#toast-text'), page.inner_text('#toast-text'))
         check('the sets and reps stay', now_()['sets'] == 3 and now_()['reps'] == '8', now_())
         page.click('#toast-undo'); check('Undo: the bench press with its target', until(lambda: now_()['ex'] == 'bench' and now_().get('target') == '60'), now_())
+        # the same muscle, but counted in another way: 60 kg on the bar is no weight for a push-up, and no help on a machine
+        def replace(name):
+            if page.locator('.pw-det:visible').count() == 0: page.locator('.pw-tap').nth(2).click()
+            if page.locator('.pw-det .pk-search:visible').count() == 0: page.click('.pw-det button:has-text("Replace")')
+            page.click('.pw-det .pk-chip[data-pt="All"]'); page.fill('.pw-det .pk-search', name); page.locator('.pw-det .pk-item:visible', has=page.locator('.pk-name', has_text=re.compile('^' + name + '$', re.I))).first.locator('.pk-go').click()
+        for name in ('Push-up', 'Assisted dip'):
+            replace(name)
+            check(name + ': the same muscle, another measure: no target', until(lambda: now_()['ex'] != 'bench' and not now_().get('target')) and 'Target cleared for ' + name in page.inner_text('#toast-text'), (now_(), page.inner_text('#toast-text')))
+            page.click('#toast-undo'); until(lambda: now_()['ex'] == 'bench')
+        replace('Barbell floor press'); check('the same muscle, also in kg: the target stays', until(lambda: now_()['ex'] != 'bench') and now_().get('target') == '60', now_())
+        replace('Bench press'); until(lambda: now_()['ex'] == 'bench')
+        # an exercise is in a workout once
+        was = doc(be, 'yc/templates/push')['items']
+        replace('Dips'); said = until(lambda: page.inner_text('#toast-text') == 'Dips is already in Push day.')
+        check('replaced by one that is in the workout: it says so and nothing changes', said and settled(page) and doc(be, 'yc/templates/push')['items'] == was, (page.inner_text('#toast-text'), order(be)))
+        page.locator('#editor .acts button', has_text=re.compile('^add exercise$', re.I)).click(); page.fill('.pk-search:visible', 'barbell row')
+        page.locator('.pk-item:visible .pk-go').first.click(); said = until(lambda: page.inner_text('#toast-text') == 'Barbell row is already in Push day.')
+        check('added a second time: the same', said and settled(page) and doc(be, 'yc/templates/push')['items'] == was, (page.inner_text('#toast-text'), order(be)))
+        if page.locator('.pw-det:visible').count() == 0: page.locator('.pw-tap').nth(2).click()
         # the weight step, under More options
         if page.locator('[id^=ed-inc-]:visible').count() == 0:
             if page.locator('.pw-det:visible').count() == 0: page.locator('.pw-tap').nth(2).click()

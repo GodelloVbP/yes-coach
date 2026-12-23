@@ -3374,13 +3374,19 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     delete S.exercises[from];
     return sc;
   };
-  // another exercise of yours that is probably the same one: the same library entry, or the same name without the brackets
+  // a version of an exercise is one of its own, with its own numbers: a grip version, or a name with more in brackets than what it is done with
+  // ("Barbell bench press (paused)"). An import has only the equipment there ("Leg Extension (Machine)"): that is the exercise itself.
+  const isVersion = (id) => {
+    const e = S.exercises[id];
+    return !!e && (!!variantBase(id) || (!e.library_id && !/^imp-/.test(id) && /\([^)]*\)\s*$/.test(e.name || '') && !libMatch(e.name, true)));
+  };
+  // another exercise of yours that is probably the same one: the same library entry, or the same name without the brackets; a version is not
   const twinOf = (id) => {
     const e = S.exercises[id];
     if (!e) return null;
     const canon = (x) => nameKey(String(x.name).replace(/\s*\([^)]*\)\s*$/, ''));
     const mine = libOfEx(id);
-    return Object.keys(S.exercises).find((o) => o !== id && ((mine && libOfEx(o) && libOfEx(o).id === mine.id) || canon(S.exercises[o]) === canon(e))) || null;
+    return Object.keys(S.exercises).find((o) => o !== id && (isVersion(id) || isVersion(o) ? nameKey(S.exercises[o].name) === nameKey(e.name) : (mine && libOfEx(o) && libOfEx(o).id === mine.id) || canon(S.exercises[o]) === canon(e))) || null;
   };
   const SHOULDER = { careful: 'Shoulder: go light', skip: 'Shoulder: skip for now' };
   const LIB_GROUP = { Biceps: 'Arms', Triceps: 'Arms', Forearms: 'Arms', Quads: 'Legs', 'Hamstrings and glutes': 'Legs', Calves: 'Legs', 'Full body': 'Other', Cardio: 'Other' };
@@ -5556,6 +5562,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     else if (over) { flushCorrections(); dropActive(); }
     if (S.fday === was) { S.fday = now; FD.often = null; }
     if (S.weekStart === mondayOf(was)) S.weekStart = mondayOf(now);
+    if (startAgain(W) && W.step === 'preview') renderWizard(true);
     paintBar();
     refresh();
   };
@@ -6010,6 +6017,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (lastCache) lastCache.set(ck, r);
     return r;
   };
+  // the minutes of a plan item: a plain number under min, else its reps ("20 min", "20 to 30 min" is 20); null when it names none ("5 min/km" is a pace)
+  const planMins = (item) => {
+    const m = String(item.target || '').match(/^\s*(\d+(?:[.,]\d+)?)(?:\s*(?:to|-|–)\s*\d+(?:[.,]\d+)?)?\s*(?:min)?\s*$/i)
+      || String(item.reps || '').match(/(\d+(?:[.,]\d+)?)(?:\s*(?:to|-|–)\s*\d+(?:[.,]\d+)?)?\s*min(?:s|utes?)?\b(?!\s*\/)/i);
+    return m ? parseNum(m[1]) || null : null;
+  };
   const prefill = (item, n) => {
     const ex = S.exercises[item.ex] || {};
     const last = lastTime(item);
@@ -6034,8 +6047,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         if (r != null) reps = r;
       }
     }
-    const minutes = ex.unit === 'min' ? (src && src.minutes != null ? src.minutes : firstNum(item.target) || 8) : null;
-    const run = ex.unit === 'min' && isRun(item.ex);
+    // like the reps: what the plan says, else last time. The distance of last time goes with the minutes of last time.
+    const ago = src && src.minutes != null ? src.minutes : null;
+    const planned = ex.unit === 'min' ? planMins(item) : null;
+    const minutes = ex.unit !== 'min' ? null : (item.planned && planned) || ago || planned || 8;
+    const run = ex.unit === 'min' && isRun(item.ex) && (ago == null || ago === minutes);
     return { reps, load, minutes, word, km: run && src && src.km != null ? src.km : null, elev: run && src && src.elev != null ? src.elev : null };
   };
 
@@ -6293,9 +6309,22 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   phoneMQ.addEventListener('change', () => { if (R && S.active) paintFocus(); });
 
-  const itemsSig = () => sessionItems().map((i) => i.ex + ':' + rowCount(i)).join('|') + '|' + showRir();
+  // everything the cards are built from: a change of the plan while the workout is open (reps, weight, rest, note, superset) shows at once
+  const itemsSig = () => JSON.stringify([sessionItems().map((i) => [i, rowCount(i)]), showRir()]);
+  // an exercise that is taken out of the plan while numbers are typed in it stays in this workout, as one with ticked sets does
+  const keepTyped = () => {
+    if (R.sid !== SID() || R.tpl !== S.active.tpl) return;
+    const now = sessionItems().map((i) => i.ex);
+    const ds = draftsFor(R.sid);
+    Object.values(R.items).forEach(({ item }) => {
+      if (!item.planned || now.includes(item.ex) || ((ownDoc() || {}).skipped || {})[item.ex] || !draftRows(ds, item.ex).some(([k]) => hasValues(ds[k]) && !isGen(ds[k]))) return;
+      queueWrite(R.sid, { added: { [item.ex]: true } });
+      const doc = localDoc(R.sid);
+      doc.added = Object.assign({}, doc.added || {}, { [item.ex]: true });
+    });
+  };
 
-  // A rebuild of the exercise cards keeps what was open (How to do it, Plates) and the field the cursor was in. + Set and − do not rebuild
+  // A rebuild of the exercise cards keeps what was open (How to do it, Plates) and the field the cursor was in, with what is typed in it. + Set and − do not rebuild
   // at all: they add or remove one row.
   const renderItems = () => {
     closeMenus();
@@ -6309,7 +6338,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (pb && pb.getAttribute('aria-expanded') === 'true') kept.plates.push(ex);
     });
     const a = document.activeElement;
-    if (a && a.id && R.body.contains(a) && /^f-/.test(a.id)) kept.focus = { id: a.id, from: a.selectionStart, to: a.selectionEnd };
+    if (a && a.id && R.body.contains(a) && /^(f|note|stick)-/.test(a.id)) kept.focus = { id: a.id, text: a.value, from: a.selectionStart, to: a.selectionEnd };
     const items = sessionItems();
     R.sig = itemsSig();
     // the page keeps its place: while the cards are rebuilt the list holds its height, so the browser does not clamp the scroll to a shorter page
@@ -6326,7 +6355,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     kept.plates.forEach((ex) => { const it = R.items[ex]; const pb = it && it.el.querySelector('.ex-plates'); if (pb) pb.click(); });
     if (kept.focus) {
       const el = document.getElementById(kept.focus.id);
-      if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(kept.focus.from, kept.focus.to); } catch (e) { /* number fields have no selection */ } }
+      const nb = /^note-/.test(kept.focus.id) && noteBoxes[kept.focus.id.slice(5)];
+      if (nb) { nb.open = true; syncNoteOpen(nb.key); }
+      if (el) { el.focus({ preventScroll: true }); if (kept.focus.text && el.value !== kept.focus.text) { el.value = kept.focus.text; if (el.tagName === 'TEXTAREA') growBox(el); else setWidth(el); } try { el.setSelectionRange(kept.focus.from, kept.focus.to); } catch (e) { /* number fields have no selection */ } }
     }
   };
 
@@ -6687,7 +6718,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const cap = h('div', 'ex-cap');
     if (item.planned) {
       const p = prefill(item, 1);
-      const at = p.load != null ? wS(p.load, unit) + (uw ? ' ' + uw : '') : item.target ? withUnit(tgtShow(item.target, unit), uw) : '';
+      const at = p.load != null ? wS(p.load, unit) + (uw ? ' ' + uw : '') : item.target && !(unit === 'bw' && firstNum(item.target) != null) ? withUnit(tgtShow(item.target, unit), uw) : '';
       const tv = h('div', 'eb-v eb-target');
       tv.append(h('b', '', item.sets + ' × ' + repsText(item.reps)));
       if (at) tv.append(' @ ', h('b', '', at));
@@ -7718,7 +7749,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     try { paintSessionNow(); } finally { lastCache = null; }
   };
   const paintSessionNow = () => {
-    if (itemsSig() !== R.sig) renderItems();
+    if (itemsSig() !== R.sig) { keepTyped(); renderItems(); }
     const q = Q[SID()];
     let done = 0;
     let total = 0;
@@ -9125,16 +9156,17 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     Object.values(S.sessions).forEach((s) => { const seen = new Set(); Object.values(s.sets || {}).forEach((st) => { if (st && st.ex && isDone(st) && !seen.has(st.ex)) { seen.add(st.ex); per[st.ex] = (per[st.ex] || 0) + 1; } }); });
     return per;
   };
-  // one row per exercise: library entries (with your sessions when you did them) and your own exercises that are not in the library
+  // one row per exercise: library entries (with your sessions when you did them) and your own exercises that are not in the library, or a version of one
   const xlRows = () => {
+    const libRow = (id) => (isVersion(id) ? null : libOfEx(id));
     const counts = sessionCounts();
     // library id -> your exercises for it. Two of them (an import under another name, a library copy) show as one row: the one linked to the library comes first
     const all = new Map();
-    Object.keys(S.exercises).forEach((id) => { const l = libOfEx(id); if (l) all.set(l.id, (all.get(l.id) || []).concat(id)); });
+    Object.keys(S.exercises).forEach((id) => { const l = libRow(id); if (l) all.set(l.id, (all.get(l.id) || []).concat(id)); });
     all.forEach((ids) => ids.sort((a, b) => (S.exercises[b].library_id ? 1 : 0) - (S.exercises[a].library_id ? 1 : 0) || (counts[b] || 0) - (counts[a] || 0)));
     const rows = LIB.map((l) => { const own = (all.get(l.id) || [])[0]; return { lib: l, id: own || null, name: l.name, group: l.group, tab: xlTabOf(l.group), equipment: l.equipment, primary: l.primary, secondary: l.secondary, desc: l.desc, shoulder: l.shoulder, n: own ? (all.get(l.id) || []).reduce((n, x) => n + (counts[x] || 0), 0) : 0 }; });
     Object.entries(S.exercises).forEach(([id, e]) => {
-      if (libOfEx(id)) return;
+      if (libRow(id)) return;
       rows.push({ lib: null, id, name: e.name, group: e.group || 'Other', tab: xlTabOf(e.group || 'Other'), equipment: UNIT_NAME[e.unit] || '', primary: e.group || '', secondary: '', desc: 'Your own exercise.', shoulder: e.shoulder, n: counts[id] || 0, custom: true });
     });
     return rows;
@@ -9458,7 +9490,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const msg = $('#xl-f-msg');
     if (!name) { msg.textContent = 'Give it a name.'; $('#xl-f-name').focus(); return; }
     if (!$('#xl-f-group').value) { msg.textContent = 'Choose a body part.'; $('#xl-f-group').focus(); return; }
-    const lid = libMatch(name);
+    const lid = libMatch(name, true);
     if (lid) { msg.textContent = LIB_BY_ID.get(lid).name + ' is already in the list.'; $('#xl-search').value = LIB_BY_ID.get(lid).name; XL.tab = 'All'; paintXlTabs(); filterXl(); return; }
     if (Object.values(S.exercises).some((e) => nameKey(e.name) === nameKey(name))) { msg.textContent = 'You already have ' + name + '.'; return; }
     const unit = $('#xl-f-unit').value;
@@ -11502,10 +11534,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // ---- the same exercise under another app's name: "Bench Press (Barbell)" is Barbell bench press
   const LIB_KEYS = new Map(LIB.map((l) => [nameKey(l.name), l.id]));
   const LIB_BY_ID = new Map(LIB.map((l) => [l.id, l]));
-  const libMatch = (name) => {
+  // own: a name the person gave. Then what is in brackets has to be what the exercise is done with, or it is a version of its own.
+  const libMatch = (name, own) => {
     const m = name.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
     const tries = m ? [name, m[2] + ' ' + m[1], m[1]] : [name];
-    for (const t of tries) { const id = LIB_KEYS.get(nameKey(t)); if (id) return id; }
+    for (const [i, t] of tries.entries()) {
+      const id = LIB_KEYS.get(nameKey(t));
+      if (id && (i < 2 || !own || nameKey(m[2]).split(' ').every((w) => nameKey(LIB_BY_ID.get(id).equipment).split(' ').includes(w)))) return id;
+    }
     return null;
   };
   const historySummary = (rows) => {
@@ -11654,14 +11690,16 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const name = (i) => (S.templates[ids[i]] || {}).name || ids[i];
     const logged = loggedPerWeek();
     const text = (m.mode === 'fixed'
-      ? 'A fixed week: ' + WEEKDAYS.filter((w) => m.week[w]).map((w) => w + ' ' + (S.templates[m.week[w]] || {}).name).join(', ') + '.'
-      : 'A rotation: the days come in this order, then start again: ' + order.map(name).join(', ') + '. About ' + per + ' sessions a week, on any of ' + m.days.join(', ') + '. The app keeps this order: a day that stays keeps its places in it, a new day is added once at the end.')
+      ? 'A fixed week: ' + WEEKDAYS.filter((w) => m.week[w]).map((w) => w + ' ' + (S.templates[m.week[w]] || {}).name).join(', ') + '. The app keeps this week: a day that stays keeps its weekdays. Write each day once.'
+      : 'A rotation: the days come in this order, then start again: ' + order.map(name).join(', ') + '. About ' + per + ' sessions a week, on any of ' + m.days.join(', ') + '. The app keeps this order: a day that stays keeps its places in it, a new day takes the places of a day that leaves, else it is added once at the end.')
       + (logged != null ? ' Over the last weeks they logged about ' + logged + ' sessions a week.' : '');
     return { per, logged, text };
   };
+  // the rest of a plan item as the workout counts it: its own, else the exercise's
+  const restSecs = (it) => { const v = it.rest_s != null && it.rest_s !== '' ? it.rest_s : (S.exercises[it.ex] || {}).rest_s; return v == null ? 90 : Number(v); };
   const currentPlanForAI = () => {
     const m = schedModel();
-    return { weekdays: trainWeekdays(m), days: planDayIds().map((id) => { const t = S.templates[id]; return { name: t.name, kind: t.kind || 'Other', focus: t.focus || '', items: oncePerDay(t.items || []).map((it) => ({ ex: planIdOf(it.ex), sets: it.sets, reps: it.reps, target: it.target || '', rest_s: it.rest_s == null ? 90 : it.rest_s, note: it.note || null, ...(it.kind === 'warmup' ? { warmup: true } : {}), ...(it.group ? { superset: it.group } : {}) })) }; }) };
+    return { weekdays: trainWeekdays(m), days: planDayIds().map((id) => { const t = S.templates[id]; return { name: t.name, kind: t.kind || 'Other', focus: t.focus || '', items: oncePerDay(t.items || []).map((it) => ({ ex: planIdOf(it.ex), sets: it.sets, reps: it.reps, target: it.target || '', rest_s: restSecs(it), note: it.note || null, ...(it.kind === 'warmup' ? { warmup: true } : {}), ...(it.group ? { superset: it.group } : {}) })) }; }) };
   };
   // the weight step of a lifted exercise and where it comes from, so a new load can be rounded to a weight that exists
   const stepNote = (r) => {
@@ -11678,27 +11716,50 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // how a plan item is measured: one of your own exercises ("ex:<id>") or a library one
   const planUnitOf = (id) => { const t = String(id == null ? '' : id); if (t.startsWith('ex:')) return (S.exercises[t.slice(3)] || {}).unit || 'kg'; const l = LIB_BY_ID.get(t); return l ? libUnit(l) : 'kg'; };
   const ownPlanEx = (v) => { const t = String(v == null ? '' : v).trim(); return t.startsWith('ex:') && S.exercises[t.slice(3)] ? t : null; };
+  // Which day of the plan as it is now each day of an answer is: the one with the same name, each once; -1 for a new day. The preview and the save both go by this.
+  const dayKey = (n) => String(n).trim().toLowerCase().slice(0, 40).trim();
+  const sameDays = (base, days) => {
+    const used = new Set();
+    return days.map((d) => { const i = base.findIndex((b, k) => !used.has(k) && dayKey(b.name) === dayKey(d.name)); used.add(i); return i; });
+  };
   const planDiff = (base, next) => {
     const out = [];
-    const key = (n) => String(n).trim().toLowerCase();
     if (base.weekdays.join() !== next.weekdays.join()) out.push('Training days: ' + (base.weekdays.join(', ') || 'none') + ' → ' + next.weekdays.join(', '));
-    const used = new Set();
-    next.days.forEach((d) => {
-      const b = base.days.find((x, i) => !used.has(i) && key(x.name) === key(d.name));
+    const now = schedModel();
+    const after = weekAfter(next);
+    if (now.mode === 'fixed' && !after.week) out.push(T('Miss a day?') + ' ' + T('Skip it') + ' → ' + T('Do it next time'));
+    if (after.week) WEEKDAYS.forEach((w) => { // a fixed week: the weekdays that get another workout
+      const k = after.week[w];
+      const old = S.templates[now.week[w]];
+      if (k != null && (!old || after.ids[k] !== now.week[w])) out.push(T(w) + ': ' + (old ? old.name + ' → ' : '') + next.days[k].name);
+    });
+    const at = sameDays(base.days, next.days);
+    const some = (list) => list.slice(0, 3).join(', ') + (list.length > 3 ? ' +' + (list.length - 3) : '');
+    next.days.forEach((d, di) => {
+      const b = base.days[at[di]];
       if (!b) { out.push('New day: ' + d.name + ' (' + d.items.map((it) => planExName(it.ex)).join(', ') + ')'); return; }
-      used.add(base.days.indexOf(b));
       const bi = new Map(b.items.map((it) => [it.ex, it]));
-      const ni = new Map(d.items.map((it) => [it.ex, it]));
-      const ch = [];
-      d.items.forEach((it) => {
+      const items = keepSupersets(d.items.map((it) => Object.assign({}, it, { group: (bi.get(it.ex) || {}).superset }))); // as they will be saved
+      const ch = b.kind !== d.kind ? [T('Type') + ': ' + T(b.kind) + ' → ' + T(d.kind)] : [];
+      const notes = [[], []];
+      items.forEach((it) => {
         const o = bi.get(it.ex);
-        if (!o) ch.push('+ ' + planExName(it.ex) + ' ' + it.sets + ' × ' + repsText(it.reps));
-        else if (String(o.sets) !== String(it.sets) || String(o.reps) !== String(it.reps) || String(o.target || '') !== String(it.target || '')) ch.push(planExName(it.ex) + ' ' + o.sets + ' × ' + repsText(o.reps) + (o.target ? ' @ ' + tgtShow(o.target, planUnitOf(it.ex)) : '') + ' → ' + it.sets + ' × ' + repsText(it.reps) + (it.target ? ' @ ' + tgtShow(it.target, planUnitOf(it.ex)) : ''));
+        const nm = planExName(it.ex);
+        if (!o) { ch.push('+ ' + nm + ' ' + it.sets + ' × ' + repsText(it.reps)); return; }
+        const dose = String(o.sets) !== String(it.sets) || String(o.reps) !== String(it.reps) || String(o.target || '') !== String(it.target || '');
+        const more = [Number(o.rest_s) !== Number(it.rest_s) ? T('rest {0} → {1}').replace('{0}', fmtClock(o.rest_s * 1000)).replace('{1}', fmtClock(it.rest_s * 1000)) : '',
+          !!o.warmup === (it.kind === 'warmup') ? '' : T(o.warmup ? 'not a warm-up any more' : 'now a warm-up'), o.superset && !it.group ? T('not a superset any more') : ''].filter(Boolean);
+        if (dose) more.unshift(nm + ' ' + o.sets + ' × ' + repsText(o.reps) + (o.target ? ' @ ' + tgtShow(o.target, planUnitOf(it.ex)) : '') + ' → ' + it.sets + ' × ' + repsText(it.reps) + (it.target ? ' @ ' + tgtShow(it.target, planUnitOf(it.ex)) : ''));
+        if (more.length) ch.push((dose ? '' : nm + ': ') + more.join(', '));
+        if ((o.note || '') !== (it.note || '')) notes[it.note ? 0 : 1].push(nm);
       });
-      b.items.forEach((it) => { if (!ni.has(it.ex)) ch.push('− ' + planExName(it.ex)); });
+      b.items.forEach((it) => { if (!items.some((x) => x.ex === it.ex)) ch.push('− ' + planExName(it.ex)); });
+      if (b.items.map((it) => it.ex).filter((ex) => items.some((x) => x.ex === ex)).join() !== items.map((it) => it.ex).filter((ex) => bi.has(ex)).join()) ch.push(T('another order'));
+      if (notes[0].length) ch.push(T('new note') + ': ' + some(notes[0]));
+      if (notes[1].length) ch.push(T('note removed') + ': ' + some(notes[1]));
       if (ch.length) out.push(d.name + ': ' + ch.join('; '));
     });
-    base.days.forEach((b, i) => { if (!used.has(i)) out.push(b.name + ' moves to Not in your week'); });
+    base.days.forEach((b, i) => { if (!at.includes(i)) out.push(b.name + ' moves to Not in your week'); });
     return out;
   };
   // an exercise id from what an AI wrote: "l04", "l4", "L067", or the exercise's name
@@ -11733,26 +11794,29 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return LIB_BY_ID.get(id) || null;
   };
   // fixes that need no judgement, on any plan an AI wrote: a range for one number of reps on a weighted lift, heavy lifts first
-  // (warm-ups stay on top), rest within what the kind of exercise needs
-  const fixItems = (items) => {
+  // (warm-ups stay on top), rest within what the kind of exercise needs. What the person's own plan has (was) is theirs: reps and a rest that
+  // came back the same stay, and so does an order of their own.
+  const fixItems = (items, was = []) => {
     const PC = window.YC_PLANCHECK;
     if (!PC) return items;
     const info = (it) => PC.describe(planLookup(it.ex));
     const rank = { cardio: 0, compound: 1, isolation: 2, core: 3 };
-    const warm = items.filter((it) => it.kind === 'warmup');
-    const work = items.filter((it) => it.kind !== 'warmup');
-    work.forEach((it) => {
+    const place = (it) => (it.kind === 'warmup' ? -1 : rank[info(it).role]);
+    const usual = (list) => list.map((it, i) => [it, i]).sort((a, b) => (place(a[0]) - place(b[0])) || a[1] - b[1]).map(([it]) => it);
+    items.filter((it) => it.kind !== 'warmup').forEach((it) => {
       const x = info(it);
+      const o = was.find((y) => y.ex === it.ex) || {};
       const m = String(it.reps).match(/^\s*(\d+)\s*(per (arm|leg|side))?\s*$/);
-      if (m && x.unit !== 'bw' && x.role !== 'cardio' && x.role !== 'core') {
+      if (m && String(o.reps) !== it.reps && x.unit !== 'bw' && x.role !== 'cardio' && x.role !== 'core') {
         const n0 = Number(m[1]);
         it.reps = (x.role === 'compound' ? Math.max(3, n0 - 2) + ' to ' + (n0 + 2) : n0 + ' to ' + (n0 + 5)) + (m[2] ? ' ' + m[2] : '');
       }
+      if (o.rest_s === it.rest_s) return;
       if (x.role === 'compound') it.rest_s = Math.min(240, Math.max(90, it.rest_s));
       else if (x.role === 'isolation') it.rest_s = Math.min(120, Math.max(45, it.rest_s));
     });
-    const sorted = work.map((it, i) => [it, i]).sort((a, b) => (rank[info(a[0]).role] - rank[info(b[0]).role]) || a[1] - b[1]).map(([it]) => it);
-    return warm.concat(sorted);
+    const stay = was.map((o) => items.find((it) => it.ex === o.ex)).filter(Boolean);
+    return usual(stay).every((it, i) => it === stay[i]) ? usual(items) : items;
   };
   // the check of a plan in the start screen; the findings worth showing (errors and warnings)
   const wizCheck = (plan) => {
@@ -11762,9 +11826,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const shoulder = /shoulder|schouder|schulter|épaule|epaule|spalla|hombro/i.test(W.notes || '');
     let r;
     if (W.adjust) {
-      // the days take the places of the current ones in the rotation (see savePlan)
-      const ids = matchDays(plan.days).map((id, i) => id || 'new:' + i);
-      const { order, per } = slotsOf(ids);
+      const { order, per } = weekAfter(plan);
       const tracked = trackedPlanIds();
       r = PC.check({ perWeek: per, order, days: weighDays(plan.days, order, per) }, { lookup: planLookup, experience: p.experience, goal: p.goal, length: p.session_length, shoulder, tracked: (id) => tracked.has(id) });
     } else r = PC.check({ perWeek: plan.weekdays.length || plan.days.length, days: plan.days }, { lookup: planLookup, experience: p.experience, goal: p.goal, length: p.session_length, shoulder });
@@ -11809,25 +11871,33 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const cleanPlan = (p) => {
     const dropped = [];
     const notes = [];
-    const days = (Array.isArray(p && p.days) ? p.days : []).slice(0, 7).map((d, i) => ({
-      name: String((d && d.name) || 'Day ' + (i + 1)).slice(0, 40),
-      kind: ['Push', 'Pull', 'Legs', 'Other'].includes(d && d.kind) ? d.kind : 'Other',
-      focus: String((d && d.focus) || '').slice(0, 80),
+    // The plan the request held. What comes back the same, or is left out for an exercise that stays, is kept exactly as it was.
+    const base = W.adjust && W.chat.length ? W.chat[0].plan.days : [];
+    const raw = (Array.isArray(p && p.days) ? p.days : []).slice(0, Math.max(7, base.length));
+    const at = sameDays(base, raw.map((d) => ({ name: (d && d.name) || '' })));
+    const wasDay = (i) => base[at[i]] || { items: [] };
+    const days = raw.map((d, i) => ({
+      name: wasDay(i).name || String((d && d.name) || 'Day ' + (i + 1)).slice(0, 40),
+      kind: ['Push', 'Pull', 'Legs', 'Other'].includes(d && d.kind) ? d.kind : wasDay(i).kind || 'Other',
+      focus: d && d.focus == null && wasDay(i).focus ? wasDay(i).focus : String((d && d.focus) || '').slice(0, 80),
+      was: wasDay(i).items,
       items: (Array.isArray(d && d.items) ? d.items : []).map((it) => {
         if (!it || typeof it !== 'object') return null;
         const raw = it.ex || it.id || it.exercise || it.name;
         const ex = ownPlanEx(it.ex) || libId(raw);
         if (!ex) { if (raw != null && raw !== '') dropped.push(String(raw).slice(0, 40)); return null; }
         return Object.assign({}, it, { ex });
-      }).filter(Boolean).slice(0, 10).map((it) => {
-        const [target0, what] = cleanLoad(it.target);
+      }).filter(Boolean).slice(0, Math.max(10, wasDay(i).items.length)).map((it) => {
+        const o = wasDay(i).items.find((x) => x.ex === it.ex);
+        const same = (k) => !!o && (it[k] === undefined || String(it[k] == null ? '' : it[k]) === String(o[k] == null ? '' : o[k]));
+        const [target0, what] = same('target') ? [o.target, null] : cleanLoad(it.target);
         const target = lbTarget(target0, it.ex);
         if (what === 'lb') notes.push(planExName(it.ex) + ': ' + String(it.target).trim() + ' is about ' + target + ' kg.');
         else if (what === 'drop') notes.push(planExName(it.ex) + ': the weight "' + String(it.target).slice(0, 20) + '" is not a number in kg, so it is left empty.');
         return {
-          ex: it.ex, sets: intIn(it.sets, 1, 8, 3), reps: String(it.reps || '10').slice(0, 20), target,
-          rest_s: intIn(it.rest_s, 0, 600, 90), note: it.note ? String(it.note).slice(0, 140) : null,
-          ...(it.kind === 'warmup' || it.warmup === true ? { kind: 'warmup' } : {}),
+          ex: it.ex, sets: same('sets') && o.sets ? o.sets : intIn(it.sets, 1, 8, 3), reps: same('reps') && o.reps ? String(o.reps) : String(it.reps || '10').slice(0, 20), target,
+          rest_s: same('rest_s') ? o.rest_s : intIn(it.rest_s, 0, 600, 90), note: same('note') ? o.note : it.note ? String(it.note).slice(0, 140) : null,
+          ...(it.kind === 'warmup' || it.warmup === true || (o && o.warmup && it.warmup === undefined && it.kind === undefined) ? { kind: 'warmup' } : {}),
         };
       }),
     })).map((d) => {
@@ -11837,7 +11907,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         it.sets = Math.min(8, it.sets);
         notes.unshift(planExName(it.ex) + ' was twice in ' + d.name + '. It is one exercise now, with ' + plural(it.sets, 'set') + '.');
       });
-      return Object.assign(d, { items: fixItems(once) });
+      const { was, ...day } = d;
+      return Object.assign(day, { items: fixItems(once, was) });
     }).filter((d) => d.items.length);
     if (!days.length) return null;
     let wd = [...new Set((Array.isArray(p.weekdays) ? p.weekdays : []).map(weekdayOf).filter(Boolean))];
@@ -12004,13 +12075,27 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return ids;
   };
   const SPLIT_BY_GROUP = { Back: 'Back', Chest: 'Chest', Shoulders: 'Chest', Legs: 'Legs' };
-  // the current day each new day takes the place of: by name, then by place; null for a new day
-  const matchDays = (days) => {
-    const base = (W.baseIds || planDayIds()).filter((id) => S.templates[id]);
-    const taken = new Set();
-    const ids = days.map((d) => { const hit = base.find((id) => !taken.has(id) && S.templates[id].name.trim().toLowerCase() === d.name.trim().toLowerCase()); if (hit) taken.add(hit); return hit || null; });
-    ids.forEach((id, i) => { if (!id) { const free = base.find((x) => !taken.has(x)); if (free) { taken.add(free); ids[i] = free; } } });
-    return ids;
+  // the current workout each day of the answer is, null for a new one
+  const matchDays = (days) => sameDays(W.chat[0].plan.days, days).map((i) => (S.templates[W.baseIds[i]] ? W.baseIds[i] : null));
+  // The week after the change: the workouts (null: a new one), the order as places in that list, and with fixed days what is on each weekday.
+  // A workout that stays keeps its places or weekdays; a new one takes those of a workout that leaves, else it comes once at the end.
+  // Fixed days stay fixed. Only with more workouts than days they become an order: some would never come up.
+  const weekAfter = (plan) => {
+    const m = schedModel();
+    const ids = matchDays(plan.days);
+    const free = W.baseIds.filter((id) => S.templates[id] && !ids.includes(id));
+    const place = ids.map((id, i) => id || free.shift() || 'new:' + i);
+    const wd = plan.weekdays;
+    if (m.mode !== 'fixed' || wd.length < ids.length) return Object.assign({ ids }, slotsOf(place));
+    const week = {};
+    if (wd.length === ids.length) wd.forEach((w, i) => { week[w] = i; });
+    else { // a workout comes more than once
+      wd.forEach((w) => { const i = place.indexOf(m.week[w] || null); if (i >= 0) week[w] = i; });
+      const twice = (w) => wd.some((x) => x !== w && week[x] === week[w]);
+      ids.forEach((id, i) => { if (!wd.some((w) => week[w] === i)) week[wd.find((w) => week[w] == null) || wd.slice().reverse().find(twice)] = i; });
+      wd.forEach((w, k) => { if (week[w] == null) week[w] = k ? (week[wd[k - 1]] + 1) % ids.length : 0; });
+    }
+    return { ids, order: wd.map((w) => week[w]), per: wd.length, week };
   };
   const savePlan = async (step) => {
     const plan = W.plan;
@@ -12019,28 +12104,28 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const libToMine = {};
     for (const d of plan.days) for (const it of d.items) if (!libToMine[it.ex]) libToMine[it.ex] = it.ex.startsWith('ex:') ? it.ex.slice(3) : await ensureExercise(planExercise(it));
     if (W.adjust) {
-      // match each new day to a current one by name, then by place; the rest become new days
-      const ids = matchDays(plan.days);
-      const slots = slotsOf(ids.map((id, i) => id || 'new:' + i)).order; // before the new days get their ids
-      const tplBefore = clone(S.templates); // for Undo: the days as they were, and which ones are new
+      const { ids, order, week } = weekAfter(plan); // before the new days get their ids
+      const tplBefore = W.tplBefore = W.tplBefore || clone(S.templates); // for Undo: the days as they were, and which ones are new (also when a failed save is tried again)
+      W.newIds = W.newIds || {};
       for (const [i, d] of plan.days.entries()) {
         // a target that did not change keeps its date, so the next-weight rule keeps working from the log
         const was = ids[i] && S.templates[ids[i]] ? S.templates[ids[i]].items || [] : [];
         const items = keepSupersets(d.items.map((it, k) => {
           const old = was.find((o) => o.ex === libToMine[it.ex]);
           const at = old && old.target_at && String(old.target == null ? '' : old.target) === String(it.target == null ? '' : it.target) ? old.target_at : today();
-          return { ex: libToMine[it.ex], order: k + 1, sets: it.sets, reps: it.reps, target: it.target, target_at: at, rest_s: it.rest_s, note: it.note, ...(it.kind === 'warmup' ? { kind: 'warmup' } : {}), ...(old && old.group ? { group: old.group } : {}) };
+          const rest = old && restSecs(old) === it.rest_s ? (old.rest_s == null ? null : old.rest_s) : it.rest_s; // no rest of its own: it still follows the exercise
+          return { ex: libToMine[it.ex], order: k + 1, sets: it.sets, reps: it.reps, target: it.target, target_at: at, rest_s: rest, note: it.note, ...(it.kind === 'warmup' ? { kind: 'warmup' } : {}), ...(old && old.group ? { group: old.group } : {}) };
         }));
-        if (!ids[i]) ids[i] = newDay(d.name);
+        if (!ids[i]) ids[i] = W.newIds[i] = S.templates[W.newIds[i]] ? W.newIds[i] : newDay(d.name);
         const doc = Object.assign({}, S.templates[ids[i]], { name: d.name, kind: d.kind, focus: d.focus, items });
         S.templates[ids[i]] = doc;
         await S.rootRef.collection('templates').doc(ids[i]).set(doc);
       }
       const before = clone(S.root && S.root.schedule) || null;
       const wd = plan.weekdays;
-      const sched = schedModel().mode === 'fixed' && wd.length === ids.length
-        ? { enabled: true, mode: 'fixed', week: Object.fromEntries(WEEKDAYS.map((w) => [w, wd.includes(w) ? ids[wd.indexOf(w)] : ''])) }
-        : { enabled: true, mode: 'rotation', days: [...wd].sort((a, b) => WEEKDAYS.indexOf(a) - WEEKDAYS.indexOf(b)), rotation: slots.map((k) => ids[k]), per_week: before && before.per_week && [...(before.days || [])].sort().join() === [...wd].sort().join() ? before.per_week : wd.length };
+      const sched = week
+        ? { enabled: true, mode: 'fixed', week: Object.fromEntries(WEEKDAYS.map((w) => [w, week[w] == null ? '' : ids[week[w]]])) }
+        : { enabled: true, mode: 'rotation', days: [...wd].sort((a, b) => WEEKDAYS.indexOf(a) - WEEKDAYS.indexOf(b)), rotation: order.map((k) => ids[k]), per_week: before && before.per_week && [...(before.days || [])].sort().join() === [...wd].sort().join() ? before.per_week : wd.length };
       W.before = before;
       await saveRoot(Object.assign({ schedule: sched }, before ? { schedule_before: before } : {}));
       // Undo puts every day it touched back as it was, removes the days it added, and restores the week
@@ -12147,6 +12232,16 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     try { localStorage.setItem(DRAFT, JSON.stringify({ uid: S.uid || '', q: W.q, imp: W.imp, src: W.src, profile: pr, start: W.start, step: keep ? W.step : 'start', plan: keep ? W.plan : null, chat: keep ? W.chat : [], local: W.local })); } catch (e) { /* private mode: no draft */ }
   };
   const dropDraft = () => { try { localStorage.removeItem(ANSWER_KEY); localStorage.removeItem(DRAFT); } catch (e) { /* nothing stored */ } };
+  // A plan made on one day and opened on another: its first workout is again on the day that is chosen for it, today or tomorrow.
+  // The tomorrow of yesterday is today: that day stays as it was chosen.
+  const startAgain = (w) => {
+    if (!w || w.adjust || !w.plan) return false;
+    const first = w.plan.weekdays[0];
+    if (first === isoDow(addDays(today(), w.start || 0))) return false;
+    if (first === isoDow(today())) w.start = 0;
+    else w.plan.weekdays = startOn(w.plan.weekdays, addDays(today(), w.start || 0));
+    return true;
+  };
   const withDraft = (w) => {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch (e) { d = null; }
@@ -12156,7 +12251,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     w.imp = !!d.imp;
     if (WIZ_SOURCES.some(([k]) => k === d.src)) w.src = d.src;
     w.start = d.start === 1 ? 1 : 0;
-    if (d.plan && d.step !== 'start') { w.plan = d.plan; w.chat = Array.isArray(d.chat) ? d.chat : []; w.local = !!d.local; w.step = d.step; }
+    if (d.plan && d.step !== 'start') { w.plan = d.plan; w.chat = Array.isArray(d.chat) ? d.chat : []; w.local = !!d.local; w.step = d.step; startAgain(w); }
     return w;
   };
   const newWizard = (preset = {}) => (preset.adjust || preset.src ? (x) => x : withDraft)({ adjust: !!preset.adjust, local: false, q: 0, imp: !!preset.src, ask: String(preset.ask || (preset.adjust && !preset.fix && S.ask) || '').slice(0, 2000), fix: Array.isArray(preset.fix) ? preset.fix.slice(0, 12).map((f) => ({ level: f.level, text: String(f.text).slice(0, 300) })) : null, start: 0, step: 'start', src: preset.src && WIZ_SOURCES.some(([k]) => k === preset.src) ? preset.src : 'none', file: preset.file || null, rows: null, plan: null, chat: [], msg: '', profile: Object.assign({}, profile()), notes: exportCtx });
@@ -13968,6 +14063,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     ED = cur;
     redraw();
   };
+  // sets are kept per exercise, so a workout has an exercise once: picking it again says so and changes nothing (as in today's workout and in Exercises)
+  const alreadyIn = (tplId, ex) => {
+    const t = ED && ED.id === tplId ? ED.doc : S.templates[tplId];
+    if (!t || !(t.items || []).some((x) => x.ex === ex)) return false;
+    showToast(T('{0} is already in {1}.').replace('{0}', T(exName(ex))).replace('{1}', T(t.name)), null);
+    return true;
+  };
   const itemRows = (list, d) => {
     const tplId = ED.id;
     d.items = d.items || [];
@@ -14038,12 +14140,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         const swap = btn('skew small', 'Replace');
         swap.setAttribute('aria-expanded', 'false');
         const oldGroup = groupOf((libOfEx(it.ex) || e).group);
-        // the target stays when the new exercise trains the same body part, since it is probably in the same range; otherwise it is cleared, and the toast says so
+        // the target stays when the new exercise trains the same body part and is measured the same (100 kg says nothing about push-ups, or about kg
+        // of help), since it is probably in the same range; otherwise it is cleared, and the toast says so
         const onSwap = async (pick) => {
           const old = it.ex;
           const oldTarget = it.target;
           const now = await resolveExercise(pick);
-          const same = groupOf((S.exercises[now] || {}).group) === oldGroup;
+          if (now === old || alreadyIn(tplId, now)) return;
+          const same = groupOf((S.exercises[now] || {}).group) === oldGroup && measureOf(S.exercises[now] || {}) === measureOf(e);
           putBack(tplId, (items) => { if (items[i] && items[i].ex === old) Object.assign(items[i], { ex: now }, same ? {} : { target: '' }); }); // by its id: the workout can be closed by now
           if (!same && oldTarget) { showToast('Target cleared for ' + exName(now) + '.', () => putBack(tplId, (items) => { if (items[i]) Object.assign(items[i], { ex: old, target: oldTarget }); })); }
         };
@@ -14169,6 +14273,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const tplId = ED.id;
     const onPick = async (r) => {
       const id = await resolveExercise(r);
+      if (alreadyIn(tplId, id)) return;
       putBack(tplId, (items) => items.push({ ex: id, sets: r.sets || 3, reps: String(r.reps || '10'), target: '', note: null })); // by its id: the workout can be closed by now
     };
     onPick.extra = exerciseChoices();
@@ -14638,7 +14743,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const p = profile();
     const slots = ST.SLOTS[p.where] || ST.SLOTS.gym;
     const has = new Set(days.flatMap((id) => S.templates[id].items.map((it) => (libOfEx(it.ex) || {}).id)));
-    const pick = (MUSCLE_SLOTS[m] || []).flatMap((s) => { const x = slots[s] || {}; return ((p.experience === 'new' && x.new) || []).concat(x.any || []); }).find((id) => LIB_BY_ID.has(id) && !has.has(id) && !(shoulderNote() && LIB_BY_ID.get(id).shoulder === 'skip'));
+    const pick = (MUSCLE_SLOTS[m] || []).flatMap((s) => { const x = slots[s] || {}; return ((p.experience === 'new' && x.new) || []).concat(x.any || []); }).find((id) => LIB_BY_ID.has(id) && !has.has(id) && fitsPlace(LIB_BY_ID.get(id), p.where) && !(shoulderNote() && LIB_BY_ID.get(id).shoulder === 'skip'));
     if (!pick) return null;
     const day = days.slice().sort((a, b) => (tplMinutes(a) || 0) - (tplMinutes(b) || 0))[0];
     return { lib: LIB_BY_ID.get(pick), day };

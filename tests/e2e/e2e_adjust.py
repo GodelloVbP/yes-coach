@@ -1,6 +1,8 @@
 """Fix my plan through Adjust my plan: the request says the real schedule (a rotation with repeats, sessions a week) and asks for
 only the listed changes with the targets kept; applying keeps the rotation's repeats and the date of every target that did not change.
-An answer that changes nothing changes nothing: supersets stay, and a grip version, a copy and an exercise of your own stay themselves."""
+An answer that changes nothing changes nothing: supersets, rests, notes, an order of your own and fixed days with a workout twice stay, and a grip
+version, a copy and an exercise of your own stay themselves. What does change is in the preview. A workout the preview calls new is a new one: the
+one it says goes out of the week is still there."""
 import re, json
 from harness import *
 
@@ -93,4 +95,85 @@ with browse() as pw:
         page.fill('#wz-answer', json.dumps(less)); page.locator('#wiz .foot-row .skew').first.click(); page.wait_for_selector('#wz-start'); page.click('#wz-start')
         check('without its partner an exercise is no superset any more', until(lambda: len(day_of('push')) == 3) and not any(i.get('group') for i in doc(be, 'yc/templates/push')['items']), doc(be, 'yc/templates/push')['items'])
     session_ok(pw, be, s2, 'supersets', width=390)
+    # ---- a new workout in the place of another: the old one stays under Not in your week, as the preview says
+    def ask(page, answer, wish='x'):
+        plan_page(page); page.click('#pl-ai'); page.fill('#wz-adjust', wish); page.click('#wz-go'); page.wait_for_selector('#wz-answer')
+        page.fill('#wz-answer', json.dumps(answer)); page.locator('#wiz .foot-row .skew').first.click(); page.wait_for_selector('#wz-start')
+        return [x for x in page.locator('#wiz .pw-ai:has(> .lab:text-is("What changes"))').inner_text().split('\n')[1:] if x]
+    def got(ex, sets=3, reps='8 to 12', target='60', rest=120, note=None, **more): return dict({'ex': ex, 'sets': sets, 'reps': reps, 'target': target, 'rest_s': rest, 'note': note}, **more)
+    be = Backend()
+    seed_root(be, profile={'experience': 'some', 'days_per_week': 3, 'where': 'gym'}, schedule={'enabled': True, 'mode': 'rotation', 'days': ['Mon', 'Wed', 'Fri'], 'rotation': ['a', 'b', 'c'], 'per_week': 3})
+    for k, (nm, g) in EX.items(): seed_exercise(be, k, nm, g)
+    seed_template(be, 'a', 'Push', [item('bench', 1, 3, '8 to 12', OLD, 120, target='60')], order=1)
+    seed_template(be, 'b', 'Upper B', [item('row', 1, 3, '8 to 12', OLD, 120, target='80', note='Elbows to the hips')], order=2, kind='Other')
+    seed_template(be, 'c', 'Legs', [item('squat', 1, 3, '8 to 12', OLD, 120, target='90')], order=3, kind='Legs')
+    PULL = {'summary': 'x', 'weekdays': ['Mon', 'Wed', 'Fri'], 'days': [{'name': 'Push', 'kind': 'Push', 'items': [got('l04')]}, {'name': 'Pull', 'kind': 'Pull', 'items': [got('l10', target='')]}, {'name': 'Legs', 'kind': 'Legs', 'items': [got('l42', target='90')]}]}
+    def s3(page):
+        was = dict(doc(be, 'yc/templates/b')); week = lambda: root_data(be)['schedule']['rotation']
+        said = ask(page, PULL)
+        check('preview: Pull is new and Upper B goes out of the week', said == ['New day: Pull (Lat pulldown)', 'Upper B moves to Not in your week'], said)
+        page.click('#wz-start')
+        check('Pull is a workout of its own, in the place of Upper B', until(lambda: len(docs_under(be, 'yc/templates/')) == 4) and until(lambda: week()[0::2] == ['a', 'c'] and (doc(be, 'yc/templates/' + week()[1]) or {}).get('name') == 'Pull'), week())
+        check('Upper B is as it was', doc(be, 'yc/templates/b') == was, doc(be, 'yc/templates/b'))
+        plan_page(page, 'workouts'); t = page.inner_text('#editor').upper()
+        check('and stands under Not in your week', 'UPPER B' in t.split('NOT IN YOUR WEEK')[-1] and 'PULL' in t.split('NOT IN YOUR WEEK')[0], t)
+        page.click('#toast button:has-text("Undo")')
+        check('undo: the new workout is gone and the week is back', until(lambda: week() == ['a', 'b', 'c'] and len(docs_under(be, 'yc/templates/')) == 3), (week(), len(docs_under(be, 'yc/templates/'))))
+        # a save that stopped part way is tried again: the new workout is not made twice
+        ask(page, PULL)
+        page.evaluate("""() => { const f = window.fetch; let n = 0; window.fetch = (u, o) => (/docs/.test(String(u.url || u)) && String((o || {}).body || '').includes('yc/templates/c') && !n++ ? Promise.reject(new TypeError('no signal')) : f(u, o)); }""")
+        page.click('#wz-start'); page.wait_for_selector('#wiz .wz-msg')
+        page.get_by_role('button', name='Try again').click()
+        until(lambda: week() != ['a', 'b', 'c'])
+        check('tried again after a failed save: one Pull', sorted(d['data']['name'] for d in docs_under(be, 'yc/templates/')) == ['Legs', 'Pull', 'Push', 'Upper B'], [d['data']['name'] for d in docs_under(be, 'yc/templates/')])
+    session_ok(pw, be, s3, 'a new workout', width=390)
+
+    # ---- a fixed week with a workout twice, rests of their own, one number of reps, an order of their own: the same plan back changes nothing
+    be = Backend()
+    seed_root(be, profile={'experience': 'some', 'days_per_week': 3, 'where': 'gym'}, schedule={'enabled': True, 'mode': 'fixed', 'week': {'Mon': 'a', 'Tue': '', 'Wed': 'b', 'Thu': '', 'Fri': 'a', 'Sat': '', 'Sun': ''}})
+    for k, (nm, g) in EX.items(): seed_exercise(be, k, nm, g)
+    seed_exercise(be, 'pushdown', 'Cable triceps pushdown', 'Arms', rest_s=75); seed_exercise(be, 'cuff', 'Shoulder circles', 'Shoulders', 'bw')
+    seed_template(be, 'a', 'Day A', [item('cuff', 1, 2, '15', OLD, 30, kind='warmup'), item('curl', 2, 3, '10', OLD, 0, target='10', group='s1'), item('pushdown', 3, 3, '10 to 15', OLD, None, target='20', group='s1'), item('bench', 4, 10, '8', OLD, 60, target='60', note='Feet flat')], order=1, kind='Other', focus='')
+    seed_template(be, 'b', 'Day B', [item('squat', 1, 3, '8 to 12', OLD, 60, target='80'), item('row', 2, 3, '8 to 12', OLD, 60, target='50', note='Slow')], order=2, kind='Other', focus='')
+    ALL = {'summary': 'x', 'weekdays': ['Mon', 'Wed', 'Fri'], 'days': [
+        {'name': 'Day A', 'kind': 'Other', 'focus': '', 'items': [got('ex:cuff', 2, '15', '', 30), got('l30', 3, '10', '10', 0), got('ex:pushdown', 3, '10 to 15', '20', 75), got('l04', 10, '8', '60', 60, 'Feet flat')]},
+        {'name': 'Day B', 'kind': 'Other', 'focus': '', 'items': [got('l42', target='80', rest=60), got('l14', target='50', rest=60, note='Slow')]}]}
+    def s4(page):
+        items = lambda t: doc(be, 'yc/templates/' + t)['items']; week = lambda: {w: t for w, t in root_data(be)['schedule'].get('week', {}).items() if t}
+        was = json.dumps([items('a'), items('b')]); fixed = lambda: root_data(be)['schedule']['mode'] == 'fixed'
+        said = ask(page, ALL)
+        check('the same plan back: nothing changes, it says', said == ['Nothing. Your plan stays as it is.'], said)
+        page.click('#wz-start'); page.wait_for_selector('#toast:has-text("Plan updated.")'); settled(page)
+        check('and nothing did: rests, supersets, reps, notes and the order', json.dumps([items('a'), items('b')]) == was, (was, json.dumps([items('a'), items('b')])))
+        check('the days stay fixed, with Day A twice', fixed() and week() == {'Mon': 'a', 'Wed': 'b', 'Fri': 'a'}, root_data(be)['schedule'])
+        # what does change is said
+        odd = json.loads(json.dumps(ALL)); a, b = odd['days'][0]['items'], odd['days'][1]['items']
+        a[0]['warmup'] = False; a.pop(2); a[2].update(rest_s=150, sets=4, note='Pause low'); b.reverse(); b[0].update(note=None); b[1].update(rest_s=180)
+        odd['days'][1]['kind'] = 'Legs'
+        said = ask(page, odd)
+        check('rests, notes, a warm-up, a superset that ends and another order are said', said == [
+            'Day A: Shoulder circles: not a warm-up any more; Alternating dumbbell curl: not a superset any more; Barbell bench press 10 × 8 @ 60 → 4 × 8 @ 60, rest 1:00 → 2:30; − Cable triceps pushdown; new note: Barbell bench press',
+            'Day B: Type: Other → Legs; Squat: rest 1:00 → 3:00; another order; note removed: Seated cable row'], said)
+        page.click('#wz-start'); until(lambda: len(items('a')) == 3 and items('b')[0]['ex'] == 'row')
+        check('and saved like that', [(i['ex'], i['rest_s'], i.get('kind'), i.get('group'), i['note']) for i in items('a') + items('b')] == [('cuff', 30, None, None, None), ('curl', 0, None, None, None), ('bench', 150, None, None, 'Pause low'), ('row', 60, None, None, None), ('squat', 180, None, None, None)], items('a') + items('b'))
+        page.click('#toast button:has-text("Undo")'); until(lambda: json.dumps([items('a'), items('b')]) == was)
+        # one more weekday, and a third workout: the days stay fixed and the preview says what stands where
+        four = json.loads(json.dumps(ALL)); four['weekdays'].append('Sat')
+        said = ask(page, four)
+        check('one more weekday: the workout whose turn it is', said == ['Training days: Mon, Wed, Fri → Mon, Wed, Fri, Sat', 'Sat: Day B'], said)
+        C = {'name': 'Day C', 'kind': 'Other', 'focus': '', 'items': [got('l50', target='')]}
+        four['days'].append(C); page.get_by_role('button', name='Go back', exact=True).click()
+        said = ask(page, four)
+        check('a third workout takes the free day', said[:2] == ['Training days: Mon, Wed, Fri → Mon, Wed, Fri, Sat', 'Sat: Day C'] and said[2].startswith('New day: Day C'), said)
+        page.get_by_role('button', name='Go back', exact=True).click()
+        three = json.loads(json.dumps(ALL)); three['days'].append(C)
+        said = ask(page, three)
+        check('on three days: in the place of the second Day A', said[0] == 'Fri: Day A → Day C', said)
+        page.click('#wz-start'); until(lambda: week().get('Fri') != 'a')
+        check('saved: still fixed days', fixed() and week()['Mon'] == 'a' and week()['Wed'] == 'b' and doc(be, 'yc/templates/' + week()['Fri'])['name'] == 'Day C', root_data(be)['schedule'])
+        # more workouts than days: that only works as an order, and the preview says what that means for a missed day
+        more = json.loads(json.dumps(three)); more['days'].append({'name': 'Day D', 'kind': 'Other', 'focus': '', 'items': [got('l30', target='')]})
+        said = ask(page, more)
+        check('more workouts than days: a missed day is done the next time, it says', said[0] == 'Miss a day? Skip it → Do it next time', said)
+    session_ok(pw, be, s4, 'nothing changes', width=390)
 done()

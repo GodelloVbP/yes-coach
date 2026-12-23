@@ -1,4 +1,4 @@
-"""Imports keep the measure of the file, and two copies of one exercise can be merged."""
+"""Imports keep the measure of the file, and two copies of one exercise can be merged. A version of an exercise is one of its own."""
 import datetime
 from harness import *
 WHOLE = True  # the scenarios hand state to each other, so the runner does not split this file
@@ -183,4 +183,38 @@ with browse() as pw:
         page.locator('#restore-preview button', has_text='Restore').first.click()
         check('8: it is back under the exercise that stayed, in kg', until(lambda: ses('2026-10-05') is not None) and {(st['ex'], st.get('unit')) for st in ses('2026-10-05')['sets'].values()} == {('gym', 'kg:total')}, ses('2026-10-05'))
     session_ok(pw, be, s8, 'restore after that merge', width=390, clock=SAT)
+
+    # ---- 9. a version is an exercise of its own: a grip version, and one of your own with something in brackets
+    be = Backend()
+    seed_root(be, schedule={'enabled': True, 'mode': 'rotation', 'days': ['Mon', 'Thu'], 'rotation': ['pull'], 'per_week': 2})
+    seed_exercise(be, 'pull-up', 'Pull-up', 'Back', 'bw', library_id='l11'); seed_exercise(be, 'pull-up-reverse-grip', 'Pull-up (reverse grip)', 'Back', 'bw', library_id=None, variant_of='pull-up')
+    seed_exercise(be, 'bench', 'Barbell bench press'); seed_template(be, 'pull', 'Pull day', [item('pull-up-reverse-grip', 1, 3, '6 to 10')], kind='Pull', focus='Back')
+    for d in ('2026-11-02', '2026-11-04', '2026-11-05'): seed_session(be, d, {'pull-up-reverse-grip_1': {'ex': 'pull-up-reverse-grip', 'n': 1, 'done': True, 'reps': 8, 'load': None, 'kind': 'work', 'unit': 'bw', 'order': 1, 'at': 1}}, 'pull')
+    def s9(page):
+        page.evaluate("document.querySelector('#tab-exercises').click()"); page.wait_for_selector('#xl-list .xl-row', timeout=8000)
+        def found(q):
+            page.fill('#xl-search', q); page.wait_for_timeout(300)
+            return [' '.join(t.split()) for t in page.locator('#xl-list .xl-row:visible').all_inner_texts()]
+        def one(name):
+            page.locator('#xl-list .xl-row:visible', has=page.get_by_text(name, exact=True)).first.click(); page.wait_for_selector(XL, state='visible'); page.wait_for_timeout(200)
+            t = page.text_content(XL); page.go_back(); page.wait_for_selector('#xl-list', state='visible'); return t
+        grip = [r for r in found('reverse grip') if r.upper().startswith('PULL-UP (REVERSE GRIP)')]
+        check('a grip version is found by its name, with its own workouts', len(grip) == 1 and '3 workouts' in grip[0], grip)
+        t = one('Pull-up (reverse grip)')
+        check('its page has the workout it is in', 'Pull day' in t and 'Not yet' not in t, t[:400])
+        check('and does not call the plain one the same exercise', 'looks like the same exercise' not in t, t[-300:])
+        base = [r for r in found('pull-up') if r.upper().startswith('PULL-UP BACK')]
+        check('the plain exercise does not count those workouts', len(base) == 1 and 'workout' not in base[0], base)
+        t = one('Pull-up'); check('nor does its page want to merge the two', 'looks like the same exercise' not in t, t[-300:])
+        # the form
+        def own(name):
+            if page.is_hidden('#xl-form'): page.click('#xl-new')
+            page.fill('#xl-f-name', name); page.select_option('#xl-f-group', 'Chest'); page.locator('#xl-form button[type=submit]').click(); page.wait_for_timeout(500)
+            return page.inner_text('#xl-f-msg') if page.is_visible('#xl-form') else ''
+        check('what it is done with, in brackets, is no other exercise', own('Leg extension (machine)') == 'Leg extension is already in the list.' and own('Bench press (barbell)') == 'Barbell bench press is already in the list.', page.inner_text('#xl-f-msg'))
+        said = own('Barbell bench press (paused)')
+        check('a version of your own can be added', said == '' and any(d['data']['name'] == 'Barbell bench press (paused)' for d in docs_under(be, 'yc/exercises/')), said)
+        rows = found('barbell bench press'); check('and has its own row', any(r.upper().startswith('BARBELL BENCH PRESS (PAUSED)') for r in rows) and any(r.upper().startswith('BARBELL BENCH PRESS CHEST') for r in rows), rows)
+        check('it is there once', own('Barbell bench press (paused)') == 'You already have Barbell bench press (paused).', page.inner_text('#xl-f-msg'))
+    session_ok(pw, be, s9, 'versions', width=390, clock=SAT)
 done()
