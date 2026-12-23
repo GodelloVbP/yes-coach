@@ -7731,7 +7731,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
 
   // ------------------------------------------------------------------ add exercise
   // "Assisted dips" and "Assisted dip" are one exercise: compare names without case, spaces and a plural s
-  const nameKey = (name) => String(name).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map((w) => (w.length > 3 ? w.replace(/s$/, '') : w)).join(' ');
+  const nameKey = (name) => String(name).normalize('NFC').toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean).map((w) => (w.length > 3 ? w.replace(/s$/, '') : w)).join(' ');
   // a picker row is either one of your own exercises ('ex:<id>') or a library one, which is created on first use
   const resolveExercise = (r) => (r.id.indexOf('ex:') === 0 ? Promise.resolve(r.id.slice(3)) : ensureExercise(r));
   // how a library exercise is counted when it is first created: by weight, also on machines and cables
@@ -10939,7 +10939,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     } else {
       const w = st.unit ? String(UNIT_OF_KEY[setKey(e, st)] || '').replace(/^kg/, KG()) : unitWord(e);
       const u = st.unit ? String(setKey(e, st)).split(':')[0] : e.unit;
-      t = (st.reps != null ? num(st.reps) : '?') + ' reps' + (e.unit === 'bw' || (st.load === 0 && e.unit === 'kg') ? ' (bodyweight)' : st.load != null ? ' at ' + wS(st.load, u) + (w ? ' ' + w : '') : ' (no weight entered)');
+      t = (st.reps != null ? num(st.reps) : '?') + ' reps' + (u === 'bw' || (st.load === 0 && e.unit === 'kg') ? ' (bodyweight)' : st.load != null ? ' at ' + wS(st.load, u) + (w ? ' ' + w : '') : ' (no weight entered)');
     }
     if (st.rir != null) t += ', ' + num(st.rir) + ' in reserve';
     return t + (KIND_NOTE[st.kind] || '');
@@ -11152,11 +11152,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return rows.filter((r) => r.some((x) => x.trim()));
   };
   // which column holds what, per app (matched against the lower-case header)
+  // the weight: a column with the unit in its name, or a plain one with the unit in a column of its own, or with no unit at all (askUnit)
+  const WEIGHT = { w: /^weight$/, unit: /^weight unit$/, kg: /^weight\s*\(kgs?\)$/, lb: /^weight\s*\(lbs?\)$/ };
   const COLS = {
-    strong: { date: /^date$/, workout: /^workout name$/, ex: /^exercise name$/, set: /^set order$/, w: /^weight$/, unit: /^weight unit$/, reps: /^reps$/, secs: /^seconds$/ },
+    strong: { date: /^date$/, workout: /^workout name$/, ex: /^exercise name$/, set: /^set order$/, ...WEIGHT, reps: /^reps$/, secs: /^seconds$/ },
     hevy: { date: /^start_time$/, workout: /^title$/, ex: /^exercise_title$/, set: /^set_index$/, kind: /^set_type$/, kg: /^weight_kg$/, lb: /^weight_lbs$/, reps: /^reps$/, secs: /^duration_seconds$/ },
-    fitnotes: { date: /^date$/, workout: /^category$/, ex: /^exercise$/, kg: /^weight \(kgs?\)$/, lb: /^weight \(lbs?\)$/, reps: /^reps$/, secs: /^time$/ },
-    fitbod: { date: /^date$/, ex: /^exercise$/, kg: /^weight\s*\(kgs?\)$/, lb: /^weight\s*\(lbs?\)$/, reps: /^reps$/, secs: /^duration/, warm: /^iswarmup$/, mult: /^multiplier$/ },
+    fitnotes: { date: /^date$/, workout: /^category$/, ex: /^exercise$/, ...WEIGHT, reps: /^reps$/, secs: /^time$/ },
+    fitbod: { date: /^date$/, ex: /^exercise$/, ...WEIGHT, reps: /^reps$/, secs: /^duration/, warm: /^iswarmup$/, mult: /^multiplier$/ },
   };
   const isoOf = (s) => {
     let m = s.match(/(\d{4})-(\d{2})-(\d{2})/);
@@ -11167,39 +11169,44 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return Number.isFinite(t) ? localISO(new Date(t)) : null;
   };
   const toSecs = (s) => { if (!s) return null; if (/:/.test(s)) return s.split(':').map(Number).reduce((a, x) => a * 60 + (x || 0), 0); return parseNum(s); };
-  // every logged set as {date, workout, ex, n, kind, reps, kg, minutes}; null when the date or exercise column is missing
+  // a weight in the file as kg: pounds exactly, so 225 lb shows as 225 again
+  const fileKg = (w, unit) => (unit === 'lb' ? w * LB : Math.round(w * 2) / 2);
+  // every logged set as {date, workout, ex, kind, reps, kg, minutes}; null when the date or exercise column is missing. A weight the file gives
+  // without a unit waits in w until the person has said kg or lb (setFileUnit)
   const extractSets = (table, spec) => {
     const head = table[0].map((x) => x.trim().toLowerCase());
     const at = {};
     Object.entries(spec).forEach(([k, rx]) => { at[k] = head.findIndex((x) => rx.test(x)); });
     if (at.date < 0 || at.ex < 0) return null;
     const get = (r, k) => (at[k] >= 0 ? String(r[at[k]] == null ? '' : r[at[k]]).trim() : '');
-    const count = {};
+    // a weight column under a name not known here: every set would come in without its weight, so stop
+    if (!['w', 'kg', 'lb'].some((k) => at[k] >= 0) && head.some((x) => /weight/.test(x) && !/unit|body/.test(x))) throw { code: 'no_weight' };
     return table.slice(1).map((r) => {
       const date = isoOf(get(r, 'date'));
       const ex = get(r, 'ex');
-      if (!date || !ex) return null;
-      const lbs = (at.lb >= 0 && get(r, 'lb') !== '') || /lb/i.test(get(r, 'unit'));
-      let kg = parseNum(lbs ? get(r, at.lb >= 0 ? 'lb' : 'w') : get(r, at.kg >= 0 ? 'kg' : 'w'));
-      if (kg != null && lbs) kg *= 0.4536;
-      if (kg != null && parseNum(get(r, 'mult')) === 2) kg *= 2; // Fitbod: the weight was per dumbbell; Yes Coach logs both
-      if (kg != null) kg = Math.round(kg * 2) / 2;
-      const reps = parseNum(get(r, 'reps'));
+      if (!date || !ex || /^(rest timer|note)$/i.test(get(r, 'set'))) return null; // Strong keeps the rest timer and notes as rows between the sets
+      const inLb = parseNum(get(r, 'lb'));
+      const inKgs = parseNum(get(r, 'kg'));
+      let w = inLb != null ? inLb : inKgs != null ? inKgs : parseNum(get(r, 'w'));
+      const said = get(r, 'unit');
+      const unit = inLb != null ? 'lb' : inKgs != null || !w ? 'kg' : /lb|pound/i.test(said) ? 'lb' : /k/i.test(said) ? 'kg' : null;
+      if (w != null && parseNum(get(r, 'mult')) === 2) w *= 2; // Fitbod: the weight was per dumbbell; Yes Coach logs both
       const secs = toSecs(get(r, 'secs'));
+      let reps = parseNum(get(r, 'reps'));
+      if (reps === 0 && secs) reps = null; // a run or a plank: Strong and Fitbod write 0 reps next to its time
       if (reps == null && !secs) return null;
       const t = (get(r, 'kind') + ' ' + get(r, 'set')).trim().toLowerCase();
       const kind = /warm/.test(t) || t === 'w' || /^(true|1)$/i.test(get(r, 'warm')) ? 'warmup' : /drop/.test(t) || t === 'd' ? 'drop' : 'work';
-      const key = date + '|' + ex;
-      count[key] = (count[key] || 0) + 1;
-      return { date, workout: get(r, 'workout'), ex, n: count[key], kind, reps, kg: kg || kg === 0 ? kg : null, minutes: reps == null && secs ? Math.round(secs / 6) / 10 : null };
+      return { date, workout: get(r, 'workout'), ex, kind, reps, kg: w != null && unit ? fileKg(w, unit) : null, ...(unit ? {} : { w }), minutes: reps == null && secs ? Math.round(secs / 6) / 10 : null };
     }).filter(Boolean);
   };
+  const setFileUnit = (rows, unit) => rows.forEach((r) => { if (r.w != null) { r.kg = fileKg(r.w, unit); delete r.w; } });
   // for an unknown app, Claude reads the header and a few rows and names the columns; the rows are then read here
   const mapColumns = async (table) => {
     const sample = table.slice(0, 16).map((r) => r.join(' | ')).join('\n');
-    const m = (await askCoach('This is the start of a workout log exported from a fitness app, one row per set, columns separated by |. Name the column that holds each field, using the exact header text, or null when there is none.\n\n' + sample + '\n\nAnswer with JSON only: {"date": header, "workout": header or null, "exercise": header, "set": header or null, "set_type": header or null, "weight_kg": header or null, "weight_lbs": header or null, "reps": header, "seconds": header or null}', 'quick')) || {};
+    const m = (await askCoach('This is the start of a workout log exported from a fitness app, one row per set, columns separated by |. Name the column that holds each field, using the exact header text, or null when there is none.\n\n' + sample + '\n\nAnswer with JSON only: {"date": header, "workout": header or null, "exercise": header, "set": header or null, "set_type": header or null, "weight_kg": header or null, "weight_lbs": header or null, "weight": header of a weight column that says neither kg nor lb, or null, "reps": header, "seconds": header or null}', 'quick')) || {};
     const exact = (v) => (v ? new RegExp('^' + String(v).trim().toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$') : /^$^/);
-    return { date: exact(m.date), workout: exact(m.workout), ex: exact(m.exercise), set: exact(m.set), kind: exact(m.set_type), kg: exact(m.weight_kg), lb: exact(m.weight_lbs), reps: exact(m.reps), secs: exact(m.seconds) };
+    return { date: exact(m.date), workout: exact(m.workout), ex: exact(m.exercise), set: exact(m.set), kind: exact(m.set_type), kg: exact(m.weight_kg), lb: exact(m.weight_lbs), w: exact(m.weight), reps: exact(m.reps), secs: exact(m.seconds) };
   };
   const parseExport = async (file, src) => {
     const table = readCsv(file.text);
@@ -11669,6 +11676,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // ---- saving: exercises, training days, the schedule and the history, written by the page
   const planExercise = (it) => LIB_BY_ID.get(it.ex);
   const hasLogged = (ex) => Object.values(S.sessions).some((s) => Object.values(s.sets || {}).some((st) => st && st.ex === ex && isDone(st)));
+  // weight on top of the body; next to an assisted exercise the number is the help it gave
+  const addedKg = (r) => r.kg > 0 && !/assist/i.test(r.ex);
   const resolveHistory = async (rows, mapping) => {
     const ids = {};
     const own = new Map(Object.entries(S.exercises).map(([id, e]) => [nameKey(e.name), id]));
@@ -11685,9 +11694,17 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         if (loaded && have && have.unit === 'stack' && !hasLogged(ids[name])) await putExercise(ids[name], Object.assign({}, have, { unit: 'kg', load_basis: 'total' }));
       }
       else {
-        const id = 'imp-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        // an id holds a to z and 0 to 9 only: a name with other letters gets a code of its own behind it, so no two names share an id
+        const code = /(?![a-z0-9])[\p{L}\p{M}\p{N}]/iu.test(name) ? (hashText(nameKey(name)) >>> 0).toString(36) : '';
+        const id = 'imp-' + [name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), code].filter(Boolean).join('-');
         ids[name] = S.exercises[id] ? id : await putExercise(id, { name, group: 'Other', category: mine.every((r) => r.reps == null) ? 'cardio' : 'strength', unit: mine.every((r) => r.reps == null) ? 'min' : loaded ? 'kg' : 'bw', better: 'higher', per_side: false, rest_s: 90, shoulder: null, library_id: null });
       }
+    }
+    // a dip or a push-up that mostly had weight on is counted by that weight, when it has no logged sets yet; its history then shows in Progress
+    for (const id of new Set(Object.values(ids))) {
+      const have = S.exercises[id];
+      const work = rows.filter((r) => ids[r.ex] === id && r.kind !== 'warmup' && r.reps != null);
+      if (have && have.unit === 'bw' && work.filter(addedKg).length * 2 > work.length && !hasLogged(id)) await putExercise(id, Object.assign({}, have, { unit: 'kg', load_basis: 'total' }));
     }
     return ids;
   };
@@ -11795,12 +11812,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const rs = byDate.get(date);
       const sets = {};
       const groups = {};
+      const count = {}; // the sets are numbered per exercise here, not per name in the file: two names can be one exercise
       rs.forEach((r, i) => {
         const ex = exIds[r.ex];
         const e = S.exercises[ex] || {};
-        const key = ex + '_' + r.n;
-        if (sets[key]) return;
-        sets[key] = { ex, n: r.n, order: i + 1, kind: r.kind, reps: r.reps, load: e.unit === 'bw' || e.unit === 'min' ? null : r.kg, minutes: r.minutes, rir: null, note: null, done: true, at: 0, ticked_at: 0, unit: unitKey(e) };
+        const n = (count[ex] || 0) + 1;
+        count[ex] = n;
+        const extra = e.unit === 'bw' && addedKg(r); // kept in kg, its own measure, on an exercise that counts reps
+        sets[ex + '_' + n] = { ex, n, order: i + 1, kind: r.kind, reps: r.reps, load: (e.unit === 'bw' && !extra) || e.unit === 'min' ? null : r.kg, minutes: r.minutes, rir: null, note: null, done: true, at: 0, ticked_at: 0, unit: extra ? 'kg:total' : unitKey(e) };
         if (r.kind !== 'warmup') groups[groupOf(e.group)] = (groups[groupOf(e.group)] || 0) + 1;
       });
       const top = Object.entries(groups).filter(([g]) => SPLIT_BY_GROUP[g]).sort((a, b) => b[1] - a[1])[0];
@@ -11817,6 +11836,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     not_granted: 'Yes Coach is not allowed to use Claude. Allow it in this page\'s permissions and try again, or copy and paste instead.',
     rate_limited: 'Claude is busy. Try again in a few minutes.',
     bad_file: 'Could not read that file as a workout log. Check the file and the app you picked.',
+    no_weight: 'Yes Coach cannot find the weights in this file, so nothing was imported. Copy and paste works with any AI chat.',
     unavailable: 'Claude is not available here. Open Yes Coach while signed in to claude.ai, or copy and paste instead.',
     prompt_too_large: 'Your history is too large to send at once. Copy and paste instead, and attach the file.',
   };
@@ -11937,13 +11957,18 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const wizStep = (step, msg) => { W.step = step; W.msg = msg || ''; renderWizard(true); };
   // Build: read the export when there is one, then make the plan in the app. Instant, and the same on the web and on claude.ai.
-  const readRows = async () => {
+  // False when the file has weights without a unit: the person is asked first, and then() goes on from there.
+  const readRows = async (then) => {
     if (W.src !== 'none' && W.src !== 'backup' && W.file && !W.rows && !(window.YC_WEB && W.src === 'other')) { wizStep('busy', 'Reading your ' + optName(WIZ_SOURCES, W.src) + ' export…'); W.rows = await parseExport(W.file, W.src); }
+    if (!W.rows || !W.rows.some((r) => r.w != null)) return true;
+    W.then = then;
+    wizStep('unit');
+    return false;
   };
   const buildLocal = async () => {
     W.failed = null;
     try {
-      await readRows();
+      if (!(await readRows(buildLocal))) return;
       // a file that cannot be read here (a file from another app on the web needs an AI) is not silently dropped
       if (W.imp && W.file && !W.rows && W.src !== 'none' && W.src !== 'backup') { wizStep('error', NEEDS_AI); return; }
       if (W.rows && W.imp) {
@@ -11967,7 +11992,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const importOnly = async () => {
     W.failed = null;
     try {
-      await readRows();
+      if (!(await readRows(importOnly))) return;
       if (!W.rows) { wizStep('error', NEEDS_AI); return; }
       wizStep('saving', 'Saving your history…');
       const exIds = await resolveHistory(W.rows, {});
@@ -11987,7 +12012,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     W.failed = null;
     W.ctl = new AbortController();
     try {
-      await readRows();
+      if (!(await readRows(buildPlan))) return;
       if (!(window.claude && window.claude.use)) { wizStep(window.YC_WEB ? 'manual' : 'error', window.YC_WEB ? '' : COACH_ERRORS.unavailable); return; } // no AI in this page: straight to the copy-and-paste step
       wizStep('busy', W.chat.length ? 'Claude is changing the plan…' : 'Claude is building your plan…');
       let plan = cleanPlan(await askCoach(planPrompt()));
@@ -12051,8 +12076,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     W.shown = shown;
     saveDraft();
     box.replaceChildren();
-    $('#h-intro').textContent = { manual: 'Ask your AI', start: W.adjust ? 'Adjust my plan' : W.trial || (S.root && S.root.intro_seen) ? 'Build my plan' : 'Welcome to Yes Coach!', busy: 'Your plan', saving: 'Your plan', done: 'Import complete', error: 'That did not work', preview: !W.adjust ? 'Your plan is ready' : 'Your plan' }[W.step];
-    const asks = W.step === 'start' && !W.adjust; // the question is the title
+    $('#h-intro').textContent = { manual: 'Ask your AI', start: W.adjust ? 'Adjust my plan' : W.trial || (S.root && S.root.intro_seen) ? 'Build my plan' : 'Welcome to Yes Coach!', busy: 'Your plan', saving: 'Your plan', unit: 'Import', done: 'Import complete', error: 'That did not work', preview: !W.adjust ? 'Your plan is ready' : 'Your plan' }[W.step];
+    const asks = (W.step === 'start' && !W.adjust) || W.step === 'unit'; // the question is the title
     $('#intro').classList.toggle('asks', asks);
     $('#h-intro').classList.toggle('vh', asks);
     if (W.step === 'start' && W.adjust) {
@@ -12211,6 +12236,28 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       b.append(h('div', 'wz-bar'), h('p', 'wz-msg', W.msg));
       box.append(b);
       if (W.step === 'busy') box.append(backBtn('Stop', () => { if (W.ctl) W.ctl.abort(); }));
+      return;
+    }
+    if (W.step === 'unit') {
+      const q = h('h3', 'wz-qh', 'Are the weights in this file in kg or lb?');
+      q.id = 'wz-qh';
+      const row = h('div', 'qs');
+      row.setAttribute('role', 'radiogroup');
+      row.setAttribute('aria-labelledby', 'wz-qh');
+      ['kg', 'lb'].forEach((u) => {
+        const b = h('button', 'wz-opt q-b');
+        b.type = 'button';
+        b.id = 'wz-unit-' + u;
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', String(u === KG()));
+        b.append(h('b', '', u));
+        if (u === KG()) b.append(h('span', 'wz-sub', 'What you use in the app'));
+        b.addEventListener('click', () => { setFileUnit(W.rows, u); W.then(); });
+        row.append(b);
+      });
+      const fr = h('div', 'foot-row');
+      fr.append(backBtn('Go back', () => wizStep('start'), 'back'));
+      box.append(q, row, fr);
       return;
     }
     if (W.step === 'done') {
