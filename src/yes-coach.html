@@ -12096,7 +12096,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     box.append(h('div', 'lab', label), row);
     return box;
   };
-  const wizStep = (step, msg) => { W.step = step; W.msg = msg || ''; renderWizard(true); };
+  const wizStep = (step, msg) => {
+    if (step === 'start' && W.unit) { W.rows = null; W.unit = null; } // back at the file: a wrong answer to kg or lb can be put right
+    W.step = step;
+    W.msg = msg || '';
+    renderWizard(true);
+  };
   // Build: read the export when there is one, then make the plan in the app. Instant, and the same on the web and on claude.ai.
   // False when the file has weights without a unit: the person is asked first, and then() goes on from there.
   const readRows = async (then) => {
@@ -12395,7 +12400,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         b.setAttribute('aria-checked', String(u === KG()));
         b.append(h('b', '', u));
         if (u === KG()) b.append(h('span', 'wz-sub', 'What you use in the app'));
-        b.addEventListener('click', () => { setFileUnit(W.rows, u); W.then(); });
+        b.addEventListener('click', () => { W.unit = u; setFileUnit(W.rows, u); W.then(); });
         row.append(b);
       });
       const fr = h('div', 'foot-row');
