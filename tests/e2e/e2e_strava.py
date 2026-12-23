@@ -137,6 +137,24 @@ with browse() as pw:
             check(label + ': finishing posts nothing and says nothing of Strava', not be.strava_posts and all(c['action'] == 'status' for c in be.strava_calls) and 'Strava' not in (page.text_content('#toast') or '') and page.locator('.fin button.st-day').count() == (1 if linked else 0), (be.strava_calls, page.text_content('#toast')))
         session_ok(pw, be, s4b, label, width=390, config=strava())
 
+    # ---- 4c. it reaches Strava but the answer never reaches the phone: tapping again sends the same name of the workout, by which the function knows it
+    be = Backend(); seed(be, finished=True); be.strava_connected = True
+    answer, sent = be.handle, []
+    def lossy(route):
+        call = json.loads(route.request.post_data or '{}') if '/functions/v1/strava' in route.request.url and route.request.method == 'POST' else {}
+        if call.get('action') != 'post': return answer(route)
+        sent.append(call)
+        if len(sent) == 1: return route.abort()
+        return answer(route)
+    be.handle = lossy
+    def s4c(page):
+        on_train(page, '#today-card .t-head'); until(lambda: page.locator(DAY + ' .st-day').count() == 1); page.click(DAY + ' .st-day')
+        check('an answer that got lost: it says it could not post', until(lambda: 'Could not post to Strava' in page.text_content('#toast')), page.text_content('#toast'))
+        page.click(DAY + ' button.st-day')
+        check('tapping again makes it a link', until(lambda: page.locator(DAY + ' a.st-day').count() == 1))
+        check('both times with the same name for the workout', len(sent) == 2 and sent[0].get('sid') == sent[1].get('sid') and (sent[0].get('sid') or '').startswith(TODAY + ' '), [c.get('sid') for c in sent])
+    session_ok(pw, be, s4c, 'lost answer', width=390, config=strava())
+
     # ---- 4d. logged on another day than it was done (typed in later, or added by a connected AI): on Strava it stands on its own day
     wed = datetime.datetime(2026, 12, 16, 10, 0)
     be = Backend(); seed(be, finished=None); be.strava_connected = True

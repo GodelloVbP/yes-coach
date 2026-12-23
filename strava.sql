@@ -13,6 +13,8 @@ create table if not exists public.strava_links (
   scope text not null default '',
   created_at timestamptz not null default now()
 );
+-- The last workouts that were posted, as [workout, activity id], so one whose answer never reached the phone is not posted a second time.
+alter table public.strava_links add column if not exists posted jsonb not null default '[]'::jsonb;
 alter table public.strava_links enable row level security;
 revoke all on public.strava_links from anon, authenticated;
 -- The function uses the service key. Some projects no longer give that role access to new tables by default (a 403 "permission denied").

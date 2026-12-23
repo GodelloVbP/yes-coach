@@ -69,6 +69,7 @@ try {
   // ---- closed to everyone who comes in through the API
   for (const t of ['admins', 'strava_links']) ok(denied(req(ANNA, 'select * from ' + t)) && denied(req(OWNER, 'select * from ' + t)), t + ' is closed, for the owner too');
   ok(denied(req(ANNA, `insert into admins values ('${ANNA}')`)), 'nobody makes themselves owner');
+  ok(sql(`set role service_role; insert into public.strava_links (user_id, access_token, refresh_token, expires_at) values ('${ANNA}', 'a', 'r', now()) returning posted`) === '[]', 'the strava function keeps a link, with nothing posted yet');
 
   // ---- tickets
   const tid = req(ANNA, "insert into tickets (type, first_name, title, body) values ('bug', 'Anna', 'It broke', 'It broke badly') returning id").out;
@@ -160,7 +161,7 @@ try {
   sql("delete from auth.users where email like 'p%'");
 
   // ---- deleting the account takes everything with it; the files can be run again
-  ok(!req(ANNA, 'select delete_me()').error && ['docs', 'tickets', 'calendar_feeds', 'push_subs', 'rest_alerts'].every((t) => sql(`select count(*) from public.${t} where user_id = '${ANNA}'`) === '0') && sql('select count(*) from auth.users') === '2', 'her account and all her rows are gone, the others stay');
+  ok(!req(ANNA, 'select delete_me()').error && ['docs', 'tickets', 'calendar_feeds', 'push_subs', 'rest_alerts', 'strava_links'].every((t) => sql(`select count(*) from public.${t} where user_id = '${ANNA}'`) === '0') && sql('select count(*) from auth.users') === '2', 'her account and all her rows are gone, the others stay');
   FILES.forEach(install);
   ok(req(BEN, "select data from docs where path = 'yc'").out === '{"b": 2}', 'all files can be run again, the data stays');
   // rows from before a limit existed do not stop the files, and stay

@@ -141,6 +141,11 @@ export const createHandler = (env: Env, f: typeof fetch = fetch, now: () => numb
         if (!(seconds >= 60 && seconds <= 86400)) return reply({ error: 'seconds has to be from 60 to 86400.' }, 400);
         if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(start) || Number.isNaN(Date.parse(start + 'Z'))) return reply({ error: 'start has to be like 2026-11-09T08:30:00.' }, 400);
         const l = await getLink(uid);
+        // sid names the workout. Posted before, but the answer never reached the phone: say so again, and do not put it on Strava twice.
+        const sid = str(a.sid, 320);
+        const sent: Json[] = (l && Array.isArray(l.posted) && l.posted) || [];
+        const had = sid && sent.find((x) => x[0] === sid);
+        if (had) return reply({ posted: true, id: had[1], url: STRAVA + '/activities/' + had[1] });
         const at = await fresh(uid, l);
         if (!at) return reply({ error: 'reconnect' }, 409);
         const r = await f(STRAVA + '/api/v3/activities', { method: 'POST', headers: { authorization: 'Bearer ' + at, 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ name, sport_type: 'WeightTraining', start_date_local: start + 'Z', elapsed_time: String(seconds), description }).toString() });
@@ -148,6 +153,8 @@ export const createHandler = (env: Env, f: typeof fetch = fetch, now: () => numb
         if (r.status === 429) return reply({ error: 'busy' }, 429);
         const j = await r.json().catch(() => null);
         if (!r.ok || !j || !j.id) return reply({ error: 'Strava did not take it.' }, 502);
+        // it is on Strava now, whatever happens here: when it can not be noted (strava.sql not run again yet, so no such column) only the memory is missing
+        if (sid) await links('?user_id=eq.' + encodeURIComponent(uid), { method: 'PATCH', headers: { prefer: 'return=minimal' }, body: JSON.stringify({ posted: [...sent, [sid, j.id]].slice(-20) }) }).catch(() => null);
         return reply({ posted: true, id: j.id, url: STRAVA + '/activities/' + j.id });
       }
       return reply({ error: 'Unknown action.' }, 400);

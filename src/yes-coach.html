@@ -14887,6 +14887,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const minutes = spanMin != null && spanMin >= 5 && spanMin < 300 ? spanMin : Math.max(10, done.length * 2.5); // no ticks to go by: a guess from the number of sets
     const t = S.templates[doc.template];
     return {
+      // the function knows a workout it posted before by this. With its first moment: a new workout on the day of a deleted one has the same sid
+      sid: sid + ' ' + (first || ''),
       name: (t ? t.name : doc.label || 'Workout').slice(0, 100), start: live ? localIso(first) : day + 'T12:00:00', seconds: Math.round(minutes * 60),
       description: lines.join('\n') + (doc.note ? '\n\n' + String(doc.note).slice(0, 500) : '') + '\n\nLogged with Yes Coach!',
     };
