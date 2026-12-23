@@ -141,6 +141,24 @@ try {
   req(ANNA, "delete from docs where path = 'yc/body/2026-12-20'");
   ok(live() === '0 0 0', 'nobody hears of what she deletes');
 
+  // ---- two tickets of one person, one linked to the other as a duplicate: the account can still be deleted. In what order Postgres takes the rows depends
+  // on the statistics of the table, so this is a table like a live one, with both directions of the link
+  sql(`insert into auth.users select gen_random_uuid(), 'p' || i || '@example.com' from generate_series(1, 20) i;
+    insert into public.tickets (user_id, type, title, body) select id, 'bug', 'Some title', 'Some text' from auth.users where email like 'p%';`);
+  for (const [label, dup, orig] of [['the newer', 1, 0], ['the older', 0, 1]]) {
+    sql(`insert into auth.users values ('${CARL}', 'carl@example.com')`);
+    const own = ['one', 'two'].map((x) => req(CARL, `insert into tickets (type, title, body) values ('bug', 'Timer ${x}', 'It broke') returning id`).out);
+    const other = req(BEN, "insert into tickets (type, title, body) values ('bug', 'Timer too', 'It broke') returning id").out;
+    for (const d of [own[dup], other]) ok(req(OWNER, `select status from admin_set_ticket('${d}', 'open', null, null, '${own[orig]}')`).out === 'open', 'linked to ' + own[orig]);
+    ok(!req(OWNER, `select admin_set_ticket('${own[orig]}', 'planned')`).error && sql(`select status from public.tickets where id = '${other}'`) === 'planned', 'a duplicate follows its original');
+    sql('vacuum analyze public.tickets');
+    const gone = req(CARL, 'select delete_me()');
+    ok(!gone.error && sql(`select count(*) from auth.users where id = '${CARL}'`) === '0' && sql(`select count(*) from public.tickets where user_id = '${CARL}'`) === '0', label + ' ticket linked: the account and both tickets are gone ' + (gone.error || ''));
+    ok(sql(`select status || ' ' || (duplicate_of is null) from public.tickets where id = '${other}'`) === 'open true', "someone else's duplicate is back in the owner's queue, on its own");
+    sql(`delete from public.tickets where id = '${other}'`);
+  }
+  sql("delete from auth.users where email like 'p%'");
+
   // ---- deleting the account takes everything with it; the files can be run again
   ok(!req(ANNA, 'select delete_me()').error && ['docs', 'tickets', 'calendar_feeds', 'push_subs', 'rest_alerts'].every((t) => sql(`select count(*) from public.${t} where user_id = '${ANNA}'`) === '0') && sql('select count(*) from auth.users') === '2', 'her account and all her rows are gone, the others stay');
   FILES.forEach(install);
