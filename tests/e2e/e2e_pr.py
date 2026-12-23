@@ -71,6 +71,31 @@ with browse() as pw:
         check('each block says what it beat', ('5 kg more than your best (60 kg × 8, %s).' % BACK_TXT) in fin and ('3 reps more than your best (5 reps, %s).' % BACK_TXT) in fin, fin)
     session_ok(pw, be, s3, 'finish', width=390)
 
+    # ---- 3b. the same weight in the other unit is the same weight: 225 lb logged, 102.06 kg on screen now, and the other way round
+    LB = 0.45359237
+    def same_weight(page):
+        start_workout(page); log(page, 'bench_1', '102.06', 8)
+        check('102.06 kg after 225 lb is no record', block(page, 'Bench').is_hidden() and page.locator('.set .pr').count() == 0, page.locator('.ex:not(.off)').first.inner_text())
+        check('and it is stored as the same weight', until(lambda: stored_set(be, 'bench_1').get('load') == 225 * LB), stored_set(be, 'bench_1'))
+        log(page, 'bench_2', '102.5', 8)
+        check('0.44 kg more is one', until(lambda: '0.44 kg more than your best (102.06 kg × 8' in block(page, 'Bench').inner_text()), block(page, 'Bench').inner_text())
+    be = Backend(); seed(be, prev=225 * LB); session_ok(pw, be, same_weight, 'the same weight, kg', width=390)
+    def last_in_lb(page):
+        start_workout(page)
+        page.locator('.set:has(#f-bench_1-load) .set-last').click()
+        check('Use last time shows 100 kg as 220.5 lb', until(lambda: page.input_value('#f-bench_1-load') == '220.5'), page.input_value('#f-bench_1-load'))
+        page.locator('.set:has(#f-bench_1-reps) .set-tick').click()
+        check('and stores the 100 kg of last time', until(lambda: stored_set(be, 'bench_1').get('load') == 100), stored_set(be, 'bench_1'))
+        check('so it is no record', block(page, 'Bench').is_hidden())
+    be = Backend(); seed(be, prev=100); root_data(be)['settings'] = {'weight_unit': 'lb'}; session_ok(pw, be, last_in_lb, 'the same weight, lb', width=390)
+    # a log from before now has both numbers in it: Progress does not call the second one a record either
+    be = Backend(); seed(be, prev=225 * LB); seed_session(be, days_ago(2), {'bench_1': work_set('bench', 1, 8, 102.06)})
+    def progress_too(page):
+        page.click('#tab-progress'); page.wait_for_selector('#plist .prow')
+        row = page.locator('#plist .prow', has_text='Bench')
+        check('Progress: no PR badge for the same weight', row.locator('.p-pr').count() == 0 and 'Same' in row.inner_text(), row.inner_text())
+    session_ok(pw, be, progress_too, 'the same weight, Progress', width=390)
+
     # ---- 4. Dutch
     be = Backend(); seed(be)
     def s4(page):

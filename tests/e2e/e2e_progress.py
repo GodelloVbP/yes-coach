@@ -53,5 +53,30 @@ with browse() as pw:
             check('%d: no estimate on a bodyweight lift' % width, '10 reps, best' in page.inner_text('.figs').replace('\n', ' ') and 'est.' not in page.inner_text('.figs'), page.inner_text('.figs'))
             page.go_back(); check('%d: Back goes to the list' % width, until(lambda: vis(page, '#plist') and not vis(page, '.figs')))
         errs = session(pw, be, ALICE, s1, width=width); check('no page errors (%d)' % width, not errs, errs)
+    # one count on the page: two workouts on one day are two, a run is one, and the tile, the first line and the list agree
+    def counts(page):
+        page.click('#tab-progress'); prog_tab(page, 'days'); page.wait_for_selector('#p-wk .slab')
+        return page.inner_text('#p-say').lower(), [t.replace('\n', ' ') for t in page.locator('.p-tile').all_text_contents()] if vis(page, '#p-tiles') else [], page.locator('#p-wk .slab').count(), page.inner_text('#take') if vis(page, '#take') else ''
+    def two_a_day(be, strength=(1, 1, 3), run=2):
+        seed_root(be); seed_exercise(be, 'bench', 'Bench press'); seed_exercise(be, 'run', 'Outdoor run', 'Cardio', 'min', category='cardio')
+        for i, d in enumerate(strength):
+            seed_doc(be, 'yc/sessions/%s%s' % (days_ago(d), '_b' * i), {'date': days_ago(d), 'template': None, 'split': 'Push', 'sets': {'bench_1': work_set('bench', 1), 'bench_2': work_set('bench', 2)}})
+        seed_doc(be, 'yc/sessions/' + days_ago(run) + '_r', {'date': days_ago(run), 'template': None, 'split': 'Run', 'sets': {'run_1': {'ex': 'run', 'n': 1, 'kind': 'work', 'minutes': 30, 'done': True, 'at': 1}}})
+    be = Backend(); two_a_day(be)
+    def four(page):
+        say, tiles, rows, take = counts(page)
+        check('4 workouts everywhere, on 3 days', say == '4 workouts in the past month' and tiles[0] == '4Workouts' and tiles[1].startswith('6') and rows == 4 and not take, (say, tiles, rows, take))
+    session_ok(pw, be, four, 'one count', width=390)
+    be = Backend(); two_a_day(be, strength=(60, 64))
+    def only_run(page):
+        say, tiles, rows, take = counts(page)
+        check('only a run this month: 1 workout, and not "No workouts"', say == '1 workout in the past month' and rows == 1 and 'No workouts' not in take and tiles[0] == '1Workouts', (say, tiles, rows, take))
+        check('no empty day grid under it', not vis(page, '#p-days-sec'))
+    session_ok(pw, be, only_run, 'only a run', width=390)
+    be = Backend(); two_a_day(be, strength=(60, 64), run=62)
+    def nothing(page):
+        page.click('#tab-progress'); prog_tab(page, 'days'); page.wait_for_timeout(300)
+        check('nothing this month still says so', 'No workouts in the past month. Pick a longer period.' in page.inner_text('#take') and not vis(page, '#p-tiles'), page.inner_text('#take'))
+    session_ok(pw, be, nothing, 'nothing this month', width=390)
     no_outside_requests()
 done()

@@ -79,6 +79,19 @@ with browse() as pw:
         check('bench counts 1 for chest, warm-ups excluded', abs(vals['Chest'] - round(6 / weeks, 1)) <= 0.1, vals)
     session_ok(pw, be, full, 'full', width=360)
 
+    # ---- assistance: less help is better, so an easy first set with a lot of help says nothing about the best one
+    be = Backend(); seed_root(be); seed_exercise(be, 'apu', 'Assisted pull-up', 'Back', 'assist')
+    for d, sets in ((12, [(40, 12), (30, 5), (30, 5)]), (8, [(40, 12), (30, 6), (30, 6)]), (4, [(40, 12), (30, 7), (30, 8)]), (1, [(40, 12), (30, 8), (30, 7)])):
+        seed_session(be, days_ago(d), {'apu_%d' % (i + 1): work_set('apu', i + 1, r, l, unit='assist') for i, (l, r) in enumerate(sets)}, template=None, split='Pull')
+    def helped(page):
+        page.click('#tab-progress'); page.wait_for_selector('#plist .prow', timeout=8000)
+        row = page.locator('#plist .prow').first
+        check('5 to 8 reps with the same help is up', row.locator('.p-ch').inner_text() == '+2 reps' and page.inner_text('#p-say').lower() == '1 lift is up', (row.inner_text(), page.inner_text('#p-say')))
+        row.click(); page.wait_for_selector('.figs')
+        figs = page.inner_text('.figs').replace('\n', ' ')
+        check('the best is the set with the least help, with its own reps', '30 kg assist, best × 8' in figs, figs)
+    session_ok(pw, be, helped, 'assistance', width=390)
+
     # ---- P-04: German
     be = Backend(); seed(be)
     def german(page):

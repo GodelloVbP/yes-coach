@@ -3211,9 +3211,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return m ? Math.round((m[3] === undefined ? Number(m[1]) + m[2] / 60 : m[1] * 60 + Number(m[2]) + m[3] / 60) * 100) / 100 : parseNum(v);
   };
   const wIn = (v, u, ...keep) => {
-    if (v == null || !lbsOn() || !isMass(u)) return v;
-    const k = keep.find((x) => x != null && x !== '' && wN(x, u) === Math.round(Number(v) * 10) / 10);
-    return k != null ? Number(k) : Number(v) * LB;
+    if (v == null || !isMass(u)) return v;
+    const d = lbsOn() ? 10 : 100; // in kg too: 225 lb is 102.05828 kg, shows as 102.06, and is no other weight when it comes back
+    const k = keep.find((x) => x != null && x !== '' && wN(x, u) === Math.round(Number(v) * d) / d);
+    return k != null ? Number(k) : lbsOn() ? Number(v) * LB : v;
   };
   // a plan target ("60", "60-70", "light") on screen, and back: its numbers are kg; text stays as it is
   const kgText = (kg) => String(Math.round(kg * 1000) / 1000);
@@ -7207,8 +7208,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     ['reps', 'load', 'minutes', 'rir', 'km', 'elev'].forEach((f) => { const i = refs.flds[f]; v[f] = i ? fieldNum(f, i.value.trim() === '' && i.dataset.clr !== undefined ? i.dataset.clr : i.value) : null; });
     ['rir', 'km', 'elev'].forEach((f) => { if (!refs.flds[f]) delete v[f]; });
     if (refs.runX) v.where = whereNow(refs);
-    // the load as typed in lb goes back to kg; one that still shows the stored or suggested weight keeps its exact kg
-    if (v.load != null && lbsOn() && isMass(refs.unit)) { const st = storedSet(refs.key); v.load = wIn(v.load, refs.unit, st && st.load, prefill(refs.item, refs.n).load); }
+    // the load as typed goes back to kg; one that still shows the stored or suggested weight, or a weight of last time, keeps its exact kg
+    if (v.load != null && isMass(refs.unit)) { const st = storedSet(refs.key); const last = lastTime(refs.item); v.load = wIn(v.load, refs.unit, st && st.load, prefill(refs.item, refs.n).load, ...(last ? last.sets.map((x) => x.load) : [])); }
     return v;
   };
   // where a run happened: what was saved, else what was picked, else the same as last time, else the exercise's own default
@@ -8277,14 +8278,21 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (S.ptab !== 'All') item('', 'var(--ctl)', 'Other training', 0.35);
     item('rest', '', 'Rest day');
   };
+  // the workouts of the period and body part: the count above, the tile and the list are all this one list (two workouts on one day are two)
+  const workoutsShown = () => {
+    const from = rangeFrom();
+    const inG = (s) => S.ptab === 'All' || Object.values(s.sets || {}).some((st) => st && isDone(st) && countsAsWork(st) && groupOf((S.exercises[st.ex] || {}).group) === S.ptab);
+    return sessionsSorted().filter((s) => hasDone(s) && s.date >= from && inG(s));
+  };
   const fillTotals = (rows, lifts) => {
     const t = totals(rows.filter(inGroup), rangeFrom());
+    const n = workoutsShown().length;
     $('#p-days-sec').hidden = !t.sessions;
     const tiles = $('#p-tiles');
     tiles.replaceChildren();
-    tiles.hidden = !t.sessions;
-    [[t.sessions, 'Workouts'], [t.sets, 'Working sets'], [lifts.length, 'Lifts tracked']].forEach(([n, label]) => { const el = h('div', 'p-tile angled'); el.append(h('b', '', String(n)), h('span', '', label)); tiles.append(el); });
-    $('#take').textContent = t.sessions ? '' : rows.length ? 'No ' + (S.ptab === 'All' ? '' : S.ptab.toLowerCase() + ' ') + 'workouts in ' + rangeWord() + '. Pick a longer period.' : 'Nothing logged yet. Progress shows up after your first ticked set.';
+    tiles.hidden = !n;
+    [[n, 'Workouts'], [t.sets, 'Working sets'], [lifts.length, 'Lifts tracked']].forEach(([n, label]) => { const el = h('div', 'p-tile angled'); el.append(h('b', '', String(n)), h('span', '', label)); tiles.append(el); });
+    $('#take').textContent = n ? '' : rows.length ? 'No ' + (S.ptab === 'All' ? '' : S.ptab.toLowerCase() + ' ') + 'workouts in ' + rangeWord() + '. Pick a longer period.' : 'Nothing logged yet. Progress shows up after your first ticked set.';
     if (!t.sessions) return;
     drawDays(rows);
   };
@@ -8302,6 +8310,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const bestSeries = (exId, days) => {
     const e = S.exercises[exId] || {};
     const unit = e.unit || 'kg';
+    const at = (st) => wN(st.load, unit); // the numbers in the unit on screen (lb or kg), so charts, records and trends read in it; the labels say the same
     return (days || mergedDays()).map((s) => {
       const sets = workSets(s, exId).filter((st) => st.reps != null);
       if (!sets.length) return null;
@@ -8312,16 +8321,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       else {
         const loaded = sets.filter((st) => st.load != null);
         if (!loaded.length) return null;
-        heavy = loaded.reduce((a, c) => (c.load > a.load || (c.load === a.load && c.reps > a.reps) ? c : a));
-        if (unit === 'assist') best = loaded.reduce((a, c) => (c.load < a.load || (c.load === a.load && c.reps > a.reps) ? c : a));
+        if (unit === 'assist') best = loaded.reduce((a, c) => (at(c) < at(a) || (at(c) === at(a) && c.reps > a.reps) ? c : a)); // the most help is not the heaviest set
         else {
-          loaded.forEach((st) => { const v = st.load > 0 ? epley(st.load, Math.min(st.reps, 15)) : null; if (v != null && (est == null || v > est)) { est = v; best = st; } });
+          heavy = loaded.reduce((a, c) => (at(c) > at(a) || (at(c) === at(a) && c.reps > a.reps) ? c : a));
+          loaded.forEach((st) => { const v = st.load > 0 ? epley(at(st), Math.min(st.reps, 15)) : null; if (v != null && (est == null || v > est)) { est = v; best = st; } });
           if (!best) return null;
         }
       }
-      // the numbers in the unit on screen (lb or kg), so charts, records and trends read in it; the labels say the same
-      const cv = (v) => (v == null || !lbsOn() || !isMass(unit) ? v : v / LB);
-      return { date: s.date, est: cv(est), load: cv(best.load), reps: best.reps, sets: sets.length, label: perfLabel(best, e), heavyLoad: heavy ? cv(heavy.load) : null, heavyReps: heavy ? heavy.reps : null, heavyLabel: heavy ? perfLabel(heavy, e) : null };
+      return { date: s.date, est, load: at(best), reps: best.reps, sets: sets.length, label: perfLabel(best, e), heavyLoad: heavy ? at(heavy) : null, heavyReps: heavy ? heavy.reps : null, heavyLabel: heavy ? perfLabel(heavy, e) : null };
     }).filter(Boolean);
   };
   // how each measure is judged: the number that counts, which way is better, and how a change is written
@@ -8697,9 +8704,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     paintSay(log.length < 2 ? bodyShow(log[0].kg) + ' ' + KG() : Math.abs(d) < 0.1 ? 'Your weight is the same' : T(d < 0 ? '{0} lighter in {1}' : '{0} heavier in {1}').replace('{0}', by).replace('{1}', T(rangeWord())));
   };
   const paintWorkouts = () => {
-    const from = rangeFrom();
-    const inG = (s) => S.ptab === 'All' || Object.values(s.sets || {}).some((st) => st && isDone(st) && countsAsWork(st) && groupOf((S.exercises[st.ex] || {}).group) === S.ptab);
-    const list = sessionsSorted().filter((s) => hasDone(s) && s.date >= from && inG(s));
+    const list = workoutsShown();
     paintSay(list.length ? T(list.length === 1 ? '1 workout in {1}' : '{0} workouts in {1}').replace('{0}', String(list.length)).replace('{1}', T(rangeWord())) : 'Your workouts');
     const n = 10 + wkMore;
     PW.wk.replaceChildren(...list.slice(0, n).map((s) => {
@@ -8719,7 +8724,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     else {
       const figs = h('div', 'figs');
       const fig = (big, label) => { const d = h('div'); d.append(h('b', '', big), h('small', '', label)); figs.append(d); };
-      const best = bestOf(r.series, r.unit === 'bw' || r.unit === 'assist' ? perfOf(r.unit) : { val: (p) => p.heavyLoad + (p.heavyReps || 0) / 1000, lower: false });
+      const best = bestOf(r.series, r.unit === 'bw' ? perfOf(r.unit) : r.unit === 'assist' ? { val: (p) => p.load - (p.reps || 0) / 1000, lower: true } : { val: (p) => p.heavyLoad + (p.heavyReps || 0) / 1000, lower: false });
       if (r.unit === 'bw') fig(num(best.reps), 'reps, best');
       else {
         const v = r.unit === 'assist' ? best.load : best.heavyLoad;
@@ -12707,11 +12712,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
 
   // ------------------------------------------------------------------ records and estimated 1RM
   const epley = (load, reps) => Math.round(load * (1 + reps / 30) * 10) / 10;
-  const priorSets = (ex) => Object.values(S.sessions).filter((s) => !(S.active && s.date >= S.active.date)).flatMap((s) => workSets(s, ex));
+  // Records compare the weights as shown: 225 lb is 102.05828 kg and shows as 102.06, so lifting 102.06 after it is no record of 0 kg more.
+  const asShown = (e, st) => Object.assign({}, st, { load: wN(st.load, e.unit) });
+  const priorSets = (ex) => Object.values(S.sessions).filter((s) => !(S.active && s.date >= S.active.date)).flatMap((s) => workSets(s, ex).map((st) => Object.assign(asShown(S.exercises[ex] || {}, st), { date: s.date })));
   const isPR = (ex, st) => {
     if (!st || !countsAsWork(st)) return false;
     const e = S.exercises[ex] || {};
     const prev = priorSets(ex);
+    st = asShown(e, st);
     if (!prev.length) return false;
     if (e.unit === 'bw') return st.reps != null && st.reps > Math.max(...prev.map((p) => p.reps || 0));
     if (e.unit === 'assist') { const ls = prev.map((p) => p.load).filter((v) => v != null); return st.load != null && ls.length > 0 && st.load < Math.min(...ls); }
@@ -12731,15 +12739,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // tied to the size of the step, so a small one is called small.
   const prInfo = (ex, st) => {
     const e = S.exercises[ex] || {};
-    const prev = [];
-    Object.values(S.sessions).forEach((x) => {
-      if (S.active && x.date >= S.active.date) return;
-      workSets(x, ex).forEach((p) => prev.push({ date: x.date, load: p.load, reps: p.reps }));
-    });
+    const prev = priorSets(ex);
     if (!prev.length) return null;
+    st = asShown(e, st);
     const best = (key, low) => prev.filter((p) => p[key] != null).reduce((a, p) => (!a || (low ? p[key] < a[key] : p[key] > a[key]) ? p : a), null);
     const uw = e.unit === 'assist' ? KG() : unitWord(e) || KG();
-    const w = (v) => wS(v, e.unit); // a weight in the unit on screen (pin as it is)
+    const w = (v) => num(Math.round(v * 100) / 100); // the weights here are as shown
     let beat = '';
     if (e.unit === 'bw') {
       const b = best('reps');
