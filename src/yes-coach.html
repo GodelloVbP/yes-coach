@@ -9942,7 +9942,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const name = $('#fd-own-name').value.trim().slice(0, 60);
     const u = $('#fd-unit').value === 'ml' ? 'ml' : 'g';
     const v = { kcal: fnum($('#fd-kcal').value), p: fnum($('#fd-p').value), c: fnum($('#fd-c').value), f: fnum($('#fd-f').value) };
-    const slug = FD.customRef || ownSlug(name);
+    let slug = FD.customRef || ownSlug(name);
     const fail = (text, sel) => { msg.textContent = text; if (sel) $(sel).focus(); };
     if (!name || !slug) { fail('Give it a name with letters or numbers.', '#fd-own-name'); return; }
     ['p', 'c', 'f'].forEach((k) => { if (v[k] == null) v[k] = 0; }); // an empty protein, carbs or fat is 0 (the field says so)
@@ -9958,7 +9958,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (Number.isNaN(v.kcal) || (v.kcal != null && v.kcal > 900)) { fail('Enter calories per 100 ' + u + ' as a number up to 900.', '#fd-kcal'); return; }
     if (v.kcal == null) { if (showCal()) { fail('Fill in the calories (kcal) per 100 ' + u + '.', '#fd-kcal'); return; } v.kcal = Math.round(4 * v.p + 4 * v.c + 9 * v.f); } // hidden calories: worked out from the macros
     msg.textContent = '';
-    const id = 'own-' + slug;
+    // a new food under a name you already have replaces that one; a name that only starts the same gets a number behind its id
+    // (a food Claude saved can have an id that is cut shorter than its key, so the id comes from the food itself)
+    const mine = Object.entries(S.myfoods || {}).filter(([, d]) => d && ownOk(d, String(d.food).slice(4)));
+    const have = FD.customRef ? mine.find(([x]) => x === 'own-' + FD.customRef) || mine.find(([, d]) => d.food === 'own:' + FD.customRef) : mine.find(([, d]) => foldW(d.name) === foldW(name));
+    if (have) slug = String(have[1].food).slice(4);
+    else if (!FD.customRef) for (let k = 2; ownFoodDoc(slug) || (S.myfoods['own-' + slug] && !S.myfoods['own-' + slug].gone); k += 1) slug = ownSlug(name) + '-' + k;
+    const id = have ? have[0] : 'own-' + slug;
     const old = S.myfoods[id] && !S.myfoods[id].gone ? S.myfoods[id] : null;
     if (!old && Object.values(S.myfoods || {}).filter((x) => x && !x.gone).length >= 500) { fail('The list of your foods is full. Delete one first.'); return; }
     const doc = Object.assign({ aka: {}, n: 0, last: 0, portions: {} }, old || {}, { food: 'own:' + slug, name, own: { kcal: v.kcal, p: v.p, c: v.c, f: v.f, u } });

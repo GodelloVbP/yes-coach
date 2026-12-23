@@ -226,6 +226,29 @@ with browse() as pw:
         check('the shortcut fills in the name', page.input_value('#fd-own-name') == 'grandmas soup')
     session_ok(pw, be, s3, 'own food', width=390)
 
+    # ---- 3b. long names that start the same are two foods; the same name again is the same food
+    be = Backend(); seed(be)
+    seed_doc(be, 'yc/myfoods/own-albert-heijn-terra-plantaardige-drink', {'food': 'own:albert-heijn-terra-plantaardige-drink-have', 'name': 'Albert Heijn Terra plantaardige drink haver', 'aka': {}, 'n': 0, 'last': 0, 'portions': {}, 'own': {'kcal': 45, 'p': 1, 'c': 6, 'f': 1.5, 'u': 'g'}})
+    def long_names(page):
+        MILK, YOG, OAT = 'Albert Heijn Biologische volle melk', 'Albert Heijn Biologische volle yoghurt', 'Albert Heijn Terra plantaardige drink haver'
+        def make(name, kcal):
+            food_page(page, 'mine'); page.click('#fd-own-new'); page.fill('#fd-own-name', name); page.fill('#fd-kcal', str(kcal)); page.click('#fd-add')
+            until(lambda: page.is_visible('#fd-g')); said = page.text_content('#fd-card-title'); page.click('#fd-cancel'); page.wait_for_timeout(300)
+            return said
+        foods = lambda: {d['path'].split('/')[-1]: (d['data']['name'], d['data']['food'], d['data']['own']['kcal']) for d in docs_under(be, 'yc/myfoods/') if d['data'].get('own') and d['data']['name'] != OAT}
+        A, B = 'own-albert-heijn-biologische-volle', 'own-albert-heijn-biologische-volle-2'
+        make(MILK, 64); said = make(YOG, 58)
+        both = {A: (MILK, 'own:' + A[4:], 64), B: (YOG, 'own:' + B[4:], 58)}
+        check('both foods are kept, and it says saved', until(lambda: foods() == both) and 'Saved' in said, (said, foods()))
+        said = make('albert heijn biologische volle yoghurt', 60)
+        check('the same name again changes that food', until(lambda: foods() == dict(both, **{B: ('albert heijn biologische volle yoghurt', 'own:' + B[4:], 60)})) and 'Updated' in said, (said, foods()))
+        # saved by Claude, whose id is cut shorter than its key: still one food
+        make(OAT, 47); got = lambda: [(d['path'].split('/')[-1], d['data']['food'], d['data']['own']['kcal']) for d in docs_under(be, 'yc/myfoods/') if d['data'].get('name') == OAT]
+        check('a food Claude saved under a long name is changed, not doubled', until(lambda: got() == [('own-albert-heijn-terra-plantaardige-drink', 'own:albert-heijn-terra-plantaardige-drink-have', 47)]), got())
+        food_page(page, 'mine')
+        check('both are in the list', 'volle melk' in page.inner_text('#fd-own-list').lower() and 'volle yoghurt' in page.inner_text('#fd-own-list').lower(), page.inner_text('#fd-own-list'))
+    session_ok(pw, be, long_names, 'long names', width=390)
+
     # ---- 3a. a food Claude looked up shows where its numbers came from
     be = Backend(); seed(be)
     seed_doc(be, 'yc/myfoods/own-skyr', {'food': 'own:skyr', 'name': 'Skyr vanille', 'aka': {}, 'n': 0, 'last': 0, 'portions': {}, 'own': {'kcal': 63, 'p': 11, 'c': 4, 'f': 0.2, 'u': 'g'}, 'source': 'https://www.example.nl/producten/skyr'})
