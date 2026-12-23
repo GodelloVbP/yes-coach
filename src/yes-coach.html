@@ -6262,9 +6262,22 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   phoneMQ.addEventListener('change', () => { if (R && S.active) paintFocus(); });
 
-  const itemsSig = () => sessionItems().map((i) => i.ex + ':' + rowCount(i)).join('|') + '|' + showRir();
+  // everything the cards are built from: a change of the plan while the workout is open (reps, weight, rest, note, superset) shows at once
+  const itemsSig = () => JSON.stringify([sessionItems().map((i) => [i, rowCount(i)]), showRir()]);
+  // an exercise that is taken out of the plan while numbers are typed in it stays in this workout, as one with ticked sets does
+  const keepTyped = () => {
+    if (R.sid !== SID() || R.tpl !== S.active.tpl) return;
+    const now = sessionItems().map((i) => i.ex);
+    const ds = draftsFor(R.sid);
+    Object.values(R.items).forEach(({ item }) => {
+      if (!item.planned || now.includes(item.ex) || ((ownDoc() || {}).skipped || {})[item.ex] || !draftRows(ds, item.ex).some(([k]) => hasValues(ds[k]) && !isGen(ds[k]))) return;
+      queueWrite(R.sid, { added: { [item.ex]: true } });
+      const doc = localDoc(R.sid);
+      doc.added = Object.assign({}, doc.added || {}, { [item.ex]: true });
+    });
+  };
 
-  // A rebuild of the exercise cards keeps what was open (How to do it, Plates) and the field the cursor was in. + Set and − do not rebuild
+  // A rebuild of the exercise cards keeps what was open (How to do it, Plates) and the field the cursor was in, with what is typed in it. + Set and − do not rebuild
   // at all: they add or remove one row.
   const renderItems = () => {
     closeMenus();
@@ -6278,7 +6291,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (pb && pb.getAttribute('aria-expanded') === 'true') kept.plates.push(ex);
     });
     const a = document.activeElement;
-    if (a && a.id && R.body.contains(a) && /^f-/.test(a.id)) kept.focus = { id: a.id, from: a.selectionStart, to: a.selectionEnd };
+    if (a && a.id && R.body.contains(a) && /^(f|note|stick)-/.test(a.id)) kept.focus = { id: a.id, text: a.value, from: a.selectionStart, to: a.selectionEnd };
     const items = sessionItems();
     R.sig = itemsSig();
     // the page keeps its place: while the cards are rebuilt the list holds its height, so the browser does not clamp the scroll to a shorter page
@@ -6295,7 +6308,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     kept.plates.forEach((ex) => { const it = R.items[ex]; const pb = it && it.el.querySelector('.ex-plates'); if (pb) pb.click(); });
     if (kept.focus) {
       const el = document.getElementById(kept.focus.id);
-      if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(kept.focus.from, kept.focus.to); } catch (e) { /* number fields have no selection */ } }
+      const nb = /^note-/.test(kept.focus.id) && noteBoxes[kept.focus.id.slice(5)];
+      if (nb) { nb.open = true; syncNoteOpen(nb.key); }
+      if (el) { el.focus({ preventScroll: true }); if (kept.focus.text && el.value !== kept.focus.text) { el.value = kept.focus.text; if (el.tagName === 'TEXTAREA') growBox(el); else setWidth(el); } try { el.setSelectionRange(kept.focus.from, kept.focus.to); } catch (e) { /* number fields have no selection */ } }
     }
   };
 
@@ -7681,7 +7696,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     try { paintSessionNow(); } finally { lastCache = null; }
   };
   const paintSessionNow = () => {
-    if (itemsSig() !== R.sig) renderItems();
+    if (itemsSig() !== R.sig) { keepTyped(); renderItems(); }
     const q = Q[SID()];
     let done = 0;
     let total = 0;
