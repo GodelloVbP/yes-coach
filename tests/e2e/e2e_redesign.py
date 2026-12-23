@@ -101,7 +101,10 @@ if __name__ == '__main__' and LOOK2:
         page.evaluate("() => { window.__late = 700; const b = document.querySelector('#pc-add'); b.click(); b.click(); }"); page.wait_for_timeout(1700)
         check('two taps on a slow line add it once', n() == was + 1, (was, n())); page.evaluate('window.__late = 0')
         page.click('#toast-undo'); check('Undo takes it out', until(lambda: n() == was), (was, n()))
+        on = "(() => { const a = document.activeElement; return a === document.body ? 'nothing' : a.id || a.className; })()"
+        check('Undo leaves the keyboard on the page, not on nothing', until(lambda: page.evaluate(on) != 'nothing'), page.evaluate(on))
         muscles = page.locator('.pc-mus .mbar').count(); check('every muscle has a bar, with its number for a screen reader', muscles >= 8 and ' to ' in page.locator('.pc-mus .mbar b').first.text_content())
+        page.click('#nav-back'); check('going back too', until(lambda: page.evaluate(on) != 'nothing'), page.evaluate(on))
     session_ok(pw, be, checked, 'plan check', width=390, init=LATE)
 
     # ---- workouts but no training days: Train still has the next one, and says where to choose days

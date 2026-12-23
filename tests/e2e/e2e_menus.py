@@ -189,7 +189,7 @@ if __name__ == '__main__' and not OLD_MENUS:
         page.click('#tab-settings'); page.wait_for_selector('#look .set-tog', state='visible'); page.locator('#look .set-tog').click(); page.wait_for_selector('#look-note', state='visible')
     def trial(page):
         new_menu(page, "'try'"); fresh(page); check('try: a device that chose nothing has the old menus and look', page.evaluate(IS) == [False, False] and page.evaluate(TABS) == 6, page.evaluate(IS))
-        page.click('#tab-settings'); page.click('#more-news'); page.wait_for_selector('#v-news', state='visible'); news = page.evaluate("document.querySelector('#v-news').textContent"); check("What's new does not mention the new ones", 'ChatGPT or Claude' in news and 'A new look' not in news and 'simpler menus' not in news)
+        page.click('#tab-settings'); page.click('#more-news'); page.wait_for_selector('#v-news', state='visible'); news = page.evaluate("document.querySelector('#v-news').textContent"); check("What's new does not mention the new ones", 'ChatGPT or Claude' in news and 'has a new design' not in news and 'simpler menus' not in news)
         check('no button for it either', page.is_hidden('#try-new')); appearance(page); check('and there is no choice to see', page.is_hidden('#menu-pick') and page.is_hidden('#look2-pick'))
         for _ in range(4): page.click('#look-note')
         page.wait_for_timeout(1300); page.click('#look-note'); page.wait_for_timeout(500); check('four taps and a late one do nothing', page.evaluate(IS) == [False, False] and page.evaluate("localStorage.getItem('yc-menu')") is None)

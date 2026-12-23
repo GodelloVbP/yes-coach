@@ -1007,7 +1007,7 @@ a.skew { text-decoration: none; }
 .hm-phone::before, .hm-phone::after { content: ""; position: absolute; width: 3px; border-radius: 2px; background: #3c4157; } /* side buttons */
 .hm-phone::before { right: -4px; top: 24%; height: 11%; }
 .hm-phone::after { left: -4px; top: 19%; height: 7%; box-shadow: 0 calc(7% + 2.75rem) 0 #3c4157; }
-.hm-phone img { display: block; width: 100%; height: auto; border-radius: 37px; background: var(--faint); }
+.hm-phone img { display: block; width: 100%; height: auto; border-radius: 37px; }
 .hm-phone img { padding-top: 9.5%; background: var(--sb-img) top / 100% auto no-repeat, var(--sb-bg); } /* a status bar with the time, the camera and the battery above the screenshot */
 .hm-stage .hm-phone { position: absolute; width: 56%; }
 .hm-front { left: 8%; top: 0; z-index: 2; transform: rotate(-4deg); }
@@ -1019,7 +1019,6 @@ a.skew { text-decoration: none; }
 .hm-fp { font-size: var(--t2); font-weight: 700; color: var(--ink-soft); }
 .hm-f1 { left: 0; bottom: 18%; border-left: 4px solid var(--pop); }
 .hm-f2 { right: 0; top: 4%; border-left: 4px solid var(--good); }
-.hm-ic { width: 1.375rem; height: 1.375rem; flex: none; fill: none; stroke: var(--hm-coral); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .hm-shots { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 1.25rem; }
 .hm-feat { position: relative; display: grid; grid-template-columns: 1fr; gap: 1.75rem; align-items: center; padding: 2rem 1.25rem 0; overflow: hidden; background: var(--blk-a); border-radius: var(--hm-r); }
 .hm-feat:nth-child(2) { background: var(--blk-b); }
@@ -1344,7 +1343,6 @@ body.fin-open { overflow: hidden; }
 .fd-bub.plain { color: var(--ink); background: var(--faint); }
 .fd-bub.mine { color: var(--ink); background: var(--faint); border: 1px solid var(--ctl); }
 .fd-mini { font-size: var(--t1); color: var(--ink-soft); font-weight: 500; font-variant-numeric: tabular-nums; }
-.fd-tag { display: inline-block; font-family: var(--f-head); font-weight: 700; letter-spacing: 0.06em; font-size: 0.75rem; padding: 0 0.375rem; margin-right: 0.375rem; border: 1px solid var(--ctl); color: var(--ink); text-transform: uppercase; }
 .fd-credit { padding: 0.375rem 0.75rem; font-size: var(--t1); color: var(--ink-soft); }
 .fd-credit.fd-src { margin: 0.375rem 0 0; padding: 0; line-height: 1.35; }
 .fd-amount { display: flex; flex-direction: column; gap: 0.5rem; }
@@ -1405,7 +1403,7 @@ body.fin-open { overflow: hidden; }
 .fd-sug ul { margin: 0.375rem 0 0; padding-left: 1.1rem; color: var(--ink-soft); font-size: var(--t2); font-weight: 500; display: flex; flex-direction: column; gap: 0.125rem; }
 .privacy { padding: 0.75rem; background: var(--faint); border-left: 4px solid var(--ink); font-weight: 500; }
 /* native selects look the same everywhere: flat underline, our own chevron */
-.ed-f select, .cal-panel select, .sel { -webkit-appearance: none; appearance: none; border-radius: 0; background-color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%236f79bf' stroke-width='2.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 4px center; padding-right: 26px; }
+.ed-f select, .cal-panel select, .sel { -webkit-appearance: none; appearance: none; border-radius: 0; text-overflow: ellipsis; background-color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%236f79bf' stroke-width='2.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 4px center; padding-right: 26px; }
 /* Plan: the week's day settings, and room between the blocks */
 .pw-inweek { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
 .pw-inweek .pw-days { padding-inline: 0.375rem; }
@@ -1443,11 +1441,9 @@ body.fin-open { overflow: hidden; }
 .enter { animation: enter 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .sb-menu, .kmenu, .toast, .pk, .cal-panel, .sb-datebox, .ex-rm, .ex-ms, .wk-act, .swap, .resume, .imp-out { animation: drop 0.18s ease-out; }
 .restbar { animation: rise 0.2s ease-out; }
-.tab, .icon, .arrow, .link, .textbtn, .sb-back, .sb-more, .sb-date, .resume-btn, .set-n { transition: transform 0.18s cubic-bezier(0.3, 1.7, 0.5, 1), background-color 0.15s, color 0.15s, border-color 0.15s; }
+.tab, .icon, .link, .textbtn, .sb-back, .sb-date, .resume-btn, .set-n { transition: transform 0.18s cubic-bezier(0.3, 1.7, 0.5, 1), background-color 0.15s, color 0.15s, border-color 0.15s; }
 .tab:active, .icon:not(:disabled):active, .arrow:active, .link:active, .textbtn:active, .sb-back:active, .sb-more:active, .sb-date:active, .resume-btn:active, .set-n:active { transform: scale(0.92); transition-duration: 0.06s; }
-.skew, .pill, .pk-chip, .pk-go { transition: transform 0.2s cubic-bezier(0.3, 1.7, 0.5, 1), background-color 0.15s, color 0.15s, border-color 0.15s; }
-.skew:not([disabled]):active, .pill:active, .pk-chip:active, .pk-go:not([disabled]):active { transform: skewX(-14deg) scale(0.93); transition-duration: 0.06s; }
-.swaprow, .prow, .kmenu button, .sb-menu button, .set-tick { transition: background-color 0.15s, transform 0.2s cubic-bezier(0.3, 1.7, 0.5, 1); }
+.set-tick { transition: background-color 0.15s, transform 0.2s cubic-bezier(0.3, 1.7, 0.5, 1); }
 .swaprow:active, .prow:active, .kmenu button:active, .sb-menu button:active { background: var(--faint); }
 .set-tick.pop > span { animation: tick-pop 0.32s ease-out; }
 /* a new personal record hits: the PR tag slams down, the row takes the blow; on the finish screen the records slide in one after another */
@@ -1565,8 +1561,7 @@ html[data-theme="dark"] { --sh: #05070f; }
 :root[data-theme="dark"].look2 { --blk-b: #1f2149; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]).look2 { --blk-b: #1f2149; } }
 
-/* the top bar: a hairline and a soft shadow; on Train it carries the whole logo, so the page does not repeat it */
-.look2 .appbar { box-shadow: 0 4px 16px rgba(16, 20, 43, 0.07); }
+/* the top bar: on Train it carries the whole logo, so the page does not repeat it */
 .look2 .ab-logo { display: none; width: auto; height: 34px; overflow: visible; }
 .look2 .appbar.at-train .mark, .look2 .appbar.at-train .menu-cur { display: none; }
 .look2 .appbar.at-train .ab-logo { display: block; }
@@ -1843,7 +1838,7 @@ html.big-text.look2 .pw-days:not(.pw-nums) { grid-template-columns: repeat(4, mi
 
 /* ---- More, and the pages under it */
 .look2 .more-list { gap: 0; }
-.look2 .more-list .more-row { gap: 0.75rem; padding: 0.5rem 0; background: none; font-family: inherit; font-size: inherit; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.look2 .more-list .more-row { gap: 0.875rem; padding: 0.5rem 0; background: none; font-family: inherit; font-size: inherit; font-weight: 600; letter-spacing: 0; text-transform: none; }
 .look2 .more-list .more-row .more-ico { color: var(--ink-soft); }
 .look2 .more-list .more-grp { margin: 1.625rem 0 0.25rem; }
 .look2 .more-val { font-size: 1rem; }
@@ -2453,7 +2448,6 @@ html.big-text.look2 .fd-row > .fd-items, html.big-text.look2 .fd-row > .fd-row-c
 .look2 .fd-askcal { border: 0; border-radius: 0; background: var(--blk-b); }
 
 /* More: an icon in front of every row */
-.look2 .more-list .more-row { gap: 0.875rem; }
 .look2 .more-ico { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 html.big-text.look2 .more-list .more-row { grid-template-columns: auto auto auto minmax(0, 1fr); }
 html.big-text.look2 .more-list .more-ico { grid-area: 1 / 1; }
@@ -4172,14 +4166,15 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     (replyLine() + ' Keep it short.').trim(),
   ].join('\n');
   // "Send to Claude" for a finished day, from the Today card or the day in the week: it stays there after the question was dismissed
-  const claudeDayButton = (day, id) => {
-    const b = btn('skew small', aiSay('Send to Claude'));
+  const besideCls = (host) => (L2 && host.querySelector('.skew:not(.small)') ? 'skew' : 'skew small'); // as big as the buttons it is put beside
+  const claudeDayButton = (day, id, cls) => {
+    const b = btn(cls, aiSay('Send to Claude'));
     if (id) b.id = id;
     b.addEventListener('click', () => openInAI(reviewPrompt(day)));
     return b;
   };
   const addClaudeButton = (host, day, id, hostOk) => {
-    const add = () => { if (!CONN.apps.length || !hostOk() || host.querySelector('.cl-day')) return; const b = claudeDayButton(day, id); b.classList.add('cl-day'); const at = host.querySelector('#btn-look'); if (at) at.after(b); else host.append(b); };
+    const add = () => { if (!CONN.apps.length || !hostOk() || host.querySelector('.cl-day')) return; const b = claudeDayButton(day, id, besideCls(host)); b.classList.add('cl-day'); const at = host.querySelector('#btn-look'); if (at) at.after(b); else host.append(b); };
     add();
     connInfo().then(add).catch(() => {});
   };
@@ -7554,12 +7549,15 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const ex = S.exercises[refs.item.ex] || {};
     const on = state === 'done' || state === 'corrected';
     let what;
-    if (refs.unit === 'min') what = (v.km ? v.km + ' km, ' : '') + (v.minutes ? v.minutes + ' min' : 'minutes empty');
-    else what = (v.reps ? v.reps + ' reps' : 'reps empty') + (refs.flds.load && v.load ? ' at ' + v.load + ' ' + unitWord(ex) : '');
-    return (ex.name || refs.item.ex) + ', set ' + refs.n + ', ' + (on ? 'done' : 'not done') + ', ' + (state === 'suggested' ? 'suggested ' : '') + what + (err ? ', not saved' : pending ? ', saving' : '');
+    if (refs.unit === 'min') what = (v.km ? v.km + ' km, ' : '') + (v.minutes ? v.minutes + ' min' : T('minutes empty'));
+    else {
+      const load = refs.flds.load && v.load ? v.load + ' ' + T(unitWord(ex)) : '';
+      what = v.reps ? T(load ? '{0} reps at {1}' : '{0} reps').replace('{0}', v.reps).replace('{1}', load) : T('reps empty') + (load ? ', ' + load : '');
+    }
+    return [ex.name || refs.item.ex, T('Set {0}').replace('{0}', refs.n), T(on ? 'done' : 'not done'), (state === 'suggested' ? T('suggested') + ': ' : '') + what, err ? T('not saved') : pending ? T('saving') : ''].filter(Boolean).join(', ');
   };
   // the big button says "Set 1 done": its spoken name starts with those words
-  const nameTick = (refs) => refs.tick.setAttribute('aria-label', L2 && refs.row.classList.contains('now') && focusOn() ? T('Set ' + refs.n + ' done') + ': ' + T(refs.lab) : refs.lab);
+  const nameTick = (refs) => refs.tick.setAttribute('aria-label', L2 && refs.row.classList.contains('now') && focusOn() ? T('Set ' + refs.n + ' done') + ': ' + refs.lab : refs.lab);
   // the small dot on a done tick while its write is on the way (red when it failed)
   const paintPending = (refs, q, on) => {
     const pending = on && !!q && (q.keys.has(refs.key) || q.inflight.has(refs.key));
@@ -8146,7 +8144,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const RANGES = [[30, '1M', 'the past month'], [91, '3M', 'the past 3 months'], [182, '6M', 'the past 6 months'], [365, '12M', 'the past 12 months'], [0, 'All', 'all your history']];
   const rangeFrom = () => (S.range ? addDays(today(), -S.range) : '');
   const rangeWord = () => RANGES.find((r) => r[0] === S.range)[2];
-  const rangeBtns = RANGES.map(([days, label, word]) => {
+  const rangeBtns = RANGES.map(([days, label]) => {
     const b = plainBtn('seg-b', label, label + ', ' + RANGE_NAME[label]);
     b.setAttribute('role', 'radio');
     b.addEventListener('click', () => { S.range = days; local.set('yc-prog-range', days); renderProgress(); enter($('#p-grid')); });
@@ -10101,12 +10099,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   let FDB = null;
   let fdbLoad = null;
   const FD = { pick: null, t: 0, rough: false };
-  const foldW = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[œŒ]/g, 'oe').replace(/[æÆ]/g, 'ae').toLowerCase();
-  const singular = (w) => (w.length > 4 && /(oes|ches|shes|sses|xes)$/.test(w) ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w);
-  const wordsOf = (t) => foldW(t).split(/[^a-z0-9]+/).filter(Boolean).map(singular);
-  // what counts as a drink, counted in millilitres (the same words as the connector)
-  const DRINK_RE = /^(melk|milk|karnemelk|drank|drink|juice|sap|smoothie|shake|koffie|coffee|thee|tea)\b/; // the first word of the name: "Melk volle" is a drink, "Tarwebrood wit melk" is bread
-  const NOT_DRINK_RE = /poeder|powder|gecondenseerd|condensed|ijs|ice cream|pudding|vla|cake|koek|bar\b|reep/;
+  // the search is shared with the connector (foodsearch.js): every word you type must start a word of the name, plain foods first,
+  // loose words find the usual food, and amounts said with the food ("half a bag of crisps", "200g kipfilet") are read.
+  const FS = window.YC_FOODSEARCH;
+  const foldW = (t) => FS.fold(t);
+  const wordsOf = (t) => FS.wordsOf(t);
   // the Dutch foods' names in German, French, Spanish or Italian (tools/food_i18n): shown and searched in that language; without the file the Dutch and English names stay
   const FOOD_NAME_LANGS = ['de', 'fr', 'es', 'it'];
   const foodNamesFile = () => { const l = (document.documentElement.lang || '').slice(0, 2); return FOOD_NAME_LANGS.includes(l) ? 'foods-names-' + l + '.json' : null; };
@@ -10131,8 +10128,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     });
     items.forEach(shortName);
     items.forEach((it) => {
-      const n = foldW(it.name + ' ' + (it.alt || ''));
-      it.drink = !/poeder|powder/.test(n) && (it.unit === 'ml' || it.type === 'Drinks' || it.type === 'Alcohol' || ((DRINK_RE.test(foldW(it.name)) || DRINK_RE.test(foldW(it.alt || ''))) && !NOT_DRINK_RE.test(n)));
+      it.drink = FS.isDrink(it);
       it.u = it.drink ? 'ml' : 'g';
     });
     FDB = { items, srcs, portie, byKey: new Map(items.map((it) => [it.src + ':' + it.ref, it])), l3: loc && loc.names ? loc.lang : null };
@@ -10173,17 +10169,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return (db && db.byKey.get(src + ':' + ref)) || null;
   };
   const foodCredit = () => (FDB && FDB.srcs.has('nevo') ? 'Based on data from NEVO online version 2025/9.0, RIVM, Bilthoven' + (FDB.srcs.has('usda') ? ' and other data sources (USDA FoodData Central).' : '.') : 'Food data: USDA FoodData Central.');
-  // the search is shared with the connector (foodsearch.js): every word you type must start a word of the name, plain foods first,
-  // loose words find the usual food, and amounts said with the food ("half a bag of crisps", "200g kipfilet") are read.
-  const FS = window.YC_FOODSEARCH;
-  const STOP = ['met', 'zonder', 'with', 'without', 'and', 'en', 'of', 'de', 'het', 'een', 'a', 'an', 'the', 'in', 'van', 'from', 'on',
-    'mit', 'ohne', 'und', 'der', 'die', 'das', 'ein', 'eine', 'avec', 'sans', 'et', 'du', 'des', 'la', 'le', 'les', 'un', 'une', 'au', 'aux', 'con', 'sin', 'y', 'el', 'los', 'las', 'una', 'del', 'senza', 'e', 'di', 'della', 'il', 'lo'];
   // the name to show: the English one when the words were found there
   const labelFor = (it, text) => {
     if (it.loc) return { label: it.loc, full: it.loc }; // a Dutch food with a name in the person's language: always that name
     // a loose word looks for the food it stands for ("cheese" finds "kaas goudse"): the name shows in the language the words were found in
     const al = FS.aliasFor(text);
-    const said = (al ? al.to.concat(al.more ? [text] : []) : [text]).map((x) => wordsOf(x).filter((t) => !STOP.includes(t)));
+    const said = (al ? al.to.concat(al.more ? [text] : []) : [text]).map((x) => wordsOf(x).filter((t) => !FS.stop.includes(t)));
     const fits = (ws, toks) => toks.length > 0 && toks.every((t) => ws.some((w) => w.startsWith(t) || (w.length > t.length && w.endsWith(t))));
     const inMain = said.some((toks) => fits(it.w, toks)) || !said.some((toks) => fits(it.w2, toks));
     return inMain ? { label: it.disp, full: it.name } : { label: it.dispAlt, full: it.alt };
@@ -10411,18 +10402,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     $('#fd-f').value = num(Math.round((it.f || 0) * k * 10) / 10);
     paintResult();
   };
-  // typical small, medium and large portions in grams by kind of food, for when you do not know the weight (rough Dutch portions)
-  // Checked against Portie-online: meat portion 100 g, fish 125 g, meat substitute 90 g, a serving spoon of vegetables 55 g,
-  // of potatoes 70 g, of rice or beans 60 g, a bowl of yoghurt 150 g, a soup bowl 250 g, a handful of nuts 25 g, a biscuit or cake 20 g.
-  // Spoon-based sizes are 2, 3 and 4 spoons (vegetables, potatoes) or 3, 4 and 5 (rice, pasta, beans). Meals have no RIVM portion: an estimate.
-  const PORTIONS = {
-    Meals: [200, 350, 500], Restaurant: [200, 350, 500], 'Fast food': [150, 250, 400], Soups: [200, 250, 350],
-    Meat: [75, 100, 150], Fish: [75, 125, 175], 'Plant-based': [60, 90, 150], 'Cold cuts': [15, 30, 60],
-    Vegetables: [110, 165, 220], Potatoes: [140, 210, 280], Legumes: [180, 240, 300], Fruit: [75, 125, 200],
-    Bread: [35, 70, 105], Bakery: [20, 40, 80], Pastry: [20, 40, 80], Cereals: [30, 40, 60],
-    Dairy: [100, 150, 250], Cheese: [20, 40, 60], Eggs: [50, 100, 150], 'Nuts and seeds': [15, 25, 50],
-    Snacks: [25, 40, 100], Sweets: [15, 30, 60], 'Fats and oils': [5, 10, 20], Spreads: [10, 20, 40], Sauces: [15, 25, 50], Supplements: [15, 30, 60],
-  };
+  // typical small, medium and large portions in grams by kind of food, for when you do not know the weight
+  const PORTIONS = (FS && FS.sizes) || {};
   // things you count: one, two or three of them, each of a typical weight (first match wins)
   const PIECES = [
     [/knackebrod|knackebröd|crispbread|cracotte/, 'slice', 'slices', 10], [/beschuit|crispbake|rusk/, 'rusk', 'rusks', 10],
@@ -10480,26 +10461,6 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const full = size && ['piece', 'slice'].includes(word) ? size + ' ' + word : word;
     return lead + T(full);
   };
-  const measureScore = (m, it, g) => {
-    const t = m.toLowerCase();
-    if (/afval/.test(t) || (/^stuks/.test(t) && g < 20 && ['Vegetables', 'Potatoes'].includes(it.type))) return 2; // one green bean is not a portion
-    if (/^(hoeveelheid|voor 1 toastje|voor 1 beschuit|scheutje|snufje|mespunt)/.test(t)) return 0;
-    if (/^slok/.test(t)) return 1;
-    if (/^(theelepel|dessert\/paplepel|dessertlepel)/.test(t)) return 2;
-    if (/^(eetlepel|sauslepel)/.test(t)) return 3;
-    if (/^(opscheplepel|groentelepel|aardappellepel)/.test(t)) return ['Vegetables', 'Potatoes', 'Legumes'].includes(it.type) ? 7 : 4;
-    if (/^voor 1 snee\b/.test(t) && ['Spreads', 'Cheese', 'Cold cuts', 'Sweets', 'Fats and oils'].includes(it.type)) return 9;
-    if (/^voor/.test(t)) return 3;
-    if (/^stuks? (gemiddeld|middel|medium|\(m\)|gem)/.test(t) || /^stuks (medium|m) /.test(t)) return 12;
-    if (/^stuks$/.test(t) || /^stuks (enkel|kippen)/.test(t)) return 11;
-    if (/^glas$/.test(t)) return 10;
-    if (/^snee$/.test(t)) return 11;
-    if (/^(glas|beker\/mok|kopje|portie|schaaltje|soepbord|plakje)$/.test(t) || /^(glas|portie|plakje) /.test(t)) return 9;
-    if (/^(broodje\/bolletje)$/.test(t)) return 10;
-    if (/^stuks/.test(t)) return /klein|small|\(s\)|mini|kriel/.test(t) ? 6 : /groot|large|\(l\)|xl/.test(t) ? 5 : 8;
-    if (/^snee/.test(t)) return /zonder korst|dun/.test(t) ? 6 : 7;
-    return 5;
-  };
   const markChip = (row, b) => $$('.fd-chip', row).forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
   // the amounts a food comes in: RIVM's household measures, counted pieces, small/medium/large, or drink sizes; the start amount and its name
   const portionPlan = (it) => {
@@ -10516,7 +10477,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       // Only portions inside the sane band count; of those the best household measure wins and, between equals, the one nearest a typical serving.
       const band = saneBand(it, n);
       const near = (g) => (band ? Math.abs(Math.log(g / band.typ)) : 0);
-      const scored = rp.map((m, i) => [measureScore(m[0], it, m[1]), i, m]).filter(([, , m]) => m[1] > 0 && (!band || (m[1] >= band.lo && m[1] <= band.hi)));
+      const scored = rp.map((m, i) => [FS.measureScore(m[0], it.type, m[1]), i, m]).filter(([, , m]) => m[1] > 0 && (!band || (m[1] >= band.lo && m[1] <= band.hi)));
       const good = scored.filter((x) => x[0] > 2); // a pinch or a teaspoon is only the start amount when nothing else fits
       const ranked = (good.length ? good : scored).sort((a, b) => b[0] - a[0] || near(a[2][1]) - near(b[2][1]) || a[1] - b[1]).map((x) => x[2]);
       const top = ranked[0];
@@ -12514,7 +12475,6 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const asks = L2 && W.step === 'start' && !W.adjust; // the question is the title
     $('#intro').classList.toggle('asks', asks);
     $('#h-intro').classList.toggle('vh', asks);
-    const p = W.profile;
     if (W.step === 'start' && W.adjust) {
       const who = window.YC_WEB ? 'Your AI' : 'Claude';
       const fixing = W.fix && W.fix.length;
@@ -13563,7 +13523,6 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (!S.weekStart) S.weekStart = mondayOf(today());
     const ws = S.weekStart;
     const dates = WEEKDAYS.map((_, i) => addDays(ws, i));
-    const sc = activeSchedule();
     $('#h-week').textContent = dm(dates[0]) + ' – ' + dm(dates[6]);
     $('#wk-hint').textContent = 'Tap a day for details. Drag to reschedule.';
     const model = weekModel(ws);
@@ -13815,7 +13774,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // ------------------------------------------------------------------ schedule maker
   // ------------------------------------------------------------------ calendar file (.ics): works with Apple, Google and Outlook calendars
   const icsStamp = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  const icsEsc = (t) => String(t).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  const icsEsc = (t) => String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
   // the planned workouts of the next weeks as calendar text. The link keeps one stamp for the whole day, so the text only changes when
   // the plan does (and then the app stores it again).
   const buildIcs = (weeks, time, minutes, opt = {}) => {
@@ -14586,7 +14545,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         else { mm.rotation.push(id); if (!mm.days.length) mm.days = ['Mon', 'Wed', 'Fri']; }
         saveSched(mm);
       });
-      blk.append(tog, h('p', 'note', inOrder ? 'On ' + (m.days.length ? m.days.join(', ') : 'no days') + '. Change this in Plan.' : 'Not in your week yet.'));
+      blk.append(tog, h('p', 'note', inOrder ? 'On ' + (m.days.length ? m.days.join(', ') : 'no days') + (L2 ? '. Change this in Training days.' : '. Change this in Plan.') : 'Not in your week yet.'));
     }
     return blk;
   };
@@ -14829,7 +14788,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (!d.items.length) list.append(h('p', 'note', 'No exercises yet.'));
   };
   // the button that opens the search, and the search itself
-  const addExercise = (d) => {
+  const addExercise = () => {
     const addBtn = btn(L2 ? 'skew small' : 'skew', L2 ? 'Add exercise' : '+ Add exercise');
     addBtn.setAttribute('aria-expanded', 'false');
     const pk = h('div', 'pk');
@@ -14890,12 +14849,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     nm.setAttribute('aria-label', 'Name of this day');
     nm.addEventListener('input', () => { d.name = nm.value || 'Day'; saveTemplate(); });
     box.append(nm);
-    const m = schedModel();
     box.append(inWeekBlock(ED.id));
     const list = h('div', 'pw-items');
     itemRows(list, d);
     box.append(list);
-    const [addBtn, pk] = addExercise(d);
+    const [addBtn, pk] = addExercise();
     const addRow = h('div', 'foot-row');
     addRow.append(addBtn);
     box.append(addRow, pk, kindBlock(d), deleteBlock(d));
@@ -15405,7 +15363,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     });
     const list = h('div', 'pw-items');
     itemRows(list, d);
-    const [add, pk] = addExercise(d);
+    const [add, pk] = addExercise();
     box.append(ED.status, nl, nm, h('p', 'lab', 'Colour'), pal, sec('Exercises'), list, acts(add), pk, inWeekBlock(ED.id), kindBlock(d), deleteBlock(d));
   };
   const renderEditor = () => {
@@ -15986,7 +15944,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         a.href = 'https://www.strava.com/activities/' + have.id; a.target = '_blank'; a.rel = 'noopener noreferrer';
         host.append(a);
       } else if (window.YC_STRAVA.cached() && stravaPayload(sid)) {
-        const b = btn('skew small st-day', 'Post to Strava');
+        const b = btn(besideCls(host) + ' st-day', 'Post to Strava');
         const post = async () => { b.disabled = true; const ok = await postToStrava(sid).catch(() => false); if (ok) { b.remove(); add(); } else b.disabled = false; };
         b.addEventListener('click', post);
         host.append(b);
@@ -16106,6 +16064,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   window.addEventListener('scroll', stickH, { passive: true });
   let toastTimer = 0;
   let toastUndo = null;
+  // a tap can take its own button away (Undo, a row that opens a page): the keyboard and a screen reader then stand on nothing, so they go to the page's name
+  const catchFocus = () => [60, 500].forEach((ms) => setTimeout(() => { // the second look is for a page that is drawn again after a save
+    const at = document.activeElement, h1 = $('#page-h1');
+    if ((at && at !== document.body) || h1.hidden) return;
+    h1.tabIndex = -1;
+    h1.focus({ preventScroll: true });
+  }, ms));
   const hideToast = () => { $('#toast').hidden = true; toastUndo = null; clearTimeout(toastTimer); };
   const showToast = (msg, undo) => {
     $('#toast-text').textContent = msg;
@@ -16118,8 +16083,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     clearTimeout(toastTimer);
     toastTimer = setTimeout(hideToast, undo ? 8000 : 4000);
   };
-  $('#toast-undo').addEventListener('click', () => { const fn = toastUndo; hideToast(); if (fn) fn(); });
-  $('#toast-x').addEventListener('click', hideToast);
+  $('#toast-undo').addEventListener('click', () => { const fn = toastUndo; hideToast(); if (fn) fn(); catchFocus(); });
+  $('#toast-x').addEventListener('click', () => { hideToast(); catchFocus(); });
 
   // ------------------------------------------------------------------ restore a backup: adds what is missing, never overwrites
   const KINDS_RESTORE = ['exercises', 'templates', 'notes', 'weeks', 'food', 'meals', 'myfoods', 'body'];
@@ -16982,6 +16947,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const col = L2 && k === 'edit' && S.templates[S.editing] ? tplColor(S.editing) : '';
       const key = here + '|' + title + '|' + col;
       if (key === topKey) return;
+      if (topKey) catchFocus();
       topKey = key;
       $('#appbar').classList.toggle('sub', sub);
       if (L2) { $('#appbar').classList.toggle('wide', k === 'lift'); $('#appbar').classList.toggle('at-train', S.view === 'train' && !sub); $('#intro').classList.toggle('paged', asking(k)); }

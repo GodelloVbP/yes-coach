@@ -1,5 +1,4 @@
 """Rest alerts: the setting, the device, and the hand-over to the server when the app goes to the background during a rest."""
-import re
 from harness import *
 
 KEY = 'BPvENfCtRnTXuxtA2fpYyWDexuyvvsQQy6HdjU6EM5rWA1DokN5Jyv_3TXdKmYhI_jaAG1fg60Zcbl__K-3yJ7U'

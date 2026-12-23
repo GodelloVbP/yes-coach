@@ -84,7 +84,6 @@ with browse() as pw:
         check('one action to keep it: Create an account, and Change my answers', page.is_visible('#wz-keep') and page.is_visible('#wz-change') and page.locator('#wz-start').count() == 0 and page.locator('.wz-aibox').count() == 0)
         t = trial(page)
         check('answers and plan kept in localStorage', t and t['profile'].get('days_per_week') == 4 and t['profile'].get('where') == 'gym' and len(t['plan']['days']) == 4 and t['open'], str(t)[:300])
-        names4 = [d['name'] for d in t['plan']['days']]
         check('nothing sent to Supabase while building', not log['supa'][n0:], log['supa'][n0:])
         check('no captcha loaded while building', not log['cf'], log['cf'])
         # reload: the same plan comes back, still with no request

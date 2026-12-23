@@ -1,7 +1,7 @@
 """Which lines of the app does a test run? Switched on by YC_COVER=<folder>: the browser's own code coverage (JavaScript and CSS, through the
 DevTools protocol) is collected while the test runs and written to <folder>/<test>.json as the lines that ran, each as a short hash of its
 text, so the result survives line numbers moving. tests/run.py uses it to pick the tests a change can affect. Without YC_COVER nothing here runs."""
-import os, sys, json, time, hashlib, bisect, pathlib, urllib.parse
+import os, sys, json, time, hashlib, pathlib, urllib.parse
 
 OUT = os.environ.get('YC_COVER')
 REPO = pathlib.Path(__file__).resolve().parents[2]

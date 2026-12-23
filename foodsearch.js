@@ -393,7 +393,10 @@ const looser = (db, q, limit, type = '') => {
   }
   return null;
 };
-// rough small, medium and large portions by kind of food, in grams (the same table the app falls back on)
+// rough small, medium and large portions by kind of food, in grams (the app offers them too)
+// Checked against Portie-online: meat portion 100 g, fish 125 g, meat substitute 90 g, a serving spoon of vegetables 55 g, of potatoes 70 g, of rice or beans 60 g,
+// a bowl of yoghurt 150 g, a soup bowl 250 g, a handful of nuts 25 g, a biscuit or cake 20 g. Spoon-based sizes are 2, 3 and 4 spoons (vegetables, potatoes) or
+// 3, 4 and 5 (rice, pasta, beans). Meals have no RIVM portion: an estimate.
 const SIZES = {
   Meals: [200, 350, 500], Restaurant: [200, 350, 500], 'Fast food': [150, 250, 400], Soups: [200, 250, 350],
   Meat: [75, 100, 150], Fish: [75, 125, 175], 'Plant-based': [60, 90, 150], 'Cold cuts': [15, 30, 60],
@@ -402,10 +405,10 @@ const SIZES = {
   Dairy: [100, 150, 250], Cheese: [20, 40, 60], Eggs: [50, 100, 150], 'Nuts and seeds': [15, 25, 50],
   Snacks: [25, 40, 100], Sweets: [15, 30, 60], 'Fats and oils': [5, 10, 20], Spreads: [10, 20, 40], Sauces: [15, 25, 50], Supplements: [15, 30, 60],
 };
-// which of RIVM's household measures is the everyday one: a normal slice or piece first, spoons and sips last (the app's ranking)
+// which of RIVM's household measures is the everyday one: a normal slice or piece first, spoons and sips last
 const measureScore = (m, type, g) => {
   const t = m.toLowerCase();
-  if (/afval/.test(t) || (/^stuks/.test(t) && g < 20 && ['Vegetables', 'Potatoes'].includes(type))) return 2;
+  if (/afval/.test(t) || (/^stuks/.test(t) && g < 20 && ['Vegetables', 'Potatoes'].includes(type))) return 2; // one green bean is not a portion
   if (/^(hoeveelheid|voor 1 toastje|voor 1 beschuit|scheutje|snufje|mespunt)/.test(t)) return 0;
   if (/^slok/.test(t)) return 1;
   if (/^(theelepel|dessert\/paplepel|dessertlepel)/.test(t)) return 2;
@@ -607,7 +610,7 @@ const stateOf = (it) => {
     return { foods: foods, missing: missing, words: words, plant: plant, amount: am, text: text, fixed: (foods.length && !missing.length && fixed) || null };
   };
 
-  var api = { fold: fold, singular: singular, wordsOf: wordsOf, isDrink: isDrink, searchOne: searchOne, searchFoods: searchFoods, aliasFor: aliasFor, mainWord: mainWord, plantPhrase: plantPhrase, sayPhrase: sayPhrase, plantFoods: plantFoods, plantFirst: plantFirst, looser: looser, search: search, parseAmount: parseAmount, amountIn: amountIn, localize: localize, spellOptions: spellOptions, editDistance: editDistance, amountFor: amountFor, englishPart: englishPart, portionsOf: portionsOf, stateOf: stateOf, measureScore: measureScore, SIZES: SIZES, STOP: STOP, ALIASES: ALIASES, LADDERS: LADDERS };
+  var api = { fold: fold, singular: singular, wordsOf: wordsOf, isDrink: isDrink, searchOne: searchOne, searchFoods: searchFoods, aliasFor: aliasFor, mainWord: mainWord, stop: STOP, sizes: SIZES, measureScore: measureScore, plantPhrase: plantPhrase, sayPhrase: sayPhrase, plantFoods: plantFoods, plantFirst: plantFirst, looser: looser, search: search, parseAmount: parseAmount, amountIn: amountIn, localize: localize, spellOptions: spellOptions, editDistance: editDistance, amountFor: amountFor, englishPart: englishPart, portionsOf: portionsOf, stateOf: stateOf, measureScore: measureScore, SIZES: SIZES, STOP: STOP, ALIASES: ALIASES, LADDERS: LADDERS };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.YC_FOODSEARCH = api;
 })(typeof window !== 'undefined' ? window : this);

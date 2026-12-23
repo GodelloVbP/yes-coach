@@ -166,7 +166,7 @@ class Fuzz:
     def inspect(self):
         """After an action: drain what the page reported and look at it."""
         try: r = self.page.evaluate(JS_CHECK)
-        except Exception as e:
+        except Exception:
             if self.page.is_closed(): raise
             return  # the page is navigating
         view = r['view']

@@ -74,7 +74,6 @@ with browse() as pw:
         on_train(page, '#today-card .t-head'); page.wait_for_timeout(300)
         page.click('#easy-skip')
         check('Not now hides it', until(lambda: page.locator('#easy-card').is_hidden()))
-        root = root_data(be)
         check('and remembers the day', until(lambda: root_data(be).get('easy_skip') == TODAY))
     session_ok(pw, be, s4, 'not now', width=390, config=only(ME))
     be = Backend(); seed(be, history=[(days_ago(3), 60, 10), (days_ago(6), 60, 10)])

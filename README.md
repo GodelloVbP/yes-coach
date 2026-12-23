@@ -15,6 +15,10 @@ A free, ad-free workout tracker. Static site on GitHub Pages, accounts and data 
 | `push.sql`, `push.js`, `sw.js` | Rest alerts (optional): the tables, the web app's side, and the service worker that shows the notification. `supabase/functions/rest-push/` sends it; `tools/vapid.mjs` makes the keys. `sw.js` also lets the app open with no signal: it goes to the network first and answers from its copy of the last visit only when the network fails (the files carry `?v=<release>`, the last two releases are kept). `web.js` keeps the person's last rows on the device for the same reason. Tests: `tests/sw.test.mjs`, `tests/e2e/e2e_offline.py`. |
 | `calendar.sql`, `supabase/functions/calendar/` | Calendar link (optional): the table that holds the calendar text per person, and the function that serves it to a calendar app. |
 | `strava.sql`, `strava.js`, `supabase/functions/strava/` | Strava (optional): connect once, finished workouts are posted as a Weight Training activity with the sets in the description. The tokens live in a table only the function can read. |
+| `progression.js`, `plates.js`, `plancheck.js`, `schedhist.js`, `starter.js`, `foodsearch.js`, `share.js` | Parts of the app that work without a page: the next weight, the plate calculator, the plan check, earlier versions of the week, the plan from three answers, food search, the share picture. `plancheck.js` and `schedhist.js` are copied into the connector by `build.py`. |
+| `i18n.js`, `i18n/` | The languages: what is on screen is translated as it appears. |
+| `captcha.js` | The human check on sign-in (Cloudflare Turnstile). |
+| `pages.css` | The look of the three pages outside the app: `connect.html`, `consent.html` and `privacy.html`. |
 | `connect.html` | Public setup and usage page for the connector (the directory listing links to it). |
 | `consent.html` | The screen where a person allows or denies an AI app (the connector's sign-in step). |
 | `supabase/functions/mcp/` | The connector: an MCP server, one file, deployed as a Supabase Edge Function. `supabase/tests/mcp.test.mjs` tests it. |
@@ -79,7 +83,7 @@ One-time setup, in this order:
 4. **Add it in Claude.** Settings → Connectors → Add custom connector → URL `https://<project>.supabase.co/functions/v1/mcp`. Claude sends you to `consent.html`; sign in, Allow. Ask: "What is in my Yes Coach plan?"
 5. **Or add it in ChatGPT.** Plugins → + → Add custom MCP server → the same URL, authentication OAuth → Create as a plugin. ChatGPT registers itself and its callback is `https://chatgpt.com/connector/oauth/<id>` (the consent page knows both ChatGPT callbacks). In a chat, type `@` and pick Yes Coach!. In the app, More → Connected AI apps → Your AI app: ChatGPT (`settings.ai`), so Send to ChatGPT opens `chatgpt.com/?q=` with the request (also copied, since ChatGPT may wait for the person to send it). The public ChatGPT directory needs the MCP server on a hostname you control, for OpenAI's domain check at `/.well-known/openai-apps-challenge`; a `*.supabase.co` address can not pass it.
 
-People disconnect an app in the app under Settings, Connected AI apps.
+People disconnect an app in the app under More, Connected AI apps.
 
 ### Strava (optional)
 Hidden until `strava: true` in `config.js`. Finished workouts are posted to the person's Strava with the exercises and sets in the description (Strava does not read sets from the app any other way we could reach).
@@ -94,7 +98,7 @@ A notification when the rest timer ends while the app is in the background. Unti
 1. **Database.** Run `push.sql` in the SQL editor (safe to repeat).
 2. **Keys.** On your computer: `node tools/vapid.mjs you@example.com`. Put the public key it prints into `config.js` (`vapidPublicKey`), and run the `supabase secrets set` line it prints (that stores the private key in Supabase; do not commit or share it).
 3. **Function.** `supabase functions deploy rest-push --project-ref <project> --no-verify-jwt`.
-4. Merge the `config.js` change. In the app: Settings, "Alert me when rest is over". On an iPhone the app has to be on the home screen first. Tests: `node --experimental-strip-types --no-warnings supabase/tests/rest-push.test.mjs`. Tests: `node --experimental-strip-types --no-warnings supabase/tests/mcp.test.mjs`.
+4. Merge the `config.js` change. In the app: More, Logging, "Alert me when rest is over". On an iPhone the app has to be on the home screen first. Tests: `node --experimental-strip-types --no-warnings supabase/tests/rest-push.test.mjs`.
 
 ### Calendar link (optional)
 A link that Apple Calendar, Google Calendar and Outlook subscribe to: the planned workouts of the next 8 weeks, kept up to date by the app. Train, Add to calendar. It shows to everyone while `calendarFeed` is true in `config.js`; list accounts in `calendarFeedOnly` to limit it.
@@ -105,11 +109,11 @@ Anyone who has the link can read the planned workouts (names, sets, reps); the a
 
 ## Menus and look: new, old, and how to go back
 
-The menus of 22 December 2026 (Back works, five tabs, More as a list, the grouped … menu of an exercise) live next to the ones from before. So does the look of the same day (the blue card on Train, slanted pickers, pages that slide). The look needs the new menus and has its own switch, so it can go while the menus stay. Nothing in anyone's log or plan depends on either choice.
+The menus of 22 December 2026 (Back works, five tabs, More as a list, the grouped … menu of an exercise) live next to the ones from before. So does the new design of every page (code: `L2` and `.look2`). The design needs the new menus and has its own switch, so it can go while the menus stay. Nothing in anyone's log or plan depends on either choice.
 
 **Now: `newMenu: 'try'`.** Everyone keeps the old version and sees nothing of the new one. To turn it on for one device: the owner (the account in `admins`, see `tickets.sql`) has a button on top of More, Try the new menus and look. On any other account: More, Appearance, tap the grey line under the title five times in a row. It works in the installed app too (a link would not: on an iPhone the installed app does not share its storage with Safari). From then on that device has the choice below.
 
-**To give it to everyone:** set `newMenu: true` in `config.js`, put the day of the release on the two '22 Dec 2026' entries of `CHANGELOG` in `src/yes-coach.html`, run `python3 build.py`, commit, merge.
+**To give it to everyone:** set `newMenu: true` in `config.js`, put the day of the release on the entries "The whole app has a new design" and "Back works, and simpler menus" of `CHANGELOG` in `src/yes-coach.html`, run `python3 build.py`, commit, merge.
 
 - **On one device, the look only:** More, Appearance, Look, Old.
 - **On one device, menus and look:** More, Appearance, Menus, Old. The old menus have the same choice, to come back.
