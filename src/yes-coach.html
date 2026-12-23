@@ -4926,7 +4926,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const { dates, byDate } = weekModel(ws);
     const td = byDate[today()];
     if (td.planned.some((p) => p.tpl === tplId)) return null;
-    const roll = td.planned.find((p) => p.rolling);
+    const roll = td.planned.find((p) => p.rolling || p.old);
     if (roll) return { msg: replaceRolling(today(), roll, tplId).msg };
     const replaced = td.planned;
     let from = null;
@@ -13043,13 +13043,15 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // 'repl:<key>', so schedhist.js knows what stood there. Returns what to say and how to undo it.
   const replaceRolling = (d, pl, tplId, turned) => {
     const sc = activeSchedule();
-    const near = (id, from, n) => { for (let i = 0; i <= n; i += 1) { const x = addDays(from, i); const p = x !== d && weekModel(mondayOf(x)).byDate[x].planned.find((q) => q.tpl === id && q.rolling); if (p) return { d: x, pl: p }; } return null; };
+    // the first day from a date on that has a workout, or back from it (step -1)
+    const near = (id, from, n, step = 1) => { for (let i = 0; i <= n; i += 1) { const x = addDays(from, i * step); const p = weekModel(mondayOf(x)).byDate[x].planned.find((q) => q.tpl === id && q.rolling); if (p) return { d: x, pl: p }; } return null; };
     const swap = onReplace() === 'swap' && sc.rotation.includes(tplId);
     const after = swap ? near(tplId, addDays(d, 1), 20) : null;
     // a trade with a day before this one is the same trade, seen from that day
     if (swap && !turned && pl.key === pl.tpl + '@' + d) {
-      const before = near(tplId, today(), daysBetween(today(), d) - 1);
-      if (before && before.pl.key === tplId + '@' + before.d && (!after || daysBetween(before.d, d) < daysBetween(d, after.d))) {
+      const before = near(tplId, addDays(d, -1), daysBetween(today(), d) - 1, -1);
+      const traded = before && before.pl.old === pl.tpl && near(pl.tpl, addDays(before.d, 1), 20).d === d; // these two were swapped already: they go back
+      if (traded || (before && before.pl.key === tplId + '@' + before.d && (!after || daysBetween(before.d, d) < daysBetween(d, after.d)))) {
         const r = replaceRolling(before.d, before.pl, pl.tpl, true);
         return { msg: replacedMsg(tplId, pl.tpl, d, before.d), undo: r.undo };
       }
@@ -13063,7 +13065,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       o.adds[from] = (o.adds[from] || []).filter((x) => x !== pl.tpl);
       delete o.moves[pl.key];
       if (pl.old) old = pl.old;
-      else mv['repl:' + pl.tpl + '@' + d] = d;
+      else { mv['repl:' + pl.tpl + '@' + d] = d; mv['add:' + pl.tpl + ':' + d] = 'skip'; } // 'skip' beside the mark: it was on top of the workouts of the week
     } else {
       const o = ed.wk(own).moves;
       mv['repl:' + pl.key] = d;
@@ -13081,18 +13083,24 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       });
     } else ed.put(d, tplId, first);
     const undo = ed.save();
-    if (back && !weekModel(ws).byDate[d].planned.some((p) => p.tpl === old)) { ed.put(d, old); ed.save(); } // it had been put here by hand
-    const nx = near(old, addDays(d, 1), 20);
-    return { msg: swap && nx && after ? replacedMsg(tplId, pl.tpl, d, nx.d) : replacedMsg(tplId, pl.tpl, d), undo };
+    const has = back ? weekModel(ws).byDate[d].planned : [];
+    if (back && !has.some((p) => p.tpl === old)) {
+      const now = has.find((p) => p.key === p.tpl + '@' + d);
+      if (now) replaceRolling(d, now, old, true); // the order has another workout here by now
+      else { ed.put(d, old); ed.save(); } // it had been put here by hand
+    }
+    const other = back ? pl.tpl : old; // the one that trades places with the new workout
+    const nx = swap && after && near(other, addDays(d, 1), 20);
+    return { msg: replacedMsg(tplId, pl.tpl, d, nx && nx.d, other), undo };
   };
   const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
-  // swapped: the date the replaced workout is on now
-  const replacedMsg = (id, was, d, swapped) => {
-    const [a, b] = [id, was].map((x) => S.templates[x].name);
-    return a + ' replaces ' + b + ' on ' + isoDow(d) + ' ' + dm(d) + '.' + (swapped ? ' ' + b + ' is on ' + isoDow(swapped) + ' ' + dm(swapped) + '.' : '');
+  // swapped: the date the other workout of the trade is on now (the replaced one, unless that was a replacement itself)
+  const replacedMsg = (id, was, d, swapped, other = was) => {
+    const [a, b, c] = [id, was, other].map((x) => S.templates[x].name);
+    return a + ' replaces ' + b + ' on ' + isoDow(d) + ' ' + dm(d) + '.' + (swapped ? ' ' + c + ' is on ' + isoDow(swapped) + ' ' + dm(swapped) + '.' : '');
   };
   const replaceOn = (ws, d, pl, tplId) => {
-    if (pl.rolling) return replaceRolling(d, pl, tplId);
+    if (pl.rolling || pl.old) return replaceRolling(d, pl, tplId); // old: from outside the order, on the day of one that is in it
     const ed = weekEdit();
     ed.put(d, tplId);
     const moves = ed.wk(pl.src || ws).moves; // the week whose document holds the replaced workout's move

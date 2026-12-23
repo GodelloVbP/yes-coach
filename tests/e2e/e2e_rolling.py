@@ -183,11 +183,53 @@ with browse() as pw:
         check('Sunday after it is not Legs', 'Legs' not in labs.get('2026-11-15', ''), labs)
     session_ok(pw, be, s7, 'added', width=390, clock=SUN)
 
+    # 8. Swap: a day trades with the nearest day that has the workout, and choosing the old workout again takes the trade back
     MON = datetime.datetime(2026, 11, 2, 10, 0)
     def three(days, **more):
         be = Backend(); seed(be); seed_template(be, 'arms', 'Arms', [item('bench', 1, 2)], order=4, kind='Other', focus='')
         root_data(be)['schedule'] = dict({'enabled': True, 'mode': 'rotation', 'days': days, 'rotation': ['push', 'back', 'legs']}, **more); return be
     names = lambda page: ', '.join(datetime.date.fromisoformat(d).strftime('%a ') + n for d, n in week_names(page).items() if n)
+    be = three(['Mon', 'Wed', 'Fri']); root_data(be)['settings'] = {'on_replace': 'swap'}
+    def s8(page):
+        on_week(page); page.click('#wk-next'); page.wait_for_timeout(150)
+        check('next week as planned', names(page) == 'Mon Push, Wed Back, Fri Legs', names(page))
+        day_replace(page, '2026-11-11', 'Push')
+        check("Wednesday's Back trades with Monday's Push of that week", until(lambda: names(page) == 'Mon Back, Wed Push, Fri Legs'), names(page))
+        check('and the toast says so', 'Push replaces Back on Wed 11 Nov. Back is on Mon 9 Nov.' in page.inner_text('#toast'), page.inner_text('#toast'))
+        page.click('#wk-prev'); page.wait_for_timeout(150)
+        check('this week did not change', names(page) == 'Mon Push, Wed Back, Fri Legs', names(page))
+    session_ok(pw, be, s8, 'swap, next week', width=390, clock=MON)
+    be = three(['Mon', 'Tue', 'Thu', 'Fri']); root_data(be)['settings'] = {'on_replace': 'swap'}
+    def s8b(page):
+        on_week(page); was = names(page)
+        check('the week as planned', was == 'Mon Push, Tue Back, Thu Legs, Fri Push', was)
+        day_replace(page, '2026-11-06', 'Legs')
+        check('Friday and Thursday trade', until(lambda: names(page) == 'Mon Push, Tue Back, Thu Push, Fri Legs'), names(page))
+        day_replace(page, '2026-11-06', 'Push')
+        check('Push on Friday again: the week is as it was, today too', until(lambda: names(page) == was), names(page))
+        check('and the toast says where the two are', 'Push replaces Legs on Fri 6 Nov. Legs is on Thu 5 Nov.' in page.inner_text('#toast'), page.inner_text('#toast'))
+    session_ok(pw, be, s8b, 'swap, taken back', width=390, clock=MON)
+
+    # 9. by way of a workout from outside the order: the same week as chosen at once, and no earlier day changes
+    be = three(['Mon', 'Wed', 'Fri'])
+    def s9(page):
+        on_week(page)
+        day_replace(page, '2026-11-04', 'Arms')
+        check('Arms on Wednesday', until(lambda: names(page) == 'Mon Push, Wed Arms, Fri Legs'), names(page))
+        day_replace(page, '2026-11-04', 'Push')
+        check('then Push after all: today stays Push, and the order goes on from Wednesday', until(lambda: names(page) == 'Mon Push, Wed Push, Fri Back'), names(page))
+        page.click('#toast-undo'); check('Undo: Arms again', until(lambda: names(page) == 'Mon Push, Wed Arms, Fri Legs'), names(page))
+        day_replace(page, '2026-11-04', 'Back')
+        check('Back, which stood there: the week is as it was', until(lambda: names(page) == 'Mon Push, Wed Back, Fri Legs'), names(page))
+    session_ok(pw, be, s9, 'by way of Arms', width=390, clock=MON)
+    be = three(['Mon', 'Wed', 'Fri'])
+    def s9b(page):
+        page.wait_for_selector('#today-card .t-head'); swap_today(page, 'Arms'); until(lambda: 'ARMS' in page.inner_text('#today-card').upper())
+        swap_today(page, 'Back'); until(lambda: 'BACK' in page.inner_text('#today-card').upper())
+        on_week(page)
+        check('the same on Train: today is Back, and the order goes on from it', names(page) == 'Mon Back, Wed Legs, Fri Push', names(page))
+    session_ok(pw, be, s9b, 'by way of Arms, today', width=390, clock=MON)
+
     # 10. fewer workouts than days: as far apart as they can be, every week the same days, and the ? says so
     be = three(['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], per_week=5); root_data(be)['profile'] = {'experience': 'some', 'session_length': 'medium', 'days_per_week': 5, 'where': 'gym'}
     def s10(page):
