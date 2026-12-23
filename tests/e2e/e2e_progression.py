@@ -165,13 +165,28 @@ with browse() as pw:
             check(label + ': the last time in any workout counts', page.input_value('#f-bench_1-load') == '102.5' and '100 kg × 8, 8, 8' in brief(page), (page.input_value('#f-bench_1-load'), brief(page)))
         session_ok(pw, be, shared, label, width=390)
 
-    # ---- 9e. the reps in the plan: a range in your own language is a range
+    # ---- 9e. the reps in the plan: a range in your own language is a range, and new reps leave the weight alone
     for lang, typed in (('de', '8 bis 12'), ('nl', '8 tot 12'), ('fr', '8 à 12'), ('es', '8 – 12')):
         be = Backend(); seed(be, target_at=OLD, plan_reps=typed)
         def in_words(page):
             start_workout(page)
             check('%s: 8 is the bottom of %s, so the weight stays' % (lang, typed), page.input_value('#f-bench_1-load') == '60' and page.input_value('#f-bench_1-reps') == '9', (page.input_value('#f-bench_1-load'), page.input_value('#f-bench_1-reps')))
         session_ok(pw, be, in_words, 'range in ' + lang, width=390, lang=lang)
+    be = Backend(); seed(be, target='40', target_at=OLD, plan_reps='8 to 12', reps=(10, 10, 10))
+    def new_reps(page):
+        plan_workout(page, 'Push day')
+        row = page.locator('.pw-tap').first
+        row.click(); page.wait_for_selector('#ed-reps-0', state='visible')
+        box = page.locator('#ed-target-0')
+        check('the weight box does not show the old target under a row that says 60', '60 kg' in row.inner_text() and box.input_value() == '' and box.get_attribute('placeholder') == '60', (row.inner_text(), box.input_value(), box.get_attribute('placeholder')))
+        page.locator('.st:has(#ed-reps-0) .st-b').last.click()
+        it = lambda: doc(be, 'yc/templates/push')['items'][0]
+        check('one tap on reps is saved', until(lambda: it()['reps'] == '9 to 13'), it())
+        check('and the weight stays 60', '60 kg' in row.inner_text() and it()['target_at'] == OLD and it()['target'] == '40', (row.inner_text(), it()))
+        page.locator('.st:has(#ed-target-0) .st-b').last.click()
+        check('a tap on the weight goes on from 60', until(lambda: it()['target'] == '62.5' and it()['target_at'] == TODAY), it())
+        check('and the row says so', until(lambda: '62.5 kg' in row.inner_text()), row.inner_text())
+    session_ok(pw, be, new_reps, 'new reps', width=390)
 
     # ---- 10. on a big screen
     be = Backend(); seed(be)

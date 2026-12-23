@@ -14024,12 +14024,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         const sets = edInput('ed-sets-' + i, it.sets, 'number'); sets.min = '1'; sets.max = '12'; sets.inputMode = 'numeric';
         const reps = edInput('ed-reps-' + i, it.reps);
         const tgt0 = it.target; // stored in kg; shown and typed in the person's unit
-        const tgt = edInput('ed-target-' + i, tgtShow(it.target, e.unit));
-        tgt.placeholder = 'App suggests'; // empty: the app works out the weight from your last sessions
-        sets.addEventListener('input', () => { it.sets = Math.max(1, Math.min(12, Number(sets.value) || 1)); saveTemplate(); });
-        reps.addEventListener('input', () => { it.reps = reps.value; it.target_at = today(); saveTemplate(); });
+        // a target from before your last sessions is not the weight any more (the app's is, as the row above says): empty, with that weight in grey
+        const past = it.kind === 'warmup' ? null : progFor(Object.assign({ planned: true }, it), true, today(), tplId);
+        const tgt = edInput('ed-target-' + i, past && past.load != null ? '' : tgtShow(it.target, e.unit));
+        const hint = () => { tgt.placeholder = nextLoad(Object.assign({}, it, { target: '' }), tplId).split(' ')[0] || T('Auto'); }; // empty: the app works out the weight from your last sessions
+        sets.addEventListener('input', () => { it.sets = Math.max(1, Math.min(12, Number(sets.value) || 1)); hint(); saveTemplate(); });
+        reps.addEventListener('input', () => { it.reps = reps.value; hint(); saveTemplate(); }); // the date of the target stays: only a weight you set is newer than your log
         tgt.addEventListener('input', () => { it.target = tgtIn(tgt.value, e.unit, tgt0); it.target_at = today(); saveTemplate(); });
-        tgt.placeholder = nextLoad(Object.assign({}, it, { target: '' })).split(' ')[0] || T('Auto'); r.className = 'steps'; r.append(...liftSteps(i, it, e, sets, reps, tgt, paintTap));
+        hint(); r.className = 'steps'; r.append(...liftSteps(i, it, e, sets, reps, tgt, paintTap));
         det.append(r);
         const pk = h('div', 'pk');
         pk.hidden = true;
