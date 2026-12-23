@@ -16,6 +16,12 @@ type Hooks = { sleep: (ms: number) => Promise<void>; waitUntil: (p: Promise<unkn
 type Json = any;
 
 const MAX_SECONDS = 900;
+// The push services of the browsers: Apple, Google (Chrome, Samsung, Opera), Mozilla, Microsoft. A person's row in push_subs holds whatever address was
+// stored there, and without this list anyone with an account could make this server call any address, with its signature on it.
+const PUSH_HOST = /^(?:(?:[a-z0-9-]+\.)*(?:push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)|fcm\.googleapis\.com|jmt17\.google\.com)$/;
+const isPushService = (endpoint: string): boolean => {
+  try { const u = new URL(endpoint); return u.protocol === 'https:' && !u.port && !u.username && !u.password && PUSH_HOST.test(u.hostname); } catch (e) { return false; }
+};
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type, apikey, x-client-info', 'access-control-allow-methods': 'POST, OPTIONS' };
 const reply = (body: Json, status = 200) => new Response(body == null ? null : JSON.stringify(body), { status, headers: { ...CORS, ...(body == null ? {} : { 'content-type': 'application/json' }) } });
 
@@ -75,8 +81,9 @@ export const createHandler = (env: Env, f: typeof fetch = fetch, hooks: Partial<
     const subs: Json[] = (await q('push_subs?select=endpoint')) || [];
     let sent = 0, gone = 0;
     for (const s of subs) {
+      if (!isPushService(s.endpoint)) { console.error('not a push service this function knows, skipped'); continue; }
       try {
-        const r = await f(s.endpoint, { method: 'POST', headers: { authorization: await vapid(s.endpoint), ttl: '300', urgency: 'high' } });
+        const r = await f(s.endpoint, { method: 'POST', redirect: 'manual', headers: { authorization: await vapid(s.endpoint), ttl: '300', urgency: 'high' } });
         if (r.status === 404 || r.status === 410) { gone += 1; await q('push_subs?endpoint=eq.' + encodeURIComponent(s.endpoint), { method: 'DELETE' }); } else if (r.ok) sent += 1;
       } catch (e) { /* one bad device does not stop the others */ }
     }
@@ -124,7 +131,7 @@ export const createHandler = (env: Env, f: typeof fetch = fetch, hooks: Partial<
       }
       if (a.action === 'continue') {
         const id = String(a.id || '');
-        const until = Number(a.until);
+        const until = Math.min(Number(a.until), h.now() + MAX_SECONDS * 1000); // never longer than the longest rest, whatever the request says
         if (!id || !Number.isFinite(until)) return reply({ error: 'Bad request.' }, 400);
         h.waitUntil(wake(token, id, until, selfUrl).catch(() => {}));
         return reply({ ok: true }, 202);

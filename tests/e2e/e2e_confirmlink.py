@@ -34,6 +34,22 @@ with browse() as pw:
             check('expired link: confirmation names the address', 'a@b.nl' in pg.inner_text('#au-msg'))
         visitor(pw, expired, 'expired link: ' + desc, at='#error=access_denied&error_code=otp_expired&error_description=' + desc)
 
+    # 2b someone sends you a link that signs you in to THEIR account: while you are signed in it does nothing, for a plain link and for a reset link
+    STORED = 'sb-qazvzhhoalkyyasakphs-auth-token'
+    signed_in = "if (!localStorage.getItem('%s')) localStorage.setItem('%s', %s);" % (STORED, STORED, json.dumps(json.dumps({'access_token': jwt(ALICE), 'token_type': 'bearer', 'expires_in': 3600, 'expires_at': 4102444800, 'refresh_token': 'r', 'user': {'id': ALICE, 'email': EMAILS[ALICE], 'aud': 'authenticated', 'role': 'authenticated'}})))
+    for kind in ('signup', 'recovery', 'signup, with a made-up token in front'):
+        def other(pg, log):
+            wait_js(pg, 'document.body.classList.contains("signed-out") === false')
+            check('a link for another account (%s): it says so' % kind, until(lambda: 'another account' in pg.text_content('#toast')), pg.text_content('#toast'))
+            who = pg.evaluate("JSON.parse(localStorage.getItem('%s')).user.id" % STORED)
+            check('and the person who was signed in still is', who == ALICE and pg.is_hidden('#au-pass'), who)
+            check('the tokens are gone from the address bar', pg.evaluate(CLEAN), pg.url)
+        visitor(pw, other, 'a link for another account, ' + kind, uid=OWNER, init=signed_in, at=TOK % (jwt(OWNER) if ',' not in kind else jwt(ALICE) + '&access_token=' + jwt(OWNER), kind.split(',')[0]))
+    def same(pg, log):
+        wait_js(pg, "document.querySelector('#au-h') && document.querySelector('#au-h').textContent.includes('new password')")
+        check('your own reset link still works while you are signed in', until(lambda: pg.is_visible('#au-pass') and pg.evaluate(CLEAN)), pg.url)
+    visitor(pw, same, 'own reset link while signed in', init=signed_in, at=TOK % (jwt(ALICE), 'recovery'))
+
     # 3 the password-reset link: Choose a new password, then in
     def reset(pg, log):
         wait_js(pg, "document.querySelector('#au-h') && document.querySelector('#au-h').textContent.includes('new password')")

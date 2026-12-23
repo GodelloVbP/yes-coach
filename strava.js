@@ -32,6 +32,15 @@
     cached: () => known.v,
     status: async () => { if (known.v !== null && Date.now() - known.at < 60000) return known.v; try { const r = await call({ action: 'status' }); setKnown(!!(r.json && r.json.connected)); } catch (e) { /* keep what was known */ } return known.v === true; },
     connect: async () => { try { const r = await call({ action: 'start' }); if (r.json && r.json.url) { window.location.href = r.json.url; return true; } } catch (e) { /* below */ } return false; },
+    // the last step after Strava sent the person back: hand in what it gave, as the person signed in here (waits for the sign-in when there is none yet)
+    finish: async (code, state) => {
+      try {
+        await window.claude.use('user');
+        const r = await call({ action: 'finish', code, state });
+        if (r.json && r.json.connected) { setKnown(true); return { ok: true }; }
+        return { ok: false, why: String((r.json && r.json.why) || '') };
+      } catch (e) { return { ok: false, why: '' }; }
+    },
     disconnect: async () => { try { await call({ action: 'disconnect' }); setKnown(false); return true; } catch (e) { return false; } },
     // {ok, id, url} or {ok: false, reason: 'reconnect' | 'busy' | 'error'}
     post: async (p) => {

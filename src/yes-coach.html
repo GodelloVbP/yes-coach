@@ -3581,6 +3581,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const hasError = () => Object.values(Q).some((q) => q.error);
   window.YC_PENDING = pendingCount; // web.js asks before Sign out
   window.YC_CONFIRM = (o, box) => confirmBox(o, box); // and reuses the confirm panel
+  window.YC_TOAST = (msg) => showToast(msg, null); // and the line at the bottom
   const retryAll = () => Object.keys(Q).forEach((d) => { Q[d].error = null; run(d); });
   window.addEventListener('online', retryAll);
   setInterval(() => { if (hasError()) retryAll(); }, 20000);
@@ -16217,10 +16218,15 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   });
   // back from Strava: the address says how it went
   const stravaReturn = () => {
-    let r = null, why = '';
-    try { const u = new URL(location.href); r = u.searchParams.get('strava'); why = (u.searchParams.get('why') || '').replace(/[^a-zA-Z0-9_ .-]/g, '').slice(0, 40); if (r) { u.searchParams.delete('strava'); u.searchParams.delete('why'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); } } catch (e) { r = null; }
+    let r = null, why = '', code = '', state = '';
+    const short = (v) => String(v || '').replace(/[^a-zA-Z0-9_ .-]/g, '').slice(0, 40);
+    try { const u = new URL(location.href), q = u.searchParams; r = q.get('strava'); why = short(q.get('why')); code = q.get('sc') || ''; state = q.get('ss') || ''; if (r) { ['strava', 'why', 'sc', 'ss'].forEach((k) => q.delete(k)); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); } } catch (e) { r = null; }
     if (!r) return;
-    setTimeout(() => showToast(r === 'ok' ? 'Connected to Strava.' : r === 'denied' ? 'Strava was not connected.' : r === 'scope' ? 'Strava was not connected. Allow Yes Coach! to add activities.' : why ? 'Could not connect Strava (' + why + '). Try again.' : 'Could not connect Strava. Try again.', null), 600);
+    const say = () => showToast(r === 'ok' ? 'Connected to Strava.' : r === 'denied' ? 'Strava was not connected.' : r === 'scope' ? 'Strava was not connected. Allow Yes Coach! to add activities.' : why ? 'Could not connect Strava (' + why + '). Try again.' : 'Could not connect Strava. Try again.', null);
+    if (r !== 'finish') { setTimeout(say, 600); return; }
+    if (!window.YC_STRAVA) return;
+    // in a browser nobody is signed in to, web.js asks for that first; this goes on as soon as they are
+    window.YC_STRAVA.finish(code, state).then((x) => { r = x.ok ? 'ok' : 'error'; why = short(x.why); say(); paintStrava(); });
   };
   // rest alerts in Settings: only where the browser can do it and the owner has set it up
   const paintPush = async () => {

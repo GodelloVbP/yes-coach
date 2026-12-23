@@ -11,7 +11,7 @@ declare const Deno: any;
 type Env = { url: string; anonKey: string };
 
 const TOKEN = /([a-f0-9]{48})(?:\.ics)?\/?$/;
-const HEAD = { 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=300' };
+const HEAD = { 'access-control-allow-origin': '*', 'cache-control': 'private, max-age=300' };
 const plain = (text: string, status: number) => new Response(text, { status, headers: { ...HEAD, 'content-type': 'text/plain; charset=utf-8' } });
 
 export const createHandler = (env: Env, f: typeof fetch = fetch) => async (req: Request): Promise<Response> => {

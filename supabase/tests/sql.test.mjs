@@ -1,0 +1,127 @@
+// Tests for the database files (schema, tickets, connector, calendar, push, strava): who can reach what, and the limits.
+// Runs the real files in a Postgres of its own, in a temporary folder and without a network port, and removes it afterwards.
+// Needs Postgres on this machine (initdb, postgres, psql); without it the test says so and passes.
+// Run: node supabase/tests/sql.test.mjs
+import { execFileSync, spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+
+const ROOT = path.resolve(import.meta.dirname, '../..');
+const bins = [...(fs.existsSync('/usr/lib/postgresql') ? fs.readdirSync('/usr/lib/postgresql').sort((a, b) => b - a).map((v) => '/usr/lib/postgresql/' + v + '/bin') : []), ...(process.env.PATH || '').split(':'), '/opt/homebrew/bin'];
+const BIN = bins.find((d) => ['initdb', 'postgres', 'psql'].every((x) => fs.existsSync(path.join(d, x))));
+if (!BIN) { console.log('skipped: no Postgres on this machine (the database files are not checked)'); process.exit(0); }
+
+// Postgres refuses to run as root: there it runs as the user "postgres"
+const root = process.getuid && process.getuid() === 0;
+const as = (cmd, args) => (root ? ['runuser', ['-u', 'postgres', '--', cmd, ...args]] : [cmd, args]);
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'yc-sql-'));
+if (root) execFileSync('chown', ['postgres', dir]);
+const run = (cmd, args, opt = {}) => { const [c, a] = as(path.join(BIN, cmd), args); return execFileSync(c, a, { cwd: '/', encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], ...opt }); };
+run('initdb', ['-D', dir + '/data', '-U', 'postgres', '-A', 'trust', '--no-sync', '-E', 'UTF8', '--locale', 'C']);
+const [pc, pa] = as(path.join(BIN, 'postgres'), ['-D', dir + '/data', '-k', dir, '-c', 'listen_addresses=', '-c', 'fsync=off', '-c', 'wal_level=logical']);
+const server = spawn(pc, pa, { cwd: '/', stdio: 'ignore' });
+const stopped = new Promise((r) => server.on('exit', r));
+
+const sql = (text) => run('psql', ['-h', dir, '-U', 'postgres', '-X', '-q', '-t', '-A', '-v', 'ON_ERROR_STOP=1', '-f', '-'], { input: text }).trim();
+let n = 0; const ok = (c, m) => { n += 1; assert.ok(c, m); };
+
+try {
+  for (let i = 0; ; i += 1) { try { sql('select 1'); break; } catch (e) { if (i > 100) throw e; await new Promise((r) => setTimeout(r, 50)); } }
+
+  // what Supabase brings: its roles, its accounts, who is asking, and its habit of handing new tables to everyone
+  sql(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+    create schema auth; create table auth.users (id uuid primary key, email text);
+    create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+    create function auth.uid() returns uuid language sql stable as $$ select (auth.jwt() ->> 'sub')::uuid $$;
+    grant usage on schema auth, public to anon, authenticated, service_role; grant execute on all functions in schema auth to anon, authenticated, service_role;
+    alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+    alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+    create publication supabase_realtime;`);
+  const FILES = ['schema.sql', 'tickets.sql', 'connector.sql', 'calendar.sql', 'push.sql', 'strava.sql'];
+  const install = (f) => sql(fs.readFileSync(path.join(ROOT, f), 'utf8'));
+  FILES.forEach(install);
+
+  const ANNA = '00000000-0000-0000-0000-00000000000a', BEN = '00000000-0000-0000-0000-00000000000b', OWNER = '00000000-0000-0000-0000-00000000000c';
+  sql(`insert into auth.users values ('${ANNA}', 'anna@example.com'), ('${BEN}', 'ben@example.com'), ('${OWNER}', 'owner@example.com'); insert into public.admins values ('${OWNER}');`);
+  // one request, the way the API makes it: the role and the claims of the token, then the statement
+  const req = (who, text) => {
+    const role = who ? 'authenticated' : 'anon';
+    const claims = who ? JSON.stringify({ sub: who.id || who, role, ...(who.app ? { client_id: 'c-ai' } : {}) }) : JSON.stringify({ role });
+    try { return { out: sql(`begin; set local role ${role}; select set_config('request.jwt.claims', '${claims}', true) is null; ${text}; commit;`).replace(/^f\n?/, '') }; } catch (e) { return { error: String(e.stderr || e.message) }; }
+  };
+  const app = (id) => ({ id, app: true });
+  const denied = (r) => !!r.error && /permission denied|row-level security|not allowed/.test(r.error);
+  const doc = (p, d = '{"a":1}') => `insert into docs (path, data) values ('${p}', '${d}')`;
+
+  // ---- everyone their own rows
+  ok(!req(ANNA, doc('yc')).error && !req(BEN, doc('yc', '{"b":2}')).error, 'both can save');
+  ok(req(ANNA, 'select data from docs').out === '{"a": 1}', 'she reads her own rows only');
+  ok(denied(req(ANNA, `insert into docs (user_id, path) values ('${BEN}', 'yc/x')`)), 'and can not write into his account');
+  ok(req(ANNA, `update docs set data = '{}' where user_id = '${BEN}' returning 1`).out === '' && req(ANNA, `delete from docs where user_id = '${BEN}' returning 1`).out === '', 'nor change or delete his rows');
+  ok(denied(req(ANNA, `update docs set user_id = '${BEN}', path = 'yc/y'`)), 'nor hand him one of hers');
+  ok(req(ANNA, `select yc_update('yc', '{"c":{"d":3}}')`).out === '{"a": 1, "c": {"d": 3}}', 'a merge into her own row');
+  // ---- not signed in: nothing
+  for (const t of ['docs', 'tickets', 'ticket_messages', 'admins', 'calendar_feeds', 'push_subs', 'rest_alerts', 'strava_links']) ok(denied(req(null, 'select * from ' + t)), 'not signed in: no access to ' + t);
+  for (const f of ['delete_me()', 'is_admin()', `admin_reply('${ANNA}', 'x')`, `admin_delete_ticket('${ANNA}')`, `admin_set_ticket('${ANNA}', 'open')`]) ok(denied(req(null, 'select ' + f)), 'not signed in: no ' + f);
+  ok(req(null, 'select user_count()').out === '3', 'the number of people is public on purpose');
+  // ---- closed to everyone who comes in through the API
+  for (const t of ['admins', 'strava_links']) ok(denied(req(ANNA, 'select * from ' + t)) && denied(req(OWNER, 'select * from ' + t)), t + ' is closed, for the owner too');
+  ok(denied(req(ANNA, `insert into admins values ('${ANNA}')`)), 'nobody makes themselves owner');
+
+  // ---- tickets
+  const tid = req(ANNA, "insert into tickets (type, first_name, title, body) values ('bug', 'Anna', 'It broke', 'It broke badly') returning id").out;
+  ok(/^[0-9a-f-]{36}$/.test(tid), 'she sends a ticket: ' + tid);
+  ok(req(BEN, 'select * from tickets').out === '' && req(OWNER, 'select user_email from tickets').out === 'anna@example.com', 'he does not see it, the owner does, with the address of the account');
+  ok(denied(req(ANNA, "insert into tickets (type, title, body, user_email) values ('bug', 'abc', 'abc', 'x@y.z')")) && denied(req(ANNA, "insert into tickets (type, title, body, status) values ('bug', 'abc', 'abc', 'resolved')")), 'address and status are not hers to fill in');
+  ok(denied(req(ANNA, "update tickets set status = 'resolved'")), 'nor to change');
+  ok(denied(req(BEN, `insert into ticket_messages (ticket_id, author, body) values ('${tid}', 'user', 'hi')`)) && denied(req(ANNA, `insert into ticket_messages (ticket_id, author, body) values ('${tid}', 'admin', 'hi')`)), 'he can not write in her thread, she can not write as the owner');
+  ok(denied(req(ANNA, `select admin_set_ticket('${tid}', 'declined')`)) && denied(req(BEN, `select admin_delete_ticket('${tid}')`)) && denied(req(BEN, `select admin_reply('${tid}', 'x')`)), 'the owner functions check who is asking');
+
+  // ---- a connected AI app: reads the log, writes the plan and the log, nothing else
+  const ai = (label) => {
+    ok(req(app(ANNA), "select count(*) from docs where path = 'yc'").out === '1' && !req(app(ANNA), "select yc_update('yc', '{\"e\":1}')").error, label + 'it reads and writes the plan');
+    ok(denied(req(app(ANNA), doc('yc/secret'))) && !req(app(ANNA), doc('yc/notes/n' + n)).error, label + 'only under the paths it is allowed');
+    ok(req(app(ANNA), "delete from docs where path = 'yc' returning 1").out === '', label + 'it deletes nothing');
+    ok(req(app(ANNA), 'select * from tickets').out === '' && denied(req(app(ANNA), "insert into tickets (type, title, body) values ('bug', 'abc', 'abc')")), label + 'it neither reads nor sends tickets');
+    ok(denied(req(app(ANNA), `insert into ticket_messages (ticket_id, author, body) values ('${tid}', 'user', 'hi')`)), label + 'nor writes in a thread');
+    ok(req(app(OWNER), 'select is_admin()').out === 'f' && denied(req(app(OWNER), `select admin_delete_ticket('${tid}')`)), label + 'it is never the owner');
+    ok(denied(req(app(ANNA), 'select delete_me()')), label + 'it can not delete the account');
+  };
+  ai('');
+  install('tickets.sql'); // run again by itself, as the README says for an update
+  ai('after running tickets.sql again: ');
+  for (const [t, cols, vals] of [['calendar_feeds', 'token', "'" + 'a'.repeat(48) + "'"], ['push_subs', 'endpoint', "'https://web.push.apple.com/x'"], ['rest_alerts', 'fire_at', 'now()']]) {
+    ok(denied(req(app(ANNA), `insert into ${t} (${cols}) values (${vals})`)), 'a connected app can not write ' + t);
+    ok(!req(ANNA, `insert into ${t} (${cols}) values (${vals})`).error && req(app(ANNA), 'select * from ' + t).out === '' && req(BEN, 'select * from ' + t).out === '', 'she can; the app and other people do not see it: ' + t);
+  }
+
+  // ---- the calendar link: the token is the key
+  sql(`update calendar_feeds set ics = 'BEGIN'`);
+  ok(req(null, `select calendar_feed('${'a'.repeat(48)}')`).out === 'BEGIN' && req(null, `select calendar_feed('${'b'.repeat(48)}')`).out === '' && req(null, "select calendar_feed('%')").out === '', 'the right token gives the plan, a wrong one nothing');
+
+  // ---- limits
+  ok(/push_subs_https/.test(req(ANNA, "insert into push_subs (endpoint) values ('http://10.0.0.1/')").error || ''), 'a device address has to be https');
+  ok(/too_many_alerts/.test(req(ANNA, 'insert into rest_alerts select from generate_series(1, 9)').error || ''), 'a handful of rest alerts per person');
+  ok(/docs_size/.test(req(BEN, `insert into docs (path, data) select 'yc/big', jsonb_build_object('t', repeat('x', 300000))`).error || ''), 'a document has a size limit');
+  ok(/docs_path_len/.test(req(BEN, `insert into docs (path) values (repeat('p', 400))`).error || ''), 'and so has its name');
+  const noise = (kb) => `jsonb_build_object('t', (select string_agg(md5(random()::text), '') from generate_series(1, ${kb * 32})))`; // text that does not compress
+  const fill = (from, to, kb) => req(BEN, `insert into docs (path, data) select 'yc/f/' || i, ${noise(kb)} from generate_series(${from}, ${to}) i`);
+  ok(!fill(1, 120, 240).error, '28 MB in one account goes in');
+  ok(/too much data/.test(fill(200, 220, 240).error || ''), 'more than 30 MB does not');
+  ok(!req(BEN, `insert into docs (path) values ('yc/small')`).error && !req(BEN, `update docs set data = '{"t": "short"}' where path = 'yc/f/1'`).error, 'small saves and making room still work');
+  ok(!req(BEN, `insert into docs (path) select 'yc/s/' || i from generate_series(1, 40) i`).error && /too much data/.test(req(BEN, `update docs set data = ${noise(240)} where path like 'yc/s/%'`).error || ''), 'growing small documents afterwards is not a way around it');
+  ok(!req(ANNA, doc('yc/other')).error, 'someone else notices nothing');
+
+  // ---- deleting the account takes everything with it; the files can be run again
+  ok(!req(ANNA, 'select delete_me()').error && ['docs', 'tickets', 'calendar_feeds', 'push_subs', 'rest_alerts'].every((t) => sql(`select count(*) from public.${t} where user_id = '${ANNA}'`) === '0') && sql('select count(*) from auth.users') === '2', 'her account and all her rows are gone, the others stay');
+  FILES.forEach(install);
+  ok(req(BEN, "select data from docs where path = 'yc'").out === '{"b": 2}', 'all files can be run again, the data stays');
+  console.log(n + ' checks passed');
+} finally {
+  server.kill('SIGINT'); // under runuser the signal goes on to Postgres
+  await Promise.race([stopped, new Promise((r) => setTimeout(r, 4000))]);
+  if (server.exitCode === null) { try { execFileSync('kill', ['-9', fs.readFileSync(dir + '/data/postmaster.pid', 'utf8').split('\n')[0]]); } catch (e) { /* it stopped in the meantime */ } }
+  fs.rmSync(dir, { recursive: true, force: true });
+}

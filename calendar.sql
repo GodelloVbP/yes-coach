@@ -18,6 +18,7 @@ create table if not exists public.calendar_feeds (
 );
 create unique index if not exists calendar_feeds_token on public.calendar_feeds (token);
 
+revoke all on public.calendar_feeds from anon;
 grant select, insert, update, delete on public.calendar_feeds to authenticated;
 alter table public.calendar_feeds enable row level security;
 

@@ -23,6 +23,8 @@ let pushStatus = 201;
 const push = http.createServer((req, res) => { pushLog.push({ url: req.url, headers: req.headers }); res.writeHead(req.url.includes('gone') ? 410 : pushStatus); res.end(); });
 await new Promise((r) => push.listen(0, r));
 const pushBase = 'http://127.0.0.1:' + push.address().port;
+const APPLE = 'https://web.push.apple.com'; // the function only calls push services it knows; the test sends that address to the fake one
+const called = []; // every address outside Supabase the function asked for
 
 const mock = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -59,7 +61,12 @@ const pending = [];
 const gates = []; // a sleep lasts until the test lets time pass
 const hooks = { now: () => clock, sleep: (ms) => new Promise((res) => gates.push(() => { slept.push(ms); clock += ms; res(); })), waitUntil: (p) => pending.push(p), hopMs: 100000 };
 const handler = createHandler({ url: base, anonKey: 'anon', vapidPublic: VAPID_PUBLIC, vapidPrivate: jwk.d, vapidSubject: 'mailto:owner@example.com', publicUrl: 'https://fn.example/rest-push' },
-  (u, i) => (String(u).startsWith('https://fn.example/rest-push') ? handler(new Request(u, i)) : fetch(u, i)), hooks);
+  (u, i) => {
+    if (String(u).startsWith('https://fn.example/rest-push')) return handler(new Request(u, i));
+    if (String(u).startsWith(base)) return fetch(u, i);
+    called.push({ url: String(u), redirect: i && i.redirect });
+    return fetch(pushBase + new URL(u).pathname, i);
+  }, hooks);
 const call = async (token, body, method = 'POST') => {
   const r = await handler(new Request('https://fn.example/rest-push', { method, headers: { ...(token ? { authorization: 'Bearer ' + token } : {}), 'content-type': 'application/json' }, body: method === 'POST' ? JSON.stringify(body) : undefined }));
   return { status: r.status, json: await r.json().catch(() => null) };
@@ -83,7 +90,7 @@ let r = await call(TOK.anna, { action: 'schedule', seconds: 60 });
 ok(r.status === 200 && r.json.scheduled === false && r.json.reason === 'no_devices' && alerts.length === 0 && pending.length === 0, 'no device: nothing is scheduled');
 
 // ---- a rest that ends while the app is away
-subs.push({ user_id: 'u-anna', endpoint: pushBase + '/phone' }, { user_id: 'u-anna', endpoint: pushBase + '/gone-laptop' }, { user_id: 'u-ben', endpoint: pushBase + '/bens' });
+subs.push({ user_id: 'u-anna', endpoint: APPLE + '/phone' }, { user_id: 'u-anna', endpoint: APPLE + '/gone-laptop' }, { user_id: 'u-ben', endpoint: APPLE + '/bens' });
 ok((await call(TOK.anna, { action: 'schedule', seconds: 0 })).status === 400 && (await call(TOK.anna, { action: 'schedule', seconds: 5000 })).status === 400 && (await call(TOK.anna, { action: 'schedule', seconds: 'x' })).status === 400, 'seconds are checked');
 r = await call(TOK.anna, { action: 'schedule', seconds: 90 });
 ok(r.status === 200 && r.json.scheduled === true && r.json.id && alerts.length === 1 && alerts[0].user_id === 'u-anna', 'scheduled: one pending alert for her');
@@ -101,13 +108,13 @@ const p = pushLog[0];
 const m = /^vapid t=([\w-]+)\.([\w-]+)\.([\w-]+), k=([\w-]+)$/.exec(p.headers.authorization || '');
 ok(m && m[4] === VAPID_PUBLIC, 'vapid header with the public key');
 const claims = JSON.parse(Buffer.from(m[2], 'base64url').toString());
-ok(claims.aud === pushBase && claims.sub === 'mailto:owner@example.com' && claims.exp > clock / 1000 && claims.exp - clock / 1000 <= 24 * 3600, 'claims: audience, subject, under 24 h: ' + JSON.stringify(claims));
+ok(claims.aud === APPLE && claims.sub === 'mailto:owner@example.com' && claims.exp > clock / 1000 && claims.exp - clock / 1000 <= 24 * 3600, 'claims: audience, subject, under 24 h: ' + JSON.stringify(claims));
 const pubKey = await webcrypto.subtle.importKey('raw', pubBytes, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
 ok(await webcrypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pubKey, Buffer.from(m[3], 'base64url'), Buffer.from(m[1] + '.' + m[2])), 'the signature verifies with the public key');
 ok(p.headers.ttl === '300' && p.headers.urgency === 'high', 'ttl and urgency');
 
 // ---- cancelled before it is due
-reset(); subs.push({ user_id: 'u-anna', endpoint: pushBase + '/phone' });
+reset(); subs.push({ user_id: 'u-anna', endpoint: APPLE + '/phone' });
 r = await call(TOK.anna, { action: 'schedule', seconds: 60 });
 const id = r.json.id;
 ok((await call(TOK.ben, { action: 'cancel', id })).json.cancelled === true && alerts.length === 1, 'another person cannot cancel it (the row is not theirs)');
@@ -116,7 +123,7 @@ await settle();
 ok(pushLog.length === 0, 'a cancelled alert sends nothing');
 
 // ---- a new rest replaces the one before
-reset(); subs.push({ user_id: 'u-anna', endpoint: pushBase + '/phone' });
+reset(); subs.push({ user_id: 'u-anna', endpoint: APPLE + '/phone' });
 const first = (await call(TOK.anna, { action: 'schedule', seconds: 60 })).json.id;
 const second = (await call(TOK.anna, { action: 'schedule', seconds: 30 })).json.id;
 ok(alerts.length === 1 && alerts[0].id === second && first !== second, 'one pending alert per person');
@@ -124,18 +131,37 @@ await settle();
 ok(pushLog.length === 1, 'only the newer rest sends: ' + pushLog.length);
 
 // ---- a long rest is waited out in hops
-reset(); subs.push({ user_id: 'u-anna', endpoint: pushBase + '/phone' });
+reset(); subs.push({ user_id: 'u-anna', endpoint: APPLE + '/phone' });
 r = await call(TOK.anna, { action: 'schedule', seconds: 250 });
 await settle();
 ok(slept.join() === '100000,100000,50000' && pushLog.length === 1 && alerts.length === 0, 'three hops, one push, at the end: ' + slept + ' / ' + pushLog.length);
 // cancelled between hops
-reset(); subs.push({ user_id: 'u-anna', endpoint: pushBase + '/phone' });
+reset(); subs.push({ user_id: 'u-anna', endpoint: APPLE + '/phone' });
 r = await call(TOK.anna, { action: 'schedule', seconds: 250 });
 await tick(); gates.shift()(); await tick(); await tick(); alerts = []; await settle();
 ok(pushLog.length === 0, 'cancelling during a long rest stops the next hop');
 
+// ---- it calls push services only: an address someone stored themselves is never asked for, with a signature or without
+reset(); called.length = 0;
+const GOOD = ['https://web.push.apple.com/a', 'https://fcm.googleapis.com/fcm/send/b', 'https://updates.push.services.mozilla.com/wpush/v2/c', 'https://wns2-par02p.notify.windows.com/w/?token=d'];
+const BAD = [pushBase + '/local', 'http://web.push.apple.com/plain', 'https://169.254.169.254/latest', 'https://example.com/x', 'https://web.push.apple.com.example.com/x', 'https://example.com/#web.push.apple.com', 'https://web.push.apple.com@example.com/x',
+  'https://user:pw@web.push.apple.com/x', 'https://web.push.apple.com:8443/x', 'https://evilpush.apple.com.nl/x', 'https://xnotify.windows.com/x', 'https://storage.googleapis.com/x', 'file:///etc/passwd', 'nonsense'];
+for (const endpoint of [...BAD, ...GOOD]) subs.push({ user_id: 'u-anna', endpoint });
+const quiet = console.error; let noted = 0; console.error = () => { noted += 1; };
+await call(TOK.anna, { action: 'schedule', seconds: 5 }); await settle(); await settle();
+console.error = quiet;
+ok(called.map((c) => c.url).join() === GOOD.join(), 'the four push services and nothing else: ' + called.map((c) => c.url).join());
+ok(called.every((c) => c.redirect === 'manual'), 'and it does not follow them to another address');
+ok(noted === BAD.length, 'the owner can see in the log that some were skipped: ' + noted);
+
+// ---- "continue" can not keep the function waiting for ever
+reset(); subs.push({ user_id: 'u-anna', endpoint: APPLE + '/phone' }); alerts.push({ id: 'a-long', user_id: 'u-anna' });
+ok((await call(TOK.anna, { action: 'continue', id: 'a-long', until: clock + 1e12 })).status === 202, 'a far-away time is accepted');
+await settle();
+ok(slept.reduce((a, b) => a + b, 0) <= 900000 && alerts.length === 0, 'but cut to the longest rest: ' + slept.join());
+
 // ---- a failing push service does not break anything
-reset(); subs.push({ user_id: 'u-anna', endpoint: pushBase + '/phone' }); pushStatus = 500;
+reset(); subs.push({ user_id: 'u-anna', endpoint: APPLE + '/phone' }); pushStatus = 500;
 await call(TOK.anna, { action: 'schedule', seconds: 10 }); await settle();
 ok(subs.length === 1 && alerts.length === 0, 'a 500 from the push service keeps the device');
 ok((await call(TOK.anna, { action: 'nope' })).status === 400, 'unknown action');

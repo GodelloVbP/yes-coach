@@ -22,6 +22,13 @@ create table if not exists public.rest_alerts (
 );
 create index if not exists rest_alerts_user on public.rest_alerts (user_id);
 
+-- An address of a push service is always https. Which services the server will call is in the rest-push function (PUSH_HOST).
+do $$ begin
+  alter table public.push_subs add constraint push_subs_https check (endpoint ~ '^https://') not valid;
+exception when duplicate_object then null; end $$;
+
+revoke all on public.push_subs from anon;
+revoke all on public.rest_alerts from anon;
 grant select, insert, update, delete on public.push_subs to authenticated;
 grant select, insert, update, delete on public.rest_alerts to authenticated;
 alter table public.push_subs enable row level security;
@@ -52,3 +59,15 @@ begin
 end $$;
 drop trigger if exists push_subs_limit on public.push_subs;
 create trigger push_subs_limit before insert on public.push_subs for each row execute function public.push_subs_limit();
+
+-- One pending alert is all the app uses; a few more are allowed for phones that ask at the same moment.
+create or replace function public.rest_alerts_limit() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if (select count(*) from public.rest_alerts where user_id = new.user_id) >= 5 then
+    raise exception 'too_many_alerts' using errcode = 'check_violation';
+  end if;
+  return new;
+end $$;
+drop trigger if exists rest_alerts_limit on public.rest_alerts;
+create trigger rest_alerts_limit before insert on public.rest_alerts for each row execute function public.rest_alerts_limit();

@@ -96,6 +96,9 @@ class Backend:
             if act == 'status': return ok({'connected': self.strava_connected})
             if act == 'start': return ok({'url': 'https://www.strava.com/oauth/authorize?client_id=4242&scope=activity%3Awrite'})
             if act == 'disconnect': self.strava_connected = False; return ok({'connected': False})
+            if act == 'finish':  # the last step of connecting: only for the person who started it
+                if call.get('state') != 'mine': return ok({'error': 'finish', 'why': 'started by another account'}, 403)
+                self.strava_connected = True; return ok({'connected': True})
             if act == 'post':
                 if self.strava_post == 'reconnect': return ok({'error': 'reconnect'}, 409)
                 if self.strava_post == 'busy': return ok({'error': 'busy'}, 429)

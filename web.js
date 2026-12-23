@@ -10,9 +10,24 @@
   // itself carries the session; PKCE would need the browser that signed up) or, when it is used up or expired, as #error=...&error_description=...
   // Supabase signs the person in from the first and clears the address bar; the second it leaves in place, so it is read and removed here.
   let linkError = false;
+  let otherLink = false; // a sign-in link for another account than the one signed in here
+  // the person stored on this device (also for an opening with no signal, when the saved token has run out and cannot be renewed yet)
+  const storedUser = () => {
+    try { const k = Object.keys(localStorage).find((x) => /^sb-.+-auth-token$/.test(x)); const s = k && JSON.parse(localStorage.getItem(k)); return s && s.user && s.user.id && s.refresh_token ? s.user : null; } catch (e) { return null; }
+  };
+  let stravaBack = false; // Strava brought the person back, and connecting it still has to be finished (strava.js)
   let recoveryLink = false; // the reset link: the new-password form must be up before anything else signs the person in
   try {
     const q = new URLSearchParams(location.hash.replace(/^#/, '') + '&' + location.search.replace(/^\?/, ''));
+    // Someone can send you a link that signs you in to THEIR account, and what you log next would be theirs to read. So while a person is signed in,
+    // a link for anybody else is dropped before the sign-in code sees it.
+    // Every token in the address has to be theirs: with two of them, the sign-in code takes the last.
+    const mine = q.get('access_token') && storedUser();
+    if (mine) {
+      const sub = (tok) => { try { return JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub; } catch (e) { return null; } };
+      if (q.getAll('access_token').some((tok) => sub(tok) !== mine.id)) { otherLink = true; q.delete('access_token'); history.replaceState(null, '', location.pathname); }
+    }
+    stravaBack = q.get('strava') === 'finish';
     recoveryLink = q.get('type') === 'recovery' && !!q.get('access_token');
     if (q.get('error') || q.get('error_description') || q.get('error_code')) {
       linkError = true;
@@ -547,6 +562,7 @@
     startSync();
     accountSection();
     resolveSignedIn();
+    if (otherLink && window.YC_TOAST) { otherLink = false; setTimeout(() => window.YC_TOAST('That link is for another account. Sign out first, then use it.'), 600); }
     setTimeout(warm, 8000);
   };
   // Files the app loads only when they are first needed, stored now while there is signal so they are there offline too: the charts, the dictionary of
@@ -596,10 +612,6 @@
     }
     if (session && mode !== 'newpass') start(session.user);
   });
-  // the person stored on this device, for an opening with no signal when the saved token has run out and cannot be renewed yet
-  const storedUser = () => {
-    try { const k = Object.keys(localStorage).find((x) => /^sb-.+-auth-token$/.test(x)); const s = k && JSON.parse(localStorage.getItem(k)); return s && s.user && s.user.id && s.refresh_token ? s.user : null; } catch (e) { return null; }
-  };
   if (!navigator.onLine && storedUser()) start(storedUser()); // no signal: do not wait for the client to try renewing an old token
   sb.auth.getSession().then(({ data, error }) => {
     if (data && data.session && mode !== 'newpass') start(data.session.user);
@@ -608,6 +620,7 @@
       if (u && mode !== 'newpass' && !linkError && (!navigator.onLine || (error && asError(error).code === 'unavailable'))) start(u); // no signal: the app opens on the last copy of the data, the token is renewed when the signal is back
       else {
         $('#auth').hidden = false; paint();
+        if (stravaBack && !linkError) { mode = 'in'; paint(); openAuth(); say('Sign in to finish connecting Strava.', false, true); }
         if (linkError) { // an email link that was used already (mail scanners open links too) or has expired
           mode = 'in'; paint(); openAuth();
           say('That link no longer works. Try signing in. If that fails, send the email again or use Forgot password.', true);

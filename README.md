@@ -46,10 +46,12 @@ A free, ad-free workout tracker. Static site on GitHub Pages, accounts and data 
 ## Security
 
 What the code enforces:
-- **Data access:** row-level security on every table (`schema.sql`, `tickets.sql`); a connected AI app is limited further by `connector.sql`. Functions that run with owner rights pin their `search_path` and check who is calling.
+- **Data access:** row-level security on every table (`schema.sql`, `tickets.sql`); a connected AI app is limited further by `connector.sql`. Someone who is not signed in has no rights on any table. Functions that run with owner rights pin their `search_path` and check who is calling.
 - **Pages:** `build.py` gives `index.html`, `consent.html`, `connect.html` and `privacy.html` a content security policy (inline scripts only by hash, connections only to this site and Supabase) and a frame guard so the consent screen cannot be framed. The only outside host is Cloudflare Turnstile, and only on the sign-in and consent screens (site key in `config.js`, secret in Supabase). Re-run `python3 build.py` after changing any inline script; it recomputes the hashes.
-- **Limits:** 256 KB per document and 20,000 documents per account (`schema.sql`); the connector refuses requests over 200 KB.
-- **Tests:** `node tests/merge.test.mjs` (deep merge cannot pollute `Object.prototype`), `node --experimental-strip-types --no-warnings supabase/tests/mcp.test.mjs` (connector).
+- **Limits:** 256 KB per document, 20,000 documents and 30 MB per account (`schema.sql`); the connector refuses requests over 200 KB.
+- **Server functions:** each checks the sign-in itself with Supabase, and all but the connector refuse a connected AI app. `rest-push` only calls the push services of Apple, Google, Mozilla and Microsoft. `strava` connects an account only when the person who started it also finishes it.
+- **Email links:** a sign-in or reset link for another account is ignored while someone is signed in (`web.js`), so nobody can be moved into an account that is not theirs.
+- **Tests:** `node tests/merge.test.mjs` (deep merge cannot pollute `Object.prototype`), `node --experimental-strip-types --no-warnings supabase/tests/mcp.test.mjs` (connector), `node supabase/tests/sql.test.mjs` (runs the `.sql` files in a Postgres of its own and checks who can reach what; skipped when the machine has no Postgres).
 
 Set in the Supabase dashboard (code cannot do these):
 - Authentication, Attack Protection: turn on CAPTCHA with provider Cloudflare Turnstile and the secret key. The app already sends the token (`captcha.js`). Sign-up is open and email confirmation is off, so bots can create accounts.
