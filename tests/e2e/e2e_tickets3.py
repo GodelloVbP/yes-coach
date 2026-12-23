@@ -168,9 +168,10 @@ with browse() as pw:
         return be
     def ask_open(page):
         """Resume today's finished day, finish it and wait for the Claude question."""
-        page.evaluate("localStorage.setItem('yc-active', JSON.stringify({date: new Date().toISOString().slice(0, 10), tpl: 'push'}))"); reload_home(page); page.wait_for_selector('#resume-fin', state='visible')
+        for d in ASK.docs: d['data'].pop('finished_at', None)  # the same day again, not finished yet
+        page.evaluate("localStorage.setItem('yc-active', JSON.stringify({date: new Date().toISOString().slice(0, 10), tpl: 'push'}))"); reload_home(page); page.wait_for_selector(RESUME, state='visible')
         page.evaluate("window.__opened = []; if (!window.__oc) { window.__oc = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (/claude\\.ai/.test(this.href)) { window.__opened.push(this.href); return; } return window.__oc.call(this); }; } 0")
-        page.click('#resume-fin'); page.click('#finish-go'); page.wait_for_selector('#fin-done'); page.click('#fin-done'); page.wait_for_selector('#claude-review-go')
+        end_workout(page); page.click('#finish-go'); page.wait_for_selector('#fin-done'); page.click('#fin-done'); page.wait_for_selector('#claude-review-go')
     def fin_claude(page):
         ask_open(page)
         check('asks: Send to Claude, with what happens next', 'claude reads it through your connector' in page.text_content('.ydlg').lower() and page.text_content('#claude-review-go').strip().lower() == 'send to claude', page.text_content('.ydlg'))
@@ -182,10 +183,11 @@ with browse() as pw:
         check('Send opens Claude with the request', u.startswith('https://claude.ai/new?q=') and 'Push day' in urllib.parse.unquote(u) and 'connector' in urllib.parse.unquote(u), u)
         check('after Send the app is back on the Train screen', page.is_visible('#pickday') and page.locator('.ydlg, .fin').count() == 0 and not page.evaluate("document.body.classList.contains('fin-open')"))
         check('request is also on the clipboard', 'Push day' in page.evaluate('navigator.clipboard.readText()'))
-    session_ok(pw, finish_be([{'client': {'id': 'c-claude', 'name': 'Claude'}, 'scopes': [], 'granted_at': now()}]), fin_claude, 'finish asks', width=390)
+    ASK = finish_be([{'client': {'id': 'c-claude', 'name': 'Claude'}, 'scopes': [], 'granted_at': now()}])
+    session_ok(pw, ASK, fin_claude, 'finish asks', width=390)
     def fin_none(page):
-        page.evaluate("localStorage.setItem('yc-active', JSON.stringify({date: new Date().toISOString().slice(0, 10), tpl: 'push'}))"); reload_home(page); page.wait_for_selector('#resume-fin', state='visible')
-        page.click('#resume-fin'); page.click('#finish-go'); page.wait_for_timeout(700)
+        page.evaluate("localStorage.setItem('yc-active', JSON.stringify({date: new Date().toISOString().slice(0, 10), tpl: 'push'}))"); reload_home(page); page.wait_for_selector(RESUME, state='visible')
+        end_workout(page); page.click('#finish-go'); page.wait_for_timeout(700)
         check('no question without a connected Claude', page.locator('.ydlg').count() == 0)
     session_ok(pw, finish_be([]), fin_none, 'finish quiet', width=390)
 

@@ -459,6 +459,8 @@ def food_entries(be, date=TODAY):
 
 # ---- the week and the plan, in both looks. In the new look the week is on Plan and every part of Plan has a page of its own; in the old look the week is on Train.
 LOOK2 = not (DEFAULT_MENUS or OLD_MENUS or OLD_LOOK)
+# the way back into the workout that is open: the bar at the top, or in the new look the poster on Train
+RESUME, FINISH = ('#resume-btn:visible, #btn-continue:visible, #btn-start:visible', '#resume-fin:visible, #btn-finish:visible') if LOOK2 else ('#resume-btn', '#resume-fin')
 
 def on_week(page):
     """Go to the page with the week (Plan in the new look, Train in the old one) and wait for its days."""
@@ -496,6 +498,11 @@ def day_replace(page, date, name):
     else: sheet.locator('.wk-replace select').first.select_option(label=name)
     page.wait_for_timeout(200)
 
+def end_workout(page):
+    """Finish the open workout from another page: straight from the bar, or in the new look (where the bar only leads back) in the workout."""
+    if LOOK2: page.click(RESUME); page.wait_for_selector('#session', state='visible'); page.click('#sb-more'); page.click('#m-finish')
+    else: page.click(FINISH)
+
 def day_add(page, date, name):
     """Put a workout on a rest day."""
     if LOOK2: day_bar(page, date).click(); pick_slab(page, name)
@@ -505,7 +512,12 @@ def day_add(page, date, name):
 def day_move(page, date, to):
     """Move a planned workout to another date, with the menu (not by dragging)."""
     sheet = day_open(page, date)
-    if LOOK2: sheet.locator('.wk-move').click(); page.click('.sheet [data-date="%s"]' % to)
+    if LOOK2: 
+        sheet.locator('.wk-move').click(); page.wait_for_selector('.sheet.move')
+        for _ in range(3):
+            if page.locator('.sheet [data-date="%s"]' % to).count(): break
+            page.click('.sheet .mv-next')
+        page.click('.sheet [data-date="%s"]' % to)
     else: sheet.locator('.wk-mv select').first.select_option(to)
     page.wait_for_timeout(200)
 

@@ -114,7 +114,7 @@ with browse() as pw:
     def new_pages(page, size, w):
         """The new look: the five tabs, and every page below them that has something to explain."""
         tab = lambda t, sel: (page.click('#tab-' + t), page.wait_for_selector(sel, state='visible'), page.wait_for_timeout(300))
-        on_train(page); page.wait_for_timeout(300); explain(page, size + ' Train', ['Start', 'Exercises', 'Another workout', 'Change exercises'])
+        on_train(page); page.wait_for_timeout(300); explain(page, size + ' Train', ['Start', 'Change today', 'Exercises', 'Change exercises'])
         tab('plan', '#pl-days'); explain(page, size + ' Plan', ['Week or month', 'Your week', 'Training days', 'Workouts', 'Plan check', 'Change it with AI'])
         for which, parts in (('days', ['Which days?', 'Miss a day?', 'Your workouts']), ('workouts', ['Your workouts', 'New workout']), ('check', ['Plan check', 'Sets a week'])):
             plan_page(page, which); page.wait_for_timeout(300); explain(page, size + ' Plan, ' + which, parts)

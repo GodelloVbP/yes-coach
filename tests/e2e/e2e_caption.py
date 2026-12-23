@@ -27,7 +27,7 @@ with browse() as pw:
         row = page.input_value('#f-row_1-load')
         if not LOOK2: check('Target: sets x reps at the weight the first row starts with', ('target 3 × 10 per arm @ %s kg' % row) in cap, (cap, row))
         check('the row starts one step up: 12 kg', row == '12', row)
-        check('Last time: how it went, then the date', (('last time 10 kg × 10, 10, 10 · %s' if LOOK2 else 'last time 3 × 10 @ 10 kg · %s') % BACK_TXT.lower()) in cap, cap)
+        check('Last time: how it went, then the date', (('last time %s 10 kg × 10, 10, 10' if LOOK2 else 'last time 3 × 10 @ 10 kg · %s') % BACK_TXT.lower()) in cap, cap)
         check('no target date and no separate Next', '(1 Jan)' not in cap and 'Next' not in cap, cap)
     session_ok(pw, be, s1, width=390)
 

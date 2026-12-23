@@ -8,8 +8,10 @@ window.YC_CONFIG = {
   userCounterMin: 100, // the sign-in page shows how many people train here only from this number up
   vapidPublicKey: 'BENmNEVipXAXFW4j4FK_MGZZUoidxwnY9nn4NMnz9JRJMIj9-3kUdZ-qZGTUeqpaxbvrTWBa99Nc-6BG7Y7IWps', // rest alerts: the public key from `node tools/vapid.mjs` (the private one lives in Supabase). Empty keeps the feature hidden.
   strava: true, // Strava connection: needs strava.sql, the strava function and its secrets (all in place); false hides it for everyone
-  stravaOnly: ['stijesiebelink@gmail.com', 'johanna.mesz@gmail.com'], // a new Strava app lets one athlete connect until Strava reviews it, so only these accounts see it. Empty list: everyone.
-  // Each new feature has its own list of accounts that see it; an empty list is everyone. Open one by emptying its list.
+  // a new Strava app lets one athlete connect until Strava reviews it, so only these accounts see it. Empty list: everyone. This file is public, so an
+  // account is a code made from its sign-in email in small letters: printf %s 'yes-coach:name@example.com' | shasum -a 256
+  stravaOnly: ['a2598a91a9f74831f56aeb24479758c87cb2a2308fb18377afe95f2b22165654', 'e42963b658d20bdbc1d7b2afec005b0cb1513e09d0cfc877be8746cd557f3699'],
+  // Each new feature has its own list of accounts that see it; an empty list is everyone. Open one by emptying its list. Never leave an address here: this file is public.
   planCheckOnly: [], // the plan check card and Fix my plan on the Plan page: open to everyone (Fix my plan has Undo)
   easyWeekOnly: [], // the easier-week card on Train: open to everyone
   effortOnly: [], // the "How did the last set feel?" tap after the last set: open to everyone

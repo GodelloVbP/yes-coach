@@ -161,9 +161,9 @@ with browse() as pw:
         on_train(page); page.wait_for_timeout(500)
         if LOOK2:
             text = page.inner_text('#pickday')
-            check('French: no English on Train', '1 exercice, ' in text and 'autre séance' in text.lower() and not re.search(r'\b(start|exercises?|another|change|sets?)\b', text, re.I) and page.get_attribute('#btn-start', 'aria-label') == 'Démarrer Push day', text + page.get_attribute('#btn-start', 'aria-label'))
+            check('French: no English on Train', '1 exercice, ' in text and 'remplacer' in text.lower() and not re.search(r'\b(start|exercises?|another|change|sets?)\b', text, re.I) and page.get_attribute('#btn-start', 'aria-label') == 'Démarrer Push day', text + page.get_attribute('#btn-start', 'aria-label'))
             page.click('#btn-swap'); page.wait_for_selector('.sheet .slab')
-            note = page.inner_text('.sheet')
+            note = page.inner_text('.sheet .sheet-body')  # the title names the workout itself
             check('French: no English "last" or "ago" where you choose another workout', not re.search(r'\b(last|ago|days?)\b', note, re.I) and 'il y a 7 jours' in note.lower(), note)
             return
         note = page.inner_text('#today-card .note')

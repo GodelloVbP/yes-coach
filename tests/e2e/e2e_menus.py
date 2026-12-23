@@ -58,12 +58,12 @@ if __name__ == '__main__' and not OLD_MENUS:
         back(page); check('Back answers Keep to a question', until(lambda: page.locator('#delete-day-go').count() == 0) and here(page)['session'])
         check('and the history is back at the workout', until(lambda: here(page)['n'] == 2), here(page))
         back(page); check('Back leaves the workout for Train', is_at(page, 'train', 1, False), here(page))
-        check('the workout is still open', page.is_visible('#resume-btn') and '1/' in page.inner_text('#resume-text'), page.inner_text('#resume-text'))
-        page.click('#resume-btn'); check('Resume brings it back', is_at(page, 'train', 2, True))
+        check('the workout is still open', page.is_visible(RESUME) and ('1 of' in page.inner_text('#today-card') if LOOK2 else '1/' in page.inner_text('#resume-text')), page.inner_text('#pickday'))
+        page.click(RESUME); check('Resume brings it back', is_at(page, 'train', 2, True))
         page.reload(); page.wait_for_selector('#f-bench_1-load', state='visible')
         check('a reload stays in the workout', here(page)['session'])
         page.click('#sb-back'); check('the arrow does what Back does', is_at(page, 'train', 1, False), here(page))
-        page.click('#resume-btn'); is_at(page, 'train', 2, True)
+        page.click(RESUME); is_at(page, 'train', 2, True)
         page.click('#sb-more'); page.click('#m-finish')
         for _ in range(3):
             if page.locator('.fin').count(): break
@@ -234,6 +234,41 @@ if __name__ == '__main__' and not OLD_MENUS:
         page.click('#tab-train'); page.click('#btn-start'); page.locator('.ex:not(.off) .ex-menu-btn').click()
         m = page.locator('.ex:not(.off) .ex-menu').bounding_box(); check('large text: the exercise menu is on the screen', m['x'] >= 0 and m['x'] + m['width'] <= 360, m)
     session_ok(pw, full(), big, 'large text', width=360, lang='de')
+
+    # ---- the app on an iPhone's home screen: a swipe from the left edge does what the back button does, and the phone's own swipe has nowhere to go
+    def home_screen(page):
+        cdp = page.context.new_cdp_session(page); cdp.send('Emulation.setTouchEmulationEnabled', {'enabled': True})
+        def touch(kind, x=None, y=None): cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [] if x is None else [{'x': x, 'y': y}]})
+        def swipe(x0, x1, y0=420, y1=420, hold=None):
+            touch('touchStart', x0, y0)
+            for i in range(1, 9): touch('touchMove', x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * i / 8)
+            if hold: hold()
+            touch('touchEnd'); page.wait_for_timeout(120)
+        where = lambda: page.evaluate("() => { const v = [...document.querySelectorAll('.view')].find((x) => x.getClientRects().length); return [v && v.id, document.querySelector('#menu-cur').textContent, !document.querySelector('#nav-back').hidden, !!document.querySelector('.sheet-wrap'), !document.querySelector('#session').hidden && !!v && v.id === 'v-train']; }")
+        steps = page.evaluate('history.length')
+        page.click('#tab-plan')
+        opens = [('Training days', lambda: plan_page(page, 'days'))] if LOOK2 else []
+        opens += [('More, Logging', lambda: (page.click('#tab-settings'), page.click('#more-logging'))), ('Exercises', lambda: (page.click('#tab-settings'), page.click('#more-exercises')))]
+        if LOOK2: opens += [('Add food', lambda: food_page(page, 'add')), ('one lift', lambda: (page.click('#tab-progress'), page.locator('#plist .prow').first.click()))]
+        for name, go in opens:
+            go(); page.wait_for_timeout(150); at = where(); page.click('#nav-back'); page.wait_for_timeout(150); arrow = where()
+            go(); page.wait_for_timeout(150); swipe(6, 110); check('home screen: %s: a swipe does the same as the back button' % name, where() == arrow != at, [at, arrow, where()])
+        check('home screen: the history does not grow, so the phone has no page of its own to go back to', page.evaluate('history.length') == steps and page.evaluate('history.state.yc') == 1, [steps, page.evaluate('history.length')])
+        page.click('#tab-settings'); page.click('#more-logging'); page.wait_for_timeout(150); at = where()
+        mark = []
+        swipe(6, 46, hold=lambda: mark.append(page.locator('.swipe-b:not(.go)').count())); check('let go too soon: it stays, and the mark is gone', where() == at and mark == [1] and page.locator('.swipe-b').count() == 0, [where(), mark])
+        swipe(90, 260); check('a swipe that starts further in does nothing', where() == at, where())
+        page.click('#nav-back'); page.click('#more-exercises'); page.wait_for_selector('#xl-list .xl-row'); page.wait_for_timeout(200); at = where()
+        swipe(6, 30, 700, 300); check('scrolling at the edge scrolls', where() == at and page.evaluate('scrollY') > 100, [where(), page.evaluate('scrollY')])
+        page.wait_for_timeout(1500)  # a tap on a page that still rolls only stops it
+        b = page.locator('#nav-back').bounding_box(); touch('touchStart', b['x'] + 6, b['y'] + b['height'] / 2); page.wait_for_timeout(60); touch('touchEnd'); check('a tap on the back button at the edge is still a tap', b['x'] + 6 <= 24 and until(lambda: where() != at), [b, where()])
+        page.click('#more-logging'); page.reload(); page.wait_for_selector('#nav-back:not([hidden])'); page.wait_for_timeout(200); swipe(6, 110); check('also after a reload on that page', where()[2] is False and where()[0] == 'v-settings', where())
+        swipe(6, 110); check('from a tab it goes to Train', is_at(page, 'train'), where())
+        at = where(); swipe(6, 110); check('and on Train it does nothing', where() == at, where())
+        page.click('#btn-start'); page.wait_for_selector('.set'); swipe(6, 110); check('out of a workout: Train, and the workout is still open', until(lambda: page.locator('#btn-continue, #btn-start').count() > 0 and not where()[4]), where())
+        if LOOK2:
+            page.click('#btn-swap'); page.wait_for_selector('.sheet-wrap'); swipe(6, 110); check('with a panel open: only the panel closes', until(lambda: page.locator('.sheet-wrap').count() == 0) and is_at(page, 'train'), where())
+    session_ok(pw, full(), home_screen, 'iPhone home screen', width=390, height=844, init="Object.defineProperty(navigator, 'standalone', { get: () => true })")
 
     # ---- visitors: the landing page, sign-in
     def s9(page):

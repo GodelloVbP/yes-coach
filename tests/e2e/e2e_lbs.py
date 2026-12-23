@@ -44,8 +44,8 @@ def open_day(page):
 def reopen(page):
     # today's workout again, in a fresh page: it has ticked sets, so the start card offers to look back or correct it
     if not page.locator('#f-row_1-load').is_visible():
-        until(lambda: any(page.locator(b).is_visible() for b in ('#resume-btn', '#btn-look')))
-        page.click('#resume-btn' if page.locator('#resume-btn').is_visible() else '#btn-look')
+        until(lambda: any(page.locator(b).is_visible() for b in (RESUME, '#btn-look')))
+        page.click(RESUME if page.locator(RESUME).is_visible() else '#btn-look')
     page.wait_for_selector('#f-row_1-load', state='visible')
 
 def sug_text(page):

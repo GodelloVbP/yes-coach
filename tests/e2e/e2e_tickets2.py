@@ -41,14 +41,15 @@ with browse() as pw:
     seed_session(be, datetime.datetime.utcnow().date().isoformat(), {'bench_1': work_set('bench', 1, 8, 50, order=1, at=1)})  # one ticked set, so finishing has something to save
     def s7c(page):
         page.wait_for_selector('#tab-train', state='attached')
-        page.evaluate("localStorage.setItem('yc-active', JSON.stringify({date: new Date().toISOString().slice(0, 10), tpl: 'push'}))"); reload_home(page); page.wait_for_selector('#resume-btn', state='visible'); page.click('#resume-btn'); page.wait_for_selector('#session', state='visible')
+        page.evaluate("localStorage.setItem('yc-active', JSON.stringify({date: new Date().toISOString().slice(0, 10), tpl: 'push'}))"); reload_home(page); page.wait_for_selector(RESUME, state='visible'); page.click(RESUME); page.wait_for_selector('#session', state='visible')
         check('bottom button says Finish workout', page.locator('#session >> text=Finish workout').count() >= 1)
-        page.click('#sb-back'); page.wait_for_selector('#resume', state='visible')
-        check('resume bar offers Finish workout', page.is_visible('#resume-fin') and 'finish workout' in page.inner_text('#resume-fin').lower())
-        page.click('#resume-fin'); page.click('#finish-go'); page.wait_for_selector('#resume', state='hidden')
+        page.click('#sb-back'); page.wait_for_selector(RESUME, state='visible')
+        if LOOK2: check('the poster says how far you are, and there is no bar above it', '1 of 3' in page.inner_text('#today-card') and page.is_hidden('#resume') and page.is_visible('#btn-continue'), page.inner_text('#today-card'))
+        check('Finish workout is offered there', page.is_visible(FINISH) and 'finish workout' in page.inner_text(FINISH).lower())
+        page.click(FINISH); page.click('#finish-go'); page.wait_for_selector('#btn-finish' if LOOK2 else '#resume', state='hidden')
         check('finishing clears the open day', page.evaluate("localStorage.getItem('yc-active')") in (None, 'null'))
         page.reload(); page.wait_for_timeout(800)
-        check('not shown again after a reload', not page.is_visible('#resume'))
+        check('not shown again after a reload', not page.is_visible('#resume') and page.locator('#btn-finish').count() == 0)
     session_ok(pw, be, s7c, 'finish', width=390)
 
     # ---- 8. Home link opens the tab

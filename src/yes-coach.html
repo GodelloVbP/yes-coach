@@ -1157,6 +1157,12 @@ body.fin-open { overflow: hidden; }
 .ydlg .confirm { width: min(100%, 26rem); background: var(--paper); border: 2px solid var(--ink); }
 .hm .foot-row { justify-content: center; }
 /* the tutorial: the page dims, one tab stays lit, a card above it (beside it on a wide screen) says what it is for */
+/* the mark that comes along with a swipe back (an iPhone app on the home screen) */
+.swipe-b { position: fixed; left: -76px; z-index: 95; display: grid; place-items: center; width: 60px; height: 60px; margin-top: -30px; color: var(--bg); transform: translateX(var(--x, 0px)); pointer-events: none; }
+.swipe-b::before { content: ''; position: absolute; inset: 0; background: var(--ink); transform: skewX(-14deg); }
+.swipe-b.go { color: #1d2a78; }
+.swipe-b.go::before { background: var(--pop); }
+.swipe-b .ico { position: relative; width: 26px; height: 26px; }
 .tour { position: fixed; inset: 0; z-index: 75; touch-action: pinch-zoom; }
 .tour-spot { position: absolute; padding: 0; background: none; border: 3px solid var(--pop); box-shadow: 0 0 0 200vmax rgba(10, 14, 40, 0.6); cursor: pointer; transition: left 0.2s ease-out, top 0.2s ease-out; }
 .tour-card { position: absolute; left: 1rem; right: 1rem; max-width: 26rem; margin-inline: auto; padding: 0.5rem 1rem 1rem; overflow-y: auto; background: var(--paper); border: 2px solid var(--ink); display: flex; flex-direction: column; gap: 0.5rem; touch-action: pan-y pinch-zoom; }
@@ -1560,7 +1566,7 @@ html[data-theme="dark"] { --sh: #05070f; }
 /* arrows: one chevron, no box */
 .look2 .arrow, .look2 #fd-prev, .look2 #fd-next { display: inline-flex; align-items: center; justify-content: center; border-color: transparent; font-size: 0; }
 .look2 .arrow::before, .look2 #fd-prev::before, .look2 #fd-next::before, .look2 .swaprow .go::before { content: ''; width: 26px; height: 26px; background: currentColor; -webkit-mask: var(--chev) center / contain no-repeat; mask: var(--chev) center / contain no-repeat; }
-.look2 #wk-prev::before, .look2 #mo-prev::before, .look2 #fd-prev::before { transform: scaleX(-1); }
+.look2 #wk-prev::before, .look2 #mo-prev::before, .look2 .mv-prev::before, .look2 #fd-prev::before { transform: scaleX(-1); }
 .look2 .swaprow .go { font-size: 0; }
 .look2 .swaprow .go::before { display: block; width: 20px; height: 20px; }
 
@@ -1611,6 +1617,7 @@ html.big-text.look2 .seg:not(.seg-scroll), html.big-text.look2 .seg:not(.seg-scr
 .look2 .lab { font-size: 0.9375rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
 .look2 .acts { display: flex; flex-wrap: wrap; gap: 0.625rem 0.75rem; margin: 0.875rem 6px 0; }
 .look2 .acts > * { flex: 1 1 auto; }
+.look2 .acts + .lifts { margin-top: 0.375rem; }
 .look2 .ords + .acts { margin-top: 1rem; } /* the button is not one more bar of the list */
 .look2 .skew.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .look2 .skew.lt { background: none; border-color: rgba(255, 255, 255, 0.7); color: #ffffff; }
@@ -1644,6 +1651,8 @@ button.slab:active { filter: brightness(0.9); }
 /* today: the workout is the poster of the page */
 .look2 #pickday { padding: 0 0 1.5rem; gap: 0; }
 .look2 #pickday > :not(#today-card) { margin-inline: 16px; }
+.look2 .unfin { margin-top: 1rem; }
+.look2 #pickday > .toast { margin-top: 0.875rem; }
 .look2 #today-card, .look2 .hero { position: relative; isolation: isolate; display: block; margin: 0; padding: 1.25rem 1rem 1.875rem; border: 0; background: var(--c, var(--hero)); color: #ffffff; overflow: hidden; }
 .look2 #today-card::before, .look2 #today-card::after, .look2 .hero::before, .look2 .hero::after { content: ''; position: absolute; z-index: -1; top: -20px; bottom: -20px; width: 64px; right: 52px; background: rgba(255, 255, 255, 0.09); transform: skewX(-14deg); pointer-events: none; }
 .look2 #today-card::after, .look2 .hero::after { right: -32px; background: rgba(255, 255, 255, 0.15); }
@@ -1713,6 +1722,18 @@ button.slab:active { filter: brightness(0.9); }
 .look2 .mo-blk.done[data-k] { --ang-bg: var(--c); --ang-bd: var(--c); color: #ffffff; }
 .look2 .mo-blk.is-today::before { border-width: 0; border-color: var(--ang-bd); outline: 3px solid var(--pop); outline-offset: 1px; }
 .look2 .mo-blk[data-k].is-today::before { border-width: 3px; }
+.look2 .mo-wd .wk-wd { font-size: 0.9375rem; font-weight: 700; letter-spacing: 0; overflow: hidden; }
+/* Move to: the month in a sheet. A free day is outlined and can be tapped; the day it comes from is dashed */
+.sheet.move .bar { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+.sheet.move .bar h3 { font-size: 1.375rem; }
+.sheet.move .arrow:disabled { opacity: 0.3; }
+.sheet.move .mo-blk { min-height: 48px; }
+.sheet.move .mo-blk.free:not([data-k]) { --ang-bg: var(--bg); --ang-bd: var(--ctl); color: var(--ink); }
+.sheet.move .mo-blk.free:not([data-k])::before { border-width: 2px; }
+.sheet.move .mo-blk:disabled { cursor: default; }
+.sheet.move .mo-blk:disabled:not(.from) { opacity: 0.4; }
+.sheet.move .mo-blk.from::before { border-style: dashed; }
+.sheet.move .mv-say { margin: 0.875rem 0 0; font-weight: 600; }
 .mo-key { display: flex; flex-wrap: wrap; gap: 0.375rem 1rem; margin-top: 0.5rem; font-size: 0.9375rem; }
 .mo-key span::before { content: ''; display: inline-block; width: 14px; height: 14px; margin-right: 7px; vertical-align: -1px; background: var(--c); transform: skewX(-14deg); }
 /* lines that open something */
@@ -2101,17 +2122,44 @@ body.signed-out .hm2 > .hm-bar { margin-inline: 0; padding-inline: 0; border-bot
 .look2 #session .ex-menu-btn::before { content: none; }
 .look2 #session .ex-name, .look2 #session.focus .ex .ex-name { font-weight: 800; font-style: italic; font-size: 2.5rem; line-height: 0.94; letter-spacing: 0.005em; text-wrap: balance; -webkit-line-clamp: 3; line-clamp: 3; padding-right: 0.125em; }
 .look2 #session .chip.grp { display: none; }
-.look2 #session .ex-brief { display: block; padding: 0.375rem 0 0; background: none; }
+/* under the name: what you did last time and what is asked today, as two short rows */
+.look2 #session .ex-brief { display: block; margin-top: 0.625rem; padding: 0; background: none; border-top: 1px solid var(--line); }
 .look2 #session .ex-cap { display: block; }
-.look2 #session .eb-row { display: flex; flex-wrap: wrap; gap: 0 0.375rem; }
+.look2 #session .eb-row { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0 0.75rem; align-items: start; padding: 0.625rem 0; border-bottom: 1px solid var(--line); }
 .look2 #session .eb-row[hidden] { display: none; }
-.look2 #session .eb-k { font: inherit; font-weight: 600; letter-spacing: 0; text-transform: none; color: inherit; }
+.look2 #session .eb-k[hidden] + .eb-v { grid-column: 1 / -1; }
+.look2 .resume-fin { display: none; } /* the bar on the other pages only leads back; Finish is in the workout and on Train */
+.look2 #session .eb-k { font: inherit; font-size: 0.9375rem; font-weight: 500; line-height: 1.5rem; letter-spacing: 0; text-transform: none; color: var(--ink-soft); }
+.look2 #session .eb-k small { display: block; font-size: 0.8125rem; line-height: 1.2; }
 .look2 #session .eb-v { font-size: 1.0625rem; line-height: 1.4; }
 .look2 #session .eb-v b { font-weight: 700; }
-.look2 #session .eb-row:has(.ex-sug) .eb-k, .look2 #session .eb-row:has(.ex-tip) .eb-k, .look2 #session.focus .eb-row:has(.eb-target) { display: none; }
+.look2 #session.focus .eb-row:has(.eb-target) { display: none; }
+.look2 #session .ex-sug-why b, .look2 #session .eb-rest { display: block; }
+.look2 #session .eb-rest { font-size: 0.9375rem; color: var(--ink-soft); }
+.look2 #session .eb-rest::first-letter { text-transform: uppercase; }
+.look2 #session .ex-sug-why .eb-colon { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .look2 #session .ex-sug-why { font-weight: 500; }
-.look2 #session .ex-lastnote { margin-top: 0.375rem; font-size: 0.9375rem; }
-.look2 #session .ex-how { margin-top: 0.75rem; }
+.look2 #session .ex-lastnote { margin-top: 0.875rem; font-size: 0.9375rem; }
+.look2 #session .ex-how { margin-top: 1rem; }
+.look2 .how2 summary { justify-content: space-between; gap: 0.75rem; min-height: 52px; padding: 0 0.875rem; background: var(--tint); list-style: none; font-family: var(--f-head); font-size: 1.25rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--ink); }
+.look2 .how2 summary::-webkit-details-marker { display: none; }
+.look2 .how2 summary .ico { width: 28px; height: 28px; stroke-width: 2.5; transition: transform 0.2s ease; }
+.look2 .how2[open] summary .ico { transform: rotate(180deg); }
+.how-in { padding: 0.875rem 0.875rem 1rem; border: 1px solid var(--line); border-top: 0; }
+.how-in h4 { margin: 1rem 0 0.375rem; font-family: var(--f-head); font-size: 1.0625rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; }
+.how-in > h4:first-child, .how-in .ex-video:first-child + h4 { margin-top: 0; }
+.look2 .how-in .ex-video { margin: 0 6px 1rem; }
+.look2 .how-in .ex-tip { margin: 0; font-size: 1.0625rem; font-weight: 500; }
+.how-steps { margin: 0; padding: 0; list-style: none; }
+.how-steps li { position: relative; padding: 0.25rem 0 0.25rem 1.375rem; font-size: 1.0625rem; line-height: 1.4; }
+.how-steps li::before { content: ''; position: absolute; left: 0.125rem; top: 0.6875rem; width: 8px; height: 12px; background: var(--pop); transform: skewX(-14deg); }
+.look2 .how-in .how-ms p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; margin: 0 0 0.375rem; }
+.how-ms small { min-width: 3.25rem; font-size: 0.9375rem; color: var(--ink-soft); }
+.how-m { padding: 0.25rem 0.625rem; border: 2px solid var(--ctl); font-size: 0.9375rem; font-weight: 600; }
+.how-m.main { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.look2 .ex-video-btn { width: 100%; min-height: 52px; font-size: 1.125rem; }
+.look2 .ex-video-btn > span { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
+.look2 .ex-video-btn .ico { width: 20px; height: 20px; fill: currentColor; stroke: none; }
 .look2 .notebox { margin-top: 0.75rem; padding: 0.75rem 0.875rem; background: var(--tint); border-left: 0; }
 .look2 .notebox.nt-in-day .nt-tag { display: none; }
 .look2 .notebox textarea { background: none; padding-inline: 0; }
@@ -2160,6 +2208,8 @@ html.big-text.look2 #session .set:not(.now) .fld { flex: 1 1 0; min-width: 0; }
 .look2 #session.focus .set.now .pf { display: block; min-width: 0; padding: 0.625rem 0.5rem 0.625rem; background: var(--tint); text-align: center; }
 .look2 #session.focus .set.now .pf-l { display: block; min-height: 1.375rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.9375rem; line-height: 1.375rem; color: var(--ink-soft); }
 .look2 #session.focus .set.now .pf-l b { font-weight: 600; }
+.pf-kg { display: none; }
+.look2 #session.focus .set.now .pf-kg { display: block; width: 100%; min-height: 44px; margin-top: 0.25rem; font-size: 1rem; }
 .look2 #session.focus .set.now .fld { display: block; min-height: 0; border-bottom: 0; box-shadow: none; }
 .look2 #session.focus .set.now .fld::before, .look2 #session.focus .set.now .fld small { display: none; content: none; }
 .look2 #session.focus .set.now .fld input { width: 100%; height: 4.75rem; font-weight: 800; font-size: 4.625rem; line-height: 1; letter-spacing: -0.01em; text-align: center; color: var(--ink); caret-color: var(--pop); }
@@ -3304,9 +3354,47 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const applyMeasure = (id, to) => {
     const e = S.exercises[id] || {};
     const [unit, basis] = to.split(':');
-    const upd = { unit, load_basis: unit === 'kg' ? basis : null, unit_since: today(), prev_unit: unitKey(e) };
+    const upd = { unit, load_basis: unit === 'kg' ? basis : null, unit_since: today(), prev_unit: unitKey(e), pin_kg: null };
     S.exercises[id] = Object.assign({}, e, upd);
     return S.rootRef.collection('exercises').doc(id).update(upd);
+  };
+  // ---- kg is the standard, also on machines and cables. Until 6 December 2026 those were made with a pin number, and whoever filled in the
+  // weight got '61.3 pin'. A pin is a small whole number (or a half), so a log that holds anything else was in kg all along: the exercise says
+  // kg from now on (pin_kg), and what was logged as pin counts as kg, so its trend goes on. Pounds are left alone: they are kept as kg.
+  const pinLoads = (id) => Object.values(S.sessions).flatMap((s) => Object.values(s.sets || {})).filter((st) => st && st.ex === id && !st.removed && st.load != null && (!st.unit || st.unit === 'stack')).map((st) => Number(st.load));
+  const looksKg = (loads) => loads.some((x) => x > 30 || Math.abs(x * 2 - Math.round(x * 2)) > 0.001);
+  const pinToKg = (id) => {
+    const upd = { unit: 'kg', load_basis: 'total', pin_kg: true, prev_unit: 'stack' };
+    S.exercises[id] = Object.assign({}, S.exercises[id], upd);
+    return S.rootRef.collection('exercises').doc(id).update(upd);
+  };
+  const setKey = (e, st) => (st.unit === 'stack' && e && e.pin_kg ? 'kg:total' : st.unit); // the measure a set was logged in
+  // once per account: someone who writes weights on one machine does so on all of them
+  const migratePins = (st) => {
+    if (st.pin_v >= 1 || !S.loaded.exercises || !S.loaded.sessions) return;
+    st.pin_v = 1;
+    const ids = Object.keys(S.exercises).filter((id) => S.exercises[id].unit === 'stack');
+    if (lbsOn() || !ids.some((id) => looksKg(pinLoads(id)))) return;
+    ids.forEach((id) => pinToKg(id).catch(() => {}));
+    if (R) { renderItems(); paintSession(); } else refresh();
+  };
+  // Use kg, next to the word Pin on the card: as above when the numbers were weights, a fresh trend when they were pins. The sets ticked today go along.
+  const useKg = (id) => {
+    const was = clone(S.exercises[id]), kg = !lbsOn() && looksKg(pinLoads(id));
+    const ticked = Object.entries((S.sessions[SID()] || {}).sets || {}).filter(([, st]) => st && st.ex === id && !st.removed && isDone(st)).map(([k]) => k);
+    const stamp = (unit) => ticked.forEach((k) => { queueWrite(SID(), { sets: { [k]: { unit, at: Date.now() } } }, [k]); optimistic(SID(), k, { unit }); });
+    const show = () => { if (R) { renderItems(); paintSession(); } };
+    const fail = () => showToast('Not saved. Check your connection.', null);
+    (kg ? pinToKg(id) : applyMeasure(id, 'kg:total')).catch(fail);
+    stamp('kg:total');
+    show();
+    showToast(T('{0} is in {1} now.').replace('{0}', T(was.name || id)).replace('{1}', KG()), () => {
+      const back = { unit: 'stack', load_basis: was.load_basis || null, pin_kg: was.pin_kg || null, prev_unit: was.prev_unit || null, unit_since: was.unit_since || null };
+      S.exercises[id] = Object.assign({}, S.exercises[id], back);
+      S.rootRef.collection('exercises').doc(id).update(back).catch(fail);
+      stamp('stack');
+      show();
+    });
   };
   // ---- two exercises that are the same one (an import under another name, a library copy): everything moves to one
   // Logged sets keep the measure they were logged in. Sets that differ from the measure chosen stay in the log but are not compared.
@@ -3709,6 +3797,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const CHANGELOG = [
     ...((M2 || !MENU_TRY) && MENU_CFG.newMenu && MENU_CFG.newLook !== false ? [['23 Dec 2026', "The whole app has a new design", ["Every workout has its own colour: on Train, in your week and in the month. You can change it.", "Train shows today's workout and one Start button.", "Plan shows your week. Tap a day to change it, or drag a workout to another day. Training days, Workouts and Plan check have their own pages.", "Change sets, reps and weight with − and +.", "Plan check names the first thing to change. It can add the exercise for you.", "Prefer the old look? More, Appearance, Look."]]] : []),
     ...((M2 || !MENU_TRY) && MENU_CFG.newMenu ? [['22 Dec 2026', "Back works, and simpler menus", ["Your phone's Back button closes what you opened last, then goes to Train. Only from Train does it leave the app. An open workout stays open.", "Each tab remembers where you were. Tap the tab you are on to go to the top. A reload stays on the same page.", "Five tabs instead of six: Feedback is under More. More is a list now, and shows what is set.", "Show calories is on the Food page, under Daily targets.", "The … menu of an exercise is in three groups. Measure switches between kg, minutes and pin.", "Prefer the old menus? More, Appearance, Menus."]]] : []),
+    ['23 Dec 2026', "Machines in kg, and a better rolling week", ["Machines and cables where you filled in a weight now say kg instead of pin. Your numbers and trends stay the same.", "In a rolling week, the same muscles no longer come two days in a row, unless your own order has them so.", "A workout you move to a later day no longer comes back the next day.", "A workout from yesterday that you did not finish closes by itself. Your sets are saved."]],
     ['22 Dec 2026', "Tutorial", ["Five short steps show you where everything is. Open it under More, Tutorial.", "Tap ? at the top to see how a page works."]],
     ['22 Dec 2026', "Replace a day in a rolling week", ["The day gets the workout you choose and your order goes on from there. The old workout no longer moves to the next day.", "Want the two to trade places? More, Logging, When you replace a workout."]],
     ['22 Dec 2026', "Your new plan stays on screen", ["On a slow connection, the setup questions could come back for a moment after you saved your first plan. That is fixed."]],
@@ -4984,8 +5073,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         renderToday();
         showToast(name + ' moved to ' + isoDow(to) + ' ' + dm(to) + '.', () => { saveMove(ws, p.key, was); renderToday(); });
       });
-      const mv = h('label', 'wk-mv');
+      let mv = h('label', 'wk-mv');
       mv.append(h('span', '', 'Move to'), sel);
+      if (L2) { mv = btn('skew small', 'Move'); mv.id = 'catchup-move'; mv.addEventListener('click', () => moveSheet(ws, date, p)); }
       const sk = btn('skew small', 'Skip');
       sk.id = 'btn-catchup-skip';
       sk.addEventListener('click', () => {
@@ -5180,7 +5270,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const keepColors = () => { const c = tplColors(); Object.keys(c).forEach((id) => { if (S.templates[id].color === c[id]) return; S.templates[id] = Object.assign({}, S.templates[id], { color: c[id] }); S.rootRef.collection('templates').doc(id).update({ color: c[id] }).catch(() => {}); }); };
   const ICO = {
     ok: 'M4 12.5l5.5 5.5L20 6.5', plus: 'M12 4v16M4 12h16', next: 'M9 5l7 7-7 7', prev: 'M15 5l-7 7 7 7', up: 'M5 15l7-7 7 7', down: 'M5 9l7 7 7-7', x: 'M5 5l14 14M19 5L5 19',
-    more: 'M5 12h.01M12 12h.01M19 12h.01', cal: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4', grip: 'M5 9h14M5 15h14', swap: 'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',
+    more: 'M5 12h.01M12 12h.01M19 12h.01', cal: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4', grip: 'M5 9h14M5 15h14', play: 'M7 4.5v15l12-7.5z', swap: 'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',
   };
   const icon = (k, cls = '') => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', ('ico ' + cls).trim()); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS(NS, 'path'); p.setAttribute('d', ICO[k]); s.append(p); return s; };
   // how long a workout takes, as the plan check counts it; null without exercises
@@ -5383,6 +5473,18 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return templatesSorted().map((t) => { const k = kindOf(t.id); const d = (k === 'other' ? own[t.id] : kind[k]) || null; return { id: t.id, ago: d ? Math.max(0, daysBetween(d, today())) : null }; }).sort((a, b) => far(b) - far(a));
   };
   const agoText = (n) => (n == null ? 'New' : n === 0 ? 'Today' : n === 1 ? 'Yesterday' : T('{0} days ago').replace('{0}', String(n)));
+  // Replace, Move and Skip for one planned day: under the open day in Plan and under the poster on Train. A workout you put there yourself is
+  // taken off again; one from the plan is skipped, and in a rolling order it comes next time.
+  const dayActs = (ws, d, pl, rep) => {
+    const mine = /^add:/.test(pl.key);
+    const mv = btn('skew small wk-move', 'Move');
+    mv.addEventListener('click', () => moveSheet(ws, d, pl));
+    const sk = btn('skew small wk-remove', mine ? 'Remove' : 'Skip');
+    sk.addEventListener('click', () => skipDay(ws, d, pl));
+    return acts(rep, mv, sk);
+  };
+  // opened, but nothing ticked: the day can still be changed, and then it is no longer open
+  const dropIdle = (d) => { if (S.active && S.active.date === d && !hasDone(S.sessions[SID()])) dropActive(); };
   const pickToday = (id, atOnce) => {
     if (atOnce) { const r = swapToday(id); openSession(today(), id); if (r && r.msg) showToast(r.msg, null); return; }
     changeWeek(today(), () => { const r = swapToday(id); return (r && r.msg) || T('{0} is on today.').replace('{0}', T(S.templates[id].name)); });
@@ -5416,7 +5518,34 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     }
     const td = weekModel(mondayOf(today())).byDate[today()];
     const stillShown = () => !!box.querySelector('.t-head.done');
-    const swap = (label, atOnce) => { const b = btn('skew', label); b.id = 'btn-swap'; b.addEventListener('click', () => todaySheet(label, atOnce)); return b; };
+    const swap = (label, atOnce, cls = 'skew', title = label) => { const b = btn(cls, label); b.id = 'btn-swap'; b.addEventListener('click', () => todaySheet(title, atOnce)); return b; };
+    const alsoToday = (not) => {
+      td.done.filter((x) => x !== not).forEach((x) => TODAY_MORE.append(slab({ tpl: x.template, name: (S.templates[x.template] || {}).name || x.label || x.split, side: icon('ok'), onClick: () => openSession(x.date, x.template) })));
+      td.open.forEach((x) => TODAY_MORE.append(slab({ tpl: x.template, side: 'Continue', aria: 'Continue ' + S.templates[x.template].name, onClick: () => openSession(x.date, x.template) })));
+      td.planned.forEach((p) => TODAY_MORE.append(slab({ tpl: p.tpl, side: 'Start', aria: 'Start ' + S.templates[p.tpl].name, onClick: () => openSession(today(), p.tpl) })));
+    };
+    const old = S.active && S.active.date !== today() && (isRunning() || isParked()) ? S.active : null;
+    if (old) TODAY_MORE.append(slab({ tpl: old.tpl, date: old.date, wd: isoDow(old.date), side: 'Continue', aria: 'Continue ' + S.templates[old.tpl].name, onClick: resumeSession }));
+    const runs = S.active && S.active.date === today() && isRunning() && hasDone(S.sessions[SID()]) ? S.sessions[SID()] : null;
+    if (runs) {
+      const t = S.templates[S.active.tpl];
+      const c = sessionTally(SID(), S.active.tpl);
+      poster(S.active.tpl, t.name, T('{0} of {1} sets done').replace('{0}', c.done).replace('{1}', c.total));
+      const all = c.done >= c.total; // nothing left to do: Finish is the one to press
+      const go = btn(all ? 'skew lt' : 'skew pop big', 'Continue', 'Continue ' + t.name);
+      go.id = 'btn-continue';
+      go.addEventListener('click', resumeSession);
+      const fin = btn(all ? 'skew pop big' : 'skew lt', 'Finish workout');
+      fin.id = 'btn-finish';
+      fin.addEventListener('click', askFinish);
+      box.append(...(all ? [fin, go] : [go, fin]));
+      alsoToday(runs);
+      const del = btn('skew', 'Delete workout');
+      del.id = 'btn-delete-day';
+      del.addEventListener('click', () => askDeleteSession(sidOf(runs), runs.template));
+      TODAY_MORE.append(doneLifts(runs), acts(del));
+      return;
+    }
     if (td.done.length) {
       const s = td.done[0];
       const t = S.templates[s.template];
@@ -5429,9 +5558,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         look.addEventListener('click', () => openSession(s.date, s.template));
         box.append(look);
       }
-      td.done.slice(1).forEach((x) => TODAY_MORE.append(slab({ tpl: x.template, name: (S.templates[x.template] || {}).name || x.label || x.split, side: icon('ok'), onClick: () => openSession(x.date, x.template) })));
-      td.open.forEach((x) => TODAY_MORE.append(slab({ tpl: x.template, side: 'Continue', aria: 'Continue ' + S.templates[x.template].name, onClick: () => openSession(x.date, x.template) })));
-      td.planned.forEach((p) => TODAY_MORE.append(slab({ tpl: p.tpl, side: 'Start', aria: 'Start ' + S.templates[p.tpl].name, onClick: () => openSession(today(), p.tpl) })));
+      alsoToday(s);
       TODAY_MORE.append(doneLifts(s));
       const row = acts(swap('Train another workout', true));
       if (t) {
@@ -5482,7 +5609,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const ed = btn('skew', loose ? 'Training days' : 'Change exercises');
     ed.id = 'btn-today-edit';
     ed.addEventListener('click', () => (loose ? openSub('_days') : showDay(today())));
-    TODAY_MORE.append(planRows(id), acts(swap('Another workout'), ed));
+    // what can be done with today stands right under the poster, before the list: under a long list nobody finds it
+    if (loose) TODAY_MORE.append(planRows(id), acts(swap('Another workout'), ed));
+    else TODAY_MORE.append(dayActs(mondayOf(today()), today(), td.planned[0], swap('Replace', false, 'skew small', T('Replace {0}').replace('{0}', T(t.name)))), planRows(id), acts(ed));
+    td.planned.slice(1).forEach((p) => TODAY_MORE.append(slab({ tpl: p.tpl, side: 'Start', aria: 'Start ' + S.templates[p.tpl].name, onClick: () => openSession(today(), p.tpl) })));
   };
   // the week in Plan, with one day open
   const showDay = (d) => { S.planView = 'week'; S.weekStart = mondayOf(d); const m = weekModel(S.weekStart).byDate[d]; S.wkSel = m.planned.length || m.done.length || m.open.length ? d : null; S.wkAt = 0; goPlan('list'); };
@@ -5512,13 +5642,26 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     });
     return { done, total };
   };
+  // The workout that is going on: opened today and not finished, or one from yesterday evening with a set ticked in the last hours. A workout
+  // you only look back at, and one that is over, is not: leaving it closes it, and nothing on the other pages asks about it.
+  const RUN_MS = 6 * 36e5;
+  const lastTick = (doc) => Object.values((doc && doc.sets) || {}).reduce((m, st) => Math.max(m, (st && !st.removed && isDone(st) && (st.ticked_at || st.at)) || 0), 0);
+  const isRunning = () => {
+    const a = S.active;
+    if (!a || !S.templates[a.tpl]) return false;
+    const doc = S.sessions[SID()];
+    return !(doc && doc.finished_at) && (a.date === today() || Date.now() - lastTick(doc) < RUN_MS);
+  };
+  // numbers typed on an earlier day and never ticked are in no log yet: that workout stays within reach
+  const isParked = () => !!(S.active && S.templates[S.active.tpl] && S.active.date !== today() && !hasDone(S.sessions[SID()]) && Object.keys(draftsFor(SID())).length);
   const paintChrome = () => {
     const ins = inSessionView();
     $('#appbar').hidden = ins;
     $('#sbar').hidden = !ins;
     document.body.classList.toggle('in-session', ins);
     if (!ins) { setOpen($('#sb-more'), $('#sb-menu'), false); $('#sb-datebox').hidden = true; }
-    const pill = !!(S.ready && S.active && !ins && S.templates[S.active.tpl]);
+    // in the new look Train itself shows the workout that is going on, in its poster
+    const pill = !!(S.ready && S.active && !ins && S.templates[S.active.tpl]) && (isRunning() || (isParked() && !L2)) && !(L2 && S.view === 'train');
     $('#resume').hidden = !pill;
     paintHelp();
     if (pill) {
@@ -5560,6 +5703,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     flushCorrections();
     hideToast();
     S.active = { date, tpl, sid: sidFor(date, tpl) };
+    S.seenDay = today();
     S.away = false;
     S.extraSets = {};
     local.set('yc-active', S.active);
@@ -5568,16 +5712,25 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     renderTrain();
     window.scrollTo({ top: 0 });
   };
+  const dropActive = () => { S.active = null; S.away = false; R = null; stopRest(); local.set('yc-active', null); };
   const closeSession = () => {
     flushCorrections();
     hideToast();
-    S.active = null;
-    S.away = false;
-    R = null;
-    stopRest();
-    local.set('yc-active', null);
+    dropActive();
     renderTrain();
     window.scrollTo({ top: 0 });
+  };
+  // A workout of an earlier day that nobody pressed Finish on: its sets are in the log already, so it is over without asking.
+  const settleOld = () => {
+    const doc = S.active && S.sessions[SID()];
+    if (!doc || S.active.date >= today() || !hasDone(doc) || isRunning()) return;
+    const at = lastTick(doc);
+    if (!doc.finished_at && at > Date.now() - 2 * 864e5) {
+      const sum = daySummary();
+      queueWrite(SID(), Object.assign({ finished_at: at }, sum && sum.planned > 0 && !(S.templates[S.active.tpl] || {}).adhoc ? { plan_sets: sum.planned } : {}));
+    }
+    flushCorrections();
+    dropActive();
   };
   // ---- delete a day: from the session menu or from the week. Asks first, and Undo brings it all back.
   const sidOf = (doc) => Object.keys(S.sessions).find((k) => S.sessions[k] === doc);
@@ -5593,7 +5746,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     delete S.drafts[sid];
     saveDrafts();
     persistQueue();
-    if (S.active && SID() === sid) { S.active = null; S.away = false; R = null; stopRest(); local.set('yc-active', null); }
+    if (S.active && SID() === sid) dropActive();
     delete S.sessions[sid];
     S.onServer.delete(sid);
     if (dropTpl) delete S.templates[tpl];
@@ -6587,6 +6740,30 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     sets.forEach((s) => { const l = out[out.length - 1]; if (l && l.load === s.load) l.reps.push(s.reps); else out.push({ load: s.load, reps: [s.reps] }); });
     return out.map((g) => (g.load == null ? '' : wS(g.load, unit) + (uw ? ' ' + uw : '') + ' × ') + g.reps.map((r) => (r == null ? '?' : r)).join(', ')).join(', ');
   };
+  // How to do it in the new look: a bar that says it opens and closes, and under it the video, the steps, the plan's own tip and the muscles
+  const howBox = (item, ex, lib) => {
+    const how = h('details', 'ex-how how2');
+    how.id = 'how-' + item.ex;
+    const sum = h('summary', '');
+    sum.append(h('span', '', 'How to do it'), icon('down'));
+    const box = h('div', 'how-in');
+    const part = (title, el) => box.append(h('h4', '', title), el);
+    if (ex.name.length > 40) box.append(h('p', 'note', ex.name));
+    const vid = lib && videoBox(lib);
+    if (vid) box.append(vid);
+    if (item.note) part('Tip', h('p', 'ex-tip', item.note));
+    if (lib && lib.desc) {
+      const ol = h('ul', 'how-steps');
+      ol.append(...T(lib.desc).split(/(?<=[.!?])\s+(?=\S)/).map((s) => h('li', '', s)));
+      part('Steps', ol);
+      const chips = (names, cls) => String(names || '').split(/,\s*/).filter((x) => x && x !== 'none').map((x) => h('span', 'how-m ' + cls, x[0].toUpperCase() + x.slice(1)));
+      const ms = h('div', 'how-ms');
+      [['Main', chips(lib.primary, 'main')], ['Also', chips(lib.secondary, '')]].forEach(([t, c]) => { if (c.length) { const p = h('p'); p.append(h('small', '', t), ...c); ms.append(p); } });
+      if (ms.childElementCount) part('Muscles', ms);
+    }
+    how.append(sum, box);
+    return how;
+  };
   const buildItem = (item, pos, count) => {
     const ex = S.exercises[item.ex] || { name: item.ex, unit: 'kg' };
     const unit = ex.unit || 'kg';
@@ -6657,16 +6834,18 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (last && L2) lv.append(h('b', '', setsLine(last.sets, ex.unit || 'kg', uw)), ' ', h('span', 'soft', '· ' + dm(last.date)));
     else if (last) lv.append(h('b', '', fmtSets(last.sets, ex.unit || 'kg', uw)), ' · ' + dm(last.date));
     else { lv.classList.add('soft'); lv.textContent = L2 ? 'First time.' : 'none yet'; }
+    if (last && L2) lv.lastChild.remove(); // the date stands under its label
     const lastRow = ebRow('Last time', lv);
     lastRow.classList.add('eb-last');
+    if (last && L2) lastRow.firstChild.append(h('small', '', dm(last.date)));
     if (!last && L2) lastRow.firstChild.hidden = true;
     cap.append(lastRow);
     brief.append(cap);
     sugRow.classList.add('eb-v');
-    const whyRow = ebRow('Why', sugRow);
+    const whyRow = ebRow(L2 ? 'Today' : 'Why', sugRow);
     whyRow.hidden = true;
     brief.append(whyRow);
-    if (item.note) brief.append(ebRow('Cue', h('div', 'eb-v ex-tip', item.note)));
+    if (item.note && !L2) brief.append(ebRow('Cue', h('div', 'eb-v ex-tip', item.note))); // in the new look it stands in How to do it
     wrap.append(brief, stepBox);
     if (L2) { const go = btn('skew pop big ex-go', 'Next'); go.addEventListener('click', () => { const b = go.nextEx; if (b) goExercise(b); else askFinish(); }); wrap.append(go); }
     // rare actions sit behind one quiet "…" (as on the Plan screen): move up, move down, remove from today
@@ -6731,25 +6910,26 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     // your own note for this exercise (seat, grip, position): it stays with the exercise, open, every time you do it
     wrap.append(buildStick(item.ex, ex));
     const ln = lastNoteFor(item.ex);
+    let lnRow = null; // in the new look it comes after the sets
     if (ln) {
       const t = String(ln.text).replace(/\s+/g, ' ').trim();
       const lnEl = h('div', 'ex-lastnote');
       lnEl.append(h('span', 'chip', 'Note from ' + dm(ln.date)), ' ', t.length > 160 ? t.slice(0, 157) + '…' : t);
-      wrap.append(lnEl);
+      if (L2) lnRow = lnEl; else wrap.append(lnEl);
     }
     let fill = null;
     if (last) fill = plainBtn('pw-mi ex-fill', 'Fill from last', null, () => { menuOpen(false); fillFromLast(item); });
     // what the exercise is and which muscles it works, one tap away (the library text; nothing for an exercise of your own)
     const lib = libOfEx(item.ex);
     let howEl = null;
-    if (lib && lib.desc) {
+    if (L2 && ((lib && lib.desc) || item.note)) howEl = howBox(item, ex, lib);
+    else if (lib && lib.desc) {
       const how = h('details', 'ex-how');
       how.id = 'how-' + item.ex;
       how.append(h('summary', '', 'How to do it'), ...(ex.name.length > 40 ? [h('p', 'note', ex.name)] : []), h('p', '', lib.desc), h('p', 'note', 'Main ' + lib.primary + (lib.secondary && lib.secondary !== 'none' ? ' · Also ' + lib.secondary : '')));
       const vid = videoBox(lib);
       if (vid) how.append(vid);
-      howEl = how;
-      if (!L2) wrap.append(how);
+      wrap.append(how);
     }
     const sets = h('div', 'sets');
     const n = rowCount(item);
@@ -6842,11 +7022,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       meBox = h('div', 'confirm ex-measure-box ex-ms');
       meBox.hidden = true;
       const shut = () => { meBox.hidden = true; exMenuBtn.focus(); };
-      const to = (v) => () => { applyMeasure(item.ex, v).then(() => { renderItems(); paintSession(); }).catch(() => showToast('Not saved. Check your connection.', null)); };
+      const to = (v) => () => {
+        if (unit === 'stack' && v === 'kg:total') { shut(); useKg(item.ex); return; }
+        const doc = S.sessions[SID()];
+        if (doc && Object.values(doc.sets || {}).some((st) => st && st.ex === item.ex && !st.removed && isDone(st))) { shut(); showToast('Untick today\'s sets of ' + ex.name + ' first.', null); return; }
+        applyMeasure(item.ex, v).then(() => { renderItems(); paintSession(); }).catch(() => showToast('Not saved. Check your connection.', null)); };
       meBtn.addEventListener('click', () => {
         menuOpen(false);
-        const doc = S.sessions[SID()];
-        if (doc && Object.values(doc.sets || {}).some((st) => st && st.ex === item.ex && !st.removed && isDone(st))) { showToast('Untick today\'s sets of ' + ex.name + ' first.', null); return; }
         const name = (v) => short[v.split(':')[0]];
         confirmBox({
           label: 'Confirm measure change',
@@ -6913,7 +7095,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     pickThis.addEventListener('click', () => { setOpen(noteBtn, notePick, false); nb.open = true; syncNoteOpen(item.ex); nb.ta.focus(); });
     pickEvery.addEventListener('click', () => { setOpen(noteBtn, notePick, false); const st = $('#stick-' + item.ex); st.closest('.ex-stick').classList.add('on'); st.focus(); });
     wrap.append(nb.el);
-    if (L2 && howEl) wrap.append(howEl); // reading comes after doing
+    if (lnRow) wrap.append(lnRow);
+    if (howEl) wrap.append(howEl); // reading comes after doing
     R.items[item.ex] = Object.assign(R.items[item.ex] || {}, { el: wrap, item, noteBtn, fill, last });
     return wrap;
   };
@@ -6998,13 +7181,15 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         const cell = h('div', 'pf pf-' + field);
         const lab = h('span', 'pf-l');
         lab.setAttribute('aria-hidden', 'true');
-        lab.append(h('b', '', { load: unitTxt ? unitTxt[0].toUpperCase() + unitTxt.slice(1) : 'Load', reps: 'Reps', minutes: 'Minutes', rir: 'RIR', km: 'Km' }[field] || label));
+        lab.append(h('b', '', { load: !unitTxt ? 'Load' : unit === 'stack' ? 'Pin' : unitTxt, reps: 'Reps', minutes: 'Minutes', rir: 'RIR', km: 'Km' }[field] || label));
         if (field === 'reps' && item.planned && item.reps) lab.append(' ', h('span', '', repsText(item.reps)));
+        // still counted by pin: the way to kg stands right at the number
+        const toKg = L2 && field === 'load' && unit === 'stack' ? plainBtn('textbtn pf-kg', T('Use {0}').replace('{0}', KG()), T('Use {0} for {1}').replace('{0}', KG()).replace('{1}', T(ex.name || item.ex)), () => useKg(item.ex)) : null;
         const pm = h('div', 'pf-pm');
         const word = { load: unitTxt || 'load', reps: 'Reps', minutes: 'Minutes', rir: 'RIR', km: 'Km' }[field] || label;
         pm.append(plainBtn('pf-b' + (field === 'load' ? ' wstep-dn' : ''), '−', T('{0} down').replace('{0}', T(word)) + ', ' + T('set') + ' ' + n, () => bump(field, -1)), plainBtn('pf-b' + (field === 'load' ? ' wstep-up' : ''), '+', T('{0} up').replace('{0}', T(word)) + ', ' + T('set') + ' ' + n, () => bump(field, 1)));
         [...pm.children].forEach((b) => b.addEventListener('mousedown', (ev) => ev.preventDefault())); // a focused field keeps its keyboard
-        cell.append(lab, f, pm);
+        cell.append(lab, f, pm, ...(toKg ? [toKg] : []));
         row.append(cell);
       } else row.append(f);
       refs.flds[field] = inp;
@@ -7647,7 +7832,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const t = String(window.YC_I18N && window.YC_I18N.t ? window.YC_I18N.t(text) || text : text);
     const m = t.match(/^([^:]{1,48}):\s*(.+)$/);
     if (!m) { el.textContent = t; return; }
-    el.append(h('b', '', m[1]), h('span', 'eb-colon', ':'), ' ' + m[2]);
+    el.append(h('b', '', m[1]), h('span', 'eb-colon', ':'), ' ', ...(L2 ? [h('span', 'eb-rest', m[2])] : [m[2]]));
   };
   const paintItemState = () => {
     if (!R) return;
@@ -7744,7 +7929,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
 
   // ---- session bar actions
-  $('#sb-back').addEventListener('click', () => { hideToast(); S.away = true; closeMenus(); renderTrain(); stopHiddenVideos(); window.scrollTo({ top: 0 }); });
+  $('#sb-back').addEventListener('click', () => { hideToast(); if (!isRunning() && !isParked()) { closeMenus(); closeSession(); stopHiddenVideos(); return; } S.away = true; closeMenus(); renderTrain(); stopHiddenVideos(); window.scrollTo({ top: 0 }); });
   const resumeSession = () => { S.away = false; if (S.view !== 'train') setView('train'); renderTrain(); window.scrollTo({ top: 0 }); };
   $('#resume-btn').addEventListener('click', resumeSession);
   $('#sb-more').addEventListener('click', (ev) => {
@@ -7912,7 +8097,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const nameKey = (name) => String(name).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map((w) => (w.length > 3 ? w.replace(/s$/, '') : w)).join(' ');
   // a picker row is either one of your own exercises ('ex:<id>') or a library one, which is created on first use
   const resolveExercise = (r) => (r.id.indexOf('ex:') === 0 ? Promise.resolve(r.id.slice(3)) : ensureExercise(r));
-  // how a library exercise is counted when it is first created: machines and cables by pin, the rest by weight
+  // how a library exercise is counted when it is first created: by weight, also on machines and cables
   const libUnit = (lib) => { const eq = lib.equipment.toLowerCase(); return lib.unit ? lib.unit : /assisted dip/.test(eq) ? 'assist' : /bodyweight|^bar$/.test(eq) ? 'bw' : 'kg'; };
   const ensureExercise = (lib) => {
     const found = Object.entries(S.exercises).find(([, e]) => e.library_id === lib.id || nameKey(e.name) === nameKey(lib.name));
@@ -8051,6 +8236,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (S.active && !S.active.sid) S.active.sid = sidFor(S.active.date, S.active.tpl);
       // reopen a session from an earlier visit if it is today's or already has sets or kept values
       if (S.active && S.active.date !== today() && !S.sessions[SID()] && !Object.keys(draftsFor(SID())).length) S.active = null;
+      settleOld();
     }
     const intro = showIntro();
     const screen = intro ? 'intro' : S.active && !S.away ? 'session:' + SID() : 'week';
@@ -8306,7 +8492,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
 
   // ---- comparable performance: one best set per session, compared only within the same exercise and measure
   // kg and pin: highest estimated one-rep max (Epley, reps capped at 15); bodyweight: most reps; assistance: least assistance, then most reps.
-  const comparable = (e, s, st) => !(e.trend_since && s.date < e.trend_since) && (st.unit ? st.unit === unitKey(e) : !(e.unit_since && s.date < e.unit_since));
+  const comparable = (e, s, st) => !(e.trend_since && s.date < e.trend_since) && (st.unit ? setKey(e, st) === unitKey(e) : !(e.unit_since && s.date < e.unit_since));
   const perfLabel = (st, e) => (e.unit === 'bw' || st.load == null ? num(st.reps) + ' reps' : wS(st.load, e.unit) + ' ' + unitWord(e) + ' × ' + num(st.reps));
   // one point per date, even when two workouts share it; progressRows builds this once for all its exercises
   const mergedDays = () => {
@@ -9161,7 +9347,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const [vid, by] = entry;
     const [chName, chUrl] = VIDEO_CHANNELS[by] || VIDEO_CHANNELS.DB;
     const box = h('div', 'ex-video');
-    const b = btn('skew small ex-video-btn', 'Watch how to do it');
+    const b = btn('skew small ex-video-btn', 'Play video');
+    if (L2) b.firstChild.prepend(icon('play'));
     b.addEventListener('click', (ev) => {
       const fr = h('iframe', 'ex-video-frame');
       fr.title = 'Exercise video · ' + lib.name;
@@ -11336,8 +11523,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       t = (st.km != null ? num(st.km) + ' km in ' : '') + num(st.minutes || 0) + ' min' + (pace ? ' (' + pace + ')' : '')
         + (st.elev != null ? ', ' + num(st.elev) + ' m climb' : '') + (st.where ? ', ' + (st.where === 'treadmill' ? 'on a treadmill' : 'outside') : '');
     } else {
-      const w = st.unit ? String(UNIT_OF_KEY[st.unit] || '').replace(/^kg/, KG()) : unitWord(e);
-      const u = st.unit ? String(st.unit).split(':')[0] : e.unit;
+      const w = st.unit ? String(UNIT_OF_KEY[setKey(e, st)] || '').replace(/^kg/, KG()) : unitWord(e);
+      const u = st.unit ? String(setKey(e, st)).split(':')[0] : e.unit;
       t = (st.reps != null ? num(st.reps) : '?') + ' reps' + (e.unit === 'bw' || (st.load === 0 && e.unit === 'kg') ? ' (bodyweight)' : st.load != null ? ' at ' + wS(st.load, u) + (w ? ' ' + w : '') : ' (no weight entered)');
     }
     if (st.rir != null) t += ', ' + num(st.rir) + ' in reserve';
@@ -13136,6 +13323,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (document.visibilityState !== 'visible') return;
     pushBack();
     wakeLock(wantLock); paintRest();
+    // an app on the home screen stays open for days: yesterday's workout is not what you come back for
+    if (S.ready && S.active && S.active.date < today() && S.seenDay !== today()) { settleOld(); if (!S.active && S.view === 'train') renderTrain(); }
+    S.seenDay = today();
     // coming back from another app (Claude, after the review request) must never show an empty Train screen
     if (S.ready && S.view === 'train' && $('#pickday').hidden && $('#session').hidden && $('#intro').hidden) { S.away = false; renderTrain(); }
   });
@@ -13149,6 +13339,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (k === 'Legs' || split === 'Legs') return 'legs';
     return 'other';
   };
+  const dayGroup = (id) => SH().groupOf(kindOf(id), (S.templates[id] || {}).name); // the same for Legs A and Legs B, and for Upper A and Upper B
   const activeSchedule = () => {
     const sc = S.root && S.root.schedule;
     if (!sc || !sc.enabled) return null;
@@ -13161,7 +13352,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // so Monday gets whatever has waited longest.
   // A day you put on a date yourself (moved there, swapped in today, or added on a rest day) counts on that date, and the
   // days after it follow on from it. A moved day leaves its old date free. The planned day is also kept off the two days
-  // before such a date, so the same day does not come up twice in a row.
+  // before such a date, so the same day does not come up twice in a row. Two workouts for the same muscles are kept off two days in a row
+  // too (after a workout out of its turn, whatever waited longest could be Legs A right after Legs B), unless the order itself has them so.
   // A workout that replaces the planned one uses up that day: nothing is pushed back. The order then goes on from the new workout, or the
   // two trade places (settings.on_replace 'swap'). The line itself is in schedhist.js, so the connector names the same next workout.
   const ROLL_KEY = /^(.+)@(\d{4}-\d\d-\d\d)$/; // a rolling day moved in the week sheet: <day id>@<the date it was planned on>
@@ -13173,7 +13365,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const pins = [];
     const outside = []; // workouts that are not in the order, on the day of one that is
     const gone = new Set(); // planned dates a moved day left
-    for (let ws = mondayOf(from); ws <= upto; ws = addDays(ws, 7)) {
+    const trained = {}, chosen = {}; // what is trained or planned on a date, for the day after it; what was put on a date by hand, also for the day before
+    const on = (d, tpl) => { (trained[d] = trained[d] || []).push(tpl); };
+    const hand = (d, tpl) => { on(d, tpl); (chosen[d] = chosen[d] || []).push(tpl); };
+    // every week up to there, not only from this one on: a workout moved into this week is written in the week it came from
+    Object.keys(S.weeks).filter((ws) => ISO_DATE.test(ws) && ws <= upto).sort().forEach((ws) => {
       const wk = S.weeks[ws] || {};
       const mv = wk.moves || {};
       Object.keys(mv).forEach((k) => {
@@ -13182,27 +13378,36 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         const m = ROLL_KEY.exec(k);
         if (!m || !rot.includes(m[1])) return;
         gone.add(m[2]);
-        if (mv[k] && mv[k] !== 'skip' && mv[k] >= from) pins.push({ key: k, tpl: m[1], date: mv[k], src: ws });
+        if (mv[k] && mv[k] !== 'skip' && mv[k] >= from) { pins.push({ key: k, tpl: m[1], date: mv[k], src: ws }); hand(mv[k], m[1]); }
       });
       Object.keys(wk.adds || {}).forEach((d) => (wk.adds[d] || []).forEach((tpl) => {
         const k = 'add:' + tpl + ':' + d;
         const to = mv[k] || d;
         const old = SH().replacedOn(S.weeks, d, tpl);
+        if (S.templates[tpl] && to !== 'skip') (old ? on(to, tpl) : hand(to, tpl));
         if (!rot.includes(tpl)) { if (old && d >= from && S.templates[tpl]) outside.push({ tpl, date: d, old }); return; }
         if (to !== 'skip' && to >= from) pins.push({ key: k, tpl, date: to, src: ws, old });
       }));
-    }
+    });
+    Object.values(S.sessions).forEach((s) => { if (s.template && s.date >= addDays(from, -1) && hasDone(s)) on(s.date, s.template); });
     const slots = new Set(trainingDates(sc, from, upto).filter((d) => !gone.has(d)));
+    const later = SH().movedOn(rot, S.weeks, from);
+    later.filter((p) => p.was < from).forEach((p) => line.take(p.tpl));
     const out = [];
     for (let d = from; d <= upto; d = addDays(d, 1)) {
       const here = pins.filter((p) => p.date === d);
+      later.filter((p) => p.was === d).forEach((p) => line.take(p.tpl)); // it has had its turn: tomorrow is for the next one
       // src: the week whose document holds the pin's move, so Move, Remove and drag write there and not to the week being looked at
       here.forEach((p) => out.push({ key: p.key, tpl: p.tpl, date: d, rolling: true, placed: true, idx: p.old ? line.replace(p.old, p.tpl) : line.take(p.tpl), src: p.src, old: p.old }));
       outside.filter((p) => p.date === d).forEach((p) => line.replace(p.old, p.tpl));
       if (here.length || !slots.has(d)) continue;
       const soon = {};
       pins.filter((p) => !p.old && p.date > d && p.date <= addDays(d, 2)).forEach((p) => { soon[p.tpl] = true; }); // a replaced day changes the days after it, never the ones before
-      const tpl = line.next(soon);
+      const off = Object.assign({}, soon, ...(trained[addDays(d, -1)] || []).map((x) => SH().notAfter(rot, dayGroup, x)));
+      (chosen[addDays(d, 1)] || []).forEach((x) => rot.forEach((id) => { if (dayGroup(id) === dayGroup(x)) off[id] = true; }));
+      let tpl = line.next(off);
+      if (off[tpl]) tpl = line.next(soon); // nothing else in the order
+      on(d, tpl);
       out.push({ key: tpl + '@' + d, tpl, date: d, rolling: true, placed: true, idx: line.take(tpl) });
     }
     return out;
@@ -13544,6 +13749,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     renderMonth();
   };
   // ---- the month: every planned (•) and trained (✓) day of the month on one page. Tap a day to open its week above.
+  const monthName = (first) => { try { return new Intl.DateTimeFormat(window.YC_I18N ? window.YC_I18N.current() : 'en', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(first + 'T12:00:00Z')); } catch (e) { return first.slice(0, 7); } };
+  const monthStep = (first, n) => { const d = new Date(first + 'T12:00:00'); d.setDate(1); d.setMonth(d.getMonth() + n); return localISO(d); };
+  // which colour is which workout, for the ones on screen
+  const monthKey = (el, shown) => el.replaceChildren(...allTpls().filter((id) => shown.has(id)).map((id) => { const k = h('span', '', S.templates[id].name); k.style.setProperty('--c', tplColor(id)); return k; }));
   const renderMonth = () => {
     const none = !templatesSorted().length; // nothing to plan yet: no empty month and no calendar to add
     $('#ahead').hidden = none;
@@ -13551,9 +13760,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (!S.moStart) S.moStart = today().slice(0, 8) + '01';
     const first = S.moStart;
     const mo = first.slice(0, 7);
-    let title = first.slice(0, 7);
-    try { title = new Intl.DateTimeFormat(window.YC_I18N ? window.YC_I18N.current() : 'en', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(first + 'T12:00:00Z')); } catch (e) { /* the plain month */ }
-    $('#h-month').textContent = title;
+    $('#h-month').textContent = monthName(first);
     $('#mo-head').replaceChildren(...WEEKDAYS.map((w) => h('span', 'wk-wd', w)));
     const end = (() => { const d = new Date(first + 'T12:00:00'); d.setMonth(d.getMonth() + 1); d.setDate(0); return localISO(d); })();
     const grid = $('#mo-grid');
@@ -13572,12 +13779,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       }
       ws = addDays(ws, 7);
     }
-    if (L2) $('#mo-key').replaceChildren(...allTpls().filter((id) => shown.has(id)).map((id) => { const k = h('span', '', S.templates[id].name); k.style.setProperty('--c', tplColor(id)); return k; }));
+    if (L2) monthKey($('#mo-key'), shown);
   };
   const stepMonth = (n) => {
-    const d = new Date((S.moStart || today().slice(0, 8) + '01') + 'T12:00:00');
-    d.setDate(1); d.setMonth(d.getMonth() + n);
-    S.moStart = localISO(d);
+    S.moStart = monthStep(S.moStart || today().slice(0, 8) + '01', n);
     renderMonth();
     enter($('#mo-grid'), 16 * n);
   };
@@ -14995,40 +15200,69 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     }
     const rep = btn('skew small on wk-replace', 'Replace');
     rep.addEventListener('click', () => pickWorkout(T('Replace {0}').replace('{0}', T(name)), allTpls(e.tpl), (id) => changeWeek(d, () => replaceOn(ws, d, e.p, id).msg)));
-    const mv = btn('skew small wk-move', 'Move');
-    mv.addEventListener('click', () => moveSheet(ws, d, e.p));
-    const sk = btn('skew small wk-remove', 'Skip');
-    sk.addEventListener('click', () => skipDay(ws, d, e.p));
-    WK_SHEET.append(list, acts(start, add), pk, acts(rep, mv, sk), h('p', 'note', T('Exercise changes count for every {0}.').replace('{0}', T(name))));
+    WK_SHEET.append(list, acts(start, add), pk, dayActs(ws, d, e.p, rep), h('p', 'note', T('Exercise changes count for every {0}.').replace('{0}', T(name))));
   };
   // the next date a workout is planned on, from a date
   const nextOn = (id, from) => { for (let i = 0; i < 21; i += 1) { const x = addDays(from, i); if (weekModel(mondayOf(x)).byDate[x].planned.some((p) => p.tpl === id)) return x; } return null; };
   const skipDay = (ws, d, pl) => changeWeek(d, () => {
     const name = S.templates[pl.tpl].name;
+    dropIdle(d);
     const ed = weekEdit();
     ed.wk(pl.src || ws).moves[pl.key] = 'skip';
     if (pl.old && ed.wk(mondayOf(d)).moves['repl:' + pl.old + '@' + d]) ed.wk(mondayOf(d)).moves[pl.old + '@' + d] = 'skip'; // Skip on a replaced day: nothing is left on it, and Consistency counts it as skipped
     ed.save();
     renderWeek();
+    if (/^add:/.test(pl.key)) return T('{0} is off {1}.').replace('{0}', T(name)).replace('{1}', dayName(d));
     const nx = pl.rolling ? nextOn(pl.tpl, addDays(d, 1)) : null;
     return nx ? T('{0} is on {1} now.').replace('{0}', T(name)).replace('{1}', dayName(nx)) : T('No {0} this time.').replace('{0}', T(name));
   });
-  const moveSheet = (ws, d, pl) => openSheet('Move to', (body) => {
+  // Move to: the same coloured month as in Plan. A free day takes the workout. In a rolling order a day that has one already cannot (the
+  // order would lose a turn): a tap on it says what is there.
+  const moveSheet = (ws, d, pl) => openSheet(T('Move {0}').replace('{0}', T(S.templates[pl.tpl].name)), (body) => {
     const busy = pl.rolling ? busyDates() : () => false;
-    const seen = {};
-    // the next two weeks, and what is left of the week on screen when that is further away
-    const days = [...Array(14)].map((_, i) => addDays(today(), i)).concat(WEEKDAYS.map((_, i) => addDays(ws, i)));
-    [...new Set(days)].filter((x) => x >= today() && x !== d && !busy(x)).forEach((x) => {
-      const w = mondayOf(x);
-      const has = dayEntries((seen[w] = seen[w] || weekModel(w)).byDate[x]).map((e) => (S.templates[e.tpl] || {}).name).filter(Boolean).join(', ');
-      const b = goRow(dayName(x) + (x === today() ? ', ' + T('today') : ''), has || 'Rest day', () => {
-        closeSheet();
-        changeWeek(x, () => { saveMove(pl.src || ws, pl.key, x); return T('{0} is on {1}.').replace('{0}', T(S.templates[pl.tpl].name)).replace('{1}', dayName(x)); });
-      });
-      b.dataset.date = x;
-      body.append(b);
-    });
-  });
+    const now = today().slice(0, 8) + '01', last = monthStep(now, 3);
+    let first = d > today() ? d.slice(0, 8) + '01' : now;
+    const bar = h('div', 'bar'), title = h('h3'), nav = h('div', 'wk-nav');
+    const [prev, next] = [['Previous month', '‹', -1], ['Next month', '›', 1]].map(([label, t, n]) => { const b = plainBtn('arrow mv-' + (n < 0 ? 'prev' : 'next'), t, label, () => { first = monthStep(first, n); draw(); enter(grid, 16 * n); }); nav.append(b); return b; });
+    bar.append(title, nav);
+    const head = h('div', 'mo-grid mo-wd'), grid = h('div', 'mo-grid mv-grid'), key = h('div', 'mo-key'), say = h('p', 'mv-say', 'Tap a free day.');
+    head.setAttribute('aria-hidden', 'true');
+    head.append(...WEEKDAYS.map((w) => h('span', 'wk-wd', w)));
+    say.setAttribute('role', 'status');
+    const draw = () => {
+      title.textContent = monthName(first);
+      prev.disabled = first <= now;
+      next.disabled = first >= last;
+      grid.replaceChildren();
+      const shown = new Set(), mo = first.slice(0, 7);
+      for (let w = mondayOf(first); w.slice(0, 7) <= mo; w = addDays(w, 7)) {
+        const { byDate } = weekModel(w);
+        for (let i = 0; i < 7; i += 1) {
+          const x = addDays(w, i);
+          if (x.slice(0, 7) !== mo) { grid.append(h('span', 'mo-blank')); continue; }
+          const has = dayEntries(byDate[x]).map((e) => S.templates[e.tpl]).filter(Boolean);
+          const b = dayBlock(x, byDate[x], 'mo-blk', '');
+          dayEntries(byDate[x]).forEach((e) => { if (S.templates[e.tpl] && !S.templates[e.tpl].adhoc) shown.add(e.tpl); });
+          if (x === d) b.classList.add('from');
+          if (x < today() || x === d) b.disabled = true;
+          else if (busy(x)) {
+            b.classList.add('taken');
+            b.addEventListener('click', () => { say.textContent = T('{0} already has {1}. Tap a free day.').replace('{0}', dayName(x)).replace('{1}', has.map((t) => T(t.name)).join(', ')); });
+          } else {
+            b.classList.add('free');
+            b.addEventListener('click', () => {
+              closeSheet();
+              changeWeek(S.view === 'plan' ? x : d, () => { dropIdle(d); saveMove(pl.src || ws, pl.key, x); return T('{0} is on {1}.').replace('{0}', T(S.templates[pl.tpl].name)).replace('{1}', dayName(x)); });
+            });
+          }
+          grid.append(b);
+        }
+      }
+      monthKey(key, shown);
+    };
+    draw();
+    body.append(bar, head, grid, say, key);
+  }, 'move');
   const putSheet = (ws, d) => {
     if (!templatesSorted().length) return;
     pickWorkout(d === today() ? 'Train today' : d < today() ? T('What did you do on {0}?').replace('{0}', dayName(d)) : T('Train on {0}').replace('{0}', dayName(d)), allTpls(), (id) => {
@@ -15516,8 +15750,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     train: [
       ['#btn-build', '', 'Answer a few questions and get a plan.'],
       ['#btn-start', 'Start', 'Tap here and your workout opens.'],
+      ['#btn-continue', '', 'Go back to your workout.'],
+      ['#today-more .acts:has(.wk-move)', 'Change today', 'Do another workout, move it to another day, or take it off.'],
       ['#today-more .lifts', 'Exercises', 'This is what you do today.'],
-      ['#btn-swap', '', 'Do another workout today.'],
       ['#btn-today-edit', '', 'Change what is in this workout.'],
       ['#btn-anyway', '', 'Pick a workout and do it today.'],
       ['#today-next', 'Next workout', 'This is what comes next. Tap it to see it in your week.'],
@@ -16051,12 +16286,15 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     h1.tabIndex = -1;
     h1.focus({ preventScroll: true });
   }, ms));
-  const hideToast = () => { $('#toast').hidden = true; toastUndo = null; clearTimeout(toastTimer); };
+  const TOAST_AT = $('#toast').parentElement; // its own place: the last row of the top bar
+  const hideToast = () => { $('#toast').hidden = true; if ($('#toast').parentElement !== TOAST_AT) TOAST_AT.append($('#toast')); toastUndo = null; clearTimeout(toastTimer); };
   const showToast = (msg, undo) => {
     $('#toast-text').textContent = msg;
     toastUndo = undo;
     $('#toast-undo').hidden = !undo;
     const y = window.scrollY, opening = $('#toast').hidden;
+    // on Train the poster stays the first thing on the page: what is said about it comes right under it
+    if (L2 && opening && y < 80 && S.ready && S.view === 'train' && !inSessionView() && !$('#pickday').hidden) $('#today-card').after($('#toast'));
     $('#toast').hidden = false;
     // a scrolled browser keeps the page where it is, so the new bar would cover it: scroll back, the page moves down by the bar
     if (opening && y > 0) { void $('#toast').offsetHeight; if (window.scrollY !== y) window.scrollTo(window.scrollX, y); }
@@ -16340,6 +16578,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const lang = window.YC_I18N ? window.YC_I18N.current() : '';
     const patch = { settings: Object.assign({}, st, tz ? { tz } : {}, lang ? { lang } : {}) };
     migratePerWeek(patch);
+    migratePins(patch.settings);
     const sd = scheduleDays(patch.schedule || S.root.schedule);
     if (sd && Number(profile().days_per_week) !== sd) patch.profile = Object.assign({}, profile(), { days_per_week: sd });
     if (JSON.stringify(patch.settings) !== JSON.stringify(st) || patch.schedule || patch.profile) saveRoot(patch).catch(() => {});
@@ -16831,6 +17070,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const st = history.state && history.state.yc ? history.state : null;
       const n = st ? st.yc : 0;
       const key = p.join('/');
+      if (OWN) { if (n !== 1 || st.p !== key) put('replaceState', 1, p); return; }
       if (st && n === p.length && st.p === key) return;
       if (n > p.length) {
         moving = setTimeout(() => { moving = 0; }, 700);
@@ -16901,6 +17141,42 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (v === 'food' && L2) S.fsub = ['add', 'targets', 'mine', 'trend'].includes(sub) ? sub : '';
       setView(v);
     };
+    // An iPhone app on the home screen has no Back button, and the phone's own swipe back shows an empty page. So there the app keeps one
+    // step in the history, which leaves that swipe nowhere to go, and a swipe from the left edge does what Back does. A mark with an arrow
+    // comes along with the finger; it turns coral once letting go means going back.
+    const OWN = navigator.standalone === true;
+    const swipeBack = () => {
+      const EDGE = 24, FAR = 64;
+      const mark = h('div', 'swipe-b');
+      mark.setAttribute('aria-hidden', 'true');
+      mark.append(icon('prev'));
+      let t = null; // the finger: where it started, how far it is, and whether this is a swipe
+      const end = (ok) => { const go = ok && t && t.on && t.dx >= FAR; t = null; mark.remove(); if (go) up(1); };
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 1) { end(false); return; }
+        const f = e.touches[0];
+        const p = f.clientX <= EDGE ? path() : null;
+        t = p && p.length > 1 ? { x: f.clientX, y: f.clientY, dx: 0, on: false } : null;
+      }, { passive: true });
+      document.addEventListener('touchmove', (e) => {
+        if (!t) return;
+        const f = e.touches[0];
+        t.dx = f.clientX - t.x;
+        const dy = Math.abs(f.clientY - t.y);
+        if (!t.on) {
+          if ((drag && drag.held) || (dy > 8 && dy >= t.dx)) { t = null; return; } // a workout being dragged, or the page being scrolled
+          if (t.dx < 8) return;
+          t.on = true;
+          document.body.append(mark);
+        }
+        if (e.cancelable) e.preventDefault();
+        mark.style.top = f.clientY + 'px';
+        mark.style.setProperty('--x', Math.max(0, Math.min(t.dx, FAR + 12)) + 'px');
+        mark.classList.toggle('go', t.dx >= FAR);
+      }, { passive: false });
+      document.addEventListener('touchend', () => end(true));
+      document.addEventListener('touchcancel', () => end(false));
+    };
     const onPop = () => {
       if (moving) { clearTimeout(moving); moving = 0; last = (history.state && history.state.yc) || last; sync(); return; }
       const p = path();
@@ -16961,6 +17237,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       ['click', 'keyup'].forEach((t) => document.addEventListener(t, sync));
       $('#nav-back').addEventListener('click', () => up(1));
       $('#sb-back').addEventListener('click', restore);
+      if (OWN) swipeBack();
       sync();
     };
     return { tab, start, open };

@@ -1,5 +1,5 @@
 """Strava: connect once, then finished workouts are posted as a Weight Training activity with the sets in the description."""
-import re
+import hashlib, re
 from harness import *
 
 def seed(be, finished=True, settings=None):
@@ -15,7 +15,7 @@ def seed(be, finished=True, settings=None):
     if finished is None: return  # no workout yet today
     seed_session(be, TODAY, sets, template='legs', split='Legs', label='Legs', started_at=now_ms - 1900000, **({'finished_at': now_ms - 500000} if finished else {}))
 
-def strava(on=True, only='alice@example.com'): return {'strava': on, 'stravaOnly': [only]}  # config.js: switched on, and for whom
+def strava(on=True, only='alice@example.com'): return {'strava': on, 'stravaOnly': [hashlib.sha256(('yes-coach:' + only).encode()).hexdigest()]}  # config.js: switched on, and for whom (a code, not the address)
 
 DAY = '#today-more' if LOOK2 else '#today-card'  # where the buttons of today's finished workout are
 
@@ -32,6 +32,8 @@ with browse() as pw:
         page.click('#tab-train'); page.wait_for_selector('#today-card .t-head'); page.wait_for_timeout(500)
         check('and no Post to Strava button', page.locator('.st-day').count() == 0 and not be.strava_calls, be.strava_calls)
     session_ok(pw, be, s1, 'off', width=390)
+    lists = re.findall(r'\w+Only: \[[^\]]*\]', (pathlib.Path(REPO) / 'config.js').read_text())
+    check('config.js is public: no list of accounts in it holds an email address', len(lists) == 5 and not any('@' in x for x in lists), [x.split(':')[0] for x in lists if '@' in x])
     for label, kw in (('switched off', dict(on=False)), ('on for someone else only', dict(only='someone@else.com'))):
         be = Backend(); seed(be); be.strava_connected = True
         def s1b(page, kw=kw, label=label):

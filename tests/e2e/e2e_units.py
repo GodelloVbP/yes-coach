@@ -8,7 +8,7 @@ def seed(be):
     exs = [('bench', 'Bench press', 'kg', 'Chest', {'load_basis': 'per_side'}), ('legpress', 'Leg press', 'stack', 'Legs', {}), ('dip', 'Assisted dip', 'assist', 'Chest', {})]
     for i, n, u, g, kw in exs: seed_exercise(be, i, n, g, u, **dict(kw, **({'better': 'lower'} if u == 'assist' else {})))
     seed_template(be, 'push', 'Push day', [item(i, k + 1, 2, '8', TODAY) for k, (i, _, _, _, _) in enumerate(exs)], weekday=WEEKDAY)
-    seed_session(be, PAST, {'%s_%d' % (i, n): work_set(i, n, 8, 40) for i, _, _, _, _ in exs for n in (1, 2)}, finished_at=1)
+    seed_session(be, PAST, {'%s_%d' % (i, n): work_set(i, n, 8, 14 if i == 'legpress' else 40) for i, _, _, _, _ in exs for n in (1, 2)}, finished_at=1)
     # the food chart and its note show from 3 logged days
     for k in (0, 1, 2): seed_food(be, days_ago(k), {'a': dict(APPLE)})
 

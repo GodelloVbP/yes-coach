@@ -3,10 +3,18 @@
 (function () {
   const cfg = window.YC_CONFIG || {};
   const sb = () => window.YC_API && window.YC_API.sb;
-  // a new Strava app lets one athlete connect until Strava reviews it: config.js stravaOnly names who sees this
-  const only = (cfg.stravaOnly || []).map((e) => String(e).toLowerCase());
+  // a new Strava app lets one athlete connect until Strava reviews it: config.js stravaOnly names who sees this, as codes (config.js is public)
+  const only = cfg.stravaOnly || [];
+  const codeOf = async (mail) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('yes-coach:' + mail)))].map((b) => b.toString(16).padStart(2, '0')).join('');
   let who = only.length ? null : '*';
-  const learn = (session) => { const e = session && session.user && session.user.email; who = e ? String(e).toLowerCase() : ''; };
+  let mail = null;
+  const learn = (session) => {
+    const e = String((session && session.user && session.user.email) || '').toLowerCase();
+    if (e === mail) return;
+    mail = e;
+    who = '';
+    if (e) codeOf(e).then((c) => { if (mail === e) who = c; }).catch(() => { /* no code: nothing of Strava shows */ });
+  };
   const enabled = () => !!cfg.strava && (who === '*' || (!!who && only.indexOf(who) >= 0));
   if (cfg.strava && only.length) { const hear = () => { if (sb()) sb().auth.onAuthStateChange((ev, session) => learn(session)); else setTimeout(hear, 100); }; hear(); }
   let known = { v: null, at: 0 };

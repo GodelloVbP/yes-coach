@@ -57,7 +57,7 @@ with browse() as pw:
         page.click('.run-where button[data-w="outdoor"]')
         check('and where it was changed', until(lambda: (sess() or {}).get('where') == 'outdoor'), sess())
         page.click('#sb-back'); page.wait_for_selector('#pickday', state='visible')
-        check('the custom day is done today', ('8k run done' if LOOK2 else '✓ 8k run') in page.text_content('#today-card') and 'Done:' not in page.text_content('#today-card'), page.text_content('#today-card'))
+        check('the custom day is done today' if not LOOK2 else 'every set is ticked: Finish is the button to press', (('1 of 1 sets done' in page.text_content('#today-card') and page.locator('#btn-finish.pop').count() == 1) if LOOK2 else '✓ 8k run' in page.text_content('#today-card')) and 'Done:' not in page.text_content('#today-card'), page.text_content('#today-card'))
         if LOOK2:
             on_week(page)
             check('and in the week', '8k run' in (day_bar(page, TODAY).text_content() or '') and 'Done:' in day_bar(page, TODAY).get_attribute('aria-label'), day_bar(page, TODAY).get_attribute('aria-label'))
