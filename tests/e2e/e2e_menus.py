@@ -76,14 +76,15 @@ if __name__ == '__main__' and not OLD_MENUS:
 
     # ---- pages below a tab
     def s3(page):
-        fresh(page); page.click('#tab-plan'); page.locator('#editor button', has_text='Edit').first.click()
-        page.wait_for_selector('#ed-name'); check('Edit day is a step below Plan', is_at(page, 'plan', 3), here(page))
-        check('its name is in the top bar', page.inner_text('#menu-cur').lower() == 'edit day' and page.is_visible('#nav-back'), page.inner_text('#menu-cur'))
+        up = (lambda n: is_at(page, 'plan', n + 1)) if LOOK2 else (lambda n: is_at(page, 'plan', n))  # the new look has the page Workouts between the two
+        fresh(page); plan_workout(page, 'Push day')
+        check('Edit day is a step below Plan', up(3), here(page))
+        check('its name is in the top bar', page.inner_text('#menu-cur').lower() == ('push day' if LOOK2 else 'edit day') and page.is_visible('#nav-back'), page.inner_text('#menu-cur'))
         check('and not a second time on the page', page.locator('#editor .bar h2').count() == 0)
         page.fill('#ed-name', 'Push A'); back(page)
-        check('Back from Edit day goes to Plan', until(lambda: page.locator('#ed-name').count() == 0) and is_at(page, 'plan', 2), here(page))
+        check('Back from Edit day goes to Plan', until(lambda: page.locator('#ed-name').count() == 0) and up(2), here(page))
         check('what you typed is saved', until(lambda: 'push a' in page.inner_text('#editor').lower()))
-        page.locator('#editor button', has_text='Edit').first.click(); page.wait_for_selector('#ed-name')
+        plan_workout(page, 'Push A')
         page.reload(); check('a reload stays on Edit day', until(lambda: page.locator('#ed-name').count() == 1))
         page.click('#nav-back'); check('the arrow goes to Plan', until(lambda: page.locator('#ed-name').count() == 0) and is_at(page, 'plan', 2), here(page))
         page.click('#tab-settings')
@@ -102,7 +103,7 @@ if __name__ == '__main__' and not OLD_MENUS:
         page.click('#more-backup'); check('Export and backup is one page', page.is_visible('#ex-copy') and page.is_visible('#ex-json') and page.is_hidden('#wunit-row'))
         page.click('#tab-settings'); check('tapping More goes to its list', until(lambda: page.is_visible('#more-list')) and is_at(page, 'settings', 2), here(page))
         rows = page.evaluate("[...document.querySelectorAll('#more-list .more-row')].filter((b) => b.getClientRects().length).map((b) => b.id)")
-        check('at most thirteen rows', 10 <= len(rows) <= 13, rows)  # twelve, and Tutorial
+        check('at most fourteen rows', 10 <= len(rows) <= (14 if LOOK2 else 13), rows)  # twelve, and Tutorial; in the new look Training days and Privacy too
         check('rows are 44 px or taller', page.evaluate("[...document.querySelectorAll('#more-list .more-row')].filter((b) => b.getClientRects().length).every((b) => b.getBoundingClientRect().height >= 44)"))
         page.click('#more-account'); page.click('#acct-del'); page.click('#acct-backup')
         check('Go to Full backup opens that page', until(lambda: page.is_visible('#ex-json')) and here(page)['view'] == 'settings')
@@ -110,9 +111,11 @@ if __name__ == '__main__' and not OLD_MENUS:
 
     # ---- where you were
     def s4(page):
-        fresh(page); page.click('#tab-progress'); page.wait_for_timeout(500); page.evaluate('window.scrollTo(0, 700)'); page.wait_for_timeout(200)
+        fresh(page)
+        if LOOK2: page.set_viewport_size({'width': 390, 'height': 440})  # the page is shorter in the new look
+        page.click('#tab-progress'); page.wait_for_timeout(500); y = min(700, page.evaluate('document.documentElement.scrollHeight - innerHeight')); page.evaluate('(y) => window.scrollTo(0, y)', y); page.wait_for_timeout(200)
         page.click('#tab-food'); page.wait_for_timeout(200); check('another tab starts at its top', page.evaluate('scrollY') == 0)
-        page.click('#tab-progress'); check('Progress is where you left it', until(lambda: abs(page.evaluate('scrollY') - 700) < 3), page.evaluate('scrollY'))
+        page.click('#tab-progress'); check('Progress is where you left it', y > 100 and until(lambda: abs(page.evaluate('scrollY') - y) < 3), page.evaluate('scrollY'))
         page.click('#tab-progress'); check('tapping it again goes to the top', until(lambda: page.evaluate('scrollY') == 0), page.evaluate('scrollY'))
         page.click('#tab-settings'); page.click('#more-exercises'); page.wait_for_selector('#xl-list .xl-row'); page.evaluate('window.scrollTo(0, 600)'); page.wait_for_timeout(150)
         back(page); page.wait_for_timeout(300); check('More is at its top after Back', page.evaluate('scrollY') == 0)
@@ -128,12 +131,12 @@ if __name__ == '__main__' and not OLD_MENUS:
         food_page(page, 'targets'); check('Show calories is on the page', until(lambda: page.is_visible('#set-cal')) and not page.is_checked('#set-cal'))
         page.click('#set-cal'); check('and works there', until(lambda: page.is_visible('#fd-t-kcal')) and until(lambda: (root_data(be).get('settings') or {}).get('show_calories') is True), root_data(be).get('settings'))
         page.locator('#fd-sug button').first.click(); check('Add your details opens About you', until(lambda: page.is_visible('#me-fields')))
-        back(page); check('Back returns to Food, not to More', is_at(page, 'food', 2), here(page))
+        back(page); check('Back returns to Food, not to More', is_at(page, 'food', 3 if LOOK2 else 2), here(page))
     be = full(); session_ok(pw, be, s5, 'food')
 
     # ---- the plan builder: Back goes one question back
     def s6(page):
-        fresh(page); page.click('#tab-plan'); page.locator('#editor button', has_text='Ask your AI').click(); page.locator('#editor button', has_text='Build a new plan').click()
+        fresh(page); page.click('#tab-plan'); (page.click('#pl-ai'), page.click('#wz-new')) if LOOK2 else (page.locator('#editor button', has_text='Ask your AI').click(), page.locator('#editor button', has_text='Build a new plan').click())
         page.wait_for_selector('#wz-qh'); q1 = page.inner_text('#wz-qh'); page.locator('.wz-opt').first.click()
         check('the second question', until(lambda: page.inner_text('#wz-qh') != q1))
         back(page); check('Back goes to the first question', until(lambda: page.inner_text('#wz-qh') == q1), page.inner_text('#wz-qh'))

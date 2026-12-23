@@ -15797,5 +15797,593 @@
   "de": "Essen eintragen",
   "fr": "Ajouter un aliment",
   "it": "Aggiungi cibo"
+ },
+ "Copy the address below.": {
+  "nl": "Kopieer het adres hieronder.",
+  "es": "Copia la dirección de abajo.",
+  "de": "Kopiere die Adresse unten.",
+  "fr": "Copie l'adresse ci-dessous.",
+  "it": "Copia l'indirizzo qui sotto."
+ },
+ "Plates you have, in lb": {
+  "nl": "Schijven die je hebt, in lb",
+  "es": "Discos que tienes, en lb",
+  "de": "Deine Scheiben, in lb",
+  "fr": "Tes disques, en lb",
+  "it": "I dischi che hai, in lb"
+ },
+ "Plates you have, in kg": {
+  "nl": "Schijven die je hebt, in kg",
+  "es": "Discos que tienes, en kg",
+  "de": "Deine Scheiben, in kg",
+  "fr": "Tes disques, en kg",
+  "it": "I dischi che hai, in kg"
+ },
+ "About this exercise": {
+  "nl": "Over deze oefening",
+  "es": "Sobre este ejercicio",
+  "de": "Über diese Übung",
+  "fr": "À propos de cet exercice",
+  "it": "Su questo esercizio"
+ },
+ "Trains your chest": {
+  "nl": "Traint je borst",
+  "es": "Trabaja el pecho",
+  "de": "Trainiert deine Brust",
+  "fr": "Travaille la poitrine",
+  "it": "Allena il petto"
+ },
+ "Trains your back": {
+  "nl": "Traint je rug",
+  "es": "Trabaja la espalda",
+  "de": "Trainiert deinen Rücken",
+  "fr": "Travaille le dos",
+  "it": "Allena la schiena"
+ },
+ "Trains your shoulders": {
+  "nl": "Traint je schouders",
+  "es": "Trabaja los hombros",
+  "de": "Trainiert deine Schultern",
+  "fr": "Travaille les épaules",
+  "it": "Allena le spalle"
+ },
+ "Trains your biceps": {
+  "nl": "Traint je biceps",
+  "es": "Trabaja los bíceps",
+  "de": "Trainiert deinen Bizeps",
+  "fr": "Travaille les biceps",
+  "it": "Allena i bicipiti"
+ },
+ "Trains your triceps": {
+  "nl": "Traint je triceps",
+  "es": "Trabaja los tríceps",
+  "de": "Trainiert deinen Trizeps",
+  "fr": "Travaille les triceps",
+  "it": "Allena i tricipiti"
+ },
+ "Trains your forearms": {
+  "nl": "Traint je onderarmen",
+  "es": "Trabaja los antebrazos",
+  "de": "Trainiert deine Unterarme",
+  "fr": "Travaille les avant-bras",
+  "it": "Allena gli avambracci"
+ },
+ "Trains your arms": {
+  "nl": "Traint je armen",
+  "es": "Trabaja los brazos",
+  "de": "Trainiert deine Arme",
+  "fr": "Travaille les bras",
+  "it": "Allena le braccia"
+ },
+ "Trains your quads": {
+  "nl": "Traint je quadriceps",
+  "es": "Trabaja los cuádriceps",
+  "de": "Trainiert deinen Quadrizeps",
+  "fr": "Travaille les quadriceps",
+  "it": "Allena i quadricipiti"
+ },
+ "Trains your hamstrings and glutes": {
+  "nl": "Traint je hamstrings en billen",
+  "es": "Trabaja isquios y glúteos",
+  "de": "Trainiert Beinbeuger und Gesäß",
+  "fr": "Travaille ischios et fessiers",
+  "it": "Allena femorali e glutei"
+ },
+ "Trains your calves": {
+  "nl": "Traint je kuiten",
+  "es": "Trabaja los gemelos",
+  "de": "Trainiert deine Waden",
+  "fr": "Travaille les mollets",
+  "it": "Allena i polpacci"
+ },
+ "Trains your legs": {
+  "nl": "Traint je benen",
+  "es": "Trabaja las piernas",
+  "de": "Trainiert deine Beine",
+  "fr": "Travaille les jambes",
+  "it": "Allena le gambe"
+ },
+ "Trains your core": {
+  "nl": "Traint je core",
+  "es": "Trabaja el core",
+  "de": "Trainiert deinen Rumpf",
+  "fr": "Travaille les abdos",
+  "it": "Allena il core"
+ },
+ "Trains your whole body": {
+  "nl": "Traint je hele lichaam",
+  "es": "Trabaja todo el cuerpo",
+  "de": "Trainiert den ganzen Körper",
+  "fr": "Travaille tout le corps",
+  "it": "Allena tutto il corpo"
+ },
+ "Trains your heart and lungs": {
+  "nl": "Traint je hart en longen",
+  "es": "Trabaja corazón y pulmones",
+  "de": "Trainiert Herz und Lunge",
+  "fr": "Travaille le cœur et le souffle",
+  "it": "Allena cuore e polmoni"
+ },
+ "Your own exercise": {
+  "nl": "Je eigen oefening",
+  "es": "Tu propio ejercicio",
+  "de": "Deine eigene Übung",
+  "fr": "Ton propre exercice",
+  "it": "Il tuo esercizio"
+ },
+ "In your plan": {
+  "nl": "In je schema",
+  "es": "En tu plan",
+  "de": "In deinem Plan",
+  "fr": "Dans ton plan",
+  "it": "Nel tuo piano"
+ },
+ "Not yet.": {
+  "nl": "Nog niet.",
+  "es": "Todavía no.",
+  "de": "Noch nicht.",
+  "fr": "Pas encore.",
+  "it": "Non ancora."
+ },
+ "Add to a workout": {
+  "nl": "Voeg toe aan een training",
+  "es": "Añadir a un entrenamiento",
+  "de": "Zu einem Training hinzufügen",
+  "fr": "Ajouter à une séance",
+  "it": "Aggiungi a un allenamento"
+ },
+ "Add to which workout?": {
+  "nl": "Aan welke training?",
+  "es": "¿A qué entrenamiento?",
+  "de": "Zu welchem Training?",
+  "fr": "À quelle séance ?",
+  "it": "A quale allenamento?"
+ },
+ "Your log": {
+  "nl": "Je logboek",
+  "es": "Tu registro",
+  "de": "Dein Protokoll",
+  "fr": "Ton journal",
+  "it": "Il tuo diario"
+ },
+ "My progress": {
+  "nl": "Mijn voortgang",
+  "es": "Mi progreso",
+  "de": "Mein Fortschritt",
+  "fr": "Mes progrès",
+  "it": "I miei progressi"
+ },
+ "Search {0} exercises": {
+  "nl": "Zoek in {0} oefeningen",
+  "es": "Busca entre {0} ejercicios",
+  "de": "{0} Übungen durchsuchen",
+  "fr": "Chercher parmi {0} exercices",
+  "it": "Cerca tra {0} esercizi"
+ },
+ "Add your own": {
+  "nl": "Voeg je eigen toe",
+  "es": "Añadir uno propio",
+  "de": "Eigene hinzufügen",
+  "fr": "Ajouter le tien",
+  "it": "Aggiungi il tuo"
+ },
+ "What should change?": {
+  "nl": "Wat moet er anders?",
+  "es": "¿Qué quieres cambiar?",
+  "de": "Was soll sich ändern?",
+  "fr": "Que veux-tu changer ?",
+  "it": "Cosa vuoi cambiare?"
+ },
+ "Shorter workouts": {
+  "nl": "Kortere trainingen",
+  "es": "Entrenamientos más cortos",
+  "de": "Kürzere Trainings",
+  "fr": "Séances plus courtes",
+  "it": "Allenamenti più brevi"
+ },
+ "No barbell": {
+  "nl": "Geen barbell",
+  "es": "Sin barra",
+  "de": "Keine Langhantel",
+  "fr": "Pas de barre",
+  "it": "Senza bilanciere"
+ },
+ "More shoulders": {
+  "nl": "Meer schouders",
+  "es": "Más hombros",
+  "de": "Mehr Schultern",
+  "fr": "Plus d'épaules",
+  "it": "Più spalle"
+ },
+ "My knee hurts": {
+  "nl": "Mijn knie doet pijn",
+  "es": "Me duele la rodilla",
+  "de": "Mein Knie tut weh",
+  "fr": "J'ai mal au genou",
+  "it": "Mi fa male il ginocchio"
+ },
+ "It then reads your plan itself. No copying.": {
+  "nl": "Die leest je schema dan zelf. Niets kopiëren.",
+  "es": "Así lee tu plan sola. Sin copiar nada.",
+  "de": "Sie liest deinen Plan dann selbst. Ohne Kopieren.",
+  "fr": "Elle lit alors ton plan elle-même. Rien à copier.",
+  "it": "Così legge il tuo piano da sola. Senza copiare."
+ },
+ "{0} since {1}": {
+  "nl": "{0} sinds {1}",
+  "es": "{0} desde {1}",
+  "de": "{0} seit {1}",
+  "fr": "{0} depuis {1}",
+  "it": "{0} da {1}"
+ },
+ "Let your AI do it": {
+  "nl": "Laat je AI het doen",
+  "es": "Que lo haga tu IA",
+  "de": "Deine KI macht es",
+  "fr": "Laisse faire ton IA",
+  "it": "Fallo fare alla tua IA"
+ },
+ "On my feet": {
+  "nl": "Op de been",
+  "es": "De pie",
+  "de": "Auf den Beinen",
+  "fr": "Debout",
+  "it": "In piedi"
+ },
+ "Workout colours": {
+  "nl": "Kleuren van je trainingen",
+  "es": "Colores de tus entrenamientos",
+  "de": "Farben deiner Trainings",
+  "fr": "Couleurs de tes séances",
+  "it": "Colori degli allenamenti"
+ },
+ "Injuries or pain": {
+  "nl": "Blessures of pijn",
+  "es": "Lesiones o dolor",
+  "de": "Verletzungen oder Schmerzen",
+  "fr": "Blessures ou douleurs",
+  "it": "Infortuni o dolori"
+ },
+ "Copy this text into a chat with your AI. It includes what you filled in under About you.": {
+  "nl": "Kopieer deze tekst naar een chat met je AI. Wat je bij Over jou hebt ingevuld, staat erin.",
+  "es": "Copia este texto en un chat con tu IA. Incluye lo que rellenaste en Sobre ti.",
+  "de": "Kopiere diesen Text in einen Chat mit deiner KI. Er enthält, was du unter Über dich eingetragen hast.",
+  "fr": "Copie ce texte dans une discussion avec ton IA. Il contient ce que tu as rempli dans À propos de toi.",
+  "it": "Copia questo testo in una chat con la tua IA. Contiene quello che hai scritto in Su di te."
+ },
+ "No file needed.": {
+  "nl": "Geen bestand nodig.",
+  "es": "No hace falta archivo.",
+  "de": "Keine Datei nötig.",
+  "fr": "Pas besoin de fichier.",
+  "it": "Non serve un file."
+ },
+ "Choose the file": {
+  "nl": "Kies het bestand",
+  "es": "Elige el archivo",
+  "de": "Datei auswählen",
+  "fr": "Choisir le fichier",
+  "it": "Scegli il file"
+ },
+ "No file? Let your AI do it": {
+  "nl": "Geen bestand? Laat je AI het doen",
+  "es": "¿Sin archivo? Que lo haga tu IA",
+  "de": "Keine Datei? Deine KI macht es",
+  "fr": "Pas de fichier ? Laisse faire ton IA",
+  "it": "Nessun file? Fallo fare alla tua IA"
+ },
+ "Make a new plan": {
+  "nl": "Maak een nieuw schema",
+  "es": "Crear un plan nuevo",
+  "de": "Neuen Plan erstellen",
+  "fr": "Créer un nouveau plan",
+  "it": "Crea un nuovo piano"
+ },
+ "Where are you coming from?": {
+  "nl": "Waar kom je vandaan?",
+  "es": "¿De dónde vienes?",
+  "de": "Woher kommst du?",
+  "fr": "Tu viens d'où ?",
+  "it": "Da dove arrivi?"
+ },
+ "See the text": {
+  "nl": "Bekijk de tekst",
+  "es": "Ver el texto",
+  "de": "Text ansehen",
+  "fr": "Voir le texte",
+  "it": "Vedi il testo"
+ },
+ "Your AI as your coach": {
+  "nl": "Je AI als coach",
+  "es": "Tu IA como entrenadora",
+  "de": "Deine KI als Coach",
+  "fr": "Ton IA comme coach",
+  "it": "La tua IA come coach"
+ },
+ "Ask it \"What do I train today?\" or say \"Make Thursday lighter\". Your plan changes here at once.": {
+  "nl": "Vraag „Wat train ik vandaag?” of zeg „Maak donderdag lichter”. Je schema verandert hier meteen.",
+  "es": "Pregunta «¿Qué entreno hoy?» o di «Haz el jueves más ligero». Tu plan cambia aquí al momento.",
+  "de": "Frag „Was trainiere ich heute?“ oder sag „Mach Donnerstag leichter“. Dein Plan ändert sich hier sofort.",
+  "fr": "Demande « Qu'est-ce que je travaille aujourd'hui ? » ou dis « Allège jeudi ». Ton plan change ici tout de suite.",
+  "it": "Chiedi \"Cosa alleno oggi?\" o di' \"Alleggerisci giovedì\". Il tuo piano cambia subito qui."
+ },
+ "Signed in as": {
+  "nl": "Ingelogd als",
+  "es": "Sesión iniciada como",
+  "de": "Angemeldet als",
+  "fr": "Connecté en tant que",
+  "it": "Accesso con"
+ },
+ "Change password": {
+  "nl": "Wachtwoord wijzigen",
+  "es": "Cambiar contraseña",
+  "de": "Passwort ändern",
+  "fr": "Changer le mot de passe",
+  "it": "Cambia password"
+ },
+ "New password": {
+  "nl": "Nieuw wachtwoord",
+  "es": "Contraseña nueva",
+  "de": "Neues Passwort",
+  "fr": "Nouveau mot de passe",
+  "it": "Nuova password"
+ },
+ "Your password is changed.": {
+  "nl": "Je wachtwoord is gewijzigd.",
+  "es": "Tu contraseña ha cambiado.",
+  "de": "Dein Passwort ist geändert.",
+  "fr": "Ton mot de passe est changé.",
+  "it": "La password è cambiata."
+ },
+ "That is your password now. Choose another one.": {
+  "nl": "Dat is je wachtwoord al. Kies een ander.",
+  "es": "Esa ya es tu contraseña. Elige otra.",
+  "de": "Das ist schon dein Passwort. Wähle ein anderes.",
+  "fr": "C'est déjà ton mot de passe. Choisis-en un autre.",
+  "it": "È già la tua password. Scegline un'altra."
+ },
+ "Not changed. Sign out and use Forgot password.": {
+  "nl": "Niet gewijzigd. Log uit en gebruik Wachtwoord vergeten.",
+  "es": "No se ha cambiado. Cierra sesión y usa ¿Has olvidado la contraseña?",
+  "de": "Nicht geändert. Melde dich ab und nutze Passwort vergessen.",
+  "fr": "Pas changé. Déconnecte-toi et utilise Mot de passe oublié.",
+  "it": "Non cambiata. Esci e usa Password dimenticata."
+ },
+ "What is it about?": {
+  "nl": "Waar gaat het over?",
+  "es": "¿De qué se trata?",
+  "de": "Worum geht es?",
+  "fr": "C'est à propos de quoi ?",
+  "it": "Di cosa si tratta?"
+ },
+ "This is what you do today.": {
+  "nl": "Dit doe je vandaag.",
+  "es": "Esto es lo que haces hoy.",
+  "de": "Das machst du heute.",
+  "fr": "C'est ce que tu fais aujourd'hui.",
+  "it": "Questo è quello che fai oggi."
+ },
+ "Change what is in this workout.": {
+  "nl": "Verander wat er in deze training zit.",
+  "es": "Cambia lo que hay en este entrenamiento.",
+  "de": "Ändere, was in diesem Training ist.",
+  "fr": "Change le contenu de cette séance.",
+  "it": "Cambia cosa c'è in questo allenamento."
+ },
+ "Fill in what you did and tap the button.": {
+  "nl": "Vul in wat je deed en tik op de knop.",
+  "es": "Escribe lo que hiciste y toca el botón.",
+  "de": "Trag ein, was du gemacht hast, und tippe auf den Knopf.",
+  "fr": "Note ce que tu as fait et touche le bouton.",
+  "it": "Scrivi cosa hai fatto e tocca il pulsante."
+ },
+ "See the list, or change the order.": {
+  "nl": "Bekijk de lijst of verander de volgorde.",
+  "es": "Mira la lista o cambia el orden.",
+  "de": "Sieh die Liste oder ändere die Reihenfolge.",
+  "fr": "Vois la liste ou change l'ordre.",
+  "it": "Vedi la lista o cambia l'ordine."
+ },
+ "See this week or the whole month.": {
+  "nl": "Bekijk deze week of de hele maand.",
+  "es": "Mira esta semana o todo el mes.",
+  "de": "Sieh diese Woche oder den ganzen Monat.",
+  "fr": "Vois cette semaine ou tout le mois.",
+  "it": "Vedi questa settimana o tutto il mese."
+ },
+ "Choose your days, and what happens when you miss one.": {
+  "nl": "Kies je dagen, en wat er gebeurt als je er een mist.",
+  "es": "Elige tus días y qué pasa si te saltas uno.",
+  "de": "Wähle deine Tage und was passiert, wenn du einen auslässt.",
+  "fr": "Choisis tes jours, et ce qui se passe si tu en manques un.",
+  "it": "Scegli i tuoi giorni e cosa succede se ne salti uno."
+ },
+ "Change what is in each workout.": {
+  "nl": "Verander wat er in elke training zit.",
+  "es": "Cambia lo que hay en cada entrenamiento.",
+  "de": "Ändere, was in jedem Training ist.",
+  "fr": "Change le contenu de chaque séance.",
+  "it": "Cambia cosa c'è in ogni allenamento."
+ },
+ "Say what should change and your AI does it.": {
+  "nl": "Zeg wat er anders moet en je AI doet het.",
+  "es": "Di qué quieres cambiar y tu IA lo hace.",
+  "de": "Sag, was sich ändern soll, und deine KI macht es.",
+  "fr": "Dis ce qui doit changer et ton IA le fait.",
+  "it": "Di' cosa cambiare e la tua IA lo fa."
+ },
+ "Go on from the workout you did, or swap the two.": {
+  "nl": "Ga verder vanaf de training die je deed, of wissel de twee.",
+  "es": "Sigue desde el entrenamiento que hiciste, o intercambia los dos.",
+  "de": "Weiter ab dem Training, das du gemacht hast, oder tausche die beiden.",
+  "fr": "Continue à partir de la séance faite, ou échange les deux.",
+  "it": "Continua dall'allenamento che hai fatto, o scambia i due."
+ },
+ "Tap a workout to change it.": {
+  "nl": "Tik op een training om die te wijzigen.",
+  "es": "Toca un entrenamiento para cambiarlo.",
+  "de": "Tippe auf ein Training, um es zu ändern.",
+  "fr": "Touche une séance pour la modifier.",
+  "it": "Tocca un allenamento per cambiarlo."
+ },
+ "Make one more.": {
+  "nl": "Maak er nog een.",
+  "es": "Crea uno más.",
+  "de": "Erstelle noch eins.",
+  "fr": "Ajoutes-en une.",
+  "it": "Creane un altro."
+ },
+ "This is what the check found.": {
+  "nl": "Dit kwam uit de controle.",
+  "es": "Esto encontró la revisión.",
+  "de": "Das hat die Prüfung ergeben.",
+  "fr": "Voici ce que le contrôle a trouvé.",
+  "it": "Ecco cosa ha trovato il controllo."
+ },
+ "A bar should end inside its box.": {
+  "nl": "Een balk hoort in zijn vak te eindigen.",
+  "es": "Cada barra debe acabar dentro de su recuadro.",
+  "de": "Ein Balken sollte in seinem Kasten enden.",
+  "fr": "Une barre doit finir dans son cadre.",
+  "it": "Una barra deve finire nel suo riquadro."
+ },
+ "This workout has this colour everywhere.": {
+  "nl": "Deze training heeft overal deze kleur.",
+  "es": "Este entrenamiento tiene este color en todas partes.",
+  "de": "Dieses Training hat überall diese Farbe.",
+  "fr": "Cette séance a cette couleur partout.",
+  "it": "Questo allenamento ha questo colore ovunque."
+ },
+ "Three pages": {
+  "nl": "Drie pagina's",
+  "es": "Tres páginas",
+  "de": "Drei Seiten",
+  "fr": "Trois pages",
+  "it": "Tre pagine"
+ },
+ "Your lifts, your body weight and your workouts.": {
+  "nl": "Je oefeningen, je lichaamsgewicht en je trainingen.",
+  "es": "Tus ejercicios, tu peso corporal y tus entrenamientos.",
+  "de": "Deine Übungen, dein Körpergewicht und deine Trainings.",
+  "fr": "Tes exercices, ton poids et tes séances.",
+  "it": "I tuoi esercizi, il tuo peso e i tuoi allenamenti."
+ },
+ "Tap a day to open that workout.": {
+  "nl": "Tik op een dag om die training te openen.",
+  "es": "Toca un día para abrir ese entrenamiento.",
+  "de": "Tippe auf einen Tag, um das Training zu öffnen.",
+  "fr": "Touche un jour pour ouvrir la séance.",
+  "it": "Tocca un giorno per aprire l'allenamento."
+ },
+ "Type a food and how much you ate.": {
+  "nl": "Typ wat je at en hoeveel.",
+  "es": "Escribe un alimento y cuánto comiste.",
+  "de": "Tippe ein, was und wie viel du gegessen hast.",
+  "fr": "Écris un aliment et la quantité.",
+  "it": "Scrivi un alimento e quanto ne hai mangiato."
+ },
+ "What you eat often": {
+  "nl": "Wat je vaak eet",
+  "es": "Lo que comes a menudo",
+  "de": "Was du oft isst",
+  "fr": "Ce que tu manges souvent",
+  "it": "Quello che mangi spesso"
+ },
+ "Tap one to add it again.": {
+  "nl": "Tik er een aan om het weer toe te voegen.",
+  "es": "Toca uno para añadirlo de nuevo.",
+  "de": "Tippe auf eins, um es wieder hinzuzufügen.",
+  "fr": "Touche-en un pour l'ajouter à nouveau.",
+  "it": "Toccane uno per aggiungerlo di nuovo."
+ },
+ "Choose what the chart shows.": {
+  "nl": "Kies wat de grafiek laat zien.",
+  "es": "Elige qué muestra el gráfico.",
+  "de": "Wähle, was das Diagramm zeigt.",
+  "fr": "Choisis ce que montre le graphique.",
+  "it": "Scegli cosa mostra il grafico."
+ },
+ "Choose one, or see what we suggest under For you.": {
+  "nl": "Kies er een, of zie bij Voor jou wat we aanraden.",
+  "es": "Elige una, o mira lo que sugerimos en Para ti.",
+  "de": "Wähle eine oder sieh unter Für dich unsere Vorschläge.",
+  "fr": "Choisis-en une, ou vois nos idées sous Pour toi.",
+  "it": "Scegline una, o guarda i consigli in Per te."
+ },
+ "Fill this in and your plan fits you.": {
+  "nl": "Vul dit in en je schema past bij je.",
+  "es": "Rellénalo y tu plan se adapta a ti.",
+  "de": "Füll das aus, dann passt dein Plan zu dir.",
+  "fr": "Remplis ça et ton plan te correspond.",
+  "it": "Compilalo e il piano sarà su misura."
+ },
+ "The .json file you saved under Export and backup. Your log, plan, days and notes come back as they were.": {
+  "nl": "Het .json-bestand dat je bij Export en back-up hebt opgeslagen. Je logboek, schema, dagen en notities komen terug zoals ze waren.",
+  "es": "El archivo .json que guardaste en Exportar y copia de seguridad. Tu registro, plan, días y notas vuelven como estaban.",
+  "de": "Die .json-Datei, die du unter Export und Backup gespeichert hast. Protokoll, Plan, Tage und Notizen kommen zurück, wie sie waren.",
+  "fr": "Le fichier .json enregistré dans Export et sauvegarde. Ton journal, ton plan, tes jours et tes notes reviennent comme avant.",
+  "it": "Il file .json salvato in Esporta e backup. Diario, piano, giorni e note tornano com'erano."
+ },
+ "Search": {
+  "nl": "Zoeken",
+  "es": "Buscar",
+  "de": "Suchen",
+  "fr": "Chercher",
+  "it": "Cerca"
+ },
+ "Total": {
+  "nl": "Totaal",
+  "es": "Total",
+  "de": "Gesamt",
+  "fr": "Total",
+  "it": "Totale"
+ },
+ "Choose which lifts you see.": {
+  "nl": "Kies welke oefeningen je ziet.",
+  "es": "Elige qué ejercicios ves.",
+  "de": "Wähle, welche Übungen du siehst.",
+  "fr": "Choisis les exercices à voir.",
+  "it": "Scegli quali esercizi vedere."
+ },
+ "Choose how far back to look.": {
+  "nl": "Kies hoe ver je terugkijkt.",
+  "es": "Elige hasta cuándo mirar atrás.",
+  "de": "Wähle, wie weit du zurückschaust.",
+  "fr": "Choisis jusqu'où remonter.",
+  "it": "Scegli quanto indietro guardare."
+ },
+ "Three questions. Your workouts of now stay until you say yes.": {
+  "nl": "Drie vragen. Je huidige trainingen blijven tot jij ja zegt.",
+  "es": "Tres preguntas. Tus entrenamientos actuales siguen hasta que digas que sí.",
+  "de": "Drei Fragen. Deine jetzigen Trainings bleiben, bis du zustimmst.",
+  "fr": "Trois questions. Tes séances actuelles restent jusqu'à ton accord.",
+  "it": "Tre domande. I tuoi allenamenti attuali restano finché non dici sì."
+ },
+ "Tap the amount to change it, or the cross to take it out.": {
+  "nl": "Tik op de hoeveelheid om die te wijzigen, of op het kruis om het weg te halen.",
+  "es": "Toca la cantidad para cambiarla, o la cruz para quitarlo.",
+  "de": "Tippe auf die Menge, um sie zu ändern, oder auf das Kreuz, um es zu entfernen.",
+  "fr": "Touche la quantité pour la changer, ou la croix pour l'enlever.",
+  "it": "Tocca la quantità per cambiarla, o la croce per toglierlo."
  }
 }

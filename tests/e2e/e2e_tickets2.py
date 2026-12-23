@@ -136,7 +136,7 @@ with browse() as pw:
         seed_session(be, days_ago(k), {'a': {'ex': 'bench', 'n': 1, 'reps': 8, 'load': 60, 'done': True, 'order': 1}, 'b': {'ex': 'bench', 'n': 2, 'reps': 8, 'load': 60, 'done': True, 'order': 2}},
                      template='push' if k == 1 else 'gone', split='Push', label='Push day')
     def hover(page):
-        page.wait_for_selector('#tab-progress'); page.click('#tab-progress'); page.wait_for_selector('#p-days rect', state='attached')
+        page.wait_for_selector('#tab-progress'); page.click('#tab-progress'); prog_tab(page, 'days'); page.wait_for_selector('#p-days rect', state='attached')
         cells = page.locator('#p-days rect')
         n = cells.count(); trained = [i for i in range(n) if (cells.nth(i).get_attribute('fill') or '') == 'var(--ink)']
         check('two trained days drawn', len(trained) == 2, trained)
@@ -158,7 +158,7 @@ with browse() as pw:
         page.wait_for_selector('#session', state='visible')
         check('click opens that session on the Train tab', page.get_attribute('#tab-train', 'aria-current') == 'page' and page.is_visible('#session'))
         check('it is the clicked date and plan day', json.loads(page.evaluate("localStorage.getItem('yc-active')")).get('date') == days_ago(1) and json.loads(page.evaluate("localStorage.getItem('yc-active')")).get('tpl') == 'push')
-        page.click('#sb-back'); page.click('#tab-progress'); page.wait_for_selector('#p-days rect.day-go', state='attached')
+        page.click('#sb-back'); page.click('#tab-progress'); prog_tab(page, 'days'); page.wait_for_selector('#p-days rect.day-go', state='attached')
         c2 = page.locator('#p-days rect.day-go').first; c2.focus(); page.keyboard.press('Enter')
         page.wait_for_selector('#session', state='visible')
         check('keyboard Enter opens it too', page.is_visible('#session'))

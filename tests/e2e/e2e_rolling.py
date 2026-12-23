@@ -47,8 +47,9 @@ with browse() as pw:
     be = Backend(); seed(be)
     def s1b(page):
         page.click('#tab-settings'); open_fold(page, '#repl-row')
-        row = page.locator('#repl-row')
-        check('the setting: Continue is on', row.locator('[aria-checked="true"]').inner_text().lower() == 'continue from it', row.inner_text())
+        if LOOK2: check('its row under Logging says Continue', 'Continue from it' in page.inner_text('#repl-row'), page.inner_text('#repl-row')); page.click('#set-repl')
+        row = page.locator('#pw-replace' if LOOK2 else '#repl-row')
+        check('the setting: Continue is on', row.locator('[aria-checked="true"]').inner_text().lower().startswith('continue from it'), row.inner_text())
         row.locator('button', has_text='Swap the two').click()
         check('Swap is saved', until(lambda: (root_data(be).get('settings') or {}).get('on_replace') == 'swap'), root_data(be).get('settings'))
         page.click('#tab-train'); page.wait_for_selector('#btn-swap'); swap_today(page, 'Back')

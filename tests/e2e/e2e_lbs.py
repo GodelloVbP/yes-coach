@@ -61,7 +61,7 @@ with browse() as pw:
         check('the switch starts on kg', page.get_attribute('#wunit-row button:text-is("kg")', 'aria-checked') == 'true')
         page.click('#wunit-row button:text-is("lb")')
         check('lb is kept in the account settings', until(lambda: (root_data(be).get('settings') or {}).get('weight_unit') == 'lb'), root_data(be).get('settings'))
-        check('the plate settings offer lb plates and a 45 lb bar', until(lambda: page.locator('#set-plates input[type=checkbox]').count() == 6) and page.locator('#set-bar').input_value() == '45', page.inner_text('#set-plates'))
+        check('the plate settings offer lb plates and a 45 lb bar', until(lambda: page.locator('#set-plates input[type=checkbox]').count() == 6) and bar_weight(page) == '45', page.inner_text('#set-plates'))
         open_day(page)
         check('the suggested weight is in lb: 135 + 5 = 140', page.input_value('#f-row_1-load') == '140', page.input_value('#f-row_1-load'))
         check('the reason says +5 lb', '+5 lb: all 3 sets reached 8 last time' in sug_text(page), sug_text(page))

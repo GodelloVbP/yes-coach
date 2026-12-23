@@ -459,7 +459,7 @@
   };
   // the top block: pick what you want to send, and the form opens under your choice
   const buildIntro = () => {
-    const sec = section('tk', 'Send me something');
+    const sec = section('tk', document.documentElement.classList.contains('look2') ? 'What is it about?' : 'Send me something');
     const state = liveNote();
     const form = newForm(() => { form.hidden = true; paintTiles(); state.textContent = 'Sent. Thank you! You can follow it below.'; refresh(true); });
     const tiles = h('div', 'tk-types');

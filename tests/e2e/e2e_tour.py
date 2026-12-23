@@ -111,8 +111,30 @@ with browse() as pw:
         for k in (3, 6, 9): seed_session(b, days_ago(k), {'bench_%d' % n: work_set('bench', n, 8, 50 - k) for n in (1, 2, 3)}, 'push')
         return b
     MORE = ['Logging', 'Get a plan or import', 'Backup and restore', 'Tutorial'] if OLD_MENUS else ['Logging', 'Import', 'Export and backup', 'Tutorial']
+    def new_pages(page, size, w):
+        """The new look: the five tabs, and every page below them that has something to explain."""
+        tab = lambda t, sel: (page.click('#tab-' + t), page.wait_for_selector(sel, state='visible'), page.wait_for_timeout(300))
+        on_train(page); page.wait_for_timeout(300); explain(page, size + ' Train', ['Start', 'Exercises', 'Another workout', 'Change exercises'])
+        tab('plan', '#pl-days'); explain(page, size + ' Plan', ['Week or month', 'Your week', 'Training days', 'Workouts', 'Plan check', 'Change it with AI'])
+        for which, parts in (('days', ['Which days?', 'Miss a day?']), ('workouts', ['Your workouts', 'New workout']), ('check', ['Plan check', 'Sets a week'])):
+            plan_page(page, which); page.wait_for_timeout(300); explain(page, size + ' Plan, ' + which, parts)
+        plan_workout(page, 'Push day'); page.wait_for_timeout(300); explain(page, size + ' a workout in Plan', ['Colour', 'Exercises'])
+        tab('progress', '#plist .prow'); explain(page, size + ' Progress', ['Three pages', 'Period', 'Body part', 'Your lifts'])
+        prog_tab(page, 'body'); page.wait_for_timeout(300); explain(page, size + ' Body weight', ['Three pages', 'Body weight'])
+        prog_tab(page, 'days'); page.wait_for_timeout(300); explain(page, size + ' Workouts', ['Three pages', 'Period', 'Body part', 'Your days'])
+        prog_tab(page, 'lifts'); page.locator('#plist .prow').first.click(); page.wait_for_selector(LIFT, state='visible'); check(size + ': no ? on the page of one lift', page.locator('[data-help]:visible').count() == 0)
+        tab('food', '#fd-body'); explain(page, size + ' Food', ['Total', 'Add food'])
+        food_page(page, 'add'); page.wait_for_timeout(300); explain(page, size + ' Add food', ['Search', 'What you eat often'])
+        food_page(page, 'targets'); page.wait_for_timeout(300); explain(page, size + ' Daily targets', ['Protein'])
+        tab('settings', '#more-list'); explain(page, size + ' More', ['About you', 'Logging', 'Import', 'Export and backup', 'Tutorial'])
+        page.click('#more-exercises'); page.wait_for_selector('#xl-list .xl-row'); page.wait_for_timeout(300); explain(page, size + ' Exercises', ['Search exercises', 'Body part', 'All exercises', 'Add your own'])
+        tab('settings', '#more-list'); page.click('#more-me'); page.wait_for_timeout(200)
+        check(size + ': no ? on a page that is only a form', page.locator('[data-help]:visible').count() == 0)
+        page.click('#tab-train'); page.click('#btn-start'); page.wait_for_selector('.set'); page.wait_for_timeout(300)
+        explain(page, size + ' Workout', ['Exercises', 'Sets', 'All exercises', 'Finish'] if w < 1000 else ['Exercises', 'Sets', 'Finish workout'])  # wide: the list stands beside the exercise
     for size, w, h in (('phone', 390, 844), ('small phone', 320, 640), ('wide', 1280, 800)):
-        def pages(page, size=size):
+        def pages(page, size=size, w=w):
+            if LOOK2: return new_pages(page, size, w)
             on_train(page); page.wait_for_timeout(300)
             explain(page, size + ' Train', ['Start', "Change today's workout", 'Your week', 'Add to calendar'])
             page.click('#tab-plan'); page.wait_for_timeout(300); explain(page, size + ' Plan', ['Training days', 'If you miss a day', 'Your workouts', 'Plan check'])

@@ -89,7 +89,7 @@ with browse() as pw:
         page.evaluate("document.querySelectorAll('.set-body').forEach((b) => { b.hidden = false; }); document.querySelectorAll('#v-settings section').forEach((s) => s.classList.add('on'))")  # every section on screen at once, in both menus
         small = page.evaluate("""[...document.querySelectorAll('#v-settings a.link, #v-settings .ed-f input, #v-settings .ed-f select, #v-settings .ysel-btn')].filter((e) => e.offsetParent !== null).map((e) => { const r = e.getBoundingClientRect(); return [e.tagName, (e.textContent || e.id).trim().slice(0, 20), Math.round(r.height)]; }).filter((x) => x[2] < 44)""")
         check('S-08: About you fields and the inline links are 44 px', not small, small)
-        check('S-08: the Privacy link exists', page.locator('#v-settings a.link[href="privacy.html"]').count() >= 1)
+        check('S-08: the Privacy link exists', page.locator('#more-privacy' if LOOK2 else '#v-settings a.link[href="privacy.html"]').count() >= 1)
         # status bar
         check('P-02: iPhone status bar style is set (light page: default)', page.evaluate("document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').content") == 'default')
     session_ok(pw, be, settings, 'settings', width=390)
@@ -158,7 +158,9 @@ with browse() as pw:
             txt = page.inner_text('#editor')
             check('F-31: de: the day header says "als Nächstes", not "next"', ('als nächstes ' + ['mo', 'di', 'mi', 'do', 'fr', 'sa', 'so'][TD.weekday()]) in txt.lower() and ' · next ' not in txt.lower(), txt[:400])
         check('F-31: de: reps ranges, per leg and max are German', '8 bis 12' in txt and '10 pro Bein' in txt and '× max' in txt and '8 to 12' not in txt and 'per leg' not in txt, txt[:600])
-        page.click('#tab-settings'); page.click('#more-exercises'); page.wait_for_selector('#xr-note', timeout=8000); page.wait_for_timeout(500)
+        page.click('#tab-settings'); page.click('#more-exercises')
+        if LOOK2: page.click('#xl-tabs [data-xt="For you"]')
+        page.wait_for_selector('#xr-note', timeout=8000); page.wait_for_timeout(500)
         note = page.inner_text('#xr-note')
         check('F-31: de: suggestions sentence is grammatical', 'deinem Plan' in note or 'deinen letzten 4 Wochen' in note, note)
     session_ok(pw, be, plan_de, 'plan de', width=390, lang='de')

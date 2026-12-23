@@ -92,7 +92,7 @@ with browse() as pw:
         body = page.text_content('#v-exercises')
         for bad in ('you know your body best', 'Nice.', 'You like', 'might like'):
             check('gone: ' + bad, bad not in body, body[:200])
-        whys = page.locator('.xr-why').all_text_contents()
+        whys = page.locator('#xr-list .gr-t small' if LOOK2 else '.xr-why').all_text_contents()
         check('reasons are factual', whys and all(w.startswith(('No ', 'Little ', 'Alternative to ')) for w in whys), whys)
     session_ok(pw, be, r2, 'suggestions', width=390)
 

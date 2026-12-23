@@ -24,7 +24,7 @@ with browse() as pw:
         open_feedback(page)
         check('tab selected', page.get_attribute('#tab-feedback', 'aria-current') == 'page' and not page.is_visible('#v-settings'))
         heads = page.eval_on_selector_all('#v-feedback h2', 'e => e.map(x => x.textContent)')
-        check('one visible heading, nothing to show yet below it', [x for x in heads if x] == ['Send me something', 'I have a question', 'Your messages'] and page.is_visible('#tk') and not page.is_visible('#tk-ask') and not page.is_visible('#tk-mine'), heads)
+        check('one visible heading, nothing to show yet below it', [x for x in heads if x] == ['What is it about?' if LOOK2 else 'Send me something', 'I have a question', 'Your messages'] and page.is_visible('#tk') and not page.is_visible('#tk-ask') and not page.is_visible('#tk-mine'), heads)
         check('one short line of why, no wall of text', len(page.inner_text('#tk .tk-lead').split()) <= 25 and 'one person' in page.inner_text('#tk .tk-lead'), page.inner_text('#tk .tk-lead'))
         tiles = page.eval_on_selector_all('#tk .tk-type', 'e => e.map(x => x.dataset.type)')
         check('three things to send, as the main choice', tiles == ['bug', 'feature', 'feedback'] and not page.is_visible('#tk form'), tiles)

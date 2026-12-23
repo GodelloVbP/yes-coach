@@ -30,6 +30,7 @@ LOW = r"""(root) => { const cv = document.createElement('canvas').getContext('2d
 
 def full():
     be = Backend(); seed_root(be, nutrition={'kcal': 2200, 'protein': 140}); seed_push_day(be)
+    seed_template(be, 'pull', 'Pull day', [item('bench', 1, 3)], order=2)
     for d in range(3, 60, 3): seed_session(be, days_ago(d), {'bench_%d' % n: work_set('bench', n, load=60 + (60 - d) // 6) for n in (1, 2, 3)})
     for d in range(0, 6): seed_food(be, days_ago(d), {'e%d' % i: {'name': 'Oats %d' % i, 'kcal': 300, 'p': 12, 'c': 50, 'f': 6, 'at': i} for i in range(3)})
     return be
@@ -52,8 +53,8 @@ if __name__ == '__main__' and not OLD_MENUS and not OLD_LOOK:
         check('the logo is shown once, in the top bar', page.is_hidden('#v-train .brand') and page.is_visible('#mark .ab-logo'))
         page.click('#mark'); check('Home keeps its big logo', until(lambda: page.is_visible('#hm-brand'))); page.click('#tab-train'); page.wait_for_selector('#btn-start', state='visible')
         check('and the button still says what it is', page.get_attribute('#mark', 'aria-label') == 'Yes Coach! home')
-        page.click('#btn-swap'); page.wait_for_selector('#swap-custom', state='visible'); check('the other workouts open in the card', page.locator('#today-card .swaprow').count() >= 2)
-        page.click('#btn-swap'); check('and close again', until(lambda: page.locator('#today-card .swaprow').count() == 0))
+        page.click('#btn-swap'); page.wait_for_selector('.sheet .slab', state='visible'); check('the other workouts come up in a sheet, each in its colour', page.evaluate("[...document.querySelectorAll('.sheet .slab')].every((b) => getComputedStyle(b).backgroundColor !== getComputedStyle(document.querySelector('#today-card')).backgroundColor)"))
+        page.keyboard.press('Escape'); check('and it closes again', until(lambda: page.locator('.sheet').count() == 0))
     session_ok(pw, full(), s1, 'train', width=390)
 
     # ---- the rest bar in the dark: Next is dark on orange, as every orange button
@@ -74,8 +75,8 @@ if __name__ == '__main__' and not OLD_MENUS and not OLD_LOOK:
         for row in ('look', 'exercises', 'news', 'logging'):
             page.click('#more-' + row); page.wait_for_selector('#nav-back', state='visible'); check(row + ' comes in from the right', page.evaluate(SLID) == {'dx': '40px', 'on': True}, page.evaluate(SLID))
             page.click('#nav-back'); page.wait_for_selector('#more-list', state='visible'); check('the way back from %s comes in from the left' % row, page.evaluate(SLID) == {'dx': '-40px', 'on': True}, page.evaluate(SLID))
-        page.click('#tab-plan'); page.locator('.pw-card .pw-acts .skew').first.click(); page.wait_for_selector('#nav-back', state='visible'); check('Edit day comes in from the right', page.evaluate(SLID)['dx'] == '40px', page.evaluate(SLID))
-        page.evaluate('history.back()'); page.wait_for_selector('.pw-card', state='visible'); check("the phone's Back slides it out", until(lambda: page.evaluate(SLID)['dx'] == '-40px', 2), page.evaluate(SLID))
+        plan_workout(page, 'Push day'); check('Edit day comes in from the right', page.evaluate(SLID)['dx'] == '40px', page.evaluate(SLID))
+        page.evaluate('history.back()'); page.wait_for_selector('#editor .slab', state='visible'); check("the phone's Back slides it out", until(lambda: page.evaluate(SLID)['dx'] == '-40px', 2), page.evaluate(SLID))
         check('no sideways scroll while a page moves', page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
         page.click('#tab-train'); page.click('#btn-start'); page.wait_for_selector('#f-bench_1-load', state='visible')
         # each menu: closed for the app at once, its picture gone a moment later
@@ -102,7 +103,7 @@ if __name__ == '__main__' and not OLD_MENUS and not OLD_LOOK:
     def s4(page):
         fresh(page); page.click('#tab-food'); page.wait_for_selector('.fd-bar', state='visible'); was = page.evaluate("document.querySelector('.fd-bar.p i').style.width")
         page.evaluate("() => { window.moved = []; const go = Element.prototype.animate; Element.prototype.animate = function (f, o) { if (this.matches('.fd-bar.p i')) window.moved.push(f.map((x) => x.width)); return go.call(this, f, o); }; }")
-        page.locator('#fd-list button[aria-label^="Remove"], #fd-list .icon').first.click()
+        page.locator('#fd-list .fd-row [aria-label^="Remove"]').first.click()
         check('a bar moves to its new length', until(lambda: page.evaluate("document.querySelector('.fd-bar.p i').style.width") != was), was)
         now = page.evaluate("document.querySelector('.fd-bar.p i').style.width"); check('and is seen going there from the old one', [[round(float(w.rstrip('%'))) for w in m] for m in page.evaluate('window.moved')] == [[round(float(w.rstrip('%'))) for w in (was, now)]], (page.evaluate('window.moved'), was, now))
     session_ok(pw, full(), s4, 'food', width=390)
@@ -111,10 +112,10 @@ if __name__ == '__main__' and not OLD_MENUS and not OLD_LOOK:
     for theme in ('light', 'dark'):
         def s5(page):
             page.evaluate("(t) => localStorage.setItem('yc-theme', JSON.stringify(t))", theme); fresh(page)
-            low = page.evaluate(LOW, '#today-card, #today-card *, #week *'); check(theme + ': Train is readable', not low, low)
-            page.click('#btn-swap'); page.wait_for_selector('#swap-custom', state='visible'); low = page.evaluate(LOW, '#today-card, #today-card *'); check(theme + ': the opened card is readable', not low, low)
+            low = page.evaluate(LOW, '#today-card, #today-card *, #today-more *'); check(theme + ': Train is readable', not low, low)
+            page.click('#btn-swap'); page.wait_for_selector('.sheet .slab', state='visible'); low = page.evaluate(LOW, '.sheet *'); check(theme + ': the sheet is readable', not low, low); page.keyboard.press('Escape'); page.wait_for_selector('.sheet', state='detached')
             for tab in ('plan', 'progress', 'food', 'settings'):
-                page.click('#tab-' + tab); page.wait_for_timeout(500); low = page.evaluate(LOW, '.view:not([hidden]) :is(.seg-b, .chip, .prow *, .pw-card *, .p-st *, .p-head *, .fd-meter *, .more-row *, .note)'); check('%s: %s is readable' % (theme, tab), not low, low)
+                page.click('#tab-' + tab); page.wait_for_timeout(500); low = page.evaluate(LOW, '.view:not([hidden]) :is(.seg-b, .chip, .prow *, .slab *, .gorow *, .say, .sec, .p-head *, .fd-meter *, .more-row *, .note)'); check('%s: %s is readable' % (theme, tab), not low, low)
         session_ok(pw, full(), s5, theme, width=390)
     def s6(page):
         fresh(page); page.wait_for_timeout(300)
@@ -133,7 +134,7 @@ if __name__ == '__main__' and not OLD_MENUS and not OLD_LOOK:
             if size: page.evaluate("(s) => { document.documentElement.style.fontSize = s; window.dispatchEvent(new Event('resize')); }", size); page.wait_for_timeout(300)
             for tab in ('train', 'plan', 'progress', 'food', 'settings'):
                 page.click('#tab-' + tab); page.wait_for_timeout(350); check('%s: %s does not scroll sideways' % (name, tab), page.evaluate(WIDE) <= 0, page.evaluate(WIDE))
-            page.click('#tab-plan'); page.wait_for_selector('.pw-card'); rows = page.evaluate("new Set([...document.querySelectorAll('.pw-days .pk-chip')].map((b) => Math.round(b.getBoundingClientRect().top))).size")
+            plan_page(page, 'days'); rows = page.evaluate("new Set([...document.querySelectorAll('.pw-days:not(.pw-nums) .pk-chip')].map((b) => Math.round(b.getBoundingClientRect().top))).size")
             check(name + ': the seven days are one row' if not size else name + ': the days take two rows, so the names fit', rows == (2 if size else 1), rows)
             cut = page.evaluate("[...document.querySelectorAll('.pw-days .pk-chip')].filter((b) => b.firstElementChild.offsetWidth > b.clientWidth).map((b) => b.textContent)"); check(name + ': no day is cut off', not cut, cut)
         session_ok(pw, full(), s7, name, **kw)

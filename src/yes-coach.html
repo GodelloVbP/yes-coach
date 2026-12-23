@@ -1704,6 +1704,7 @@ button.slab:active { filter: brightness(0.9); }
 
 /* Plan: seven bars. The one that is open shows its exercises inside its own colour */
 .look2 .plan-top { padding-top: 0.25rem; }
+@media (min-width: 64rem) { .look2 .plan-top { padding-top: 1rem; } .look2 .appbar.wide .in { max-width: 72rem; } }
 .look2 #week, .look2 #ahead { margin: 0; gap: 0; }
 .look2 #week .bar, .look2 #ahead .bar { flex-wrap: nowrap; margin: 0.375rem 0 0.625rem; }
 .look2 #h-week, .look2 #h-month { font-size: 1.875rem; letter-spacing: 0.02em; line-height: 1.02; }
@@ -1795,6 +1796,9 @@ button.slab:active { filter: brightness(0.9); }
 /* Training days: what a choice does, shown on four days */
 .look2 .pw-days { padding: 0 5px; max-width: none; gap: 4px; }
 .look2 .pw-days .pk-chip { height: 48px; min-height: 48px; font-size: 1.0625rem; }
+.look2 .pw-days:not(.pw-nums) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); max-width: 30rem; } /* the seven days on one row */
+.look2 .pw-days:not(.pw-nums) .pk-chip { min-width: 0; padding: 0; text-align: center; letter-spacing: 0; }
+html.big-text.look2 .pw-days:not(.pw-nums) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .look2 .opts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .opt { display: block; width: 100%; padding: 0.75rem 0.875rem; border: 2px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .opt b { font-family: var(--f-head); font-size: 1.25rem; font-weight: 700; text-transform: uppercase; }
@@ -1836,6 +1840,143 @@ button.slab:active { filter: brightness(0.9); }
 .look2 .sheet .swap-custom { margin-top: 0.5rem; border-bottom: 0; }
 .look2 .sheet .swaprow { grid-template-columns: 1.5rem minmax(0, 1fr) auto; border: 0; }
 @media (max-width: 40rem) { html.big-text.look2 .slab, html.big-text.look2 .lift, html.big-text.look2 .pw-tap, html.big-text.look2 .gorow { flex-wrap: wrap; } html.big-text.look2 .steps { grid-template-columns: minmax(0, 1fr); } html.big-text.look2 .mbar { grid-template-columns: minmax(0, 1fr) 2.75rem; } html.big-text.look2 .mb-bar { grid-row: 2; grid-column: 1 / -1; } html.big-text.look2 .lf-n, html.big-text.look2 .pw-iname, html.big-text.look2 .gr-t { flex: 1 1 100%; } }
+
+/* ---- More, and the pages under it */
+.look2 .more-list { gap: 0; }
+.look2 .more-list .more-row { gap: 0.75rem; padding: 0.5rem 0; background: none; font-family: inherit; font-size: inherit; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.look2 .more-list .more-row .more-ico { color: var(--ink-soft); }
+.look2 .more-list .more-grp { margin: 1.625rem 0 0.25rem; }
+.look2 .more-val { font-size: 1rem; }
+.look2 .more-list .more-row.me { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 0.875rem; min-height: 76px; padding: 1rem; border: 0; background: var(--ink); color: var(--bg); }
+@media (hover: hover) { .look2 .more-list .more-row.me:hover { background: color-mix(in srgb, var(--ink) 88%, var(--bg)); } }
+.look2 .more-list .me .more-ico, .look2 .more-list .me .p-caret { color: inherit; grid-row: 1 / span 2; }
+.look2 .more-list .me .more-name { grid-column: 2; font-family: var(--f-head); font-weight: 800; font-style: italic; font-size: 1.875rem; line-height: 1; text-transform: uppercase; }
+.look2 .more-list .me .more-val { grid-column: 2; grid-row: 2; text-align: left; color: inherit; font-size: 0.9375rem; white-space: normal; }
+.look2 .more-list .me .p-caret { grid-column: 3; border-color: currentColor; }
+.look2 .more-list .me .more-val:empty { display: none; }
+.look2 #v-settings section > .note:first-of-type { margin-top: 0; }
+.look2 .set-opts { border-top: 0; }
+.look2 .set-sub { margin: 1.375rem 0 0.5rem; }
+.look2 .nt-text, .look2 .ed-f input, .look2 .ed-f select, .look2 .xl-search { min-height: 54px; padding-inline: 0.875rem; border: 0; border-bottom: 3px solid var(--ink); background-color: var(--tint); font-size: 1.125rem; }
+.look2 .ed-f .ysel-btn { min-height: 54px; padding-inline: 0.875rem 0.5rem; border-bottom: 3px solid var(--ink); background-color: var(--tint); }
+.look2 .nt-text { padding-block: 0.75rem; }
+.look2 .seg-b[aria-pressed="true"] { color: var(--bg); }
+.look2 .seg:not(.seg-scroll) .seg-b[aria-pressed="true"]::before { background: var(--ink); border-color: var(--ink); }
+
+/* about you */
+.look2 #h-me ~ .note:first-of-type { display: none; }
+.look2 #me-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.125rem 0.625rem; }
+.look2 #me-fields > * { grid-column: 1 / -1; width: auto; max-width: none; min-width: 0; }
+.look2 #me-fields > .third { grid-column: auto; }
+.look2 #me-fields .ed-f input { width: 100%; }
+.pickb > .lab { display: block; margin-bottom: 0.375rem; }
+.pickb .seg { grid-auto-columns: auto; }
+.pickb .seg-b { padding-inline: 0.375rem; }
+@media (max-width: 389px) { .pickb .seg-b { padding-inline: 0.125rem; font-size: 0.9375rem; letter-spacing: 0; } }
+html.big-text .pickb .seg { grid-auto-flow: row; }
+.look2 label[for="ex-ctx"] { display: block; margin: 1.125rem 0 0.375rem; }
+
+/* logging */
+.look2 .set-plates { border-top: 0; padding-top: 0; gap: 1.125rem; }
+.look2 .set-plates .set-bar { display: block; }
+.look2 .set-plates .set-bar .lab { display: block; margin-bottom: 0.375rem; }
+.look2 .set-plates fieldset { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 0 5px; }
+.look2 .set-plates legend { margin: 0 -5px 0.375rem; font-family: var(--f-head); font-size: var(--t1); font-weight: 600; color: var(--ink-soft); }
+.look2 .set-plates fieldset label { position: relative; justify-content: center; min-width: 0; min-height: 48px; padding: 0; background: none; font-family: var(--f-head); font-size: 1.0625rem; font-weight: 700; transform: skewX(-12deg); }
+.look2 .set-plates fieldset label > * { transform: skewX(12deg); }
+.look2 .set-plates fieldset label:has(input:checked) { background: var(--ink); color: var(--bg); }
+.look2 .set-plates fieldset label:has(input:focus-visible) { outline: 3px solid var(--pop); outline-offset: 2px; }
+.look2 .set-plates fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.look2 .set-plates fieldset small { display: none; }
+.look2 #repl-row { margin-top: 1rem; border-top: 1px solid var(--line); }
+
+.look2 #intro.paged #h-intro { display: none; }
+.look2 .privacy { padding: 0; margin-top: 1rem; background: none; border-left: 0; color: var(--ink-soft); }
+
+/* appearance */
+.look2 #look-colours .slab { margin-top: 8px; }
+.look2 #look-colours + .ver-pick { margin-top: 1.625rem; }
+
+/* languages */
+.look2 #lang.on { display: flex; flex-direction: column; }
+.look2 #lang > .note { order: 5; margin-top: 1.25rem; }
+.look2 #lang > .foot-row { order: 6; }
+.look2 #lang-list { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.look2 #lang-list .lang-opt { min-height: 64px; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: none; }
+.look2 #lang-list .lang-opt[aria-checked="true"]::after { font-size: 1.5rem; }
+.look2 #lang-list .lang-name { font-family: var(--f-head); font-size: 1.5rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
+
+/* import, export, connect */
+.qs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 1.125rem; }
+.q-b { min-height: 62px; padding: 0.375rem 1.25rem; border: 0; background: var(--tint); color: var(--ink); font-family: var(--f-head); font-size: 1.5rem; font-weight: 700; line-height: 1.05; text-align: left; text-transform: uppercase; cursor: pointer; transition: background-color 0.15s; }
+.q-b[aria-checked="true"], .q-b[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.q-b:active { background: var(--press); color: var(--ink); }
+.imp-new .note { margin: 0.875rem 0 0; }
+.imp-new .note:empty { display: none; }
+.look2 #imp > .note, .look2 #imp > .foot-row { display: none; }
+#v-settings[data-page="import"] .imp-ai, #v-settings[data-page="importai"] .imp-new { display: none; }
+.pv { margin-top: 1rem; }
+.pv summary { min-height: 44px; }
+.pv .lab { margin-top: 0 !important; }
+.nums { margin: 0.75rem 0 0; padding: 0; list-style: none; counter-reset: n; }
+.nums li { display: flex; align-items: center; gap: 0.875rem; min-height: 56px; padding: 0.5rem 0; border-bottom: 1px solid var(--line); font-weight: 600; counter-increment: n; }
+.nums li::before { content: counter(n); flex: none; width: 1.625rem; font-family: var(--f-head); font-size: 2.125rem; font-weight: 800; line-height: 1; }
+.look2 #conn.on { display: flex; flex-direction: column; }
+.look2 #conn #conn-how { display: none; }
+.look2 #conn:not(.has) .conn-group:has(#conn-list) { display: none; }
+.look2 #conn:not(.has) .conn-group:has(#conn-list > .foot-row) { display: block; }
+.look2 #conn.has .conn-say { display: none; }
+.look2 #conn .conn-group + .conn-group { border-top: 0; padding-top: 0; }
+
+/* account */
+.acct-mail { margin: 0.125rem 0 0.75rem; font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
+.look2 #acct .gorow { font-weight: 600; }
+.acct-form { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; padding: 0.75rem 0 1rem; border-bottom: 1px solid var(--line); }
+.acct-form[hidden] { display: none; }
+.acct-form .ed-f { width: 100%; max-width: none; }
+.acct-form .note { margin: 0; }
+.acct-form .note:empty { display: none; }
+.look2 .acct-del { display: block; width: fit-content; min-width: 0; margin: 2.125rem 0 0; padding-inline: 0; color: var(--warn); }
+
+/* feedback */
+.look2 .tk-types { padding-inline: 0; gap: 8px; }
+.look2 .tk-type { min-height: 66px; justify-content: center; background: var(--tint); transition: background-color 0.15s; }
+.look2 .tk-type::before { content: none; }
+.look2 .tk-type b { font-size: 1.5rem; letter-spacing: 0.02em; line-height: 1.05; }
+.look2 .tk-type[aria-pressed="true"] { background: var(--ink); }
+.look2 #h-tk { font-weight: 800; font-style: italic; font-size: 2.125rem; line-height: 0.96; letter-spacing: 0.005em; }
+.look2 #h-tk::before { content: none; }
+.look2 .tk-form { padding: 0.5rem 0 0; background: none; border-left: 0; }
+
+/* what's new */
+.look2 .cl-item { padding-block: 0.25rem 1.25rem; border-bottom: 0; }
+.look2 .cl-title { font-size: 1.75rem; line-height: 1.02; letter-spacing: 0.02em; }
+.look2 .cl-item ul { list-style: none; padding: 0; gap: 0.375rem; color: var(--ink); }
+
+/* exercises */
+.look2 .xl-body { gap: 0.75rem; }
+.look2 .xl-body .p-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.look2 .xl-body .p-sec { margin: 0; padding: 0; background: none; }
+.look2 .xl-tools { margin-top: 0.75rem; }
+.look2 .xl-sort { flex-direction: row; align-items: center; gap: 0.75rem; min-width: 0; }
+.look2 .xl-sort[hidden], .look2 .xl-list[hidden] { display: none; }
+.look2 .xl-sort .ysel-btn { min-height: 44px; }
+.look2 .xl-row { grid-template-columns: minmax(0, 1fr) auto 1.25rem; padding-inline: 0; border-left: 0; }
+.look2 .xl-row[hidden] { display: none; }
+.look2 .xl-name { font-family: inherit; font-size: 1rem; font-weight: 600; letter-spacing: 0; text-transform: none; line-height: 1.3; }
+.look2 .xl-meta { font-size: 0.9375rem; }
+.look2 .xl-tag, .look2 .xl-tag.mine { font-family: inherit; font-size: 0.9375rem; font-weight: 500; color: var(--ink-soft); }
+.look2 .xl-row .ico { grid-row: 1 / span 2; grid-column: 3; color: var(--ink-soft); }
+.look2 .xl-gh { margin-top: 1.25rem; border-bottom: 0; font-size: 1.25rem; letter-spacing: 0.02em; }
+.look2 .xl-gh:first-child { margin-top: 0.25rem; }
+.look2 .xr-list { display: block; padding: 0; }
+.look2 .xl-form { margin-top: 1rem; background: none; padding: 0; }
+#xl-one .slab { margin-top: 8px; }
+#xl-one .say + p { margin-top: 0.5rem; }
+#xl-one .ex-video { margin-top: 0.75rem; }
+#xl-one .xl-merge { margin-top: 1.25rem; }
+#xl-one .xl-merge .textbtn { text-align: left; }
+.look2 .wz-wish { margin: 0.75rem 0 0; flex-wrap: wrap; overflow: visible; }
 
 /* ---- the workout: one exercise, two big numbers, one big button */
 .look2 .sbar { background: var(--c, var(--hero)); color: #ffffff; border-bottom: 0; }
@@ -2176,7 +2317,7 @@ html.big-text.look2 .fd-row > .fd-items, html.big-text.look2 .fd-row > .fd-row-c
 .look2 .xl-gh { border-bottom-width: 1px; border-bottom-color: var(--line); }
 .look2 .fd-chip[aria-pressed="true"], .look2 .fd-amt-row .fd-chip[aria-pressed="true"] { background: none; border-color: transparent; color: var(--bg); }
 .look2 .fd-chip[aria-pressed="true"]::before { background: var(--ink); border-color: var(--ink); }
-.look2 .fd-sug, .look2 .xr-card { border-left: 0; }
+.look2 .fd-sug { border-left: 0; }
 .look2 .fd-askcal { border: 0; border-radius: 0; background: var(--blk-b); }
 
 /* More: an icon in front of every row */
@@ -2555,6 +2696,7 @@ html.big-text.look2 .more-list .p-caret { grid-area: 1 / 4; }
   <div class="view" id="v-exercises" hidden>
     <div class="xl-wrap in">
       <p class="loading" id="xl-loading">Loading exercises…</p>
+      <div id="xl-one" hidden></div>
       <div class="xl-body" id="xl-body" hidden>
         <section class="p-sec blk" aria-labelledby="h-xr" id="xr-sec">
           <div class="p-head"><h2 id="h-xr">For you</h2></div>
@@ -3771,6 +3913,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const app = aiApp();
     if ($('#ai-app')) paintAiPicker($('#ai-app'));
     $('#conn-how').textContent = app.how;
+    if ($('#conn-ol')) $('#conn-ol').replaceChildren(...['Copy the address below.'].concat(app.list).map((x) => h('li', '', x)));
     $('#conn-steps').href = app.steps;
     $('#conn-ask-text').textContent = aiSay('Ask to send it to Claude');
     // the chosen app is not among the connected ones while the other one is: say so under the choice (an empty list says it already)
@@ -6104,10 +6247,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     sel.id = 'set-bar';
     cfg.bars.forEach((b) => { const o = h('option', '', b + ' ' + u); o.value = String(b); if (b === cfg.bar) o.selected = true; sel.append(o); });
     sel.addEventListener('change', () => saveRoot({ settings: Object.assign({}, (S.root && S.root.settings) || {}, { [cfg.lb ? 'plate_bar_lb' : 'plate_bar']: Number(sel.value) }) }).catch(() => {}));
-    const lab = h('label', 'set-bar');
+    let lab = h('label', 'set-bar');
     lab.append(h('span', '', 'Bar weight'), sel);
+    if (L2 && cfg.bars.length < 5) { // a few bars: buttons
+      lab = h('div', 'set-bar');
+      lab.append(h('span', 'lab', 'Bar weight'), radioTabs('Bar weight', cfg.bars.map((b) => [String(b), b + ' ' + u]), String(cfg.bar), (k) => { sel.value = k; sel.dispatchEvent(new Event('change')); [...lab.querySelectorAll('.seg-b')].forEach((x, i) => x.setAttribute('aria-checked', String(String(cfg.bars[i]) === k))); }));
+    }
     const fs = h('fieldset');
-    fs.append(h('legend', '', 'Plates you have (per side)'));
+    fs.append(h('legend', '', L2 && cfg.lb ? 'Plates you have, in lb' : L2 ? 'Plates you have, in kg' : 'Plates you have (per side)'));
     cfg.all.forEach((p) => {
       const l = h('label');
       const cb = h('input');
@@ -6117,7 +6264,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         if (!on.length) { cb.checked = true; return; } // at least one plate
         saveRoot({ settings: Object.assign({}, (S.root && S.root.settings) || {}, { [cfg.lb ? 'plates_lb' : 'plates']: on }) }).catch(() => {});
       });
-      l.append(cb, p + ' ' + u);
+      if (L2) { cb.setAttribute('aria-label', p + ' ' + u); l.append(cb, h('span', '', String(p))); } else l.append(cb, p + ' ' + u);
       fs.append(l);
     });
     wrap.append(lab, fs, h('p', 'note', 'Used by the Plates button on barbell exercises.'));
@@ -8377,7 +8524,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const d = r.unit === 'bw' ? z.reps - a.reps : (z.heavyReps || z.reps) - (a.heavyReps || a.reps);
     return { text: d ? signed(d) + ' ' + (Math.abs(d) === 1 ? 'rep' : 'reps') : 'Same', by: plural(Math.abs(d), 'rep'), trend: d > 0 ? 'up' : d < 0 ? 'down' : 'flat', rel: r.unit === 'bw' ? Math.abs(d) / Math.max(1, a.reps) : 0.001 * Math.abs(d) };
   };
-  const openLift = (id) => { S.lift = id; S.picked = null; renderProgress(); window.scrollTo({ top: 0 }); };
+  const openLift = (id) => { S.lift = id; S.picked = null; if (S.view === 'progress') renderProgress(); else setView('progress'); window.scrollTo({ top: 0 }); };
   const heavyPts = (r) => { const m = r.unit === 'bw' ? METRICS.reps : r.unit === 'assist' ? METRICS.assist : METRICS.load; return r.series.map((p) => ({ date: p.date, top: m.top(p), label: m.label ? m.label(p) : p.label, sets: p.sets })).filter((p) => p.top != null); };
   const paintSay = (text) => { PW.say.textContent = text || ''; PW.say.hidden = !text; };
   const sayBody = () => {
@@ -8437,6 +8584,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       PW.last.append(rows);
       if (opt) PW.last.append(opt);
     }
+    const about = libOfEx(S.lift);
+    const read = h('div', 'gorows');
+    read.append(goRow('About this exercise', '', () => openExercise(about ? about.id : S.lift, 'lift'), 'lift-about'));
+    PW.last.append(read);
   };
   const renderProgress2 = () => {
     const wrap = $('.prog-wrap');
@@ -8778,7 +8929,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   window.addEventListener('resize', () => { if (window.innerWidth === rzW) return; rzW = window.innerWidth; clearTimeout(rz); rz = setTimeout(renderProgress, 150); });
 
   // ------------------------------------------------------------------ exercises: the whole library plus your own, and suggestions
-  const XL_TABS = ['All', 'Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Cardio and more'];
+  const XL_TABS = ['All'].concat(L2 ? ['For you'] : [], ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Cardio and more']);
   const xlTabOf = (g) => { const b = LIB_GROUP[g] || g; return XL_TABS.includes(b) ? b : 'Cardio and more'; };
   const XL_PAGE = 40; // rows drawn at a time: 300 rows at once is a very long page
   const XL = { tab: 'All', sort: 'group', open: null, sig: '', rsig: '', limit: XL_PAGE };
@@ -8850,6 +9001,64 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const UNIT_NAME = { kg: 'Weights', stack: 'Machine', bw: 'Bodyweight', assist: 'Assisted', min: 'Timed' };
 
+  // put an exercise in a workout; false when it is in there already
+  const addExerciseTo = async (r, tid) => {
+    const exId = r.id || await ensureExercise(r.lib);
+    const t = clone(S.templates[tid]);
+    t.items = t.items || [];
+    if (t.items.some((it) => it.ex === exId)) return false;
+    t.items.push({ ex: exId, order: t.items.length + 1, sets: (r.lib && r.lib.sets) || 3, reps: String((r.lib && r.lib.reps) || '10'), target: '', note: null });
+    S.templates[tid] = t;
+    await S.rootRef.collection('templates').doc(tid).set(t);
+    return true;
+  };
+  // ---- one exercise, on a page of its own: what it trains, how to do it, and where it is in your plan
+  const TRAINS = { Chest: 'Trains your chest', Back: 'Trains your back', Shoulders: 'Trains your shoulders', Biceps: 'Trains your biceps', Triceps: 'Trains your triceps', Forearms: 'Trains your forearms', Arms: 'Trains your arms', Quads: 'Trains your quads', 'Hamstrings and glutes': 'Trains your hamstrings and glutes', Calves: 'Trains your calves', Legs: 'Trains your legs', Core: 'Trains your core', 'Full body': 'Trains your whole body', Cardio: 'Trains your heart and lungs' };
+  const xlKey = (r) => (r.lib ? r.lib.id : r.id);
+  const xlRowOf = (key) => xlRows().find((r) => xlKey(r) === key || r.id === key) || null;
+  const exTitle = (key) => (LIB_BY_ID.has(key) ? LIB_BY_ID.get(key).name : (S.exercises[key] || {}).name || 'Exercises');
+  const openExercise = (key, from) => { S.xl = key; S.xlFrom = from || null; if (S.view === 'exercises') renderExercises(); else setView('exercises'); window.scrollTo({ top: 0 }); };
+  let oneSig = '';
+  const paintOne = (r) => {
+    const box = $('#xl-one');
+    const inPlan = templatesSorted().map((t) => [t.id, r.id ? (t.items || []).find((it) => it.ex === r.id) : null]).filter((x) => x[1]);
+    const sig = JSON.stringify([S.xl, r.id, r.n, inPlan, exportCtx, templatesSorted().map((t) => [t.id, t.name, tplColor(t.id)])]);
+    if (sig === oneSig && box.childElementCount) return; // a video that plays stays
+    oneSig = sig;
+    box.replaceChildren(h('h2', 'say', TRAINS[r.group] || 'Your own exercise'));
+    if (r.lib) {
+      box.append(h('p', '', r.desc), h('p', 'note', 'Main ' + r.primary + (r.secondary && r.secondary !== 'none' ? ' · Also ' + r.secondary : '') + ' · Start with ' + r.lib.sets + ' × ' + repsText(r.lib.reps)));
+      const sh = shoulderTag(r.shoulder);
+      if (sh) box.append(h('p', 'note', sh + '.'));
+      const vid = videoBox(r.lib);
+      if (vid) box.append(vid);
+    } else if (TRAINS[r.group]) box.append(h('p', 'note', r.desc));
+    box.append(sec('In your plan'));
+    inPlan.forEach(([id, it]) => box.append(slab({ tpl: id, side: it.sets + ' × ' + repsText(it.reps), onClick: () => openTpl(id, 'xl') })));
+    if (!inPlan.length) box.append(h('p', 'note', 'Not yet.'));
+    const btns = [];
+    const free = allTpls().filter((id) => !inPlan.some((x) => x[0] === id));
+    if (free.length) {
+      const add = btn('skew pop', 'Add to a workout');
+      add.id = 'xo-add';
+      add.addEventListener('click', () => pickWorkout('Add to which workout?', free, (tid) => {
+        const was = clone(S.templates[tid]);
+        const undo = () => { S.templates[tid] = was; S.rootRef.collection('templates').doc(tid).set(was).catch(() => showToast('Not saved. Check your connection.', null)); renderExercises(); };
+        addExerciseTo(r, tid).then(() => { renderExercises(); showToast(T('{0} is in {1}.').replace('{0}', T(r.name)).replace('{1}', T(S.templates[tid].name)), undo); }, () => showToast('Not added. Check your connection.', null));
+      }));
+      btns.push(add);
+    } else if (!templatesSorted().length) box.append(h('p', 'note', 'Make a workout in Plan first, then add exercises to it here.'));
+    if (r.id && r.n) {
+      const pts = bestSeries(r.id);
+      if (pts.length) box.append(sec('Your log'), h('p', '', 'Your latest best set: ' + pts[pts.length - 1].label + ' (' + dm(pts[pts.length - 1].date) + '), ' + plural(r.n, 'workout') + '.'));
+      const go = btn('skew', 'My progress');
+      go.addEventListener('click', () => { openLift(r.id); });
+      btns.push(go);
+    }
+    if (btns.length) box.append(acts(...btns));
+    if (r.id) box.append(mergeRow(r.id));
+  };
+
   // add an exercise to one of your training days: a day picker and a button
   const addToDayRow = (r) => {
     const row = h('div', 'xl-add');
@@ -8868,13 +9077,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     go.addEventListener('click', async () => {
       go.disabled = true;
       try {
-        const exId = r.id || await ensureExercise(r.lib);
-        const t = clone(S.templates[sel.value]);
-        t.items = t.items || [];
-        if (t.items.some((it) => it.ex === exId)) { msg.textContent = 'Already in ' + t.name + '.'; go.disabled = false; return; }
-        t.items.push({ ex: exId, order: t.items.length + 1, sets: (r.lib && r.lib.sets) || 3, reps: String((r.lib && r.lib.reps) || '10'), target: '', note: null });
-        S.templates[sel.value] = t;
-        await S.rootRef.collection('templates').doc(sel.value).set(t);
+        const added = await addExerciseTo(r, sel.value);
+        const t = S.templates[sel.value];
+        if (!added) { msg.textContent = 'Already in ' + t.name + '.'; go.disabled = false; return; }
         msg.textContent = 'Added to ' + t.name + '.';
         XL.sig = xlSig(); // keep the open row open: the list itself did not change
         showToast(r.name + ' added to ' + t.name + '.', null);
@@ -8958,6 +9163,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     $('#xr-note').textContent = !basis ? 'Log a workout or create a plan to see suggestions.'
       : basis === 'your plan' ? (cards.length ? 'Based on your plan.' : 'No suggestions based on your plan.') // whole sentences: German needs a different case after "based on"
         : cards.length ? 'Based on your last 4 weeks.' : 'No suggestions based on your last 4 weeks.';
+    if (L2) { cards.forEach(({ why, l }) => box.append(goRow(l.name, '', () => openExercise(l.id), null, why))); return; }
     cards.forEach(({ why, l }) => {
       const c = h('div', 'xr-card');
       c.dataset.g = LIB_GROUP[l.group] || l.group;
@@ -9049,7 +9255,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       b.append(h('span', 'xl-name', r.name), h('span', 'xl-meta', [r.group, r.equipment, shoulderTag(r.shoulder) || ''].filter(Boolean).join(' · ')), h('span', 'xl-tag' + (r.n ? ' mine' : ''), r.n ? plural(r.n, 'workout') : r.custom ? 'Yours' : ''));
       const det = h('div', 'xl-detail');
       det.hidden = true;
-      b.addEventListener('click', () => {
+      if (L2) { b.removeAttribute('aria-expanded'); b.append(icon('next')); b.addEventListener('click', () => openExercise(xlKey(r))); } else b.addEventListener('click', () => {
         const open = det.hidden;
         if (open && !det.childElementCount) {
           det.append(h('p', '', r.desc));
@@ -9078,6 +9284,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const filterXl = () => {
     const terms = foldQ($('#xl-search').value).split(/\s+/).filter(Boolean);
+    if (L2 && terms.length && XL.tab === 'For you') { XL.tab = 'All'; paintXlTabs(); }
     let n = 0;
     xlItems.forEach((it) => {
       const ok = (XL.tab === 'All' || it.r.tab === XL.tab) && terms.every((t) => it.hay.includes(t));
@@ -9096,7 +9303,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     more.hidden = n <= XL.limit;
     more.firstChild.textContent = 'Show more (' + (n - XL.limit) + ' left)';
     // what you are looking for is the list: the suggestions wait until the search and the filter are cleared
-    $('#xr-sec').hidden = !!terms.length || XL.tab !== 'All';
+    $('#xr-sec').hidden = L2 ? XL.tab !== 'For you' : !!terms.length || XL.tab !== 'All';
+    if (L2) { $('#xl-list').hidden = $('.xl-sort').hidden = XL.tab === 'For you'; $('#xl-search').placeholder = T('Search {0} exercises').replace('{0}', xlItems.length); }
   };
   const paintXlTabs = () => {
     const nav = $('#xl-tabs');
@@ -9119,12 +9327,27 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     $('#xl-loading').hidden = !!ready;
     $('#xl-body').hidden = !ready;
     if (!ready) return;
+    if (L2) {
+      const one = S.xl && xlRowOf(S.xl);
+      if (!one) S.xl = null;
+      $('#xl-body').hidden = !!one;
+      $('#xl-one').hidden = !one;
+      if (one) { paintOne(one); return; }
+      stopHiddenVideos();
+    }
     paintXlTabs();
     if (xlSig() !== XL.sig) { XL.sig = xlSig(); buildXlList(); }
     if (recSig() !== XL.rsig) { XL.rsig = recSig(); paintRecs(); }
     filterXl();
   };
-  $('#xl-search').addEventListener('input', () => { XL.limit = XL_PAGE; filterXl(); });
+  if (L2) { // the search and the body parts on top, your own exercise at the end
+    const [recs, all] = $$('#xl-body > section');
+    $('.xl-tabs').after(recs);
+    all.append(acts($('#xl-new')), $('#xl-form'));
+    $('#xl-new').classList.remove('small');
+    $('#xl-new span').textContent = 'Add your own';
+  }
+  $('#xl-search').addEventListener('input', () => { XL.limit = XL_PAGE; if (L2 && XL.tab === 'For you') { XL.tab = 'All'; paintXlTabs(); } filterXl(); });
   $('#xl-sort').addEventListener('change', () => { XL.sort = $('#xl-sort').value; XL.sig = ''; XL.limit = XL_PAGE; renderExercises(); });
   // your own exercise
   $('#xl-f-group').append(new Option('Choose a body part', ''));
@@ -11858,6 +12081,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     S.wiz = true;
     if (S.view !== 'train') setView('train');
     renderTrain();
+    if (L2 && W && W.adjust) { $$('#tabs-nav [data-view]').forEach((b) => { if (b.dataset.view === 'plan') b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); navMark(); }
     window.scrollTo({ top: 0 });
   };
   const closeWizard = () => { W = null; S.wiz = false; dropDraft(); renderTrain(); window.scrollTo({ top: 0 }); };
@@ -12075,6 +12299,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       ta.placeholder = fixing ? 'Your own note (optional). For example: no dips, my shoulder hurts.' : 'For example: my bench has stalled, more leg work, I can only train 3 days, no dips (shoulder).';
       ta.setAttribute('aria-label', fixing ? 'Your own note' : 'What to change in your plan');
       ta.addEventListener('input', () => { W.ask = ta.value; });
+      const wishes = h('div', 'pk-chips wz-wish');
+      if (L2 && !fixing) {
+        ta.placeholder = 'What should change?';
+        ['Shorter workouts', 'No barbell', 'More shoulders', 'My knee hurts'].forEach((x) => wishes.append(Object.assign(btn('pk-chip', x), { onclick: () => { ta.value = (ta.value.trim() ? ta.value.trim() + '. ' : '') + T(x); W.ask = ta.value; ta.focus(); } })));
+      }
       const want = () => {
         const note = ta.value.trim();
         W.ask = note;
@@ -12097,9 +12326,16 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         cl.addEventListener('click', () => openInAI(claudePlanRequest(want())));
         fr.append(cl);
       }
-      fr.append(go, backBtn('Cancel', () => { closeWizard(); goPlan('list'); }));
-      box.append(ta, h('p', 'privacy', window.YC_WEB ? 'Yes Coach writes the request, you paste your AI\'s answer back. Nothing changes until you apply it.' : 'Yes Coach asks your own Claude. Nothing changes until you apply it.'), fr);
-      if (window.YC_WEB && !CONN.avail && !W.connAsked) { W.connAsked = true; connInfo().then((c) => { if (W && W.adjust && W.step === 'start' && c.apps.length) renderWizard(true); }).catch(() => {}); }
+      fr.append(go);
+      if (!L2) fr.append(backBtn('Cancel', () => { closeWizard(); goPlan('list'); })); // the arrow in the bar does it
+      box.append(ta, ...(wishes.childElementCount ? [wishes] : []), h('p', 'privacy', window.YC_WEB ? 'Yes Coach writes the request, you paste your AI\'s answer back. Nothing changes until you apply it.' : 'Yes Coach asks your own Claude. Nothing changes until you apply it.'), fr);
+      if (L2) {
+        const more = h('div', 'gorows');
+        if (CONN.avail && !CONN.apps.length) more.append(goRow('Connect your AI', '', () => { closeWizard(); openPage('apps', 'plan'); }, 'wz-conn', 'It then reads your plan itself. No copying.'));
+        if (!fixing) more.append(goRow('Make a new plan', '', () => { closeWizard(); openWizard(); }, 'wz-new', 'Three questions. Your workouts of now stay until you say yes.'));
+        box.append(more);
+      }
+      if (window.YC_WEB && !CONN.avail && !W.connAsked) { W.connAsked = true; connInfo().then((c) => { if (W && W.adjust && W.step === 'start' && (L2 ? c.avail : c.apps.length)) renderWizard(true); }).catch(() => {}); }
       return;
     }
     if (W.step === 'start') {
@@ -14612,7 +14848,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     }));
   };
   // ---- the four rows under the week
-  const openSub = (id) => { closeDay(); S.edFrom = null; S.editing = id; if (S.view === 'plan') renderEditor(); else setView('plan'); window.scrollTo({ top: 0 }); };
+  const openSub = (id, from) => { closeDay(); S.edFrom = from || null; S.editing = id; if (S.view === 'plan') renderEditor(); else setView('plan'); window.scrollTo({ top: 0 }); };
   const openTpl = (id, from) => { closeDay(); S.edFrom = from || null; S.editing = id; if (S.view === 'plan') renderEditor(); else setView('plan'); window.scrollTo({ top: 0 }); };
   const checkWord = (r) => { const n = (l) => r.findings.filter((f) => f.level === l).length; const e = n('error'), w = n('warn'); return e ? plural(e, 'problem') : w ? plural(w, 'tip') : 'All good'; };
   const planRowsBox = (box) => {
@@ -15061,10 +15297,83 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       ['#more-tour', '', 'See the tour of all tabs again.'],
     ],
   };
+  // the new look has more pages, each with less on it
+  if (L2) Object.assign(HELP, {
+    train: [
+      ['#btn-build', '', 'Answer a few questions and get a plan.'],
+      ['#btn-start', 'Start', 'Tap here and your workout opens.'],
+      ['#today-more .lifts', 'Exercises', 'This is what you do today.'],
+      ['#btn-swap', '', 'Do another workout today.'],
+      ['#btn-today-edit', '', 'Change what is in this workout.'],
+    ],
+    workout: [
+      ['#sess-chips .chips', 'Exercises', 'Tap an exercise to open it.'],
+      ['.ex .set.now', 'Sets', 'Fill in what you did and tap the button.'],
+      ['#focus-list', 'All exercises', 'See the list, or change the order.'],
+      ['#focus-finish, .fin-row .skew', '', 'Tap here when you are done.'],
+    ],
+    plan: [
+      ['#plan-build', '', 'Answer a few questions and get a plan.'],
+      ['#plan-view', 'Week or month', 'See this week or the whole month.'],
+      ['#wk-rows', 'Your week', 'Tap a day to see it. Drag a workout to another day.'],
+      ['#pl-days', '', 'Choose your days, and what happens when you miss one.'],
+      ['#pl-workouts', '', 'Change what is in each workout.'],
+      ['#pl-check', '', 'See if every muscle gets enough sets.'],
+      ['#pl-ai', '', 'Say what should change and your AI does it.'],
+    ],
+    _days: [
+      ['.pw-days', 'Which days?', 'Tap the days you train.'],
+      ['#pw-mode', 'Miss a day?', 'Skip that workout, or do it the next day.'],
+      ['#pw-replace', 'Replace a day?', 'Go on from the workout you did, or swap the two.'],
+    ],
+    _workouts: [
+      ['.ords', 'Your workouts', 'Tap a workout to change it.'],
+      ['#pw-new', '', 'Make one more.'],
+    ],
+    _check: [
+      ['#pc-head', 'Plan check', 'This is what the check found.'],
+      ['.mbars', 'Sets a week', 'A bar should end inside its box.'],
+    ],
+    edit: [
+      ['.pal', 'Colour', 'This workout has this colour everywhere.'],
+      ['.pw-item', 'Exercises', 'Tap an exercise to change it. Drag it to move it.'],
+    ],
+    progress: [
+      ['#p-tabs', 'Three pages', 'Your lifts, your body weight and your workouts.'],
+      ['#prange', 'Period', 'Choose how far back to look.'],
+      ['#ptabs', 'Body part', 'Choose which lifts you see.'],
+      ['#bw-form', 'Body weight', 'Fill in your weight and tap Save.'],
+      ['#plist .prow', 'Your lifts', 'Tap an exercise to see its chart.'],
+      ['#p-days', 'Your days', 'Tap a day to open that workout.'],
+    ],
+    food: [
+      ['#fd-meter', 'Total', 'This is what you ate so far.'],
+      ['#fd-go-add', '', 'Search a food and fill in how much you ate.'],
+      ['#fd-list .fd-row', 'Eaten', 'Tap the amount to change it, or the cross to take it out.'],
+      ['.fd-find', 'Search', 'Type a food and how much you ate.'],
+      ['#fd-often', 'What you eat often', 'Tap one to add it again.'],
+      ['#fd-t-p', 'Protein', 'Set how much you want to eat in a day.'],
+      ['#fd-metric', 'Trends', 'Choose what the chart shows.'],
+    ],
+    exercises: [
+      ['#xl-search', 'Search exercises', 'Type a name, a muscle or a machine.'],
+      ['#xl-tabs', 'Body part', 'Choose one, or see what we suggest under For you.'],
+      ['#xl-list .xl-row', 'All exercises', 'Tap an exercise to see how to do it.'],
+      ['#xl-new', '', 'Not in the list? Add it here.'],
+    ],
+    settings: [
+      ['#more-me', '', 'Fill this in and your plan fits you.'],
+      ['#more-logging', '', 'Choose kg or lb, and an alert when your rest is over.'],
+      ['#more-import', '', 'Bring your workouts from another app.'],
+      ['#more-backup', '', 'Save a copy of everything you logged.'],
+      ['#more-tour', '', 'See the tour of all tabs again.'],
+    ],
+  });
   const helpKey = () => {
     if (!S.ready || W || showIntro()) return '';
     if (S.view === 'train') return inSessionView() ? 'workout' : 'train';
-    if (S.view === 'plan') return S.editing && S.editing !== 'list' ? 'edit' : 'plan';
+    if (S.view === 'plan') return !S.editing || S.editing === 'list' ? 'plan' : L2 && PLAN_SUBS[S.editing] ? S.editing : 'edit';
+    if (L2 && ((S.view === 'progress' && S.lift) || (S.view === 'exercises' && S.xl))) return ''; // one lift or one exercise: nothing to explain
     return HELP[S.view] && !(S.view === 'settings' && S.set) ? S.view : '';
   };
   const paintHelp = () => { const off = !helpKey(); $$('[data-help]').forEach((b) => { if (b.hidden !== off) b.hidden = off; }); };
@@ -15186,6 +15495,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
 
   // ---- More in the new menus: a list of rows that say what is set now; each opens a page of its own (S.set), with the way back in the top bar.
   // A page is one or two of the Settings sections; the rest of the app keeps finding its fields by id.
+  // how long someone trains here, under their name in More
+  const sinceWhen = () => {
+    const all = Object.values(S.sessions).filter((x) => x.date && Object.values(x.sets || {}).some((st) => st && isDone(st))).map((x) => x.date).sort();
+    if (!all.length) return '';
+    const from = parse(all[0]).toLocaleDateString(window.YC_I18N ? window.YC_I18N.current() : 'en', { month: 'long', year: 'numeric' });
+    return T('{0} since {1}').replace('{0}', T(plural(all.length, 'workout'))).replace('{1}', from);
+  };
   const PAGES = {
     account: { label: 'Account', secs: ['h-acct'] },
     logging: { label: 'Logging', secs: ['h-pref'], val: () => KG() },
@@ -15202,9 +15518,16 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     news: { label: "What's new", view: 'news' },
     privacy: { label: 'Privacy', href: 'privacy.html' },
   };
-  const PAGE_LIST = [['', ['account']], ['Training', ['exercises', 'logging']], ['You', ['me', 'lang', 'look', 'access']], ['Your data', ['apps', 'import', 'backup']], ['Help', ['tour', 'feedback', 'news', 'privacy']]];
+  if (L2) {
+    PAGES.days = { label: 'Training days', run: () => openSub('_days', 'set'), off: () => !templatesSorted().length, val: () => { const wd = trainWeekdays(schedModel()); return wd.length === 7 ? T('Every day') : wd.map(T).join(', '); } };
+    PAGES.importai = { label: 'Let your AI do it', secs: ['h-imp'], up: 'import' };
+    PAGES.me.val = sinceWhen;
+  }
+  const PAGE_LIST = L2 ? [['', ['me']], ['Training', ['days', 'exercises', 'logging', 'apps']], ['App', ['look', 'lang', 'access', 'news']], ['Your data', ['import', 'backup', 'account']], ['Help', ['tour', 'feedback', 'privacy']]]
+    : [['', ['account']], ['Training', ['exercises', 'logging']], ['You', ['me', 'lang', 'look', 'access']], ['Your data', ['apps', 'import', 'backup']], ['Help', ['tour', 'feedback', 'news', 'privacy']]];
   // one icon per row in the line style of the bottom bar (24 x 24, stroke 2)
   const PAGE_ICON = {
+    days: '<path d="M4 6h16v15H4zM4 11h16M8 3v4M16 3v4"/>',
     account: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/>',
     exercises: '<path d="M5 18V6a2 2 0 012-2h12v17H7.5A2.5 2.5 0 015 18.5a2.5 2.5 0 012.5-2.5H19"/>',
     logging: '<path d="M9 5H5v16h14V5h-4"/><path d="M9 3h6v4H9zM8.5 14l2.5 2.5 4.5-5"/>',
@@ -15235,7 +15558,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const list = h('div', 'more-list');
     list.id = 'more-list';
     PAGE_LIST.forEach(([name, ids], gi) => {
-      if (name) { const l = h('p', 'lab more-grp', name); l.dataset.g = String(gi); list.append(l); }
+      if (name) { const l = h(L2 ? 'h2' : 'p', (L2 ? 'sec' : 'lab') + ' more-grp', name); l.dataset.g = String(gi); list.append(l); }
       ids.forEach((id) => {
         const d = PAGES[id];
         const b = h(d.href ? 'a' : 'button', 'more-row blk-row');
@@ -15243,6 +15566,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         b.dataset.g = String(gi);
         b.dataset.tone = gi % 2 ? 'b' : 'a';
         if (d.href) b.href = d.href; else b.type = 'button';
+        if (L2 && id === 'me') b.classList.add('me');
         if (L2) b.append(pageIcon(id));
         b.append(h('span', 'more-name', ''));
         if (id === 'feedback') { const i = h('i', 'nav-dot'); i.setAttribute('aria-hidden', 'true'); b.append(i); }
@@ -15265,7 +15589,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     Object.keys(PAGES).forEach((id) => {
       const d = PAGES[id];
       const row = $('#more-' + id);
-      const off = d.secs ? !pageSecs(id).some((x) => !x.hidden) : id === 'feedback' ? $('#tab-feedback').hidden : false;
+      if (!row) return; // a page below another one has no row
+      const off = d.secs ? !pageSecs(id).some((x) => !x.hidden) : id === 'feedback' ? $('#tab-feedback').hidden : !!d.off && (!S.ready || d.off());
       setHidden(row, off);
       if (!off) any[row.dataset.g] = true;
       rowText($('.more-name', row), pageLabel(id));
@@ -15273,6 +15598,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     });
     $$('.more-grp', list).forEach((l) => setHidden(l, !any[l.dataset.g]));
     setHidden(list, !!S.set);
+    if (L2) { if ($('#v-settings').dataset.page !== (S.set || '')) $('#v-settings').dataset.page = S.set || ''; if (S.set === 'look') paintColours(); }
     const on = S.set && PAGES[S.set] ? pageSecs(S.set).filter((x) => !x.hidden) : [];
     $$('#v-settings .set-wrap > section').forEach((x) => {
       x.classList.toggle('on', on.includes(x));
@@ -15284,7 +15610,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   function openPage(id, from) {
     const d = PAGES[id];
     if (d.run) { d.run(); return; }
-    if (d.view) { setView(d.view); window.scrollTo({ top: 0 }); return; }
+    if (d.view) { S.xl = null; setView(d.view); window.scrollTo({ top: 0 }); return; }
     const back = from && from !== 'settings' ? from : null;
     if (S.view !== 'settings') setView('settings');
     S.set = id;
@@ -15455,6 +15781,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const row = $('#repl-row');
     row.hidden = !(sc && sc.enabled && sc.mode === 'rotation');
     if (row.hidden) return;
+    if (L2) { row.replaceChildren(goRow('When you replace a workout', '', () => openSub('_days', 'set:logging'), 'set-repl', onReplace() === 'swap' ? 'Swap the two' : 'Continue from it')); return; }
     const pick = (k) => { saveRoot({ settings: Object.assign({}, (S.root && S.root.settings) || {}, { on_replace: k }) }).catch(() => showToast('Not saved. Check your connection.', null)); paintRepl(); };
     row.replaceChildren(h('span', 'lab', 'When you replace a workout'), radioTabs('When you replace a workout', [['on', 'Continue from it'], ['swap', 'Swap the two']], onReplace(), pick),
       h('p', 'note', onReplace() === 'swap' ? 'The two workouts trade places. Your other days stay the same.' : 'That day gets your choice. Your order goes on from there.'));
@@ -15654,6 +15981,23 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     { key: 'experience', label: 'Training experience', opts: EXPERIENCE, line: (v) => EXPERIENCE_LINE[v] || '' },
     { key: 'activity', label: 'Daily life outside training', opts: ACTIVITY, line: (v) => ACTIVITY_LINE[v] || '' },
   ];
+  // the same choices in a word or two, for buttons side by side; what is not here keeps its dropdown
+  const SHORT_OPT = { sex: {}, where: { home: 'At home', bodyweight: 'Bodyweight' }, session_length: { short: '45 min', medium: '60 min', long: '90 min' }, goal: {}, experience: {}, activity: { feet: 'On my feet', physical: 'Physical work' } };
+  // a dropdown shown as a row of buttons: a tap picks one, a tap on the picked one clears it again
+  const pickButtons = (label, sel, opts) => {
+    const w = h('div', 'pickb');
+    const row = h('div', 'seg');
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', label);
+    const paint = () => [...row.children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === sel.value)));
+    opts.forEach(([v, l]) => { const b = btn('seg-b', l); b.dataset.v = v; b.addEventListener('click', () => { sel.value = sel.value === v ? '' : v; sel.dispatchEvent(new Event('change', { bubbles: true })); paint(); }); row.append(b); });
+    const keep = h('div');
+    keep.hidden = true;
+    keep.append(sel);
+    paint();
+    w.append(h('span', 'lab', label), row, keep);
+    return w;
+  };
   const profile = () => (S.root && S.root.profile) || {};
   const profileLine = (p = profile()) => PROFILE.filter((f) => p[f.key]).map((f) => f.line(p[f.key])).join(', ');
   const profileFields = (box, prefix, withNotes, skip = [], p = profile(), notes = exportCtx) => {
@@ -15667,7 +16011,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       f[d.key] = i;
       const sd = d.key === 'days_per_week' && prefix === 'me' ? scheduleDays(S.root && S.root.schedule) : 0;
       if (sd) { i.value = String(sd); i.disabled = true; }
+      if (L2 && prefix === 'me' && d.opts) {
+        if (sd) return; // a row of its own under More
+        const own = SHORT_OPT[d.key];
+        if (own) { box.append(pickButtons(d.label, i, d.opts.slice(1).map(([v, l]) => [v, own[v] || l]))); return; }
+      }
       const fld = edField(d.key === 'weight_kg' ? 'Weight (' + KG() + ')' : d.label, i);
+      if (L2 && !d.opts) fld.classList.add('third');
       if (sd) fld.append(h('span', 'note', 'Follows your plan. Change it under Plan.'));
       box.append(fld);
     });
@@ -15823,6 +16173,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       return;
     }
     $('#conn-after').hidden = !c.apps.length;
+    $('#conn').classList.toggle('has', !!c.apps.length);
     $('#conn-ask-row').hidden = !c.apps.length;
     $('#conn-plan-row').hidden = !c.apps.length;
     $('#set-claude-ask').checked = askClaudeOn();
@@ -15893,6 +16244,15 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const paintTheme = () => {
     $('#look-row').replaceChildren(radioTabs('Appearance', THEMES, themeNow(), (k) => { local.set('yc-theme', k === 'auto' ? null : k); applyTheme(k); paintTheme(); }));
   };
+  let colSig = '';
+  function paintColours() {
+    const box = $('#look-colours');
+    const all = S.ready ? templatesSorted() : [];
+    const sig = JSON.stringify(all.map((t) => [t.id, t.name, tplColor(t.id)]));
+    if (!box || sig === colSig) return;
+    colSig = sig;
+    box.replaceChildren(...(all.length ? [sec('Workout colours')].concat(all.map((t) => slab({ tpl: t.id, side: 'Change', onClick: () => openTpl(t.id, 'set:look') }))) : []));
+  }
   // two quick taps zoom in only where this device asked for it (the rule itself is in the styles, on html without .tap-zoom)
   const applyTapZoom = () => { document.documentElement.classList.toggle('tap-zoom', local.get('yc-tapzoom') === true); };
   applyTapZoom();
@@ -15915,6 +16275,78 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       last = Date.now();
       if (taps === 5) useMenus('new', 'settings/look');
     });
+  }
+  // the pages under More in the new look: the same fields, in the order you need them
+  if (L2) {
+    // about you: what hurts belongs there, not with the export
+    const inj = $('label[for="ex-ctx"]');
+    inj.textContent = 'Injuries or pain';
+    inj.removeAttribute('style');
+    $('#me-state').before(inj, $('#ex-ctx'));
+    // logging: what happens when you replace a workout is on the page Training days
+    $('#set-plates').after($('#repl-row'));
+    $('#look-row').after(Object.assign(h('div'), { id: 'look-colours' }));
+    $('#lang-list').after($('#lang > .note'));
+    // import: pick the app, then its file; the text for an AI chat is a page below it
+    const ai = h('div', 'imp-ai');
+    ai.append(...[...$('#imp').children].filter((x) => x.tagName !== 'H2' && !x.querySelector('#imp-wizard')));
+    ai.querySelector('.note').textContent = 'Copy this text into a chat with your AI. It includes what you filled in under About you.';
+    IMPORTS.none.how = 'No file needed.';
+    const nw = h('div', 'imp-new');
+    let from = '';
+    const list = h('div', 'qs');
+    list.setAttribute('role', 'radiogroup');
+    list.setAttribute('aria-label', 'Coming from');
+    const how = h('p', 'note');
+    how.id = 'imp-new-how';
+    const file = h('label', 'skew pop filebtn');
+    const inp = h('input');
+    inp.type = 'file'; inp.id = 'imp-new-file';
+    file.htmlFor = 'imp-new-file';
+    file.append(h('span', '', 'Choose the file'), inp);
+    const go = acts(file);
+    go.hidden = true;
+    inp.addEventListener('change', () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        const text = String(rd.result), k = readBackup(text) ? 'backup' : detectImport(text);
+        inp.value = '';
+        openWizard({ src: k && WIZ_SOURCES.some(([x]) => x === k) ? k : from, file: { name: f.name, text } });
+      };
+      rd.readAsText(f);
+    });
+    WIZ_SOURCES.filter(([k]) => k !== 'none').forEach(([k, l]) => {
+      const b = btn('q-b', l);
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', 'false');
+      b.addEventListener('click', () => {
+        from = k;
+        [...list.children].forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+        how.textContent = k === 'backup' ? 'The .json file you saved under Export and backup. Your log, plan, days and notes come back as they were.' : IMPORTS[k].how.replace(' Then choose the file here.', '').replace(/, or paste your notes\.$/, '.');
+        inp.accept = k === 'backup' ? '.json,application/json' : '.csv,.txt,.tsv,.json,text/csv,text/plain,application/json';
+        go.hidden = false;
+      });
+      list.append(b);
+    });
+    const more = h('div', 'gorows');
+    more.append(goRow('No file? Let your AI do it', '', () => openPage('importai', S.setFrom), 'imp-to-ai'), goRow('Make a new plan', '', () => openWizard(), 'imp-to-plan'));
+    nw.append(h('h2', 'say', 'Where are you coming from?'), list, how, go, more);
+    $('#imp').append(nw, ai);
+    // export: the text itself waits behind a tap
+    [['ex-size', 'ex-out'], ['imp-size', 'imp-out']].forEach(([size, out]) => {
+      const d = h('details', 'pv');
+      const sum = h('summary', '', 'See the text');
+      const lab = $('#' + size).closest('label');
+      lab.before(d);
+      d.append(sum, lab, $('#' + out));
+    });
+    // connect: what it is good for, then the steps
+    const say = h('div', 'conn-say');
+    say.append(h('h2', 'say', 'Your AI as your coach'), h('p', '', 'Ask it "What do I train today?" or say "Make Thursday lighter". Your plan changes here at once.'));
+    $('#conn-ai').before(say);
+    $('#conn-how').after(Object.assign(h('ol', 'nums'), { id: 'conn-ol' }));
   }
   if (MENU_PICK) {
     $('#menu-pick').hidden = false;
@@ -16110,12 +16542,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (v === 'train') return p;
       if (v === 'plan') {
         const id = S.editing && S.editing !== 'list' ? S.editing : '';
-        if (id && L2 && PLAN_SUBS[id]) return p.concat('plan', 'sub:' + id);
         const from = id && L2 && S.edFrom;
-        if (from && from.slice(0, 4) === 'set:') return p.concat('settings', from, 'edit');
+        const via = from && from.slice(0, 3) === 'set' ? ['settings'].concat(from === 'set' ? [] : [from]) : from === 'xl' && S.xl ? ['settings', 'exercises', 'xl'] : null; // opened from More: that is where Back goes
+        if (id && L2 && PLAN_SUBS[id]) return p.concat(via || ['plan'], 'sub:' + id);
+        if (via) return p.concat(via, 'edit');
         return p.concat('plan', from ? ['sub:' + from] : [], id ? ['edit'] : []);
       }
-      if (v === 'settings' && S.set) return p.concat(S.setFrom ? (S.setFrom === 'train' ? [] : [S.setFrom]) : ['settings'], 'set:' + S.set);
+      if (v === 'settings' && S.set) return p.concat(S.setFrom ? (S.setFrom === 'train' ? [] : [S.setFrom]) : ['settings'], L2 && PAGES[S.set].up ? ['set:' + PAGES[S.set].up] : [], 'set:' + S.set);
+      if (v === 'exercises' && L2 && S.xl) return p.concat(S.xlFrom === 'lift' && S.lift ? ['progress', 'lift'] : ['settings', 'exercises'], 'xl');
       if (v === 'exercises' || v === 'news' || v === 'feedback') return p.concat('settings', v);
       if (v === 'progress' && L2 && S.lift) return p.concat('progress', 'lift');
       if (v === 'food' && L2) return p.concat('food', foodPath());
@@ -16127,13 +16561,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const url = (p) => {
       const k = p.filter((x) => x.slice(0, 2) !== 'o:');
       const top = k[k.length - 1];
-      const hash = top === 'lift' ? 'progress' : top.slice(0, 3) === 'fs:' ? 'food/' + (top === 'fs:meal' || top === 'fs:madd' ? 'mine' : top.slice(3)) : top === 'edit' ? 'plan/' + encodeURIComponent(S.editing) : top.slice(0, 4) === 'sub:' ? 'plan/' + top.slice(4) : top.slice(0, 4) === 'set:' ? 'settings/' + top.slice(4) : VIEWS.includes(top) && top !== 'train' && !(top === 'home' && guest()) ? top : '';
+      const hash = top === 'lift' ? 'progress' : top.slice(0, 3) === 'fs:' ? 'food/' + (top === 'fs:meal' || top === 'fs:madd' ? 'mine' : top.slice(3)) : top === 'edit' ? 'plan/' + encodeURIComponent(S.editing) : top === 'xl' ? 'exercises/' + encodeURIComponent(S.xl) : top.slice(0, 4) === 'sub:' ? 'plan/' + top.slice(4) : top.slice(0, 4) === 'set:' ? 'settings/' + top.slice(4) : VIEWS.includes(top) && top !== 'train' && !(top === 'home' && guest()) ? top : '';
       return location.pathname + location.search + (hash ? '#' + hash : '');
     };
     const put = (how, n, p) => { try { history[how]({ yc: n, p: p.join('/') }, '', url(p)); last = n; return true; } catch (e) { return false; } }; // a sandboxed preview has no history
     // a page below another one comes in from the right; the way back brings the page above in from the left. Tabs only fade (setView).
     let shown = null;
-    const isSub = (k) => k === 'edit' || k === 'lift' || k.slice(0, 3) === 'fs:' || k.slice(0, 4) === 'sub:' || k.slice(0, 4) === 'set:' || k === 'exercises' || k === 'news' || k === 'feedback';
+    const asking = (k) => L2 && k === 'wiz' && !!W && W.adjust && W.step === 'start'; // Change it with AI: a page below Plan
+    const isSub = (k) => asking(k) || k === 'edit' || k === 'lift' || k === 'xl' || k.slice(0, 3) === 'fs:' || k.slice(0, 4) === 'sub:' || k.slice(0, 4) === 'set:' || k === 'exercises' || k === 'news' || k === 'feedback';
     const turn = (pg) => {
       const was = shown;
       const now = pg.join('/');
@@ -16188,10 +16623,18 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         saveTemplate(true);
         const from = L2 ? S.edFrom : null;
         S.edFrom = null;
-        if (from && from.slice(0, 4) === 'set:') { S.editing = 'list'; ED = null; openPage(from.slice(4)); } else { S.editing = from || 'list'; renderEditor(); }
-      } else if (k.slice(0, 4) === 'sub:') { S.editing = 'list'; renderEditor(); }
+        if (from && from.slice(0, 4) === 'set:') { S.editing = 'list'; ED = null; openPage(from.slice(4)); }
+        else if (from === 'xl' && S.xl) { S.editing = 'list'; ED = null; setView('exercises'); }
+        else { S.editing = from && from !== 'xl' ? from : 'list'; renderEditor(); }
+      } else if (k.slice(0, 4) === 'sub:') {
+        const from = S.edFrom;
+        S.edFrom = null;
+        S.editing = 'list';
+        if (from && from.slice(0, 4) === 'set:') openPage(from.slice(4)); else if (from === 'set') { setView('settings'); $('#more-days').focus({ preventScroll: true }); } else renderEditor();
+      } else if (k === 'xl') { const from = S.xlFrom; S.xl = null; S.xlFrom = null; if (from === 'lift' && S.lift) setView('progress'); else renderExercises(); }
       else if (k === 'lift') { S.lift = null; renderProgress(); }
       else if (k.slice(0, 3) === 'fs:') openFood({ 'fs:meal': 'mine', 'fs:madd': 'meal' }[k] || '');
+      else if (k.slice(0, 4) === 'set:' && L2 && PAGES[S.set].up) openPage(PAGES[S.set].up, S.setFrom);
       else if (k.slice(0, 4) === 'set:') { const id = S.set, from = S.setFrom; S.set = null; S.setFrom = null; if (from) setView(from); else { paintPages(); $('#more-' + id).focus({ preventScroll: true }); } }
       else if (k === 'exercises' || k === 'news' || k === 'feedback') { setView('settings'); $('#more-' + k).focus({ preventScroll: true }); }
       else setView('train');
@@ -16221,6 +16664,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (!VIEWS.includes(v)) { if (S.view !== 'train') setView('train'); return; }
       if (v === 'settings' && PAGES[sub] && PAGES[sub].secs) { buildPages(); openPage(sub); return; }
       if (v === 'plan') { let id = sub; try { id = decodeURIComponent(sub || ''); } catch (e) { id = ''; } S.editing = id || 'list'; }
+      if (v === 'exercises' && L2) { let id = ''; try { id = decodeURIComponent(sub || ''); } catch (e) { id = ''; } S.xl = id || null; S.xlFrom = null; }
       if (v === 'food' && L2) S.fsub = ['add', 'targets', 'mine', 'trend'].includes(sub) ? sub : '';
       setView(v);
     };
@@ -16246,12 +16690,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const paintTop = (p) => {
       const k = p[p.length - 1];
       const sub = isSub(k);
-      const title = k === 'lift' ? exName(S.lift) : k.slice(0, 3) === 'fs:' ? foodTitle(k.slice(3)) : k === 'edit' ? (L2 && S.templates[S.editing] ? S.templates[S.editing].name : 'Edit day') : k.slice(0, 4) === 'sub:' ? PLAN_SUBS[k.slice(4)][0] : k.slice(0, 4) === 'set:' ? pageLabel(k.slice(4)) : k === 'news' ? "What's new" : k === 'exercises' ? 'Exercises' : k === 'feedback' ? 'Feedback' : '';
+      const title = asking(k) ? (W.fix && W.fix.length ? 'Fix my plan' : 'Change it with AI') : k === 'lift' ? exName(S.lift) : k === 'xl' ? exTitle(S.xl) : k.slice(0, 3) === 'fs:' ? foodTitle(k.slice(3)) : k === 'edit' ? (L2 && S.templates[S.editing] ? S.templates[S.editing].name : 'Edit day') : k.slice(0, 4) === 'sub:' ? PLAN_SUBS[k.slice(4)][0] : k.slice(0, 4) === 'set:' ? pageLabel(k.slice(4)) : k === 'news' ? "What's new" : k === 'exercises' ? 'Exercises' : k === 'feedback' ? 'Feedback' : '';
       const col = L2 && k === 'edit' && S.templates[S.editing] ? tplColor(S.editing) : '';
       const key = here + '|' + title + '|' + col;
       if (key === topKey) return;
       topKey = key;
       $('#appbar').classList.toggle('sub', sub);
+      if (L2) { $('#appbar').classList.toggle('wide', k === 'lift'); $('#appbar').classList.toggle('at-train', S.view === 'train' && !sub); $('#intro').classList.toggle('paged', asking(k)); }
       $('#appbar').classList.toggle('col', !!col);
       $('#menu-cur').classList.toggle('long', sub && T(title).length > 19);
       if (col) $('#appbar').style.setProperty('--c', col);
@@ -16262,8 +16707,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const tab = (v) => {
       const same = v === S.view;
       const more = v === 'settings' && (S.set || ['exercises', 'news', 'feedback'].includes(S.view));
-      if (more) { S.set = null; S.setFrom = null; }
+      if (more) { S.set = null; S.setFrom = null; S.xl = null; }
       if (v === 'plan' && same && S.editing && S.editing !== 'list') { saveTemplate(true); S.editing = 'list'; S.edFrom = null; }
+      if (S.view === 'plan' && !same && S.edFrom && S.edFrom[0] !== '_') { saveTemplate(true); S.editing = 'list'; S.edFrom = null; } // it was opened from More: Plan itself starts at its own page
       if (v === 'progress' && same) S.lift = null;
       if (v === 'food' && same && L2) { S.fsub = ''; hideCard(); }
       setView(v);

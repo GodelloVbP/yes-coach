@@ -621,6 +621,20 @@ def menus(ctx):
         ctx.add_init_script("try { if (localStorage.getItem('%s') === null) localStorage.setItem('%s', '\"%s\"'); } catch (e) {}" % (key, key, 'old' if old else 'new'))
     return ctx
 
+XL = '#xl-one' if LOOK2 else '#xl-list'  # where an exercise from the list opens: a page of its own in the new look
+XL_DETAIL = '#xl-one' if LOOK2 else '.xl-detail'
+
+def close_exercise(page, name):
+    """In the list of exercises: close the one that is open."""
+    if LOOK2: page.click('#nav-back'); page.wait_for_selector('#xl-list', state='visible')
+    else: page.locator('#xl-list .xl-row:visible').filter(has=page.locator('.xl-name:text-is("%s")' % name)).click()
+
+def bar_weight(page, to=None):
+    """Settings, Logging: the weight of the bar that is chosen, or choose another."""
+    if to and LOOK2: page.locator('#set-plates .set-bar [role=radio]', has_text=re.compile('^%s ' % to)).click()
+    elif to: page.select_option('#set-bar', to)
+    return page.locator('#set-plates .set-bar [aria-checked=true]').inner_text().split()[0] if LOOK2 else page.locator('#set-bar').input_value()
+
 def open_tab(page, tab):
     """Go to a tab; feedback and exercises sit behind Settings."""
     if tab in ('feedback', 'exercises'):

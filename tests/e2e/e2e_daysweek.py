@@ -14,33 +14,36 @@ def seed(be, schedule, profile_days=4):
 
 def about(page):
     on_train(page, '#today-card')
-    page.click('#tab-settings'); page.wait_for_selector('#me-days_per_week', state='attached', timeout=6000)
-    if not page.locator('#me-days_per_week').is_visible():
-        open_fold(page, '#me-fields')
-    page.wait_for_selector('#me-days_per_week', state='visible'); page.wait_for_timeout(300)
+    page.click('#tab-settings'); page.wait_for_selector('#me-fields', state='attached', timeout=6000)
+    open_fold(page, '#me-fields'); page.wait_for_selector('#me-fields', state='visible'); page.wait_for_timeout(300)
+
+def follows(page, n, name):
+    """With a schedule: About you says the days of the plan. In the new look it leaves the question out: Training days is where they are."""
+    if LOOK2: check(name + ': the days are not asked a second time', page.locator('#me-days_per_week').count() == 0)
+    else: check(name, page.input_value('#me-days_per_week') == n, page.input_value('#me-days_per_week'))
 
 with browse() as pw:
     # 1. the schedule says 5 a week, About you said 4: both say 5 now, and About you cannot be set apart from the plan
     be = Backend(); seed(be, {'enabled': True, 'mode': 'rotation', 'days': list(WEEKDAYS), 'per_week': 5, 'rotation': ['day-a', 'day-b']})
     def s1(page):
         about(page)
-        check('About you shows the plan\'s 5, not its own 4', page.input_value('#me-days_per_week') == '5', page.input_value('#me-days_per_week'))
-        check('and cannot be changed there', page.locator('#me-days_per_week').is_disabled())
-        check('it says where to change it', 'Follows your plan' in page.locator('.ed-f:has(#me-days_per_week)').inner_text(), page.locator('.ed-f:has(#me-days_per_week)').inner_text())
+        follows(page, '5', 'About you shows the plan\'s 5, not its own 4')
+        if not LOOK2: check('and cannot be changed there', page.locator('#me-days_per_week').is_disabled())
+        if not LOOK2: check('it says where to change it', 'Follows your plan' in page.locator('.ed-f:has(#me-days_per_week)').inner_text(), page.locator('.ed-f:has(#me-days_per_week)').inner_text())
         check('the stored profile was brought in line (an AI reads it)', until(lambda: root_data(be)['profile'].get('days_per_week') == 5), root_data(be)['profile'])
         check('the rest of the profile is kept', root_data(be)['profile'].get('experience') == 'some' and root_data(be)['profile'].get('where') == 'gym')
         # changing it in the plan moves both
         per_week(page, 3)
         check('picking 3 in Plan saves 3 in the profile as well', until(lambda: root_data(be)['schedule'].get('per_week') == 3 and root_data(be)['profile'].get('days_per_week') == 3), (root_data(be)['schedule'], root_data(be)['profile']))
         page.click('#tab-settings'); page.wait_for_timeout(400)
-        check('About you follows', page.input_value('#me-days_per_week') == '3', page.input_value('#me-days_per_week'))
+        follows(page, '3', 'About you follows')
     session_ok(pw, be, s1, 'schedule', width=390)
 
     # 2. a fixed week counts the days that have a workout
     be = Backend(); seed(be, {'enabled': True, 'mode': 'fixed', 'week': {'Mon': 'day-a', 'Wed': 'day-b', 'Fri': 'day-a', 'Tue': '', 'Thu': '', 'Sat': '', 'Sun': ''}}, profile_days=6)
     def s2(page):
         about(page)
-        check('fixed week with 3 workout days: 3', page.input_value('#me-days_per_week') == '3', page.input_value('#me-days_per_week'))
+        follows(page, '3', 'fixed week with 3 workout days: 3')
         check('and the profile says 3', until(lambda: root_data(be)['profile'].get('days_per_week') == 3), root_data(be)['profile'])
     session_ok(pw, be, s2, 'fixed', width=390)
 
@@ -53,10 +56,10 @@ with browse() as pw:
         check('and saves', until(lambda: root_data(be)['profile'].get('days_per_week') == 5), root_data(be)['profile'])
     session_ok(pw, be, s3, 'none', width=390)
 
-    # 4. Dutch note
+    # 4. Dutch note (the old look has one)
     be = Backend(); seed(be, {'enabled': True, 'mode': 'rotation', 'days': list(WEEKDAYS), 'per_week': 5, 'rotation': ['day-a', 'day-b']})
     def s4(page):
         about(page)
         check('Dutch: the note is translated', 'Volgt je schema' in page.locator('.ed-f:has(#me-days_per_week)').inner_text(), page.locator('.ed-f:has(#me-days_per_week)').inner_text())
-    session_ok(pw, be, s4, 'nl', width=390, lang='nl')
+    if not LOOK2: session_ok(pw, be, s4, 'nl', width=390, lang='nl')
 done()

@@ -404,6 +404,53 @@
   });
 
   // ------------------------------------------------------------------ account section in Settings
+  // in the new look: who is signed in, then a row for each thing you can do; deleting the account stands apart at the end
+  const newLookAccount = (sec) => {
+    const make = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; return e; };
+    const who = $('#acct-who');
+    const mail = make('p', 'acct-mail', email);
+    mail.translate = false;
+    who.className = 'lab';
+    who.textContent = t('Signed in as');
+    who.after(mail);
+    const rows = make('div', 'gorows');
+    const pass = make('button', 'gorow');
+    pass.type = 'button';
+    pass.id = 'acct-pass';
+    pass.append(make('b', 'gr-t', t('Change password')));
+    pass.setAttribute('aria-expanded', 'false');
+    const out = $('#acct-out');
+    out.className = 'gorow';
+    const form = make('form', 'acct-form');
+    form.noValidate = true; // the message under the field says it, in your language
+    form.hidden = true;
+    const f = make('label', 'ed-f');
+    const inp = make('input', '');
+    inp.type = 'password'; inp.id = 'acct-newpass'; inp.autocomplete = 'new-password'; inp.minLength = 8;
+    f.append(make('span', 'lab', t('New password')), inp);
+    const save = make('button', 'skew pop');
+    save.append(make('span', '', t('Save')));
+    const say = make('p', 'note');
+    say.setAttribute('role', 'status');
+    form.append(f, save, say);
+    pass.addEventListener('click', () => { form.hidden = !form.hidden; pass.setAttribute('aria-expanded', String(!form.hidden)); if (!form.hidden) inp.focus(); });
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (inp.value.length < 8) { say.textContent = t('At least 8 characters.'); inp.focus(); return; }
+      save.disabled = true;
+      let r;
+      try { r = await sb.auth.updateUser({ password: inp.value }); } catch (e) { r = { error: e }; }
+      save.disabled = false;
+      say.textContent = !r.error ? t('Your password is changed.') : /different from the old/i.test(r.error.message || '') ? t('That is your password now. Choose another one.') : t('Not changed. Sign out and use Forgot password.');
+      if (!r.error) inp.value = '';
+    });
+    rows.append(pass, form, out);
+    $('#acct-ask').before(rows);
+    $('#acct-ask').after($('#acct-del'));
+    $('#acct-del').className = 'textbtn acct-del';
+    sec.querySelector('.ex-acts').remove();
+    sec.querySelector('a.link').closest('p').remove(); // Privacy is a row of its own under More
+  };
   const accountSection = () => {
     const wrap = $('#v-settings .set-wrap');
     if (!wrap || $('#acct')) return;
@@ -420,9 +467,11 @@
     $('#acct-del span').textContent = t('Delete my account');
     sec.querySelector('a.link').textContent = t('Privacy');
     $('#acct-who').textContent = t('Signed in as {0}. Your data is the same on all your devices.', email);
+    if (document.documentElement.classList.contains('look2')) newLookAccount(sec);
     // a question under the buttons, in the app's own confirm panel
-    const ask = (opts) => {
+    const ask = (opts, by) => {
       const box = $('#acct-ask');
+      if (document.documentElement.classList.contains('look2')) by.after(box);
       window.YC_CONFIRM(opts, box);
       box.className = 'confirm';
       box.scrollIntoView({ block: 'nearest' });
@@ -437,7 +486,7 @@
       const text = !n ? 'Some changes are not saved yet. Sign out anyway? They stay on this phone and are sent when you sign in again.'
         : n === 1 ? '1 set is not saved yet. Sign out anyway? It stays on this phone and is sent when you sign in again.'
         : '{0} sets are not saved yet. Sign out anyway? They stay on this phone and are sent when you sign in again.';
-      ask({ label: t('Sign out'), text: t(text, n), yes: t('Sign out anyway'), keep: t('Stay signed in'), onYes: signOut, onKeep: close, yesId: 'acct-out-yes' });
+      ask({ label: t('Sign out'), text: t(text, n), yes: t('Sign out anyway'), keep: t('Stay signed in'), onYes: signOut, onKeep: close, yesId: 'acct-out-yes' }, $('#acct-out'));
     });
     let busy = false;
     $('#acct-del').addEventListener('click', () => {
@@ -454,7 +503,7 @@
           $('#acct-msg').textContent = t('Deleting…');
           try { await call(sb.rpc('delete_me')); outbox = []; saveOutbox(); await sb.auth.signOut(); await wipeMirror(); location.reload(); } catch (e) { busy = false; box.go.disabled = false; $('#acct-msg').textContent = t('Account not deleted: {0}', e.message); }
         },
-      });
+      }, $('#acct-del'));
       // a short lock: a double-tap cannot reach Delete everything
       box.go.disabled = true;
       setTimeout(() => { if (!busy) box.go.disabled = false; }, 2000);
