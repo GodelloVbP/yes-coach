@@ -5417,7 +5417,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const a = S.active;
     if (!a || !S.templates[a.tpl]) return false;
     const doc = S.sessions[SID()];
-    return !(doc && doc.finished_at) && (a.date === today() || Date.now() - lastTick(doc) < RUN_MS);
+    return !(doc && doc.finished_at) && (a.date === today() || Date.now() - Math.max(lastTick(doc), a.at || 0) < RUN_MS);
   };
   // numbers typed on an earlier day and never ticked are in no log yet: that workout stays within reach
   const isParked = () => !!(S.active && S.templates[S.active.tpl] && S.active.date !== today() && !hasDone(S.sessions[SID()]) && Object.keys(draftsFor(SID())).length);
@@ -5469,8 +5469,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     closeSheet();
     flushCorrections();
     hideToast();
-    S.active = { date, tpl, sid: sidFor(date, tpl) };
-    S.seenDay = today();
+    S.active = Object.assign({ date, tpl, sid: sidFor(date, tpl) }, date === today() ? { at: Date.now() } : {}); // at: opened to do now, not to look back at
     S.away = false;
     S.extraSets = {};
     local.set('yc-active', S.active);
@@ -5499,6 +5498,23 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     flushCorrections();
     dropActive();
   };
+  // The app on a home screen stays open for days. When the date has changed since it last drew a page, what stood for the old day moves on: a
+  // workout of that day that is over closes, Food and the week that said "today" go to the new day, and the page is drawn again.
+  const dayTurned = () => {
+    if (!S.ready) return;
+    const was = S.seenDay, now = today(), late = !!S.active && S.active.date < now;
+    const over = late && !!S.active.at && !isRunning() && !isParked(); // opened to do that day
+    if (was === now && !over) return;
+    S.seenDay = now;
+    if (!was) return;
+    if (late && hasDone(S.sessions[SID()])) settleOld();
+    else if (over) { flushCorrections(); dropActive(); }
+    if (S.fday === was) { S.fday = now; FD.often = null; }
+    if (S.weekStart === mondayOf(was)) S.weekStart = mondayOf(now);
+    paintBar();
+    refresh();
+  };
+  setInterval(() => { if (document.visibilityState === 'visible') dayTurned(); }, 60000);
   // ---- delete a day: from the session menu or from the week. Asks first, and Undo brings it all back.
   const sidOf = (doc) => Object.keys(S.sessions).find((k) => S.sessions[k] === doc);
   const deleteSession = async (sid, tpl) => {
@@ -7916,7 +7932,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       S.restored = true;
       if (S.active && !S.active.sid) S.active.sid = sidFor(S.active.date, S.active.tpl);
       // reopen a session from an earlier visit if it is today's or already has sets or kept values
-      if (S.active && S.active.date !== today() && !S.sessions[SID()] && !Object.keys(draftsFor(SID())).length) S.active = null;
+      if (S.active && S.active.date !== today() && !S.sessions[SID()] && !Object.keys(draftsFor(SID())).length && !isRunning()) S.active = null;
       settleOld();
     }
     const intro = showIntro();
@@ -12737,9 +12753,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (document.visibilityState !== 'visible') return;
     pushBack();
     wakeLock(wantLock); paintRest();
-    // an app on the home screen stays open for days: yesterday's workout is not what you come back for
-    if (S.ready && S.active && S.active.date < today() && S.seenDay !== today()) { settleOld(); if (!S.active && S.view === 'train') renderTrain(); }
-    S.seenDay = today();
+    dayTurned();
     // coming back from another app (Claude, after the review request) must never show an empty Train screen
     if (S.ready && S.view === 'train' && $('#pickday').hidden && $('#session').hidden && $('#intro').hidden) { S.away = false; renderTrain(); }
   });
@@ -15411,6 +15425,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const refreshNow = () => {
     S.ready = Object.values(S.loaded).every(Boolean);
     if (!S.ready) return;
+    if (!S.seenDay) S.seenDay = today();
     if (!resumed) { resumed = true; resumeQueue(); if (document.visibilityState === 'visible') pushBack(); }
     checkUnit();
     adoptTrial();

@@ -15405,5 +15405,19 @@
   "de": "Das dauert zu lange. Sieh zuerst in deinen E-Mails nach: Der Link ist vielleicht schon da.",
   "fr": "Ça prend trop de temps. Regarde d’abord tes e-mails : le lien y est peut-être déjà.",
   "it": "Ci sta mettendo troppo. Guarda prima nella tua email: il link potrebbe essere già lì."
+ },
+ "Could not check your Strava connection. Try again later.": {
+  "nl": "Je Strava-koppeling kon niet worden gecontroleerd. Probeer het later opnieuw.",
+  "es": "No se pudo comprobar tu conexión con Strava. Inténtalo más tarde.",
+  "de": "Deine Strava-Verbindung konnte nicht geprüft werden. Versuche es später erneut.",
+  "fr": "Impossible de vérifier ta connexion à Strava. Réessaie plus tard.",
+  "it": "Impossibile controllare il collegamento a Strava. Riprova più tardi."
+ },
+ "Not disconnected. Try again.": {
+  "nl": "Niet ontkoppeld. Probeer opnieuw.",
+  "es": "No desconectado. Inténtalo de nuevo.",
+  "de": "Nicht getrennt. Versuche es erneut.",
+  "fr": "Non déconnecté. Réessaie.",
+  "it": "Non scollegato. Riprova."
  }
 }
