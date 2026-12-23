@@ -138,8 +138,7 @@ with browse() as pw:
         on_train(page, '#today-card')
         if LOOK2:
             plan_page(page, 'days')
-            check('Workouts a week is folded: it is as many as the days', page.inner_text('#pw-less summary') == '2 workouts a week' and not page.is_visible('.pw-nums'), page.inner_text('#pw-less'))
-            page.click('#pw-less summary')
+            check('Workouts a week: as many as the days', page.inner_text('.pw-nums [aria-pressed=true]') == '2', page.inner_text('.pw-nums'))
         else: to_plan(page)
         ys = page.evaluate("[...document.querySelectorAll('.pw-days[aria-label=\"Workouts a week\"] .pk-chip')].map((c) => Math.round(c.getBoundingClientRect().top))")
         check('Workouts a week: 7 chips on one row', len(ys) == 7 and len(set(ys)) == 1, ys)

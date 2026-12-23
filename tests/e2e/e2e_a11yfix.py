@@ -131,11 +131,8 @@ with browse() as pw:
         if LOOK2:
             plan_page(page, 'days')
             on = '#pw-mode [aria-checked=true]'
-            def mini(label): return page.locator('#pw-mode [role=radio]', has_text=label).locator('.mini i').all_text_contents()
-            check('F-15: the choice is two boxes, one of them chosen', page.locator('#pw-mode[role=radiogroup] [role=radio]').count() == 2 and page.locator(on).count() == 1 and page.get_attribute(on, 'aria-label') is None)
-            first = page.locator('#pw-board .sl-n').first.text_content()
-            nxt, skp = mini('Do it next time'), mini('Skip it')
-            check('F-15: each box shows what it does with a missed day: skipped, or done the next time', page.inner_text(on).lower().startswith('skip it') and nxt[:2] == ['–', first] and skp[0] == '–' and skp[1] != first, [page.inner_text(on), nxt, skp])
+            check('F-15: the choice is two halves, one of them chosen', page.locator('#pw-mode[role=radiogroup] [role=radio]').count() == 2 and page.locator(on).count() == 1 and page.get_attribute(on, 'aria-label') is None)
+            check('F-15: a missed day is skipped', page.inner_text(on).lower() == 'skip it', page.inner_text(on))
             page.click('#pw-mode [role=radio]:has-text("Do it next time")')
             check('F-15: and it follows the choice', until(lambda: page.inner_text(on).lower().startswith('do it next time') and root_data(be).get('schedule', {}).get('mode') == 'rotation'), [page.inner_text(on), root_data(be).get('schedule')])
             return
@@ -156,8 +153,8 @@ with browse() as pw:
             on_week(page); day_open(page, TODAY).locator('.wk-remove').click()  # a day off: Train says what comes next
             check('F-31: de: the message about the skipped day is German', until(lambda: 'Push day ist jetzt am' in page.inner_text('#toast-text')), page.inner_text('#toast-text'))
             page.click('#tab-train'); page.wait_for_selector('#btn-anyway')
-            nx = page.inner_text('#today-card')
-            check('F-31: de: Train says "Als Nächstes", not "Next"', re.search(r'Als Nächstes: Push day, (Mo|Di|Mi|Do|Fr|Sa|So) \d', nx) is not None and 'next' not in nx.lower(), nx)
+            nx = page.inner_text('#today-more').lower()
+            check('F-31: de: Train says "Nächstes Training", not "Next"', re.search(r'nächstes training\s+(mo|di|mi|do|fr|sa|so)\s+\d+\s+push day', nx) is not None and 'next' not in nx, nx)
         else:
             page.click('#tab-plan'); page.wait_for_selector('.pw-mode', timeout=8000); page.wait_for_timeout(500)
             txt = page.inner_text('#editor')

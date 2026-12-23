@@ -34,8 +34,17 @@ with browse() as pw:
                 check('%d: e1RM on a kg lift' % width, 'e1RM 96.3 kg' in bench.text_content(), bench.text_content())
                 check('%d: no e1RM on a bodyweight lift' % width, 'e1RM' not in pull.text_content())
                 return
-            # the first sentence is the lift that went up most, over the period: the best of the first two workouts (77.5) against the best of the last two (82.5)
-            check('%d: the page opens with what went up' % width, page.inner_text('#p-say').lower() == 'bench press is up 5 kg', page.inner_text('#p-say'))
+            # the first sentence counts the lifts that went up over the period: bench, the best of the first two workouts (77.5) against the best of the last two (82.5)
+            check('%d: the page opens with how many lifts went up' % width, page.inner_text('#p-say').lower() == '1 lift is up', page.inner_text('#p-say'))
+            # the three tabs: the sentence takes the same room whether it is one line or two, and a tab shows only its own parts
+            HEAD = "() => { const s = document.querySelector('#p-say'), r = s.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(s); const t = g.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height), Math.round(t.height), Math.round(t.top + t.height / 2 - r.top - r.height / 2)]; }"
+            STRAY = "(k) => [...document.querySelectorAll('.prog-wrap [data-pt]')].filter((e) => !e.dataset.pt.split(' ').includes(k) && e.getClientRects().length).map((e) => e.id)"
+            heads = {}
+            for k in ('lifts', 'body', 'days'):
+                prog_tab(page, k); heads[k] = page.evaluate(HEAD); check('%d: %s shows nothing of the other two tabs' % (width, k), page.evaluate(STRAY, k) == [], page.evaluate(STRAY, k))
+            check('%d: the header is as high on every tab, with one line in the middle' % width, len({tuple(h[:2]) for h in heads.values()}) == 1 and all(abs(h[3]) <= 1 for h in heads.values()), heads)
+            if width < 500: check('%d: also when one of them takes two lines' % width, heads['days'][2] > heads['lifts'][2], heads)
+            prog_tab(page, 'lifts')
             check('%d: every lift says how much it changed' % width, bench.locator('.p-ch').inner_text() == '+5 kg' and ohp.locator('.p-ch').inner_text() == '−5 kg' and pull.locator('.p-ch').inner_text() == '', (bench.locator('.p-ch').inner_text(), ohp.locator('.p-ch').inner_text()))
             check('%d: and in words for a screen reader' % width, 'better, +5 kg over 4 workouts' in bench.locator('.sr-only').text_content(), bench.locator('.sr-only').text_content())
             bench.click(); page.wait_for_selector('.figs')

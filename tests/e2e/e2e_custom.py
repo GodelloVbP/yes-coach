@@ -304,11 +304,15 @@ with browse() as pw:
         check('the days used are spread out, not a block of four in a row', all(not ('Planned' in names[i] and 'Planned' in names[i + 1] and 'Planned' in names[i + 2]) for i in range(5)), names)
         check('the four days are used in order', len(set(n.split(', ')[-1] for n in used)) == 4, used)
         plan_page(page, 'days')
-        if LOOK2: check('Training days asks which days and says how many workouts a week', 'Which days?' in page.text_content('#editor') and page.inner_text('#pw-less summary') == '4 workouts a week' and page.is_visible('.pw-days[aria-label="Workouts a week"]'), page.inner_text('#pw-less'))
+        if LOOK2:
+            HEADS = "[...document.querySelectorAll('#editor h2')].map((x) => [x.textContent, parseFloat(getComputedStyle(x).borderTopWidth) > 0, parseFloat(getComputedStyle(x).fontSize)])"
+            heads = page.evaluate(HEADS)
+            check('Training days: every choice has its own header, all alike, with a line between them', [x[0] for x in heads] == ['Which days?', 'Workouts a week', 'Miss a day?', 'Replace a day?', 'Your order', 'In your phone'] and [x[1] for x in heads] == [False] + [True] * 5 and len({x[2] for x in heads}) == 1, heads)
+            check('and no explanation: that is in the ?', page.locator('.pw-per-note, #editor .mini').count() == 0 and page.is_visible('.pw-days[aria-label="Workouts a week"]'))
         else: check('Plan says Days you can train and has Workouts a week', 'Days you can train' in page.text_content('.pw-set') and 'Workouts a week' in page.text_content('.pw-set'))
         chips = page.locator('.pw-days[aria-label="Workouts a week"] .pk-chip')
         check('the set-up value is selected', chips.count() == 7 and page.get_attribute('.pw-days[aria-label="Workouts a week"] .pk-chip >> nth=3', 'aria-pressed') == 'true')
-        check('and it explains the spread', ('spread over these days' if LOOK2 else 'spread over your 7 days') in page.text_content('.pw-per-note'), page.text_content('.pw-per-note'))
+        if not LOOK2: check('and it explains the spread', 'spread over your 7 days' in page.text_content('.pw-per-note'), page.text_content('.pw-per-note'))
         per_week(page, 5)
         check('picking 5 saves it', until(lambda: ((doc(be, 'yc') or {}).get('schedule') or {}).get('per_week') == 5), (doc(be, 'yc') or {}).get('schedule'))
         check('the days you can train stay as they were', ((doc(be, 'yc') or {}).get('schedule') or {}).get('days') == WEEKDAYS)
