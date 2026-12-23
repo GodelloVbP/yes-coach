@@ -75,8 +75,7 @@ export const createHandler = (env: Env, f: typeof fetch = fetch, now: () => numb
   // what Strava said was wrong, e.g. "client_secret invalid", without the values themselves
   const stravaWhy = (t: { status: number; json: Json }): string => { const e = t.json && Array.isArray(t.json.errors) ? t.json.errors[0] : null; return 'Strava ' + t.status + (e ? ' ' + str(e.field, 20) + ' ' + str(e.code, 20) : ''); };
   // an access token that is good for a while, refreshed when it is about to end; null when the link is gone or was cancelled in Strava
-  const fresh = async (uid: string): Promise<string | null> => {
-    const l = await getLink(uid);
+  const fresh = async (uid: string, l: Json | null): Promise<string | null> => {
     if (!l) return null;
     if (new Date(l.expires_at).getTime() - now() > 120000) return l.access_token;
     const t = await token({ grant_type: 'refresh_token', refresh_token: l.refresh_token });
@@ -126,7 +125,9 @@ export const createHandler = (env: Env, f: typeof fetch = fetch, now: () => numb
       if (a.action === 'disconnect') {
         const l = await getLink(uid);
         if (l) {
-          await f(STRAVA + '/oauth/deauthorize', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ access_token: l.access_token }).toString() }).catch(() => null);
+          // an access token works for six hours: with the one kept from an earlier day Strava would say no, and the permission would stay there
+          const at = (await fresh(uid, l).catch(() => null)) || l.access_token;
+          await f(STRAVA + '/oauth/deauthorize', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ access_token: at }).toString() }).catch(() => null);
           await links('?user_id=eq.' + encodeURIComponent(uid), { method: 'DELETE' });
         }
         return reply({ connected: false });
@@ -139,7 +140,8 @@ export const createHandler = (env: Env, f: typeof fetch = fetch, now: () => numb
         if (!name) return reply({ error: 'The workout needs a name.' }, 400);
         if (!(seconds >= 60 && seconds <= 86400)) return reply({ error: 'seconds has to be from 60 to 86400.' }, 400);
         if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(start) || Number.isNaN(Date.parse(start + 'Z'))) return reply({ error: 'start has to be like 2026-11-09T08:30:00.' }, 400);
-        const at = await fresh(uid);
+        const l = await getLink(uid);
+        const at = await fresh(uid, l);
         if (!at) return reply({ error: 'reconnect' }, 409);
         const r = await f(STRAVA + '/api/v3/activities', { method: 'POST', headers: { authorization: 'Bearer ' + at, 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ name, sport_type: 'WeightTraining', start_date_local: start + 'Z', elapsed_time: String(seconds), description }).toString() });
         if (r.status === 401 || r.status === 403) { await links('?user_id=eq.' + encodeURIComponent(uid), { method: 'DELETE' }); return reply({ error: 'reconnect' }, 409); }

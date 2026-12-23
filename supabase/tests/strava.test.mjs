@@ -37,7 +37,7 @@ await new Promise((r) => mock.listen(0, r));
 const base = 'http://127.0.0.1:' + mock.address().port;
 
 // a fake Strava, answered inside the fetch the handler is given
-const strava = { calls: [], tokenReply: null, activityStatus: 200, nextId: 9001 };
+const strava = { calls: [], tokenReply: null, activityStatus: 200, nextId: 9001, ended: null }; // ended: an access token that is older than six hours
 const fakeStrava = async (u, init) => {
   const url = new URL(u);
   const body = init && init.body ? Object.fromEntries(new URLSearchParams(String(init.body))) : {};
@@ -50,7 +50,7 @@ const fakeStrava = async (u, init) => {
     if (body.grant_type === 'refresh_token') return json(200, { access_token: 'AT2', refresh_token: 'RT2', expires_at: Math.floor(clock / 1000) + 21600 });
   }
   if (url.pathname === '/api/v3/activities') return strava.activityStatus === 200 ? json(201, { id: strava.nextId++ }) : json(strava.activityStatus, { message: 'no' });
-  if (url.pathname === '/oauth/deauthorize') return json(200, {});
+  if (url.pathname === '/oauth/deauthorize') return json(body.access_token === strava.ended ? 401 : 200, {});
   return json(404, {});
 };
 let clock = 1_800_000_000_000;
@@ -174,6 +174,19 @@ r = await post(TOK.anna, { action: 'disconnect' });
 ok(r.json.connected === false && rows.length === 0 && strava.calls.some((c) => c.path === '/oauth/deauthorize' && c.body.access_token === 'AT1'), 'Strava is told, the tokens are gone');
 ok((await post(TOK.anna, { action: 'status' })).json.connected === false, 'and she is disconnected');
 ok((await post(TOK.anna, { action: 'disconnect' })).json.connected === false, 'disconnecting twice is fine');
+
+// a token works at Strava for six hours: later, a new one is asked for first, or the permission would stay there
+await finish(TOK.anna, 'good-code', await stateOf());
+rows[0].expires_at = new Date(clock - 1000).toISOString(); strava.ended = 'AT1'; strava.calls.length = 0;
+const told = () => strava.calls.filter((c) => c.path === '/oauth/deauthorize').map((c) => c.body.access_token).join();
+r = await post(TOK.anna, { action: 'disconnect' });
+ok(r.json.connected === false && rows.length === 0 && told() === 'AT2', 'the next day Strava is told with a token that works: ' + told());
+// Strava does not know the connection any more: the tokens go all the same
+await finish(TOK.anna, 'good-code', await stateOf());
+rows[0].expires_at = new Date(clock - 1000).toISOString(); strava.tokenReply = () => new Response('{}', { status: 400 });
+r = await post(TOK.anna, { action: 'disconnect' });
+ok(r.status === 200 && r.json.connected === false && rows.length === 0, 'cancelled in Strava before: gone here too: ' + r.text);
+strava.tokenReply = null;
 
 console.log(n + ' checks passed');
 mock.close();
