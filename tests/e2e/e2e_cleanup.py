@@ -14,6 +14,16 @@ with browse() as pw:
     def s1(page):
         on_train(page)
         check('no wallpaper behind the pages', page.evaluate("getComputedStyle(document.body, '::after').content") == 'none')
+        if LOOK2:  # the week and the calendar button are on Plan
+            check('today keeps the one coral action', page.evaluate("[...document.querySelectorAll('#v-train .pop')].filter((e) => e.checkVisibility()).map((e) => e.id)") == ['btn-start'])
+            on_week(page)
+            check('the week needs no hint', page.is_hidden('#wk-hint'))
+            sheet = day_open(page, TODAY)
+            check('the open day has one Start, the only one on screen', sheet.locator('.wk-start').count() == 1 and page.is_hidden('#btn-start'))
+            check('Move, Replace and Skip are there', all(sheet.locator(x).count() == 1 for x in ('.wk-move', '.wk-replace', '.wk-remove')))
+            plan_page(page, 'days')
+            check('Add to calendar is outlined, not the main button', page.is_visible('#btn-cal') and 'pop' not in page.get_attribute('#btn-cal', 'class'))
+            return
         check('the week hint is one short line', page.inner_text('#wk-hint') == 'Tap a day for details. Drag to reschedule.', page.inner_text('#wk-hint'))
         check('Add to calendar is outlined, not the main button', 'pop' not in page.get_attribute('#btn-cal', 'class'))
         check('today keeps the one coral action', 'pop' in page.get_attribute('#btn-start', 'class'))
@@ -26,6 +36,11 @@ with browse() as pw:
     def s1b(page):
         on_train(page, '#today-card .t-head')
         card = page.text_content('#today-card')
+        if LOOK2:
+            check('a rest day says so in the heading alone, then what comes next', page.text_content('#today-card .t-head') == 'Rest day' and card.lower().count('rest day') == 1 and 'Next: Push day' in card and 'No workout planned today.' not in card, card)
+            page.click('#btn-anyway'); pick_slab(page, 'Push day')
+            check('the next workout can still be started', until(lambda: page.locator('#btn-start').count() == 1) and page.text_content('#today-card .t-head') == 'Push day', page.text_content('#today-card'))
+            return
         check('a rest day says so in the heading alone', 'Rest day' in card and 'No workout planned today.' not in card and 'Train anyway' not in card and 'Pick any day below' not in card, card)
         check('the next workout can still be started', page.locator('#btn-start').count() == 1)
     session_ok(pw, be, s1b, 'rest day', width=390)

@@ -1816,6 +1816,7 @@ button.slab:active { filter: brightness(0.9); }
 .mbar b { font-family: var(--f-head); font-size: 1.3125rem; text-align: right; }
 .tips { margin: 0; padding: 0; list-style: none; }
 .tips li { padding: 0.625rem 0; border-bottom: 1px solid var(--line); }
+.tips .bad { color: var(--warn); font-weight: 600; }
 
 /* a sheet comes up from the bottom */
 .sheet-wrap { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; background: rgba(11, 16, 51, 0.65); }
@@ -4611,6 +4612,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     S.templates[id] = doc;
     S.rootRef.collection('templates').doc(id).set(doc).catch(() => showToast('The workout was not saved. Check your connection.', null));
     S.swapOpen = false;
+    closeSheet(); // it was started from the sheet with the workouts
     openSession(date, id);
     queueWrite(SID(), { started_at: Date.now() }); // the day's record exists from the start, so it shows in the week
   };
@@ -4987,7 +4989,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const s = td.done[0];
       const t = S.templates[s.template];
       const name = t ? t.name : s.label || s.split || 'Workout';
-      poster(s.template, T('{0} done').replace('{0}', name), plural(workDone(s), 'set') + ' logged.', next);
+      poster(s.template, T('{0} done').replace('{0}', T(name)), plural(workDone(s), 'set') + ' logged.', next);
       box.querySelector('.t-head').classList.add('done');
       if (t) {
         const look = btn('skew lt', 'Look back or correct');
@@ -13662,7 +13664,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       });
       blk.append(chips);
       const on = WEEKDAYS.filter((w) => m.week[w] === id);
-      blk.append(h('p', 'note', (on.length ? t.name + ' is on ' + on.join(', ') + '.' : 'Not in your week yet. Tap a day.') + (taken.length && !on.length ? ' Tapping a taken day replaces what is on it.' : '')));
+      blk.append(h('p', 'note', (on.length ? T('{0} is on {1}.').replace('{0}', T(t.name)).replace('{1}', on.map(T).join(', ')) : 'Not in your week yet. Tap a day.') + (taken.length && !on.length ? ' Tapping a taken day replaces what is on it.' : '')));
     } else {
       const inOrder = m.rotation.includes(id);
       const tog = btn('skew small' + (inOrder ? '' : ' pop'), inOrder ? 'Take out of your week' : 'Put in your week');
@@ -14301,12 +14303,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const pick = () => pickWorkout(T('Every {0}').replace('{0}', T(w)), allTpls(id), (x) => put(x));
       if (id) {
         const nm = S.templates[id].name;
-        list.append(slab({ tpl: id, wd: w, side: minText(id), aria: w + ', ' + nm, onClick: () => dayMenu(w + ', ' + nm, [page(id), ['Another workout', pick, 'pw-other'], ['Rest on this day', () => { const undo = put(''); showToast(T('Rest on {0}.').replace('{0}', T(w)), undo); }, 'pw-out']]) }));
+        list.append(slab({ tpl: id, wd: w, side: minText(id), aria: T(w) + ', ' + T(nm), onClick: () => dayMenu(T(w) + ', ' + T(nm), [page(id), ['Another workout', pick, 'pw-other'], ['Rest on this day', () => { const undo = put(''); showToast(T('Rest on {0}.').replace('{0}', T(w)), undo); }, 'pw-out']]) }));
         return;
       }
       const b = h('button', 'restday');
       b.type = 'button';
-      b.setAttribute('aria-label', w + ', ' + T('rest'));
+      b.setAttribute('aria-label', T(w) + ', ' + T('rest'));
       const n = h('span', 'sl-d');
       n.append(h('small', '', w));
       b.append(n, h('span', 'rb-t', 'Rest day'), icon('plus'));
@@ -14360,7 +14362,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const quickFix = (r) => {
     const PC = window.YC_PLANCHECK, ST = window.YC_STARTER;
     const f = r.findings.find((x) => x.level !== 'info');
-    if (!f || !/^vol_low/.test(f.code) || !ST || !ST.SLOTS) return null;
+    if (!f || f.code !== 'vol_low' || !ST || !ST.SLOTS) return null; // 'vol_low_time': the sessions are full, one more exercise would make them too long
     const m = Object.keys(PC.MUSCLE_NAME).find((k) => PC.MUSCLE_NAME[k] === f.args[0]);
     const days = planDayIds().filter((id) => S.templates[id] && (S.templates[id].items || []).length);
     if (!m || !days.length) return null;
@@ -14378,7 +14380,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const PC = window.YC_PLANCHECK;
     const bad = r.findings.filter((f) => f.level !== 'info');
     const first = bad[0];
-    const head = h('h2', 'say', !first ? 'Every muscle gets enough' : /^vol_low/.test(first.code) ? T('{0}: {1} more sets a week').replace('{0}', T(first.args[0])).replace('{1}', num(Math.ceil(first.args[2] - first.args[1]))) : findingText(first));
+    const head = h('h2', 'say', !first ? 'Every muscle gets enough' : first.code === 'vol_low' ? T('{0}: {1} more sets a week').replace('{0}', T(first.args[0])).replace('{1}', num(Math.ceil(first.args[2] - first.args[1]))) : findingText(first));
     head.id = 'pc-head';
     box.append(head);
     const fix = quickFix(r);
@@ -14418,7 +14420,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       list.append(li);
     });
     box.append(list, h('p', 'note', 'The box is the range to aim for.'));
-    const rest = bad.slice(1);
+    const rest = bad.slice(1).filter((f) => !/^vol_low/.test(f.code)); // a muscle under its range is in the bars above
     if (rest.length) {
       const ul = h('ul', 'tips');
       rest.forEach((f) => ul.append(h('li', f.level === 'error' ? 'bad' : '', findingText(f))));

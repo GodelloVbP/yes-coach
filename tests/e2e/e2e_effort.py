@@ -54,7 +54,7 @@ with browse() as pw:
     hist = [(days_ago(d), 60 + d // 7 * 0, 10) for d in range(2, 46, 3)]
     be = Backend(); seed(be, history=hist, sets=4)
     def s3(page):
-        on_train(page, '#wk-rows .wk-blk'); page.wait_for_timeout(300)
+        on_train(page, '#today-card .t-head'); page.wait_for_timeout(300)
         card = page.locator('#easy-card')
         check('the card is offered', card.is_visible() and 'easier week' in card.inner_text().lower(), card.inner_text() if card.count() else '')
         check('it says why', re.search(r'\d+ weeks of training without an easier week', card.inner_text()) is not None, card.inner_text())
@@ -71,7 +71,7 @@ with browse() as pw:
     # ---- 4. Not now hides it for two weeks; a fresh start of training has no offer
     be = Backend(); seed(be, history=hist, sets=4)
     def s4(page):
-        on_train(page, '#wk-rows .wk-blk'); page.wait_for_timeout(300)
+        on_train(page, '#today-card .t-head'); page.wait_for_timeout(300)
         page.click('#easy-skip')
         check('Not now hides it', until(lambda: page.locator('#easy-card').is_hidden()))
         root = root_data(be)
@@ -79,7 +79,7 @@ with browse() as pw:
     session_ok(pw, be, s4, 'not now', width=390, config=only(ME))
     be = Backend(); seed(be, history=[(days_ago(3), 60, 10), (days_ago(6), 60, 10)])
     def s5(page):
-        on_train(page, '#wk-rows .wk-blk'); page.wait_for_timeout(300)
+        on_train(page, '#today-card .t-head'); page.wait_for_timeout(300)
         check('one week in: no offer', page.locator('#easy-card').is_hidden())
     session_ok(pw, be, s5, 'new', width=390, config=only(ME))
 

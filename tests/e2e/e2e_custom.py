@@ -9,6 +9,11 @@ def seed(be, show_cal=True):
     seed_exercise(be, 'bench', 'Bench press')
     seed_template(be, 'push', 'Push day', [item('bench', 1, 2)], weekday=WEEKDAY)
 
+def month_day(page, date):
+    """How the month draws a day in the new look (filled is done, outlined is planned or started), and what it says."""
+    return page.locator('#mo-grid .mo-blk[data-date="%s"]' % date).evaluate("""(b) => { const s = getComputedStyle(b, '::before'), no = 'rgba(0, 0, 0, 0)';
+      return { filled: s.backgroundColor !== no, outlined: parseFloat(s.borderTopWidth) >= 2 && s.borderTopColor !== no, today: s.outlineStyle === 'solid', says: b.getAttribute('aria-label') }; }""")
+
 with browse() as pw:
     # ---- 1. a custom workout with a run
     be = Backend(); seed(be)
@@ -20,7 +25,7 @@ with browse() as pw:
         check('it asks for a name', page.is_visible('#custom-name') and page.is_visible('#custom-go'))
         page.fill('#custom-name', '8k run'); page.click('#custom-go')
         page.wait_for_selector('#sb-day', state='visible')
-        check('the session opens under that name, blank', page.text_content('#sb-day') == '8k run' and page.locator('#session .ex').count() == 0, page.text_content('#sb-day'))
+        check('the session opens under that name, blank', page.text_content('#sb-day') == '8k run' and page.locator('#session .ex').count() == 0 and page.locator('.sheet').count() == 0, page.text_content('#sb-day'))
         tpl = doc(be, 'yc/templates/custom-' + TODAY)
         check('a hidden day is saved behind it', tpl is not None and tpl.get('adhoc') is True and tpl['name'] == '8k run' and tpl['items'] == [], tpl)
         page.click('text=+ Add exercise'); page.fill('.pk-search', 'outdoor run')
@@ -52,10 +57,13 @@ with browse() as pw:
         page.click('.run-where button[data-w="outdoor"]')
         check('and where it was changed', until(lambda: (sess() or {}).get('where') == 'outdoor'), sess())
         page.click('#sb-back'); page.wait_for_selector('#pickday', state='visible')
-        check('the custom day is done today', '✓ 8k run' in page.text_content('#today-card') and 'Done:' not in page.text_content('#today-card'), page.text_content('#today-card'))
-        page.click('.mainnav [data-view="plan"]')
-        page.wait_for_timeout(500)
-        check('and it is not a training day in the plan', '8k run' not in page.inner_text('#v-plan'))
+        check('the custom day is done today', ('8k run done' if LOOK2 else '✓ 8k run') in page.text_content('#today-card') and 'Done:' not in page.text_content('#today-card'), page.text_content('#today-card'))
+        if LOOK2:
+            on_week(page)
+            check('and in the week', '8k run' in (day_bar(page, TODAY).text_content() or '') and 'Done:' in day_bar(page, TODAY).get_attribute('aria-label'), day_bar(page, TODAY).get_attribute('aria-label'))
+            plan_page(page, 'days'); txt = page.inner_text('#editor'); plan_page(page, 'workouts'); txt += page.inner_text('#editor')
+        else: page.click('.mainnav [data-view="plan"]'); page.wait_for_timeout(500); txt = page.inner_text('#v-plan')
+        check('and it is not a training day in the plan', 'push day' in txt.lower() and '8k run' not in txt.lower(), txt)
     session_ok(pw, be, s1, 'custom workout', width=390)
 
     # ---- 1b. last time's distance comes back, finish ends on Train
@@ -91,10 +99,15 @@ with browse() as pw:
         page.wait_for_selector('#sb-day', state='visible')
         check('the day record exists from the start', until(lambda: (doc(be, 'yc/sessions/' + TODAY) or {}).get('template') == 'custom-' + TODAY), doc(be, 'yc/sessions/' + TODAY))
         page.click('#sb-back'); page.wait_for_selector('#pickday', state='visible')
-        check('the Today card offers to continue it', page.is_visible('#btn-continue') and 'First' in page.text_content('#btn-continue'))
-        blk = page.locator('#wk-rows .wk-blk.is-today')
-        check('it shows in the week as in progress', '…' in blk.inner_text() and 'In progress' in blk.get_attribute('aria-label'), blk.get_attribute('aria-label'))
-        check('and in the month', '…' in page.inner_text('#mo-grid .mo-blk.is-today'))
+        check('the Today card offers to continue it', page.is_visible('#btn-continue') and page.locator('#today-card').get_by_role('button', name='Continue First').count() == 1 and 'First' in page.text_content('#today-card'), page.text_content('#today-card'))
+        on_week(page)
+        blk = page.locator('#wk-rows .wk-blk.is-today').first
+        check('it shows in the week as in progress', ('started' if LOOK2 else '…') in blk.inner_text().lower() and 'In progress' in blk.get_attribute('aria-label'), [blk.inner_text(), blk.get_attribute('aria-label')])
+        on_month(page)
+        if LOOK2: m = month_day(page, TODAY); check('and in the month', m['outlined'] and not m['filled'] and 'In progress: First' in m['says'], m)
+        else: check('and in the month', '…' in page.inner_text('#mo-grid .mo-blk.is-today'))
+        if LOOK2: page.click('#mo-grid .mo-blk.is-today')  # opens it in the week
+        page.wait_for_selector('#wk-sheet', state='visible')
         check('the day sheet has Continue and Delete workout', page.locator('#wk-sheet .wk-open:has-text("Continue")').count() == 1 and page.locator('#wk-sheet .wk-del').count() == 1)
         page.click('#wk-sheet .wk-open:has-text("Continue")'); page.wait_for_selector('#sb-day', state='visible')
         check('Continue goes back into that workout', page.text_content('#sb-day') == 'First')
@@ -117,7 +130,7 @@ with browse() as pw:
         page.click('#toast-undo')
         check('Undo brings it back', until(lambda: doc(be, 'yc/templates/custom-' + TODAY + '-2') is not None and doc(be, 'yc/sessions/' + TODAY + '~custom-' + TODAY + '-2') is not None), [d['path'] for d in be.docs if 'custom' in d['path']])
         # delete the first from the week
-        page.click('#wk-rows .wk-blk.is-today'); page.click('#wk-sheet .wk-del >> nth=0'); page.click('#delete-day-go')
+        on_week(page); day_open(page, TODAY); page.click('#wk-sheet .wk-del >> nth=0'); page.click('#delete-day-go')
         check('deleting from the week works too', until(lambda: doc(be, 'yc/templates/custom-' + TODAY) is None and doc(be, 'yc/sessions/' + TODAY) is None), [d['path'] for d in be.docs if 'custom' in d['path']])
     session_ok(pw, be, s1c, 'custom days', width=390)
 
@@ -126,11 +139,15 @@ with browse() as pw:
     def s2(page):
         on_train(page, 'text=Start Push day')
         days = calendar.monthrange(TD.year, TD.month)[1]
-        check('the month shows below the calendar button', page.is_visible('#month') and page.locator('#mo-grid .mo-blk').count() == days, page.locator('#mo-grid .mo-blk').count())
-        order = page.evaluate("(() => { const a = document.querySelector('#btn-cal').getBoundingClientRect().top, m = document.querySelector('#month').getBoundingClientRect().top; return a < m; })()")
-        check('Add to calendar sits above it as a big outlined button', order and 'pop' not in page.get_attribute('#btn-cal', 'class') and 'big' in page.get_attribute('#btn-cal', 'class'))
-        check('today is marked and planned', page.locator('#mo-grid .mo-blk.is-today').count() == 1 and '•' in page.inner_text('#mo-grid .mo-blk.is-today'))
-        check('a planned weekday repeats through the month', page.locator('#mo-grid .mo-blk:has-text("•")').count() >= days // 7, page.locator('#mo-grid .mo-blk:has-text("•")').count())
+        if LOOK2:
+            on_week(page); on_month(page)
+            check('the month shows in the place of the week', page.is_visible('#month') and page.is_hidden('#week') and page.locator('#mo-grid .mo-blk').count() == days, page.locator('#mo-grid .mo-blk').count())
+        else: check('the month shows below the calendar button', page.is_visible('#month') and page.locator('#mo-grid .mo-blk').count() == days, page.locator('#mo-grid .mo-blk').count())
+        if not LOOK2: order = page.evaluate("(() => { const a = document.querySelector('#btn-cal').getBoundingClientRect().top, m = document.querySelector('#month').getBoundingClientRect().top; return a < m; })()")
+        if not LOOK2: check('Add to calendar sits above it as a big outlined button', order and 'pop' not in page.get_attribute('#btn-cal', 'class') and 'big' in page.get_attribute('#btn-cal', 'class'))
+        if LOOK2: m = month_day(page, TODAY); check('today is marked and planned', page.locator('#mo-grid .mo-blk.is-today').count() == 1 and m['today'] and m['outlined'] and not m['filled'] and 'Planned: Push day' in m['says'], m)
+        else: check('today is marked and planned', page.locator('#mo-grid .mo-blk.is-today').count() == 1 and '•' in page.inner_text('#mo-grid .mo-blk.is-today'))
+        check('a planned weekday repeats through the month', page.locator('#mo-grid .mo-blk[aria-label*="Planned: "]').count() >= days // 7, page.locator('#mo-grid .mo-blk[aria-label*="Planned: "]').count())
         title = page.inner_text('#h-month')
         page.click('#mo-next')
         ny, nm = (TD.year + (TD.month == 12), TD.month % 12 + 1)
@@ -140,7 +157,12 @@ with browse() as pw:
         page.click('#mo-next')
         first = page.locator('#mo-grid .mo-blk').first
         first.click()
-        check('a day in the month opens its week above', until(lambda: page.get_attribute('#wk-rows .wk-blk[aria-pressed="true"]', 'data-date') == TD.replace(day=1).isoformat()), page.get_attribute('#wk-rows .wk-blk[aria-pressed="true"]', 'data-date'))
+        if LOOK2:
+            d1 = TD.replace(day=1).isoformat()
+            check('a day in the month opens its week', until(lambda: page.is_visible('#week') and page.is_hidden('#month') and day_bar(page, d1).count() == 1) and page.evaluate("document.activeElement.dataset.date") == d1, [page.is_visible('#week'), page.evaluate("document.activeElement.outerHTML.slice(0, 200)")])
+            plan_page(page, 'days')
+            check('Add to calendar is a big outlined button', page.is_visible('#btn-cal') and 'pop' not in page.get_attribute('#btn-cal', 'class') and 'big' in page.get_attribute('#btn-cal', 'class'))
+        else: check('a day in the month opens its week above', until(lambda: page.get_attribute('#wk-rows .wk-blk[aria-pressed="true"]', 'data-date') == TD.replace(day=1).isoformat()), page.get_attribute('#wk-rows .wk-blk[aria-pressed="true"]', 'data-date'))
         page.click('#btn-cal')
         check('the calendar panel opens', page.is_visible('#cal-panel') and page.get_attribute('#btn-cal', 'aria-expanded') == 'true')
     session_ok(pw, be, s2, 'month', width=390)
@@ -259,11 +281,12 @@ with browse() as pw:
     seed_root(be, profile={'days_per_week': 4}, schedule={'enabled': True, 'mode': 'rotation', 'days': list(WEEKDAYS), 'rotation': ['a', 'b', 'c', 'd']})
     for i, n in enumerate('abcd'): seed_template(be, n, 'Day ' + n.upper(), [], order=i + 1, kind='Other', focus='')
     def s5(page):
-        on_train(page, '#wk-rows .wk-blk')
+        on_train(page, '#today-card')
         def planned_next(k=1):
+            on_week(page)
             for _ in range(k): page.click('#wk-next')
             page.wait_for_timeout(200)
-            n = page.locator('#wk-rows .wk-blk:has-text("•")').count()
+            n = sum(1 for x in week_names(page).values() if x)
             for _ in range(k): page.click('#wk-prev')
             return n
         check('all seven days ticked, 4 sessions a week from the set-up: next week has 4 training days, not 7', planned_next(1) == 4, planned_next(1))
@@ -272,24 +295,22 @@ with browse() as pw:
         used = [n for n in names if 'Planned' in n]
         check('the days used are spread out, not a block of four in a row', all(not ('Planned' in names[i] and 'Planned' in names[i + 1] and 'Planned' in names[i + 2]) for i in range(5)), names)
         check('the four days are used in order', len(set(n.split(', ')[-1] for n in used)) == 4, used)
-        page.click('.mainnav [data-view="plan"]'); page.wait_for_selector('.pw-set', timeout=5000)
-        check('Plan says Days you can train and has Workouts a week', 'Days you can train' in page.text_content('.pw-set') and 'Workouts a week' in page.text_content('.pw-set'))
+        plan_page(page, 'days')
+        if LOOK2: check('Training days asks which days and says how many workouts a week', 'Which days?' in page.text_content('#editor') and page.inner_text('#pw-less summary') == '4 workouts a week' and page.is_visible('.pw-days[aria-label="Workouts a week"]'), page.inner_text('#pw-less'))
+        else: check('Plan says Days you can train and has Workouts a week', 'Days you can train' in page.text_content('.pw-set') and 'Workouts a week' in page.text_content('.pw-set'))
         chips = page.locator('.pw-days[aria-label="Workouts a week"] .pk-chip')
         check('the set-up value is selected', chips.count() == 7 and page.get_attribute('.pw-days[aria-label="Workouts a week"] .pk-chip >> nth=3', 'aria-pressed') == 'true')
-        check('and it explains the spread', 'spread over your 7 days' in page.text_content('.pw-per-note'), page.text_content('.pw-per-note'))
-        page.click('.pw-days[aria-label="Workouts a week"] .pk-chip >> nth=4')
+        check('and it explains the spread', ('spread over these days' if LOOK2 else 'spread over your 7 days') in page.text_content('.pw-per-note'), page.text_content('.pw-per-note'))
+        per_week(page, 5)
         check('picking 5 saves it', until(lambda: ((doc(be, 'yc') or {}).get('schedule') or {}).get('per_week') == 5), (doc(be, 'yc') or {}).get('schedule'))
         check('the days you can train stay as they were', ((doc(be, 'yc') or {}).get('schedule') or {}).get('days') == WEEKDAYS)
-        page.click('.mainnav [data-view="train"]'); page.wait_for_selector('#wk-rows .wk-blk')
         check('next week now has 5', planned_next(1) == 5, planned_next(1))
-        page.click('.mainnav [data-view="plan"]'); page.wait_for_selector('.pw-set')
-        page.click('.pw-days[aria-label="Workouts a week"] .pk-chip >> nth=6')
-        page.click('.mainnav [data-view="train"]'); page.wait_for_selector('#wk-rows .wk-blk')
+        per_week(page, 7)
         check('7 sessions a week uses every day', planned_next(1) == 7, planned_next(1))
         # fewer days than sessions is said, not guessed
-        page.click('.mainnav [data-view="plan"]'); page.wait_for_selector('.pw-set')
+        plan_page(page, 'days')
         for w in ('Sat', 'Sun', 'Fri'): page.click('.pw-days[aria-label="Days you train"] .pk-chip:has-text("%s")' % w)
-        check('too few days for the sessions: it says so', 'Pick more days or fewer workouts' in page.text_content('.pw-per-note'), page.text_content('.pw-per-note'))
+        check('too few days for the sessions: it says so', ('more than the days you picked' if LOOK2 else 'Pick more days or fewer workouts') in page.text_content('.pw-per-note'), page.text_content('.pw-per-note'))
     session_ok(pw, be, s5, 'schedule', width=390)
 
     # ---- 6. switching tabs must not move or resize the page: one content column, and a fade instead of a slide
@@ -329,9 +350,10 @@ with browse() as pw:
             page.click('#toast-x'); page.wait_for_timeout(100)
             check(name + ': the X closes the message', page.is_hidden('#toast'))
             # a real message while scrolled (a workout taken off the week): the page moves down by the bar instead of going under it
-            page.click('#wk-sheet .wk-remove'); page.wait_for_timeout(150)
+            if LOOK2: on_week(page); day_open(page, TODAY)
+            else: page.click('#wk-sheet .wk-remove'); page.wait_for_timeout(150)
             page.evaluate("document.body.append(Object.assign(document.createElement('div'), { style: 'height: 3000px' })); window.scrollTo(0, 300)"); page.wait_for_timeout(150)
-            page.evaluate("[...document.querySelectorAll('#wk-sheet button')].find((b) => b.textContent.trim() === 'Remove').click()"); page.wait_for_timeout(250)
+            page.evaluate("document.querySelector('#wk-sheet .wk-remove').click()" if LOOK2 else "[...document.querySelectorAll('#wk-sheet button')].find((b) => b.textContent.trim() === 'Remove').click()"); page.wait_for_timeout(250)
             sy = page.evaluate("window.scrollY")
             check(name + ': a message while scrolled moves the page down by the bar (the scroll does not grow)', page.is_visible('#toast') and sy <= 302, sy)  # without the fix the scroll grows by the bar's height
         session_ok(pw, be, s4, name, width=width)

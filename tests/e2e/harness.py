@@ -469,6 +469,11 @@ def on_week(page):
     elif not page.locator('#week').is_visible(): page.click('#tab-train')
     page.wait_for_selector('#wk-rows .wk-blk', timeout=8000)
 
+def on_month(page):
+    """From the week (on_week) to the month: the other half of the switch in the new look, under the week in the old one."""
+    if LOOK2: page.locator('#plan-view [role=radio]').nth(1).click()
+    page.wait_for_selector('#mo-grid .mo-blk', timeout=5000)
+
 def day_bar(page, date):
     """The bar of a date in the week."""
     return page.locator('#wk-rows .wk-blk[data-date="%s"]' % date).first
@@ -520,6 +525,13 @@ def plan_page(page, which=None):
     if not LOOK2: page.wait_for_selector('#editor', state='visible', timeout=8000); return
     if not page.locator('#pl-days').is_visible(): page.click('#tab-plan')
     if which: page.click('#pl-' + which); page.wait_for_function("document.querySelector('#nav-back') && !document.querySelector('#nav-back').hidden")
+
+def per_week(page, n):
+    """On Plan: pick n workouts a week."""
+    plan_page(page, 'days')
+    chips = page.locator('.pw-days[aria-label="Workouts a week"] .pk-chip')
+    if LOOK2 and not chips.first.is_visible(): page.click('#pw-less summary')
+    chips.nth(n - 1).click()
 
 def plan_workout(page, name):
     """Open a workout to change its exercises."""

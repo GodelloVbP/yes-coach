@@ -88,7 +88,8 @@
       const v = d[k];
       if (typeof v !== 'string' || !v) return;
       const key = norm(k);
-      if (!/\{\d+\}/.test(key)) { exact.set(key, v); return; }
+      exact.set(key, v); // a sentence with gaps too: the app asks for the bare one (t('{0} is on {1}.')) and fills the gaps itself
+      if (!/\{\d+\}/.test(key)) return;
       const parts = key.split(/\{\d+\}/);
       const idx = (key.match(/\{(\d+)\}/g) || []).map((x) => Number(x.slice(1, -1)));
       const body = parts.map(esc).join('([\\s\\S]*?)');

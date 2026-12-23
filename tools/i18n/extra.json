@@ -15559,5 +15559,33 @@
   "de": "Übungen",
   "fr": "Exercices",
   "it": "Esercizi"
+ },
+ "{0} problem": {
+  "nl": "{0} probleem",
+  "es": "{0} problema",
+  "de": "{0} Problem",
+  "fr": "{0} problème",
+  "it": "{0} problema"
+ },
+ "{0} problems": {
+  "nl": "{0} problemen",
+  "es": "{0} problemas",
+  "de": "{0} Probleme",
+  "fr": "{0} problèmes",
+  "it": "{0} problemi"
+ },
+ "{0} tip": {
+  "nl": "{0} tip",
+  "es": "{0} consejo",
+  "de": "{0} Tipp",
+  "fr": "{0} conseil",
+  "it": "{0} consiglio"
+ },
+ "{0} tips": {
+  "nl": "{0} tips",
+  "es": "{0} consejos",
+  "de": "{0} Tipps",
+  "fr": "{0} conseils",
+  "it": "{0} consigli"
  }
 }

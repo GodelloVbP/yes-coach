@@ -16,8 +16,15 @@ def seed(be):
 def labels(page, sel): return page.evaluate("(s) => [...document.querySelectorAll(s)].map((e) => e.getAttribute('aria-label') || '')", sel)
 def to_progress(page):
     page.click('#tab-progress'); page.wait_for_selector('#plist .prow', timeout=8000); page.wait_for_timeout(400)
+def day_labels(page):
+    """What the days of the week and of the month say to a screen reader."""
+    on_week(page); out = labels(page, '#wk-rows .wk-blk')
+    on_month(page); out += labels(page, '#month .mo-blk')
+    if LOOK2: page.locator('#plan-view [role=radio]').first.click()
+    return out
 def start_day(page):
     # the day the app offers (it may be the Pull day: both days hold the same two lifts here)
+    if LOOK2 and page.is_visible('#btn-anyway'): page.click('#btn-anyway'); page.locator('.sheet .slab').first.click()  # a rest day: choose one first
     page.locator('#v-train button.skew.big:visible').first.click(); page.wait_for_timeout(700)
     if not page.is_visible('#session'): page.locator('#v-train button.skew.big:visible').first.click()
     page.wait_for_selector('#f-bench_1-load', state='visible')
@@ -27,13 +34,23 @@ with browse() as pw:
     be = Backend(); seed(be)
     def de(page):
         page.wait_for_selector('#v-train', state='visible'); page.wait_for_timeout(700)
-        wk = labels(page, '#wk-rows .wk-blk, #month .mo-blk')
+        wk = day_labels(page)
         check('de: day cells are spoken in German ("Geplant: ...", "Fertig: ...")', any('Geplant: ' in x for x in wk) and any('Fertig: Push day' in x for x in wk), wk[:6])
         check('de: no English status word is left in them', not any(w in x for x in wk for w in (' planned', ' done', 'in progress', ', rest')), [x for x in wk if 'planned' in x or 'done' in x][:3])
         check('de: the Feedback tab is named by its visible words', page.get_attribute('#tab-feedback', 'aria-label') is None and page.text_content('#tab-feedback span').strip() == 'Feedback')
-        page.click('#tab-plan'); page.wait_for_timeout(600)
-        ed = page.locator('button:has-text("Tag bearbeiten")').first
-        check('de: the Edit day button is named "Tag bearbeiten, ..." (visible words first)', (ed.get_attribute('aria-label') or '').startswith('Tag bearbeiten'), ed.get_attribute('aria-label'))
+        if LOOK2:
+            page.click('#wk-next'); page.locator('#wk-rows .wk-blk[aria-label*="Geplant: "]').first.click()  # a day ahead, whatever today is
+            page.locator('#wk-sheet .pw-tap').first.click(); page.wait_for_selector('#ed-sets-0')
+            named = page.evaluate("[...document.querySelectorAll('#wk-sheet button[aria-label]')].filter((b) => b.checkVisibility()).map((b) => [b.innerText.trim().toLowerCase(), b.getAttribute('aria-label')])")
+            check('de: the buttons of an open day keep their visible words in their name', len(named) >= 7 and all(t in ('−', '+') or t in x.lower() for t, x in named), named)
+            check('de: and those names are German, also of plus and minus', not any(re.search(r'\b(up|down|move|remove|from|start)\b', x, re.I) for _, x in named), named)
+            plan_page(page, 'days')
+            wd = labels(page, '#pw-board button')
+            check('de: the days of the training week are spoken in German', len(wd) == 7 and all(x.split(',')[0] == d for x, d in zip(wd, ('Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'))), wd)
+        else:
+            page.click('#tab-plan'); page.wait_for_timeout(600)
+            ed = page.locator('button:has-text("Tag bearbeiten")').first
+            check('de: the Edit day button is named "Tag bearbeiten, ..." (visible words first)', (ed.get_attribute('aria-label') or '').startswith('Tag bearbeiten'), ed.get_attribute('aria-label'))
         check('de: the weekday chips are named by their visible day, no English "Train on"', not any('Train on' in x or 'Stop training' in x for x in labels(page, '.pk-chip')))
         to_progress(page)
         pr = labels(page, '#prange .seg-b')
@@ -81,7 +98,7 @@ with browse() as pw:
     def en(page):
         page.wait_for_selector('#v-train', state='visible'); page.wait_for_timeout(500)
         # the month cells too: yesterday's Push day is in the previous week when today is a Monday, so the week row alone may hold no "Done"
-        wk = labels(page, '#wk-rows .wk-blk, #month .mo-blk')
+        wk = day_labels(page)
         check('en: day cells say "Done: ..." and "Planned: ..."', any('Done: Push day' in x for x in wk) and any('Planned: ' in x for x in wk), wk)
         to_progress(page)
         check('en: decimals keep the point', '82.5' in page.inner_text('#plist'))

@@ -30,8 +30,7 @@ with browse() as pw:
         check('the stored profile was brought in line (an AI reads it)', until(lambda: root_data(be)['profile'].get('days_per_week') == 5), root_data(be)['profile'])
         check('the rest of the profile is kept', root_data(be)['profile'].get('experience') == 'some' and root_data(be)['profile'].get('where') == 'gym')
         # changing it in the plan moves both
-        page.click('.mainnav [data-view="plan"]'); page.wait_for_selector('.pw-set', timeout=5000)
-        page.click('.pw-days[aria-label="Workouts a week"] .pk-chip >> nth=2')
+        per_week(page, 3)
         check('picking 3 in Plan saves 3 in the profile as well', until(lambda: root_data(be)['schedule'].get('per_week') == 3 and root_data(be)['profile'].get('days_per_week') == 3), (root_data(be)['schedule'], root_data(be)['profile']))
         page.click('#tab-settings'); page.wait_for_timeout(400)
         check('About you follows', page.input_value('#me-days_per_week') == '3', page.input_value('#me-days_per_week'))

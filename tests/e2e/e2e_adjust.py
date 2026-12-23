@@ -27,11 +27,11 @@ with browse() as pw:
     be = Backend(); seed(be)
     def s1(page):
         on_train(page, '#today-card')
-        page.click('#tab-plan'); page.wait_for_selector('#plan-check', timeout=8000)
-        card = page.locator('#plan-check').inner_text()
+        plan_page(page, 'check')
+        card = page.locator('#editor' if LOOK2 else '#plan-check').text_content()
         check('the check counts Day A twice in 4 slots at 3 a week: chest 4.5 sets', 'No hinge' in card, card)
-        page.click('#pc-mus-tog'); page.wait_for_timeout(200)
-        chest = page.locator('#plan-check .pc-mus tbody tr', has_text='Chest').locator('td b').inner_text()
+        if not LOOK2: page.click('#pc-mus-tog'); page.wait_for_timeout(200)
+        chest = page.locator('.pc-mus .mbar' if LOOK2 else '#plan-check .pc-mus tbody tr', has_text='Chest').locator('b').inner_text().split('\n')[0]
         check('chest: 3 sets x 2 of 4 slots x 3 a week = 4.5', chest == '4.5', chest)
         page.click('#pc-fix'); page.wait_for_selector('#wz-adjust', timeout=5000)
         page.click('#wz-go')

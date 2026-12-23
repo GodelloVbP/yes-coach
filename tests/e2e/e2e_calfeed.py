@@ -12,8 +12,13 @@ def seed(be):
 
 ALICE_ONLY = {'calendarFeedOnly': ['alice@example.com']}
 
+def to_cal(page):
+    """The page with Add to my calendar: Plan, Training days in the new look, Train in the old one."""
+    if LOOK2: plan_page(page, 'days')
+    elif not page.locator('#btn-cal').is_visible(): page.click('#tab-train')
+    page.wait_for_selector('#btn-cal')
 def open_panel(page, sel):
-    on_train(page, '#btn-cal')
+    on_train(page, '#today-card'); to_cal(page)
     page.click('#btn-cal'); page.wait_for_selector(sel, timeout=5000); page.wait_for_timeout(200)
 
 def events(ics): return re.findall(r'^DTSTART:(\d{8})T', ics, re.M)
@@ -81,13 +86,12 @@ with browse() as pw:
 
         # 4. the plan changes: the stored text follows
         before = len(events(be.feeds[0]['ics']))
-        page.click('.mainnav [data-view="plan"]'); page.wait_for_selector('.pw-days[aria-label="Workouts a week"]', timeout=6000)
-        page.click('.pw-days[aria-label="Workouts a week"] .pk-chip >> nth=4')
+        per_week(page, 5)
         check('5 a week: more workouts in the feed', until(lambda: len(events(be.feeds[0]['ics'])) > before + 8, 12), (before, len(events(be.feeds[0]['ics']))))
         check('the same token', be.feeds[0]['token'] == f['token'])
 
         # 5. change the time
-        page.click('.mainnav [data-view="train"]'); page.wait_for_selector('#btn-cal')
+        to_cal(page)
         if page.locator('#cal-panel').is_hidden(): page.click('#btn-cal')
         page.wait_for_selector('#cal-when'); old = be.feeds[0]['ics']
         page.click('#cal-when'); page.wait_for_selector('#cal-len')

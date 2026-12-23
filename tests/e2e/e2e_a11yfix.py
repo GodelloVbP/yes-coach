@@ -103,7 +103,8 @@ with browse() as pw:
     be = Backend(); seed(be, plan=False, sessions=False)
     def noplan(page):
         page.wait_for_selector('#btn-build', timeout=8000)
-        check('G5: no plan: the card says so', 'no training days yet' in page.inner_text('#today-card').lower())
+        check('G5: no plan: the card says so', ('no plan yet' if LOOK2 else 'no training days yet') in page.inner_text('#today-card').lower())
+        if LOOK2: page.click('#tab-plan'); page.wait_for_selector('#plan-build')  # where the week and the month are
         check('G5: and the week and month are not drawn under it', page.is_hidden('#week') and page.is_hidden('#ahead'))
     session_ok(pw, be, noplan, 'no plan', width=390)
 
@@ -122,6 +123,17 @@ with browse() as pw:
     # ---- F-15, F-31 in English and German
     be = Backend(); seed(be)
     def plan_en(page):
+        if LOOK2:
+            plan_page(page, 'days')
+            on = '#pw-mode [aria-checked=true]'
+            def mini(label): return page.locator('#pw-mode [role=radio]', has_text=label).locator('.mini i').all_text_contents()
+            check('F-15: the choice is two boxes, one of them chosen', page.locator('#pw-mode[role=radiogroup] [role=radio]').count() == 2 and page.locator(on).count() == 1 and page.get_attribute(on, 'aria-label') is None)
+            first = page.locator('#pw-board .sl-n').first.text_content()
+            nxt, skp = mini('Do it next time'), mini('Skip it')
+            check('F-15: each box shows what it does with a missed day: skipped, or done the next time', page.inner_text(on).lower().startswith('skip it') and nxt[:2] == ['–', first] and skp[0] == '–' and skp[1] != first, [page.inner_text(on), nxt, skp])
+            page.click('#pw-mode [role=radio]:has-text("Do it next time")')
+            check('F-15: and it follows the choice', until(lambda: page.inner_text(on).lower().startswith('do it next time') and root_data(be).get('schedule', {}).get('mode') == 'rotation'), [page.inner_text(on), root_data(be).get('schedule')])
+            return
         page.click('#tab-plan'); page.wait_for_selector('.pw-mode', timeout=8000); page.wait_for_timeout(300)
         check('F-15: the choice is the boxed segment', page.locator('.pw-mode.seg [role=radio]').count() == 2 and page.get_attribute('.pw-mode [aria-checked=true]', 'aria-label') is None)
         n1 = page.inner_text('.pw-mode-note')
@@ -132,9 +144,19 @@ with browse() as pw:
     session_ok(pw, be, plan_en, 'plan en', width=390)
     be = Backend(); seed(be, rotation=True, sessions=False)
     def plan_de(page):
-        page.click('#tab-plan'); page.wait_for_selector('.pw-mode', timeout=8000); page.wait_for_timeout(500)
-        txt = page.inner_text('#editor')
-        check('F-31: de: the day header says "als Nächstes", not "next"', ('als nächstes ' + ['mo', 'di', 'mi', 'do', 'fr', 'sa', 'so'][TD.weekday()]) in txt.lower() and ' · next ' not in txt.lower(), txt[:400])
+        if LOOK2:
+            page.wait_for_selector('#today-more .lift', timeout=8000)
+            txt = page.inner_text('#today-more')
+            plan_workout(page, 'Pull day'); txt += page.inner_text('#editor')
+            on_week(page); day_open(page, TODAY).locator('.wk-remove').click()  # a day off: Train says what comes next
+            check('F-31: de: the message about the skipped day is German', until(lambda: 'Push day ist jetzt am' in page.inner_text('#toast-text')), page.inner_text('#toast-text'))
+            page.click('#tab-train'); page.wait_for_selector('#btn-anyway')
+            nx = page.inner_text('#today-card')
+            check('F-31: de: Train says "Als Nächstes", not "Next"', re.search(r'Als Nächstes: Push day, (Mo|Di|Mi|Do|Fr|Sa|So) \d', nx) is not None and 'next' not in nx.lower(), nx)
+        else:
+            page.click('#tab-plan'); page.wait_for_selector('.pw-mode', timeout=8000); page.wait_for_timeout(500)
+            txt = page.inner_text('#editor')
+            check('F-31: de: the day header says "als Nächstes", not "next"', ('als nächstes ' + ['mo', 'di', 'mi', 'do', 'fr', 'sa', 'so'][TD.weekday()]) in txt.lower() and ' · next ' not in txt.lower(), txt[:400])
         check('F-31: de: reps ranges, per leg and max are German', '8 bis 12' in txt and '10 pro Bein' in txt and '× max' in txt and '8 to 12' not in txt and 'per leg' not in txt, txt[:600])
         page.click('#tab-settings'); page.click('#more-exercises'); page.wait_for_selector('#xr-note', timeout=8000); page.wait_for_timeout(500)
         note = page.inner_text('#xr-note')
