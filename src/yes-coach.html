@@ -3629,29 +3629,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return parts.every((p) => p === parts[0]) ? sets.length + ' × ' + parts[0] : parts.join(' · ');
   };
   // the next planned training day from tomorrow on (within two weeks), for "Next: Legs day, Thu" on the rest-day and finished cards
-  const nextPlannedDay = (from = addDays(today(), 1)) => {
-    const models = {};
-    for (let i = 0; i < 14; i += 1) {
-      const d = addDays(from, i);
-      const ws = mondayOf(d);
-      const m = models[ws] || (models[ws] = weekModel(ws));
-      const pl = m.byDate[d] && m.byDate[d].planned[0];
-      if (pl && S.templates[pl.tpl]) return { date: d, tpl: pl.tpl };
-    }
-    return null;
-  };
-  const lastTemplateDone = () => { const s = sessionsSorted().find((x) => x.template); return s ? s.template : null; };
+  const nextPlannedDay = (from = addDays(today(), 1)) => SH().nextPlanned(weekNow(), from);
   // adhoc: the hidden day behind a custom workout. It keeps its name and date in the log but is never a training day in the plan.
   const templatesSorted = () => Object.entries(S.templates).filter(([, t]) => t && !t.adhoc).map(([id, t]) => Object.assign({ id }, t)).sort((a, b) => a.order - b.order);
-  const nextTemplate = () => {
-    const ts = templatesSorted();
-    if (!ts.length) return null;
-    const last = lastTemplateDone();
-    if (last) { const i = ts.findIndex((t) => t.id === last); if (i >= 0) return ts[(i + 1) % ts.length].id; }
-    const dow = isoDow(today());
-    const m = ts.find((t) => (t.weekday || '').slice(0, 3) === dow);
-    return (m || ts[0]).id;
-  };
+  // no training days chosen: the workout after the last one in the list
+  const nextTemplate = () => { const n = SH().nextInList(weekNow()); return n && n.tpl; };
 
   // ------------------------------------------------------------------ views
   const VIEWS = ['home', 'train', 'plan', 'exercises', 'progress', 'food', 'feedback', 'settings', 'news'];
@@ -4957,7 +4939,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const { dates, byDate } = weekModel(ws);
     const td = byDate[today()];
     if (td.planned.some((p) => p.tpl === tplId)) return null;
-    const roll = td.planned.find((p) => p.rolling);
+    const roll = td.planned.find((p) => p.rolling || p.old);
     if (roll) return { msg: replaceRolling(today(), roll, tplId).msg };
     const replaced = td.planned;
     let from = null;
@@ -5886,7 +5868,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // The suggested next weight: what the rule in progression.js makes of the last few sessions. Off in Settings, or per exercise today with "Use last time".
   const progOn = () => !(S.root && S.root.settings && S.root.settings.progress_suggest === false);
   // ---- an easier week (PLAN_MAKER.md 2.5): offered on the week view, started with one tap, never by itself. For 7 days from the start:
-  // the same weights, half the sets, 3 to 4 reps left. Its sessions are left out of the next-weight rule. S.root.easy = { from, to }.
+  // the same weights, half the sets, 3 to 4 reps left. Its sessions are left out of the next-weight rule. S.root.easy = { from, to, before: the one before it, or null }.
   const easyWeek = () => { const e = S.root && S.root.easy; return e && e.from && e.to ? e : null; };
   const inEasy = (date) => { const e = easyWeek(); return !!e && date >= e.from && date <= e.to; };
   const EASY_REASON = 'Easier week: same weight, half the sets, stop with 3 to 4 reps left';
@@ -12950,82 +12932,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (k === 'Legs' || split === 'Legs') return 'legs';
     return 'other';
   };
-  const dayGroup = (id) => SH().groupOf(kindOf(id), (S.templates[id] || {}).name); // the same for Legs A and Legs B, and for Upper A and Upper B
-  const activeSchedule = () => {
-    const sc = S.root && S.root.schedule;
-    if (!sc || !sc.enabled) return null;
-    if (sc.mode === 'fixed') return sc;
-    const rot = (sc.rotation || []).filter((id) => S.templates[id]);
-    return (sc.days || []).length && rot.length ? Object.assign({}, sc, { rotation: rot }) : { enabled: true, mode: 'fixed', week: {} };
-  };
-  // The rotation is rolling over your whole log, not per week: the next training weekday gets the day you trained longest ago.
-  // Days never trained come first, in the order of the list. Train Legs on a Saturday and Legs goes to the back of the line,
-  // so Monday gets whatever has waited longest.
-  // A day you put on a date yourself (moved there, swapped in today, or added on a rest day) counts on that date, and the
-  // days after it follow on from it. A moved day leaves its old date free. The planned day is also kept off the two days
-  // before such a date, so the same day does not come up twice in a row. Two workouts for the same muscles are kept off two days in a row
-  // too (after a workout out of its turn, whatever waited longest could be Legs A right after Legs B), unless the order itself has them so.
-  // A workout that replaces the planned one uses up that day: nothing is pushed back. The order then goes on from the new workout, or the
-  // two trade places (settings.on_replace 'swap'). The line itself is in schedhist.js, so the connector names the same next workout.
-  const ROLL_KEY = /^(.+)@(\d{4}-\d\d-\d\d)$/; // a rolling day moved in the week sheet: <day id>@<the date it was planned on>
-  const rollingPlan = (sc, upto) => {
-    const rot = sc.rotation;
-    const line = SH().rollingAfter(rot, Object.values(S.sessions).filter((s) => s.template && hasDone(s)).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).map((s) => ({ date: s.date, tpl: s.template })), S.weeks, onReplace());
-    const trainedToday = Object.values(S.sessions).some((s) => s.date === today() && hasDone(s));
-    const from = trainedToday ? addDays(today(), 1) : today();
-    const pins = [];
-    const outside = []; // workouts that are not in the order, on the day of one that is
-    const gone = new Set(); // planned dates a moved day left
-    const trained = {}, chosen = {}; // what is trained or planned on a date, for the day after it; what was put on a date by hand, also for the day before
-    const on = (d, tpl) => { (trained[d] = trained[d] || []).push(tpl); };
-    const hand = (d, tpl) => { on(d, tpl); (chosen[d] = chosen[d] || []).push(tpl); };
-    // every week up to there, not only from this one on: a workout moved into this week is written in the week it came from
-    Object.keys(S.weeks).filter((ws) => ISO_DATE.test(ws) && ws <= upto).sort().forEach((ws) => {
-      const wk = S.weeks[ws] || {};
-      const mv = wk.moves || {};
-      Object.keys(mv).forEach((k) => {
-        const r = REPL_KEY.test(k) && (wk.adds || {})[mv[k]];
-        if (r && S.templates[r[0]]) gone.add(mv[k]); // a replaced day is used, also when its new workout was skipped or moved on; not when that workout is deleted
-        const m = ROLL_KEY.exec(k);
-        if (!m || !rot.includes(m[1])) return;
-        gone.add(m[2]);
-        if (mv[k] && mv[k] !== 'skip' && mv[k] >= from) { pins.push({ key: k, tpl: m[1], date: mv[k], src: ws }); hand(mv[k], m[1]); }
-      });
-      Object.keys(wk.adds || {}).forEach((d) => (wk.adds[d] || []).forEach((tpl) => {
-        const k = 'add:' + tpl + ':' + d;
-        const to = mv[k] || d;
-        const old = SH().replacedOn(S.weeks, d, tpl);
-        if (S.templates[tpl] && to !== 'skip') (old ? on(to, tpl) : hand(to, tpl));
-        if (!rot.includes(tpl)) { if (old && d >= from && S.templates[tpl]) outside.push({ tpl, date: d, old }); return; }
-        if (to !== 'skip' && to >= from) pins.push({ key: k, tpl, date: to, src: ws, old });
-      }));
-    });
-    Object.values(S.sessions).forEach((s) => { if (s.template && s.date >= addDays(from, -1) && hasDone(s)) on(s.date, s.template); });
-    const slots = new Set(trainingDates(sc, from, upto).filter((d) => !gone.has(d)));
-    const later = SH().movedOn(rot, S.weeks, from);
-    later.filter((p) => p.was < from).forEach((p) => line.take(p.tpl));
-    const out = [];
-    for (let d = from; d <= upto; d = addDays(d, 1)) {
-      const here = pins.filter((p) => p.date === d);
-      later.filter((p) => p.was === d).forEach((p) => line.take(p.tpl)); // it has had its turn: tomorrow is for the next one
-      // src: the week whose document holds the pin's move, so Move, Remove and drag write there and not to the week being looked at
-      here.forEach((p) => out.push({ key: p.key, tpl: p.tpl, date: d, rolling: true, placed: true, idx: p.old ? line.replace(p.old, p.tpl) : line.take(p.tpl), src: p.src, old: p.old }));
-      outside.filter((p) => p.date === d).forEach((p) => line.replace(p.old, p.tpl));
-      if (here.length || !slots.has(d)) continue;
-      const soon = {};
-      pins.filter((p) => !p.old && p.date > d && p.date <= addDays(d, 2)).forEach((p) => { soon[p.tpl] = true; }); // a replaced day changes the days after it, never the ones before
-      const off = Object.assign({}, soon, ...(trained[addDays(d, -1)] || []).map((x) => SH().notAfter(rot, dayGroup, x)));
-      (chosen[addDays(d, 1)] || []).forEach((x) => rot.forEach((id) => { if (dayGroup(id) === dayGroup(x)) off[id] = true; }));
-      let tpl = line.next(off);
-      if (off[tpl]) tpl = line.next(soon); // nothing else in the order
-      on(d, tpl);
-      out.push({ key: tpl + '@' + d, tpl, date: d, rolling: true, placed: true, idx: line.take(tpl) });
-    }
-    return out;
-  };
+  const activeSchedule = () => SH().active(S.root && S.root.schedule, S.templates);
+  // The week itself (which workout is planned on which date) is in schedhist.js: orderPlan for a rolling order, weekPlanned for any week. The
+  // connector asks the same code, so what a connected AI is told is next is what the app shows. This is what it needs to know.
+  const weekNow = () => ({ sc: activeSchedule(), tpls: S.templates, done: Object.values(S.sessions).filter(hasDone).map((s) => ({ date: s.date, tpl: s.template })), weeks: S.weeks, today: today(), how: onReplace() });
   // Rotation: the picked weekdays are the days you can train. Sessions a week (schedule.per_week, set in Plan or with the plan)
-  // is how many of them are used. With fewer sessions than picked days they are spread evenly over the picked days, week after
-  // week, so the same weekdays are not needed every week. With as many sessions as picked days (or none given) every picked day is used.
+  // is how many of them are used. With fewer sessions than picked days they are spread over the picked days, as far apart as they can be
+  // (orderDates in schedhist.js). With as many sessions as picked days (or none given) every picked day is used.
   const perWeekOf = (sc) => {
     const n = Math.round(Number(sc && sc.per_week) || 0);
     return n >= 1 && n <= 7 ? n : 0;
@@ -13048,68 +12961,6 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const per = Math.round(Number(profile().days_per_week) || 0);
     if (sc && sc.enabled && sc.mode === 'rotation' && !sc.per_week && per >= 1 && per < (sc.days || []).length) patch.schedule = Object.assign({}, sc, { per_week: per });
   };
-  const RHYTHM_ANCHOR = '2024-01-01'; // a Monday: the rhythm is counted from the same day for everyone, so it never shifts when you look at another week
-  let rhythm = { sig: '', upto: '', dates: [], credit: 0 };
-  const trainingDates = (sc, from, to) => {
-    const per = perWeekOf(sc);
-    if (!per || per >= sc.days.length) {
-      const out = [];
-      for (let d = from; d <= to; d = addDays(d, 1)) if (sc.days.includes(isoDow(d))) out.push(d);
-      return out;
-    }
-    const sig = per + '|' + sc.days.join();
-    if (rhythm.sig !== sig) rhythm = { sig, upto: addDays(RHYTHM_ANCHOR, -1), dates: [], credit: 7 };
-    // credit in 14ths of a session: each day earns per/7 of one; a session is placed on the next picked day once a whole one is earned
-    for (let d = addDays(rhythm.upto, 1); d <= to; d = addDays(d, 1)) {
-      rhythm.credit += 2 * per;
-      if (sc.days.includes(isoDow(d)) && rhythm.credit >= 14) { rhythm.credit -= 14; rhythm.dates.push(d); }
-      rhythm.upto = d;
-    }
-    return rhythm.dates.filter((d) => d >= from && d <= to);
-  };
-  // the default plan for one week, before moves: [{key, tpl, date}]. A rolling plan comes with its moves already in (placed).
-  const plannedFor = (ws, sc) => {
-    const out = [];
-    if (sc && sc.mode === 'fixed') {
-      WEEKDAYS.forEach((w, i) => { const id = (sc.week || {})[w]; if (id && S.templates[id]) out.push({ key: id + '@' + w, tpl: id, date: addDays(ws, i) }); });
-    } else if (sc) {
-      rollingPlan(sc, addDays(ws, 6)).forEach((p) => { if (p.date >= ws) out.push(p); });
-    } else {
-      templatesSorted().forEach((t) => {
-        const wd = WEEKDAYS.indexOf((t.weekday || '').slice(0, 3));
-        if (wd >= 0) out.push({ key: t.id, tpl: t.id, date: addDays(ws, wd) });
-      });
-    }
-    return out;
-  };
-  // A week's planned workouts before they are placed on a date: the default plan plus the days swapped into a date ("Change today's
-  // workout" or Replace with), which are planned entries of their own and used up once that day is logged.
-  const weekItems = (ws, sc) => {
-    const wkDoc = S.weeks[ws] || {};
-    const inRoll = (tpl) => !!(sc && sc.mode === 'rotation' && sc.rotation.includes(tpl));
-    const out = plannedFor(ws, sc);
-    Object.keys(wkDoc.adds || {}).forEach((d) => (wkDoc.adds[d] || []).forEach((tpl) => { if (S.templates[tpl] && d >= ws && d <= addDays(ws, 6) && !inRoll(tpl)) out.push({ key: 'add:' + tpl + ':' + d, tpl, date: d }); }));
-    return out;
-  };
-  const ISO_DATE = /^\d{4}-\d\d-\d\d$/;
-  // Where each planned workout of a week ends up after what was logged and the week's moves: [{ p, to }] with to a date, in this week or
-  // not (a move can leave the week). A skipped workout, and one a logged workout of the same day already covers, are not in the list.
-  // left: the logged workouts that covered nothing in this week, which a workout moved in from another week may still be covered by.
-  const resolveWeek = (ws, sc) => {
-    const last = addDays(ws, 6);
-    const left = {};
-    Object.values(S.sessions).forEach((s) => { if (s.template && s.date >= ws && s.date <= last && hasDone(s)) left[s.template] = (left[s.template] || 0) + 1; });
-    const moves = (S.weeks[ws] && S.weeks[ws].moves) || {};
-    const list = [];
-    weekItems(ws, sc).forEach((p) => {
-      if (p.placed) { list.push({ p, to: p.date }); return; }
-      if (!p.rolling && left[p.tpl]) { left[p.tpl] -= 1; return; }
-      const mv = moves[p.key];
-      if (mv === 'skip') return;
-      list.push({ p, to: ISO_DATE.test(mv || '') ? mv : p.date });
-    });
-    return { list, left };
-  };
   // one week after logged sessions and moves: what was done and what is still planned, per date.
   // A move is written in the week the workout was planned in and may name a date in any week: it leaves that week and shows in the other.
   // A planned workout carries src, the week whose document holds its move, when it comes from another week.
@@ -13124,28 +12975,17 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (!byDate[s.date] || !hasDone(s)) return;
       byDate[s.date].done.push(s);
     });
-    const sc = activeSchedule();
-    const { list, left } = resolveWeek(ws, sc);
-    list.forEach(({ p, to }) => { if (byDate[to]) byDate[to].planned.push(p); });
-    // workouts moved here from another week (rolling days are placed by rollingPlan itself)
-    Object.keys(S.weeks).forEach((sw) => {
-      if (sw === ws) return;
-      const mv = (S.weeks[sw] && S.weeks[sw].moves) || {};
-      if (!Object.keys(mv).some((k) => ISO_DATE.test(mv[k] || '') && byDate[mv[k]])) return;
-      resolveWeek(sw, sc).list.forEach(({ p, to }) => {
-        if (p.placed || to === p.date || !byDate[to]) return;
-        if (left[p.tpl]) { left[p.tpl] -= 1; return; }
-        byDate[to].planned.push(Object.assign({}, p, { src: sw }));
-      });
-    });
+    const planned = SH().weekPlanned(weekNow(), ws);
+    dates.forEach((d) => { byDate[d].planned = planned[d]; });
     return { dates, byDate, moves };
   };
-  // A rolling day moved onto a date that already has a planned workout would push that workout out of the order (rollingPlan puts the
+  // A rolling day moved onto a date that already has a planned workout would push that workout out of the order (orderPlan puts the
   // moved day in its place), so Train would ask for one workout fewer than the history does. Such a target is not offered.
-  // Returns a test for a date: true when a planned workout is already there.
-  const busyDates = () => {
+  // A day has a workout once, so a date where this very workout was done is not offered either: moved there it would count as done.
+  // Returns a test for a date: true when it cannot take the workout.
+  const busyDates = (tpl, rolling) => {
     const seen = {};
-    return (x) => { const w = mondayOf(x); return (seen[w] = seen[w] || weekModel(w)).byDate[x].planned.length > 0; };
+    return (x) => { const w = mondayOf(x), m = (seen[w] = seen[w] || weekModel(w)).byDate[x]; return (rolling && m.planned.length > 0) || m.done.some((s) => s.template === tpl); };
   };
   const spacingWarnings = (dates, kindsByDate) => {
     const warn = [];
@@ -13169,7 +13009,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (card.hidden) return;
     if (now) {
       card.append(h('span', 'lab', 'Easier week'), h('p', '', 'Until ' + isoDow(e.to) + ' ' + dm(e.to) + ': the same weights, half the sets, and stop with 3 to 4 reps left. These sessions do not count for the next weight.'));
-      card.append(backBtn('End the easier week', () => { saveRoot({ easy: { from: e.from, to: addDays(today(), -1) < e.from ? e.from : addDays(today(), -1) } }).then(renderTrain).catch(() => showToast('Not saved. Check your connection.', null)); }));
+      // It ended yesterday. Ended on the day it began, it never was: the one before it (before) is the last one again.
+      const ended = e.from < today() ? { from: e.from, to: addDays(today(), -1) } : e.before ? { from: e.before.from, to: e.before.to, before: null } : null;
+      card.append(backBtn('End the easier week', () => { saveRoot({ easy: ended }).then(renderTrain).catch(() => showToast('Not saved. Check your connection.', null)); }));
       return;
     }
     card.append(h('span', 'lab', 'Time for an easier week?'), h('p', '', offer.weeks ? offer.weeks + ' weeks of training without an easier week.' : offer.stalled + ' of your ' + offer.of + ' exercises have not gone up in two weeks.'),
@@ -13179,7 +13021,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const row = h('div', 'foot-row');
     const go = btn('skew small', 'Start easier week'); // an offer, not the next step: Start stays the one orange button on Train
     go.id = 'easy-start';
-    go.addEventListener('click', () => { saveRoot({ easy: { from: today(), to: addDays(today(), 6) } }).then(() => { showToast('Easier week on until ' + dm(addDays(today(), 6)) + '.', null); renderTrain(); }).catch(() => showToast('Not saved. Check your connection.', null)); });
+    go.addEventListener('click', () => { saveRoot({ easy: { from: today(), to: addDays(today(), 6), before: e ? { from: e.from, to: e.to } : null } }).then(() => { showToast('Easier week on until ' + dm(addDays(today(), 6)) + '.', null); renderTrain(); }).catch(() => showToast('Not saved. Check your connection.', null)); });
     const no = backBtn('Not now', () => { saveRoot({ easy_skip: today() }).then(renderTrain).catch(() => {}); });
     no.id = 'easy-skip';
     const how = plainBtn('textbtn', 'How it works', null, () => { S.easyRule = !S.easyRule; rule.hidden = !S.easyRule; how.setAttribute('aria-expanded', String(!rule.hidden)); });
@@ -13247,16 +13089,18 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const REPL_KEY = /^repl:(.+@(\d{4}-\d\d-\d\d))$/; // the mark of a replaced day of the rolling order
   const onReplace = () => (S.root && S.root.settings && S.root.settings.on_replace === 'swap' ? 'swap' : 'on');
   // A day of the rolling order gets another workout (Replace with, Change today's workout). The day's own turn is used up and marked with
-  // 'repl:<key>', so rollingPlan and schedhist.js know what stood there. Returns what to say and how to undo it.
+  // 'repl:<key>', so schedhist.js knows what stood there. Returns what to say and how to undo it.
   const replaceRolling = (d, pl, tplId, turned) => {
     const sc = activeSchedule();
-    const near = (id, from, n) => { for (let i = 0; i <= n; i += 1) { const x = addDays(from, i); const p = x !== d && weekModel(mondayOf(x)).byDate[x].planned.find((q) => q.tpl === id && q.rolling); if (p) return { d: x, pl: p }; } return null; };
+    // the first day from a date on that has a workout, or back from it (step -1)
+    const near = (id, from, n, step = 1) => { for (let i = 0; i <= n; i += 1) { const x = addDays(from, i * step); const p = weekModel(mondayOf(x)).byDate[x].planned.find((q) => q.tpl === id && q.rolling); if (p) return { d: x, pl: p }; } return null; };
     const swap = onReplace() === 'swap' && sc.rotation.includes(tplId);
     const after = swap ? near(tplId, addDays(d, 1), 20) : null;
     // a trade with a day before this one is the same trade, seen from that day
     if (swap && !turned && pl.key === pl.tpl + '@' + d) {
-      const before = near(tplId, today(), daysBetween(today(), d) - 1);
-      if (before && before.pl.key === tplId + '@' + before.d && (!after || daysBetween(before.d, d) < daysBetween(d, after.d))) {
+      const before = near(tplId, addDays(d, -1), daysBetween(today(), d) - 1, -1);
+      const traded = before && before.pl.old === pl.tpl && near(pl.tpl, addDays(before.d, 1), 20).d === d; // these two were swapped already: they go back
+      if (traded || (before && before.pl.key === tplId + '@' + before.d && (!after || daysBetween(before.d, d) < daysBetween(d, after.d)))) {
         const r = replaceRolling(before.d, before.pl, pl.tpl, true);
         return { msg: replacedMsg(tplId, pl.tpl, d, before.d), undo: r.undo };
       }
@@ -13270,7 +13114,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       o.adds[from] = (o.adds[from] || []).filter((x) => x !== pl.tpl);
       delete o.moves[pl.key];
       if (pl.old) old = pl.old;
-      else mv['repl:' + pl.tpl + '@' + d] = d;
+      else { mv['repl:' + pl.tpl + '@' + d] = d; mv['add:' + pl.tpl + ':' + d] = 'skip'; } // 'skip' beside the mark: it was on top of the workouts of the week
     } else {
       const o = ed.wk(own).moves;
       mv['repl:' + pl.key] = d;
@@ -13288,18 +13132,24 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       });
     } else ed.put(d, tplId, first);
     const undo = ed.save();
-    if (back && !weekModel(ws).byDate[d].planned.some((p) => p.tpl === old)) { ed.put(d, old); ed.save(); } // it had been put here by hand
-    const nx = near(old, addDays(d, 1), 20);
-    return { msg: swap && nx && after ? replacedMsg(tplId, pl.tpl, d, nx.d) : replacedMsg(tplId, pl.tpl, d), undo };
+    const has = back ? weekModel(ws).byDate[d].planned : [];
+    if (back && !has.some((p) => p.tpl === old)) {
+      const now = has.find((p) => p.key === p.tpl + '@' + d);
+      if (now) replaceRolling(d, now, old, true); // the order has another workout here by now
+      else { ed.put(d, old); ed.save(); } // it had been put here by hand
+    }
+    const other = back ? pl.tpl : old; // the one that trades places with the new workout
+    const nx = swap && after && near(other, addDays(d, 1), 20);
+    return { msg: replacedMsg(tplId, pl.tpl, d, nx && nx.d, other), undo };
   };
   const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
-  // swapped: the date the replaced workout is on now
-  const replacedMsg = (id, was, d, swapped) => {
-    const [a, b] = [id, was].map((x) => S.templates[x].name);
-    return a + ' replaces ' + b + ' on ' + isoDow(d) + ' ' + dm(d) + '.' + (swapped ? ' ' + b + ' is on ' + isoDow(swapped) + ' ' + dm(swapped) + '.' : '');
+  // swapped: the date the other workout of the trade is on now (the replaced one, unless that was a replacement itself)
+  const replacedMsg = (id, was, d, swapped, other = was) => {
+    const [a, b, c] = [id, was, other].map((x) => S.templates[x].name);
+    return a + ' replaces ' + b + ' on ' + isoDow(d) + ' ' + dm(d) + '.' + (swapped ? ' ' + c + ' is on ' + isoDow(swapped) + ' ' + dm(swapped) + '.' : '');
   };
   const replaceOn = (ws, d, pl, tplId) => {
-    if (pl.rolling) return replaceRolling(d, pl, tplId);
+    if (pl.rolling || pl.old) return replaceRolling(d, pl, tplId); // old: from outside the order, on the day of one that is in it
     const ed = weekEdit();
     ed.put(d, tplId);
     const moves = ed.wk(pl.src || ws).moves; // the week whose document holds the replaced workout's move
@@ -13368,9 +13218,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (d.ghost) d.ghost.remove();
     d.el.classList.remove('dragging');
     if (d.over) d.over.classList.remove('over');
-    if (!cancel && d.over && d.over.dataset.date && d.over.dataset.date !== d.from) {
-      if (d.rolling && busyDates()(d.over.dataset.date)) showToast('That day already has a workout. Pick a free day.', null);
-      else { const to = d.over.dataset.date; changeWeek(to, () => { const id = d.key.replace(/^add:/, '').replace(/[@:][^@:]*$/, ''); saveMove(d.ws, d.key, to); return S.templates[id] ? T('{0} is on {1}.').replace('{0}', T(S.templates[id].name)).replace('{1}', dayName(to)) : ''; }); }
+    const to = !cancel && d.over && d.over.dataset.date;
+    if (to && to !== d.from && to >= today()) { // a day that is over takes nothing, as in Move
+      const id = d.key.replace(/^add:/, '').replace(/[@:][^@:]*$/, '');
+      if (busyDates(id, d.rolling)(to)) showToast('That day already has a workout. Pick a free day.', null);
+      else changeWeek(to, () => { saveMove(d.ws, d.key, to); return S.templates[id] ? T('{0} is on {1}.').replace('{0}', T(S.templates[id].name)).replace('{1}', dayName(to)) : ''; });
     }
   };
   document.addEventListener('pointerup', (ev) => endDrag(ev, false));
@@ -13767,7 +13619,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const trainWeekdays = (m) => (m.mode === 'fixed' ? WEEKDAYS.filter((w) => m.week[w]) : m.days);
   const inWeek = (m) => new Set(m.mode === 'fixed' ? Object.values(m.week).filter(Boolean) : m.rotation);
   const saveSched = (m, msg, undo) => {
-    const sc = m.mode === 'fixed' ? { enabled: true, mode: 'fixed', week: m.week } : Object.assign({ enabled: true, mode: 'rotation', days: m.days, rotation: m.rotation }, m.per ? { per_week: m.per } : {});
+    // Beside a fixed week the order it was made from stays, for the way back (switchMode); the database merges, so it keeps those fields anyway.
+    // For the same reason an old number a week is cleared by name when the order has none.
+    const was = (S.root && S.root.schedule) || {};
+    const sc = m.mode === 'fixed' ? Object.assign({}, was, { enabled: true, mode: 'fixed', week: m.week }) : Object.assign({ enabled: true, mode: 'rotation', days: m.days, rotation: m.rotation }, m.per ? { per_week: m.per } : was.per_week ? { per_week: null } : {});
     saveRoot({ schedule: sc }).catch(() => showToast('Not saved. Check your connection.', null));
     if (msg) showToast(msg, undo || null);
     renderEditor();
@@ -13795,17 +13650,25 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (!m.rotation.length) m.rotation = [newDay()];
     saveSched(m);
   };
+  // a rolling order as the same week every week: its workouts in turn, on the given days
+  const weekOf = (m, days) => Object.fromEntries(WEEKDAYS.map((w) => [w, days.includes(w) && m.rotation.length ? m.rotation[days.indexOf(w) % m.rotation.length] : '']));
+  // the days it uses: all of them, or as many as its workouts a week
+  const daysUsed = (m) => SH().spread(m.days.map((w) => WEEKDAYS.indexOf(w)), Math.min(perWeekOf({ per_week: m.per }) || 7, m.days.length), [], [], null).map((i) => WEEKDAYS[i]);
   const switchMode = (m, to) => {
     if (m.mode === to) return;
     const was = clone(S.root && S.root.schedule || { enabled: false });
     const undo = () => { saveRoot({ schedule: was }).catch(() => showToast('Not saved. Check your connection.', null)); renderEditor(); };
     if (to === 'rotation') {
       const days = trainWeekdays(m);
-      saveSched({ mode: 'rotation', days, rotation: days.map((w) => m.week[w]) }, 'Missed days now move to the next training day.', undo);
+      // the week is still the one that was made from an order: that order comes back, with every workout in it and its number a week
+      // (all its days had a workout in a week made before this counted the workouts a week)
+      const from = { mode: 'rotation', days: WEEKDAYS.filter((w) => (was.days || []).includes(w)), rotation: (was.rotation || []).filter((id) => S.templates[id]), per: Number(was.per_week) || 0 };
+      const same = days.length > 0 && [daysUsed(from), from.days].some((ds) => JSON.stringify(weekOf(from, ds)) === JSON.stringify(m.week));
+      saveSched(same ? from : { mode: 'rotation', days, rotation: days.map((w) => m.week[w]) }, 'Missed days now move to the next training day.', undo);
     } else {
-      const week = Object.fromEntries(WEEKDAYS.map((w) => [w, '']));
-      m.days.forEach((w, i) => { week[w] = m.rotation.length ? m.rotation[i % m.rotation.length] : ''; });
-      saveSched({ mode: 'fixed', week }, 'Missed days are skipped.', undo);
+      const week = weekOf(m, daysUsed(m));
+      const out = [...new Set(m.rotation)].filter((id) => !Object.values(week).includes(id)).map((id) => T(S.templates[id].name));
+      saveSched({ mode: 'fixed', week }, out.length ? T('Missed days are skipped. No day left for {0}.').replace('{0}', out.join(', ')) : 'Missed days are skipped.', undo);
     }
   };
   const exLine = (it) => {
@@ -14390,7 +14253,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // Move to: the same coloured month as in Plan. A free day takes the workout. In a rolling order a day that has one already cannot (the
   // order would lose a turn): a tap on it says what is there.
   const moveSheet = (ws, d, pl) => openSheet(T('Move {0}').replace('{0}', T(S.templates[pl.tpl].name)), (body) => {
-    const busy = pl.rolling ? busyDates() : () => false;
+    const busy = busyDates(pl.tpl, pl.rolling);
     const now = today().slice(0, 8) + '01', last = monthStep(now, 3);
     let first = d > today() ? d.slice(0, 8) + '01' : now;
     const bar = h('div', 'bar'), title = h('h3'), nav = h('div', 'wk-nav');
@@ -14839,7 +14702,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     ],
     _days: [
       ['.pw-days', 'Which days?', 'Tap the days you train.'],
-      ['.pw-nums', 'Workouts a week', 'Fewer workouts than days? They land on different days each week.'],
+      ['.pw-nums', 'Workouts a week', 'Fewer workouts than days? They are spread over the week.'],
       ['#pw-mode', 'Miss a day?', missText, missPictures],
       ['#pw-replace', 'Replace a day?', replaceText, replacePictures],
       ['#pw-board', 'Your workouts', 'Tap a workout to change it.'],

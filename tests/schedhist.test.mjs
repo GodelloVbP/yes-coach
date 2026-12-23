@@ -416,4 +416,65 @@ eq(pick(run({ sessions: full().filter((s) => s.date !== at(W[1], 2)), weeks: { [
   eq(SH.movedOn(five, mv, '2027-01-13'), [], 'movedOn: not once that date is over');
 }
 
+// ---- the week that is planned: the same code for Train, the week, the calendar and the connector
+{
+  const WK = SH.WD, [MON, TUE, WED, THU, FRI, SAT] = [0, 1, 2, 3, 4, 5].map((i) => at('2027-01-04', i));
+  const T = Object.fromEntries([['push', 'Push'], ['pull', 'Pull'], ['legs', 'Legs'], ['arms', 'Arms']].map(([id, name], i) => [id, { name, kind: name, order: i }]));
+  const order = (days = ['Mon', 'Wed', 'Fri'], per, rot = ['push', 'pull', 'legs']) => Object.assign({ enabled: true, mode: 'rotation', days, rotation: rot }, per ? { per_week: per } : {});
+  const ctx = (sc, today, done = [], weeks = {}, tpls = T, how = 'on') => ({ sc: SH.active(sc, tpls), tpls, done: done.map(([date, tpl]) => ({ date, tpl })), weeks, today, how });
+  // what is still planned in the week of a date: 'Mon push, Wed pull'
+  const week = (c, ws = MON) => { const w = SH.weekPlanned(c, SH.mondayOf(ws)); return Object.keys(w).sort().flatMap((d) => w[d].map((p) => WK[(new Date(d + 'T00:00:00Z').getUTCDay() + 6) % 7] + ' ' + p.tpl)).join(', '); };
+
+  // fewer workouts than days: as far apart as they can be
+  const spread = (days, n) => SH.spread(days.map((w) => WK.indexOf(w)), n, [], [], null).map((i) => WK[i]).join('/');
+  const five = WK.slice(0, 5);
+  eq([1, 2, 3, 4, 5].map((k) => spread(five, k)), ['Mon', 'Mon/Thu', 'Mon/Wed/Fri', 'Mon/Tue/Thu/Fri', 'Mon/Tue/Wed/Thu/Fri'], 'spread: Monday to Friday');
+  eq(spread(['Mon', 'Wed', 'Fri', 'Sat'], 3), 'Mon/Wed/Fri', 'spread: a Saturday more does not take the Monday away');
+  let best = true, steady = true, going = true;
+  for (let m = 1; m < 128; m += 1) for (let k = 1; k <= 7; k += 1) {
+    const idx = [0, 1, 2, 3, 4, 5, 6].filter((i) => m & (1 << i));
+    if (k >= idx.length) continue;
+    const gap = (l) => Math.min(...l.map((x, i) => (i + 1 < l.length ? l[i + 1] : l[0] + 7) - x));
+    let most = 0;
+    for (let q = 1; q < 128; q += 1) { const l = idx.filter((i) => q & (1 << i)); if ((q & m) === q && l.length === k) most = Math.max(most, gap(l)); }
+    const sc = order(idx.map((i) => WK[i]), k), plan = (ws, c) => Object.entries(SH.weekPlanned(c, ws)).filter(([, l]) => l.length).map(([d]) => (Date.parse(d) - Date.parse(ws)) / 864e5).sort();
+    const one = plan(W[0], ctx(sc, W[0])), two = plan(W[1], ctx(sc, W[0]));
+    if (gap(one) !== most || one.length !== k) best = false;
+    if (two.join() !== one.join()) steady = false;
+    // while the week goes on and what is planned gets done, the days that are left stay as they were
+    const log = one.map((i, j) => [at(W[0], i), ['push', 'pull', 'legs'][j % 3]]);
+    for (let i = 0; i < 7; i += 1) if (plan(W[0], ctx(sc, at(W[0], i), log.filter(([d]) => d < at(W[0], i)))).join() !== one.filter((x) => x >= i).join()) going = false;
+  }
+  eq(best, true, 'spread: for every choice of days the smallest gap is as large as it can be');
+  eq(steady, true, 'spread: every week the same days');
+  eq(going, true, 'spread: and they do not shift in a week that is going');
+  const three = order(five, 3);
+  eq(week(ctx(three, MON)), 'Mon push, Wed pull, Fri legs', '3 of Monday to Friday');
+  eq(week(ctx(three, WED)), 'Wed push, Thu pull, Fri legs', 'Monday and Tuesday missed: three days are left for the three workouts');
+  eq(week(ctx(three, WED, [[TUE, 'push']])), 'Wed pull, Fri legs', 'trained on Tuesday instead: two more (Thursday and Friday are no further apart)');
+  eq(week(ctx(order(five, 2), WED, [[TUE, 'push']])), 'Fri pull', '2 a week, trained on Tuesday instead of Monday: the other one as far from it as it can be');
+  eq(week(ctx(order(five, 2), WED, [[MON, 'push'], [TUE, 'pull']])), '', 'both done: the rest of the week is free');
+  eq(week(ctx(three, MON, [], { [MON]: { moves: { ['pull@' + WED]: SAT } } })), 'Mon push, Fri legs, Sat pull', 'one moved: the others stay on their days');
+
+  // a workout moved to another week, or to today
+  eq(week(ctx(order(), THU, [[MON, 'push'], [WED, 'pull']], { [W[1]]: { moves: { ['push@' + W[1]]: SAT } } })), 'Fri legs, Sat push', 'moved to an earlier week: it is there');
+  const early = ctx(order(), SAT, [[MON, 'push'], [WED, 'pull'], [FRI, 'legs']], { [W[1]]: { moves: { ['push@' + W[1]]: SAT } } });
+  eq([SH.nextPlanned(early, SAT).tpl, week(early, W[1])], ['push', 'Wed pull, Fri legs'], 'and on that day it is the workout of the day, once');
+  const now = ctx(order(['Mon', 'Tue', 'Wed', 'Thu', 'Fri']), WED, [[WED, 'push']], { [MON]: { moves: { ['pull@' + THU]: WED } } });
+  eq(week(now), 'Wed pull, Fri legs', 'moved to today after another workout was done: it is there');
+  eq(week(ctx(order(), WED, [[MON, 'push'], [WED, 'legs']], { [MON]: { moves: { ['repl:pull@' + WED]: WED }, adds: { [WED]: ['push'] } } })), 'Fri pull', 'what replaced today gives way once something else was trained');
+
+  // a finished workout covers the planned one on its own date first
+  const fixedWeek = (week) => ({ enabled: true, mode: 'fixed', week });
+  const same = fixedWeek({ Mon: 'push', Wed: 'push', Fri: 'push' });
+  eq(week(ctx(same, WED, [[WED, 'push']])), 'Mon push, Fri push', 'the same workout on three days, Monday missed: today is done');
+  eq(week(ctx(same, TUE, [[TUE, 'push']])), 'Wed push, Fri push', 'trained on a day of its own: it covers the first one that is open');
+  const twice = ctx(fixedWeek({ Mon: 'push', Wed: 'pull', Fri: 'legs' }), WED, [[MON, 'push'], [WED, 'legs']], { [MON]: { moves: { 'pull@Wed': 'skip', 'repl:pull@Wed': WED }, adds: { [WED]: ['legs'] } } });
+  eq(week(twice), 'Fri legs', 'Legs put on Wednesday by hand and done: that one is done, Friday stays');
+  const late = ctx(fixedWeek({ Mon: 'push', Wed: 'pull', Fri: 'legs' }), W[1], [[W[1], 'legs']], { [MON]: { moves: { 'legs@Fri': W[1] } } });
+  eq(week(late, W[1]), 'Mon push, Wed pull, Fri legs', "last week's Legs moved to Monday and done: this Friday's stays");
+  eq(week(ctx(null, WED, [[MON, 'push']], {}, { push: { name: 'Push', order: 1, weekday: 'Mon' }, legs: { name: 'Legs', order: 2, weekday: 'Fri' } })), 'Fri legs', 'no schedule: each on its weekday');
+  eq([SH.nextInList(ctx(null, WED)).tpl, SH.nextInList(ctx(null, WED, [[MON, 'arms']])).tpl, SH.nextInList(ctx(null, WED, [], {}, {}))], ['push', 'push', null], 'nothing planned: the next in the list, the first after the last');
+}
+
 console.log('schedhist: ' + n + ' checks passed');

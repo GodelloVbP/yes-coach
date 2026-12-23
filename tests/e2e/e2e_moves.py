@@ -53,6 +53,57 @@ if __name__ == '__main__':
         check('a call that comes in between moves nothing', week_names(page) == was and page.locator('.ghost, .dragging').count() == 0, week_names(page))
     session_ok(pw, be, week, 'the week', width=390, clock=MON)
 
+    # a finished workout is the one that was planned on its own date, whatever else of it the week still has
+    full = lambda date, tpl: seed_session(be, date, {'bench_1': work_set('bench', 1)}, template=tpl)
+    be = account(); root_data(be)['schedule'] = dict(SCHED, week={'Mon': 'push', 'Wed': 'push', 'Fri': 'push'}); full('2026-11-04', 'push')
+    def thrice(page):
+        page.wait_for_selector('#today-card .t-head')
+        check('Push three times a week, Monday missed, today done: Train says so', 'DONE' in page.inner_text('#today-card').upper() and page.locator('#btn-start').count() == 0, page.inner_text('#today-card')[:200])
+        on_week(page); w = week_names(page)
+        check('and Friday still has it', w['2026-11-04'] == '' and w['2026-11-06'] == 'Push day', w)
+    session_ok(pw, be, thrice, 'the same workout three times', width=390, clock='2026-11-04T18:00:00')
+    be = account(); full('2026-11-02', 'push'); full('2026-11-04', 'legs')
+    seed_doc(be, 'yc/weeks/2026-11-02', {'week': '2026-11-02', 'moves': {'pull@Wed': 'skip', 'repl:pull@Wed': '2026-11-04'}, 'adds': {'2026-11-04': ['legs']}, 'quiet': []})
+    def replaced(page):
+        page.wait_for_selector('#today-card .t-head')
+        check('Leg day in the place of today\'s Pull day, and done: Train says so', 'DONE' in page.inner_text('#today-card').upper() and page.locator('#btn-start').count() == 0, page.inner_text('#today-card')[:200])
+        on_week(page); w = week_names(page)
+        check('and Friday keeps its own Leg day', w['2026-11-04'] == '' and w['2026-11-06'] == 'Leg day', w)
+    session_ok(pw, be, replaced, 'a replaced day that is done', width=390, clock='2026-11-04T18:00:00')
+
+    be = account(); [full(d, t) for d, t in (('2026-10-26', 'push'), ('2026-10-28', 'pull'), ('2026-11-02', 'push'), ('2026-11-03', 'legs'))]
+    seed_doc(be, 'yc/weeks/2026-10-26', {'week': '2026-10-26', 'moves': {'legs@Fri': '2026-11-03'}, 'adds': {}, 'quiet': []})
+    def late(page):
+        page.wait_for_selector('#today-card .t-head')
+        check("last Friday's Leg day moved to today and done: Train says so", 'DONE' in page.inner_text('#today-card').upper() and page.locator('#today-more').inner_text().upper().count('LEG DAY') == 0, page.inner_text('#v-train')[:300])
+        on_week(page); w = week_names(page)
+        check("and this Friday's Leg day stays", w['2026-11-03'] == '' and w['2026-11-06'] == 'Leg day', w)
+    session_ok(pw, be, late, 'a missed workout made up', width=390, clock='2026-11-03T18:00:00')
+
+    # a rolling order: a workout of next week can come to this week, and a free day is only one that can take it
+    be = account(); root_data(be)['schedule'] = {'enabled': True, 'mode': 'rotation', 'days': ['Mon', 'Wed', 'Fri'], 'rotation': ['push', 'pull', 'legs']}; full('2026-11-02', 'push'); full('2026-11-04', 'pull')
+    def earlier(page):
+        on_week(page); page.click('#wk-next'); page.wait_for_timeout(150)
+        day_move(page, '2026-11-09', '2026-11-07')
+        check('next Monday is free', until(lambda: week_names(page).get('2026-11-09') == ''), week_names(page))
+        page.click('#wk-prev'); page.wait_for_timeout(150)
+        check('and its Push day is on Saturday of this week', until(lambda: week_names(page).get('2026-11-07') == 'Push day'), week_names(page))
+        check('Friday keeps its own', week_names(page)['2026-11-06'] == 'Leg day', week_names(page))
+        was = week_names(page); row = lambda d: mid(page, page.locator('#wk-rows .wk-day[data-date="%s"]' % d))
+        drag(page, row('2026-11-06'), row('2026-11-03')); page.wait_for_timeout(250)
+        check('dragged onto a day that is over: nothing moves', week_names(page) == was, week_names(page))
+    session_ok(pw, be, earlier, 'moved to an earlier week', width=390, clock='2026-11-05T10:00:00')
+    be = account(); root_data(be)['schedule'] = {'enabled': True, 'mode': 'rotation', 'days': list(WEEKDAYS), 'per_week': 7, 'rotation': ['push', 'pull', 'legs']}; full('2026-11-04', 'push')
+    def to_today(page):
+        on_week(page); day_open(page, '2026-11-07').locator('.wk-move').click(); page.wait_for_selector('.sheet.move')
+        cell = page.locator('.sheet [data-date="2026-11-04"]'); cell.click()
+        check('today had this very workout: a day has it once, so today is not free for it', page.locator('.sheet.move').count() == 1 and 'already has Push day' in page.inner_text('.mv-say'), page.inner_text('#toast'))
+        page.keyboard.press('Escape'); page.wait_for_selector('.sheet.move', state='detached')
+        day_move(page, '2026-11-05', '2026-11-04')
+        check("tomorrow's Pull day moved to today, after today's workout: it is there", until(lambda: 'Pull day' in week_names(page)['2026-11-04']), week_names(page))
+        check('Train offers it', page.click('#tab-train') is None and until(lambda: 'PULL DAY' in page.inner_text('#v-train').upper()), page.inner_text('#v-train')[:300])
+    session_ok(pw, be, to_today, 'moved to today', width=390, clock='2026-11-04T18:00:00')
+
     be = account()
     def day(page):
         plan_workout(page, 'Push day'); page.wait_for_selector('.pw-tap')
