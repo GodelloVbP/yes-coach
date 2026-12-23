@@ -28,8 +28,7 @@ def dom_text(page, sel):
 
 def pick_file(page, text):
     until(lambda: page.is_visible('#wz-import')); page.click('#wz-import')
-    # the group's label is translated ('Je komt van' in Dutch) and the brand is not: pick the radio by its name inside the wizard
-    page.locator('#wiz').get_by_role('radio', name='Hevy', exact=True).click()
+    came_from(page, 'Hevy')
     page.set_input_files('#wz-file', files=[{'name': 'w.csv', 'mimeType': 'text/csv', 'buffer': text.encode()}])
     until(lambda: 'w.csv' in page.text_content('#wiz'))
 

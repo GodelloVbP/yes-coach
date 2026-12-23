@@ -272,6 +272,7 @@
     reset: { h: 'Reset your password', go: 'Send reset link', alt: 'Back to sign in' },
     newpass: { h: 'Choose a new password', go: 'Save password', alt: '' },
   };
+  const COPY2 = { in: { h: 'Welcome back', alt: 'I am new here' }, up: { h: 'Make an account', alt: 'I have an account' } }; // in the new look
   const say = (msg, bad, good, extra) => {
     const m = $('#au-msg');
     m.textContent = msg ? t(msg) : '';
@@ -281,7 +282,9 @@
   };
   let sentTo = ''; // the address a confirmation email went to, for Send the email again
   const paint = () => {
-    const c = COPY[mode];
+    const look2 = document.documentElement.classList.contains('look2');
+    const c = Object.assign({}, COPY[mode], look2 ? COPY2[mode] : null);
+    $('#au-back').textContent = t(look2 ? 'Home page' : 'Back to the home page');
     $('#au-h').textContent = t(c.h);
     $('#au-go span').textContent = t(c.go);
     $('#au-alt').textContent = t(c.alt);

@@ -624,6 +624,18 @@ def menus(ctx):
 XL = '#xl-one' if LOOK2 else '#xl-list'  # where an exercise from the list opens: a page of its own in the new look
 XL_DETAIL = '#xl-one' if LOOK2 else '.xl-detail'
 
+def wz_next(page, suggested=(1, 0, 1)):
+    """The setup question on screen, answered with what the app suggests: its Next button in the old look; in the new look, which has none, a tap on
+    the answer that is marked already, or else on the suggested one (3 days, gym, about a year)."""
+    page.wait_for_selector('#wiz .wz-opt', state='visible')
+    if not LOOK2: return page.click('#wz-go')
+    mark = page.locator('#wiz .wz-opt[aria-checked=true]')
+    (mark if mark.count() else page.locator('#wiz .wz-opt').nth(suggested[page.locator('#wiz .wz-dots span.on').count() - 1])).click()
+
+def came_from(page, name):
+    """The import step of the setup: say which app the history comes from."""
+    page.locator('#wiz').get_by_role('button' if LOOK2 else 'radio', name=name, exact=True).click()
+
 def close_exercise(page, name):
     """In the list of exercises: close the one that is open."""
     if LOOK2: page.click('#nav-back'); page.wait_for_selector('#xl-list', state='visible')

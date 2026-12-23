@@ -16385,5 +16385,250 @@
   "de": "Tippe auf die Menge, um sie zu ändern, oder auf das Kreuz, um es zu entfernen.",
   "fr": "Touche la quantité pour la changer, ou la croix pour l'enlever.",
   "it": "Tocca la quantità per cambiarla, o la croce per toglierlo."
+ },
+ "Know what to lift today": {
+  "nl": "Weet wat je vandaag tilt",
+  "es": "Sabrás qué levantar hoy",
+  "de": "Wissen, was heute dran ist",
+  "fr": "Sais quoi soulever aujourd'hui",
+  "it": "Sai cosa sollevare oggi"
+ },
+ "Log your sets, plan your week, see your progress. Free, no ads.": {
+  "nl": "Log je sets, plan je week, zie je vooruitgang. Gratis, zonder reclame.",
+  "es": "Anota tus series, planifica tu semana, mira tu progreso. Gratis, sin anuncios.",
+  "de": "Sätze eintragen, Woche planen, Fortschritt sehen. Kostenlos, ohne Werbung.",
+  "fr": "Note tes séries, planifie ta semaine, vois tes progrès. Gratuit, sans pub.",
+  "it": "Segna le serie, pianifica la settimana, guarda i progressi. Gratis, senza pubblicità."
+ },
+ "Two taps per set": {
+  "nl": "Twee tikken per set",
+  "es": "Dos toques por serie",
+  "de": "Zweimal tippen pro Satz",
+  "fr": "Deux touches par série",
+  "it": "Due tocchi per serie"
+ },
+ "Your last weight is filled in. The app says when to go up.": {
+  "nl": "Je laatste gewicht staat al ingevuld. De app zegt wanneer het zwaarder kan.",
+  "es": "Tu último peso ya está puesto. La app te dice cuándo subir.",
+  "de": "Dein letztes Gewicht steht schon da. Die App sagt, wann du steigern kannst.",
+  "fr": "Ton dernier poids est déjà rempli. L'appli te dit quand monter.",
+  "it": "L'ultimo peso è già inserito. L'app ti dice quando salire."
+ },
+ "Bring your own AI": {
+  "nl": "Gebruik je eigen AI",
+  "es": "Usa tu propia IA",
+  "de": "Nutz deine eigene KI",
+  "fr": "Utilise ta propre IA",
+  "it": "Usa la tua IA"
+ },
+ "Claude or ChatGPT can read your log and change your plan.": {
+  "nl": "Claude of ChatGPT kan je logboek lezen en je schema aanpassen.",
+  "es": "Claude o ChatGPT pueden leer tu registro y cambiar tu plan.",
+  "de": "Claude oder ChatGPT kann dein Protokoll lesen und deinen Plan ändern.",
+  "fr": "Claude ou ChatGPT peut lire ton journal et changer ton programme.",
+  "it": "Claude o ChatGPT può leggere il tuo diario e cambiare il tuo piano."
+ },
+ "Your plan is ready": {
+  "nl": "Je schema is klaar",
+  "es": "Tu plan está listo",
+  "de": "Dein Plan ist fertig",
+  "fr": "Ton programme est prêt",
+  "it": "Il tuo piano è pronto"
+ },
+ "Build my own": {
+  "nl": "Zelf een schema maken",
+  "es": "Crear el mío",
+  "de": "Selbst einen Plan machen",
+  "fr": "Créer le mien",
+  "it": "Creo il mio"
+ },
+ "How many days a week?": {
+  "nl": "Hoeveel dagen per week?",
+  "es": "¿Cuántos días a la semana?",
+  "de": "Wie viele Tage pro Woche?",
+  "fr": "Combien de jours par semaine ?",
+  "it": "Quanti giorni a settimana?"
+ },
+ "At home, dumbbells": {
+  "nl": "Thuis, dumbbells",
+  "es": "En casa, mancuernas",
+  "de": "Zu Hause, Kurzhanteln",
+  "fr": "À la maison, haltères",
+  "it": "A casa, manubri"
+ },
+ "How long have you trained?": {
+  "nl": "Hoelang train je al?",
+  "es": "¿Cuánto llevas entrenando?",
+  "de": "Wie lange trainierst du schon?",
+  "fr": "Depuis quand tu t'entraînes ?",
+  "it": "Da quanto ti alleni?"
+ },
+ "I am new": {
+  "nl": "Ik begin net",
+  "es": "Soy nuevo en esto",
+  "de": "Ich fange gerade an",
+  "fr": "Je débute",
+  "it": "Sono agli inizi"
+ },
+ "About a year": {
+  "nl": "Ongeveer een jaar",
+  "es": "Más o menos un año",
+  "de": "Etwa ein Jahr",
+  "fr": "Environ un an",
+  "it": "Circa un anno"
+ },
+ "Two years or more": {
+  "nl": "Twee jaar of langer",
+  "es": "Dos años o más",
+  "de": "Zwei Jahre oder länger",
+  "fr": "Deux ans ou plus",
+  "it": "Due anni o più"
+ },
+ "I come from another app": {
+  "nl": "Ik kom van een andere app",
+  "es": "Vengo de otra app",
+  "de": "Ich komme von einer anderen App",
+  "fr": "Je viens d'une autre appli",
+  "it": "Vengo da un'altra app"
+ },
+ "{0} days a week, about {1} minutes.": {
+  "nl": "{0} dagen per week, ongeveer {1} minuten.",
+  "es": "{0} días a la semana, unos {1} minutos.",
+  "de": "{0} Tage pro Woche, etwa {1} Minuten.",
+  "fr": "{0} jours par semaine, environ {1} minutes.",
+  "it": "{0} giorni a settimana, circa {1} minuti."
+ },
+ "Welcome back": {
+  "nl": "Welkom terug",
+  "es": "Hola de nuevo",
+  "de": "Willkommen zurück",
+  "fr": "Bon retour",
+  "it": "Bentornato"
+ },
+ "Make an account": {
+  "nl": "Maak een account",
+  "es": "Crea una cuenta",
+  "de": "Konto erstellen",
+  "fr": "Crée un compte",
+  "it": "Crea un account"
+ },
+ "I am new here": {
+  "nl": "Ik ben nieuw hier",
+  "es": "Soy nuevo aquí",
+  "de": "Ich bin neu hier",
+  "fr": "Je suis nouveau ici",
+  "it": "Sono nuovo qui"
+ },
+ "I have an account": {
+  "nl": "Ik heb al een account",
+  "es": "Ya tengo una cuenta",
+  "de": "Ich habe ein Konto",
+  "fr": "J'ai déjà un compte",
+  "it": "Ho già un account"
+ },
+ "No ads. No tracking.": {
+  "nl": "Geen reclame. Geen tracking.",
+  "es": "Sin anuncios. Sin rastreo.",
+  "de": "Keine Werbung. Kein Tracking.",
+  "fr": "Pas de pub. Pas de pistage.",
+  "it": "Niente pubblicità. Niente tracciamento."
+ },
+ "Your email, a scrambled password, and what you log: workouts, plan, food, weight and notes.": {
+  "nl": "Je e-mailadres, een versleuteld wachtwoord en wat je logt: trainingen, schema, eten, gewicht en notities.",
+  "es": "Tu correo, una contraseña cifrada y lo que anotas: entrenamientos, plan, comida, peso y notas.",
+  "de": "Deine E-Mail-Adresse, ein verschlüsseltes Passwort und was du einträgst: Trainings, Plan, Essen, Gewicht und Notizen.",
+  "fr": "Ton e-mail, un mot de passe chiffré et ce que tu notes : séances, programme, repas, poids et notes.",
+  "it": "La tua e-mail, una password cifrata e quello che segni: allenamenti, piano, cibo, peso e note."
+ },
+ "Who can see it": {
+  "nl": "Wie het kan zien",
+  "es": "Quién puede verlo",
+  "de": "Wer es sehen kann",
+  "fr": "Qui peut le voir",
+  "it": "Chi può vederlo"
+ },
+ "Only you, and what you connect yourself: an AI, Strava or a calendar. Feedback you send goes to the person who runs the app.": {
+  "nl": "Alleen jij, en wat je zelf koppelt: een AI, Strava of een agenda. Feedback die je stuurt gaat naar de maker van de app.",
+  "es": "Solo tú y lo que conectes tú: una IA, Strava o un calendario. Los comentarios que envías llegan a la persona que lleva la app.",
+  "de": "Nur du und was du selbst verbindest: eine KI, Strava oder ein Kalender. Feedback, das du schickst, geht an die Person, die die App betreibt.",
+  "fr": "Toi seul, et ce que tu connectes toi-même : une IA, Strava ou un agenda. Les retours que tu envoies vont à la personne qui gère l'appli.",
+  "it": "Solo tu, e ciò che colleghi tu: un'IA, Strava o un calendario. I commenti che invii arrivano a chi gestisce l'app."
+ },
+ "In full": {
+  "nl": "Alles op een rij",
+  "es": "Todo en detalle",
+  "de": "Alles im Einzelnen",
+  "fr": "En détail",
+  "it": "Nel dettaglio"
+ },
+ "Everything that is stored": {
+  "nl": "Alles wat wordt opgeslagen",
+  "es": "Todo lo que se guarda",
+  "de": "Alles, was gespeichert wird",
+  "fr": "Tout ce qui est stocké",
+  "it": "Tutto ciò che viene salvato"
+ },
+ "Where it is and who can see it": {
+  "nl": "Waar het staat en wie het kan zien",
+  "es": "Dónde está y quién puede verlo",
+  "de": "Wo es liegt und wer es sehen kann",
+  "fr": "Où c'est et qui peut le voir",
+  "it": "Dove si trova e chi può vederlo"
+ },
+ "What an AI gets": {
+  "nl": "Wat een AI krijgt",
+  "es": "Qué recibe una IA",
+  "de": "Was eine KI bekommt",
+  "fr": "Ce qu'une IA reçoit",
+  "it": "Cosa riceve un'IA"
+ },
+ "Ask “what do I train today?” or say “make Thursday lighter”. It shows up in the app at once.": {
+  "nl": "Vraag “wat train ik vandaag?” of zeg “maak donderdag lichter”. Het staat meteen in de app.",
+  "es": "Pregunta «¿qué entreno hoy?» o di «haz el jueves más ligero». Aparece en la app al momento.",
+  "de": "Frag „Was trainiere ich heute?“ oder sag „Mach den Donnerstag leichter“. Es steht sofort in der App.",
+  "fr": "Demande « je travaille quoi aujourd'hui ? » ou dis « allège jeudi ». Ça s'affiche aussitôt dans l'appli.",
+  "it": "Chiedi «cosa alleno oggi?» o di' «alleggerisci giovedì». Compare subito nell'app."
+ },
+ "Copy this address": {
+  "nl": "Kopieer dit adres",
+  "es": "Copia esta dirección",
+  "de": "Kopiere diese Adresse",
+  "fr": "Copie cette adresse",
+  "it": "Copia questo indirizzo"
+ },
+ "Open the settings of Claude or ChatGPT and add a connector": {
+  "nl": "Open de instellingen van Claude of ChatGPT en voeg een connector toe",
+  "es": "Abre los ajustes de Claude o ChatGPT y añade un conector",
+  "de": "Öffne die Einstellungen von Claude oder ChatGPT und füge einen Connector hinzu",
+  "fr": "Ouvre les réglages de Claude ou ChatGPT et ajoute un connecteur",
+  "it": "Apri le impostazioni di Claude o ChatGPT e aggiungi un connettore"
+ },
+ "Paste it and sign in": {
+  "nl": "Plak het en log in",
+  "es": "Pégala e inicia sesión",
+  "de": "Füge sie ein und melde dich an",
+  "fr": "Colle-la et connecte-toi",
+  "it": "Incollalo e accedi"
+ },
+ "Copy the address": {
+  "nl": "Adres kopiëren",
+  "es": "Copiar la dirección",
+  "de": "Adresse kopieren",
+  "fr": "Copier l'adresse",
+  "it": "Copia l'indirizzo"
+ },
+ "Could not copy. The address is marked below: copy it yourself.": {
+  "nl": "Kopiëren lukte niet. Het adres is hieronder geselecteerd: kopieer het zelf.",
+  "es": "No se pudo copiar. La dirección está seleccionada abajo: cópiala tú.",
+  "de": "Kopieren ging nicht. Die Adresse ist unten markiert: kopiere sie selbst.",
+  "fr": "Copie impossible. L'adresse est sélectionnée ci-dessous : copie-la toi-même.",
+  "it": "Copia non riuscita. L'indirizzo è selezionato qui sotto: copialo tu."
+ },
+ "Home page": {
+  "nl": "Startpagina",
+  "es": "Página de inicio",
+  "de": "Startseite",
+  "fr": "Page d'accueil",
+  "it": "Pagina iniziale"
  }
 }

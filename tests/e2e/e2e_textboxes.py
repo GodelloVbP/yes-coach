@@ -26,7 +26,7 @@ with browse() as pw:
     # the start screen asks with taps only: notes about your body moved to Settings, where they are used
     be = Backend(); seed_doc(be, 'yc', {'app': 'yes-coach', 'schema': 1})
     def wizard(page):
-        page.wait_for_selector('#wz-go', state='visible', timeout=8000)
+        page.wait_for_selector('#wiz .wz-opt', state='visible', timeout=8000)
         check('start screen: nothing to type', page.locator('#wiz textarea, #wiz input:not([type=file])').count() == 0)
     session_ok(pw, be, wizard, 'start screen', width=390)
     no_outside_requests()

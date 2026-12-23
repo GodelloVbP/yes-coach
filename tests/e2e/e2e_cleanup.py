@@ -49,10 +49,12 @@ with browse() as pw:
     be = Backend()
     def s2(page):
         for i in range(3):
-            until(lambda: page.is_visible('#wz-go')); page.click('#wz-go'); page.wait_for_timeout(150)
+            wz_next(page); page.wait_for_timeout(150)
+            if i == 0: check('questions, German: Go back is the way back, not the body part', page.locator('#wiz button', has_text='Zurück').count() == 1 and 'Rücken' not in page.inner_text('#wiz'), page.inner_text('#wiz'))
         until(lambda: page.is_visible('#wz-start'))
         t = page.inner_text('#wiz')
-        check('preview, German: first workout and training days', 'Erstes Training:' in t and 'Trainingstage:' in t, t[:300])
+        if LOOK2: check('preview, German: a weekday on every bar, and when it starts', page.locator('#wiz .wz-slab .sl-d').count() == 3 and 'Erstes Training' in t and 'Heute' in page.text_content('#wiz'), t[:300])
+        else: check('preview, German: first workout and training days', 'Erstes Training:' in t and 'Trainingstage:' in t, t[:300])
         check('preview, German: no missed workouts line (moved out of the preview)', 'Verpasste Trainings' not in t)
     session_ok(pw, be, s2, 'preview', width=390, lang='de')
 

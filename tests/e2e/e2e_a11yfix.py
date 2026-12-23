@@ -54,8 +54,12 @@ with browse() as pw:
     session_ok(pw, be, chart, 'chart', width=390)
 
     def home(page):
-        page.click('#mark'); page.wait_for_selector('.hm-shots', state='visible', timeout=5000)
+        page.click('#mark'); page.wait_for_selector('#h-home', state='visible', timeout=5000)
         page.evaluate("document.documentElement.dataset.theme = 'light'")
+        if LOOK2:
+            for sel in ('#h-home', '.hm-tag'): check('A-04: %s meets 4.5:1 on the blue' % sel, page.evaluate(CR, [page.evaluate("(s) => getComputedStyle(document.querySelector(s)).color", sel), page.evaluate("getComputedStyle(document.querySelector('.hm-hero')).backgroundColor")]) >= 4.5)
+            check('A-07: Home keeps its own h1 only', page.evaluate("[...document.querySelectorAll('h1')].filter((e) => e.checkVisibility()).map((e) => e.id)") == ['h-home'])
+            return
         check('A-04: the screenshots do not scroll sideways, so there is nothing to reach by keyboard', page.evaluate("(() => { const e = document.querySelector('.hm-shots'); return e.scrollWidth <= e.clientWidth + 1; })()"))
         col = page.evaluate("getComputedStyle(document.querySelector('.hm-h span:last-child')).color")
         check('A-04: the orange hero line meets 3:1 in light mode', page.evaluate(CR, [col, '#ffffff']) >= 3, col)
@@ -113,7 +117,7 @@ with browse() as pw:
         be = Backend(); seed(be, plan=False, sessions=False, intro=False)
         def first(page):
             page.wait_for_selector('#wiz .wz-opt', timeout=8000)
-            page.click('#wz-go'); page.wait_for_timeout(250)
+            wz_next(page); page.wait_for_timeout(250)
             q2 = page.inner_text('#wiz')
             for tab in ('plan', 'food'):
                 page.click('#tab-' + tab); page.wait_for_timeout(300); page.click('#tab-train'); page.wait_for_selector('#wiz .wz-opt'); page.wait_for_timeout(250)

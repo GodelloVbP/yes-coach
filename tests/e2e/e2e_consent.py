@@ -37,7 +37,11 @@ with browse() as pw:
         sign_in(pg); pg.wait_for_selector('#ask:not([hidden])')
         check('client name is text, not html', pg.inner_text('#client') == '<b>Claude</b>' and pg.locator('#client b').count() == 0)
         check('who', EMAILS[ALICE] in pg.inner_text('#me') and 'claude.ai' in pg.inner_text('#client-uri'), pg.inner_text('#me'))
-        check('limits stated', 'can not' in pg.inner_text('#ask').lower() and 'edit a logged set' in pg.inner_text('#ask'))
+        check('the title names the AI by where you go back to', pg.inner_text('#h').lower() == 'let claude into your log?', pg.inner_text('#h'))
+        check('what it may do in three lines', [x[:4] for x in pg.locator('.may li').all_inner_texts()] == ['Read', 'Chan', 'Neve'], pg.locator('.may li').all_inner_texts())
+        check('everything it may do and may not do is one tap away', pg.locator('#ask summary').count() == 2 and pg.locator('#ask details[open]').count() == 0)
+        for i in range(2): pg.locator('#ask summary').nth(i).click()
+        check('limits stated', 'can not' in pg.inner_text('#ask').lower() and 'edit a logged set' in pg.inner_text('#ask') and 'remove sets' in pg.inner_text('#ask'))
         check('known destination: claude.ai is shown without a warning', 'claude.ai' in pg.inner_text('#dest') and 'not Claude' not in pg.inner_text('#dest') and pg.inner_text('#ok').lower() == 'allow', pg.inner_text('#dest'))
         with pg.expect_navigation(url='https://claude.ai/cb?code=1'): pg.click('#ok')
         check('consent posted', any(m == 'POST' and p.endswith('/consent') for m, p, _ in log['supa']))
@@ -69,11 +73,12 @@ with browse() as pw:
             where.dest = dest; pg.goto('about:blank'); pg.goto(BASE.replace('/index.html', AT)); pg.wait_for_selector('#ask:not([hidden])')
             return pg.inner_text('#dest'), pg.inner_text('#ok').lower(), pg.get_attribute('#dest', 'class') or ''
         text, button, cls = seen('https://evil.example/cb')
+        check('unknown destination: the title does not repeat the name the app gives itself', pg.inner_text('#h').lower() == 'let this app into your log?', pg.inner_text('#h'))
         check('unknown destination warns', 'evil.example' in text and 'not Claude' in text and button == 'allow anyway' and 'warn' in cls, (text, button, cls))
         for dest, known in (('https://chatgpt.com/connector_platform_oauth_redirect', True), ('https://chatgpt.com/connector/oauth/abc_123-XY', True),
                             ('https://chatgpt.com/somewhere/else', False), ('https://chatgpt.com/connector/oauth/a/b', False), ('https://chatgpt.com.evil.example/connector/oauth/x', False)):
             text, button, _ = seen(dest)
-            check('ChatGPT callback %s known=%s' % (dest, known), ('not Claude' in text and button == 'allow anyway') != known, (text, button))
+            check('ChatGPT callback %s known=%s' % (dest, known), ('not Claude' in text and button == 'allow anyway') != known and ('chatgpt' in pg.inner_text('#h').lower()) == known, (text, button, pg.inner_text('#h')))
     where = Asks(); visitor(pw, destinations, 'destinations', at=AT, auth=where)
 
     # 8 the page can not be framed (click-jacking): inside a frame it stays hidden

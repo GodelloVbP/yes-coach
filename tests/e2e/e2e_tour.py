@@ -24,7 +24,7 @@ with browse() as pw:
     # ---- a new account: after the setup questions it starts by itself, walks the five tabs and does not come back
     be = Backend()
     def new_account(page):
-        for _ in range(3): page.click('#wz-go'); page.wait_for_timeout(150)
+        for _ in range(3): wz_next(page); page.wait_for_timeout(150)
         page.wait_for_selector('#wz-start'); check('not during the setup questions', not is_open(page))
         page.click('#wz-start'); page.wait_for_selector('#btn-start')
         check('new account: it starts by itself on Train', until(lambda: is_open(page)))
@@ -50,7 +50,7 @@ with browse() as pw:
     SLOW = """(() => { const f = window.fetch; window.fetch = async (...a) => { const r = await f(...a);
       if (String(a[0] && a[0].url || a[0]).includes('/rpc/yc_update')) await new Promise((ok) => setTimeout(ok, 1500)); return r; }; })();"""
     def slow(page):
-        for _ in range(3): page.click('#wz-go'); page.wait_for_timeout(150)
+        for _ in range(3): wz_next(page); page.wait_for_timeout(150)
         page.click('#wz-start')
         check('slow line: the plan is saved first, then it starts', until(lambda: is_open(page) or 'Plan saved' in page.inner_text('#toast'), 20) and not is_open(page))
         check('slow line: and it does start', until(lambda: is_open(page)))

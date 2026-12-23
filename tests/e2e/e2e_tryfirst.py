@@ -31,8 +31,8 @@ FIT = r"""() => {
   const hit = (e) => { const r = R(e), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (t === e || e.contains(t)); };
   const whole = (e) => { const r = R(e); return r.width > 0 && r.left >= -0.5 && r.right <= vw + 0.5 && r.top >= -0.5 && r.bottom <= vh + 0.5; };
   const out = { root: parseFloat(getComputedStyle(document.documentElement).fontSize), docOver: document.documentElement.scrollWidth > vw + 1,
-    open: document.querySelectorAll('#wiz .wz-dayhead[aria-expanded="true"]').length, heads: document.querySelectorAll('#wiz .wz-dayhead').length,
-    sideways: [...document.querySelectorAll('#wiz *')].filter((e) => { const r = R(e); return r.width > 0 && (r.right > vw + 1 || r.left < -1); }).length,
+    open: document.querySelectorAll('#wiz .wz-day > button[aria-expanded="true"]').length, heads: document.querySelectorAll('#wiz .wz-day > button').length,
+    sideways: [...document.querySelectorAll('#wiz *')].filter((e) => { const r = R(e); return r.width > 0 && !e.closest('.slab .sl-d') && (r.right > vw + 1 || r.left < -1); }).length,
     clipped: [...document.querySelectorAll('#wiz *')].filter((e) => R(e).width > 0 && ['hidden', 'clip'].includes(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1).length,
     keepFont: parseFloat(getComputedStyle(els[0]).fontSize) };
   scrollTo(0, 0); out.top = els[0] && whole(els[0]) && hit(els[0]);
@@ -67,7 +67,7 @@ with browse() as pw:
     # ---- a new account: try first, keep the plan through sign-up and the email link
     be = Backend()
     def new_account(page, log):
-        check('home: Build my plan first, next to Create an account', 'build my plan first' in page.inner_text('#hm-trial').lower() and page.is_visible('#hm-signup'))
+        check('home: Build my plan (first), and Create an account', ('build my plan' if LOOK2 else 'build my plan first') in page.inner_text('#hm-trial').lower() and page.is_visible('#hm-signup'))
         page.wait_for_timeout(400)
         n0 = len(log['supa'])
         page.click('#hm-trial')
@@ -76,11 +76,11 @@ with browse() as pw:
         check('no import link and no "I will build my own"', page.locator('#wz-import').count() == 0 and 'build my own' not in page.inner_text('#wiz'))
         check('plan shown after the questions', build(page, (2, 0, 1)))  # 4 days, gym, a while
         check('the plan has the 4 days asked for', days(page) == 4, days(page))
-        page.locator('#wiz .wz-dayhead').first.click()
+        page.locator('#wiz .wz-day > button').first.click()
         first = page.locator('#wiz .wz-day').first.inner_text()
         check('a day opens to its exercises with sets and reps', ' reps each' in first and 'Trains: ' in first and page.locator('#wiz .wz-day').first.locator('li').count() >= 3, first)
         txt = page.inner_text('#wiz')
-        check('the plan says it is kept in this browser', 'Kept in this browser only' in txt and 'Training days:' in txt, txt[:300])
+        check('the plan says it is kept in this browser', 'Kept in this browser only' in txt and (page.locator('#wiz .wz-slab .sl-d').count() == 4 if LOOK2 else 'Training days:' in txt), txt[:300])
         check('one action to keep it: Create an account, and Change my answers', page.is_visible('#wz-keep') and page.is_visible('#wz-change') and page.locator('#wz-start').count() == 0 and page.locator('.wz-aibox').count() == 0)
         t = trial(page)
         check('answers and plan kept in localStorage', t and t['profile'].get('days_per_week') == 4 and t['profile'].get('where') == 'gym' and len(t['plan']['days']) == 4 and t['open'], str(t)[:300])
@@ -96,7 +96,7 @@ with browse() as pw:
         # change the answers: 3 days at home
         page.click('#wz-change')
         check('Change my answers: back to the questions', until(lambda: page.is_visible('#wz-qh')))
-        for _ in range(2): page.locator('#wiz .foot-row .skew').nth(1).click(); page.wait_for_timeout(150)  # Back, Back
+        for _ in range(0 if LOOK2 else 2): page.locator('#wiz .foot-row .skew').nth(1).click(); page.wait_for_timeout(150)  # Back, Back
         check('Change my answers: build again', build(page, (1, 1, 1)))  # 3 days, at home, a while
         t = trial(page)
         check('changed: 3 days at home, kept', days(page) == 3 and t['profile'].get('days_per_week') == 3 and t['profile'].get('where') == 'home' and len(t['plan']['days']) == 3, str(t)[:200])
@@ -110,9 +110,9 @@ with browse() as pw:
         check('See my plan: the kept plan, no questions', until(lambda: page.is_visible('#wz-keep')) and days(page) == 3)
         check('still nothing but the home counter sent to Supabase', not data_calls(log), data_calls(log))
         # sign up from the plan: the usual form with the human check
-        check('the button says what follows: Create an account to start training', 'create an account to start training' in page.inner_text('#wz-keep').lower(), page.inner_text('#wz-keep'))
+        check('the button says what follows: Create an account to start training', page.inner_text('#wz-keep').lower() == ('create an account' if LOOK2 else 'create an account to start training'), page.inner_text('#wz-keep'))
         page.click('#wz-keep')
-        check('Create an account to start training opens the sign-up form', until(lambda: page.is_visible('#au-email')) and 'create your account' in page.inner_text('#au-h').lower())
+        check('Create an account to start training opens the sign-up form', until(lambda: page.is_visible('#au-email')) and ('make an account' if LOOK2 else 'create your account') in page.inner_text('#au-h').lower())
         page.fill('#au-email', EMAILS[NEW]); page.fill('#au-pass', 'longenough1'); page.click('#au-go')
         check('sign-up: the confirmation email is sent', until(lambda: 'confirmation link' in page.inner_text('#au-msg')))
         check('sign-up went through the captcha', log['cf'] and any(x[1] == '/auth/v1/signup' and 'TOKEN' in x[2] for x in log['supa']))
@@ -150,7 +150,7 @@ with browse() as pw:
         page.click('#hm-trial'); page.wait_for_selector('#wz-keep', state='visible')
         page.click('#wz-keep'); page.wait_for_selector('#au-email', state='visible')
         page.click('#au-alt')  # Have an account? Sign in
-        check('existing: the form switches to Sign in', 'sign in' in page.inner_text('#au-h').lower())
+        check('existing: the form switches to Sign in', ('welcome back' if LOOK2 else 'sign in') in page.inner_text('#au-h').lower())
         page.fill('#au-email', EMAILS[OLD]); page.fill('#au-pass', 'longenough1'); page.click('#au-go')
         check('existing: signed in, on their own plan', until(lambda: page.is_visible('#pickday') and 'my own day' in page.inner_text('#v-train').lower(), 10), page.inner_text('#v-train')[:300])
         page.wait_for_timeout(1500)

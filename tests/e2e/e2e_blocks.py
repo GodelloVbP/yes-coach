@@ -15,8 +15,7 @@ def alternate(page, name, need=2):
     return t
 
 def new_look(page):
-    until(lambda: page.is_visible('#wz-go'))
-    for _ in range(3): page.click('#wz-go'); page.wait_for_timeout(150)
+    for _ in range(3): wz_next(page); page.wait_for_timeout(150)
     until(lambda: page.is_visible('#wz-start')); page.click('#wz-start'); until(lambda: page.is_visible('#btn-start')); page.wait_for_timeout(300)
     solid = "() => [...document.querySelectorAll('.view:not([hidden]) .blk')].filter((b) => b.getClientRects().length && getComputedStyle(b).backgroundColor !== 'rgba(0, 0, 0, 0)').map((b) => [b.id, getComputedStyle(b).backgroundColor])"
     t = page.evaluate(solid); check('Train: one coloured block, today', [x[0] for x in t] == ['today-card'], t)
@@ -28,8 +27,7 @@ def new_look(page):
 
 be = Backend()
 def run(page):
-    until(lambda: page.is_visible('#wz-go'))
-    for _ in range(3): page.click('#wz-go'); page.wait_for_timeout(150)
+    for _ in range(3): wz_next(page); page.wait_for_timeout(150)
     until(lambda: page.is_visible('#wz-start')); page.click('#wz-start'); until(lambda: page.is_visible('#btn-start'))
     t = alternate(page, 'Train')
     check('Train: today, the week and the month are three blocks', [x['id'] for x in t] == ['today-card', 'week', 'ahead'], t)

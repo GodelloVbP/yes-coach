@@ -104,8 +104,10 @@ with browse() as pw:
     be.docs.append({'path': 'yc', 'data': {'intro_seen': True, 'app': 'yes-coach'}})
     def home_a(page):
         page.wait_for_selector('#v-home', state='visible')
+        if LOOK2:
+            for i in range(page.locator('.hm-fold').count()): page.locator('.hm-fold > summary').nth(i).click()
         txt = page.inner_text('#v-home')
-        for want in ('Feedback', 'Send bugs and feature requests', 'Free and private', '100% free. Forever.', 'No ads.', 'No tracking.', 'export it any time', 'What makes it different', 'Your next weight, worked out', 'Your own AI coach'):
+        for want in ('Feedback', 'Send bugs and feature requests', '100% free. Forever.', 'No ads.', 'No tracking.', 'export it any time', 'Your next weight, worked out', 'Bring your own AI') if LOOK2 else ('Feedback', 'Send bugs and feature requests', 'Free and private', '100% free. Forever.', 'No ads.', 'No tracking.', 'export it any time', 'What makes it different', 'Your next weight, worked out', 'Your own AI coach'):
             check('home says: ' + want, want.lower() in txt.lower(), txt[:200])
         check('home no longer promises 24 hours', '24 hours' not in txt and 'Made with you' not in txt)
         check('bullets are ticks', page.locator('.hm-checks li').count() == 5)

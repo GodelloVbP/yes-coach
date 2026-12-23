@@ -1906,6 +1906,138 @@ html.big-text .pickb .seg { grid-auto-flow: row; }
 .look2 #lang-list .lang-opt[aria-checked="true"]::after { font-size: 1.5rem; }
 .look2 #lang-list .lang-name { font-family: var(--f-head); font-size: 1.5rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
 
+/* the front page */
+.look2 #v-home { overflow-x: clip; }
+.hm.hm2 { gap: 0; padding-bottom: 3rem; overflow: visible; }
+.hm2 > .hm-bar, .hm2 > .hm-hero { background: #26358f; color: #ffffff; box-shadow: 0 0 0 100vmax #26358f; clip-path: inset(0 -100vmax); }
+body.signed-out .hm2 > .hm-bar { margin-inline: 0; padding-inline: 0; border-bottom: 0; background: #26358f; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.hm2 .hm-logo { color: #ffffff; }
+.hm2 .hm-logo svg [fill="var(--logo-bar)"] { fill: #ffffff; }
+.hm2 .hm-binst { display: none; }
+.hm-in { min-height: 44px; padding: 0 0.25rem; border: 0; background: none; color: #ffffff; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.hm-in:focus-visible, .hm2 .hm-hero :focus-visible, .hm2 .hm-barcta:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+@container hm (max-width: 29.99rem) { .hm-bar.stuck .hm-in { display: none; } } /* on a phone the bar has room for the logo and one button */
+.hm2 .hm-hero { min-height: 0; grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 0.75rem 2.25rem; }
+.hm2 .hm-hero::before { content: none; }
+.hm2 .hm-copy { align-items: stretch; gap: 0; text-align: left; }
+.hm2 .hm-h { display: block; margin: 0.625rem 0 0.875rem; color: #ffffff; font-size: clamp(3.25rem, 19cqi, 5.5rem); font-style: italic; line-height: 0.88; letter-spacing: 0; text-wrap: balance; overflow-wrap: break-word; hyphens: manual; }
+.hm2 .hm-tag { color: #ffffff; font-size: 1.1875rem; line-height: 1.45; text-wrap: pretty; }
+.hm2 .hm-ctas { display: block; margin-top: 1.5rem; }
+.hm2 .hm-ctas .foot-row { margin: 0; padding-inline: 6px; justify-content: flex-start; }
+.hm2 .hm-ctas .skew.big { --sh: rgba(0, 0, 0, 0.33); width: 100%; min-height: 62px; font-size: 1.625rem; }
+.hm2 .hm-users { margin: 1rem 0 0; color: #ffffff; font-weight: 600; }
+.hm-stack { margin: 2.25rem -3rem 0.5rem 1.625rem; transform: rotate(-4deg); }
+.hm-stack .slab { min-height: 64px; }
+.hm-stack .slab + .slab { margin-top: 5px; }
+.hm-stack .sl-n { white-space: nowrap; }
+.hm-does { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 3rem; }
+.hm2 .hm-do .sec { margin-top: 2rem; border: 0; padding: 0; font-size: 2rem; }
+.hm2 .hm-do p { margin: 0; font-size: 1.0625rem; }
+.hm-line { margin-top: 0.875rem; }
+.hm-line svg { display: block; width: 100%; overflow: visible; }
+.hm-line path { stroke: var(--line); stroke-width: 1.5; }
+.hm-line polyline { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.hm-line circle { fill: var(--ink); }
+.hm-line .now { fill: var(--pop); stroke: var(--bg); stroke-width: 3; }
+.hm-line text { fill: var(--ink); font-family: var(--f-head); font-size: 26px; font-weight: 800; }
+.hm2 .hm-do .acts { margin-top: 1.5rem; }
+.hm2 .hm-do .acts .skew.big { min-height: 56px; }
+.hm2 .gorows { margin-top: 2rem; border-top: 1px solid var(--line); }
+.hm2 a.gorow { text-decoration: none; }
+.hm-fold > summary { list-style: none; cursor: pointer; }
+.hm-fold > summary::-webkit-details-marker { display: none; }
+.hm-fold > summary h2 { flex: 1; margin: 0; padding: 0; border: 0; font: inherit; letter-spacing: 0; text-transform: none; }
+.hm-fold > summary h2, .hm2 .gorow .gr-t b { font-weight: 600; }
+.hm-fold > summary::after { content: ''; flex: none; width: 0.625rem; height: 0.625rem; margin-right: 0.375rem; border: solid var(--ink-soft); border-width: 0 2px 2px 0; transform: translateY(-25%) rotate(45deg); transition: transform 0.2s; }
+.hm-fold[open] > summary::after { transform: translateY(25%) rotate(225deg); }
+.hm-what { padding-bottom: 0.75rem; }
+.hm-what h3 { margin: 0.875rem 0 0.25rem; font-size: 1.25rem; text-transform: uppercase; }
+.hm2 .hm-what p { margin: 0 0 0.5rem; font-size: 1rem; max-width: 40rem; }
+.hm2 .hm-fold > p { font-size: 1rem; }
+.hm-fold > p { margin: 0.75rem 0; max-width: 40rem; }
+.hm-fold > .hm-checks { margin: 0.5rem 0 1rem; }
+.hm-fold > .hm-checks li { font-size: 1rem; }
+.hm-fold > .hm-cmpintro { font-size: 1rem; }
+.hm-fold > .hm-cmpnote { margin-bottom: 1.25rem; }
+.hm2 .hm-cmp { background: var(--tint); border-radius: 0; }
+.hm2 .hm-cmp thead th, .hm2 .hm-cmp tbody th[scope="row"], .hm2 .hm-cmp .cm-not th[colspan] { background: var(--tint); }
+.hm-fold > .hm-faq { margin-left: 1rem; border-top: 0; }
+.hm-fold > .hm-faq details:last-child { border-bottom: 0; }
+.hm2 .hm-faq summary { min-height: 52px; font-size: 1rem; }
+.hm2 #hm-chip .gr-v { display: inline-flex; align-items: center; gap: 0.5rem; }
+.hm-langs { padding: 0.5rem 0 1rem; }
+.hm-langs .lang-list { grid-template-columns: 1fr 1fr; }
+.hm-langs .lang-opt { border-radius: 0; }
+.hm2 .hm-panel { margin: 0.75rem 0; }
+.hm-mine { display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem; }
+.hm-mine .hm-fb { margin: 0; }
+.hm-mine .foot-row { justify-content: flex-start; padding-inline: 6px; }
+.hm-mine h2 { margin: 0; padding: 0; border: 0; font-size: 1.5rem; }
+.hm-mine .hm-p { margin: 0.25rem 0 0.5rem; font-size: 1rem; }
+@container hm (min-width: 48rem) {
+  .hm2 .hm-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; padding-block: 2.5rem 4rem; }
+  .hm2 .hm-h { font-size: clamp(4rem, 8.6cqi, 6.25rem); }
+  .hm2 .hm-ctas .skew.big { width: auto; min-width: 18rem; }
+  .hm-stack { margin: 0 -1rem 0 0; }
+  .hm-stack .slab { min-height: 80px; }
+  .hm-stack .sl-n { font-size: 2.75rem; }
+  .hm-does { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .hm2 .gorows, .hm-mine { max-width: 48rem; }
+}
+
+/* sign in */
+.look2 .auth { gap: 0; padding-block: 1.375rem 3rem; }
+.look2 .auth .brand { align-self: flex-start; }
+.look2 .auth .brand svg { display: block; width: 9rem; height: auto; }
+.look2 .auth > .note:first-of-type { display: none; }
+.look2 .auth h2, .look2 #intro .wz-qh { margin: 1.75rem 0 0.375rem; padding: 0; border: 0; font-family: var(--f-head); font-size: clamp(3rem, 15.5vw, 3.75rem); font-weight: 800; font-style: italic; line-height: 0.9; letter-spacing: 0; text-transform: uppercase; text-wrap: balance; overflow-wrap: break-word; }
+.look2 .au-form { flex-flow: row wrap; gap: 0 1.375rem; }
+.look2 .au-form > * { flex: 0 0 100%; min-width: 0; }
+.look2 .au-form .ed-f { margin-top: 1rem; gap: 0.375rem; }
+.look2 .au-form input { min-height: 54px; padding: 0 0.875rem; background: var(--tint); border: 0; border-bottom: 3px solid var(--ink); font-size: 1.125rem; font-weight: 500; }
+.look2 .au-form input:focus { box-shadow: none; }
+.look2 .au-form input:focus-visible { outline: 3px solid var(--pop); outline-offset: 0; }
+.look2 .au-form .au-show { margin-top: 0; }
+.look2 #au-cap { margin-top: 1rem; }
+.look2 #au-go { flex-basis: calc(100% - 16px); width: auto; min-height: 62px; margin: 0.75rem 8px 0; font-size: 1.625rem; }
+.look2 #au-msg { margin: 0.75rem 0 0; }
+.look2 .au-form .foot-row { display: contents; }
+.look2 .auth .textbtn { margin-inline: 0; padding-inline: 0; }
+
+/* the three questions */
+.look2 .intro { padding-block: 1.125rem 3rem; gap: 0.75rem; }
+.look2 #h-intro:not(.vh) { margin: 0; padding: 0; border: 0; font-size: clamp(2.75rem, 14vw, 3.5rem); font-style: italic; font-weight: 800; line-height: 0.92; letter-spacing: 0; text-wrap: balance; }
+.look2 .asks #wiz { gap: 0; }
+.look2 .asks .wz-dots { min-height: 0; margin: 0.25rem 6px 0; gap: 0.375rem; }
+.look2 .asks .wz-dots span { flex: 1; width: auto; height: 6px; transform: skewX(-20deg); }
+.look2 #intro .wz-qh { margin: 1.375rem 0 0; }
+.look2 .asks .qs { margin-bottom: 1rem; }
+.look2 .wz-opt.q-b { display: flex; justify-content: center; align-items: flex-start; min-height: 66px; padding: 0.375rem 1.25rem; border: 0; border-radius: 0; background: var(--tint); font-size: 1.625rem; }
+.look2 .wz-opt.q-b b { font: inherit; }
+.look2 .wz-opt.q-b[aria-checked="true"] { background: var(--ink); color: var(--bg); }
+.look2 .qs.n { grid-template-columns: repeat(5, minmax(0, 1fr)); padding-inline: 8px; }
+.look2 .qs.n .q-b { min-width: 0; min-height: 86px; padding: 0; align-items: center; font-size: 2.375rem; transform: skewX(-10deg); }
+.look2 .qs.n .q-b b { transform: skewX(10deg); }
+.wz-links { display: flex; flex-wrap: wrap; gap: 0 1.375rem; margin-top: 0.625rem; }
+
+/* the first plan */
+.look2 .wz-day, .look2 .wz-day[data-k] { padding: 0; border: 0; background: none; }
+.look2 #wiz .ed-items { gap: 4px; border: 0; }
+.look2 #wz-home, .wz-links .textbtn { align-self: flex-start; margin: 0; padding-inline: 0; }
+.look2 .wz-more > summary { justify-content: space-between; min-height: 56px; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 1rem; font-weight: 600; }
+.look2 .wz-more > summary::before { content: none; }
+.look2 .wz-more > summary::after { content: ''; flex: none; width: 0.625rem; height: 0.625rem; margin-right: 0.375rem; border: solid var(--ink-soft); border-width: 0 2px 2px 0; transform: translateY(-25%) rotate(45deg); transition: transform 0.2s; }
+.look2 .wz-more[open] > summary::after { transform: translateY(25%) rotate(225deg); }
+.look2 .wz-more { margin-block: 0.25rem; }
+.look2 #intro .skew.back { background: none; border-color: var(--ctl); color: var(--ink); }
+.wz-slab .p-caret { flex: none; width: 0.625rem; height: 0.625rem; margin-right: 0.25rem; border: solid #ffffff; border-width: 0 2px 2px 0; transform: translateY(-25%) rotate(45deg); transition: transform 0.2s; }
+.wz-slab[aria-expanded="true"] .p-caret { transform: translateY(25%) rotate(225deg); }
+.look2 .wz-day .wz-items { margin: 0; padding: 0.75rem 0 1rem 0.875rem; list-style: none; }
+.look2 .wz-first { margin-top: 0.75rem; }
+.wz-how2 p { margin: 0 0 0.625rem; }
+.look2 .wz-sticky { border-top: 0; gap: 0.625rem 0.75rem; padding: 0.625rem 6px; }
+.look2 .wz-sticky .skew.big { flex: 1 1 auto; min-height: 60px; }
+
 /* import, export, connect */
 .qs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 1.125rem; }
 .q-b { min-height: 62px; padding: 0.375rem 1.25rem; border: 0; background: var(--tint); color: var(--ink); font-family: var(--f-head); font-size: 1.5rem; font-weight: 700; line-height: 1.05; text-align: left; text-transform: uppercase; cursor: pointer; transition: background-color 0.15s; }
@@ -2437,7 +2569,6 @@ html.big-text.look2 .more-list .p-caret { grid-area: 1 / 4; }
           <div class="hm-float hm-f1"><span class="hm-fl">Last time</span><span class="hm-fp">72.5 kg × 8</span><span class="hm-fl">Suggested today</span><b>75 kg × 8</b></div>
           <div class="hm-float hm-f2"><span class="hm-fl">New best</span><b>72.5 kg × 8</b></div>
         </div>
-        <script>(function(){var t=document.documentElement.dataset.theme,d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.querySelectorAll('.hm-stage img[data-shot]').forEach(function(i){i.src='shots/'+i.dataset.shot+(d?'-dark':'')+'.webp'})})()</script>
       </div>
       <h2 class="sr-only">What it does</h2>
       <ul class="hm-shots" aria-label="Screenshots">
@@ -3758,8 +3889,17 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const chip = $('#hm-chip');
     const nm = h('span', 'lang-name', cur.name);
     nm.setAttribute('translate', 'no');
-    chip.replaceChildren(I.flag(cur.code), nm, h('i', 'hm-caret'));
-    chip.lang = cur.code;
+    if (L2) {
+      nm.lang = cur.code;
+      const t = h('span', 'gr-t'), v = h('span', 'gr-v');
+      t.append(h('b', '', 'Languages'));
+      v.append(I.flag(cur.code), nm);
+      chip.replaceChildren(t, v, icon('next'));
+      chip.removeAttribute('title');
+    } else {
+      chip.replaceChildren(I.flag(cur.code), nm, h('i', 'hm-caret'));
+      chip.lang = cur.code;
+    }
     chip.hidden = false;
     $('#hm-lang').replaceChildren(...langButtons());
   };
@@ -3770,7 +3910,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (open) { const on = $('#hm-lang [aria-checked="true"]'); if (on) on.focus(); }
   };
   $('#hm-chip').addEventListener('click', () => popLang($('#hm-lang-wrap').hidden));
-  document.addEventListener('click', (e) => { if (!$('#hm-lang-wrap').hidden && !e.target.closest('.hm-bar')) popLang(false); });
+  document.addEventListener('click', (e) => { if (!$('#hm-lang-wrap').hidden && !e.target.closest('.hm-bar, #hm-chip, #hm-lang-wrap')) popLang(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#hm-lang-wrap').hidden) { popLang(false); $('#hm-chip').focus(); } });
   const paintLang = () => {
     const I = window.YC_I18N;
@@ -4473,9 +4613,81 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   }));
   $('#hm-ticket').addEventListener('click', () => { setView('feedback'); window.scrollTo({ top: 0 }); });
 
+  // the new look's front page: a blue block with one button, two things it does, and the rest behind rows. It is made from the parts of the
+  // page as it is written, so every button keeps its id and what it does; the old look shows the page as it is written.
+  const HM_LIFT = [60, 62.5, 62.5, 65, 67.5, 67.5, 70, 72.5];
+  const newHome = () => {
+    const sec = $('#v-home .hm');
+    const one = (q) => sec.querySelector(q);
+    sec.classList.add('hm2');
+    sec.querySelectorAll('.rv').forEach((e) => e.classList.remove('rv'));
+    // the bar: the logo and Sign in
+    const login = $('#hm-login');
+    login.className = 'hm-in';
+    one('.hm-barend').append(login);
+    // the blue block
+    $('#h-home').textContent = 'Know what to lift today';
+    const tag = one('.hm-tag');
+    tag.textContent = 'Log your sets, plan your week, see your progress. Free, no ads.';
+    const ctas = one('.hm-copy .hm-ctas');
+    const signup = $('#hm-signup');
+    signup.closest('.foot-row').remove();
+    one('.hm-copy').replaceChildren($('#h-home'), tag, ctas, $('#hm-users'));
+    const stack = h('div', 'hm-stack');
+    stack.setAttribute('aria-hidden', 'true');
+    [['Upper B', 0, 0], ['Lower B', 1, 1], ['Upper A', 3, 3], ['Lower A', 4, 2]].forEach(([name, d, c]) => {
+      const b = slab({ name, date: addDays(mondayOf(today()), d), tag: 'div' });
+      b.classList.remove('long');
+      b.style.setProperty('--c', TPL_COLORS[c]);
+      stack.append(b);
+    });
+    one('.hm-hero').replaceChildren(one('.hm-copy'), stack);
+    // two things it does
+    const feat = (title, text, pic) => { const d = h('div', 'hm-do'); d.append(h('h2', 'sec', title), h('p', '', text)); if (pic) d.append(pic); return d; };
+    const pic = h('div', 'hm-line');
+    pic.setAttribute('aria-hidden', 'true');
+    const at = HM_LIFT.map((v, i) => [10 + i * 46, 108 - (v - 60) * 6.4]);
+    pic.innerHTML = '<svg viewBox="0 0 352 124"><path d="M0 116H352"/><polyline points="' + at.map((p) => p.join(',')).join(' ') + '"/>' + at.map((p, i) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i === at.length - 1 ? 7 : 4) + '"' + (i === at.length - 1 ? ' class="now"' : '') + '/>').join('') + '<text x="314" y="24" text-anchor="end">72.5 kg</text></svg>';
+    const does = h('div', 'hm-does');
+    does.append(feat('Two taps per set', 'Your last weight is filled in. The app says when to go up.', pic), feat('Bring your own AI', 'Claude or ChatGPT can read your log and change your plan.'));
+    const end = h('div', 'acts hm-login');
+    end.append(one('.hm-end [data-go="hm-trial"]'), signup);
+    does.lastChild.append(end);
+    // the rest: what opens here, then what goes elsewhere
+    const fold = (title, ...parts) => {
+      const d = h('details', 'hm-fold');
+      const sum = h('summary', 'gorow');
+      sum.append(typeof title === 'string' ? h('h2', '', title) : title);
+      d.append(sum, ...parts);
+      return d;
+    };
+    const [why, app] = sec.querySelectorAll('.hm-whyblk');
+    const text = (el) => [...el.querySelectorAll(':scope > p')];
+    const rowOf = (b, label) => { const t = h('span', 'gr-t'); t.append(h('b', '', label)); b.className = 'gorow'; b.replaceChildren(t, icon('next')); return b; };
+    const langs = $('#hm-lang-wrap');
+    langs.className = 'hm-langs';
+    const chip = $('#hm-chip');
+    chip.className = 'gorow';
+    const priv = h('a');
+    priv.href = 'privacy.html';
+    const does2 = h('div', 'hm-what');
+    sec.querySelectorAll('.hm-ftext, .hm-cards li').forEach((e) => {
+      const tab = e.querySelector('.hm-kicker'); // Train, Progress and Food by their own name
+      does2.append(tab ? h('h3', '', tab.textContent) : e.querySelector('h3'), ...e.querySelectorAll('p:not(.hm-kicker)'));
+    });
+    const rows = h('div', 'gorows');
+    rows.append(fold('What it does', does2), fold($('#h-cmp'), one('.hm-cmpintro'), one('.hm-vs'), one('.hm-cmp'), one('.hm-cmpnote')),
+      fold('Why is it free?', ...text(why), one('.hm-free'), one('.hm-checks')), fold('Why not an app from the store?', ...text(app)), fold('Questions', one('.hm-faq')),
+      rowOf($('#hm-install'), 'Put on home screen'), $('#hm-install-panel'), chip, langs, rowOf(priv, 'Privacy'));
+    const mine = h('div', 'hm-mine');
+    mine.append(one('.hm-side'), $('#hm-claude-panel'), $('#hm-fb'));
+    sec.replaceChildren(one('.hm-bar'), one('.hm-hero'), does, rows, mine);
+  };
+
   const renderHome = () => {
+    if (L2 && !$('#v-home .hm2')) newHome();
     const brand = $('#hm-brand');
-    if (!brand.childElementCount) brand.append($('#pickday .brand svg').cloneNode(true));
+    if (brand && !brand.childElementCount) brand.append($('#pickday .brand svg').cloneNode(true));
     const logo = $('#hm-logo');
     if (!logo.childElementCount) logo.append($('#mark svg').cloneNode(true));
     paintInstall();
@@ -12130,8 +12342,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const b = $('#hm-trial');
     b.closest('.foot-row').hidden = !window.YC_WEB;
     const d = readTrial();
-    b.firstChild.textContent = d && d.plan ? 'See my plan' : 'Build my plan first';
-    $('#v-home .hm-try').hidden = !!(d && d.plan); // the plan is already built
+    b.firstChild.textContent = d && d.plan ? 'See my plan' : L2 ? 'Build my plan' : 'Build my plan first';
+    if (!L2) $('#v-home .hm-try').hidden = !!(d && d.plan); // the plan is already built
   };
   if (window.YC_WEB) {
     window.YC_SETTING = openSettingFor;
@@ -12279,7 +12491,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     W.shown = shown;
     saveDraft();
     box.replaceChildren();
-    $('#h-intro').textContent = { manual: 'Ask your AI', start: W.adjust ? 'Adjust my plan' : W.trial || (S.root && S.root.intro_seen) ? 'Build my plan' : 'Welcome to Yes Coach!', busy: 'Your plan', saving: 'Your plan', done: 'Import complete', error: 'That did not work', preview: 'Your plan' }[W.step];
+    $('#h-intro').textContent = { manual: 'Ask your AI', start: W.adjust ? 'Adjust my plan' : W.trial || (S.root && S.root.intro_seen) ? 'Build my plan' : 'Welcome to Yes Coach!', busy: 'Your plan', saving: 'Your plan', done: 'Import complete', error: 'That did not work', preview: L2 && !W.adjust ? 'Your plan is ready' : 'Your plan' }[W.step];
+    const asks = L2 && W.step === 'start' && !W.adjust; // the question is the title
+    $('#intro').classList.toggle('asks', asks);
+    $('#h-intro').classList.toggle('vh', asks);
     const p = W.profile;
     if (W.step === 'start' && W.adjust) {
       const who = window.YC_WEB ? 'Your AI' : 'Claude';
@@ -12344,16 +12559,26 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const dots = h('div', 'wz-dots');
       dots.setAttribute('aria-hidden', 'true');
       if (!W.imp) [0, 1, 2].forEach((i) => dots.append(h('span', i <= W.q ? 'on' : '')));
-      top.append(dots, W.trial ? plainBtn('textbtn wz-skip', 'Back to the home page', null, closeTrial) : plainBtn('textbtn wz-skip', S.wiz ? 'Cancel' : 'I will build my own', null, skip));
-      box.append(top);
+      const out = W.trial ? plainBtn('textbtn wz-skip', L2 ? 'Home page' : 'Back to the home page', null, closeTrial) : plainBtn('textbtn wz-skip', S.wiz ? 'Cancel' : L2 ? 'Build my own' : 'I will build my own', null, skip);
+      top.append(dots);
+      if (!L2) top.append(out);
+      if (!L2 || !W.imp) box.append(top);
       if (W.imp) {
         // coming from another app: the history answers the questions
-        box.append(h('h3', 'wz-qh', 'Bring your history'));
+        box.append(h('h3', 'wz-qh', L2 ? 'Where are you coming from?' : 'Bring your history'));
         if (W.src === 'none') W.src = '';
-        box.append(chipRow('Coming from', WIZ_SOURCES.filter(([k]) => k !== 'none'), W.src, (v) => { W.src = v; W.rows = null; renderWizard(true); }));
+        const from = (v) => { W.src = v; W.rows = null; renderWizard(true); };
+        const froms = WIZ_SOURCES.filter(([k]) => k !== 'none');
+        if (L2) {
+          const qs = h('div', 'qs');
+          qs.setAttribute('role', 'group');
+          qs.setAttribute('aria-label', 'Coming from');
+          froms.forEach(([k, l]) => { const b = h('button', 'q-b', l); b.type = 'button'; b.setAttribute('aria-pressed', String(W.src === k)); b.addEventListener('click', () => from(k)); qs.append(b); });
+          box.append(qs);
+        } else box.append(chipRow('Coming from', froms, W.src, from));
         if (W.src) {
           const fileBox = h('div', 'wz-file');
-          fileBox.append(h('p', 'note', W.src === 'backup' ? 'The .json file from Settings, Full backup. Your log, plan, schedule and notes come back as they were.' : IMPORTS[W.src].how.replace(' Then choose the file here.', '').replace(/ Choose the file or paste below\.$/, '')));
+          fileBox.append(h('p', 'note', W.src === 'backup' ? (M2 ? 'The .json file you saved under Export and backup. Your log, plan, days and notes come back as they were.' : 'The .json file from Settings, Full backup. Your log, plan, schedule and notes come back as they were.') : IMPORTS[W.src].how.replace(' Then choose the file here.', '').replace(/ Choose the file or paste below\.$/, '')));
           const lab = h('label', 'skew filebtn');
           const inp = h('input');
           inp.type = 'file';
@@ -12386,29 +12611,33 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
           only.id = 'wz-history';
           fr.append(only);
         }
-        fr.append(backBtn('Back', () => { W.imp = false; if (!W.src) W.src = 'none'; W.file = null; W.rows = null; renderWizard(true); }, 'back'));
+        fr.append(backBtn('Go back', () => { W.imp = false; if (!W.src) W.src = 'none'; W.file = null; W.rows = null; renderWizard(true); }, 'back'));
         if (missing) box.append(h('p', 'why', W.src ? 'Choose your export file first.' : 'Pick the app you come from.'));
         box.append(fr);
         return;
       }
       const p = W.profile;
-      const Q = [
+      const Q = L2 ? [
+        { key: 'days_per_week', title: 'How many days a week?', opts: [2, 3, 4, 5, 6].map((n) => [n, String(n)]) },
+        { key: 'where', title: 'Where do you train?', wide: true, opts: [['gym', 'Gym'], ['home', 'At home, dumbbells'], ['bodyweight', 'No equipment']] },
+        { key: 'experience', title: 'How long have you trained?', wide: true, opts: [['new', 'I am new'], ['some', 'About a year'], ['years', 'Two years or more']] },
+      ] : [
         { key: 'days_per_week', title: 'How often do you want to train?', def: 3, opts: [2, 3, 4, 5, 6].map((n) => [n, String(n)]) },
         { key: 'where', title: 'Where do you train?', def: 'gym', wide: true, opts: [['gym', 'Gym', 'Machines, cables and barbells'], ['home', 'At home', 'With dumbbells'], ['bodyweight', 'Bodyweight only', 'No equipment']] },
         { key: 'experience', title: 'How long have you been training?', def: 'some', wide: true, opts: [['new', 'New to it', 'Less than half a year'], ['some', 'A while', 'About a year, on and off'], ['years', 'Years', 'Steadily, for two years or more']] },
       ];
       const q = Q[W.q];
-      if (p[q.key] == null || p[q.key] === '') p[q.key] = q.def;
+      if (!L2 && (p[q.key] == null || p[q.key] === '')) p[q.key] = q.def; // the new look has no Next: nothing is marked until it is tapped
       const next = () => { if (W.q < 2) { W.q += 1; renderWizard(true); } else buildLocal(); };
       const qh = h('h3', 'wz-qh', q.title);
       qh.id = 'wz-qh';
       box.append(qh);
       if (q.note) box.append(h('p', 'note', q.note));
-      const row = h('div', 'wz-opts' + (q.wide ? ' wide' : ''));
+      const row = h('div', L2 ? 'qs' + (q.wide ? '' : ' n') : 'wz-opts' + (q.wide ? ' wide' : ''));
       row.setAttribute('role', 'radiogroup');
       row.setAttribute('aria-labelledby', 'wz-qh');
       q.opts.forEach(([v, l, sub]) => {
-        const b = h('button', 'wz-opt');
+        const b = h('button', 'wz-opt' + (L2 ? ' q-b' : ''));
         b.type = 'button';
         b.setAttribute('role', 'radio');
         b.setAttribute('aria-checked', String(p[q.key] === v));
@@ -12418,12 +12647,23 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         row.append(b);
       });
       box.append(row);
+      if (L2) {
+        const links = h('div', 'wz-links');
+        if (W.q > 0) links.append(plainBtn('textbtn', 'Go back', null, () => { W.q -= 1; renderWizard(true); }));
+        else {
+          if (!W.trial) links.append(Object.assign(plainBtn('textbtn', 'I come from another app', null, () => { W.imp = true; renderWizard(true); }), { id: 'wz-import' }));
+          links.append(out);
+        }
+        box.append(links);
+        if (W.trial && W.q === 0) box.append(h('p', 'note', 'No account needed. Your answers stay in this browser.'));
+        return;
+      }
       const go = btn('skew pop big', W.q < 2 ? 'Next' : 'Build my plan');
       go.id = 'wz-go';
       go.addEventListener('click', next);
       const fr = h('div', 'foot-row');
       fr.append(go);
-      if (W.q > 0) fr.append(backBtn('Back', () => { W.q -= 1; renderWizard(true); }, 'back'));
+      if (W.q > 0) fr.append(backBtn('Go back', () => { W.q -= 1; renderWizard(true); }, 'back'));
       box.append(fr);
       if (W.trial) box.append(h('p', 'note', 'No account needed. Your answers stay in this browser.'));
       else if (W.q === 0) {
@@ -12506,7 +12746,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         wizStep('preview');
       });
       const ur = h('div', 'foot-row');
-      ur.append(use, backBtn('Back', () => wizStep(W.plan ? 'preview' : 'start'), 'back'));
+      ur.append(use, backBtn('Go back', () => wizStep(W.plan ? 'preview' : 'start'), 'back'));
       ans.addEventListener('input', () => { why.textContent = ''; say.hidden = true; });
       box.append(fr, ta, ans, why, say, ur);
       return;
@@ -12517,14 +12757,16 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const twice = (W.fails || 0) >= 2 && !W.failed;
       const paste = backBtn('Copy and paste instead', () => { if ((window.YC_WEB || W.adjust || W.chat.length) && !W.failed) { wizStep('manual'); return; } imp.src = W.src; imp.file = W.file; closeWizard(); openSettingFor($('#imp'), 'start'); });
       if (twice) { paste.classList.add('pop'); box.append(h('p', 'note', 'It failed twice. Copy and paste works with any AI chat.')); }
-      fr.append(btn('skew' + (twice ? '' : ' pop'), 'Try again'), backBtn('Back', () => wizStep('start'), 'back'), paste);
+      fr.append(btn('skew' + (twice ? '' : ' pop'), 'Try again'), backBtn('Go back', () => wizStep('start'), 'back'), paste);
       fr.firstChild.addEventListener('click', () => (W.failed === 'save' ? saveAndClose() : W.failed === 'import' ? importOnly() : W.adjust || W.chat.length ? buildPlan() : buildLocal()));
       box.append(fr);
       return;
     }
     // preview
     const plan = W.plan;
-    if (plan.summary) box.append(h('p', '', plan.summary));
+    const asBuilt = W.local && !W.chat.length && !W.adjust; // the app's own plan, not changed by an AI yet
+    const more = L2 && asBuilt ? plan.summary.replace(/^[^.]*\.\s*/, '') : ''; // the bars show how it is split; what is left says where the weights come from
+    if (plan.summary && !(L2 && asBuilt)) box.append(h('p', '', plan.summary));
     // what the app changed or left out of the answer, said before anything is saved
     const said = [];
     if (plan.dropped && plan.dropped.length) said.push('Not recognised and left out: ' + plan.dropped.join(', ') + '.');
@@ -12564,15 +12806,28 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (W.local && !W.chat.length && !W.adjust) {
       const lenNow = W.profile.session_length || 'medium';
       const lenRow = h('div', 'wz-len');
-      lenRow.append(h('span', 'note', 'Workouts of about ' + { short: 45, medium: 60, long: 90 }[lenNow] + ' minutes.'), plainBtn('textbtn', W.lenOpen ? 'Done' : 'Change', 'Change workout length', () => { W.lenOpen = !W.lenOpen; renderWizard(true); }));
+      const mins = { short: 45, medium: 60, long: 90 }[lenNow];
+      lenRow.append(L2 ? h('span', '', T('{0} days a week, about {1} minutes.').replace('{0}', plan.days.length).replace('{1}', mins)) : h('span', 'note', 'Workouts of about ' + mins + ' minutes.'), plainBtn('textbtn', W.lenOpen ? 'Done' : 'Change', 'Change workout length', () => { W.lenOpen = !W.lenOpen; renderWizard(true); }));
       box.append(lenRow);
+      if (more) box.append(h('p', 'note', more));
       if (W.lenOpen) box.append(chipRow('Workout length', [['short', '45 min'], ['medium', '60 min'], ['long', '90 min']], lenNow, (v) => {
         W.profile.session_length = v;
         W.plan = cleanPlan(localPlan(W.profile, W.rows));
         renderWizard(true);
       }));
     }
-    if (W.trial) box.append(h('p', 'note', 'Training days: ' + plan.weekdays.join(', ') + '.')); // the first workout is the day the account starts
+    // when it starts: under the days in the new look, whose bars carry their weekday
+    const firstBox = h('div', 'wz-first');
+    const dated = L2 && !W.adjust && plan.days.length <= plan.weekdays.length;
+    if (L2 && !dated && !W.adjust) box.append(h('p', 'note', 'Training days: ' + plan.weekdays.join(', ') + '.'));
+    if (L2 && !W.trial && !W.adjust) {
+      firstBox.append(chipRow('First workout', [[0, 'Today'], [1, 'Tomorrow']], W.start || 0, (v) => {
+        if ((W.start || 0) === v) return;
+        W.start = v;
+        plan.weekdays = startOn(plan.weekdays, addDays(today(), v));
+        renderWizard(true);
+      }));
+    } else if (L2) { /* before an account it starts on the day the account is made; a changed plan keeps its days */ } else if (W.trial) box.append(h('p', 'note', 'Training days: ' + plan.weekdays.join(', ') + '.')); // the first workout is the day the account starts
     else if (!W.adjust) {
       box.append(chipRow('First workout', [[0, 'Today'], [1, 'Tomorrow']], W.start || 0, (v) => {
         if ((W.start || 0) === v) return;
@@ -12587,10 +12842,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     }
     // for someone new to training: what the plan is and why, in plain words, before the list
     if (W.profile && W.profile.experience === 'new' && plan.days.length) {
-      const how = h('div', 'wz-how');
+      const how = h(L2 ? 'details' : 'div', L2 ? 'wz-more wz-how2' : 'wz-how');
       const n = plan.days.length;
       const full = plan.days.every((d) => /^Full body/.test(d.name));
-      how.append(h('h3', '', 'How this plan works'),
+      how.append(L2 ? h('summary', '', 'How this plan works') : h('h3', '', 'How this plan works'),
         h('p', '', T(full ? '{0} workouts a week. Each one trains your whole body, so every muscle gets worked a few times a week. That is what makes it stronger.' : '{0} workouts a week. Each day trains part of your body, so every muscle gets two days a week. That is what makes it stronger.').replace('{0}', n)));
       if ((W.profile.where || 'gym') === 'gym') how.append(h('p', '', 'Most exercises are on machines. A machine guides the movement, so you can learn it safely and put your effort into the muscle.'));
       how.append(h('p', '', 'A set is a number of lifts in a row, called reps. “3 sets, 10 reps each” means: lift 10 times, rest, and do that 3 times.'),
@@ -12605,13 +12860,16 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     plan.days.forEach((d, di) => {
       const it = h('div', 'ed-item wz-day');
       it.dataset.k = d.kind === 'Other' ? 'Other' : d.kind;
-      const head = h('button', 'ed-top wz-dayhead');
+      const have = L2 && templatesSorted().find((t) => t.name === d.name); // a workout you have already keeps its colour
+      const head = L2 ? slab({ tpl: have ? have.id : null, name: d.name, wd: dated ? String(plan.weekdays[di]).slice(0, 3) : '', side: h('span', 'p-caret'), cls: 'wz-slab' }) : h('button', 'ed-top wz-dayhead');
+      if (L2 && !have) head.style.setProperty('--c', TPL_COLORS[di % TPL_COLORS.length]);
       head.type = 'button';
       head.setAttribute('aria-expanded', String(!!W.openDays[di]));
-      head.append(h('span', 'ed-name', d.name), h('span', 'note wz-focus', d.focus), h('span', 'note wz-count', plural(d.items.length, 'exercise')), h('span', 'p-caret'));
+      if (!L2) head.append(h('span', 'ed-name', d.name), h('span', 'note wz-focus', d.focus), h('span', 'note wz-count', plural(d.items.length, 'exercise')), h('span', 'p-caret'));
       head.lastChild.setAttribute('aria-hidden', 'true');
       const ul = h('ul', 'wz-items');
       ul.hidden = !W.openDays[di];
+      if (L2 && d.focus) ul.append(h('li', 'note', d.focus));
       // each exercise: its name, then sets and reps in words and what it trains; for someone new, also how to do it
       const isNew = W.profile && W.profile.experience === 'new';
       d.items.forEach((x) => {
@@ -12633,6 +12891,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       list.append(it);
     });
     box.append(list);
+    if (firstBox.childElementCount) box.append(firstBox);
     if (W.file && !W.rows) box.append(h('p', 'note', 'Only the plan is saved. The history in this file is not imported.'));
     if (W.rows) {
       const n = new Set(W.rows.map((r) => r.date)).size;
@@ -12668,14 +12927,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (W.trial) {
       // no account yet: keep it by making one (the same form and check as Create an account), or change the answers
       box.append(h('p', 'note', 'Kept in this browser only, until you create an account.'));
-      const keep = btn('skew pop big', 'Create an account to start training');
+      const keep = btn('skew pop big', L2 ? 'Create an account' : 'Create an account to start training');
       keep.id = 'wz-keep';
       keep.addEventListener('click', () => { saveTrial(true); if (window.YC_OPEN_AUTH) window.YC_OPEN_AUTH('up'); });
       const fr = h('div', 'foot-row wz-sticky');
-      const again = backBtn('Change my answers', () => wizStep('start'), 'back');
+      const again = backBtn('Change my answers', () => { if (L2) W.q = 0; wizStep('start'); }, 'back');
       again.id = 'wz-change';
       fr.append(keep, again);
-      const home = plainBtn('textbtn', 'Back to the home page', null, closeTrial);
+      const home = plainBtn('textbtn', L2 ? 'Home page' : 'Back to the home page', null, closeTrial);
       home.id = 'wz-home';
       box.append(fr, home);
       return;
@@ -12695,7 +12954,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       });
       fr.append(again);
     }
-    fr.append(start, backBtn(W.adjust ? 'Back' : 'Change my answers', () => wizStep('start'), 'back'));
+    fr.append(start, backBtn(W.adjust ? 'Go back' : 'Change my answers', () => { if (L2) W.q = 0; wizStep('start'); }, 'back'));
     box.append(fr);
   };
 

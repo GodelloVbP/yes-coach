@@ -51,7 +51,7 @@ if __name__ == '__main__' and not OLD_MENUS and not OLD_LOOK:
         g = page.evaluate("(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return { start: r('#btn-start').width, card: r('#today-card').width, below: r('#btn-swap').top >= r('#btn-start').bottom }; })()")
         check('Start takes the width of the card', g['start'] > g['card'] * 0.85, g); check("Change today's workout is under it", g['below'], g)
         check('the logo is shown once, in the top bar', page.is_hidden('#v-train .brand') and page.is_visible('#mark .ab-logo'))
-        page.click('#mark'); check('Home keeps its big logo', until(lambda: page.is_visible('#hm-brand'))); page.click('#tab-train'); page.wait_for_selector('#btn-start', state='visible')
+        page.click('#mark'); check('Home opens on what the app is for, and Train is one tap away', until(lambda: page.is_visible('#h-home') and page.is_visible('#hm-train'))); page.click('#tab-train'); page.wait_for_selector('#btn-start', state='visible')
         check('and the button still says what it is', page.get_attribute('#mark', 'aria-label') == 'Yes Coach! home')
         page.click('#btn-swap'); page.wait_for_selector('.sheet .slab', state='visible'); check('the other workouts come up in a sheet, each in its colour', page.evaluate("[...document.querySelectorAll('.sheet .slab')].every((b) => getComputedStyle(b).backgroundColor !== getComputedStyle(document.querySelector('#today-card')).backgroundColor)"))
         page.keyboard.press('Escape'); check('and it closes again', until(lambda: page.locator('.sheet').count() == 0))

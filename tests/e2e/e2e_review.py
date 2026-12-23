@@ -26,7 +26,7 @@ with browse() as pw:
     be = Backend()
     def retry(page):
         until(lambda: page.is_visible('#wz-import')); page.click('#wz-import')
-        page.get_by_role('radiogroup', name='Coming from').get_by_role('radio', name='Hevy').click()
+        came_from(page, 'Hevy')
         page.set_input_files('#wz-file', files=[{'name': 'workouts.csv', 'mimeType': 'text/csv', 'buffer': CSV.encode()}])
         until(lambda: 'workouts.csv' in page.text_content('#wiz'))
         block = {'on': True}
@@ -43,7 +43,7 @@ with browse() as pw:
     be = Backend()
     def other(page):
         until(lambda: page.is_visible('#wz-import')); page.click('#wz-import')
-        page.get_by_role('radiogroup', name='Coming from').get_by_role('radio', name='Another app').click()
+        came_from(page, 'Another app')
         page.set_input_files('#wz-file', files=[{'name': 'x.csv', 'mimeType': 'text/csv', 'buffer': b'a,b\n1,2\n'}])
         until(lambda: 'x.csv' in page.text_content('#wiz'))
         page.click('#wz-go')

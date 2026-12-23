@@ -95,7 +95,8 @@ with browse() as pw:
 
     def no_workout(page):
         page.wait_for_selector('#hs-ask', state='visible', timeout=8000)
-        if LOOK2: page.click('#btn-anyway'); pick_slab(page, 'Upper A')  # nothing is planned today
+        if LOOK2: page.wait_for_selector('#btn-anyway:visible, #btn-start:visible')  # which one depends on the day the test runs
+        if LOOK2 and page.is_visible('#btn-anyway'): page.click('#btn-anyway'); pick_slab(page, 'Upper A')  # nothing is planned today
         page.click('#btn-start'); page.wait_for_selector('#f-bench_1-load', state='visible')
         check('never in a workout', not page.is_visible('#hs-ask'))
     session_ok(pw, seeded(), no_workout, 'workout', width=390, ua=UA['android'])

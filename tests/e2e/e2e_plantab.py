@@ -216,6 +216,7 @@ with browse() as pw:
     # 7. the landing page says what is free (kg or lb is in the FAQ, not here)
     be = Backend(); seed(be)
     def s8(page):
+        if LOOK2: page.locator('.hm-fold > summary', has_text='Why is it free?').click()
         t = page.inner_text('.hm-free')
         check('the landing line names what is free', all(x in t for x in ('rest timer', 'plate calculator', 'suggested weights', 'no limits')) and 'kg or lb' not in t, t)
     session_ok(pw, be, s8, 'landing', width=390, home=True)
@@ -223,19 +224,20 @@ with browse() as pw:
     # 8. the first run: no "Days a week" note, a short preview with one-line days and the action within reach, the length behind Change
     be = Backend()
     def s9(page):
-        page.wait_for_selector('#wz-go', timeout=8000)
+        page.wait_for_selector('#wiz .wz-opt', timeout=8000)
         check('question 1 has no "Days a week" note', 'Days a week' not in page.inner_text('#wiz'), page.inner_text('#wiz'))
         for _ in range(3):
-            until(lambda: page.is_visible('#wz-go')); page.click('#wz-go'); page.wait_for_timeout(150)
+            wz_next(page); page.wait_for_timeout(150)
         until(lambda: page.is_visible('#wz-start'), 6)
         t = page.inner_text('#wiz')
         check('Missed workouts is not said in the first preview', 'Missed workouts move' not in t, t)
-        heads = page.locator('#wiz .wz-dayhead')
-        check('each day is one line with its number of exercises', heads.count() >= 2 and re.search(r'\d+ exercises', heads.first.inner_text()) is not None, heads.first.inner_text())
+        heads = page.locator('#wiz .wz-day > button')
+        if LOOK2: check('each day is one bar with its weekday and its name', heads.count() == 3 and re.fullmatch(r'\w{3}\s+Full body A', heads.first.text_content().replace('Full', ' Full')) is not None, heads.first.text_content())
+        else: check('each day is one line with its number of exercises', heads.count() >= 2 and re.search(r'\d+ exercises', heads.first.inner_text()) is not None, heads.first.inner_text())
         check('the exercises are closed until a day is tapped', page.locator('#wiz .wz-day ul:visible').count() == 0)
         heads.first.click()
         check('a tap opens the day', until(lambda: page.locator('#wiz .wz-day ul:visible').count() == 1 and heads.first.get_attribute('aria-expanded') == 'true'))
-        check('the workout length is behind Change', page.locator('#wiz [role=radiogroup][aria-label="Workout length"]').count() == 0 and 'Workouts of about 60 minutes.' in t)
+        check('the workout length is behind Change', page.locator('#wiz [role=radiogroup][aria-label="Workout length"]').count() == 0 and ('days a week, about 60 minutes.' if LOOK2 else 'Workouts of about 60 minutes.') in t)
         page.click('#wiz button[aria-label="Change workout length"]')
         check('Change opens the length', page.locator('#wiz [aria-label="Workout length"] button').count() == 3)
         check('Start training is in view without scrolling to the end', page.evaluate("document.querySelector('#wz-start').getBoundingClientRect().bottom") <= 900, page.evaluate("document.querySelector('#wz-start').getBoundingClientRect().bottom"))
@@ -245,16 +247,16 @@ with browse() as pw:
     # 9. German day names are long ("Ganzkörper A"): a name breaks between words, never inside one
     be = Backend()
     def s10(page):
-        page.wait_for_selector('#wz-go', timeout=8000)
+        page.wait_for_selector('#wiz .wz-opt', timeout=8000)
         for _ in range(3):
-            until(lambda: page.is_visible('#wz-go')); page.click('#wz-go'); page.wait_for_timeout(150)
-        until(lambda: page.is_visible('#wiz .wz-dayhead'), 6)
-        broken = page.evaluate('''() => [...document.querySelectorAll('#wiz .wz-dayhead .ed-name')].filter((el) => {
+            wz_next(page); page.wait_for_timeout(150)
+        until(lambda: page.is_visible('#wiz .wz-day'), 6)
+        broken = page.evaluate('''() => [...document.querySelectorAll('#wiz .wz-day > button :is(.ed-name, .sl-n)')].filter((el) => {
           const r = document.createRange(); const tn = el.firstChild; if (!tn) return false;
           const words = tn.textContent.split(/\\s+/); let i = 0;
           return words.some((w) => { const at = tn.textContent.indexOf(w, i); i = at + w.length; r.setStart(tn, at); r.setEnd(tn, at + w.length); return r.getClientRects().length > 1; });
         }).map((el) => el.textContent)''')
-        names = page.eval_on_selector_all('#wiz .wz-dayhead .ed-name', 'els => els.map(e => e.textContent)')
+        names = page.eval_on_selector_all('#wiz .wz-day > button :is(.ed-name, .sl-n)', 'els => els.map(e => e.textContent)')
         check('German day names do not break inside a word', names and not broken, (names, broken))
     session_ok(pw, be, s10, 'German preview', width=390, lang='de')
     session_ok(pw, be, s10, 'German preview, 320', width=320, lang='de')
