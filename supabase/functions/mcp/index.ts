@@ -16,7 +16,7 @@ type Json = any;
 
 const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']; // the newest first: it is what a client asking for an unknown version is answered with
 // The build stamp in serverInfo.version, so the owner can see which code is live. Set it to the date of the change and a counter whenever this file changes.
-const VERSION = '2026-12-19.1';
+const VERSION = '2026-12-23.1';
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const KINDS = ['Push', 'Pull', 'Legs', 'Other'];
 const UNITS = ['kg', 'bw', 'stack', 'assist', 'min'];
@@ -2085,6 +2085,10 @@ const sourceOf = (v: Json): string => {
 };
 const MINE_READ = 2000; // forgotten foods stay as { gone: true } documents: read well past the live cap
 const myId = (key: string): string => fold(key).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+// A food of their own is "own:<name>" and its document own-<name>, both from the same cut name (36 characters: an id is 40), so the app finds the
+// one by the other. Two names that start the same are two foods: the second one gets a number.
+const fullName = (v: Json): string => fold(v).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const ownId = (name: string, n: number): string => { const end = n > 1 ? '-' + n : ''; return fullName(name).slice(0, 36 - end.length).replace(/-$/, '') + end; };
 const sayOf = (v: Json): string => fold(str(v, 40)).replace(/\s+/g, ' ').trim();
 const numMap = (v: Json, max: number, keyMax: number): Record<string, number> => {
   const out: Record<string, number> = {};
@@ -2112,6 +2116,11 @@ const withOwn = (fdb: FoodDb, mine: Mine[]): FoodDb => {
 const loadMine = async (db: Db): Promise<Mine[]> => (await db.list('yc/myfoods/', { limit: MINE_READ })).map((r) => toMine(idOf(r.path), r.data)).filter(Boolean) as Mine[];
 // a word they used, or the end of a Dutch compound in the food's name ("brood" finds their Meergranenbrood), as the table search does
 const mineMatches = (m: Mine, toks: string[]): boolean => toks.every((t) => m.ws.some((w) => w.startsWith(t) || (t.length >= 4 && w.length > t.length && w.endsWith(t))));
+// one remembered food by its key; a food of their own saved before the ids agreed has a document under a longer or shorter id
+const mineByKey = async (db: Db, key: string): Promise<Mine | undefined> => {
+  const m = toMine(myId(key), await db.get('yc/myfoods/' + myId(key)));
+  return m && m.food === key ? m : key.startsWith('own:') ? (await loadMine(db)).find((x) => x.food === key) : undefined;
+};
 // the words to add to what a food already has: new ones only, up to the cap
 const newWords = (old: Mine | undefined, words: Iterable<string>): Record<string, number> => {
   const out: Record<string, number> = {};
@@ -2161,22 +2170,21 @@ const loadMeals = async (db: Db): Promise<Saved[]> => (await db.list('yc/meals/'
 const savedOut = (m: Saved, cal: boolean) => ({ id: m.id, name: m.name, times_logged: m.n, items: m.items.map(itemOut), ...macros(sumItems(m.items), cal) });
 
 // A food by the word the person used, without a search in between. It is taken only when there is no doubt: the one food of
-// their own that the word fits (or the one they call exactly that), else the one food in the tables with exactly that name.
-// Anything else gives the few closest foods back, so nothing is logged under a guess.
+// their own that is called exactly that (its name or a word they used for it), else the one food in the tables with exactly that name.
+// Anything else gives the few closest foods back, so nothing is logged under a guess: "rice" is not the rice cakes they had once.
 const foodByName = (tables: FoodDb, fdb: FoodDb, mine: Mine[], said: string): { key?: string; options: Food[] } => {
   const toks = wordsOf(said), q = fold(said).trim();
   if (!toks.length) return { options: [] };
   const yours = mine.filter((m) => fdb.byKey.has(m.food) && mineMatches(m, toks)).sort((a, b) => b.n - a.n || b.last - a.last);
-  if (yours.length === 1) return { key: yours[0].food, options: [] };
-  const called = yours.filter((m) => fold(m.name) === q || Object.keys(m.aka).some((k) => fold(k) === q));
+  const called = yours.filter((m) => [m.name, ...Object.keys(m.aka)].some((k) => wordsOf(k).join(' ') === toks.join(' '))); // word for word, a plural is the same word
   if (called.length === 1) return { key: called[0].food, options: [] };
   const hits = searchFoods(tables, said, 12);
-  if (!yours.length) {
+  if (!called.length) {
     const exact = hits.filter((f) => fold(f.name) === q || fold(f.alt) === q || fold(f.loc || '') === q);
     if (exact.length === 1) return { key: foodKey(exact[0].src, exact[0].ref), options: [] };
   }
   const seen = new Set<string>();
-  return { options: [...yours.map((m) => fdb.byKey.get(m.food) as Food), ...hits].filter((f) => { const k = foodKey(f.src, f.ref); return !seen.has(k) && !!seen.add(k); }).slice(0, 4) };
+  return { options: [...[...called, ...yours].map((m) => fdb.byKey.get(m.food) as Food), ...hits].filter((f) => { const k = foodKey(f.src, f.ref); return !seen.has(k) && !!seen.add(k); }).slice(0, 4) };
 };
 // one food of a meal as the AI gave it (a food id, and grams or a portion), checked against the tables and the person's own portion sizes
 const resolveItem = (fdb: FoodDb, mineBy: Map<string, Mine>, it: Json): { item: Item; said: string } => {
@@ -2915,7 +2923,7 @@ const TOOLS: Tool[] = [
         name: { type: 'string', description: 'The person\'s words, e.g. "2 slices bread with egg and cheese". Optional for one food.' },
         saved: { type: 'string', description: 'The id of a saved meal: logged as saved, instead of items.' },
         items: { type: 'array', minItems: 1, maxItems: 12, items: obj({
-          name: { type: 'string', description: 'The food in the person\'s words, e.g. "kaas", "banana". Enough for a food they logged before or an exact name.' },
+          name: { type: 'string', description: 'The food in the person\'s words, e.g. "kaas", "banana". Enough for a word they used before or an exact name.' },
           food: { type: 'string', description: 'Instead of name: a search result\'s "food" id, e.g. "nevo:123".' },
           grams: { type: 'number', description: 'Grams (ml for drinks), when the person said a weight.' },
           portion: obj({ label: { type: 'string', description: 'From the food\'s "portions". Left out: its everyday portion.' }, count: { type: 'number', description: 'Default 1.' } }),
@@ -2924,7 +2932,7 @@ const TOOLS: Tool[] = [
         }) },
       }) },
     }, ['meals']),
-    description: 'Save meals to the food log. Each food is a name or a "food" id plus grams or a portion; nutrients come from the tables, so there are no nutrient fields. A name is taken when it can only mean one food; otherwise nothing is saved and the closest foods come back with ids and portions. Several foods in a meal make one entry with items. Amounts people say are portions: "half a bag" is the portion bag with count 0.5, "two handfuls" the handful with count 2. A size the person did not say stays estimated; one they give is kept as their own portion. Foods and the words used for them are remembered. Returns what was saved and the day totals.',
+    description: 'Save meals to the food log. Each food is a name or a "food" id plus grams or a portion; nutrients come from the tables, so there are no nutrient fields. A name is taken when it is exactly one food: a word the person used for it before, or its name; otherwise nothing is saved and the closest foods come back with ids and portions. Several foods in a meal make one entry with items. Amounts people say are portions: "half a bag" is the portion bag with count 0.5, "two handfuls" the handful with count 2. A size the person did not say stays estimated; one they give is kept as their own portion. Foods and the words used for them are remembered. Returns what was saved and the day totals.',
     run: async (db, a, ctx) => {
       if (badDate(a.date)) fail(DATE_ERR);
       if (!Array.isArray(a.meals) || !a.meals.length) fail('Give at least one meal.');
@@ -3032,9 +3040,9 @@ const TOOLS: Tool[] = [
     run: async (db, a, ctx) => {
       const fdb = await ctx.foods();
       const key = str(a.food, 40);
-      const id = myId(key);
-      const old = toMine(id, await db.get('yc/myfoods/' + id)) || undefined;
-      const food = key.startsWith('own:') ? (old && old.own && old.food === key ? ownFood(old) : undefined) : fdb.byKey.get(key);
+      const old = await mineByKey(db, key);
+      const id = old ? old.id : myId(key);
+      const food = key.startsWith('own:') ? (old && old.own ? ownFood(old) : undefined) : fdb.byKey.get(key);
       if (!food) fail('Unknown food "' + key + '". Use the "food" value of a search result, like "nevo:123".');
       if (!old && (await loadMine(db)).length >= MINE_MAX) fail('The list of remembered foods is full.');
       const { aka, portions } = wordsAndPortions(old, a.said, a.portions);
@@ -3057,9 +3065,9 @@ const TOOLS: Tool[] = [
     }, ['name', 'kcal_per_100', 'protein_per_100', 'carbs_per_100', 'fat_per_100']),
     description: 'Save a food that is not in the tables (home-made, or a branded product) with its numbers per 100 g or 100 ml, as given by the person or read from the package or the maker\'s or a shop\'s product page. Nothing is searched online or estimated: the numbers are saved as given, with their source. Saving the same name again replaces them. The food then comes first in searches, marked yours, with a "food" id like "own:lasagne".',
     run: async (db, a) => {
-      const name = str(a.name, 60);
-      const nameId = myId(name);
-      if (!name || !nameId) fail('Give the food a name with letters or numbers.');
+      const name = str(a.name, 200);
+      if (!name || !ownId(name, 1)) fail('Give the food a name with letters or numbers.');
+      if (name.length > 60) fail('A food name is at most 60 characters. Give a shorter one that still tells this food from the others. Nothing was saved.'); // cut, two products could end up with one name
       const u = a.unit === 'ml' ? 'ml' : 'g';
       const num = (v: Json, label: string, max: number): number => {
         const x = Number(v);
@@ -3068,12 +3076,21 @@ const TOOLS: Tool[] = [
       };
       const own: Own = { kcal: Math.round(num(a.kcal_per_100, 'Calories', 900)), p: num(a.protein_per_100, 'Protein', 100), c: num(a.carbs_per_100, 'Carbs', 100), f: num(a.fat_per_100, 'Fat', 100), u };
       if (own.p + own.c + own.f > 105) fail('Protein, carbs and fat together can not be more than 100 g in 100 ' + u + '. Check the numbers with the person.');
-      const food = 'own:' + nameId;
-      const id = myId(food);
-      const old = toMine(id, await db.get('yc/myfoods/' + id)) || undefined;
-      if (!old && (await loadMine(db)).length >= MINE_MAX) fail('The list of the person\'s foods is full.');
+      const mine = await loadMine(db), old = mine.find((m) => m.own && fullName(m.name) === fullName(name));
+      if (!old && mine.length >= MINE_MAX) fail('The list of the person\'s foods is full.');
       const { aka, portions } = wordsAndPortions(old, a.said, a.portions);
       const source = sourceOf(a.source);
+      let food = old ? old.food : '', id = old ? old.id : '';
+      // a new food takes the first id that is free, and looks whether it is really there: another one saved at the same moment can have taken it
+      for (let n = 1; !id; n += 1) {
+        if (n > MINE_MAX) fail('The food could not be saved. Try again in a moment.');
+        food = 'own:' + ownId(name, n);
+        const at = myId(food);
+        if (mine.some((m) => m.id === at)) continue;
+        await db.ensure('yc/myfoods/' + at, { food, name, aka: {}, n: 0, last: 0, portions: {} });
+        const there = await db.get('yc/myfoods/' + at);
+        if (there && (there.gone || fullName(there.name || '') === fullName(name))) id = at;
+      }
       await upsertMine(db, id, food, name, { aka, portions, own, source: source || null }, old); // new numbers carry their own source: an old one is dropped
       // calories that do not fit the macros usually mean a per-serving number slipped in; saved all the same, with a note to check it
       const expect = Math.round(4 * own.p + 4 * own.c + 9 * own.f);
@@ -3139,8 +3156,8 @@ const TOOLS: Tool[] = [
       if (!!a.food === !!a.meal) fail('Give either a food or a meal, not both.');
       if (a.food) {
         const key = str(a.food, 40);
-        const hit = toMine(myId(key), await db.get('yc/myfoods/' + myId(key)));
-        if (!hit || hit.food !== key) fail('That food is not remembered.');
+        const hit = await mineByKey(db, key);
+        if (!hit) return fail('That food is not remembered.');
         await db.put('yc/myfoods/' + hit.id, { gone: true });
         return { removed: { food: hit.food, name: hit.name } };
       }

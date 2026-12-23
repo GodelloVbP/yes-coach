@@ -5,11 +5,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHandler } from '../functions/mcp/index.ts';
 
-const USERS = { 'tok.anna.x': 'u-anna', 'tok.ben.x': 'u-ben', 'tok.cleo.x': 'u-cleo', 'tok.dina.x': 'u-dina', 'tok.eve.x': 'u-eve', 'tok.finn.x': 'u-finn', 'tok.gus.x': 'u-gus', 'tok.hal.x': 'u-hal', 'tok.hal2.x': 'u-hal2' };
+const USERS = { 'tok.anna.x': 'u-anna', 'tok.ben.x': 'u-ben', 'tok.cleo.x': 'u-cleo', 'tok.dina.x': 'u-dina', 'tok.eve.x': 'u-eve', 'tok.finn.x': 'u-finn', 'tok.gus.x': 'u-gus', 'tok.hal.x': 'u-hal', 'tok.hal2.x': 'u-hal2', 'tok.ivy.x': 'u-ivy', 'tok.jan.x': 'u-jan', 'tok.kim.x': 'u-kim' };
 const rows = []; // {user_id, path, data, updated_at}
 const SITE = {}; // files of the app's site to serve instead of the real ones (a test fixture), by path
-const seed = (u, path, data) => rows.push({ user_id: u, path, data, updated_at: 'x' });
+let clock = Date.UTC(2026, 0, 1); // when a row was last written, as the database keeps it: a new moment for every write
+const stamp = () => new Date((clock += 1)).toISOString().replace('Z', '+00:00');
+const seed = (u, path, data) => rows.push({ user_id: u, path, data, updated_at: stamp() });
 let authCalls = 0;
+// a jsonb column gives the keys of an object back by length, then by name, not in the order they were written
+const jsonb = (v) => (Array.isArray(v) ? v.map(jsonb) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).map((k) => [k, jsonb(v[k])])) : v);
 
 const deepMerge = (a, b) => (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b) ? Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, k in a && k in b ? deepMerge(a[k], b[k]) : k in b ? b[k] : a[k]])) : b);
 const like = (path, pat) => path.startsWith(pat.replace(/\*$/, ''));
@@ -31,8 +35,8 @@ const mock = http.createServer((req, res) => {
       const { p_path, p_patch } = JSON.parse(buf);
       const row = rows.find((r) => r.user_id === uid && r.path === p_path);
       if (!row) return send(404, { code: 'P0002', message: 'not found' });
-      row.data = deepMerge(row.data, p_patch);
-      return send(200, row.data);
+      row.data = deepMerge(row.data, p_patch); row.updated_at = stamp();
+      return send(200, jsonb(row.data));
     }
     if (url.pathname !== '/rest/v1/docs') return send(404, {});
     if (req.method === 'GET') {
@@ -46,7 +50,13 @@ const mock = http.createServer((req, res) => {
       }
       out.sort((a, b) => (a.path < b.path ? -1 : 1) * (url.searchParams.get('order') === 'path.desc' ? -1 : 1));
       if (url.searchParams.get('limit')) out = out.slice(0, +url.searchParams.get('limit'));
-      return send(200, out.map((r) => ({ path: r.path, data: r.data })));
+      return send(200, out.map((r) => ({ path: r.path, data: jsonb(r.data), ...(/updated_at/.test(url.searchParams.get('select') || '') ? { updated_at: r.updated_at } : {}) })));
+    }
+    if (req.method === 'PATCH') { // an update of the rows the filters find, with those rows as the answer
+      const is = (k) => (url.searchParams.get(k) || '').replace(/^eq\./, '');
+      const hit = rows.filter((r) => r.user_id === uid && r.path === is('path') && (!url.searchParams.has('updated_at') || r.updated_at === is('updated_at')));
+      hit.forEach((r) => { r.data = JSON.parse(buf).data; r.updated_at = stamp(); });
+      return send(200, hit.map((r) => ({ path: r.path })));
     }
     if (req.method === 'POST') {
       const b = JSON.parse(buf);
@@ -261,7 +271,7 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   r = await call('tok.anna.x', 'set_schedule', { mode: 'fixed', week: { Mon: 'day-1', Thu: 'day-2', Sat: 'day-3' } });
   const root = rows.find((x) => x.user_id === A && x.path === 'yc').data;
   ok(!r.err && root.schedule.mode === 'fixed' && root.schedule.week.Thu === 'day-2' && root.schedule.week.Tue === '', 'fixed schedule');
-  ok(JSON.stringify(root.schedule_before) === JSON.stringify(rootBefore.schedule) && root.profile.goal === 'strength' && root.intro_seen, 'undo copy kept, rest of root kept');
+  ok(JSON.stringify(jsonb(root.schedule_before)) === JSON.stringify(jsonb(rootBefore.schedule)) && root.profile.goal === 'strength' && root.intro_seen, 'undo copy kept, rest of root kept');
   ok(r.json.schedule.week.Tue === 'rest' && r.json.schedule.week.Mon === 'Push A (day-1)', 'schedule echo');
   ok(root.profile.days_per_week === 3, 'a fixed week of 3 days: About you says 3 days a week too');
   {
@@ -1576,6 +1586,52 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   ok(!r.err && rowH('yc/sessions/2026-02-04').data.plan_sets === 3, 'a row of a working item logged as a warm-up is not a planned working set: ' + JSON.stringify(rowH('yc/sessions/2026-02-04').data.plan_sets));
   r = await call(T, 'add_sets', { date: '2026-02-03', exercise_id: 'row', sets: [{ reps: 8, load: 40 }] });
   ok(!r.err && !('plan_sets' in rowH('yc/sessions/2026-02-03').data), 'a session with no training day plans nothing: no plan_sets');
+}
+
+// ---- food: a word is taken when it is the food's own name or word, and two products with a long name are two foods
+{
+  const T = 'tok.kim.x', K = 'u-kim';
+  const mineK = () => rows.filter((x) => x.user_id === K && x.path.startsWith('yc/myfoods/') && !x.data.gone);
+  seed(K, 'yc', { app: 'yes-coach', profile: {}, settings: { tz: 'Europe/Amsterdam', show_calories: true }, intro_seen: true });
+  for (const [first, said] of [[{ food: 'nevo:3325', grams: 20, said: 'rice cakes' }, { name: 'rice', grams: 200 }], [{ food: 'nevo:5236', grams: 100, said: 'apple pie' }, { name: 'apple', grams: 100 }], [{ food: 'nevo:455', grams: 15, said: 'peanut butter' }, { name: 'butter', grams: 20 }]]) {
+    ok(!(await call(T, 'log_meals', { meals: [{ items: [first] }] })).err, first.said + ' logged once');
+    const words = () => JSON.stringify(mineK().map((x) => x.data.aka)), w0 = words();
+    let r = await call(T, 'log_meals', { meals: [{ items: [said] }] });
+    ok(r.err && /Nothing was saved/.test(r.text) && r.text.includes(first.food) && words() === w0, said.name + ' is not ' + first.said + ': it is asked, with that food among the choices: ' + r.text.slice(0, 260));
+    r = await call(T, 'log_meals', { meals: [{ items: [{ name: first.said, grams: 20 }] }] });
+    ok(!r.err && mineK().find((x) => x.data.food === first.food).data.n === 2, 'the word they used is still enough: ' + first.said);
+  }
+  // an exact name in the tables is taken, also when a food they had before fits it in part
+  ok(!(await call(T, 'log_meals', { meals: [{ items: [{ food: 'nevo:3325', grams: 20, said: 'banaan wafel' }] }] })).err, 'a food with the word in it');
+  let r = await call(T, 'log_meals', { meals: [{ items: [{ name: 'banaan', grams: 100 }] }] });
+  ok(!r.err && /^Banaan/.test(r.json.saved[0].name || JSON.stringify(r.json.saved[0])), 'banaan is the banana of the tables: ' + r.text.slice(0, 200));
+
+  // own foods whose names start the same
+  const own = (name, kcal) => call(T, 'save_custom_food', { name, unit: 'ml', kcal_per_100: kcal, protein_per_100: 1, carbs_per_100: 7, fat_per_100: 1 });
+  const oat = 'Albert Heijn Terra plantaardige drink haver ongezoet', soy = 'Albert Heijn Terra plantaardige drink soja vanille';
+  const a = await own(oat, 42), b = await own(soy, 45);
+  const docs = () => mineK().filter((x) => x.data.own);
+  ok(!a.err && !b.err && b.json.replaced === false && docs().length === 2 && docs().map((x) => x.data.name).sort().join() === [oat, soy].sort().join() && a.json.saved.food !== b.json.saved.food, 'two products with the same first 36 letters are two foods: ' + b.text.slice(0, 160));
+  ok(docs().every((x) => x.path === 'yc/myfoods/own-' + x.data.food.slice(4) && x.path.split('/')[2].length <= 40), 'and the app finds each by its food id: ' + docs().map((x) => x.path + ' ' + x.data.food));
+  r = await own(soy.toUpperCase(), 50);
+  ok(!r.err && r.json.replaced === true && r.json.saved.food === b.json.saved.food && docs().length === 2 && docs().find((x) => x.data.food === b.json.saved.food).data.own.kcal === 50, 'the same name again replaces that one: ' + r.text.slice(0, 160));
+  const both = await Promise.all([own('Jumbo high protein skyr yoghurt vanille groot', 60), own('Jumbo high protein skyr yoghurt vanille klein', 61)]);
+  ok(both.every((x) => !x.err) && both[0].json.saved.food !== both[1].json.saved.food && docs().length === 4, 'also when both are saved at the same moment: ' + docs().map((x) => x.data.name));
+  r = await own('Albert Heijn Terra plantaardige drink haver ongezoet voordeelpak', 42);
+  ok(r.err && /at most 60 characters/.test(r.text) && docs().length === 4, 'a name that would be cut is refused: ' + r.text);
+  // a food saved before: its food id is longer than its document, and one ends in a hyphen there
+  seed(K, 'yc/myfoods/own-de-zaanse-hoeve-magere-kwark-naturel', { food: 'own:de-zaanse-hoeve-magere-kwark-naturel-gro', name: 'De Zaanse Hoeve magere kwark naturel groot', aka: {}, n: 1, last: 1, portions: {}, own: { kcal: 55, p: 9, c: 4, f: 0, u: 'g' } });
+  seed(K, 'yc/myfoods/own-the-protein-works-vegan-wondershake-', { food: 'own:the-protein-works-vegan-wondershake-vani', name: 'The Protein Works vegan wondershake vanille', aka: {}, n: 1, last: 1, portions: {}, own: { kcal: 380, p: 70, c: 9, f: 6, u: 'g' } });
+  for (const [q, path] of [['zaanse kwark', 'own-de-zaanse-hoeve-magere-kwark-naturel'], ['wondershake', 'own-the-protein-works-vegan-wondershake-']]) {
+    const hit = (await call(T, 'search_foods', { query: q })).json.results.find((x) => x.food.startsWith('own:'));
+    const at = () => rows.filter((x) => x.user_id === K && x.path.startsWith('yc/myfoods/' + path.slice(0, 20))), name = at()[0].data.name;
+    r = await call(T, 'save_my_food', { food: hit.food, said: ['mine'] });
+    ok(!r.err && at().length === 1 && at()[0].path === 'yc/myfoods/' + path && at()[0].data.aka.mine === 1, 'an own food from before still takes a word: ' + r.text.slice(0, 160));
+    r = await own(name, 77);
+    ok(!r.err && r.json.replaced === true && at().length === 1 && at()[0].data.own.kcal === 77, 'and new numbers, in its own document: ' + r.text.slice(0, 160));
+    r = await call(T, 'remove_saved', { food: hit.food });
+    ok(!r.err && at().length === 1 && at()[0].data.gone === true, 'and can be removed: ' + r.text);
+  }
 }
 
 console.log(n + ' checks passed');
