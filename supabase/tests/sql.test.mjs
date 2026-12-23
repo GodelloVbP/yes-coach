@@ -43,7 +43,7 @@ try {
   const install = (f) => sql(fs.readFileSync(path.join(ROOT, f), 'utf8'));
   FILES.forEach(install);
 
-  const ANNA = '00000000-0000-0000-0000-00000000000a', BEN = '00000000-0000-0000-0000-00000000000b', OWNER = '00000000-0000-0000-0000-00000000000c';
+  const ANNA = '00000000-0000-0000-0000-00000000000a', BEN = '00000000-0000-0000-0000-00000000000b', OWNER = '00000000-0000-0000-0000-00000000000c', CARL = '00000000-0000-0000-0000-00000000000d', DORA = '00000000-0000-0000-0000-00000000000e';
   sql(`insert into auth.users values ('${ANNA}', 'anna@example.com'), ('${BEN}', 'ben@example.com'), ('${OWNER}', 'owner@example.com'); insert into public.admins values ('${OWNER}');`);
   // one request, the way the API makes it: the role and the claims of the token, then the statement
   const req = (who, text) => {
@@ -122,6 +122,15 @@ try {
   ok(/too much data/.test(fill(200, 220, 240).error || ''), 'more than 30 MB does not');
   ok(!req(BEN, `insert into docs (path) values ('yc/small')`).error && !req(BEN, `update docs set data = '{"t": "short"}' where path = 'yc/f/1'`).error, 'small saves and making room still work');
   ok(!req(BEN, `insert into docs (path) select 'yc/s/' || i from generate_series(1, 40) i`).error && /too much data/.test(req(BEN, `update docs set data = ${noise(240)} where path like 'yc/s/%'`).error || ''), 'growing small documents afterwards is not a way around it');
+  ok(!req(BEN, `update docs set data = ${noise(150)} where path = 'yc/f/2'`).error && !req(BEN, `select yc_update('yc/small', '{"n": 1}')`).error, 'nor does the limit stop a big document that gets smaller, or a small edit');
+  // what counts is the room a document takes on the disk: text that compresses well takes little, and may not be swapped for text that does not
+  const used = (who) => Number(sql(`select sum(pg_column_size(data)) from public.docs where user_id = '${who}'`));
+  sql(`insert into auth.users values ('${CARL}', 'carl@example.com'), ('${DORA}', 'dora@example.com')`);
+  ok(!req(CARL, `insert into docs (path, data) select 'yc/z/' || i, jsonb_build_object('t', repeat('a', 250000)) from generate_series(1, 160) i`).error && used(CARL) < 1e6, '160 documents of one letter hardly take room: ' + used(CARL));
+  const swap = [0, 1, 2, 3].map((k) => req(CARL, `update docs set data = ${noise(240)} where path in (select 'yc/z/' || i from generate_series(${k * 40 + 1}, ${k * 40 + 40}) i)`).error || '');
+  ok(swap[0] === '' && /too much data/.test(swap[3]) && used(CARL) <= 31457280, 'swapping them for real text counts: ' + used(CARL) + ' ' + swap.map((x) => x.slice(0, 40)));
+  ok(!req(DORA, "insert into docs (path) select 'yc/t/' || i from generate_series(1, 5000) i").error && /too much data/.test(req(DORA, `update docs set data = ${noise(7)}`).error || '') && used(DORA) <= 31457280, 'so does growing thousands of tiny documents a little: ' + used(DORA));
+  sql(`delete from auth.users where id in ('${CARL}', '${DORA}')`);
   ok(!req(ANNA, doc('yc/other')).error, 'someone else notices nothing');
 
   // ---- deleting the account takes everything with it; the files can be run again
