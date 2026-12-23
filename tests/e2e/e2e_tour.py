@@ -83,11 +83,10 @@ with browse() as pw:
         check('Skip: back on More, on the same row', not is_open(page) and page.is_visible('#v-settings') and page.evaluate('document.activeElement.id') == 'more-tour')
         from_more(page); page.keyboard.press('Enter'); page.keyboard.press('Escape')
         check('Escape ends it too', not is_open(page) and page.is_visible('#v-settings'))
-        if not OLD_MENUS:
-            from_more(page); page.click('#tour-next'); page.wait_for_timeout(300); page.go_back()
-            check('Back ends it and stays in the app', until(lambda: not is_open(page)) and page.is_visible('#v-settings'))
-            page.wait_for_timeout(300); page.go_back()
-            check('and the next Back goes to Train', until(lambda: page.is_visible('#v-train')))
+        from_more(page); page.click('#tour-next'); page.wait_for_timeout(300); page.go_back()
+        check('Back ends it and stays in the app', until(lambda: not is_open(page)) and page.is_visible('#v-settings'))
+        page.wait_for_timeout(300); page.go_back()
+        check('and the next Back goes to Train', until(lambda: page.is_visible('#v-train')))
     session_ok(pw, be, existing, 'existing account', width=390, tour=True)
 
     # ---- the ? at the top: what each part of the page you are on is for
@@ -110,9 +109,8 @@ with browse() as pw:
         b = account(); seed_exercise(b, 'row', 'Seated row', 'Back')
         for k in (3, 6, 9): seed_session(b, days_ago(k), {'bench_%d' % n: work_set('bench', n, 8, 50 - k) for n in (1, 2, 3)}, 'push')
         return b
-    MORE = ['Logging', 'Get a plan or import', 'Backup and restore', 'Tutorial'] if OLD_MENUS else ['Logging', 'Import', 'Export and backup', 'Tutorial']
-    def new_pages(page, size, w):
-        """The new look: the five tabs, and every page below them that has something to explain."""
+    def every_page(page, size, w):
+        """The five tabs, and every page below them that has something to explain."""
         tab = lambda t, sel: (page.click('#tab-' + t), page.wait_for_selector(sel, state='visible'), page.wait_for_timeout(300))
         on_train(page); page.wait_for_timeout(300); explain(page, size + ' Train', ['Start', 'Change today', 'Exercises', 'Change exercises'])
         tab('plan', '#pl-days'); explain(page, size + ' Plan', ['Week or month', 'Your week', 'Training days', 'Workouts', 'Plan check', 'Change it with AI'])
@@ -134,37 +132,23 @@ with browse() as pw:
         explain(page, size + ' Workout', ['Exercises', 'Sets', 'All exercises', 'Finish'] if w < 1000 else ['Exercises', 'Sets', 'Finish workout'])  # wide: the list stands beside the exercise
     for size, w, h in (('phone', 390, 844), ('small phone', 320, 640), ('wide', 1280, 800)):
         def pages(page, size=size, w=w):
-            if LOOK2: return new_pages(page, size, w)
-            on_train(page); page.wait_for_timeout(300)
-            explain(page, size + ' Train', ['Start', "Change today's workout", 'Your week', 'Add to calendar'])
-            page.click('#tab-plan'); page.wait_for_timeout(300); explain(page, size + ' Plan', ['Training days', 'If you miss a day', 'Your workouts', 'Plan check'])
-            page.get_by_role('button', name='Edit day').first.click(); page.wait_for_timeout(300); explain(page, size + ' Edit day', ['In your week', 'Exercises'])
-            page.click('#tab-progress'); page.wait_for_selector('#plist .prow'); page.wait_for_timeout(300); explain(page, size + ' Progress', ['Body part and period', 'Body weight', 'Your lifts'])
-            page.click('#tab-food'); page.wait_for_selector('#fd-body', state='visible'); page.wait_for_timeout(300); explain(page, size + ' Food', ['Eaten', 'Add food', 'Daily targets'])
-            page.click('#tab-settings'); page.wait_for_timeout(300); explain(page, size + ' More', MORE)
-            page.click('#more-exercises'); page.wait_for_selector('#xl-list .xl-row'); page.wait_for_timeout(300); explain(page, size + ' Exercises', ['For you', 'Search exercises', 'All exercises', '+ Add your own'])
-            if not OLD_MENUS:
-                page.click('#tab-settings'); page.click('#more-me'); page.wait_for_timeout(200)
-                check(size + ': no ? on a page that is only a form', page.locator('[data-help]:visible').count() == 0)
-            page.click('#tab-train'); page.click('#btn-start'); page.wait_for_selector('.set'); page.wait_for_timeout(300)
-            explain(page, size + ' Workout', ['Exercises', 'Target', 'Sets', 'Finish workout'])
+            every_page(page, size, w)
         session_ok(pw, full(), pages, size + ', every page', width=w, height=h, tour=True)
 
     # ---- Training days: the ? shows in pictures what each choice does with the next four days
-    if LOOK2:
-        be = account(); names = {'a': 'Upper body and arms', 'b': 'Legs', 'c': 'Shoulders', 'd': 'Conditioning'}
-        for i, (k, n) in enumerate(names.items()): seed_template(be, k, n, [item('bench', 1, 3)], order=i + 1)
-        root_data(be)['schedule'] = {'enabled': True, 'mode': 'rotation', 'days': ['Mon', 'Tue', 'Thu', 'Fri'], 'per_week': 3, 'rotation': list(names)}
-        def pictures(page):
-            plan_page(page, 'days'); page.wait_for_timeout(300); explain(page, 'rolling days', ['Which days?', 'Workouts a week', 'Miss a day?', 'Replace a day?', 'Your workouts'])
-            page.click('[data-help]:visible'); page.click('#tour-next'); page.click('#tour-next')
-            rows = lambda: [[{v: k for k, v in names.items()}.get(x, x) for x in r.locator('i').all_text_contents()] for r in page.locator('.tour-card .mini').all()]
-            check('a missed day is done the next time, or skipped', page.locator('.tour-card .ways b').all_text_contents() == ['Do it next time', 'Skip it'] and rows() == [['–', 'a', 'b', 'c'], ['–', 'b', 'c', 'd']], rows())
-            page.click('#tour-next')
-            check('a replaced day: go on from the new workout, or the two trade places', page.locator('.tour-card .ways b').all_text_contents() == ['Continue from it', 'Swap the two'] and rows() == [['c', 'd', 'a', 'b'], ['c', 'b', 'a', 'd']], rows())
-            check('and it reads aloud', page.locator('.tour-card .mini').first.get_attribute('aria-label') == 'Shoulders, Conditioning, Upper body and arms, Legs', page.locator('.tour-card .mini').first.get_attribute('aria-label'))
-            page.keyboard.press('Escape')
-        session_ok(pw, be, pictures, 'the pictures', width=320, height=640, tour=True)
+    be = account(); names = {'a': 'Upper body and arms', 'b': 'Legs', 'c': 'Shoulders', 'd': 'Conditioning'}
+    for i, (k, n) in enumerate(names.items()): seed_template(be, k, n, [item('bench', 1, 3)], order=i + 1)
+    root_data(be)['schedule'] = {'enabled': True, 'mode': 'rotation', 'days': ['Mon', 'Tue', 'Thu', 'Fri'], 'per_week': 3, 'rotation': list(names)}
+    def pictures(page):
+        plan_page(page, 'days'); page.wait_for_timeout(300); explain(page, 'rolling days', ['Which days?', 'Workouts a week', 'Miss a day?', 'Replace a day?', 'Your workouts'])
+        page.click('[data-help]:visible'); page.click('#tour-next'); page.click('#tour-next')
+        rows = lambda: [[{v: k for k, v in names.items()}.get(x, x) for x in r.locator('i').all_text_contents()] for r in page.locator('.tour-card .mini').all()]
+        check('a missed day is done the next time, or skipped', page.locator('.tour-card .ways b').all_text_contents() == ['Do it next time', 'Skip it'] and rows() == [['–', 'a', 'b', 'c'], ['–', 'b', 'c', 'd']], rows())
+        page.click('#tour-next')
+        check('a replaced day: go on from the new workout, or the two trade places', page.locator('.tour-card .ways b').all_text_contents() == ['Continue from it', 'Swap the two'] and rows() == [['c', 'd', 'a', 'b'], ['c', 'b', 'a', 'd']], rows())
+        check('and it reads aloud', page.locator('.tour-card .mini').first.get_attribute('aria-label') == 'Shoulders, Conditioning, Upper body and arms, Legs', page.locator('.tour-card .mini').first.get_attribute('aria-label'))
+        page.keyboard.press('Escape')
+    session_ok(pw, be, pictures, 'the pictures', width=320, height=640, tour=True)
 
     # ---- every language: translated, and the card fits a small phone; then with text at 200%, lying down, and beside the tabs on a wide screen
     for lang in ('en', 'nl', 'de', 'es', 'fr', 'it'):

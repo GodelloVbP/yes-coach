@@ -13,9 +13,8 @@ def seed(be):
 ALICE_ONLY = {'calendarFeedOnly': ['alice@example.com']}
 
 def to_cal(page):
-    """The page with Add to my calendar: Plan, Training days in the new look, Train in the old one."""
-    if LOOK2: plan_page(page, 'days')
-    elif not page.locator('#btn-cal').is_visible(): page.click('#tab-train')
+    """The page with Add to my calendar: Plan, Training days."""
+    plan_page(page, 'days')
     page.wait_for_selector('#btn-cal')
 def open_panel(page, sel):
     on_train(page, '#today-card'); to_cal(page)

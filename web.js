@@ -282,14 +282,13 @@
   // ------------------------------------------------------------------ sign-in screen
   let mode = recoveryLink ? 'newpass' : 'in'; // in | up | reset | newpass | sent (an email is on its way: a page of its own)
   const COPY = {
-    in: { h: 'Sign in', go: 'Sign in', alt: 'New here? Create an account' },
-    up: { h: 'Create your account', go: 'Create account', alt: 'Have an account? Sign in' },
+    in: { h: 'Welcome back', go: 'Sign in', alt: 'I am new here' },
+    up: { h: 'Make an account', go: 'Create account', alt: 'I have an account' },
     reset: { h: 'Reset your password', go: 'Send reset link', alt: 'Back to sign in' },
     newpass: { h: 'Choose a new password', go: 'Save password', alt: '' },
     sent: { h: 'Check your email', go: 'I opened the link', alt: 'Use another address' },
     sentReset: { h: 'Check your email', go: 'Back to sign in', alt: '' },
   };
-  const COPY2 = { in: { h: 'Welcome back', alt: 'I am new here' }, up: { h: 'Make an account', alt: 'I have an account' } }; // in the new look
   const say = (msg, bad, good, extra) => {
     const m = $('#au-msg');
     m.textContent = msg ? t(msg) : '';
@@ -301,9 +300,8 @@
   let sentFor = 'up'; // what the email is for: 'up' (confirm the new account) or 'reset' (a new password)
   const twice = () => mode === 'up' || mode === 'newpass'; // where a password is chosen it is typed twice
   const paint = () => {
-    const look2 = document.documentElement.classList.contains('look2');
     const sent = mode === 'sent';
-    const c = Object.assign({}, COPY[sent && sentFor === 'reset' ? 'sentReset' : mode], look2 ? COPY2[mode] : null);
+    const c = COPY[sent && sentFor === 'reset' ? 'sentReset' : mode];
     $('#au-h').textContent = t(c.h);
     $('#au-go span').textContent = t(c.go);
     $('#au-alt').textContent = t(c.alt);
@@ -451,8 +449,8 @@
   });
 
   // ------------------------------------------------------------------ account section in Settings
-  // in the new look: who is signed in, then a row for each thing you can do; deleting the account stands apart at the end
-  const newLookAccount = (sec) => {
+  // who is signed in, then a row for each thing you can do; deleting the account stands apart at the end
+  const accountRows = (sec) => {
     const make = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; return e; };
     const who = $('#acct-who');
     const mail = make('p', 'acct-mail', email);
@@ -513,12 +511,11 @@
     $('#acct-out span').textContent = t('Sign out');
     $('#acct-del span').textContent = t('Delete my account');
     sec.querySelector('a.link').textContent = t('Privacy');
-    $('#acct-who').textContent = t('Signed in as {0}. Your data is the same on all your devices.', email);
-    if (document.documentElement.classList.contains('look2')) newLookAccount(sec);
+    accountRows(sec);
     // a question under the buttons, in the app's own confirm panel
     const ask = (opts, by) => {
       const box = $('#acct-ask');
-      if (document.documentElement.classList.contains('look2')) by.after(box);
+      by.after(box);
       window.YC_CONFIRM(opts, box);
       box.className = 'confirm';
       box.scrollIntoView({ block: 'nearest' });
@@ -562,12 +559,8 @@
       bk.addEventListener('click', () => {
         const b = $('#ex-json');
         if (!b) return;
-        if (document.documentElement.classList.contains('menu2') && window.YC_SETTING) { window.YC_SETTING(b); b.focus({ preventScroll: true }); return; } // a page of its own in the new menus
-        const sec = b.closest('section');
-        const tog = sec && sec.querySelector('.set-tog'); // its section may be folded
-        if (tog && tog.getAttribute('aria-expanded') === 'false') tog.click();
-        b.scrollIntoView({ block: 'center' });
-        b.focus();
+        if (window.YC_SETTING) window.YC_SETTING(b); // a page of its own under More
+        b.focus({ preventScroll: true });
       });
       box.insertBefore(bk, box.lastChild);
     });

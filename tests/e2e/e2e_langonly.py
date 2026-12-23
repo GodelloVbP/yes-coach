@@ -21,9 +21,8 @@ with browse() as pw:
         check('the current language is marked', len(checked) == 1 and 'Nederlands' in checked[0], checked)
         check('six options in Settings', page.locator('#lang-list button').count() == 6)
         check('the notice says the translations are AI-generated', 'AI' in page.inner_text('#lang .note') and 'Engels' in page.inner_text('#lang .note'), page.inner_text('#lang .note'))
-        page.click('#lang-list button:has-text("Español")'); page.wait_for_load_state('load'); page.wait_for_selector('#v-home' if OLD_MENUS else '#lang-list', state='visible')  # the new menus stay on the Languages page
+        page.click('#lang-list button:has-text("Español")'); page.wait_for_load_state('load'); page.wait_for_selector('#lang-list', state='visible')  # it stays on the Languages page
         check('switching in Settings changes the language', page.evaluate("localStorage.getItem('yc-lang')") == 'es' and page.evaluate("document.documentElement.lang") == 'es')
-        if OLD_MENUS: page.click('#hm-train'); page.click('#tab-settings')
         open_fold(page, '#lang-list')
         check('the notice is in Spanish now', 'inglés' in page.inner_text('#lang .note'), page.inner_text('#lang .note'))
         page.click('#lang-report'); page.wait_for_selector('#v-feedback', state='visible')

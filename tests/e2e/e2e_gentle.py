@@ -15,12 +15,9 @@ with browse() as pw:
             page.click('#tab-food'); page.wait_for_selector('#fd-meter .fd-bar', timeout=8000); page.wait_for_timeout(300)
             out['text'] = page.inner_text('#fd-meter')
             out['over'] = page.locator('#fd-meter .fd-bar.over').count()
-            if LOOK2:  # what is said about each: "On target." and "Target reached." on the right, what is left or over next to the number
-                say = lambda k: next((t for t in page.locator('#fd-meter .fd-left.%s .fl-h > :not(b)' % k).all_inner_texts()[::-1] if ' of ' not in t), '')
-                out['k'], out['p'] = say('k'), say('p')
-                return
-            out['k'] = page.locator('#fd-meter .fd-mrow:has-text("Calories") .note').inner_text() if page.locator('#fd-meter .fd-mrow:has-text("Calories") .note').count() else ''
-            out['p'] = page.locator('#fd-meter .fd-mrow:has-text("Protein") .note').inner_text()
+            # what is said about each: "On target." and "Target reached." on the right, what is left or over next to the number
+            say = lambda k: next((t for t in page.locator('#fd-meter .fd-left.%s .fl-h > :not(b)' % k).all_inner_texts()[::-1] if ' of ' not in t), '')
+            out['k'], out['p'] = say('k'), say('p')
         out['errs'] = session(pw, be, ALICE, sc, width=390)
         return out
     a = meter(1500, 60);   check('below the targets: what is left', 'left' in a['k'] and 'left' in a['p'] and a['over'] == 0, a)

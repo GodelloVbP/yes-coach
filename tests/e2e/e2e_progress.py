@@ -30,10 +30,6 @@ with browse() as pw:
             check('%d: bench: the latest session is its best estimate, so PR' % width, bench.locator('.p-pr').count() == 1)
             check('%d: overhead press went down, no PR' % width, ohp.locator('.p-pr').count() == 0)
             check('%d: a single session is no record' % width, pull.locator('.p-pr').count() == 0)
-            if not LOOK2:
-                check('%d: e1RM on a kg lift' % width, 'e1RM 96.3 kg' in bench.text_content(), bench.text_content())
-                check('%d: no e1RM on a bodyweight lift' % width, 'e1RM' not in pull.text_content())
-                return
             # the first sentence counts the lifts that went up over the period: bench, the best of the first two workouts (77.5) against the best of the last two (82.5)
             check('%d: the page opens with how many lifts went up' % width, page.inner_text('#p-say').lower() == '1 lift is up', page.inner_text('#p-say'))
             # the three tabs: the sentence takes the same room whether it is one line or two, and a tab shows only its own parts

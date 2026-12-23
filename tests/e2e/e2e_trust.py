@@ -196,7 +196,7 @@ with browse() as pw:
         check('a double-tap does not delete', be.deleted == 0, be.deleted)
         page.click('#acct-backup')
         check('the link goes to Full backup', page.evaluate("document.activeElement.id") == 'ex-json')
-        if not OLD_MENUS: page.click('#nav-back'); page.click('#more-account')  # Full backup is on another page; the question waits on this one
+        page.click('#nav-back'); page.click('#more-account')  # Full backup is on another page; the question waits on this one
         page.click('#acct-ask .confirm-keep')
         check('Keep my account closes it', not page.inner_text('#acct-ask').strip() and be.deleted == 0)
         page.click('#acct-del')

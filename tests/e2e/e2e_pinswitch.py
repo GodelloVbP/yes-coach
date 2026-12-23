@@ -1,10 +1,9 @@
 """kg is the standard for machines and cables; the "…" menu on the workout card offers pin (and back), for every day with that exercise.
-In the old menus that is an item of its own; in the new ones it is a choice under Measure."""
+It is a choice under Measure."""
 from harness import *
 
 def offers(card):
-    """What the open menu lets you measure in instead, in small letters. In the new menus this opens the Measure box."""
-    if OLD_MENUS: return [card.locator('.ex-pin').inner_text().lower().replace('use ', '').replace(' instead', '')] if card.locator('.ex-pin').count() else []
+    """What the open menu lets you measure in instead, in small letters. This opens the Measure box."""
     card.locator('.ex-measure').click(); card.locator('.ex-measure-box').wait_for(state='visible')
     return [t.strip().lower() for t in card.locator('.ex-measure-box button:not(.confirm-keep)').all_inner_texts()]
 
@@ -20,8 +19,7 @@ with browse() as pw:
         card = page.locator('.ex:not(.off)').first
         card.locator('.ex-menu-btn').click()
         o = offers(card); check('a kg cable exercise offers pin', 'pin' in o, o)
-        if OLD_MENUS: card.locator('.ex-pin').click(); card.locator('.ex-pin-box .go, .ex-pin-box button:has-text("Switch")').first.click()
-        else: card.locator('.ex-measure-box button', has_text='Pin').click()
+        card.locator('.ex-measure-box button', has_text='Pin').click()
         check('Switch stores pin for the exercise', until(lambda: (doc(be, 'yc/exercises/cab') or {}).get('unit') == 'stack'), doc(be, 'yc/exercises/cab'))
         page.locator('.fchip').nth(1).click(); page.wait_for_timeout(300)
         card = page.locator('.ex:not(.off)').first

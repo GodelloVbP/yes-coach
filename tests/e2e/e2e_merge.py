@@ -95,7 +95,7 @@ with browse() as pw:
         page.wait_for_selector('#btn-start', timeout=8000); page.click('#btn-start')
         page.wait_for_selector('.set', timeout=8000); page.wait_for_timeout(500)
         first = page.evaluate("document.querySelector('.set').innerText.replace(/\\s+/g, ' ').trim()")
-        check('the first workout after the merge shows the old weights as Previous', ('25 kg × 10' in page.inner_text('.eb-last') if LOOK2 else '10 @ 25' in first), first + page.inner_text('.ex-brief'))
+        check('the first workout after the merge shows the old weights as Previous', ('25 kg × 10' in page.inner_text('.eb-last')), first + page.inner_text('.ex-brief'))
     session_ok(pw, be, s4, 'previous', width=390, clock=SAT)
 
     # ---- 5. the pin note and a blocked merge

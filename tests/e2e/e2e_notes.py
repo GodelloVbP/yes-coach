@@ -24,9 +24,9 @@ with browse() as pw:
         ta = page.locator('#stick-legext')
         check('your note is visible without a tap', ta.is_visible() and 'Seat on 4' in ta.input_value())
         check('the note box is big enough to write in (at least 80 px)', ta.bounding_box()['height'] >= 80, ta.bounding_box())
-        if LOOK2: page.locator('.ex:not(.off) .ex-how summary').click()  # the plan's cue stands in How to do it
+        page.locator('.ex:not(.off) .ex-how summary').click()  # the plan's cue stands in How to do it
         check('the plan cue is shown too, plainly', 'Look at the angle' in page.inner_text('.ex-tip'))
-        if LOOK2: page.locator('.ex:not(.off) .ex-how summary').click()
+        page.locator('.ex:not(.off) .ex-how summary').click()
         # edit it: saved to the exercise, not to the day
         ta.fill('Seat on 4. Knee in line with the pivot. Slow down.')
         check('the edit is saved on the exercise', until(lambda: (doc(be, 'yc/exercises/legext') or {}).get('my_note') == 'Seat on 4. Knee in line with the pivot. Slow down.'), doc(be, 'yc/exercises/legext'))
@@ -56,11 +56,10 @@ with browse() as pw:
         start(page)
         heads = page.evaluate("[...document.querySelectorAll('.ex')].map((e) => [...e.querySelectorAll('.set-head span')].map((s) => s.firstChild ? s.firstChild.textContent : '').filter(Boolean))")
         check('a kg exercise has Set, Last, Reps and kg above its rows', heads[0] == ['Set', 'Last', 'Reps', 'kg'], heads)
-        check('and last time comes with its date', re.search(r'\d+ [A-Z][a-z]{2}', page.locator('.eb-last').first.inner_text()) if LOOK2 else page.locator('.ex .set-head .sh-last small').first.inner_text().strip() != '', page.locator('.ex .set-head .sh-last').first.inner_text())
+        check('and last time comes with its date', re.search(r'\d+ [A-Z][a-z]{2}', page.locator('.eb-last').first.inner_text()), page.locator('.ex .set-head .sh-last').first.inner_text())
         check('a bodyweight exercise has no weight column', heads[1] == ['Set', 'Last', 'Reps'], heads)
-        check('last time is in the row without opening anything', page.locator('.eb-last').first.is_visible() and '25 kg × 10, 10, 10' in page.locator('.eb-last').first.inner_text() if LOOK2 else '10 @ 25' in page.locator('.set:has(#f-legext_1-load) .set-last').inner_text() and page.locator('.set:has(#f-legext_1-load) .set-last').is_visible())
-        check('the rows no longer repeat the unit next to every field', LOOK2 or page.evaluate("getComputedStyle(document.querySelector('.set:not(.set-head) .fld small')).fontSize") == '0px')
-        check('the Last time line (shown with big text) says how the last session went', 'last time' in page.text_content('.ex-cap').lower() and ('25 kg × 10' if LOOK2 else '@ 25') in page.text_content('.ex-cap'), page.text_content('.ex-cap'))
+        check('last time is in the row without opening anything', (page.locator('.eb-last').first.is_visible() and '25 kg × 10, 10, 10' in page.locator('.eb-last').first.inner_text()))
+        check('the Last time line (shown with big text) says how the last session went', 'last time' in page.text_content('.ex-cap').lower() and '25 kg × 10' in page.text_content('.ex-cap'), page.text_content('.ex-cap'))
         check('nothing scrolls sideways', not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"))
     session_ok(pw, be, s3, 'headers', width=360)
 
@@ -82,7 +81,7 @@ with browse() as pw:
           [...document.querySelectorAll('button')].find((b) => /^\\s*Finish/i.test(b.textContent) && b.getClientRects().length).click(); }""")
         page.wait_for_selector('.fin')
         check('the note is saved', until(lambda: (doc(be, 'yc/notes/%s_general' % TODAY) or {}).get('text') == 'Left knee felt sore'), doc(be, 'yc/notes/%s_general' % TODAY))
-        if LOOK2: check('and the page after the workout has it', page.input_value('#fin-note') == 'Left knee felt sore', page.input_value('#fin-note'))
+        check('and the page after the workout has it', page.input_value('#fin-note') == 'Left knee felt sore', page.input_value('#fin-note'))
     session_ok(pw, be, s4b, 'note before finish', width=390)
 
     # ---- 5. the weight step is on the suggestion, and changing it changes the suggestion
@@ -114,7 +113,7 @@ with browse() as pw:
         start(page)
         heads = page.evaluate("[...document.querySelector('.set-head').querySelectorAll('span')].map((s) => s.textContent).filter(Boolean)")
         check('German: Satz, Zuletzt, Wdh., kg', heads[:1] + [heads[1][:7]] + heads[2:] == ['Satz', 'Zuletzt', 'Wdh.', 'kg'], heads)
-        check('German: the step reads Schritt', page.inner_text('.ex-sug-step').strip().lower().startswith('schritt 2,5' if OLD_MENUS else 'gewichtsschritt 2,5'), page.inner_text('.ex-sug-step'))
+        check('German: the step reads Schritt', page.inner_text('.ex-sug-step').strip().lower().startswith('gewichtsschritt 2,5'), page.inner_text('.ex-sug-step'))
         page.locator('.fchip').nth(1).click(); page.wait_for_timeout(300)
         page.locator('.ex:visible .ex-note-btn').click(); pick = page.locator('.ex:visible .ex-note-pick').inner_text().lower()
         check('German: the note button and its two choices are translated', page.locator('.ex:visible .ex-note-btn').inner_text().lower() == '+ notiz' and 'jedes training' in pick and 'dieses training' in pick, [page.locator('.ex:visible .ex-note-btn').inner_text(), pick])

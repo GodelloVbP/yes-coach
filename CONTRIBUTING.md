@@ -44,13 +44,12 @@ node --experimental-strip-types --no-warnings supabase/tests/strava.test.mjs
 
 Rules for tests:
 
-- A change that breaks a test is a regression to fix, not a test to delete. Several tests guard the layout on purpose: the bottom bar fitting its labels in all six languages (five; six in the old menus), neighbouring blocks never sharing a tint, nothing scrolling sideways on a phone.
+- A change that breaks a test is a regression to fix, not a test to delete. Several tests guard the layout on purpose: the bottom bar fitting its five labels in all six languages, no coloured block but the workout, nothing scrolling sideways on a phone.
 - Tests find things by id and class (`#btn-start`, `#wz-go`, `#tab-feedback`, `.blk`). If you rename one, update the tests in the same change.
 - New behaviour gets a test. `tests/e2e/harness.py` has the fake backend and `session(...)`, which also takes a fixed clock and a language, and `visitor(...)` for someone who is not signed in. Do not write a second setup next to them.
 - **Keep a suite fast.** Starting the app is most of what a suite costs (0.7 processor seconds each time). `session` already opens the app on Train, so do not load the page again: `on_train(page)` waits for it, `config={...}` changes a setting of `config.js`, `init=` runs a script first and `at=` opens another address. Several widths of one screen are one start with `page.set_viewport_size`. Scenarios should not hand state to each other, so that the runner can split the file.
 - **Animations are off** (the phone "asks for less movement"). A suite about movement sets `harness.MOTION = True`, one scenario takes `motion=True`, and `YC_MOTION=full` turns them on everywhere.
-- **Two sets of menus.** `newMenu` in `config.js` picks the menus of 22 December 2026 or the ones from before (now `true`: new for everyone; see README), and each device can switch back under More, Appearance, Menus. The tests run the new menus unless you say otherwise. The code asks `M2` (CSS: `.menu2`). As long as both exist, a change has to work in both: `YC_MENU=old sh tests/run.sh --all` runs everything in the old menus. In a test, reach a setting with `open_more`, `open_fold` and `open_tab`; they know both.
-- **Two looks.** On top of the new menus, `newLook` picks the design of December 2026 (code: `L2`, CSS: `.look2`, one block at the end of the styles, page by page) or the one from before. `YC_LOOK=old sh tests/run.sh --all` runs the new menus with the old look. `tests/e2e/e2e_look.py` guards the new one: one orange button on Train, contrast, tap size, 200% text, and no movement when the phone asks for less; `e2e_redesign.py` walks through its pages.
+- **Reaching a page.** Use `open_more`, `open_fold`, `open_tab`, `plan_page`, `food_page` and `prog_tab` instead of clicking the way there in every test. `tests/e2e/e2e_look.py` guards the look: one orange button on Train, contrast, tap size, 200% text, and no movement when the phone asks for less; `e2e_redesign.py` walks through the pages.
 - No test may reach the internet or a real account. The harness blocks outside requests, and the suites check that none were tried.
 
 ## Design
@@ -58,7 +57,7 @@ Rules for tests:
 - **Colours come from tokens** at the top of the file (`--bg`, `--paper`, `--ink`, `--ink-soft`, `--line`, `--faint`, `--pop`, `--blk-a`, `--blk-b`, the `--c-*` body-part colours). Do not hard-code hex values in rules. Dark mode has its own values, written twice: in the `prefers-color-scheme` block and in `:root[data-theme="dark"]`. Change both.
 - **Phone first.** The bottom bar is used below 64rem and a sidebar from there up. Check 360, 390 and 430 px wide, and at least one other language than English. German and French labels are the longest.
 - **Touch targets** are at least 44 px. Controls keep the app's slanted look (`skewX(-14deg)`); text is written in sentence case and uppercased by CSS, so never type labels in capitals.
-- **Parts of a page.** In the new design a part starts with its heading, without a box around it; see "The parts a page is made of" in DESIGN_RULES.md. In the old one each part sits in a `.blk` panel and `toneBlocks()` alternates the two tints. A new section is a new `.blk`: the new design takes the box away.
+- **Parts of a page.** A part starts with its heading, without a box around it; see "The parts a page is made of" in DESIGN_RULES.md.
 - **Less text.** Say a thing once, where it is used. The onboarding review found screens of 140 to 190 words too long; aim for a headline and one short line.
 - **Nothing from outside.** The Content Security Policy only allows this site and Supabase. No CDN scripts, web fonts, remote images or analytics. `build.py` adds the hash for every inline script, so a new inline script needs nothing extra, but an external one will not load.
 

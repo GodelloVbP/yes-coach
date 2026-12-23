@@ -3,7 +3,6 @@ are keyboard-safe, light-mode contrast, 44 px targets, first run without the bot
 translations (next day, reps, suggestions), one note entry per exercise, the iPhone status bar, and Train with no plan drawing no empty week."""
 from harness import *
 
-TD = datetime.date.today()
 
 def seed(be, plan=True, sessions=True, intro=True, rotation=False, tpl=None):
     root = seed_root(be) if intro else seed_doc(be, 'yc', {'app': 'yes-coach', 'schema': 1})
@@ -57,14 +56,8 @@ with browse() as pw:
     def home(page):
         page.click('#mark'); page.wait_for_selector('#h-home', state='visible', timeout=5000)
         page.evaluate("document.documentElement.dataset.theme = 'light'")
-        if LOOK2:
-            for sel in ('#h-home', '.hm-tag'): check('A-04: %s meets 4.5:1 on the blue' % sel, page.evaluate(CR, [page.evaluate("(s) => getComputedStyle(document.querySelector(s)).color", sel), page.evaluate("getComputedStyle(document.querySelector('.hm-hero')).backgroundColor")]) >= 4.5)
-            check('A-07: Home keeps its own h1 only', page.evaluate("[...document.querySelectorAll('h1')].filter((e) => e.checkVisibility()).map((e) => e.id)") == ['h-home'])
-            return
-        check('A-04: the screenshots do not scroll sideways, so there is nothing to reach by keyboard', page.evaluate("(() => { const e = document.querySelector('.hm-shots'); return e.scrollWidth <= e.clientWidth + 1; })()"))
-        col = page.evaluate("getComputedStyle(document.querySelector('.hm-h span:last-child')).color")
-        check('A-04: the orange hero line meets 3:1 in light mode', page.evaluate(CR, [col, '#ffffff']) >= 3, col)
-        check('A-07: Home keeps its own h1 only', page.evaluate("[...document.querySelectorAll('h1')].filter((e) => e.checkVisibility()).length") == 1 and page.evaluate("[...document.querySelectorAll('h1')].filter((e) => e.checkVisibility()).every((e) => e.classList.contains('hm-h'))") and page.is_visible('#hm-brand'))
+        for sel in ('#h-home', '.hm-tag'): check('A-04: %s meets 4.5:1 on the blue' % sel, page.evaluate(CR, [page.evaluate("(s) => getComputedStyle(document.querySelector(s)).color", sel), page.evaluate("getComputedStyle(document.querySelector('.hm-hero')).backgroundColor")]) >= 4.5)
+        check('A-07: Home keeps its own h1 only', page.evaluate("[...document.querySelectorAll('h1')].filter((e) => e.checkVisibility()).map((e) => e.id)") == ['h-home'])
     session_ok(pw, be, home, 'home', width=390, home=True)
 
     be = Backend(); seed(be)
@@ -94,7 +87,7 @@ with browse() as pw:
         page.evaluate("document.querySelectorAll('.set-body').forEach((b) => { b.hidden = false; }); document.querySelectorAll('#v-settings section').forEach((s) => s.classList.add('on'))")  # every section on screen at once, in both menus
         small = page.evaluate("""[...document.querySelectorAll('#v-settings a.link, #v-settings .ed-f input, #v-settings .ed-f select, #v-settings .ysel-btn')].filter((e) => e.offsetParent !== null).map((e) => { const r = e.getBoundingClientRect(); return [e.tagName, (e.textContent || e.id).trim().slice(0, 20), Math.round(r.height)]; }).filter((x) => x[2] < 44)""")
         check('S-08: About you fields and the inline links are 44 px', not small, small)
-        check('S-08: the Privacy link exists', page.locator('#more-privacy' if LOOK2 else '#v-settings a.link[href="privacy.html"]').count() >= 1)
+        check('S-08: the Privacy link exists', page.locator('#more-privacy').count() >= 1)
         # status bar
         check('P-02: iPhone status bar style is set (light page: default)', page.evaluate("document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').content") == 'default')
     session_ok(pw, be, settings, 'settings', width=390)
@@ -108,8 +101,8 @@ with browse() as pw:
     be = Backend(); seed(be, plan=False, sessions=False)
     def noplan(page):
         page.wait_for_selector('#btn-build', timeout=8000)
-        check('G5: no plan: the card says so', ('no plan yet' if LOOK2 else 'no training days yet') in page.inner_text('#today-card').lower())
-        if LOOK2: page.click('#tab-plan'); page.wait_for_selector('#plan-build')  # where the week and the month are
+        check('G5: no plan: the card says so', 'no plan yet' in page.inner_text('#today-card').lower())
+        page.click('#tab-plan'); page.wait_for_selector('#plan-build')  # where the week and the month are
         check('G5: and the week and month are not drawn under it', page.is_hidden('#week') and page.is_hidden('#ahead'))
     session_ok(pw, be, noplan, 'no plan', width=390)
 
@@ -128,40 +121,26 @@ with browse() as pw:
     # ---- F-15, F-31 in English and German
     be = Backend(); seed(be)
     def plan_en(page):
-        if LOOK2:
-            plan_page(page, 'days')
-            on = '#pw-mode [aria-checked=true]'
-            check('F-15: the choice is two halves, one of them chosen', page.locator('#pw-mode[role=radiogroup] [role=radio]').count() == 2 and page.locator(on).count() == 1 and page.get_attribute(on, 'aria-label') is None)
-            check('F-15: a missed day is skipped', page.inner_text(on).lower() == 'skip it', page.inner_text(on))
-            page.click('#pw-mode [role=radio]:has-text("Do it next time")')
-            check('F-15: and it follows the choice', until(lambda: page.inner_text(on).lower().startswith('do it next time') and root_data(be).get('schedule', {}).get('mode') == 'rotation'), [page.inner_text(on), root_data(be).get('schedule')])
-            return
-        page.click('#tab-plan'); page.wait_for_selector('.pw-mode', timeout=8000); page.wait_for_timeout(300)
-        check('F-15: the choice is the boxed segment', page.locator('.pw-mode.seg [role=radio]').count() == 2 and page.get_attribute('.pw-mode [aria-checked=true]', 'aria-label') is None)
-        n1 = page.inner_text('.pw-mode-note')
-        check('F-15: one line says what it does', 'A missed one is skipped' in n1, n1)
-        page.click('.pw-mode button:has-text("Move to next day")'); page.wait_for_timeout(500)
-        n2 = page.inner_text('.pw-mode-note')
-        check('F-15: and it follows the choice', 'moves to your next training day' in n2 and n2 != n1, n2)
+        plan_page(page, 'days')
+        on = '#pw-mode [aria-checked=true]'
+        check('F-15: the choice is two halves, one of them chosen', page.locator('#pw-mode[role=radiogroup] [role=radio]').count() == 2 and page.locator(on).count() == 1 and page.get_attribute(on, 'aria-label') is None)
+        check('F-15: a missed day is skipped', page.inner_text(on).lower() == 'skip it', page.inner_text(on))
+        page.click('#pw-mode [role=radio]:has-text("Do it next time")')
+        check('F-15: and it follows the choice', until(lambda: page.inner_text(on).lower().startswith('do it next time') and root_data(be).get('schedule', {}).get('mode') == 'rotation'), [page.inner_text(on), root_data(be).get('schedule')])
     session_ok(pw, be, plan_en, 'plan en', width=390)
     be = Backend(); seed(be, rotation=True, sessions=False)
     def plan_de(page):
-        if LOOK2:
-            page.wait_for_selector('#today-more .lift', timeout=8000)
-            txt = page.inner_text('#today-more')
-            plan_workout(page, 'Pull day'); txt += page.inner_text('#editor')
-            on_week(page); day_open(page, TODAY).locator('.wk-remove').click()  # a day off: Train says what comes next
-            check('F-31: de: the message about the skipped day is German', until(lambda: 'Push day ist jetzt am' in page.inner_text('#toast-text')), page.inner_text('#toast-text'))
-            page.click('#tab-train'); page.wait_for_selector('#btn-anyway')
-            nx = page.inner_text('#today-more').lower()
-            check('F-31: de: Train says "Nächstes Training", not "Next"', re.search(r'nächstes training\s+(mo|di|mi|do|fr|sa|so)\s+\d+\s+push day', nx) is not None and 'next' not in nx, nx)
-        else:
-            page.click('#tab-plan'); page.wait_for_selector('.pw-mode', timeout=8000); page.wait_for_timeout(500)
-            txt = page.inner_text('#editor')
-            check('F-31: de: the day header says "als Nächstes", not "next"', ('als nächstes ' + ['mo', 'di', 'mi', 'do', 'fr', 'sa', 'so'][TD.weekday()]) in txt.lower() and ' · next ' not in txt.lower(), txt[:400])
+        page.wait_for_selector('#today-more .lift', timeout=8000)
+        txt = page.inner_text('#today-more')
+        plan_workout(page, 'Pull day'); txt += page.inner_text('#editor')
+        on_week(page); day_open(page, TODAY).locator('.wk-remove').click()  # a day off: Train says what comes next
+        check('F-31: de: the message about the skipped day is German', until(lambda: 'Push day ist jetzt am' in page.inner_text('#toast-text')), page.inner_text('#toast-text'))
+        page.click('#tab-train'); page.wait_for_selector('#btn-anyway')
+        nx = page.inner_text('#today-more').lower()
+        check('F-31: de: Train says "Nächstes Training", not "Next"', re.search(r'nächstes training\s+(mo|di|mi|do|fr|sa|so)\s+\d+\s+push day', nx) is not None and 'next' not in nx, nx)
         check('F-31: de: reps ranges, per leg and max are German', '8 bis 12' in txt and '10 pro Bein' in txt and '× max' in txt and '8 to 12' not in txt and 'per leg' not in txt, txt[:600])
         page.click('#tab-settings'); page.click('#more-exercises')
-        if LOOK2: page.click('#xl-tabs [data-xt="For you"]')
+        page.click('#xl-tabs [data-xt="For you"]')
         page.wait_for_selector('#xr-note', timeout=8000); page.wait_for_timeout(500)
         note = page.inner_text('#xr-note')
         check('F-31: de: suggestions sentence is grammatical', 'deinem Plan' in note or 'deinen letzten 4 Wochen' in note, note)

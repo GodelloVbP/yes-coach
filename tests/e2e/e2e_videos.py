@@ -77,7 +77,7 @@ with browse() as pw:
         page.fill('#xl-search', 'assisted dip'); page.wait_for_timeout(300)
         page.locator('#xl-list .xl-row:visible').filter(has=page.locator('.xl-name:text-is("Assisted dip")')).click()
         check('the list: no button for an exercise without a video', page.locator(XL_DETAIL + ':visible').count() == 1 and page.locator(XL_DETAIL + ':visible .ex-video-btn').count() == 0)
-        if LOOK2: page.click('#nav-back')
+        page.click('#nav-back')
         page.fill('#xl-search', 'lat pulldown'); page.wait_for_timeout(300)
         page.locator('#xl-list .xl-row:visible').filter(has=page.locator('.xl-name:text-is("Lat pulldown")')).click()
         b = page.locator(XL_DETAIL + ':visible .ex-video-btn')

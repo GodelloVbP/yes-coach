@@ -17,7 +17,7 @@ def seed(be, finished=True, settings=None):
 
 def strava(on=True, only='alice@example.com'): return {'strava': on, 'stravaOnly': [hashlib.sha256(('yes-coach:' + only).encode()).hexdigest()]}  # config.js: switched on, and for whom (a code, not the address)
 
-DAY = '#today-more' if LOOK2 else '#today-card'  # where the buttons of today's finished workout are
+DAY = '#today-more'  # where the buttons of today's finished workout are
 
 def open_row(page):
     open_more(page)
@@ -115,10 +115,9 @@ with browse() as pw:
         page.wait_for_timeout(900)
         page.evaluate('window.__late = 1500')
         page.locator('button.skew:visible', has_text=re.compile(r'^\s*Finish', re.I)).first.click(); page.click('#finish-go')
-        if LOOK2:
-            check('while it is on its way, the finish page does not offer to post it again', until(lambda: page.locator('.fin button.st-day').count() == 1) and page.locator('.fin button.st-day').is_disabled())
-            page.evaluate("document.querySelector('.fin button.st-day').click()")
-            check('and then it is a link', until(lambda: page.locator('.fin a.st-day').count() == 1) and page.locator('.fin button.st-day').count() == 0)
+        check('while it is on its way, the finish page does not offer to post it again', until(lambda: page.locator('.fin button.st-day').count() == 1) and page.locator('.fin button.st-day').is_disabled())
+        page.evaluate("document.querySelector('.fin button.st-day').click()")
+        check('and then it is a link', until(lambda: page.locator('.fin a.st-day').count() == 1) and page.locator('.fin button.st-day').count() == 0)
         check('finishing posts it, once', until(lambda: len(be.strava_posts) == 1), be.strava_calls)
         p = be.strava_posts[0]
         check('named for the training day', p['name'] == 'Legs', p)
@@ -139,12 +138,8 @@ with browse() as pw:
         check('and becomes a link to the activity', until(lambda: page.locator(DAY + ' a.st-day').count() == 1) and page.get_attribute(DAY + ' a.st-day', 'href') == 'https://www.strava.com/activities/5001', page.inner_text(DAY))
         check('no second button', page.locator(DAY + ' button.st-day').count() == 0)
         on_week(page)
-        if LOOK2:
-            day = day_open(page, TODAY)
-            check('today in the week has the same link, not a second button', until(lambda: day.locator('a.st-day').count() == 1) and day.locator('button.st-day').count() == 0 and day.locator('a.st-day').get_attribute('href') == 'https://www.strava.com/activities/5001', day.inner_text())
-        else:
-            page.click('#wk-rows .wk-blk.is-today')
-            check('today in the week does not repeat it', until(lambda: 'card at the top' in page.inner_text('#wk-sheet')) and page.locator('#wk-sheet .st-day').count() == 0, page.inner_text('#wk-sheet'))
+        day = day_open(page, TODAY)
+        check('today in the week has the same link, not a second button', until(lambda: day.locator('a.st-day').count() == 1) and day.locator('button.st-day').count() == 0 and day.locator('a.st-day').get_attribute('href') == 'https://www.strava.com/activities/5001', day.inner_text())
     session_ok(pw, be, s5, 'manual', width=390, config=strava())
 
     # ---- 6. Strava needs connecting again / is busy

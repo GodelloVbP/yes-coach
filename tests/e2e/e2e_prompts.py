@@ -24,7 +24,7 @@ def day(name, ex, target='60', kind='Other'):
 FULL = {'summary': 'Keeps the plan.', 'weekdays': ['Mon', 'Wed', 'Fri'], 'days': [day('Day A', ['l04', 'l14']), day('Day B', ['l42']), day('Day C', ['l30', 'l14'])]}
 
 CHECK = {'planCheckOnly': ['alice@example.com']}
-PC = '#pc-head' if LOOK2 else '#plan-check'
+PC = '#pc-head'
 
 def to_paste(page, note=''):
     plan_page(page, 'check'); page.wait_for_selector(PC, timeout=8000)

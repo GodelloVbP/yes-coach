@@ -1,6 +1,5 @@
-"""Food in the new look: the day, and its pages. Add food (the plus adds the same as last time, the name opens it), a meal you put together, targets, the week in bars."""
+"""Food: the day, and its pages. Add food (the plus adds the same as last time, the name opens it), a meal you put together, targets, the week in bars."""
 from harness import *
-if not LOOK2: print('skipped: the pages are part of the new look'); done()
 
 NEVO = {r[1]: r for r in json.load(open(REPO + '/foods-nevo.json'))['foods']}
 def at(name, g):

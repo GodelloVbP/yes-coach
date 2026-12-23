@@ -1,5 +1,5 @@
 """The menus of December 2026: Back never throws you out of the app from inside it, a reload and a tab bring you back where you were, More is a
-list of pages, the exercise menu is in groups, and the old menus come back with the switch under More, Appearance or with newMenu: false."""
+list of pages, the exercise menu is in groups, and a device that once chose the old menus or the old look gets this one too."""
 import re, harness
 from harness import *
 
@@ -28,7 +28,7 @@ def fresh(page, sel='#btn-start'):
 
 def back(page): page.evaluate('history.back()')
 
-if __name__ == '__main__' and not OLD_MENUS:
+if __name__ == '__main__':
   with browse() as pw:
     # ---- Back: from every page to the page above it, then Train, then out
     def s1(page):
@@ -58,7 +58,7 @@ if __name__ == '__main__' and not OLD_MENUS:
         back(page); check('Back answers Keep to a question', until(lambda: page.locator('#delete-day-go').count() == 0) and here(page)['session'])
         check('and the history is back at the workout', until(lambda: here(page)['n'] == 2), here(page))
         back(page); check('Back leaves the workout for Train', is_at(page, 'train', 1, False), here(page))
-        check('the workout is still open', page.is_visible(RESUME) and ('1 of' in page.inner_text('#today-card') if LOOK2 else '1/' in page.inner_text('#resume-text')), page.inner_text('#pickday'))
+        check('the workout is still open', page.is_visible(RESUME) and ('1 of' in page.inner_text('#today-card')), page.inner_text('#pickday'))
         page.click(RESUME); check('Resume brings it back', is_at(page, 'train', 2, True))
         page.reload(); page.wait_for_selector('#f-bench_1-load', state='visible')
         check('a reload stays in the workout', here(page)['session'])
@@ -76,10 +76,10 @@ if __name__ == '__main__' and not OLD_MENUS:
 
     # ---- pages below a tab
     def s3(page):
-        up = (lambda n: is_at(page, 'plan', n + 1)) if LOOK2 else (lambda n: is_at(page, 'plan', n))  # the new look has the page Workouts between the two
+        up = lambda n: is_at(page, 'plan', n + 1)  # the page Workouts is between the two
         fresh(page); plan_workout(page, 'Push day')
         check('Edit day is a step below Plan', up(3), here(page))
-        check('its name is in the top bar', page.inner_text('#menu-cur').lower() == ('push day' if LOOK2 else 'edit day') and page.is_visible('#nav-back'), page.inner_text('#menu-cur'))
+        check('its name is in the top bar', page.inner_text('#menu-cur').lower() == 'push day' and page.is_visible('#nav-back'), page.inner_text('#menu-cur'))
         check('and not a second time on the page', page.locator('#editor .bar h2').count() == 0)
         page.fill('#ed-name', 'Push A'); back(page)
         check('Back from Edit day goes to Plan', until(lambda: page.locator('#ed-name').count() == 0) and up(2), here(page))
@@ -103,7 +103,7 @@ if __name__ == '__main__' and not OLD_MENUS:
         page.click('#more-backup'); check('Export and backup is one page', page.is_visible('#ex-copy') and page.is_visible('#ex-json') and page.is_hidden('#wunit-row'))
         page.click('#tab-settings'); check('tapping More goes to its list', until(lambda: page.is_visible('#more-list')) and is_at(page, 'settings', 2), here(page))
         rows = page.evaluate("[...document.querySelectorAll('#more-list .more-row')].filter((b) => b.getClientRects().length).map((b) => b.id)")
-        check('at most fourteen rows', 10 <= len(rows) <= (14 if LOOK2 else 13), rows)  # twelve, and Tutorial; in the new look Training days and Privacy too
+        check('at most fourteen rows', 10 <= len(rows) <= 14, rows)
         check('rows are 44 px or taller', page.evaluate("[...document.querySelectorAll('#more-list .more-row')].filter((b) => b.getClientRects().length).every((b) => b.getBoundingClientRect().height >= 44)"))
         page.click('#more-account'); page.click('#acct-del'); page.click('#acct-backup')
         check('Go to Full backup opens that page', until(lambda: page.is_visible('#ex-json')) and here(page)['view'] == 'settings')
@@ -112,7 +112,7 @@ if __name__ == '__main__' and not OLD_MENUS:
     # ---- where you were
     def s4(page):
         fresh(page)
-        if LOOK2: page.set_viewport_size({'width': 390, 'height': 440})  # the page is shorter in the new look
+        page.set_viewport_size({'width': 390, 'height': 440})  # shorter than the page
         page.click('#tab-progress'); page.wait_for_timeout(500); y = min(700, page.evaluate('document.documentElement.scrollHeight - innerHeight')); page.evaluate('(y) => window.scrollTo(0, y)', y); page.wait_for_timeout(200)
         page.click('#tab-food'); page.wait_for_timeout(200); check('another tab starts at its top', page.evaluate('scrollY') == 0)
         page.click('#tab-progress'); check('Progress is where you left it', y > 100 and until(lambda: abs(page.evaluate('scrollY') - y) < 3), page.evaluate('scrollY'))
@@ -131,12 +131,12 @@ if __name__ == '__main__' and not OLD_MENUS:
         food_page(page, 'targets'); check('Show calories is on the page', until(lambda: page.is_visible('#set-cal')) and not page.is_checked('#set-cal'))
         page.click('#set-cal'); check('and works there', until(lambda: page.is_visible('#fd-t-kcal')) and until(lambda: (root_data(be).get('settings') or {}).get('show_calories') is True), root_data(be).get('settings'))
         page.locator('#fd-sug button').first.click(); check('Add your details opens About you', until(lambda: page.is_visible('#me-fields')))
-        back(page); check('Back returns to Food, not to More', is_at(page, 'food', 3 if LOOK2 else 2), here(page))
+        back(page); check('Back returns to Food, not to More', is_at(page, 'food', 3), here(page))
     be = full(); session_ok(pw, be, s5, 'food')
 
     # ---- the plan builder: Back goes one question back
     def s6(page):
-        fresh(page); page.click('#tab-plan'); (page.click('#pl-ai'), page.click('#wz-new')) if LOOK2 else (page.locator('#editor button', has_text='Ask your AI').click(), page.locator('#editor button', has_text='Build a new plan').click())
+        fresh(page); page.click('#tab-plan'); (page.click('#pl-ai'), page.click('#wz-new'))
         page.wait_for_selector('#wz-qh'); q1 = page.inner_text('#wz-qh'); page.locator('.wz-opt').first.click()
         check('the second question', until(lambda: page.inner_text('#wz-qh') != q1))
         back(page); check('Back goes to the first question', until(lambda: page.inner_text('#wz-qh') == q1), page.inner_text('#wz-qh'))
@@ -162,67 +162,24 @@ if __name__ == '__main__' and not OLD_MENUS:
         check('Minutes switches the exercise', until(lambda: (doc(be7, 'yc/exercises/bench') or {}).get('unit') == 'min'), doc(be7, 'yc/exercises/bench'))
     be7 = full(); session_ok(pw, be7, s7, 'exercise menu')
 
-    # ---- the way back to the old menus, on this device and for everyone
-    TABS = "[...document.querySelectorAll('.mainnav .tab:not([hidden]):not(.tab-sub)')].filter((t) => t.getClientRects().length).length"
+    # ---- a device that once chose the menus or the look from before (both are gone) gets the app as it is, with nothing to choose
     def s8(page):
-        fresh(page); page.wait_for_selector('#tab-feedback:not([hidden])', state='attached'); check('five tabs', until(lambda: page.evaluate(TABS) == 5), page.evaluate(TABS))
-        page.click('#tab-settings'); page.click('#more-look'); page.locator('#menu-row [role=radio]', has_text='Old').click()
-        page.wait_for_selector('#v-settings .set-tog', state='visible', timeout=8000); page.wait_for_selector('#tab-feedback:not([hidden])')
-        check('Old brings the six tabs and the folds back', page.evaluate(TABS) == 6 and page.locator('#more-list').count() == 0, page.evaluate(TABS))
-        page.locator('#look .set-tog').click(); check('the choice is still there', until(lambda: page.is_visible('#menu-row')))
-        page.locator('#menu-row [role=radio]', has_text='New').click(); page.wait_for_selector('#more-list', state='visible', timeout=8000)
-        check('New goes forward again', until(lambda: page.evaluate(TABS) == 5), page.evaluate(TABS))
-    session_ok(pw, full(), s8, 'the switch')
-    def new_menu(page, v):
-        page.route('**/config.js*', lambda r: r.fulfill(content_type='text/javascript', body=re.sub(r"newMenu: ('try'|true|false)", 'newMenu: ' + v, (pathlib.Path(REPO) / 'config.js').read_text())))
-    def off(page):
-        new_menu(page, 'false')
-        page.goto(OUTSIDE); page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000); page.wait_for_selector('#tab-feedback:not([hidden])')
-        check('newMenu: false gives everyone the old menus', page.evaluate(TABS) == 6 and not page.evaluate("document.documentElement.classList.contains('menu2')"))
-        page.click('#tab-settings'); page.wait_for_selector('#v-settings .set-tog', state='visible'); page.locator('#look .set-tog').click()
-        check('and hides the choice', page.is_hidden('#menu-pick')); check('the old menus leave the address alone', here(page)['hash'] == '' and here(page)['n'] is None, here(page))
-    session_ok(pw, full(), off, 'config off')
+        fresh(page); page.wait_for_selector('#tab-feedback:not([hidden])', state='attached')
+        tabs = page.evaluate("[...document.querySelectorAll('.mainnav .tab')].filter((t) => t.getClientRects().length).map((t) => t.id).join()")
+        check('five tabs', tabs == 'tab-train,tab-plan,tab-progress,tab-food,tab-settings', tabs)
+        page.click('#tab-settings'); check('More is a list of pages', until(lambda: page.is_visible('#more-list')) and page.locator('.set-tog').count() == 0)
+        page.click('#more-look'); check('Appearance has no old and new', until(lambda: page.is_visible('#look')) and not re.search(r'\b(old|new)\b', page.inner_text('#look').lower()), page.inner_text('#look'))
+    session_ok(pw, full(), s8, 'old choice', init="localStorage.setItem('yc-menu', '\"old\"'); localStorage.setItem('yc-look', '\"old\"');")
 
-    # ---- newMenu: 'try': the old app for everyone, and the new one on a device that taps the line under Appearance five times
-    IS = "['menu2', 'look2'].map((c) => document.documentElement.classList.contains(c))"
-    def appearance(page):
-        page.click('#tab-settings'); page.wait_for_selector('#look .set-tog', state='visible'); page.locator('#look .set-tog').click(); page.wait_for_selector('#look-note', state='visible')
-    def trial(page):
-        new_menu(page, "'try'"); fresh(page); check('try: a device that chose nothing has the old menus and look', page.evaluate(IS) == [False, False] and page.evaluate(TABS) == 6, page.evaluate(IS))
-        page.click('#tab-settings'); page.click('#more-news'); page.wait_for_selector('#v-news', state='visible'); news = page.evaluate("document.querySelector('#v-news').textContent"); check("What's new does not mention the new ones", 'ChatGPT or Claude' in news and 'has a new design' not in news and 'simpler menus' not in news)
-        check('no button for it either', page.is_hidden('#try-new')); appearance(page); check('and there is no choice to see', page.is_hidden('#menu-pick') and page.is_hidden('#look2-pick'))
-        for _ in range(4): page.click('#look-note')
-        page.wait_for_timeout(1300); page.click('#look-note'); page.wait_for_timeout(500); check('four taps and a late one do nothing', page.evaluate(IS) == [False, False] and page.evaluate("localStorage.getItem('yc-menu')") is None)
-        page.wait_for_timeout(1300)
-        for _ in range(5): page.click('#look-note')
-        page.wait_for_function("() => document.documentElement.classList.contains('look2')", timeout=8000); page.wait_for_selector('#look2-row', state='visible', timeout=8000)
-        check('five taps in a row turn both on', page.evaluate(IS) == [True, True] and page.evaluate(TABS) == 5, page.evaluate(IS)); check('on the page with the two choices', page.is_visible('#menu-row') and page.is_visible('#look2-row'))
-        page.reload(); page.wait_for_selector('#look2-row', state='visible', timeout=8000); check('a reload keeps them', page.evaluate(IS) == [True, True])
-        page.locator('#look2-row [role=radio]', has_text='Old').click(); page.wait_for_function("() => !document.documentElement.classList.contains('look2')", timeout=8000); page.wait_for_selector('#menu-row', state='visible', timeout=8000); check('the look can go alone', page.evaluate(IS) == [True, False])
-        page.locator('#menu-row [role=radio]', has_text='Old').click(); page.wait_for_function("() => !document.documentElement.classList.contains('menu2')", timeout=8000)
-        appearance(page); check('Old goes back, and the choice stays on this device', page.evaluate(TABS) == 6 and page.is_visible('#menu-row'))
-        page.locator('#menu-row [role=radio]', has_text='New').click(); page.wait_for_selector('#more-list', state='visible', timeout=8000); check('and New comes back', page.evaluate(IS)[0])
-        page.click('#more-news'); page.wait_for_selector('#v-news', state='visible'); check("there What's new does tell about them", 'simpler menus' in page.evaluate("document.querySelector('#v-news').textContent"))
-    def launch(page):
-        new_menu(page, 'true'); fresh(page); check('true: new for a device that chose nothing', page.evaluate(IS) == [True, True])
-        page.click('#tab-settings'); page.click('#more-look'); check('with the way back', until(lambda: page.is_visible('#menu-row') and page.is_visible('#look2-row')))
-    harness.DEFAULT_MENUS = True
-    # the owner has a button for it on top of More; nobody else sees it
-    def owner(page):
-        new_menu(page, "'try'"); fresh(page); page.click('#tab-settings'); check('the owner has a button for the new ones on top of More', until(lambda: page.is_visible('#try-new-go')))
-        page.click('#try-new-go'); page.wait_for_function("() => document.documentElement.classList.contains('look2')", timeout=8000); page.wait_for_selector('#look2-row', state='visible', timeout=8000)
-        check('one tap turns both on, and the button is gone', page.evaluate(IS) == [True, True] and page.is_hidden('#try-new'), page.evaluate(IS))
     # two quick taps zoom in only where the device asked for it: read from every element on the page, because a scrolling list does not take the rule over
     ZOOM = "() => [document.documentElement, ...document.querySelectorAll('body, body *')].filter((e) => ['auto', 'pinch-zoom'].includes(getComputedStyle(e).touchAction)).length"
     def tapzoom(page):
-        new_menu(page, 'true'); fresh(page); check('two quick taps do not zoom in, anywhere on the page', page.evaluate(ZOOM) == 0, page.evaluate(ZOOM))
+        fresh(page); check('two quick taps do not zoom in, anywhere on the page', page.evaluate(ZOOM) == 0, page.evaluate(ZOOM))
         page.click('#tab-settings'); page.click('#more-access'); check('the choice is under Accessibility, off', page.is_visible('#set-tapzoom') and not page.is_checked('#set-tapzoom'))
         page.check('#set-tapzoom'); check('on: they zoom in', page.evaluate(ZOOM) > 100, page.evaluate(ZOOM))
         page.reload(); page.wait_for_selector('#set-tapzoom', state='visible', timeout=8000); check('and it stays on after a reload', page.is_checked('#set-tapzoom') and page.evaluate(ZOOM) > 100)
         page.uncheck('#set-tapzoom'); check('off again', page.evaluate(ZOOM) == 0, page.evaluate(ZOOM))
-    session_ok(pw, full(), trial, 'try'); session_ok(pw, full(), launch, 'new for everyone'); session_ok(pw, full(), tapzoom, 'double tap')
-    be = full(); be.admins = [OWNER]; session_ok(pw, be, owner, 'owner', uid=OWNER)
-    harness.DEFAULT_MENUS = False
+    session_ok(pw, full(), tapzoom, 'double tap')
 
     # ---- the phone's text at 200%: rows, pages and the exercise menu stay on the screen
     def big(page):
@@ -247,9 +204,9 @@ if __name__ == '__main__' and not OLD_MENUS:
         where = lambda: page.evaluate("() => { const v = [...document.querySelectorAll('.view')].find((x) => x.getClientRects().length); return [v && v.id, document.querySelector('#menu-cur').textContent, !document.querySelector('#nav-back').hidden, !!document.querySelector('.sheet-wrap'), !document.querySelector('#session').hidden && !!v && v.id === 'v-train']; }")
         steps = page.evaluate('history.length')
         page.click('#tab-plan')
-        opens = [('Training days', lambda: plan_page(page, 'days'))] if LOOK2 else []
+        opens = [('Training days', lambda: plan_page(page, 'days'))]
         opens += [('More, Logging', lambda: (page.click('#tab-settings'), page.click('#more-logging'))), ('Exercises', lambda: (page.click('#tab-settings'), page.click('#more-exercises')))]
-        if LOOK2: opens += [('Add food', lambda: food_page(page, 'add')), ('one lift', lambda: (page.click('#tab-progress'), page.locator('#plist .prow').first.click()))]
+        opens += [('Add food', lambda: food_page(page, 'add')), ('one lift', lambda: (page.click('#tab-progress'), page.locator('#plist .prow').first.click()))]
         for name, go in opens:
             go(); page.wait_for_timeout(150); at = where(); page.click('#nav-back'); page.wait_for_timeout(150); arrow = where()
             go(); page.wait_for_timeout(150); swipe(6, 110); check('home screen: %s: a swipe does the same as the back button' % name, where() == arrow != at, [at, arrow, where()])
@@ -266,8 +223,7 @@ if __name__ == '__main__' and not OLD_MENUS:
         swipe(6, 110); check('from a tab it goes to Train', is_at(page, 'train'), where())
         at = where(); swipe(6, 110); check('and on Train it does nothing', where() == at, where())
         page.click('#btn-start'); page.wait_for_selector('.set'); swipe(6, 110); check('out of a workout: Train, and the workout is still open', until(lambda: page.locator('#btn-continue, #btn-start').count() > 0 and not where()[4]), where())
-        if LOOK2:
-            page.click('#btn-swap'); page.wait_for_selector('.sheet-wrap'); swipe(6, 110); check('with a panel open: only the panel closes', until(lambda: page.locator('.sheet-wrap').count() == 0) and is_at(page, 'train'), where())
+        page.click('#btn-swap'); page.wait_for_selector('.sheet-wrap'); swipe(6, 110); check('with a panel open: only the panel closes', until(lambda: page.locator('.sheet-wrap').count() == 0) and is_at(page, 'train'), where())
     session_ok(pw, full(), home_screen, 'iPhone home screen', width=390, height=844, init="Object.defineProperty(navigator, 'standalone', { get: () => true })")
 
     # ---- visitors: the landing page, sign-in
@@ -276,4 +232,3 @@ if __name__ == '__main__' and not OLD_MENUS:
     session_ok(pw, Backend(), s9, 'visitor', home=True)
     no_outside_requests()
     done()
-elif __name__ == '__main__': print('passed 0 failed 0 (this file is about the new menus; YC_MENU=old runs the old ones)')

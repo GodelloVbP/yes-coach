@@ -20,11 +20,11 @@ def day_labels(page):
     """What the days of the week and of the month say to a screen reader."""
     on_week(page); out = labels(page, '#wk-rows .wk-blk')
     on_month(page); out += labels(page, '#month .mo-blk')
-    if LOOK2: page.locator('#plan-view [role=radio]').first.click()
+    page.locator('#plan-view [role=radio]').first.click()
     return out
 def start_day(page):
     # the day the app offers (it may be the Pull day: both days hold the same two lifts here)
-    if LOOK2 and page.is_visible('#btn-anyway'): page.click('#btn-anyway'); page.locator('.sheet .slab').first.click()  # a rest day: choose one first
+    if page.is_visible('#btn-anyway'): page.click('#btn-anyway'); page.locator('.sheet .slab').first.click()  # a rest day: choose one first
     page.locator('#v-train button.skew.big:visible').first.click(); page.wait_for_timeout(700)
     if not page.is_visible('#session'): page.locator('#v-train button.skew.big:visible').first.click()
     page.wait_for_selector('#f-bench_1-load', state='visible')
@@ -38,19 +38,14 @@ with browse() as pw:
         check('de: day cells are spoken in German ("Geplant: ...", "Fertig: ...")', any('Geplant: ' in x for x in wk) and any('Fertig: Push day' in x for x in wk), wk[:6])
         check('de: no English status word is left in them', not any(w in x for x in wk for w in (' planned', ' done', 'in progress', ', rest')), [x for x in wk if 'planned' in x or 'done' in x][:3])
         check('de: the Feedback tab is named by its visible words', page.get_attribute('#tab-feedback', 'aria-label') is None and page.text_content('#tab-feedback span').strip() == 'Feedback')
-        if LOOK2:
-            page.click('#wk-next'); page.locator('#wk-rows .wk-blk[aria-label*="Geplant: "]').first.click()  # a day ahead, whatever today is
-            page.locator('#wk-sheet .pw-tap').first.click(); page.wait_for_selector('#ed-sets-0')
-            named = page.evaluate("[...document.querySelectorAll('#wk-sheet button[aria-label]')].filter((b) => b.checkVisibility()).map((b) => [b.innerText.trim().toLowerCase(), b.getAttribute('aria-label')])")
-            check('de: the buttons of an open day keep their visible words in their name', len(named) >= 7 and all(t in ('−', '+') or t in x.lower() for t, x in named), named)
-            check('de: and those names are German, also of plus and minus', not any(re.search(r'\b(up|down|move|remove|from|start)\b', x, re.I) for _, x in named), named)
-            plan_page(page, 'days')
-            wd = labels(page, '#pw-board button')
-            check('de: the days of the training week are spoken in German', len(wd) == 7 and all(x.split(',')[0] == d for x, d in zip(wd, ('Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'))), wd)
-        else:
-            page.click('#tab-plan'); page.wait_for_timeout(600)
-            ed = page.locator('button:has-text("Tag bearbeiten")').first
-            check('de: the Edit day button is named "Tag bearbeiten, ..." (visible words first)', (ed.get_attribute('aria-label') or '').startswith('Tag bearbeiten'), ed.get_attribute('aria-label'))
+        page.click('#wk-next'); page.locator('#wk-rows .wk-blk[aria-label*="Geplant: "]').first.click()  # a day ahead, whatever today is
+        page.locator('#wk-sheet .pw-tap').first.click(); page.wait_for_selector('#ed-sets-0')
+        named = page.evaluate("[...document.querySelectorAll('#wk-sheet button[aria-label]')].filter((b) => b.checkVisibility()).map((b) => [b.innerText.trim().toLowerCase(), b.getAttribute('aria-label')])")
+        check('de: the buttons of an open day keep their visible words in their name', len(named) >= 7 and all(t in ('−', '+') or t in x.lower() for t, x in named), named)
+        check('de: and those names are German, also of plus and minus', not any(re.search(r'\b(up|down|move|remove|from|start)\b', x, re.I) for _, x in named), named)
+        plan_page(page, 'days')
+        wd = labels(page, '#pw-board button')
+        check('de: the days of the training week are spoken in German', len(wd) == 7 and all(x.split(',')[0] == d for x, d in zip(wd, ('Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'))), wd)
         check('de: the weekday chips are named by their visible day, no English "Train on"', not any('Train on' in x or 'Stop training' in x for x in labels(page, '.pk-chip')))
         to_progress(page)
         pr = labels(page, '#prange .seg-b')
@@ -132,7 +127,7 @@ with browse() as pw:
         check('zoom: the page switches to its large-text layout', page.evaluate("document.documentElement.classList.contains('big-text')"))
         check('zoom: Train does not scroll sideways', page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.evaluate("[document.documentElement.scrollWidth, innerWidth, [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && e.getClientRects().length && getComputedStyle(e).position !== 'fixed').slice(0, 6).map((e) => e.tagName + '.' + String(e.className).slice(0, 30))]"))
         tabs = page.evaluate("[...document.querySelectorAll('#tabs-nav .tab:not([hidden]):not(.tab-sub)')].filter((t) => t.getClientRects().length).map((t) => { const r = t.getBoundingClientRect(); return [r.left, r.right, t.getAttribute('aria-label') || t.textContent.trim()]; })")
-        n = 6 if OLD_MENUS else 5
+        n = 5
         check('zoom: the tabs sit side by side inside the screen, none cut off', len(tabs) == n and all(a >= -0.5 and b <= 360.5 for a, b, _ in tabs) and all(tabs[i][1] <= tabs[i + 1][0] + 1 for i in range(n - 1)), tabs)
         check('zoom: the tabs keep their names for screen readers and voice control', all(page.locator('#tabs-nav').get_by_role('button', name=n, exact=True).count() == 1 for n in ('Train', 'Plan', 'Progress', 'Food', 'More')))
         start_day(page); page.wait_for_timeout(500)
@@ -140,13 +135,13 @@ with browse() as pw:
         tgt = page.evaluate("(() => { const v = document.querySelector('.ex:not(.off) .eb-target'); if (!v) return null; const r = v.getBoundingClientRect(); const k = v.parentElement.querySelector('.eb-k').getBoundingClientRect(); return { w: r.width, h: r.height, below: r.top >= k.bottom - 1 }; })()")
         check('zoom: the target sits under its label and wraps as a sentence, not one token per line', tgt and tgt['below'] and tgt['h'] < 140, tgt)
         bar = page.evaluate("[...document.querySelectorAll('.focusbar .skew')].map((b) => { const r = b.getBoundingClientRect(); const s = b.querySelector('span'); return { l: r.left, r: r.right, clipped: s.scrollWidth > s.clientWidth + 1 || r.right > 360.5 || r.left < -0.5 }; })")
-        check('zoom: Next exercise and Finish are both whole, inside the screen', len(bar) == (1 if LOOK2 else 2) and not any(b['clipped'] for b in bar), bar)
-        if LOOK2: show_all(page)  # one row per set there
+        check('zoom: Next exercise and Finish are both whole, inside the screen', len(bar) == 1 and not any(b['clipped'] for b in bar), bar)
+        show_all(page)  # one row per set there
         geo = page.evaluate("(() => { const s = document.querySelectorAll('.ex:not(.off) .set:not(.now)')[0] || document.querySelector('.ex:not(.off) .set'); const t = [...s.children].map((c) => { const r = c.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.width)]; }); return { kids: t, right: s.getBoundingClientRect().right }; })()")
         kids = [k for k in geo['kids'] if k[2] > 0]
         check('zoom: a set row fits and its cells do not overlap', all(kids[i][1] <= kids[i + 1][0] + 1 for i in range(len(kids) - 1)) and kids[-1][1] <= 360.5, geo)
         tick = page.evaluate("(() => { const r = document.querySelector('.ex:not(.off) .set-tick').getBoundingClientRect(); return [r.width, r.height]; })()")
-        if LOOK2: show_all(page, False)
+        show_all(page, False)
         check('zoom: the tick is still 44 px', min(tick) >= 43.5, tick)
         page.locator('.set:has(#f-bench_1-load) .set-tick').click(); page.wait_for_timeout(400)
         check('zoom: ticking a set still works', page.get_attribute('.set:has(#f-bench_1-load) .set-tick', 'aria-pressed') == 'true')

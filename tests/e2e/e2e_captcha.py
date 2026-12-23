@@ -35,7 +35,7 @@ with browse() as pw:
         check('Home language picker: native names in order: %s' % names, names == ['Nederlands', 'English', 'Español', 'Deutsch', 'Français', 'Italiano'])
         check('Home language picker: a flag on every button', pg.locator('#hm-lang button svg.flag').count() == 6)
         check('Home language picker: current language marked', pg.eval_on_selector_all('#hm-lang [aria-checked=true]', 'els => els.map(e => e.textContent.trim())') == ['English'])
-        pg.evaluate('scrollTo(0, 0)')  # in the new look the languages are at the bottom of the page and Sign in is at the top
+        pg.evaluate('scrollTo(0, 0)')  # the languages are at the bottom of the page and Sign in is at the top
         pg.click('#hm-login'); pg.wait_for_selector('#au-email', state='visible'); wait_js(pg, 'window.__ts && window.__ts.length')
         check('form open: Home is hidden', pg.is_hidden('#hm-login'))
         pg.click('#au-back'); pg.wait_for_selector('#hm-login', state='visible')

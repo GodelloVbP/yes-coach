@@ -128,7 +128,7 @@ with browse() as pw:
     def recents(page):
         food_page(page, 'add')
         page.click('#fd-name')
-        often, n = ('#fd-often .fo-row', 13) if LOOK2 else ('#fd-hits .fd-hit', 6)  # new look: a list on the page, with yesterday's rice in it too
+        often, n = ('#fd-often .fo-row', 13)  # a list on the page, with yesterday's rice in it too
         check('the foods you use are there before you type', until(lambda: page.locator(often).count() == n), page.locator(often).count())
         names = [page.locator(often + ' b').nth(i).inner_text() for i in range(6)]
         want = [NEVO[i][1] for i in range(11, 5, -1)]

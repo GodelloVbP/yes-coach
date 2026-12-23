@@ -39,7 +39,7 @@ with browse() as pw:
         check('+ and − are at least 44 px', b['height'] >= 43.5 and b['width'] >= 43.5 and b2['height'] >= 43.5 and b2['width'] >= 43.5, (b, b2))
         v0 = float(page.input_value('#f-bench_1-load'))
         up.click(); v1 = float(page.input_value('#f-bench_1-load'))
-        check('+ moves the weight up by a step', v1 > v0 and abs((v1 - v0) - (2.5 if LOOK2 else float(re.search(r'[\d.]+', up.inner_text()).group()))) < 0.01, (v0, v1, up.inner_text()))
+        check('+ moves the weight up by a step', v1 > v0 and abs((v1 - v0) - 2.5) < 0.01, (v0, v1, up.inner_text()))
         dn.click(); dn.click(); v2 = float(page.input_value('#f-bench_1-load'))
         check('− twice goes one step below the start', abs((v0 - v2) - (v1 - v0)) < 0.01, (v0, v1, v2))
         up.click()
@@ -117,19 +117,18 @@ with browse() as pw:
         warns = page.locator('#wk-warns .wk-warn')
         txt = ' | '.join(warns.all_inner_texts())
         check('only the pair still ahead is mentioned (Thu and Fri), not Mon and Tue', warns.count() == 1 and 'Thu' in txt and 'Fri' in txt and 'Mon' not in txt, txt)
-        if LOOK2: check('it names the muscles and says what is better, under the week you can change', 'Chest and back' in txt and 'A rest day in between works better.' in txt and page.locator('#week #wk-warns').count() == 1, txt)
-        else: check('it says where to change it', 'Plan' in txt and 'Move a day below' in txt, txt)
+        check('it names the muscles and says what is better, under the week you can change', 'Chest and back' in txt and 'A rest day in between works better.' in txt and page.locator('#week #wk-warns').count() == 1, txt)
         c = page.evaluate("(() => { const w = getComputedStyle(document.querySelector('#wk-warns .wk-warn')).color; const e = document.createElement('i'); e.style.color = getComputedStyle(document.documentElement).getPropertyValue('--warn'); document.body.append(e); const r = getComputedStyle(e).color; e.remove(); return [w, r]; })()")
         check('and it is not the error red', c[0] != c[1], c)
         # the swap list
-        if LOOK2: page.click('#tab-train')
-        row, name = ('.sheet .slab', '.sl-n') if LOOK2 else ('.swaprow', '.day-name')
+        page.click('#tab-train')
+        row, name = ('.sheet .slab', '.sl-n')
         page.click('#btn-swap'); page.wait_for_selector(row)
         rows = {r.locator(name).text_content(): r.text_content() for r in page.locator(row + ':has(' + name + ')').all()}
         up = rows.get('Upper day', '')
-        check('a day of kind "other" shows when it was last trained', ('4 days ago' if LOOK2 else '4d') in up and 'New' not in up and 'not trained yet' not in up, up)
+        check('a day of kind "other" shows when it was last trained', '4 days ago' in up and 'New' not in up and 'not trained yet' not in up, up)
         check('one that was never trained still says New', 'New' in rows.get('Push A', ''), rows.get('Push A'))
-        if LOOK2: check('the workout of today is not offered instead of itself', 'Legs day' not in rows and len(rows) >= 5, list(rows))
+        check('the workout of today is not offered instead of itself', 'Legs day' not in rows and len(rows) >= 5, list(rows))
     session_ok(pw, be, s4, 'week', width=390, clock=CLOCK)
 
     # ---- 5. rest day card says what is next
@@ -139,8 +138,8 @@ with browse() as pw:
     be.docs.append({'path': 'yc/templates/pull', 'data': {'name': 'Pull day', 'order': 1, 'kind': 'Pull', 'focus': 'Back', 'weekday': 'Thu', 'items': [{'ex': 'bench', 'order': 1, 'sets': 3, 'reps': '8', 'target': '', 'target_at': '2026-11-01', 'rest_s': 90, 'note': None}]}})
     def s5(page):
         page.wait_for_selector('#today-card .t-head', timeout=8000)
-        card = page.inner_text('#today-card') + (' ' + page.inner_text('#today-more') if LOOK2 else '')
-        check('a rest day says what is next', 'rest day' in card.lower() and (page.get_attribute('#today-next', 'aria-label').startswith('Pull day, Thu') if LOOK2 else 'next: pull day, thu' in card.lower()), card)
+        card = page.inner_text('#today-card') + (' ' + page.inner_text('#today-more'))
+        check('a rest day says what is next', 'rest day' in card.lower() and page.get_attribute('#today-next', 'aria-label').startswith('Pull day, Thu'), card)
     session_ok(pw, be, s5, 'rest day', width=390, clock=CLOCK)
 
     # ---- 6. Repeat this workout, from the day sheet of a past day
@@ -159,15 +158,11 @@ with browse() as pw:
     be = Backend(); seed(be); seed_template(be, 'pushb', 'Push B', [item('bench')], order=2)
     def s7(page):
         on_train(page); page.wait_for_timeout(500)
-        if LOOK2:
-            text = page.inner_text('#pickday')
-            check('French: no English on Train', '1 exercice, ' in text and 'remplacer' in text.lower() and not re.search(r'\b(start|exercises?|another|change|sets?)\b', text, re.I) and page.get_attribute('#btn-start', 'aria-label') == 'Démarrer Push day', text + page.get_attribute('#btn-start', 'aria-label'))
-            page.click('#btn-swap'); page.wait_for_selector('.sheet .slab')
-            note = page.inner_text('.sheet .sheet-body')  # the title names the workout itself
-            check('French: no English "last" or "ago" where you choose another workout', not re.search(r'\b(last|ago|days?)\b', note, re.I) and 'il y a 7 jours' in note.lower(), note)
-            return
-        note = page.inner_text('#today-card .note')
-        check('French: no English "last" in the Today card', not re.search(r'\blast\b', note, re.I) and 'Dernière fois' in note, repr(note) + ' || ' + page.inner_text('#today-card')[:300])
+        text = page.inner_text('#pickday')
+        check('French: no English on Train', '1 exercice, ' in text and 'remplacer' in text.lower() and not re.search(r'\b(start|exercises?|another|change|sets?)\b', text, re.I) and page.get_attribute('#btn-start', 'aria-label') == 'Démarrer Push day', text + page.get_attribute('#btn-start', 'aria-label'))
+        page.click('#btn-swap'); page.wait_for_selector('.sheet .slab')
+        note = page.inner_text('.sheet .sheet-body')  # the title names the workout itself
+        check('French: no English "last" or "ago" where you choose another workout', not re.search(r'\b(last|ago|days?)\b', note, re.I) and 'il y a 7 jours' in note.lower(), note)
     session_ok(pw, be, s7, 'fr', width=360, lang='fr')
     be = Backend(); seed(be)
     def s8(page):

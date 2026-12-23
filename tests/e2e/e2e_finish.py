@@ -26,7 +26,7 @@ with browse() as pw:
         page.wait_for_timeout(500)
         finish(page)
         page.wait_for_selector('.fin', timeout=5000)
-        check('the finish screen opens', page.is_visible('#fin-h') and (page.text_content('#fin-h') == 'Done!' and page.text_content('.fin-name') == 'Push day' if LOOK2 else 'Push day done' in page.text_content('#fin-h')), page.text_content('#fin-h'))
+        check('the finish screen opens', page.is_visible('#fin-h') and (page.text_content('#fin-h') == 'Done!' and page.text_content('.fin-name') == 'Push day'), page.text_content('#fin-h'))
         tiles = page.locator('.fin-t').all_text_contents()
         check('working sets counted', any(t.startswith('3') and 'Working sets' in t for t in tiles), tiles)
         vol = 65 * 8 * 2 + 50 * 10
