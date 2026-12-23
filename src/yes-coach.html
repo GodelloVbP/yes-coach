@@ -3286,6 +3286,25 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const notes = Object.entries(S.notes).filter(([, n]) => n && n.about === from);
     return { sessions, sets, days, notes };
   };
+  // the parts of a merge, on a copy: also used on a backup from before the merge (sinceMerged)
+  const mergeSets = (doc, from, to) => {
+    const sets = doc.sets || (doc.sets = {});
+    let n = Object.entries(sets).reduce((m, [k, st]) => (st && st.ex === to ? Math.max(m, st.n || 0, Number(k.slice(to.length + 1)) || 0) : m), 0);
+    Object.entries(sets).filter(([, st]) => st && st.ex === from).sort((x, y) => (x[1].n || 0) - (y[1].n || 0)).forEach(([k, st]) => {
+      n += 1;
+      delete sets[k];
+      sets[to + '_' + n] = Object.assign({}, st, { ex: to, n });
+    });
+    return doc;
+  };
+  const mergeItems = (t, from, to) => {
+    const seen = new Set();
+    const items = [];
+    (t.items || []).forEach((it) => { const ex = it.ex === from ? to : it.ex; if (seen.has(ex)) return; seen.add(ex); items.push(Object.assign({}, it, { ex, order: items.length + 1 })); });
+    return Object.assign({}, t, { items });
+  };
+  const mergeNote = (nt, there, to, name) => Object.assign({}, nt, { about: to, about_label: name }, there ? { text: (there.text + '\n' + nt.text).trim().slice(0, 1500) } : {});
+  const mergeNoteId = (id, from, to) => (id.endsWith('_' + from) ? id.slice(0, id.length - from.length) + to : id);
   const mergeExercise = async (from, to, measure) => {
     const a = S.exercises[from], b = S.exercises[to];
     if (!a || !b || from === to) throw new Error('bad merge');
@@ -3293,35 +3312,26 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     for (const [id, d0] of sc.sessions) {
       const doc = clone(d0);
       delete doc._local;
-      const sets = doc.sets || (doc.sets = {});
-      let n = Object.entries(sets).reduce((m, [k, st]) => (st && st.ex === to ? Math.max(m, st.n || 0, Number(k.slice(to.length + 1)) || 0) : m), 0);
-      Object.entries(sets).filter(([, st]) => st && st.ex === from).sort((x, y) => (x[1].n || 0) - (y[1].n || 0)).forEach(([k, st]) => {
-        n += 1;
-        delete sets[k];
-        sets[to + '_' + n] = Object.assign({}, st, { ex: to, n });
-      });
+      mergeSets(doc, from, to);
       doc.updated_at = Date.now();
       await S.rootRef.collection('sessions').doc(id).set(doc);
       S.sessions[id] = doc;
     }
     for (const [id, t] of sc.days) {
-      const seen = new Set();
-      const items = [];
-      (t.items || []).forEach((it) => { const ex = it.ex === from ? to : it.ex; if (seen.has(ex)) return; seen.add(ex); items.push(Object.assign({}, it, { ex, order: items.length + 1 })); });
-      const doc = Object.assign({}, t, { items });
+      const doc = mergeItems(t, from, to);
       S.templates[id] = doc;
       await S.rootRef.collection('templates').doc(id).set(doc);
     }
     for (const [id, nt] of sc.notes) {
-      const nid = id.endsWith('_' + from) ? id.slice(0, id.length - from.length) + to : id;
-      const there = S.notes[nid] && nid !== id ? S.notes[nid] : null;
-      const doc = Object.assign({}, nt, { about: to, about_label: b.name }, there ? { text: (there.text + '\n' + nt.text).trim().slice(0, 1500) } : {});
+      const nid = mergeNoteId(id, from, to);
+      const doc = mergeNote(nt, nid !== id ? S.notes[nid] : null, to, b.name);
       await S.rootRef.collection('notes').doc(nid).set(doc);
       S.notes[nid] = doc;
       if (nid !== id) { await S.rootRef.collection('notes').doc(id).delete(); delete S.notes[id]; }
     }
     const [unit, basis] = measure.split(':');
-    const keep = Object.assign({}, b, { unit, load_basis: unit === 'kg' ? basis : null }, !b.library_id && a.library_id ? { library_id: a.library_id } : {});
+    const keep = Object.assign({}, b, { unit, load_basis: unit === 'kg' ? basis : null }, !b.library_id && a.library_id ? { library_id: a.library_id } : {},
+      { merged_from: [...new Set([].concat(b.merged_from || [], from, a.merged_from || []))] }); // a backup from before now is read with this
     delete keep.trend_since; // the sets say what they were measured in, so no new trend starts here
     await putExercise(to, keep);
     await S.rootRef.collection('exercises').doc(from).delete();
@@ -9144,7 +9154,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       confirm.hidden = false;
       confirmBox({
         label: 'Confirm merge',
-        text: 'Merge ' + S.exercises[from].name + ' into ' + S.exercises[id].name + '? Its logged sets, training days and notes move over and are counted as ' + measureName(ms.value) + '. Sets logged in another measure stay in your log but are not compared. This cannot be undone. Make a Full backup first if you are unsure.',
+        text: 'Merge ' + S.exercises[from].name + ' into ' + S.exercises[id].name + '? Its logged sets, training days and notes move over and are counted as ' + measureName(ms.value) + '. Sets logged in another measure stay in your log but are not compared. This cannot be undone.',
         yes: 'Merge', keep: 'Cancel', danger: true, yesId: 'xl-merge-yes',
         onYes: () => {
           const gone = S.exercises[from].name;
@@ -12085,11 +12095,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       wizStep('error', 'Saving stopped part way (' + ((e && (e.message || e.code)) || 'unknown error') + '). Check your connection and press Try again. Nothing is saved twice.');
     }
   };
+  const backupHow = () => 'The .json file you saved under Export and backup. ' + (templatesSorted().length ? 'You see what it adds before anything changes.' : 'Your log, plan, days and notes come back as they were.');
   const NOT_BACKUP = 'That file is not a Yes Coach! backup. Use the file from Full backup.';
   const NEEDS_AI = 'This file needs an AI to read it. Build a plan with your AI, or copy and paste under More, Import.';
   const restoreFromWizard = async () => {
     const bk = readBackup(W.file.text);
     if (!bk) { wizStep('error', NOT_BACKUP); return; }
+    if (templatesSorted().length) { closeWizard(); openRestore(bk); return; } // a plan of today is not replaced without asking
     wizStep('saving', 'Restoring your data…');
     try {
       const plan = planRestore(bk);
@@ -12189,7 +12201,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         box.append(qs);
         if (W.src) {
           const fileBox = h('div', 'wz-file');
-          fileBox.append(h('p', 'note', W.src === 'backup' ? 'The .json file you saved under Export and backup. Your log, plan, days and notes come back as they were.' : IMPORTS[W.src].how.replace(' Then choose the file here.', '').replace(/ Choose the file or paste below\.$/, '')));
+          fileBox.append(h('p', 'note', W.src === 'backup' ? backupHow() : IMPORTS[W.src].how.replace(' Then choose the file here.', '').replace(/ Choose the file or paste below\.$/, '')));
           const lab = h('label', 'skew filebtn');
           const inp = h('input');
           inp.type = 'file';
@@ -15148,7 +15160,50 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // ------------------------------------------------------------------ restore a backup: adds what is missing, never overwrites
   const KINDS_RESTORE = ['exercises', 'templates', 'notes', 'weeks', 'food', 'meals', 'myfoods', 'body'];
   let restorePlan = null;
-  const planRestore = (bk) => {
+  // Exercises of the backup that were merged into another one since: { from: to }. The exercise that stayed holds the list. A merge from before
+  // that list existed shows in a workout both have: the sets of the exercise that is gone are there, under the other one.
+  const mergesSince = (bk) => {
+    const into = {};
+    Object.entries(S.exercises).forEach(([id, e]) => (e.merged_from || []).forEach((x) => { if (!S.exercises[x]) into[x] = id; }));
+    const same = (st) => JSON.stringify([st.kind, st.reps, st.load, st.minutes, st.ticked_at, st.unit]);
+    const of = (doc, ex) => Object.values(doc.sets || {}).filter((st) => st && st.ex === ex && !st.removed).map(same);
+    const less = (all, gone) => { const left = all.slice(); gone.forEach((x) => { const i = left.indexOf(x); if (i >= 0) left.splice(i, 1); }); return left; };
+    Object.keys(bk.exercises || {}).filter((x) => !S.exercises[x] && !into[x]).forEach((x) => {
+      for (const [id, doc] of Object.entries(bk.sessions || {})) {
+        const here = S.sessions[id];
+        const moved = of(doc, x);
+        if (!here || !moved.length || of(here, x).length) continue;
+        const to = Object.keys(S.exercises).find((o) => !less(moved, less(of(here, o), of(doc, o))).length);
+        if (to) { into[x] = to; return; }
+      }
+    });
+    return into;
+  };
+  // the backup as it would be with those merges done: nothing of an exercise that is gone comes back beside its copy under the other one
+  const sinceMerged = (bk) => {
+    const into = Object.entries(mergesSince(bk));
+    if (!into.length) return bk;
+    const out = Object.assign({}, bk, { exercises: Object.assign({}, bk.exercises), sessions: clone(bk.sessions || {}), templates: Object.assign({}, bk.templates), notes: Object.assign({}, bk.notes) });
+    into.forEach(([from, to]) => {
+      delete out.exercises[from];
+      Object.entries(out.sessions).forEach(([id, doc]) => {
+        // a workout you have here already holds these sets: the merge moved them
+        if (S.sessions[id] && !S.sessions[id]._local) Object.entries(doc.sets || {}).forEach(([k, st]) => { if (st && st.ex === from) delete doc.sets[k]; });
+        else mergeSets(doc, from, to);
+      });
+      Object.entries(out.templates).forEach(([id, t]) => { if ((t.items || []).some((it) => it.ex === from)) out.templates[id] = mergeItems(t, from, to); });
+      Object.entries(out.notes).filter(([, nt]) => nt && nt.about === from).forEach(([id, nt]) => {
+        const nid = mergeNoteId(id, from, to);
+        const there = nid !== id ? out.notes[nid] : null;
+        delete out.notes[id];
+        out.notes[nid] = mergeNote(nt, there, to, S.exercises[to].name);
+      });
+    });
+    return out;
+  };
+  const AUTO_SETTINGS = ['tz', 'lang', 'sched_v', 'pin_v']; // settings the app fills in by itself here
+  const planRestore = (file) => {
+    const bk = sinceMerged(file);
     const plan = { docs: [], sessions: [], sessionSets: [], counts: {} };
     KINDS_RESTORE.forEach((k) => {
       const src = bk[k] || {};
@@ -15183,7 +15238,15 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const cur = S.root || {};
     plan.rootAdd = {};
     const blank = (v) => v == null || v === '' || (typeof v === 'object' && !Object.keys(v).filter((x) => v[x] != null && v[x] !== '').length);
-    ['profile', 'export_ctx', 'settings', 'intro_seen', 'schedule', 'nutrition'].forEach((k) => { if (bk.root && !blank(bk.root[k]) && (blank(cur[k]) || (k === 'schedule' && !cur.schedule.enabled))) plan.rootAdd[k] = bk.root[k]; });
+    ['export_ctx', 'intro_seen', 'schedule'].forEach((k) => { if (bk.root && !blank(bk.root[k]) && (blank(cur[k]) || (k === 'schedule' && !cur.schedule.enabled))) plan.rootAdd[k] = bk.root[k]; });
+    // these are filled in bit by bit (the setup questions, the time zone at the first start), so they are looked at field by field
+    let fields = 0;
+    ['profile', 'settings', 'nutrition'].forEach((k) => {
+      const from = (bk.root && bk.root[k]) || {}, have = cur[k] || {};
+      const miss = Object.keys(from).filter((f) => !blank(from[f]) && blank(have[f]) && !(k === 'settings' && AUTO_SETTINGS.includes(f)));
+      if (miss.length) plan.rootAdd[k] = Object.assign({}, have, ...miss.map((f) => ({ [f]: from[f] })));
+      fields += Math.max(0, miss.length - 1); // the count below adds one for each part
+    });
     if (plan.rootAdd.schedule) plan.schedule = null;
     // the schedule history of the backup: only dates before this account's first entry, never over one, and none after the day the
     // backup was made: what the person's schedule was after that day is unknown, so the gap up to this account's own history is marked
@@ -15192,7 +15255,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     try { madeOn = bk.exported_at ? localISO(new Date(bk.exported_at)) : null; } catch (e) { madeOn = null; }
     const olderHist = SH() && bk.root ? SH().restoreEntries(cur.sched_hist, bk.root.sched_hist, madeOn, today()) : null;
     if (olderHist) plan.rootAdd.sched_hist = olderHist;
-    plan.counts.root = Object.keys(plan.rootAdd).length;
+    plan.counts.root = Object.keys(plan.rootAdd).length + fields;
     return plan;
   };
   // write a planned restore; step(n) reports progress. Skips nothing it has not checked: re-running finishes a stopped restore.
@@ -15253,6 +15316,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     });
     box.append(go);
   };
+  const showRestore = (bk) => {
+    restorePlan = planRestore(bk);
+    paintRestore('Backup from ' + (bk.exported_at ? bk.exported_at.slice(0, 10) : 'an unknown date') + '.', restorePlan);
+  };
+  // the other ways in, for someone who has training days: the same page, which shows what will change and asks about the plan
+  const openRestore = (bk) => { openSettingFor($('#restore-preview')); showRestore(bk); };
   $('#ex-restore').addEventListener('change', (ev) => {
     const f = ev.target.files && ev.target.files[0];
     if (!f) return;
@@ -15261,8 +15330,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const bk = readBackup(String(rd.result));
       if (!bk) { paintRestore(NOT_BACKUP, null); return; }
       if (!S.rootRef) { paintRestore('Your data is not connected. Nothing can be restored.', null); return; }
-      restorePlan = planRestore(bk);
-      paintRestore('Backup from ' + (bk.exported_at ? bk.exported_at.slice(0, 10) : 'an unknown date') + '.', restorePlan);
+      showRestore(bk);
     };
     rd.onerror = () => paintRestore('The file could not be read.', null);
     rd.readAsText(f);
@@ -15606,8 +15674,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (!f) return;
       const rd = new FileReader();
       rd.onload = () => {
-        const text = String(rd.result), k = readBackup(text) ? 'backup' : detectImport(text);
+        const text = String(rd.result), bk = readBackup(text), k = bk ? 'backup' : detectImport(text);
         inp.value = '';
+        if (bk && templatesSorted().length) { openRestore(bk); return; }
         openWizard({ src: k && WIZ_SOURCES.some(([x]) => x === k) ? k : from, file: { name: f.name, text } });
       };
       rd.readAsText(f);
@@ -15619,7 +15688,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       b.addEventListener('click', () => {
         from = k;
         [...list.children].forEach((x) => x.setAttribute('aria-checked', String(x === b)));
-        how.textContent = k === 'backup' ? 'The .json file you saved under Export and backup. Your log, plan, days and notes come back as they were.' : IMPORTS[k].how.replace(' Then choose the file here.', '').replace(/, or paste your notes\.$/, '.');
+        how.textContent = k === 'backup' ? backupHow() : IMPORTS[k].how.replace(' Then choose the file here.', '').replace(/, or paste your notes\.$/, '.');
         inp.accept = k === 'backup' ? '.json,application/json' : '.csv,.txt,.tsv,.json,text/csv,text/plain,application/json';
         go.hidden = false;
       });
