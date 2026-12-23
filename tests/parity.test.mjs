@@ -1,34 +1,24 @@
-// The food search itself is one file (foodsearch.js, copied into the connector and checked in plancheck.test.mjs). What the app still holds of its own
-// (word splitting, drinks, the rough sizes behind its portion chips) must say the same thing as that file, and the connector's own copies of it.
+// The food search itself is one file (foodsearch.js, copied into the connector and checked in plancheck.test.mjs). The app holds
+// nothing of it a second time. The connector's own lists of exercises follow the app's library.
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 const app = fs.readFileSync(new URL('../src/yes-coach.html', import.meta.url), 'utf8');
 const fn0 = fs.readFileSync(new URL('../supabase/functions/mcp/index.ts', import.meta.url), 'utf8');
 const fn = fs.readFileSync(new URL('../foodsearch.js', import.meta.url), 'utf8');
 let n = 0;
 const same = (what, a, b) => { n++; if (a == null || b == null || a.length === 0 || JSON.stringify(a) !== JSON.stringify(b)) { console.error('FAIL', what, '\n app:', JSON.stringify(a), '\n fn: ', JSON.stringify(b)); process.exit(1); } };
-const literal = (src, head) => { // the [...] or {...} that follows `head`, balanced
-  const i = src.indexOf(head); if (i < 0) return null;
-  let j = src.indexOf('=', i) + 1; while (/\s/.test(src[j])) j++;
-  const open = src[j], close = open === '[' ? ']' : '}'; let d = 0, k = j;
-  for (; k < src.length; k++) { if (src[k] === open) d++; else if (src[k] === close && --d === 0) break; }
-  return src.slice(j, k + 1).replace(/\s+/g, ' ');
-};
-const body = (src, head) => { // the function that follows `head`, up to the closing brace at its own indent
-  const i = src.indexOf(head); if (i < 0) return null;
-  const j = src.indexOf('{', src.indexOf('=>', i)); let d = 0, k = j;
-  for (; k < src.length; k++) { if (src[k] === '{') d++; else if (src[k] === '}' && --d === 0) break; }
-  return src.slice(j, k + 1);
-};
-const parts = (b) => b && [...b.matchAll(/\/(?![*/])((?:[^/\n\\]|\\.)+)\/[a-z]*|return (\d+)|\[('[^\]]*)\]/g)].map((m) => m[0]); // regexes, returned scores, type lists
-
-same('rough sizes by kind of food', literal(app, 'const PORTIONS ='), literal(fn, 'const SIZES ='));
-same('portion ranking', parts(body(app, 'const measureScore =')), parts(body(fn, 'const measureScore =')));
-const split = (src) => (src.match(/const wordsOf = .*/) || [''])[0].replace(/foldW|fold/g, 'F').replace(/\(t[^)]*\)[^=]*=>/, '(t) =>');
-same('word splitting', split(app), split(fn));
-const line = (src, head) => (src.match(new RegExp(head + '.*')) || [''])[0].replace(/\(w: string\): string =>/, '(w) =>').replace(/\s+/g, ' ');
-same('plural endings', line(app, 'const singular = '), line(fn, 'const singular = '));
-same('little words left out of a search (stop words)', literal(app, 'const STOP ='), literal(fn, 'const STOP ='));
-same('drink words', [line(app, 'const DRINK_RE = '), line(app, 'const NOT_DRINK_RE = ')].map((x) => x.replace(/^\s*const (NOT_)?DRINK_RE = /, '')), [line(fn, 'const DRINK_RE = '), line(fn, 'const NOT_DRINK_RE = ')].map((x) => x.replace(/^\s*const (NOT_)?DRINK_RE = /, '')));
+// the food search holds these once, and the app asks it for them: a copy in the app would drift away from it
+{
+  const FS = createRequire(import.meta.url)('../foodsearch.js');
+  for (const [what, name, copy] of [['rough sizes by kind of food', 'sizes', 'Potatoes: ['], ['portion ranking', 'measureScore', 'voor 1 toastje|voor 1 beschuit'], ['word splitting', 'wordsOf', '.filter(Boolean).map(singular)'],
+    ['plural endings', 'singular', 'oes|ches|shes'], ['little words left out of a search (stop words)', 'stop', "'zonder', 'with'"], ['drink words', 'isDrink', 'karnemelk|drank']]) {
+    n += 3;
+    if (!FS[name]) { console.error('FAIL', what, 'is not in foodsearch.js'); process.exit(1); }
+    if (!fn.includes(copy)) { console.error('FAIL', what, 'is written differently now: change the text this test looks for'); process.exit(1); }
+    if (app.includes(copy)) { console.error('FAIL the app has its own copy of', what); process.exit(1); }
+  }
+  same('a portion is ranked by its kind of food', [FS.measureScore('stuks', 'Vegetables', 5), FS.measureScore('stuks', 'Fruit', 120), FS.measureScore('voor 1 snee', 'Cheese', 20)], [2, 11, 9]);
+}
 // weight steps: the connector knows the kind of equipment of a library exercise from three lists of ids; they follow the app's library
 {
   const i = app.indexOf('const LIB = [') + 'const LIB = '.length;

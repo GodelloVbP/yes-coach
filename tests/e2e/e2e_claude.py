@@ -17,7 +17,8 @@ with browse() as pw:
     be = Backend(); be.grants = GRANT; seed(be)
     def s1(page):
         page.wait_for_selector('#today-card .t-head', timeout=8000)
-        check('the card names the finished day, with a tick and no Done label', '✓' in page.text_content('#today-card .t-head') and 'Done' not in page.text_content('#today-card .t-head'), page.text_content('#today-card .t-head'))
+        if LOOK2: check('the card names the finished day and says it is done, once', page.text_content('#today-card .t-head') == 'Legs done' and page.text_content('#today-card').lower().count('done') == 1, page.text_content('#today-card'))
+        else: check('the card names the finished day, with a tick and no Done label', '✓' in page.text_content('#today-card .t-head') and 'Done' not in page.text_content('#today-card .t-head'), page.text_content('#today-card .t-head'))
         check('and offers Send to Claude', until(lambda: page.is_visible('#btn-claude-day')))
         page.evaluate(CATCH); page.click('#btn-claude-day'); page.wait_for_timeout(400)
         u = page.evaluate('window.__opened[0]') or ''
@@ -25,6 +26,10 @@ with browse() as pw:
         q = urllib.parse.unquote(u.split('q=', 1)[1]) if 'q=' in u else ''
         check('the request says what to read, how to judge, how the weight moves and what to change', all(x in q for x in ('get_sessions', 'get_plan', 'get_exercise_history', 'get_notes', 'weight_step', 'save_training_day', 'answer_note', 'Do not add or remove logged sets')), q[:300])
         check('it is not asked in another language when the app is in English', 'Reply in' not in q and len(u) < 6000, len(u))
+        if LOOK2:  # the week is on Plan, away from the card, so there the day has it all itself
+            on_week(page); sheet = day_open(page, TODAY)
+            check('today in the week has the work done, Send to Claude, Look back or correct and Delete, each once', until(lambda: sheet.locator('.cl-day').count() == 1) and all(sheet.locator(x).count() == 1 for x in ('.wk-open', '.wk-del')) and 'Leg extension' in sheet.inner_text() and not page.is_visible('#btn-claude-day'), sheet.inner_text())
+            return
         page.click('#wk-rows .wk-blk.is-today')
         check('today in the week does not repeat the card: no second button, just a pointer to it', until(lambda: 'card at the top' in page.inner_text('#wk-sheet')) and page.locator('#wk-sheet .cl-day').count() == 0, page.inner_text('#wk-sheet'))
     session_ok(pw, be, s1, 'button', width=390)
@@ -36,7 +41,7 @@ with browse() as pw:
         seed_session(be, y, {'legext_1': work_set('legext', 1, 10, 50, order=1)}, template='legs', split='Legs', label='Legs', finished_at=1)
         def s1a(page):
             page.wait_for_selector('#today-card .t-head', timeout=8000)
-            page.click('#wk-rows .wk-blk >> nth=%d' % (datetime.date.today().weekday() - 1))
+            on_week(page); day_open(page, y)
             check('yesterday in the week has Send to Claude, Look back or correct and Delete', until(lambda: page.locator('#wk-sheet .cl-day').count() == 1 and page.locator('#wk-sheet .wk-open').count() == 1 and page.locator('#wk-sheet .wk-del').count() == 1), page.inner_text('#wk-sheet'))
         session_ok(pw, be, s1a, 'earlier day', width=390)
 
@@ -44,6 +49,7 @@ with browse() as pw:
     be = Backend(); be.grants = GRANT; seed(be)
     def s1b(page):
         page.wait_for_selector('#today-card .t-head', timeout=8000)
+        if LOOK2: check('Dutch: the card says it is done', page.text_content('#today-card .t-head').endswith(' klaar'), page.text_content('#today-card .t-head'))
         until(lambda: page.is_visible('#btn-claude-day'))
         page.evaluate(CATCH); page.click('#btn-claude-day'); page.wait_for_timeout(400)
         u = page.evaluate('window.__opened[0]') or ''
@@ -101,7 +107,7 @@ with browse() as pw:
     # ---- 4. an exercise explains itself, one tap away; your own exercise has nothing to explain
     be = Backend(); seed(be, done=False)
     def s4(page):
-        page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000); page.click('#btn-start'); page.wait_for_selector('.set', timeout=8000); page.wait_for_timeout(400)
+        on_train(page); page.click('#btn-start'); page.wait_for_selector('.set', timeout=8000); page.wait_for_timeout(400)
         check('the library exercise has How to do it, closed', page.locator('#how-legext').count() == 1 and page.get_attribute('#how-legext', 'open') is None)
         page.click('#how-legext summary')
         txt = page.inner_text('#how-legext')

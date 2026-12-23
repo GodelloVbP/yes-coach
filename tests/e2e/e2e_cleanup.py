@@ -12,8 +12,18 @@ with browse() as pw:
     # ---- 1. Train
     be = Backend(); seed(be)
     def s1(page):
-        page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000)
+        on_train(page)
         check('no wallpaper behind the pages', page.evaluate("getComputedStyle(document.body, '::after').content") == 'none')
+        if LOOK2:  # the week and the calendar button are on Plan
+            check('today keeps the one coral action', page.evaluate("[...document.querySelectorAll('#v-train .pop')].filter((e) => e.checkVisibility()).map((e) => e.id)") == ['btn-start'])
+            on_week(page)
+            check('the week needs no hint', page.is_hidden('#wk-hint'))
+            sheet = day_open(page, TODAY)
+            check('the open day has one Start, the only one on screen', sheet.locator('.wk-start').count() == 1 and page.is_hidden('#btn-start'))
+            check('Move, Replace and Skip are there', all(sheet.locator(x).count() == 1 for x in ('.wk-move', '.wk-replace', '.wk-remove')))
+            plan_page(page, 'days')
+            check('Add to calendar is outlined, not the main button', page.is_visible('#btn-cal') and 'pop' not in page.get_attribute('#btn-cal', 'class'))
+            return
         check('the week hint is one short line', page.inner_text('#wk-hint') == 'Tap a day for details. Drag to reschedule.', page.inner_text('#wk-hint'))
         check('Add to calendar is outlined, not the main button', 'pop' not in page.get_attribute('#btn-cal', 'class'))
         check('today keeps the one coral action', 'pop' in page.get_attribute('#btn-start', 'class'))
@@ -24,8 +34,13 @@ with browse() as pw:
 
     be = Backend(); seed(be, weekday=OTHER)
     def s1b(page):
-        page.goto(BASE); page.wait_for_selector('#today-card .t-head', timeout=8000)
+        on_train(page, '#today-card .t-head')
         card = page.text_content('#today-card')
+        if LOOK2:
+            check('a rest day says so in the heading alone, then what comes next', page.text_content('#today-card .t-head') == 'Rest day' and card.lower().count('rest day') == 1 and 'Next: Push day' in card and 'No workout planned today.' not in card, card)
+            page.click('#btn-anyway'); pick_slab(page, 'Push day')
+            check('the next workout can still be started', until(lambda: page.locator('#btn-start').count() == 1) and page.text_content('#today-card .t-head') == 'Push day', page.text_content('#today-card'))
+            return
         check('a rest day says so in the heading alone', 'Rest day' in card and 'No workout planned today.' not in card and 'Train anyway' not in card and 'Pick any day below' not in card, card)
         check('the next workout can still be started', page.locator('#btn-start').count() == 1)
     session_ok(pw, be, s1b, 'rest day', width=390)
@@ -34,10 +49,12 @@ with browse() as pw:
     be = Backend()
     def s2(page):
         for i in range(3):
-            until(lambda: page.is_visible('#wz-go')); page.click('#wz-go'); page.wait_for_timeout(150)
+            wz_next(page); page.wait_for_timeout(150)
+            if i == 0: check('questions, German: Go back is the way back, not the body part', page.locator('#wiz button', has_text='Zurück').count() == 1 and 'Rücken' not in page.inner_text('#wiz'), page.inner_text('#wiz'))
         until(lambda: page.is_visible('#wz-start'))
         t = page.inner_text('#wiz')
-        check('preview, German: first workout and training days', 'Erstes Training:' in t and 'Trainingstage:' in t, t[:300])
+        if LOOK2: check('preview, German: a weekday on every bar, and when it starts', page.locator('#wiz .wz-slab .sl-d').count() == 3 and 'Erstes Training' in t and 'Heute' in page.text_content('#wiz'), t[:300])
+        else: check('preview, German: first workout and training days', 'Erstes Training:' in t and 'Trainingstage:' in t, t[:300])
         check('preview, German: no missed workouts line (moved out of the preview)', 'Verpasste Trainings' not in t)
     session_ok(pw, be, s2, 'preview', width=390, lang='de')
 
@@ -46,6 +63,15 @@ with browse() as pw:
     def s3(page):
         page.set_viewport_size({'width': 390, 'height': 844})
         page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])', timeout=8000); page.wait_for_timeout(500)
+        if LOOK2:
+            check('the calorie question is still asked', page.is_visible('#fd-askcal'))
+            check('Add food is on screen at 390 x 844, calorie question and all', page.evaluate("document.querySelector('#fd-go-add').getBoundingClientRect().bottom < document.querySelector('.mainnav').getBoundingClientRect().top"))
+            check('then what you ate, then the pages below', page.evaluate("(() => { const t = (s) => document.querySelector(s).getBoundingClientRect().top; return t('#fd-go-add') < t('#fd-list') && t('#fd-list') < t('#fd-go-targets') && t('#fd-go-targets') < t('#fd-go-mine') && t('#fd-go-mine') < t('#fd-go-trend'); })()"))
+            food_page(page, 'mine')
+            check('New meal is the main button, New food is outlined', 'pop' in page.get_attribute('#fd-meal-new', 'class') and 'pop' not in page.get_attribute('#fd-own-new', 'class'))
+            food_page(page, 'targets')
+            check('the suggestion is under Daily targets', page.is_visible('#fd-sug') and page.locator('#fd-targets #fd-sug').count() == 1)
+            return
         r = page.evaluate("""() => {
           const q = (s) => document.querySelector(s), top = (s) => q(s).getBoundingClientRect().top, bottom = (s) => q(s).getBoundingClientRect().bottom;
           return { search: [Math.round(top('#fd-name')), Math.round(bottom('#fd-name'))], nav: Math.round(top('.mainnav')), eaten: top('#fd-list'), own: top('#fd-ownfoods'), targets: top('#fd-targets'), trends: top('#fd-range') > 0 ? top('#fd-range') : 0, sugTop: !!q('#fd-sug-top') };
@@ -68,7 +94,7 @@ with browse() as pw:
     def s4(page):
         page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])', timeout=8000)
         check('the note is not in the main flow', page.locator('#fd-body > #fd-off').count() == 0 and page.locator('#fd-targets #fd-off').count() == 1)
-        page.click('#fd-targets > summary')
+        food_page(page, 'targets')
         if OLD_MENUS:
             check('it says calories are hidden', until(lambda: page.is_visible('#fd-off')) and 'Calories are hidden.' in page.inner_text('#fd-off'), page.inner_text('#fd-off'))
             check('the link is Show calories', page.inner_text('#fd-off-go').strip().lower() == 'show calories', page.inner_text('#fd-off-go'))

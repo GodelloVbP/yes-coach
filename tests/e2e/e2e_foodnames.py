@@ -16,7 +16,7 @@ def fixture(lang): return json.dumps({'v': 1, 'lang': lang, 'names': NAMES[lang]
 
 with browse() as pw:
     def search(page, q):
-        page.fill('#fd-name', q)
+        find_food(page, q)
         until(lambda: page.locator('#fd-hits .fd-hit b').count() > 0 and 'Loading' not in page.inner_text('#fd-hits'))
         page.wait_for_timeout(150)
         return [page.locator('#fd-hits .fd-hit b').nth(i).inner_text() for i in range(page.locator('#fd-hits .fd-hit b').count())]
@@ -26,7 +26,7 @@ with browse() as pw:
     def fr(page):
         asked = []
         page.route('**/foods-names-fr.json*', lambda r: (asked.append(r.request.url), r.fulfill(status=200, content_type='application/json', body=fixture('fr'))))
-        page.goto(BASE); page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
+        page.goto(BASE); food_page(page, 'add')
         n = search(page, 'poulet')
         check('French: the names file is asked for, with its build string', any('?v=' in u for u in asked), asked)
         check('French: "poulet" finds the chicken by its French name, the raw one first', n[:2] == ['Filet de poulet cru', 'Filet de poulet cuit'], n[:6])
@@ -50,7 +50,7 @@ with browse() as pw:
     be = Backend(); root(be)
     def de(page):
         page.route('**/foods-names-de.json*', lambda r: r.fulfill(status=200, content_type='application/json', body=fixture('de')))
-        page.goto(BASE); page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
+        page.goto(BASE); food_page(page, 'add')
         n = search(page, 'hähnchen')
         check('German: "Hähnchen" finds the chicken breast', n[:2] == ['Hähnchenbrustfilet roh', 'Hähnchenbrustfilet gegart'], n[:6])
         n = search(page, 'hühnerbrust')
@@ -66,7 +66,7 @@ with browse() as pw:
     def en(page):
         asked = []
         page.on('request', lambda r: asked.append(r.url) if 'foods-names' in r.url else None)
-        page.goto(BASE); page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
+        page.goto(BASE); food_page(page, 'add')
         n = search(page, 'kipfilet')
         check('English: no names file is asked for', not asked, asked)
         check('English: the Dutch names as before', any(x.lower().startswith('kipfilet') for x in n[:3]), n[:4])
@@ -75,7 +75,7 @@ with browse() as pw:
     be = Backend(); root(be)
     def missing(page):
         page.route('**/foods-names-it.json*', lambda r: r.fulfill(status=404, body=''))
-        page.goto(BASE); page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
+        page.goto(BASE); food_page(page, 'add')
         n = search(page, 'kipfilet')
         check('Italian without the file: the food list still works, with the Dutch names', any(x.lower().startswith('kipfilet') for x in n[:3]), n[:4])
     session_ok(pw, be, missing, 'missing file', width=390, lang='it')

@@ -188,7 +188,7 @@
     var lookup = function (id) { return describe(ctx.lookup ? ctx.lookup(id) : null); };
 
     days.forEach(function (d) {
-      var perMuscle = {}, mainSets = {}, compoundSets = {}, total = 0, firstCompound = {}, sawCompound = false, orderFlag = null;
+      var perMuscle = {}, mainSets = {}, compoundSets = {}, firstCompound = {}, sawCompound = false, orderFlag = null;
       var fd = d.perWeek != null && isFinite(Number(d.perWeek)) ? Number(d.perWeek) : f;
       var sec = 5 * 60; // getting started
       var items = d.items;
@@ -231,7 +231,6 @@
           if (x.muscles[m] >= 1) mainSets[m] = (mainSets[m] || 0) + sets;
           if (x.role === 'compound' && x.muscles[m] >= 1) compoundSets[m] = (compoundSets[m] || 0) + sets;
         });
-        total += sets;
       }
       if (orderFlag && orderFlag.after) add('warn', 'order', [d.name, orderFlag.name]);
       Object.keys(perMuscle).forEach(function (m) {

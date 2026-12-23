@@ -23,12 +23,11 @@ def day(name, ex, target='60', kind='Other'):
     return {'name': name, 'kind': kind, 'focus': '', 'items': [{'ex': e, 'sets': 3, 'reps': '8 to 12', 'target': target, 'rest_s': 120, 'note': None} for e in ex]}
 FULL = {'summary': 'Keeps the plan.', 'weekdays': ['Mon', 'Wed', 'Fri'], 'days': [day('Day A', ['l04', 'l14']), day('Day B', ['l42']), day('Day C', ['l30', 'l14'])]}
 
-def cfg(page):
-    page.route('**/config.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=re.sub(r"planCheckOnly: \[[^\]]*\]", "planCheckOnly: ['alice@example.com']", r.fetch().text(), count=1)))
-    page.goto(BASE); page.wait_for_selector('#today-card', timeout=8000)
+CHECK = {'planCheckOnly': ['alice@example.com']}
+PC = '#pc-head' if LOOK2 else '#plan-check'
 
 def to_paste(page, note=''):
-    page.click('#tab-plan'); page.wait_for_selector('#plan-check', timeout=8000)
+    plan_page(page, 'check'); page.wait_for_selector(PC, timeout=8000)
     page.click('#pc-fix'); page.wait_for_selector('#wz-adjust', timeout=5000)
     if note: page.fill('#wz-adjust', note)
     page.click('#wz-go')
@@ -40,7 +39,7 @@ def request(page):
     return page.evaluate('navigator.clipboard.readText()').replace('\r\n', '\n')
 
 def again(page):
-    page.get_by_role('button', name='Back', exact=True).click(); page.wait_for_selector('#wz-go'); page.click('#wz-go'); page.wait_for_selector('#wz-answer')
+    page.get_by_role('button', name='Go back', exact=True).click(); page.wait_for_selector('#wz-go'); page.click('#wz-go'); page.wait_for_selector('#wz-answer')
 
 def use(page, text):
     page.fill('#wz-answer', text)
@@ -49,7 +48,7 @@ def use(page, text):
 with browse() as pw:
     be = Backend(); seed(be)
     def s1(page):
-        cfg(page)
+        on_train(page, '#today-card')
         to_paste(page, 'my knees hurt')
         steps = page.locator('#wiz .wz-steps li')
         check('the paste step: three short numbered steps', steps.count() == 3, steps.count())
@@ -66,7 +65,6 @@ with browse() as pw:
         use(page, 'Sure! {here you go} Here is the plan:\n```json\n' + json.dumps(FULL) + '\n```\nAnd {helps} you.')
         check('a fenced block next to braces in the prose is read', until(lambda: page.is_visible('#wz-start'), 5))
         again(page)
-        trailing = json.dumps(FULL).replace('"Keeps the plan."', '“Keeps” the plan.').replace('}]}', '},]}')
         use(page, 'Text before {not json} ' + json.dumps(FULL)[:-1] + ',}')
         check('a trailing comma is forgiven', until(lambda: page.is_visible('#wz-start'), 5))
         again(page)
@@ -104,18 +102,18 @@ with browse() as pw:
         again(page)
         page.fill('#wz-answer', 'half an answer')
         page.reload()
-        cfg2 = page.wait_for_selector('#today-card', timeout=8000)
-        page.click('#tab-plan'); page.wait_for_selector('#plan-check', timeout=8000)
+        page.wait_for_selector('#today-card', timeout=8000)
+        plan_page(page, 'check'); page.wait_for_selector(PC, timeout=8000)
         page.click('#pc-fix'); page.wait_for_selector('#wz-adjust', timeout=5000)
         page.fill('#wz-adjust', 'my knees hurt'); page.click('#wz-go'); page.wait_for_selector('#wz-answer')
         check('the pasted answer is still there after a reload', page.input_value('#wz-answer') == 'half an answer', page.input_value('#wz-answer'))
-    session_ok(pw, be, s1, width=390)
+    session_ok(pw, be, s1, width=390, config=CHECK)
 
     # ---- a connected Claude: Ask Claude first, copy and paste second
     be = Backend(); be.grants = GRANT; seed(be)
     def s2(page):
-        cfg(page)
-        page.click('#tab-plan'); page.wait_for_selector('#plan-check', timeout=8000)
+        on_train(page, '#today-card')
+        plan_page(page, 'check'); page.wait_for_selector(PC, timeout=8000)
         page.click('#pc-fix'); page.wait_for_selector('#wz-adjust', timeout=5000)
         check('connected: Ask Claude is the first button', until(lambda: page.is_visible('#wz-claude'), 5) and page.locator('#wiz .foot-row button').first.get_attribute('id') == 'wz-claude')
         check('and copy and paste is still there', 'copy and paste' in page.inner_text('#wz-go').lower())
@@ -125,12 +123,12 @@ with browse() as pw:
         q = urllib.parse.unquote(u.split('q=', 1)[1]) if 'q=' in u else ''
         check('it opens Claude with a short connector request', u.startswith('https://claude.ai/new?q=') and all(x in q for x in ('get_plan', 'get_sessions', 'save_training_day', 'set_schedule', 'more back work', 'Fix what the app')) and len(q) < 2500, q[:400])
         check('it waits for a yes by default', 'Do not change my plan yet' in q and 'When I say yes' in q, q[-500:])
-    session_ok(pw, be, s2, 'connected', width=390)
+    session_ok(pw, be, s2, 'connected', width=390, config=CHECK)
 
     # ---- the export: log capped, heading without a stray comma, the connector line only when connected
     be = Backend(); be.grants = GRANT; seed(be, old_sessions=True)
     def s3(page):
-        page.goto(BASE); page.wait_for_selector('#today-card', timeout=8000)
+        on_train(page, '#today-card')
         page.wait_for_timeout(600)
         page.click('#tab-settings'); page.wait_for_selector('#ex-out', state='attached', timeout=8000)
         # the export text is built shortly after Settings opens, once the data has settled

@@ -37,25 +37,30 @@ with browse() as pw:
         page.click('#tab-settings'); page.click('#more-exercises'); page.wait_for_timeout(250)
         check('A-07: Exercises, reached from More, has an h1 too', page.inner_text('#page-h1') == 'Exercises' and page.evaluate("[...document.querySelectorAll('h1')].filter((e) => e.checkVisibility()).length") == 1)
         check('A-07: a skip link comes first and leads to the main content', page.evaluate("document.querySelector('a.skip-link') === document.body.querySelector('a, button, input')"))
+        page.wait_for_timeout(400)  # half a second after a new page the app looks once more whether the focus is on something
         page.evaluate("window.scrollTo(0, 0); document.body.tabIndex = -1; document.body.focus()"); page.keyboard.press('Tab'); page.wait_for_timeout(100)
         check('A-07: the first Tab lands on it', page.evaluate("document.activeElement.id") == 'skip-link' and page.evaluate("document.activeElement.getBoundingClientRect().top >= 0"))
         page.keyboard.press('Enter'); page.wait_for_timeout(100)
         check('A-07: Enter moves focus into the content', page.evaluate("document.activeElement.id") == 'main')
         # the days chart: focusable cells are not inside an image
-        page.click('#tab-progress'); page.wait_for_selector('#p-days svg', timeout=8000)
+        page.click('#tab-progress'); page.wait_for_selector('#plist', state='attached'); prog_tab(page, 'days'); page.wait_for_selector('#p-days svg', timeout=8000)
         # light colours
         page.evaluate("document.documentElement.dataset.theme = 'light'")
         check('A-05: the green badge is 4.5:1 on its tint in light mode', page.evaluate("""() => { const g = getComputedStyle(document.documentElement).getPropertyValue('--good').trim(); const x = document.createElement('i'); x.style.color = 'color-mix(in srgb, ' + g + ' 14%, #ffffff)'; document.body.append(x); const t = getComputedStyle(x).color; x.remove(); return [g, t]; }""") and page.evaluate(CR, [page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--good').trim()"), 'rgb(220, 232, 226)']) >= 4.5)
     session_ok(pw, be, main, 'nav', width=390)
     be = Backend(); seed(be, tpl='a')
     def chart(page):
-        page.click('#tab-progress'); page.wait_for_selector('#p-days svg', timeout=8000)
+        page.click('#tab-progress'); page.wait_for_selector('#plist', state='attached'); prog_tab(page, 'days'); page.wait_for_selector('#p-days svg', timeout=8000)
         check('A-06: the days chart is a group, so its focusable days are not inside an image', page.locator('#p-days svg[role=img]').count() == 0 and page.locator('#p-days svg[role=group] [tabindex="0"]').count() >= 1)
     session_ok(pw, be, chart, 'chart', width=390)
 
     def home(page):
-        page.click('#mark'); page.wait_for_selector('.hm-shots', state='visible', timeout=5000)
+        page.click('#mark'); page.wait_for_selector('#h-home', state='visible', timeout=5000)
         page.evaluate("document.documentElement.dataset.theme = 'light'")
+        if LOOK2:
+            for sel in ('#h-home', '.hm-tag'): check('A-04: %s meets 4.5:1 on the blue' % sel, page.evaluate(CR, [page.evaluate("(s) => getComputedStyle(document.querySelector(s)).color", sel), page.evaluate("getComputedStyle(document.querySelector('.hm-hero')).backgroundColor")]) >= 4.5)
+            check('A-07: Home keeps its own h1 only', page.evaluate("[...document.querySelectorAll('h1')].filter((e) => e.checkVisibility()).map((e) => e.id)") == ['h-home'])
+            return
         check('A-04: the screenshots do not scroll sideways, so there is nothing to reach by keyboard', page.evaluate("(() => { const e = document.querySelector('.hm-shots'); return e.scrollWidth <= e.clientWidth + 1; })()"))
         col = page.evaluate("getComputedStyle(document.querySelector('.hm-h span:last-child')).color")
         check('A-04: the orange hero line meets 3:1 in light mode', page.evaluate(CR, [col, '#ffffff']) >= 3, col)
@@ -89,7 +94,7 @@ with browse() as pw:
         page.evaluate("document.querySelectorAll('.set-body').forEach((b) => { b.hidden = false; }); document.querySelectorAll('#v-settings section').forEach((s) => s.classList.add('on'))")  # every section on screen at once, in both menus
         small = page.evaluate("""[...document.querySelectorAll('#v-settings a.link, #v-settings .ed-f input, #v-settings .ed-f select, #v-settings .ysel-btn')].filter((e) => e.offsetParent !== null).map((e) => { const r = e.getBoundingClientRect(); return [e.tagName, (e.textContent || e.id).trim().slice(0, 20), Math.round(r.height)]; }).filter((x) => x[2] < 44)""")
         check('S-08: About you fields and the inline links are 44 px', not small, small)
-        check('S-08: the Privacy link exists', page.locator('#v-settings a.link[href="privacy.html"]').count() >= 1)
+        check('S-08: the Privacy link exists', page.locator('#more-privacy' if LOOK2 else '#v-settings a.link[href="privacy.html"]').count() >= 1)
         # status bar
         check('P-02: iPhone status bar style is set (light page: default)', page.evaluate("document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').content") == 'default')
     session_ok(pw, be, settings, 'settings', width=390)
@@ -103,7 +108,8 @@ with browse() as pw:
     be = Backend(); seed(be, plan=False, sessions=False)
     def noplan(page):
         page.wait_for_selector('#btn-build', timeout=8000)
-        check('G5: no plan: the card says so', 'no training days yet' in page.inner_text('#today-card').lower())
+        check('G5: no plan: the card says so', ('no plan yet' if LOOK2 else 'no training days yet') in page.inner_text('#today-card').lower())
+        if LOOK2: page.click('#tab-plan'); page.wait_for_selector('#plan-build')  # where the week and the month are
         check('G5: and the week and month are not drawn under it', page.is_hidden('#week') and page.is_hidden('#ahead'))
     session_ok(pw, be, noplan, 'no plan', width=390)
 
@@ -112,7 +118,7 @@ with browse() as pw:
         be = Backend(); seed(be, plan=False, sessions=False, intro=False)
         def first(page):
             page.wait_for_selector('#wiz .wz-opt', timeout=8000)
-            page.click('#wz-go'); page.wait_for_timeout(250)
+            wz_next(page); page.wait_for_timeout(250)
             q2 = page.inner_text('#wiz')
             for tab in ('plan', 'food'):
                 page.click('#tab-' + tab); page.wait_for_timeout(300); page.click('#tab-train'); page.wait_for_selector('#wiz .wz-opt'); page.wait_for_timeout(250)
@@ -122,6 +128,17 @@ with browse() as pw:
     # ---- F-15, F-31 in English and German
     be = Backend(); seed(be)
     def plan_en(page):
+        if LOOK2:
+            plan_page(page, 'days')
+            on = '#pw-mode [aria-checked=true]'
+            def mini(label): return page.locator('#pw-mode [role=radio]', has_text=label).locator('.mini i').all_text_contents()
+            check('F-15: the choice is two boxes, one of them chosen', page.locator('#pw-mode[role=radiogroup] [role=radio]').count() == 2 and page.locator(on).count() == 1 and page.get_attribute(on, 'aria-label') is None)
+            first = page.locator('#pw-board .sl-n').first.text_content()
+            nxt, skp = mini('Do it next time'), mini('Skip it')
+            check('F-15: each box shows what it does with a missed day: skipped, or done the next time', page.inner_text(on).lower().startswith('skip it') and nxt[:2] == ['–', first] and skp[0] == '–' and skp[1] != first, [page.inner_text(on), nxt, skp])
+            page.click('#pw-mode [role=radio]:has-text("Do it next time")')
+            check('F-15: and it follows the choice', until(lambda: page.inner_text(on).lower().startswith('do it next time') and root_data(be).get('schedule', {}).get('mode') == 'rotation'), [page.inner_text(on), root_data(be).get('schedule')])
+            return
         page.click('#tab-plan'); page.wait_for_selector('.pw-mode', timeout=8000); page.wait_for_timeout(300)
         check('F-15: the choice is the boxed segment', page.locator('.pw-mode.seg [role=radio]').count() == 2 and page.get_attribute('.pw-mode [aria-checked=true]', 'aria-label') is None)
         n1 = page.inner_text('.pw-mode-note')
@@ -132,11 +149,23 @@ with browse() as pw:
     session_ok(pw, be, plan_en, 'plan en', width=390)
     be = Backend(); seed(be, rotation=True, sessions=False)
     def plan_de(page):
-        page.click('#tab-plan'); page.wait_for_selector('.pw-mode', timeout=8000); page.wait_for_timeout(500)
-        txt = page.inner_text('#editor')
-        check('F-31: de: the day header says "als Nächstes", not "next"', ('als nächstes ' + ['mo', 'di', 'mi', 'do', 'fr', 'sa', 'so'][TD.weekday()]) in txt.lower() and ' · next ' not in txt.lower(), txt[:400])
+        if LOOK2:
+            page.wait_for_selector('#today-more .lift', timeout=8000)
+            txt = page.inner_text('#today-more')
+            plan_workout(page, 'Pull day'); txt += page.inner_text('#editor')
+            on_week(page); day_open(page, TODAY).locator('.wk-remove').click()  # a day off: Train says what comes next
+            check('F-31: de: the message about the skipped day is German', until(lambda: 'Push day ist jetzt am' in page.inner_text('#toast-text')), page.inner_text('#toast-text'))
+            page.click('#tab-train'); page.wait_for_selector('#btn-anyway')
+            nx = page.inner_text('#today-card')
+            check('F-31: de: Train says "Als Nächstes", not "Next"', re.search(r'Als Nächstes: Push day, (Mo|Di|Mi|Do|Fr|Sa|So) \d', nx) is not None and 'next' not in nx.lower(), nx)
+        else:
+            page.click('#tab-plan'); page.wait_for_selector('.pw-mode', timeout=8000); page.wait_for_timeout(500)
+            txt = page.inner_text('#editor')
+            check('F-31: de: the day header says "als Nächstes", not "next"', ('als nächstes ' + ['mo', 'di', 'mi', 'do', 'fr', 'sa', 'so'][TD.weekday()]) in txt.lower() and ' · next ' not in txt.lower(), txt[:400])
         check('F-31: de: reps ranges, per leg and max are German', '8 bis 12' in txt and '10 pro Bein' in txt and '× max' in txt and '8 to 12' not in txt and 'per leg' not in txt, txt[:600])
-        page.click('#tab-settings'); page.click('#more-exercises'); page.wait_for_selector('#xr-note', timeout=8000); page.wait_for_timeout(500)
+        page.click('#tab-settings'); page.click('#more-exercises')
+        if LOOK2: page.click('#xl-tabs [data-xt="For you"]')
+        page.wait_for_selector('#xr-note', timeout=8000); page.wait_for_timeout(500)
         note = page.inner_text('#xr-note')
         check('F-31: de: suggestions sentence is grammatical', 'deinem Plan' in note or 'deinen letzten 4 Wochen' in note, note)
     session_ok(pw, be, plan_de, 'plan de', width=390, lang='de')

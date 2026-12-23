@@ -17,9 +17,8 @@ def seed(be, sets=3):
     seed_template(be, 'push', 'Push day', [item('bench', 1, sets), item('row', 2, 2, '10')])
 
 def start_day(page):
-    page.wait_for_selector('text=Start Push day', timeout=8000)
-    page.click('text=Start Push day')
-    page.wait_for_selector('#f-bench_1-load', state='visible')
+    start_workout(page, button='text=Start Push day', settle=0)
+    show_all(page)
 
 with browse() as pw:
     # ---- 1. tick, untick, correct

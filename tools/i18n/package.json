@@ -10,7 +10,6 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "acorn": "^8.19.0",
-    "acorn-walk": "^8.3.5"
+    "acorn": "^8.19.0"
   }
 }

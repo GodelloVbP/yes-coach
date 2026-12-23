@@ -35,9 +35,9 @@ def seed(be, show_cal=False):
 with browse() as pw:
     be = Backend(); seed(be)
     def phone(page):
-        page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
+        food_page(page, 'add')
         def search(q):
-            page.fill('#fd-name', q)
+            find_food(page, q)
             until(lambda: vis(page, '#fd-hits') and page.locator('#fd-hits .fd-hit').count() > 0)
             page.wait_for_timeout(150)
         def names(): return [page.locator('#fd-hits .fd-hit b').nth(i).inner_text() for i in range(page.locator('#fd-hits .fd-hit b').count())]
@@ -77,7 +77,7 @@ with browse() as pw:
         page.click('#fd-hits .fd-more')
         check('Show more adds the rest and goes away', len(names()) > n_before and page.locator('#fd-hits .fd-more').count() == 0, (n_before, len(names())))
         # ---- enter never logs a meal
-        page.fill('#fd-name', 'kaas'); until(lambda: page.locator('#fd-hits .fd-hit').count() > 0); page.wait_for_timeout(150)
+        find_food(page, 'kaas'); until(lambda: page.locator('#fd-hits .fd-hit').count() > 0); page.wait_for_timeout(150)
         rows_before = len(food_entries(be))
         page.press('#fd-name', 'Enter')
         check('enter opens your food, it does not log the meal', until(lambda: vis(page, '#fd-form')) and len(food_entries(be)) == rows_before and 'kaas goudse' in page.inner_text('#fd-card-title').lower(), (len(food_entries(be)), rows_before))
@@ -91,7 +91,7 @@ with browse() as pw:
         check('added at your portion size, with its table numbers', ok and next(e for e in food_entries(be) if e.get('name') == GOUDA)['src'] == 'nevo', food_entries(be))
 
         # ---- tapping your meal logs it
-        page.fill('#fd-name', 'kaas t'); until(lambda: page.locator('#fd-hits .fd-meal').count() > 0)
+        find_food(page, 'kaas t'); until(lambda: page.locator('#fd-hits .fd-meal').count() > 0)
         page.click('#fd-hits .fd-meal')
         check('a tap on your meal logs it, closes the list and clears the box', until(lambda: any(e.get('name') == 'Kaas toast' and len(e.get('items', [])) == 2 for e in food_entries(be))) and page.input_value('#fd-name') == '' and not vis(page, '#fd-hits'))
         check('with an Undo toast', until(lambda: 'Added Kaas toast' in page.inner_text('#toast-text')))
@@ -124,16 +124,16 @@ with browse() as pw:
     # ---- calories shown
     be = Backend(); seed(be, True)
     def shown(page):
-        page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
-        page.fill('#fd-name', 'mosterd'); until(lambda: page.locator('#fd-hits .fd-hit').count() > 0); page.wait_for_timeout(150)
+        food_page(page, 'add')
+        find_food(page, 'mosterd'); until(lambda: page.locator('#fd-hits .fd-hit').count() > 0); page.wait_for_timeout(150)
         check('with calories on, a result shows them on its one line', 'kcal' in page.locator('#fd-hits .fd-hit').first.locator('.fd-mini').inner_text())
     session_ok(pw, be, shown, 'calories shown', width=390)
     # ---- foods that come out the same are one result
     be = Backend(); seed(be)
     def alike(page):
-        page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
+        food_page(page, 'add')
         def hits(q):
-            page.fill('#fd-name', q); until(lambda: page.locator('#fd-hits .fd-hit:not(.fd-new)').count() > 0)
+            find_food(page, q); until(lambda: page.locator('#fd-hits .fd-hit:not(.fd-new)').count() > 0)
             page.wait_for_timeout(200)
             return [(page.locator('#fd-hits .fd-hit').nth(i).get_attribute('class'), page.locator('#fd-hits .fd-hit').nth(i).inner_text().replace('\n', ' ')) for i in range(page.locator('#fd-hits .fd-hit').count())]
         r = hits('appel')
@@ -156,8 +156,8 @@ with browse() as pw:
     session_ok(pw, be, alike, 'alike', width=390)
     be = Backend(); seed(be)
     def alike_nl(page):
-        page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
-        page.fill('#fd-name', 'appel'); until(lambda: page.locator('#fd-hits .fd-alike').count() > 0)
+        food_page(page, 'add')
+        find_food(page, 'appel'); until(lambda: page.locator('#fd-hits .fd-alike').count() > 0)
         check('the count is translated', re.fullmatch(r'\+\d+ bijna hetzelfde', page.locator('#fd-hits .fd-alike').first.inner_text().strip()), page.locator('#fd-hits .fd-alike').first.inner_text())
     session_ok(pw, be, alike_nl, 'alike nl', width=390, lang='nl')
     no_outside_requests()

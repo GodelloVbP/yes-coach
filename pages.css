@@ -1,0 +1,66 @@
+/* The pages outside the app: privacy.html, connect.html and consent.html. The same colours, letters and shapes as the app. */
+:root {
+  --bg: #ffffff; --ink: #26358f; --soft: #56619f; --ctl: #6f79bf; --line: #c4c9e6; --tint: #f1f3fb; --hover: #e9ebf5; --pop: #ff8a65; --on-pop: #26358f; --warn: #b3261e; --good: #1a6f47; --bar: #26358f;
+  --head: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #10142b; --ink: #e3e6fa; --soft: #a1a8d4; --ctl: #6873b6; --line: #333b6b; --tint: #1a2044; --hover: #232a56; --on-pop: #10142b; --warn: #ff6b5e; --good: #4cc38a; --bar: #8f9cff; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 500 1rem/1.5 "Barlow", "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 40rem; margin: 0 auto; padding: 0.875rem max(16px, env(safe-area-inset-right, 0px)) 3rem max(16px, env(safe-area-inset-left, 0px)); }
+a { color: var(--ink); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid var(--pop); outline-offset: 2px; }
+.logo { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
+.logo svg { display: block; width: 46px; height: 36px; }
+.logo .b { fill: var(--bar); }
+h1, h2 { font-family: var(--head); text-transform: uppercase; overflow-wrap: break-word; }
+h1 { margin: 1rem 0 0.75rem; font-size: clamp(2.75rem, 14vw, 3.5rem); font-style: italic; font-weight: 800; line-height: 0.92; text-wrap: balance; }
+h2 { margin: 1.875rem 0 0.375rem; font-size: 1.5rem; font-weight: 700; line-height: 1.05; letter-spacing: 0.02em; }
+p { margin: 0.5rem 0; }
+#address { display: block; margin-top: 1.25rem; padding: 0.75rem 0.875rem; }
+.soft, small { color: var(--soft); }
+#langs { display: flex; flex-wrap: wrap; gap: 0 1rem; margin: 0; }
+#langs a { display: inline-flex; align-items: center; min-height: 44px; }
+#langs a[aria-current] { font-weight: 700; text-decoration: none; }
+code { padding: 0.1rem 0.375rem; background: var(--tint); overflow-wrap: anywhere; }
+
+/* what opens under a line */
+details { border-bottom: 1px solid var(--line); }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 56px; padding: 0.5rem 0; font-weight: 600; list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 0.625rem; height: 0.625rem; margin-right: 0.375rem; border: solid var(--soft); border-width: 0 2px 2px 0; transform: translateY(-25%) rotate(45deg); }
+details[open] > summary::after { transform: translateY(25%) rotate(225deg); }
+summary:hover { background: var(--hover); }
+summary h2 { margin: 0; font: inherit; letter-spacing: 0; text-transform: none; }
+.folds { margin-top: 1.5rem; border-top: 1px solid var(--line); }
+details > :not(summary) { max-width: 38rem; }
+details > :last-child { margin-bottom: 1.25rem; }
+details ul, details ol { margin: 0.5rem 0; padding-left: 1.25rem; }
+details li { margin-bottom: 0.5rem; }
+table { width: 100%; margin: 0.5rem 0; border-collapse: collapse; }
+th, td { padding: 0.5rem 0.75rem 0.5rem 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+td:first-child { font-weight: 600; }
+
+/* the three steps, and what an app may do */
+.nums, .may { margin: 0.875rem 0 0; padding: 0; list-style: none; counter-reset: n; }
+.nums li, .may li { display: flex; align-items: center; gap: 0.875rem; min-height: 56px; padding: 0.5rem 0; border-bottom: 1px solid var(--line); font-weight: 600; counter-increment: n; }
+.nums li::before { content: counter(n); flex: none; width: 1.625rem; font-family: var(--head); font-size: 2.125rem; font-weight: 800; line-height: 1; }
+.may li::before { content: "✓"; flex: none; width: 1.5rem; color: var(--good); font-size: 1.25rem; font-weight: 800; text-align: center; }
+.may li.no::before { content: "✕"; color: var(--warn); }
+
+/* buttons and fields */
+.row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 8px 0; }
+button { flex: 1 1 auto; min-height: 60px; padding: 0.5rem 1.5rem; border: 2px solid var(--ctl); background: none; color: var(--ink); font-family: var(--head); font-size: 1.375rem; font-weight: 700; line-height: 1.05; letter-spacing: 0.05em; text-transform: uppercase; transform: skewX(-14deg); cursor: pointer; }
+button > span { display: inline-block; transform: skewX(14deg); }
+button.go { border-color: var(--pop); background: var(--pop); color: var(--on-pop); box-shadow: 4px 4px 0 var(--ink); }
+button.go:active { box-shadow: none; transform: skewX(-14deg) translate(4px, 4px); }
+button:disabled { opacity: 0.5; cursor: default; }
+label { display: block; margin: 1rem 0 0.375rem; color: var(--soft); font-weight: 600; }
+input { display: block; width: 100%; min-height: 54px; padding: 0 0.875rem; border: 0; border-bottom: 3px solid var(--ink); border-radius: 0; background: var(--tint); color: var(--ink); font: inherit; font-size: 1.125rem; }
+#cap { margin-top: 1rem; }
+.who { margin: 1rem 0; padding: 0.875rem 1rem; background: var(--tint); }
+.who b { display: block; font-size: 1.25rem; overflow-wrap: anywhere; }
+.err { min-height: 1.5em; color: var(--warn); font-weight: 600; }
+.warn { color: var(--warn); font-weight: 700; }

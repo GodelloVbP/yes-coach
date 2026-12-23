@@ -95,7 +95,7 @@ with browse() as pw:
 
     def no_workout(page):
         page.wait_for_selector('#hs-ask', state='visible', timeout=8000)
-        start_workout(page)
+        start_any(page, 'Upper A'); page.wait_for_selector('#f-bench_1-load', state='visible')
         check('never in a workout', not page.is_visible('#hs-ask'))
     session_ok(pw, seeded(), no_workout, 'workout', width=390, ua=UA['android'])
 
@@ -107,6 +107,7 @@ with browse() as pw:
         check('from the home screen: no ask', not page.is_visible('#hs-ask'))
         check('the account remembers the iPhone has it', until(lambda: (root_data(be).get('home_screen') or {}).get('ios') == TODAY), root_data(be).get('home_screen'))
     session_ok(pw, be, home_app, 'standalone', width=390, ua=UA['safari'])
+    root_data(be)['home_screen'] = {'ios': TODAY}  # as the run above left it, also when another part of a split run did that one
     def later_in_safari(page):
         page.wait_for_selector('#today-card', timeout=8000); page.wait_for_timeout(400)
         check('then a link opened in Safari does not ask again', not page.is_visible('#hs-ask'))

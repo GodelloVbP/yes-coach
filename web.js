@@ -130,9 +130,22 @@
   const loadOutbox = () => { try { outbox = JSON.parse(localStorage.getItem(OUTBOX()) || '[]') || []; } catch (e) { outbox = []; } };
   const saveOutbox = () => { try { if (outbox.length) localStorage.setItem(OUTBOX(), JSON.stringify(outbox)); else localStorage.removeItem(OUTBOX()); } catch (e) { /* private mode: kept until the page closes */ } };
   const boxed = (p) => !/^(yc\/)?sessions\//.test(p); // yc/sessions/<date> has the app's own queue
-  const sendOp = (o) => (o.op === 'set' ? call(sb.from('docs').upsert({ user_id: uid, path: o.p, data: o.d, updated_at: new Date().toISOString() }, { onConflict: 'user_id,path' }))
-    : o.op === 'update' ? call(sb.rpc('yc_update', { p_path: o.p, p_patch: o.d })).then((d) => { if (!outbox.some((x) => x.p === o.p)) { cache.set(o.p, d); notify(o.p); } })
-    : call(sb.from('docs').delete().eq('path', o.p)));
+  // The server answers an update with its whole document. That copy is taken only when nothing newer was written to the document in the meantime and no
+  // other write to it is still on its way: the answer to an older update does not have the newer change yet and would put the old state back on screen.
+  const flying = new Map(); // per document: how many writes are on their way, and the number of the newest
+  const sendOp = async (o) => {
+    const f = flying.get(o.p) || { n: 0, last: 0 };
+    flying.set(o.p, f);
+    f.n += 1;
+    const mine = f.last += 1;
+    let d;
+    try {
+      d = await (o.op === 'set' ? call(sb.from('docs').upsert({ user_id: uid, path: o.p, data: o.d, updated_at: new Date().toISOString() }, { onConflict: 'user_id,path' }))
+        : o.op === 'update' ? call(sb.rpc('yc_update', { p_path: o.p, p_patch: o.d }))
+          : call(sb.from('docs').delete().eq('path', o.p)));
+    } finally { f.n -= 1; }
+    if (o.op === 'update' && !f.n && mine === f.last && !outbox.some((x) => x.p === o.p)) { cache.set(o.p, d); notify(o.p); }
+  };
   const applyOp = (o) => {
     if (o.op === 'set') cache.set(o.p, clone(o.d));
     else if (o.op === 'update') { if (cache.has(o.p)) cache.set(o.p, merge(clone(cache.get(o.p)), clone(o.d))); }
@@ -259,6 +272,7 @@
     reset: { h: 'Reset your password', go: 'Send reset link', alt: 'Back to sign in' },
     newpass: { h: 'Choose a new password', go: 'Save password', alt: '' },
   };
+  const COPY2 = { in: { h: 'Welcome back', alt: 'I am new here' }, up: { h: 'Make an account', alt: 'I have an account' } }; // in the new look
   const say = (msg, bad, good, extra) => {
     const m = $('#au-msg');
     m.textContent = msg ? t(msg) : '';
@@ -268,7 +282,9 @@
   };
   let sentTo = ''; // the address a confirmation email went to, for Send the email again
   const paint = () => {
-    const c = COPY[mode];
+    const look2 = document.documentElement.classList.contains('look2');
+    const c = Object.assign({}, COPY[mode], look2 ? COPY2[mode] : null);
+    $('#au-back').textContent = t(look2 ? 'Home page' : 'Back to the home page');
     $('#au-h').textContent = t(c.h);
     $('#au-go span').textContent = t(c.go);
     $('#au-alt').textContent = t(c.alt);
@@ -391,6 +407,53 @@
   });
 
   // ------------------------------------------------------------------ account section in Settings
+  // in the new look: who is signed in, then a row for each thing you can do; deleting the account stands apart at the end
+  const newLookAccount = (sec) => {
+    const make = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; return e; };
+    const who = $('#acct-who');
+    const mail = make('p', 'acct-mail', email);
+    mail.translate = false;
+    who.className = 'lab';
+    who.textContent = t('Signed in as');
+    who.after(mail);
+    const rows = make('div', 'gorows');
+    const pass = make('button', 'gorow');
+    pass.type = 'button';
+    pass.id = 'acct-pass';
+    pass.append(make('b', 'gr-t', t('Change password')));
+    pass.setAttribute('aria-expanded', 'false');
+    const out = $('#acct-out');
+    out.className = 'gorow';
+    const form = make('form', 'acct-form');
+    form.noValidate = true; // the message under the field says it, in your language
+    form.hidden = true;
+    const f = make('label', 'ed-f');
+    const inp = make('input', '');
+    inp.type = 'password'; inp.id = 'acct-newpass'; inp.autocomplete = 'new-password'; inp.minLength = 8;
+    f.append(make('span', 'lab', t('New password')), inp);
+    const save = make('button', 'skew pop');
+    save.append(make('span', '', t('Save')));
+    const say = make('p', 'note');
+    say.setAttribute('role', 'status');
+    form.append(f, save, say);
+    pass.addEventListener('click', () => { form.hidden = !form.hidden; pass.setAttribute('aria-expanded', String(!form.hidden)); if (!form.hidden) inp.focus(); });
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (inp.value.length < 8) { say.textContent = t('At least 8 characters.'); inp.focus(); return; }
+      save.disabled = true;
+      let r;
+      try { r = await sb.auth.updateUser({ password: inp.value }); } catch (e) { r = { error: e }; }
+      save.disabled = false;
+      say.textContent = !r.error ? t('Your password is changed.') : /different from the old/i.test(r.error.message || '') ? t('That is your password now. Choose another one.') : t('Not changed. Sign out and use Forgot password.');
+      if (!r.error) inp.value = '';
+    });
+    rows.append(pass, form, out);
+    $('#acct-ask').before(rows);
+    $('#acct-ask').after($('#acct-del'));
+    $('#acct-del').className = 'textbtn acct-del';
+    sec.querySelector('.ex-acts').remove();
+    sec.querySelector('a.link').closest('p').remove(); // Privacy is a row of its own under More
+  };
   const accountSection = () => {
     const wrap = $('#v-settings .set-wrap');
     if (!wrap || $('#acct')) return;
@@ -407,9 +470,11 @@
     $('#acct-del span').textContent = t('Delete my account');
     sec.querySelector('a.link').textContent = t('Privacy');
     $('#acct-who').textContent = t('Signed in as {0}. Your data is the same on all your devices.', email);
+    if (document.documentElement.classList.contains('look2')) newLookAccount(sec);
     // a question under the buttons, in the app's own confirm panel
-    const ask = (opts) => {
+    const ask = (opts, by) => {
       const box = $('#acct-ask');
+      if (document.documentElement.classList.contains('look2')) by.after(box);
       window.YC_CONFIRM(opts, box);
       box.className = 'confirm';
       box.scrollIntoView({ block: 'nearest' });
@@ -424,7 +489,7 @@
       const text = !n ? 'Some changes are not saved yet. Sign out anyway? They stay on this phone and are sent when you sign in again.'
         : n === 1 ? '1 set is not saved yet. Sign out anyway? It stays on this phone and is sent when you sign in again.'
         : '{0} sets are not saved yet. Sign out anyway? They stay on this phone and are sent when you sign in again.';
-      ask({ label: t('Sign out'), text: t(text, n), yes: t('Sign out anyway'), keep: t('Stay signed in'), onYes: signOut, onKeep: close, yesId: 'acct-out-yes' });
+      ask({ label: t('Sign out'), text: t(text, n), yes: t('Sign out anyway'), keep: t('Stay signed in'), onYes: signOut, onKeep: close, yesId: 'acct-out-yes' }, $('#acct-out'));
     });
     let busy = false;
     $('#acct-del').addEventListener('click', () => {
@@ -441,7 +506,7 @@
           $('#acct-msg').textContent = t('Deleting…');
           try { await call(sb.rpc('delete_me')); outbox = []; saveOutbox(); await sb.auth.signOut(); await wipeMirror(); location.reload(); } catch (e) { busy = false; box.go.disabled = false; $('#acct-msg').textContent = t('Account not deleted: {0}', e.message); }
         },
-      });
+      }, $('#acct-del'));
       // a short lock: a double-tap cannot reach Delete everything
       box.go.disabled = true;
       setTimeout(() => { if (!busy) box.go.disabled = false; }, 2000);

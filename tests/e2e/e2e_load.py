@@ -19,12 +19,12 @@ with browse() as pw:
     for lang in ('en', 'nl'):
         be = Backend(); seed(be)
         def s1(page):
-            page.goto(BASE); page.wait_for_selector('#tab-progress')
+            on_train(page, '#v-train')
             ent = page.evaluate("""() => ({ load: performance.getEntriesByType('navigation')[0].loadEventEnd, res: performance.getEntriesByType('resource').map(r => [r.name.replace(location.origin + '/', ''), Math.round(r.startTime)]) })""")
             d3 = [r for r in ent['res'] if 'd3.min.js' in r[0]]
             check('%s: d3 does not load before the page is complete' % lang, not d3 or d3[0][1] >= ent['load'], (d3, ent['load']))
             page.click('#tab-progress'); page.wait_for_selector('#plist .prow', timeout=8000)
-            page.wait_for_selector('#p-days svg', timeout=8000)
+            prog_tab(page, 'days'); page.wait_for_selector('#p-days svg', timeout=8000)
             check('%s: the training-days chart draws once d3 is there' % lang, page.locator('#p-days svg rect').count() > 10)
             page.wait_for_selector('#weekly svg', timeout=8000)
             check('%s: d3 is loaded now' % lang, page.evaluate("typeof d3.select") == 'function')

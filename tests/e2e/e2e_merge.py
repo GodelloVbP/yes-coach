@@ -1,6 +1,7 @@
 """Imports keep the measure of the file, and two copies of one exercise can be merged."""
 import datetime
 from harness import *
+WHOLE = True  # the scenarios hand state to each other, so the runner does not split this file
 
 SAT = datetime.datetime(2026, 11, 7, 10, 0)
 TODAY = SAT.date().isoformat()
@@ -17,7 +18,7 @@ def csv(*names):
 
 def import_history(page, text):
     until(lambda: page.is_visible('#wz-import')); page.click('#wz-import')
-    page.get_by_role('radiogroup', name='Coming from').get_by_role('radio', name='Hevy').click()
+    came_from(page, 'Hevy')
     page.set_input_files('#wz-file', files=[{'name': 'w.csv', 'mimeType': 'text/csv', 'buffer': text.encode()}])
     until(lambda: 'w.csv' in page.text_content('#wiz'))
     page.click('#wz-history')
@@ -65,12 +66,12 @@ with browse() as pw:
         names = rows.all_inner_texts()
         check('the two copies show as one row, with both counted', any(t.upper().startswith('LEG EXTENSION') and '3 workouts' in t for t in names), names)
         rows.filter(has_text='Leg extension').first.click()
-        check('it says they look like the same exercise', until(lambda: 'Leg Extension (Machine), which looks like the same exercise' in page.text_content('#xl-list')), page.text_content('#xl-list')[:300])
+        check('it says they look like the same exercise', until(lambda: 'Leg Extension (Machine), which looks like the same exercise' in page.text_content(XL)), page.text_content(XL)[:300])
         page.click('#xl-merge-open')
         check('the other copy is preselected', page.eval_on_selector('#xl-merge-from', 'e => e.value') == 'imp-leg-extension-machine')
         check('kg is preselected, because most sets were logged in it', page.eval_on_selector('#xl-merge-measure', 'e => e.value') == 'kg:total')
         page.click('#xl-merge-go')
-        check('it asks first and says what happens', until(lambda: page.is_visible('#xl-merge-yes')) and 'cannot be undone' in page.text_content('#xl-list'))
+        check('it asks first and says what happens', until(lambda: page.is_visible('#xl-merge-yes')) and 'cannot be undone' in page.text_content(XL))
         page.click('#xl-merge-yes')
         check('the duplicate is gone', until(lambda: doc(be, 'yc/exercises/imp-leg-extension-machine') is None))
         ex = doc(be, 'yc/exercises/leg-extension')
@@ -94,7 +95,7 @@ with browse() as pw:
         page.wait_for_selector('#btn-start', timeout=8000); page.click('#btn-start')
         page.wait_for_selector('.set', timeout=8000); page.wait_for_timeout(500)
         first = page.evaluate("document.querySelector('.set').innerText.replace(/\\s+/g, ' ').trim()")
-        check('the first workout after the merge shows the old weights as Previous', '10 @ 25' in first, first)
+        check('the first workout after the merge shows the old weights as Previous', ('25 kg × 10' in page.inner_text('.eb-last') if LOOK2 else '10 @ 25' in first), first + page.inner_text('.ex-brief'))
     session_ok(pw, be, s4, 'previous', width=390, clock=SAT)
 
     # ---- 5. the pin note and a blocked merge
@@ -123,7 +124,7 @@ with browse() as pw:
         page.locator('#xl-list .xl-row:visible').first.click()
         page.click('#xl-merge-open'); page.click('#xl-merge-go')
         until(lambda: page.is_visible('#xl-merge-yes'))
-        t = page.text_content('#xl-list')
+        t = page.text_content(XL)
         check('French: the question is in French and names the exercises', 'Fusionner Zottman' in t and 'Impossible d\'annuler' in t and 'Make a Full backup' not in t, t[-420:])
     session_ok(pw, be, s6, 'French merge', width=390, clock=SAT, lang='fr')
 done()

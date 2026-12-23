@@ -11,7 +11,9 @@ def seed(be, weights=(), profile=None):
     for n, kg in weights: seed_doc(be, 'yc/body/' + D(n), {'kg': kg})
 
 def open_progress(page):
-    page.click('#tab-progress'); page.wait_for_selector('#p-body-sec', state='visible', timeout=8000)
+    page.click('#tab-progress'); page.wait_for_selector('#take', state='attached')
+    if LOOK2: page.wait_for_selector('#p-tabs .seg-b'); prog_tab(page, 'body')
+    page.wait_for_selector('#p-body-sec', state='visible', timeout=8000)
 
 def log(page, value):
     page.fill('#bw-kg', value); page.click('#bw-save')
@@ -21,7 +23,7 @@ with browse() as pw:
     be = Backend(); seed(be)
     def first(page):
         open_progress(page)
-        check('empty: the card shows with no workouts logged too', vis(page, '#bw-form') and 'Nothing logged yet' in page.inner_text('#take'))
+        check('empty: the card shows with no workouts logged too', vis(page, '#bw-form') and (LOOK2 or 'Nothing logged yet' in page.inner_text('#take')))
         check('empty: one line inviting the first entry', page.inner_text('#bw-note').strip() == 'Log your weight here to see how it changes.', page.inner_text('#bw-note'))
         check('empty: no chart, stats or list', not vis(page, '#bw-chart') and not vis(page, '#bw-stats') and not vis(page, '#bw-all'))
         check('the field is for today', page.inner_text('#bw-lab').lower().startswith("today's weight"), page.inner_text('#bw-lab'))
@@ -43,7 +45,7 @@ with browse() as pw:
         page.click('#bw-all > summary')
         check('the list has one row', page.locator('#bw-list li').count() == 1 and '81.9 kg' in page.inner_text('#bw-list'), page.inner_text('#bw-list'))
         # protein per kg on Food uses it: 81.9 kg x 1.6 g, no goal
-        page.click('#tab-food'); page.wait_for_selector('#fd-sug', state='attached')
+        food_page(page, 'targets'); page.wait_for_selector('#fd-sug', state='attached')
         sug = lambda: page.text_content('#fd-sug') or ''
         check('the suggested protein uses the logged weight', until(lambda: '130 g protein a day' in sug()), sug())
         # About you shows it, and a weight changed there is today's entry
@@ -65,6 +67,7 @@ with browse() as pw:
         open_progress(page)
         check('the chart is drawn with d3 like the other Progress charts', until(lambda: page.locator('#bw-chart svg path').count() >= 1, 10))
         check('the period follows the Progress filter (1M: four points)', page.locator('#bw-chart svg g:not(.focus) > circle').count() == 4, page.locator('#bw-chart svg g:not(.focus) > circle').count())
+        if LOOK2: check('one sentence says what changed over the period', page.inner_text('#p-say').lower() == '2 kg lighter in the past month', page.inner_text('#p-say'))
         st = page.inner_text('#bw-stats')
         check('the latest value and its date', '82' in st and 'latest' in st.lower(), st)
         check('the change over 4 weeks', '−2' in st and 'past 4 weeks' in st.lower(), st)
@@ -128,7 +131,7 @@ with browse() as pw:
     def german(page):
         open_progress(page)
         until(lambda: page.locator('#bw-chart svg').count() >= 1, 10)
-        txt = page.inner_text('#p-body-sec')
+        txt = page.inner_text('#p-body-sec') + page.inner_text('#p-tabs' if LOOK2 else '#h-body')
         check('de: heading and field are German', 'Körpergewicht'.upper() in txt.upper() and 'today' not in txt.lower() and 'latest' not in txt.lower(), txt)
     session_ok(pw, be, german, 'de', width=390, lang='de')
 check('no requests left the machine', not EXTERNAL, EXTERNAL)

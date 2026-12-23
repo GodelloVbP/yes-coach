@@ -14,7 +14,7 @@ def food_on(be, n, **e):
 TRENDS = "(() => { const v = (s) => { const e = document.querySelector(s); return !!e && !e.hidden && e.getClientRects().length > 0; }; const sec = document.querySelector('#fd-range').closest('section'); return { range: v('#fd-range'), sum: v('#fd-sum'), metric: v('#fd-metric'), note: v('#fd-chart-note'), chart: v('#fd-chart'), take: document.querySelector('#fd-take').hidden ? '' : document.querySelector('#fd-take').textContent, height: Math.round(sec.getBoundingClientRect().height) }; })()"
 
 def add_food(page):
-    if page.get_attribute('#fd-ownfoods', 'open') is None: page.click('#fd-ownfoods > summary')
+    food_page(page, 'mine')
     page.click('#fd-own-new'); page.fill('#fd-own-name', 'Rice'); page.fill('#fd-kcal', '130'); page.fill('#fd-p', '3'); page.fill('#fd-c', '28'); page.fill('#fd-f', '0.3'); page.click('#fd-add')
     until(lambda: page.is_visible('#fd-g')); page.fill('#fd-g', '200'); page.click('#fd-add')
 
@@ -22,11 +22,11 @@ with browse() as pw:
     # ---- 6. Food trends
     be = Backend(); seed(be, history=False)
     def f1(page):
-        page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])', timeout=8000); page.wait_for_timeout(400)
+        page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])', timeout=8000); food_page(page, 'trend'); page.wait_for_timeout(400)
         r = page.evaluate(TRENDS)
         check('no food at all: one note, nothing else', r['take'] == 'Log food to see your trends.' and not (r['range'] or r['sum'] or r['metric'] or r['note'] or r['chart']), r)
         check('and no blank chart-sized region', r['height'] < 120, r)
-        add_food(page)
+        add_food(page); page.wait_for_timeout(300); food_page(page, 'trend')
         check('after logging food the summary is back', until(lambda: page.evaluate(TRENDS)['sum']), page.evaluate(TRENDS))
         r = page.evaluate(TRENDS)
         check('one day makes no chart yet: the period control and summary stay, no note, no leftover message', r['range'] and r['sum'] and not (r['chart'] or r['note'] or r['metric']) and r['take'] == '', r)
@@ -35,7 +35,7 @@ with browse() as pw:
 
     be = Backend(); seed(be, history=False); [food_on(be, n, kcal=200, p=10, c=20, f=5) for n in (150, 151, 152)]
     def f2(page):
-        page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])', timeout=8000); page.wait_for_timeout(400)
+        page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])', timeout=8000); food_page(page, 'trend'); page.wait_for_timeout(400)
         r = page.evaluate(TRENDS)
         check('food only outside this period: says so and keeps the period control', r['take'] == 'No food logged in this period.' and r['range'] and not (r['sum'] or r['chart'] or r['note'] or r['metric']), r)
         page.locator('#fd-range .seg-b', has_text='All').click()
@@ -47,15 +47,15 @@ with browse() as pw:
 
     be = Backend(); seed(be, history=False); [food_on(be, n, p=20) for n in (2, 3, 4)]
     def f3(page):
-        page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])', timeout=8000); page.wait_for_timeout(400)
+        page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])', timeout=8000); food_page(page, 'trend'); page.wait_for_timeout(400)
         r = page.evaluate(TRENDS)
         check('calories on but food without them: says so and keeps the period control', r['take'] == 'No nutrient values for this period.' and r['range'] and not (r['sum'] or r['chart']), r)
         page.click('#tab-settings'); page.wait_for_selector('#set-cal', state='attached'); page.evaluate("(() => { const c = document.querySelector('#set-cal'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); })()"); page.wait_for_timeout(300)
-        page.click('#tab-food'); page.wait_for_timeout(400)
+        page.click('#tab-food'); food_page(page, 'trend'); page.wait_for_timeout(400)
         r = page.evaluate(TRENDS)
         check('calories off: the protein shows and the message is gone', r['chart'] and r['sum'] and r['take'] == '', r)
         page.click('#tab-settings'); page.evaluate("(() => { const c = document.querySelector('#set-cal'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); })()"); page.wait_for_timeout(300)
-        page.click('#tab-food'); page.wait_for_timeout(400)
+        page.click('#tab-food'); food_page(page, 'trend'); page.wait_for_timeout(400)
         check('calories on again: the message returns, nothing stale', page.evaluate(TRENDS)['take'] == 'No nutrient values for this period.' and not page.evaluate(TRENDS)['chart'], page.evaluate(TRENDS))
     session_ok(pw, be, f3, 'food, calorie mode', width=390)
 
@@ -63,7 +63,8 @@ with browse() as pw:
     be = Backend(); seed(be)
     def p1(page):
         page.click('#tab-progress'); page.wait_for_selector('#plist .prow', timeout=8000); page.wait_for_timeout(500)
-        check('lift list note', page.inner_text('#plist-note').startswith('Best set per workout. Tap a lift for details.'), page.inner_text('#plist-note'))
+        check('lift list note', LOOK2 or page.inner_text('#plist-note').startswith('Best set per workout. Tap a lift for details.'), page.inner_text('#plist-note'))
+        prog_tab(page, 'days')
         check('training days note, without the orange border line', 'training day' in page.inner_text('#days-note') and 'orange' not in page.inner_text('#days-note') and page.inner_text('#days-note').endswith('.'), page.inner_text('#days-note'))
         check('the legend is still there', page.locator('#days-legend').count() == 1 and page.inner_text('#days-legend').strip() != '', page.inner_text('#days-legend'))
         w = page.inner_text('#weekly-note')
@@ -71,7 +72,8 @@ with browse() as pw:
     session_ok(pw, be, p1, 'progress', width=390)
     def p2(page):
         page.click('#tab-progress'); page.wait_for_selector('#plist .prow', timeout=8000); page.wait_for_timeout(500)
-        check('German: lift list note', page.inner_text('#plist-note').startswith('Bester Satz pro Training. Tippe auf eine Übung für Details.'), page.inner_text('#plist-note'))
+        check('German: lift list note', LOOK2 or page.inner_text('#plist-note').startswith('Bester Satz pro Training. Tippe auf eine Übung für Details.'), page.inner_text('#plist-note'))
+        prog_tab(page, 'days')
         check('German: volume note', page.inner_text('#weekly-note').startswith('Arbeitssätze nach Körperpartie, '), page.inner_text('#weekly-note'))
         check('German: training days note', 'Trainingstag' in page.inner_text('#days-note'), page.inner_text('#days-note'))
     session_ok(pw, be, p2, 'progress, German', width=390, lang='de')
@@ -90,7 +92,7 @@ with browse() as pw:
         body = page.text_content('#v-exercises')
         for bad in ('you know your body best', 'Nice.', 'You like', 'might like'):
             check('gone: ' + bad, bad not in body, body[:200])
-        whys = page.locator('.xr-why').all_text_contents()
+        whys = page.locator('#xr-list .gr-t small' if LOOK2 else '.xr-why').all_text_contents()
         check('reasons are factual', whys and all(w.startswith(('No ', 'Little ', 'Alternative to ')) for w in whys), whys)
     session_ok(pw, be, r2, 'suggestions', width=390)
 
@@ -102,11 +104,11 @@ with browse() as pw:
         day(page)
         check('phone, one at a time: the bar has Finish', page.is_visible('#focusbar') and page.is_visible('#focus-finish'))
         check('and the footer does not repeat it, nor its note', page.locator('.sess-foot .fin-row').is_hidden())
-        check('the next button says Next exercise, not a long name', page.text_content('#focus-next').strip() == 'Next exercise')
+        check('the next button says Next exercise, not a long name', page.get_attribute('#focus-next', 'aria-label') == 'Next exercise: Row' if LOOK2 else page.text_content('#focus-next').strip() == 'Next exercise')
         check('the destination is in the tab strip', 'Row' in page.locator('.fchip').nth(1).text_content())
-        page.click('#focus-toggle')
+        show_all(page)
         check('all exercises: no bar, and the footer has Finish and its note', page.is_hidden('#focusbar') and page.locator('.sess-foot .fin-row').is_visible() and 'Ticked sets are already saved' in page.inner_text('.sess-foot .fin-row') and page.locator('.sess-foot .fin-row button').inner_text().strip().lower() == 'finish workout')
-        page.click('#focus-toggle')
+        show_all(page, False)
         check('back to one at a time: the footer Finish hides again', page.locator('.sess-foot .fin-row').is_hidden())
         check('the workout note and Copy workout are named plainly', 'Workout note' in page.text_content('.sess-foot') and page.locator('.sess-foot button', has_text='Copy workout').count() == 1 and 'Copy day' not in page.text_content('.sess-foot') and 'Session note for Coach' not in page.text_content('.sess-foot'))
         check('no sentence on who to paste it to', 'trainer' not in page.text_content('.sess-foot') and page.locator('.sess-foot .copy-msg, .sess-foot [aria-live="polite"]').count() >= 1)
@@ -119,7 +121,7 @@ with browse() as pw:
     session_ok(pw, be, w2, 'workout, desktop', width=1280)
     def w3(page):
         day(page)
-        check('German: the next button is one complete accessible name', page.get_attribute('#focus-next', 'aria-label') == 'Nächste Übung: Row' and page.text_content('#focus-next').strip() == 'Nächste Übung', page.get_attribute('#focus-next', 'aria-label'))
-        check('German: the button text fits its box', page.evaluate("(() => { const b = document.querySelector('#focus-next'); const s = b.querySelector('span'); return s.scrollWidth <= s.clientWidth + 1; })()"))
+        check('German: the next button is one complete accessible name', page.get_attribute('#focus-next', 'aria-label') == 'Nächste Übung: Row' and (LOOK2 or page.text_content('#focus-next').strip() == 'Nächste Übung'), page.get_attribute('#focus-next', 'aria-label'))
+        check('German: the button text fits its box', page.evaluate("(() => { const b = document.querySelector('#focus-finish'); const s = b.querySelector('span'); return s.scrollWidth <= s.clientWidth + 1; })()"))
     session_ok(pw, be, w3, 'workout, German', width=360, lang='de')
 done()

@@ -26,7 +26,7 @@ with browse() as pw:
     session_ok(pw, be, s1, width=390)
     be = Backend(); seed(be)
     def s2(page):
-        page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000)
+        on_train(page)
         open_more(page)
         check('no switch for it in Settings', page.locator('#set-pinvol').count() == 0)
     session_ok(pw, be, s2, 'settings', width=390)

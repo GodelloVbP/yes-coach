@@ -15,12 +15,9 @@ def seed(be, finished=True, settings=None):
     if finished is None: return  # no workout yet today
     seed_session(be, TODAY, sets, template='legs', split='Legs', label='Legs', started_at=now_ms - 1900000, **({'finished_at': now_ms - 500000} if finished else {}))
 
-def with_strava(page, on=True, only="'alice@example.com'"):
-    def cfg(r):
-        t = re.sub(r"strava: (true|false)", 'strava: %s' % ('true' if on else 'false'), r.fetch().text(), count=1)
-        t = re.sub(r"stravaOnly: \[[^\]]*\]", 'stravaOnly: [%s]' % only, t, count=1)
-        r.fulfill(status=200, content_type='application/javascript', body=t)
-    page.route('**/config.js*', cfg)
+def strava(on=True, only='alice@example.com'): return {'strava': on, 'stravaOnly': [only]}  # config.js: switched on, and for whom
+
+DAY = '#today-more' if LOOK2 else '#today-card'  # where the buttons of today's finished workout are
 
 def open_row(page):
     open_more(page)
@@ -35,28 +32,28 @@ with browse() as pw:
         page.click('#tab-train'); page.wait_for_selector('#today-card .t-head'); page.wait_for_timeout(500)
         check('and no Post to Strava button', page.locator('.st-day').count() == 0 and not be.strava_calls, be.strava_calls)
     session_ok(pw, be, s1, 'off', width=390)
-    for label, kw in (('switched off', dict(on=False)), ('on for someone else only', dict(only="'someone@else.com'"))):
+    for label, kw in (('switched off', dict(on=False)), ('on for someone else only', dict(only='someone@else.com'))):
         be = Backend(); seed(be); be.strava_connected = True
         def s1b(page, kw=kw, label=label):
-            with_strava(page, **kw); page.goto(BASE); page.wait_for_selector('#today-card .t-head', timeout=8000); page.wait_for_timeout(500)
+            on_train(page, '#today-card .t-head'); page.wait_for_timeout(500)
             open_more(page); page.wait_for_timeout(300)
             check(label + ': no Strava block, no button', page.locator('#strava-row').is_hidden() and page.locator('.st-day').count() == 0 and not be.strava_calls, be.strava_calls)
-        session_ok(pw, be, s1b, label, width=390)
+        session_ok(pw, be, s1b, label, width=390, config=strava(**kw))
 
     # ---- 2. connecting: Settings shows it, the button goes to Strava
     be = Backend(); seed(be, finished=None)
     def s2(page):
-        with_strava(page); page.route('https://www.strava.com/**', lambda r: r.fulfill(status=200, content_type='text/html', body='<title>Strava</title>')); page.goto(BASE); page.wait_for_selector('#today-card .t-head', timeout=8000)
+        page.route('https://www.strava.com/**', lambda r: r.fulfill(status=200, content_type='text/html', body='<title>Strava</title>')); page.wait_for_selector('#today-card .t-head', timeout=8000)
         open_row(page)
         check('Settings: not connected, with a Connect button', until(lambda: page.is_visible('#strava-connect')) and 'Not connected' in page.text_content('#strava-state') and page.locator('#strava-auto-row').is_hidden(), page.text_content('#strava-state'))
         page.click('#strava-connect')
         check('Connect goes to Strava, asking for activity:write', until(lambda: page.url.startswith('https://www.strava.com/oauth/authorize') and 'activity%3Awrite' in page.url), page.url)
-    session_ok(pw, be, s2, 'connect', width=390)
+    session_ok(pw, be, s2, 'connect', width=390, config=strava())
 
     # ---- 3. back from Strava
     be = Backend(); seed(be, finished=None); be.strava_connected = True
     def s3(page):
-        with_strava(page); page.goto(BASE + '?strava=ok#settings'); page.wait_for_selector('#v-settings', state='visible', timeout=8000)
+        page.wait_for_selector('#v-settings', state='visible', timeout=8000)
         check('back from Strava: it says connected', until(lambda: 'Connected to Strava.' in (page.text_content('#toast') or page.text_content('body'))), '')
         check('the address is cleaned up', 'strava=' not in page.url, page.url)
         open_row(page)
@@ -65,85 +62,95 @@ with browse() as pw:
         check('the switch is saved', until(lambda: (doc(be, 'yc') or {}).get('settings', {}).get('strava_auto') is True), doc(be, 'yc'))
         page.click('#strava-off')
         check('Disconnect tells the function and shows Connect again', until(lambda: any(c.get('action') == 'disconnect' for c in be.strava_calls)) and until(lambda: page.is_visible('#strava-connect')))
-    session_ok(pw, be, s3, 'back', width=390)
+    session_ok(pw, be, s3, 'back', width=390, config=strava(), at='?strava=ok#settings')
 
     for r, msg in (('denied', 'Strava was not connected.'), ('scope', 'Allow Yes Coach! to add activities'), ('error', 'Could not connect Strava')):
         be = Backend(); seed(be, finished=None)
         def sx(page, r=r, msg=msg):
-            with_strava(page); page.goto(BASE + '?strava=%s#settings' % r); page.wait_for_selector('#v-settings', state='visible', timeout=8000)
+            page.wait_for_selector('#v-settings', state='visible', timeout=8000)
             check('back from Strava, %s: %s' % (r, msg), until(lambda: msg in page.text_content('body')), '')
-        session_ok(pw, be, sx, r, width=390)
+        session_ok(pw, be, sx, r, width=390, config=strava(), at='?strava=%s#settings' % r)
 
     # an error with a reason shows it, and the address is cleaned up
     for lang, msg in (('en', 'Could not connect Strava (Strava 400 client_secret invalid)'), ('nl', 'Strava koppelen lukte niet (Strava 400 client_secret invalid)')):
         be = Backend(); seed(be, finished=None)
         def sw(page, msg=msg):
-            with_strava(page); page.goto(BASE + '?strava=error&why=Strava%20400%20client_secret%20invalid#settings'); page.wait_for_selector('#v-settings', state='visible', timeout=8000)
+            page.wait_for_selector('#v-settings', state='visible', timeout=8000)
             check('error with a reason (%s): %s' % (lang, msg), until(lambda: msg in page.text_content('body')), '')
             check('address has no strava or why left', 'why=' not in page.url and 'strava=' not in page.url, page.url)
-        session_ok(pw, be, sw, 'reason ' + lang, width=390, lang=lang)
+        session_ok(pw, be, sw, 'reason ' + lang, width=390, lang=lang, config=strava(), at='?strava=error&why=Strava%20400%20client_secret%20invalid#settings')
 
     # ---- 4. a finished workout is posted by itself when the switch is on
     be = Backend(); seed(be, finished=None, settings={'strava_auto': True}); be.strava_connected = True
     def s4(page):
-        with_strava(page); page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000)
+        on_train(page)
         page.evaluate("window.YC_STRAVA.status()"); page.wait_for_timeout(500)
         page.click('#btn-start'); page.wait_for_selector('#f-legext_1-load', state='visible')
         for i in (1, 2, 3):
             log_set(page, 'legext_%d' % i, 25, 10); page.wait_for_timeout(250)
         page.wait_for_timeout(900)
+        page.evaluate('window.__late = 1500')
         page.locator('button.skew:visible', has_text=re.compile(r'^\s*Finish', re.I)).first.click(); page.click('#finish-go')
-        check('finishing posts it', until(lambda: len(be.strava_posts) == 1), be.strava_calls)
+        if LOOK2:
+            check('while it is on its way, the finish page does not offer to post it again', until(lambda: page.locator('.fin button.st-day').count() == 1) and page.locator('.fin button.st-day').is_disabled())
+            page.evaluate("document.querySelector('.fin button.st-day').click()")
+            check('and then it is a link', until(lambda: page.locator('.fin a.st-day').count() == 1) and page.locator('.fin button.st-day').count() == 0)
+        check('finishing posts it, once', until(lambda: len(be.strava_posts) == 1), be.strava_calls)
         p = be.strava_posts[0]
         check('named for the training day', p['name'] == 'Legs', p)
         check('with the start as local time', re.match(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$', p['start']) is not None, p)
         check('and a duration of at least a minute', 60 <= p['seconds'] <= 3600, p)
         check('the sets are in the description, equal sets together', 'Leg extension: 3 × 10 @ 25 kg' in p['description'] and 'Logged with Yes Coach!' in p['description'], p['description'])
         check('the day remembers it was posted', until(lambda: (doc(be, 'yc/sessions/' + TODAY) or {}).get('strava', {}).get('id') == 5001), doc(be, 'yc/sessions/' + TODAY))
-    session_ok(pw, be, s4, 'automatic', width=390)
+    session_ok(pw, be, s4, 'automatic', width=390, config=strava(), init=LATE)
 
     # ---- 5. the switch is off: nothing is posted by itself; the button does it once
     be = Backend(); seed(be, finished=True); be.strava_connected = True
     def s5(page):
-        with_strava(page); page.goto(BASE); page.wait_for_selector('#today-card .t-head', timeout=8000)
-        check('the Today card offers Post to Strava', until(lambda: page.locator('#today-card .st-day').count() == 1 and 'Post to Strava' in page.text_content('#today-card .st-day')), page.inner_text('#today-card'))
+        on_train(page, '#today-card .t-head')
+        check('the Today card offers Post to Strava', until(lambda: page.locator(DAY + ' .st-day').count() == 1 and 'Post to Strava' in page.text_content(DAY + ' .st-day')), page.inner_text(DAY))
         check('nothing was posted by itself', not be.strava_posts)
-        page.click('#today-card .st-day')
+        page.click(DAY + ' .st-day')
         check('the button posts it', until(lambda: len(be.strava_posts) == 1))
-        check('and becomes a link to the activity', until(lambda: page.locator('#today-card a.st-day').count() == 1) and page.get_attribute('#today-card a.st-day', 'href') == 'https://www.strava.com/activities/5001', page.inner_text('#today-card'))
-        check('no second button', page.locator('#today-card button.st-day').count() == 0)
-        page.click('#wk-rows .wk-blk.is-today')
-        check('today in the week does not repeat it', until(lambda: 'card at the top' in page.inner_text('#wk-sheet')) and page.locator('#wk-sheet .st-day').count() == 0, page.inner_text('#wk-sheet'))
-    session_ok(pw, be, s5, 'manual', width=390)
+        check('and becomes a link to the activity', until(lambda: page.locator(DAY + ' a.st-day').count() == 1) and page.get_attribute(DAY + ' a.st-day', 'href') == 'https://www.strava.com/activities/5001', page.inner_text(DAY))
+        check('no second button', page.locator(DAY + ' button.st-day').count() == 0)
+        on_week(page)
+        if LOOK2:
+            day = day_open(page, TODAY)
+            check('today in the week has the same link, not a second button', until(lambda: day.locator('a.st-day').count() == 1) and day.locator('button.st-day').count() == 0 and day.locator('a.st-day').get_attribute('href') == 'https://www.strava.com/activities/5001', day.inner_text())
+        else:
+            page.click('#wk-rows .wk-blk.is-today')
+            check('today in the week does not repeat it', until(lambda: 'card at the top' in page.inner_text('#wk-sheet')) and page.locator('#wk-sheet .st-day').count() == 0, page.inner_text('#wk-sheet'))
+    session_ok(pw, be, s5, 'manual', width=390, config=strava())
 
     # ---- 6. Strava needs connecting again / is busy
     be = Backend(); seed(be, finished=True); be.strava_connected = True; be.strava_post = 'reconnect'
     def s6(page):
-        with_strava(page); page.goto(BASE); page.wait_for_selector('#today-card .t-head', timeout=8000)
-        until(lambda: page.locator('#today-card .st-day').count() == 1); page.click('#today-card .st-day')
+        on_train(page, '#today-card .t-head')
+        until(lambda: page.locator(DAY + ' .st-day').count() == 1); page.click(DAY + ' .st-day')
         check('a refused link says to connect again', until(lambda: 'connected again' in page.text_content('body')), '')
-        check('and the button is back to be tried again', until(lambda: page.locator('#today-card button.st-day').count() == 1 and page.locator('#today-card button.st-day').is_enabled()))
+        check('and the button is back to be tried again', until(lambda: page.locator(DAY + ' button.st-day').count() == 1 and page.locator(DAY + ' button.st-day').is_enabled()))
         check('the session is not marked as posted', not (doc(be, 'yc/sessions/' + TODAY) or {}).get('strava'))
-    session_ok(pw, be, s6, 'reconnect', width=390)
+    session_ok(pw, be, s6, 'reconnect', width=390, config=strava())
 
     be = Backend(); seed(be, finished=True); be.strava_connected = True; be.strava_post = 'busy'
     def s7(page):
-        with_strava(page); page.goto(BASE); page.wait_for_selector('#today-card .t-head', timeout=8000)
-        until(lambda: page.locator('#today-card .st-day').count() == 1); page.click('#today-card .st-day')
+        on_train(page, '#today-card .t-head')
+        until(lambda: page.locator(DAY + ' .st-day').count() == 1); page.click(DAY + ' .st-day')
         check('busy says to try again later', until(lambda: 'busy' in page.text_content('body')), '')
-    session_ok(pw, be, s7, 'busy', width=390)
+    session_ok(pw, be, s7, 'busy', width=390, config=strava())
 
     # ---- 7. not connected: no button even when set up
     be = Backend(); seed(be, finished=True)
     def s8(page):
-        with_strava(page); page.goto(BASE); page.wait_for_selector('#today-card .t-head', timeout=8000); page.wait_for_timeout(800)
+        on_train(page, '#today-card .t-head'); page.wait_for_timeout(800)
         check('set up but not connected: no Post to Strava button', page.locator('.st-day').count() == 0)
-    session_ok(pw, be, s8, 'not connected', width=390)
+    session_ok(pw, be, s8, 'not connected', width=390, config=strava())
 
     # ---- 8. German
     be = Backend(); seed(be, finished=None); be.strava_connected = True
     def s9(page):
-        with_strava(page); page.goto(BASE); page.wait_for_selector('#today-card .t-head', timeout=8000); open_row(page)
+        on_train(page, '#today-card .t-head'); open_row(page)
         check('German: the block is translated', until(lambda: 'Mit Strava verbunden' in page.text_content('#strava-state')) and 'trennen' in page.text_content('#strava-off').lower() and 'automatisch' in page.text_content('#strava-auto-row'), page.text_content('#strava-row'))
-    session_ok(pw, be, s9, 'German', width=390, lang='de')
+    session_ok(pw, be, s9, 'German', width=390, config=strava(), lang='de')
 done()

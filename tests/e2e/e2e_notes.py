@@ -12,7 +12,7 @@ def seed(be, note=None):
     seed_session(be, PAST, sets, 'legs', split='Legs', label='Legs', finished_at=1)
 
 def start(page):
-    page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000); page.click('#btn-start')
+    on_train(page); page.click('#btn-start')
     page.wait_for_selector('.set', timeout=8000); page.wait_for_timeout(500)
 
 with browse() as pw:
@@ -54,11 +54,11 @@ with browse() as pw:
         start(page)
         heads = page.evaluate("[...document.querySelectorAll('.ex')].map((e) => [...e.querySelectorAll('.set-head span')].map((s) => s.firstChild ? s.firstChild.textContent : '').filter(Boolean))")
         check('a kg exercise has Set, Last, Reps and kg above its rows', heads[0] == ['Set', 'Last', 'Reps', 'kg'], heads)
-        check('and the Last header gives the date of last time', page.locator('.ex .set-head .sh-last small').first.inner_text().strip() != '', page.locator('.ex .set-head .sh-last').first.inner_text())
+        check('and last time comes with its date', re.search(r'\d+ [A-Z][a-z]{2}', page.locator('.eb-last').first.inner_text()) if LOOK2 else page.locator('.ex .set-head .sh-last small').first.inner_text().strip() != '', page.locator('.ex .set-head .sh-last').first.inner_text())
         check('a bodyweight exercise has no weight column', heads[1] == ['Set', 'Last', 'Reps'], heads)
-        check('last time is in the row without opening anything', '10 @ 25' in page.locator('.set:has(#f-legext_1-load) .set-last').inner_text() and page.locator('.set:has(#f-legext_1-load) .set-last').is_visible())
-        check('the rows no longer repeat the unit next to every field', page.evaluate("getComputedStyle(document.querySelector('.set:not(.set-head) .fld small')).fontSize") == '0px')
-        check('the Last time line (shown with big text) says how the last session went', 'last time' in page.text_content('.ex-cap').lower() and '@ 25' in page.text_content('.ex-cap'), page.text_content('.ex-cap'))
+        check('last time is in the row without opening anything', page.locator('.eb-last').first.is_visible() and '25 kg × 10, 10, 10' in page.locator('.eb-last').first.inner_text() if LOOK2 else '10 @ 25' in page.locator('.set:has(#f-legext_1-load) .set-last').inner_text() and page.locator('.set:has(#f-legext_1-load) .set-last').is_visible())
+        check('the rows no longer repeat the unit next to every field', LOOK2 or page.evaluate("getComputedStyle(document.querySelector('.set:not(.set-head) .fld small')).fontSize") == '0px')
+        check('the Last time line (shown with big text) says how the last session went', 'last time' in page.text_content('.ex-cap').lower() and ('25 kg × 10' if LOOK2 else '@ 25') in page.text_content('.ex-cap'), page.text_content('.ex-cap'))
         check('nothing scrolls sideways', not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"))
     session_ok(pw, be, s3, 'headers', width=360)
 
@@ -72,6 +72,17 @@ with browse() as pw:
         check('the session note box is at least 100 px tall', h >= 100, h)
     session_ok(pw, be, s4, 'session note', width=390)
 
+    # ---- 4b. a note typed right before Finish is saved, and it is on the page after the workout
+    be = Backend(); seed_root(be); seed_exercise(be, 'bench', 'Bench press'); seed_template(be, 'push', 'Push', [item('bench', 1, 1)], weekday=WEEKDAY)
+    def s4b(page):
+        start_workout(page); log_set(page, 'bench_1', 60, 8); page.wait_for_timeout(500)
+        page.evaluate("""() => { const t = document.querySelector('#note-general'); t.value = 'Left knee felt sore'; t.dispatchEvent(new Event('input', { bubbles: true }));
+          [...document.querySelectorAll('button')].find((b) => /^\\s*Finish/i.test(b.textContent) && b.getClientRects().length).click(); }""")
+        page.wait_for_selector('.fin')
+        check('the note is saved', until(lambda: (doc(be, 'yc/notes/%s_general' % TODAY) or {}).get('text') == 'Left knee felt sore'), doc(be, 'yc/notes/%s_general' % TODAY))
+        if LOOK2: check('and the page after the workout has it', page.input_value('#fin-note') == 'Left knee felt sore', page.input_value('#fin-note'))
+    session_ok(pw, be, s4b, 'note before finish', width=390)
+
     # ---- 5. the weight step is on the suggestion, and changing it changes the suggestion
     be = Backend(); seed(be)
     def s5(page):
@@ -81,7 +92,7 @@ with browse() as pw:
         page.click('.ex:not(.off) .ex-menu-btn'); page.click('.ex-sug-step'); page.fill('#step-legext', '2.3'); page.click('.ex-stepbox button')
         check('the step is saved on the exercise', until(lambda: (doc(be, 'yc/exercises/legext') or {}).get('inc') == 2.3), doc(be, 'yc/exercises/legext'))
         check('the suggestion goes up by it', until(lambda: '+2.3' in page.inner_text('.ex-sug-why')), page.inner_text('.ex-sug-why'))
-        check('the next weight is last weight plus the step', '27.3' in page.inner_text('.ex-cap'), page.inner_text('.ex-cap'))
+        check('the next weight is last weight plus the step', '27.3' in page.text_content('.ex-cap') and page.input_value('#f-legext_1-load') == '27.3', page.text_content('.ex-cap'))
         check('the editor closes', page.locator('.ex-stepbox').first.is_hidden())
     session_ok(pw, be, s5, 'step', width=390)
 

@@ -290,6 +290,51 @@
     return { ok: true, n: n, from: list[0], to: addDays(cur, -1), planned: tot.planned, completed: tot.completed, partial: tot.partial, missed: tot.missed, skipped: tot.skipped };
   }
 
-  root.YC_SCHEDHIST = { WD: WD, addDays: addDays, mondayOf: mondayOf, effective: effective, same: same, dates: dates, entryAt: entryAt, reconcile: reconcile, restoreEntries: restoreEntries, isPartial: isPartial, coverageStart: coverageStart, weekPlan: weekPlan, weekMoves: weekMoves, weekSlots: weekSlots, consistency: consistency };
+  // ---- a rolling order: which workout comes next (the app's week and the connector's next_day both ask here).
+  // rot: the order, as ids (one may be in it more than once). The line holds the places of the order, the next one first. A place that is
+  // trained goes to the back, so whatever waited longest is next. Putting another workout on a day uses up the place of that day, and then
+  //   how 'on' (the default): the order goes on from the workout that was chosen;
+  //   how 'swap': the two trade places, once. Every other day stays as it was.
+  // A chosen workout that is not in the order just takes the place of the one it replaces.
+  function rolling(rot, how) {
+    var q = rot.map(function (_, i) { return i; }), lent = {}; // lent: a place that has the workout of another place this round
+    var own = function (i) { return lent[i] == null ? i : lent[i]; }; // the place whose workout is trained here
+    var on = function (i) { return rot[own(i)]; };
+    var find = function (tpl, not) { for (var k = 0; k < q.length; k += 1) if (k !== not && on(q[k]) === tpl) return k; return -1; };
+    var use = function (k) { var i = q[k], o = own(i); q = q.slice(0, k).concat(q.slice(k + 1), [i]); delete lent[i]; return o; };
+    return { // take and replace return the place in the order of the workout that is trained, -1 for one that is not in it
+      take: function (tpl) { var k = find(tpl); return k < 0 ? -1 : use(k); },
+      replace: function (old, tpl) {
+        var r = Math.max(0, find(old));
+        if (old === tpl) return use(r);
+        var c = find(tpl, how === 'swap' ? r : -1);
+        if (c < 0) { use(r); return -1; }
+        if (how === 'swap') { var o = own(q[c]); lent[q[c]] = own(q[r]); use(r); return o; }
+        lent = {};
+        var i = q[c];
+        q = q.slice(c + 1).concat(q.slice(0, c + 1));
+        return i;
+      },
+      // the next workout, passing over the ones in avoid (an object by id) while there is another
+      next: function (avoid) { for (var k = 0; k < q.length; k += 1) if (!avoid || !avoid[on(q[k])]) return on(q[k]); return on(q[0]); },
+    };
+  }
+  // The workout that tpl took the place of on a date, or null: the marker 'repl:<workout>@<date it was planned on>' in the week's moves,
+  // beside the added workout itself: the first of the day in adds, for a workout trained on top of it comes after it. A workout that was
+  // moved on or removed after that replaces nothing.
+  function replacedOn(weeks, date, tpl) {
+    var wk = (weeks || {})[mondayOf(date)] || {}, mv = wk.moves || {}, old = null;
+    if (((wk.adds || {})[date] || [])[0] !== tpl || mv['add:' + tpl + ':' + date]) return null;
+    Object.keys(mv).sort().forEach(function (k) { var m = /^repl:(.+)@\d{4}-\d\d-\d\d$/.exec(k); if (m && mv[k] === date && !old) old = m[1]; });
+    return old;
+  }
+  // the line after everything that was trained. done: [{ date, tpl }], oldest first
+  function rollingAfter(rot, done, weeks, how) {
+    var L = rolling(rot, how);
+    done.forEach(function (s) { var old = replacedOn(weeks, s.date, s.tpl); if (old) L.replace(old, s.tpl); else L.take(s.tpl); });
+    return L;
+  }
+
+  root.YC_SCHEDHIST = { rolling: rolling, replacedOn: replacedOn, rollingAfter: rollingAfter, WD: WD, addDays: addDays, mondayOf: mondayOf, effective: effective, same: same, dates: dates, entryAt: entryAt, reconcile: reconcile, restoreEntries: restoreEntries, isPartial: isPartial, coverageStart: coverageStart, weekPlan: weekPlan, weekMoves: weekMoves, weekSlots: weekSlots, consistency: consistency };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.YC_SCHEDHIST;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));

@@ -28,8 +28,7 @@ def dom_text(page, sel):
 
 def pick_file(page, text):
     until(lambda: page.is_visible('#wz-import')); page.click('#wz-import')
-    # the group's label is translated ('Je komt van' in Dutch) and the brand is not: pick the radio by its name inside the wizard
-    page.locator('#wiz').get_by_role('radio', name='Hevy', exact=True).click()
+    came_from(page, 'Hevy')
     page.set_input_files('#wz-file', files=[{'name': 'w.csv', 'mimeType': 'text/csv', 'buffer': text.encode()}])
     until(lambda: 'w.csv' in page.text_content('#wiz'))
 
@@ -239,7 +238,7 @@ with browse() as pw:
 
     # ---------------- YC-10: Settings
     def failed_settings(page, be, mode):
-        page.goto(BASE); page.wait_for_selector('#tab-settings', timeout=8000); open_more(page)
+        on_train(page, '#v-train'); open_more(page)
         open_fold(page, '#conn-list'); page.wait_for_selector('#conn-list .conn-row', timeout=6000)
         check('seen working: the connected list has a Disconnect button', page.locator('#conn-list .conn-row button').count() == 1 and 'Claude' in dom_text(page, '#conn-list'))
         be.mode = mode; page.reload(); page.wait_for_selector('#tab-settings'); open_more(page)

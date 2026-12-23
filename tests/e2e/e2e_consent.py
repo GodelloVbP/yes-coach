@@ -1,141 +1,106 @@
-import json, os, subprocess, threading, http.server, functools, sys
-from playwright.sync_api import sync_playwright
-ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..'))
-H=functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
-H.log_message=lambda *a,**k: None
-srv=http.server.ThreadingHTTPServer(('127.0.0.1',int(__import__('os').environ.get('YC_PORT','8765'))),H); threading.Thread(target=srv.serve_forever,daemon=True).start()
-SB='https://qazvzhhoalkyyasakphs.supabase.co'
-n=0
-STUB="window.turnstile={render(b,o){setTimeout(()=>o.callback('TOKEN-1'),20);return 1},reset(){}};"
-def ok(c,m):
-    global n; n+=1
-    if not c: print('FAIL',m); sys.exit(1)
-def jwt():
-    import base64
-    b=lambda d: base64.urlsafe_b64encode(json.dumps(d).encode()).rstrip(b'=').decode()
-    return b({'alg':'HS256','typ':'JWT'})+'.'+b({'sub':'u1','exp':4102444800,'aud':'authenticated','role':'authenticated','email':'a@b.nl'})+'.sig'
-user={'id':'u1','aud':'authenticated','email':'a@b.nl','app_metadata':{},'user_metadata':{},'created_at':'2026-01-01T00:00:00Z'}
-def run(already=False, bad_pw=False, invalid=False):
-    log=[]
-    with sync_playwright() as p:
-        b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
-        pg=b.new_page()
-        def auth(route):
-            u=route.request.url; m=route.request.method
-            log.append((m,u.replace(SB,'')))
-            j=lambda o,c=200: route.fulfill(status=c,content_type='application/json',body=json.dumps(o),headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'})
-            if m=='OPTIONS': return route.fulfill(status=204,headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'})
-            if '/token' in u:
-                if bad_pw: return j({'error':'invalid_grant','error_description':'Invalid login credentials'},400)
-                return j({'access_token':jwt(),'token_type':'bearer','expires_in':3600,'refresh_token':'r','user':user})
-            if '/oauth/authorizations/' in u and u.endswith('/consent'):
-                body=json.loads(route.request.post_data or '{}')
-                return j({'redirect_url':'https://claude.ai/cb?'+('code=1' if body['action']=='approve' else 'error=access_denied')})
-            if '/oauth/authorizations/' in u:
-                if invalid: return j({'msg':'gone'},404)
-                d={'authorization_id':'AID','redirect_uri':dest,'client':{'id':'c1','name':'<b>Claude</b>','uri':'https://claude.ai'},'scope':'openid'}
-                if already: d['redirect_url']='https://claude.ai/cb?code=prev'
-                return j(d)
-            return j({})
-        pg.route(SB+'/**',auth)
-        pg.route('https://challenges.cloudflare.com/**',lambda r: r.fulfill(status=200,content_type='application/javascript',body=STUB))
-        pg.route('https://claude.ai/**',lambda r: r.fulfill(status=200,body='back',content_type='text/plain'))
-        return pg,b,p,log
-def start(**k):
-    pg,b,p,log=run(**k)
-    return pg,b,log
-# 1 no id
-with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']); pg=b.new_page()
-    pg.goto('http://127.0.0.1:'+os.environ.get('YC_PORT','8765')+'/consent.html'); ok('Nothing to connect' in pg.inner_text('#msg'),'no id msg'); ok(pg.is_hidden('#login') and pg.is_hidden('#ask'),'no forms'); b.close()
-# 2 sign in then approve
-with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']); pg=b.new_page()
-    def mk(pg,bad=False,already=False,invalid=False,log=None,dest='https://claude.ai/api/mcp/auth_callback'):
-        def auth(route):
-            u=route.request.url; m=route.request.method
-            if log is not None: log.append((m,u.replace(SB,'')))
-            hd={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'}
-            j=lambda o,c=200: route.fulfill(status=c,content_type='application/json',body=json.dumps(o),headers=hd)
-            if m=='OPTIONS': return route.fulfill(status=204,headers=hd)
-            if '/token' in u:
-                if bad: return j({'error':'invalid_grant','error_description':'Invalid login credentials'},400)
-                return j({'access_token':jwt(),'token_type':'bearer','expires_in':3600,'refresh_token':'r','user':user})
-            if u.endswith('/consent'):
-                body=json.loads(route.request.post_data or '{}')
-                return j({'redirect_url':'https://claude.ai/cb?'+('code=1' if body['action']=='approve' else 'error=access_denied')})
-            if '/oauth/authorizations/' in u:
-                if invalid: return j({'msg':'gone'},404)
-                d={'authorization_id':'AID','redirect_uri':dest,'client':{'id':'c1','name':'<b>Claude</b>','uri':'https://claude.ai'},'scope':'openid'}
-                if already: d['redirect_url']='https://claude.ai/cb?code=prev'
-                return j(d)
-            return j({})
-        pg.route(SB+'/**',auth)
-        pg.route('https://challenges.cloudflare.com/**',lambda r: r.fulfill(status=200,content_type='application/javascript',body=STUB))
-        pg.route('https://claude.ai/**',lambda r: r.fulfill(status=200,body='back',content_type='text/plain'))
-    log=[]; mk(pg,log=log)
-    pg.goto('http://127.0.0.1:'+os.environ.get('YC_PORT','8765')+'/consent.html?authorization_id=AID')
-    pg.wait_for_selector('#login:not([hidden])'); ok(pg.is_hidden('#ask'),'sign-in first')
-    pg.fill('#em','a@b.nl'); pg.fill('#pw','x'); pg.click('#login-go')
-    pg.wait_for_selector('#ask:not([hidden])')
-    ok(pg.inner_text('#client')=='<b>Claude</b>' and pg.locator('#client b').count()==0,'client name is text, not html')
-    ok('a@b.nl' in pg.inner_text('#me') and 'claude.ai' in pg.inner_text('#client-uri'),'who')
-    ok('can not' in pg.inner_text('#ask').lower() and 'edit a logged set' in pg.inner_text('#ask'),'limits stated')
-    pass
-    with pg.expect_navigation(url='https://claude.ai/cb?code=1'): pg.click('#ok')
-    ok(any(m=='POST' and u.endswith('/consent') for m,u in log),'consent posted')
-    # reload now signed in (session persisted): goes straight to ask
-    pg2=b.new_page()
-    # 3 deny
-    pg.goto('http://127.0.0.1:'+os.environ.get('YC_PORT','8765')+'/consent.html?authorization_id=AID'); pg.wait_for_selector('#ask:not([hidden])')
-    ok(pg.is_hidden('#login'),'session reused, no second sign-in')
-    with pg.expect_navigation(url='https://claude.ai/cb?error=access_denied'): pg.click('#no')
-    # 4 already consented -> redirect at once
-    ctx=b.new_context(); pg3=ctx.new_page(); mk(pg3,already=True)
-    pg3.goto('http://127.0.0.1:'+os.environ.get('YC_PORT','8765')+'/consent.html'); pg3.evaluate("()=>0")
-    ctx.close()
-    # 5 bad password
-    ctx=b.new_context(); pg4=ctx.new_page(); mk(pg4,bad=True)
-    pg4.goto('http://127.0.0.1:'+os.environ.get('YC_PORT','8765')+'/consent.html?authorization_id=AID'); pg4.wait_for_selector('#login:not([hidden])')
-    pg4.fill('#em','a@b.nl'); pg4.fill('#pw','bad'); pg4.click('#login-go'); pg4.wait_for_selector('#login-err:not(:empty)')
-    ok(pg4.is_hidden('#ask') and 'not right' in pg4.inner_text('#login-err') and not pg4.is_disabled('#login-go'),'bad password')
-    ctx.close()
-    # 6 invalid authorization after sign in
-    ctx=b.new_context(); pg5=ctx.new_page(); mk(pg5,invalid=True)
-    pg5.goto('http://127.0.0.1:'+os.environ.get('YC_PORT','8765')+'/consent.html?authorization_id=AID'); pg5.wait_for_selector('#login:not([hidden])')
-    pg5.fill('#em','a@b.nl'); pg5.fill('#pw','x'); pg5.click('#login-go'); pg5.wait_for_selector('#msg:has-text("not valid")')
-    ok(pg5.is_hidden('#ask'),'invalid request')
-    ctx.close()
-    # 6b destination shown; unknown host warns and relabels the button
-    ctx=b.new_context(); pg7=ctx.new_page(); errs=[]; pg7.on('console',lambda m: errs.append(m.text) if 'Content Security Policy' in m.text else None); mk(pg7)
-    pg7.goto('http://127.0.0.1:'+os.environ.get('YC_PORT','8765')+'/consent.html?authorization_id=AID'); pg7.wait_for_selector('#login:not([hidden])'); pg7.fill('#em','a@b.nl'); pg7.fill('#pw','x'); pg7.click('#login-go'); pg7.wait_for_selector('#ask:not([hidden])')
-    ok('claude.ai is shown without a warning' and 'claude.ai' in pg7.inner_text('#dest') and 'not Claude' not in pg7.inner_text('#dest') and pg7.inner_text('#ok').lower()=='allow','known destination')
-    ok(not errs,'consent page works under its security policy: %s' % errs)
-    ctx.close()
-    ctx=b.new_context(); pg8=ctx.new_page(); mk(pg8,dest='https://evil.example/cb')
-    pg8.goto('http://127.0.0.1:'+os.environ.get('YC_PORT','8765')+'/consent.html?authorization_id=AID'); pg8.wait_for_selector('#login:not([hidden])'); pg8.fill('#em','a@b.nl'); pg8.fill('#pw','x'); pg8.click('#login-go'); pg8.wait_for_selector('#ask:not([hidden])')
-    ok('evil.example' in pg8.inner_text('#dest') and 'not Claude' in pg8.inner_text('#dest') and pg8.inner_text('#ok').lower()=='allow anyway' and 'warn' in (pg8.get_attribute('#dest','class') or ''),'unknown destination warns')
-    ctx.close()
-    # 6b2 ChatGPT: its two callback paths are known, any other chatgpt.com path or a look-alike host warns
-    for dest,known in (('https://chatgpt.com/connector_platform_oauth_redirect',True),('https://chatgpt.com/connector/oauth/abc_123-XY',True),
-                       ('https://chatgpt.com/somewhere/else',False),('https://chatgpt.com/connector/oauth/a/b',False),('https://chatgpt.com.evil.example/connector/oauth/x',False)):
-        ctx=b.new_context(); pgc=ctx.new_page(); mk(pgc,dest=dest)
-        pgc.goto('http://127.0.0.1:'+os.environ.get('YC_PORT','8765')+'/consent.html?authorization_id=AID'); pgc.wait_for_selector('#login:not([hidden])'); pgc.fill('#em','a@b.nl'); pgc.fill('#pw','x'); pgc.click('#login-go'); pgc.wait_for_selector('#ask:not([hidden])')
-        warned='not Claude' in pgc.inner_text('#dest') and pgc.inner_text('#ok').lower()=='allow anyway'
-        ok(warned!=known,'ChatGPT callback %s known=%s' % (dest,known))
-        ctx.close()
-    # 6c the page can not be framed (click-jacking): inside a frame it stays hidden
-    ctx=b.new_context(); pg9=ctx.new_page(); mk(pg9)
-    pg9.route('http://127.0.0.1:'+os.environ.get('YC_PORT','8765')+'/attacker.html',lambda r: r.fulfill(status=200,content_type='text/html',body='<iframe id=f sandbox="allow-scripts allow-same-origin" src="/consent.html?authorization_id=AID"></iframe>'))
-    pg9.goto('http://127.0.0.1:'+os.environ.get('YC_PORT','8765')+'/attacker.html'); fr=pg9.frame_locator('#f'); pg9.wait_for_timeout(1500)
-    disp=[f for f in pg9.frames if 'consent.html' in f.url][0].evaluate("getComputedStyle(document.documentElement).display")
-    ok(disp=='none','framed consent page stays hidden, got '+disp)
-    ctx.close()
-    # 7 already consented: signed-in, details carry redirect_url
-    ctx=b.new_context(); pg6=ctx.new_page(); mk(pg6,already=True)
-    pg6.goto('http://127.0.0.1:'+os.environ.get('YC_PORT','8765')+'/consent.html?authorization_id=AID'); pg6.wait_for_selector('#login:not([hidden])')
-    pg6.fill('#em','a@b.nl'); pg6.fill('#pw','x')
-    with pg6.expect_navigation(url='https://claude.ai/cb?code=prev'): pg6.click('#login-go')
-    ok(True,'already consented redirects')
-    b.close()
-print(n,'consent checks passed')
+"""The page where someone allows an AI app to use their account (consent.html): sign in first, who asks and what it may do, allow and deny, an unknown destination
+warns, and the page cannot be framed."""
+from harness import *
+
+AT = '/consent.html?authorization_id=AID'
+OWN = 'https://claude.ai/api/mcp/auth_callback'
+
+class Asks:
+    """The authorization server: an app called <b>Claude</b> asks for access and wants to go back to dest."""
+    def __init__(self, dest=OWN, bad=False, already=False, invalid=False):
+        self.dest, self.bad, self.already, self.invalid = dest, bad, already, invalid
+    def __call__(self, path, body):
+        if path == '/auth/v1/token' and self.bad: return 400, {'error': 'invalid_grant', 'error_description': 'Invalid login credentials'}
+        if path.endswith('/consent'): return 200, {'redirect_url': 'https://claude.ai/cb?' + ('code=1' if body['action'] == 'approve' else 'error=access_denied')}
+        if '/oauth/authorizations/' in path:
+            if self.invalid: return 404, {'msg': 'gone'}
+            d = {'authorization_id': 'AID', 'redirect_uri': self.dest, 'client': {'id': 'c1', 'name': '<b>Claude</b>', 'uri': 'https://claude.ai'}, 'scope': 'openid'}
+            return 200, dict(d, redirect_url='https://claude.ai/cb?code=prev') if self.already else d
+
+def claude_site(pg): pg.route('https://claude.ai/**', lambda r: r.fulfill(status=200, body='back', content_type='text/plain'))
+
+def sign_in(pg, pw='x'):
+    pg.wait_for_selector('#login:not([hidden])'); pg.fill('#em', 'a@b.nl'); pg.fill('#pw', pw); pg.click('#login-go')
+
+with browse() as pw:
+    # 1 opened without a request
+    def nothing(pg, log):
+        pg.wait_for_selector('#msg:not(:empty)')
+        check('no id msg', 'Nothing to connect' in pg.inner_text('#msg'), pg.inner_text('#msg'))
+        check('no forms', pg.is_hidden('#login') and pg.is_hidden('#ask'))
+    visitor(pw, nothing, 'no id', at='/consent.html')
+
+    # 2 sign in, then allow; 3 back again with the session kept: deny
+    def allow_deny(pg, log):
+        claude_site(pg); pg.wait_for_selector('#login:not([hidden])')
+        check('sign-in first', pg.is_hidden('#ask'))
+        sign_in(pg); pg.wait_for_selector('#ask:not([hidden])')
+        check('client name is text, not html', pg.inner_text('#client') == '<b>Claude</b>' and pg.locator('#client b').count() == 0)
+        check('who', EMAILS[ALICE] in pg.inner_text('#me') and 'claude.ai' in pg.inner_text('#client-uri'), pg.inner_text('#me'))
+        check('the title names the AI by where you go back to', pg.inner_text('#h').lower() == 'let claude into your log?', pg.inner_text('#h'))
+        check('what it may do in three lines', [x[:4] for x in pg.locator('.may li').all_inner_texts()] == ['Read', 'Chan', 'Neve'], pg.locator('.may li').all_inner_texts())
+        check('everything it may do and may not do is one tap away', pg.locator('#ask summary').count() == 2 and pg.locator('#ask details[open]').count() == 0)
+        for i in range(2): pg.locator('#ask summary').nth(i).click()
+        check('limits stated', 'can not' in pg.inner_text('#ask').lower() and 'edit a logged set' in pg.inner_text('#ask') and 'remove sets' in pg.inner_text('#ask'))
+        check('known destination: claude.ai is shown without a warning', 'claude.ai' in pg.inner_text('#dest') and 'not Claude' not in pg.inner_text('#dest') and pg.inner_text('#ok').lower() == 'allow', pg.inner_text('#dest'))
+        with pg.expect_navigation(url='https://claude.ai/cb?code=1'): pg.click('#ok')
+        check('consent posted', any(m == 'POST' and p.endswith('/consent') for m, p, _ in log['supa']))
+        pg.goto(BASE.replace('/index.html', AT)); pg.wait_for_selector('#ask:not([hidden])')
+        check('session reused, no second sign-in', pg.is_hidden('#login'))
+        with pg.expect_navigation(url='https://claude.ai/cb?error=access_denied'): pg.click('#no')
+    visitor(pw, allow_deny, 'allow and deny', at=AT, auth=Asks())
+
+    # 4 already allowed: straight back after signing in
+    def already(pg, log):
+        claude_site(pg); pg.wait_for_selector('#login:not([hidden])'); pg.fill('#em', 'a@b.nl'); pg.fill('#pw', 'x')
+        with pg.expect_navigation(url='https://claude.ai/cb?code=prev'): pg.click('#login-go')
+        check('already consented redirects', pg.url == 'https://claude.ai/cb?code=prev', pg.url)
+    visitor(pw, already, 'already allowed', at=AT, auth=Asks(already=True))
+
+    # 5 a wrong password, 6 a request that is no longer valid
+    def bad(pg, log):
+        sign_in(pg, 'bad'); pg.wait_for_selector('#login-err:not(:empty)')
+        check('bad password', pg.is_hidden('#ask') and 'not right' in pg.inner_text('#login-err') and not pg.is_disabled('#login-go'), pg.inner_text('#login-err'))
+        asks.bad, asks.invalid = False, True
+        sign_in(pg); pg.wait_for_selector('#msg:has-text("not valid")')
+        check('invalid request', pg.is_hidden('#ask'))
+    asks = Asks(bad=True); visitor(pw, bad, 'wrong password, invalid request', at=AT, auth=asks)
+
+    # 7 where it goes back to: an unknown host warns and relabels the button. ChatGPT has two callback paths; any other path there, or a look-alike host, warns
+    def destinations(pg, log):
+        sign_in(pg); pg.wait_for_selector('#ask:not([hidden])')
+        def seen(dest):
+            where.dest = dest; pg.goto('about:blank'); pg.goto(BASE.replace('/index.html', AT)); pg.wait_for_selector('#ask:not([hidden])')
+            return pg.inner_text('#dest'), pg.inner_text('#ok').lower(), pg.get_attribute('#dest', 'class') or ''
+        text, button, cls = seen('https://evil.example/cb')
+        check('unknown destination: the title does not repeat the name the app gives itself', pg.inner_text('#h').lower() == 'let this app into your log?', pg.inner_text('#h'))
+        check('unknown destination warns', 'evil.example' in text and 'not Claude' in text and button == 'allow anyway' and 'warn' in cls, (text, button, cls))
+        for dest, known in (('https://chatgpt.com/connector_platform_oauth_redirect', True), ('https://chatgpt.com/connector/oauth/abc_123-XY', True),
+                            ('https://chatgpt.com/somewhere/else', False), ('https://chatgpt.com/connector/oauth/a/b', False), ('https://chatgpt.com.evil.example/connector/oauth/x', False)):
+            text, button, _ = seen(dest)
+            check('ChatGPT callback %s known=%s' % (dest, known), ('not Claude' in text and button == 'allow anyway') != known and ('chatgpt' in pg.inner_text('#h').lower()) == known, (text, button, pg.inner_text('#h')))
+    where = Asks(); visitor(pw, destinations, 'destinations', at=AT, auth=where)
+
+    # 7b in the language of the app: no sentence is left in English on the page that asks for permission
+    NL = json.loads((pathlib.Path(REPO) / 'i18n' / 'nl.json').read_text())
+    def dutch(pg, log):
+        sign_in(pg); pg.wait_for_selector('#ask:not([hidden])'); pg.wait_for_timeout(300)
+        check('Dutch: the title', pg.inner_text('#h').lower() == 'claude toelaten tot je logboek?', pg.inner_text('#h'))
+        for i in range(2): pg.locator('#ask summary').nth(i).click()
+        texts = pg.evaluate("(() => { const o = [], w = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, t = n.nodeValue.trim().replace(/\\s+/g, ' '); if (t && !n.parentElement.closest('[translate=no], script, form, #client, #client-uri')) o.push(t); } return o; })()")
+        words = {v for v in NL.values() if isinstance(v, str)}; left = [t for t in texts if t not in words and 'claude.ai' not in t]
+        check('Dutch: every sentence is translated', len(texts) > 12 and not left, left)
+        there.dest = 'https://evil.example/cb'; pg.goto('about:blank'); pg.goto(BASE.replace('/index.html', AT)); pg.wait_for_selector('#ask:not([hidden])'); pg.wait_for_timeout(300)
+        check('Dutch: the warning too', 'Dat is niet Claude of ChatGPT.' in pg.inner_text('#dest') and 'Nadat je het toestaat' in pg.inner_text('#dest') and pg.inner_text('#ok').lower() == 'toch toestaan', (pg.inner_text('#dest'), pg.inner_text('#ok')))
+    there = Asks(); visitor(pw, dutch, 'Dutch', at=AT, auth=there, lang='nl')
+
+    # 8 the page can not be framed (click-jacking): inside a frame it stays hidden
+    def framed(pg, log):
+        site = BASE.replace('/index.html', '/attacker.html')
+        pg.route(site, lambda r: r.fulfill(status=200, content_type='text/html', body='<iframe id=f sandbox="allow-scripts allow-same-origin" src="%s"></iframe>' % AT))
+        pg.goto(site); pg.wait_for_timeout(1000)
+        disp = [f for f in pg.frames if 'consent.html' in f.url][0].evaluate("getComputedStyle(document.documentElement).display")
+        check('framed consent page stays hidden', disp == 'none', disp)
+        check('the only error is the frame refusing its attempt to break out', all('does not have permission to navigate' in e for e in log['errors']), log['errors']); log['errors'].clear()
+    visitor(pw, framed, 'framed', at=AT, auth=Asks())
+done()

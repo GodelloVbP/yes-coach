@@ -66,6 +66,25 @@ Read each sentence as the person would. "4 sessions a week are spread over the 7
 Grey help text on a tinted block is the most common contrast failure. Measure it in light and dark.
 *Check:* secondary text meets WCAG AA (4.5:1) on its actual background.
 
+## The parts a page is made of
+
+The design of December 2026 has few parts. Use these before drawing a new one (the names are functions in `src/yes-coach.html`).
+
+| Part | For | In code |
+|---|---|---|
+| Orange button, one per screen | what this page is for | `btn('skew pop')` |
+| Outlined button | everything else you can do | `btn('skew')` in `acts(...)` |
+| Bar in the colour of the workout | a workout, wherever it shows: Plan, a sheet, a list | `slab({ tpl, ... })` |
+| Row with an arrow | one thing that has a page of its own; its value stands on the right | `goRow(label, value, open)` |
+| Boxed row of choices | one of 2 to 5 | `radioTabs(label, options, ...)` |
+| Sheet from the bottom | choose one thing and be back | `openSheet(title, fill)` |
+| Line at the bottom with Undo | what a tap did | `showToast(text, undo)` |
+
+- A page answers one question. What answers another question is a page below it, behind a row with an arrow.
+- The number or the name that matters is the biggest thing on the page. The words around it are small.
+- A colour means a workout or a body part. It is never decoration.
+- A change to the week is shown, not told: the bars that change open and close in place.
+
 ## Before a screen ships
 
 - [ ] Arm's-length test: title, controls, main action and status are all distinguishable.
@@ -77,7 +96,7 @@ Grey help text on a tinted block is the most common contrast failure. Measure it
 - [ ] Shown at 360 px in German with nothing wrapped badly or cut off.
 - [ ] Secondary text measured for contrast.
 
-## Worked example: the Plan page
+## Worked example: the Plan page before December 2026
 
 What it did: a 95-word paragraph listing 12 moves (several repeated, most in the past) under the permanent schedule settings, two grey notes restating the controls, a 1 to 7 picker wrapping to two rows, and two single-choice controls with different looks.
 

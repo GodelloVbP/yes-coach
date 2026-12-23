@@ -37,7 +37,7 @@ const mock = http.createServer((req, res) => {
     if (url.pathname !== '/rest/v1/docs') return send(404, {});
     if (req.method === 'GET') {
       let out = rows.filter((r) => r.user_id === uid); // row-level security
-      for (const [k, v] of url.searchParams.getAll('path').map((x) => ['path', x])) {
+      for (const v of url.searchParams.getAll('path')) {
         const [op, ...rest] = v.split('.'); const val = rest.join('.');
         if (op === 'like') out = out.filter((r) => like(r.path, val));
         if (op === 'eq') out = out.filter((r) => r.path === val);
@@ -944,7 +944,7 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
 
   // the user's case: curls logged as rows, taken out and logged as curls
   await call(T, 'create_exercise', { name: 'Curl' });
-  const wrong = (await call(T, 'add_sets', { date: '2026-10-21', exercise_id: 'row', sets: [{ reps: 10, load: 10 }, { reps: 10, load: 10 }, { reps: 10, load: 10 }] })).json;
+  await call(T, 'add_sets', { date: '2026-10-21', exercise_id: 'row', sets: [{ reps: 10, load: 10 }, { reps: 10, load: 10 }, { reps: 10, load: 10 }] });
   r = await call(T, 'remove_sets', { session_id: '2026-10-21', exercise_id: 'row' });
   ok(!r.err && r.json.removed === 3 && r.json.sets.every((x) => x.load === 10 && x.exercise_id === 'row'), 'all sets of an exercise go at once, with their numbers in the reply');
   r = await call(T, 'add_sets', { date: '2026-10-21', exercise_id: 'curl', sets: r.json.sets.map((x) => ({ reps: x.reps, load: x.load })) });
@@ -1332,6 +1332,16 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   // a session with nothing ticked does not count as trained
   seed(D, 'yc/sessions/2026-11-11', { date: '2026-11-11', template: 'b', sets: { x_1: { ex: 'row', n: 1, kind: 'work', reps: 8, load: 40, done: false } } });
   ok((await call(T, 'get_overview')).json.next_day.id === 'b', 'rotation: an empty session does not count');
+  // the same rule as the app after a day was given another workout (schedhist.js): the order goes on from it, or the two trade places
+  seed(D, 'yc/weeks/2026-11-09', { week: '2026-11-09', moves: { 'repl:b@2026-11-12': '2026-11-12' }, adds: { '2026-11-12': ['c'] } });
+  did('2026-11-12', 'c');
+  ov = (await call(T, 'get_overview')).json;
+  ok(ov.next_day.id === 'a' && /after Legs/.test(ov.next_day.why), 'rotation: Legs replaced Pull, so Push follows Legs: ' + JSON.stringify(ov.next_day));
+  rowD('yc').data.settings = Object.assign({}, rowD('yc').data.settings, { on_replace: 'swap' });
+  did('2026-11-13', 'a');
+  ov = (await call(T, 'get_overview')).json;
+  ok(ov.next_day.id === 'b', 'rotation, swap: Push as planned, then Pull on the day of Legs: ' + JSON.stringify(ov.next_day));
+  delete rowD('yc').data.settings.on_replace;
 
   // a fixed week: today's weekday has its day, unless it is already done
   const today = (await call(T, 'get_overview')).json.today;

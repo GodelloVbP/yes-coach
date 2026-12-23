@@ -1,5 +1,6 @@
 """Gentler numbers: reaching a target is enough, calories get a band, entries without calories are not a verdict, and a rough entry is fine."""
 from harness import *
+WHOLE = True  # the scenarios hand state to each other, so the runner does not split this file
 
 def seed(be, kcal, protein, show_cal=True, targets=(2000, 100), no_kcal=False, entries=True):
     seed_root(be, settings={'show_calories': show_cal}, nutrition={'kcal': targets[0], 'protein': targets[1]})
@@ -11,9 +12,13 @@ with browse() as pw:
     def meter(kcal, protein, **kw):
         be = Backend(); seed(be, kcal, protein, **kw); out = {}
         def sc(page):
-            page.click('#tab-food'); page.wait_for_selector('#fd-meter .fd-mrow', timeout=8000); page.wait_for_timeout(300)
+            page.click('#tab-food'); page.wait_for_selector('#fd-meter .fd-bar', timeout=8000); page.wait_for_timeout(300)
             out['text'] = page.inner_text('#fd-meter')
             out['over'] = page.locator('#fd-meter .fd-bar.over').count()
+            if LOOK2:  # what is said about each: "On target." and "Target reached." on the right, what is left or over next to the number
+                say = lambda k: next((t for t in page.locator('#fd-meter .fd-left.%s .fl-h > :not(b)' % k).all_inner_texts()[::-1] if ' of ' not in t), '')
+                out['k'], out['p'] = say('k'), say('p')
+                return
             out['k'] = page.locator('#fd-meter .fd-mrow:has-text("Calories") .note').inner_text() if page.locator('#fd-meter .fd-mrow:has-text("Calories") .note').count() else ''
             out['p'] = page.locator('#fd-meter .fd-mrow:has-text("Protein") .note').inner_text()
         out['errs'] = session(pw, be, ALICE, sc, width=390)
@@ -39,9 +44,9 @@ with browse() as pw:
     # ---- rough entries, calories shown
     be = Backend(); seed(be, 0, 0, no_kcal=True, entries=False)
     def rough(page):
-        page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
+        food_page(page, 'add')
         def own(name):
-            page.fill('#fd-name', name); until(lambda: vis(page, '#fd-hits') and page.locator('#fd-hits .fd-once').count() > 0); page.wait_for_timeout(150)
+            find_food(page, name); until(lambda: vis(page, '#fd-hits') and page.locator('#fd-hits .fd-once').count() > 0); page.wait_for_timeout(150)
             page.click('#fd-hits .fd-once'); page.wait_for_selector('#fd-form', state='visible')
         own('Big lunch')
         check('own numbers offers a rough guess', vis(page, '#fd-rough') and page.locator('#fd-rough .fd-chip').count() == 3)
@@ -56,14 +61,14 @@ with browse() as pw:
         check('protein alone is enough, calories can stay empty', until(lambda: any(e.get('name') == 'Big lunch' for e in food_entries(be))), page.inner_text('#fd-msg'))
         e = next(e for e in food_entries(be) if e['name'] == 'Big lunch')
         check('saved as a rough guess without calories', e['p'] == 25 and e.get('kcal') is None and e.get('rough') is True, e)
-        check('shown with a ~', 'P ~25 g' in page.inner_text('#fd-list'), page.inner_text('#fd-list'))
+        check('shown with a ~', '~25 g' in page.inner_text('#fd-list'), page.inner_text('#fd-list'))
         check('and the day says some entries have no calories', until(lambda: 'Some entries have no calories yet.' in page.inner_text('#fd-meter')))
         # typing your own number is not a guess
         own('Soup')
         page.click('#fd-rough .fd-chip:has-text("Small")'); page.fill('#fd-p', '12'); page.click('#fd-add')
         check('typing over a guess is not marked as one', until(lambda: any(e.get('name') == 'Soup' for e in food_entries(be))) and next(e for e in food_entries(be) if e['name'] == 'Soup').get('rough') is None, [e for e in food_entries(be)])
         # a normal food from the tables has no rough chips
-        page.fill('#fd-name', 'mosterd'); until(lambda: page.locator('#fd-hits .fd-hit').count() > 0); page.wait_for_timeout(150)
+        find_food(page, 'mosterd'); until(lambda: page.locator('#fd-hits .fd-hit').count() > 0); page.wait_for_timeout(150)
         page.locator('#fd-hits .fd-hit').first.click(); page.wait_for_selector('#fd-form', state='visible')
         page.click('#fd-adjust')
         check('a food from the tables has no rough guess', not vis(page, '#fd-rough'))
@@ -73,8 +78,8 @@ with browse() as pw:
     # ---- calories hidden: rough works there too
     be = Backend(); seed(be, 0, 0, show_cal=False, entries=False)
     def hidden(page):
-        page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
-        page.fill('#fd-name', 'Salad'); until(lambda: page.locator('#fd-hits .fd-once').count() > 0); page.wait_for_timeout(150)
+        food_page(page, 'add')
+        find_food(page, 'Salad'); until(lambda: page.locator('#fd-hits .fd-once').count() > 0); page.wait_for_timeout(150)
         page.click('#fd-hits .fd-once'); page.wait_for_selector('#fd-form', state='visible')
         page.click('#fd-rough .fd-chip:has-text("Large")'); page.click('#fd-add')
         check('with calories hidden a rough entry is saved too', until(lambda: any(e.get('name') == 'Salad' and e.get('p') == 40 and e.get('rough') for e in food_entries(be))), food_entries(be))

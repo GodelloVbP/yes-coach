@@ -8,7 +8,7 @@ with browse() as pw:
     be = Backend(); seed_root(be); seed_exercise(be, 'bench', 'Bench press')
     seed_template(be, 'push', 'Push day', [item('bench', 1, 2)], weekday=WEEKDAY)
     def away(page):
-        page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000); page.click('#btn-start'); page.wait_for_selector('#session:not([hidden])')
+        on_train(page); page.click('#btn-start'); page.wait_for_selector('#session:not([hidden])')
         page.click('#sb-back'); page.wait_for_selector('#session', state='hidden')
         page.evaluate("Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange'))")
         page.wait_for_timeout(500)
@@ -26,7 +26,7 @@ with browse() as pw:
     be = Backend()
     def retry(page):
         until(lambda: page.is_visible('#wz-import')); page.click('#wz-import')
-        page.get_by_role('radiogroup', name='Coming from').get_by_role('radio', name='Hevy').click()
+        came_from(page, 'Hevy')
         page.set_input_files('#wz-file', files=[{'name': 'workouts.csv', 'mimeType': 'text/csv', 'buffer': CSV.encode()}])
         until(lambda: 'workouts.csv' in page.text_content('#wiz'))
         block = {'on': True}
@@ -43,7 +43,7 @@ with browse() as pw:
     be = Backend()
     def other(page):
         until(lambda: page.is_visible('#wz-import')); page.click('#wz-import')
-        page.get_by_role('radiogroup', name='Coming from').get_by_role('radio', name='Another app').click()
+        came_from(page, 'Another app')
         page.set_input_files('#wz-file', files=[{'name': 'x.csv', 'mimeType': 'text/csv', 'buffer': b'a,b\n1,2\n'}])
         until(lambda: 'x.csv' in page.text_content('#wiz'))
         page.click('#wz-go')
@@ -59,11 +59,12 @@ with browse() as pw:
         return be
     def create(page):
         page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])', timeout=8000)
-        page.click('#fd-ownfoods > summary'); page.click('#fd-own-new'); page.fill('#fd-own-name', 'Brand new'); page.fill('#fd-kcal', '100'); page.fill('#fd-p', '5'); page.fill('#fd-c', '10'); page.fill('#fd-f', '2'); page.click('#fd-add'); page.wait_for_timeout(500)
+        food_page(page, 'mine'); page.click('#fd-own-new'); page.fill('#fd-own-name', 'Brand new'); page.fill('#fd-kcal', '100'); page.fill('#fd-p', '5'); page.fill('#fd-c', '10'); page.fill('#fd-f', '2'); page.click('#fd-add'); page.wait_for_timeout(500)
         return page.inner_text('#fd-msg')
-    res = {}
-    session(pw, foods(100, 450), ALICE, lambda p: res.update(a=create(p)), width=390)
-    check('100 kept and 450 forgotten: a new food is allowed', 'full' not in res['a'], res['a'])
-    session(pw, foods(500, 0), ALICE, lambda p: res.update(b=create(p)), width=390)
-    check('500 kept: the list is full', 'full' in res['b'], res['b'])
+    def allowed(page):
+        msg = create(page); check('100 kept and 450 forgotten: a new food is allowed', 'full' not in msg, msg)
+    session_ok(pw, foods(100, 450), allowed, 'forgotten foods', width=390)
+    def full(page):
+        msg = create(page); check('500 kept: the list is full', 'full' in msg, msg)
+    session_ok(pw, foods(500, 0), full, 'full list', width=390)
 done()

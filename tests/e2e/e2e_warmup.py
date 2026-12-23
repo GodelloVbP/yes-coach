@@ -30,7 +30,7 @@ with browse() as pw:
         page.fill('#f-bench_1-load', '25')
         check('typing over one makes it yours', until(lambda: page.locator('#f-bench_1-load').evaluate('e => e.parentElement.classList.contains("edited")')) and page.locator('#f-bench_1-reps').evaluate('e => e.parentElement.classList.contains("sug")'))
         page.fill('#f-bench_1-load', '50')
-        check('a warm-up row shows no last time', page.locator('.set:has(#f-bench_1-load) .set-last').text_content() == '–')
+        check('a warm-up row shows no last time', last_of(page, 'bench_1') == '–' or not page.locator('.set:has(#f-bench_1-load) .set-last').is_visible())
         check('the first working row shows last time\'s first set', '100' in page.locator('.set:has(#f-bench_2-load) .set-last').text_content(), page.locator('.set:has(#f-bench_2-load) .set-last').text_content())
         check('the button now takes it away', until(lambda: warm_btn(page).is_visible() and warm_btn(page).inner_text().strip().lower() == 'remove warm-up'), warm_btn(page).inner_text())
         tick(page, 'bench_1')

@@ -6,7 +6,7 @@ T = datetime.date.today().weekday()
 N = (T + 1) % 7
 DOW = WEEKDAYS
 def date_at(i): return days_ago(T - i)
-def blk(page, i): return page.locator('.wk-blk[data-date="%s"]' % date_at(i))
+def blk(page, i): return day_bar(page, date_at(i))
 def label(page, i): return blk(page, i).get_attribute('aria-label') or ''
 
 with browse() as pw:
@@ -25,15 +25,16 @@ with browse() as pw:
         st = page.evaluate("""(() => { const b = document.querySelector('#btn-start'); const s = b.querySelector('small'), n = b.querySelector('b');
             if (!s || !n) return null; const rs = s.getBoundingClientRect(), rn = n.getBoundingClientRect();
             return { small: s.textContent, name: n.textContent, above: rs.bottom <= rn.top + 1, oneLine: rn.height < parseFloat(getComputedStyle(n).lineHeight) * 1.5, aria: b.getAttribute('aria-label') }; })()""")
-        check('Start is a small word on top, the name on one line under it', st and st['small'] == 'Start' and st['name'] == 'Push day' and st['above'] and st['oneLine'], st)
+        if LOOK2: check('Start says Start; the name is above it in big letters', st and st['small'] == 'Start' and 'PUSH DAY' in page.inner_text('#today-card .t-head').upper(), st)
+        else: check('Start is a small word on top, the name on one line under it', st and st['small'] == 'Start' and st['name'] == 'Push day' and st['above'] and st['oneLine'], st)
         check('the button reads as one phrase', st and st['aria'] == 'Start Push day', st)
-        page.wait_for_selector('#wk-rows .wk-blk', timeout=8000)
-        blk(page, N).click()
-        rp = page.locator('#wk-sheet .wk-replace select')
-        check('a planned day has Replace with', rp.count() == 1)
-        opts = rp.locator('option').all_text_contents()
-        check('Replace with lists the other training days, not this one', 'Pull day' in opts and 'Push day' in opts and 'Legs day' not in opts, opts)
-        rp.select_option('pull')
+        on_week(page)
+        sheet = day_open(page, date_at(N))
+        if LOOK2: sheet.locator('.wk-replace').click(); opts = page.locator('.sheet .sl-n').all_text_contents()
+        else: opts = sheet.locator('.wk-replace select option').all_text_contents()
+        check('Replace lists the other workouts, not this one', 'Pull day' in opts and 'Push day' in opts and 'Legs day' not in opts, opts)
+        if LOOK2: page.click('.sheet .icon-b')
+        day_replace(page, date_at(N), 'Pull day')
         check('the day now has Pull day, not Legs day', until(lambda: 'Pull day' in label(page, N) and 'Legs day' not in label(page, N)), label(page, N))
         check('saved: the old one skipped, the new one added on that date', until(lambda: 'skip' in [v for k, v in (wk().get('moves') or {}).items() if k.startswith('legs')] and (wk().get('adds') or {}).get(date_at(N)) == ['pull']), wk())
         toast = page.inner_text('#toast')
@@ -43,7 +44,7 @@ with browse() as pw:
         check('Undo clears the week doc', until(lambda: not (wk().get('moves') or {}) and not any((wk().get('adds') or {}).values())), wk())
     session_ok(pw, be, s1, 'weekdays', width=390)
 
-    # 2. a rolling order: replacing today keeps the order going (the replaced day comes next), and the Plan note
+    # 2. a rolling order: a workout from outside the order takes the place of today's, the order goes on after it, and the Plan note
     be = Backend()
     old = {'enabled': True, 'mode': 'fixed', 'week': {DOW[0]: 'a', DOW[2]: 'b'}}
     seed_root(be, schedule={'enabled': True, 'mode': 'rotation', 'days': list(DOW), 'rotation': ['a', 'b'], 'per_week': 7}, schedule_before=old)
@@ -53,14 +54,13 @@ with browse() as pw:
     seed_template(be, 'c', 'Arms', [item('bench')], order=3, kind='Arms', focus='Arms')
 
     def s2(page):
-        page.wait_for_selector('#wk-rows .wk-blk', timeout=8000)
+        on_week(page)
         check('today is Upper A', 'Upper A' in label(page, T), label(page, T))
-        blk(page, T).click()
-        page.locator('#wk-sheet .wk-replace select').select_option('c')
+        day_replace(page, date_at(T), 'Arms')
         check('today is Arms', until(lambda: 'Arms' in label(page, T)), label(page, T))
-        check('the toast says Upper A comes next', until(lambda: 'Upper A is next in your order.' in page.inner_text('#toast')), page.inner_text('#toast'))
+        check('the toast says what replaced what', until(lambda: 'Arms replaces Upper A on' in page.inner_text('#toast')), page.inner_text('#toast'))
         if T < 6:
-            check('and the order goes on: Upper A is tomorrow', until(lambda: 'Upper A' in label(page, N)), label(page, N))
+            check('and the order goes on: Lower A is tomorrow, Upper A is not pushed back', until(lambda: 'Lower A' in label(page, N)), label(page, N))
         # Plan: the note says what changed, in plain words
         page.click('#tab-plan'); page.wait_for_selector('#wk-was', timeout=8000)
         note = page.inner_text('#wk-was')
@@ -84,7 +84,7 @@ with browse() as pw:
     seed_template(be, 'a', 'Upper A', [item('bench')])
     seed_template(be, 'b', 'Lower A', [item('bench')], order=2, kind='Legs', focus='Legs')
     def s2b(page):
-        page.wait_for_selector('#tab-plan', timeout=8000); page.click('#tab-plan'); page.wait_for_selector('#plan-check', timeout=8000); page.wait_for_timeout(300)
+        page.wait_for_selector('#tab-plan', timeout=8000); plan_page(page); page.wait_for_timeout(300)
         check('leftover order fields in a fixed week: no note', page.locator('#wk-was').count() == 0)
     session_ok(pw, be, s2b, 'leftover', width=390)
     # 2c. fewer workouts than days: said in Before / Now

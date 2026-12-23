@@ -6,7 +6,6 @@ import { createRequire } from 'node:module';
 const SH = createRequire(import.meta.url)('../schedhist.js');
 let n = 0;
 const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); n += 1; };
-const ok = (c, msg) => { assert.ok(c, msg); n += 1; };
 
 const TODAY = '2027-02-03';
 const W = ['2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25']; // the Mondays of the four weeks
@@ -141,8 +140,8 @@ eq(pick(run({ sessions: full().filter((s) => s.date !== at(W[1], 2)), weeks: { [
   const stale = run({ sessions: full(), weeks: { [W[0]]: { moves: { 'push@Tue': 'skip', 'add:pull:2027-01-05': 'skip', 'push@2027-01-04': 'skip' } } } });
   eq([stale.planned, stale.skipped], [12, 0], 'keys that are not planned workouts of that week change nothing');
   // everything skipped on purpose: no 0 of 0
-  const moves = (ws) => ({ 'push@Mon': 'skip', 'push@Wed': 'skip', 'push@Fri': 'skip' });
-  const all = run({ weeks: Object.fromEntries(W.map((w) => [w, { moves: moves(w) }])) });
+  const moves = { 'push@Mon': 'skip', 'push@Wed': 'skip', 'push@Fri': 'skip' };
+  const all = run({ weeks: Object.fromEntries(W.map((w) => [w, { moves }])) });
   eq([all.ok, all.planned, all.skipped], [true, 0, 12], 'a whole period skipped: nothing to count, 12 skipped');
 }
 
@@ -361,6 +360,47 @@ eq(pick(run({ sessions: full().filter((s) => s.date !== at(W[1], 2)), weeks: { [
   // the unknown stretch is not added next to the account's own history when that already started
   eq(Object.keys(SH.restoreEntries({ '2027-01-10': MWF }, { '2027-01-04': MWF }, '2027-01-20', '2027-06-01')), ['2027-01-04'], 'an account whose history started before the backup was made gets no unknown stretch');
   eq(Object.keys(SH.restoreEntries({ '2027-01-21': MWF }, { '2027-01-04': MWF }, '2027-01-20', '2027-06-01')), ['2027-01-04'], 'and none where its own history starts the day after the backup');
+}
+
+// ---- the line of a rolling order: what comes next, and after a day was given another workout
+{
+  const rot = ['ub', 'lb', 'ua', 'la'];
+  const run = (L, k) => Array.from({ length: k }, () => { const t = L.next(); L.take(t); return t; }).join(' ');
+  eq(run(SH.rolling(rot), 5), 'ub lb ua la ub', 'rolling: in order, round and round');
+  let L = SH.rolling(rot, 'on'); L.replace('ub', 'ua');
+  eq(run(L, 7), 'la ub lb ua la ub lb', 'on: the order goes on from the chosen workout');
+  L = SH.rolling(rot, 'swap'); L.replace('ub', 'ua');
+  eq(run(L, 7), 'lb ub la ub lb ua la', 'swap: the two trade places once, the round after it is the plan again');
+  L = SH.rolling(rot, 'swap'); L.replace('ub', 'ua'); L.replace('lb', 'la');
+  eq(run(L, 6), 'ub lb ub lb ua la', 'swap: two trades in one round');
+  for (const how of ['on', 'swap']) {
+    L = SH.rolling(rot, how); L.replace('ub', 'arms');
+    eq(run(L, 4), 'lb ua la ub', how + ': a workout from outside the order takes the place, nothing is pushed back');
+    L = SH.rolling(rot, how); L.replace('ub', 'ub');
+    eq(run(L, 3), 'lb ua la', how + ': the same workout is no change');
+  }
+  L = SH.rolling(['u', 'l', 'u', 'l2'], 'on'); L.replace('u', 'l');
+  eq(run(L, 4), 'u l2 u l', 'on: a workout that is in the order twice');
+  L = SH.rolling(rot, 'swap');
+  eq([L.replace('ub', 'ua'), L.take('lb'), L.take('ub'), L.take('la'), L.take('ub')], [2, 1, 0, 3, 0], 'swap: each workout keeps its own place in the order, so Plan finds its next date');
+  eq(SH.rolling(rot).next({ ub: true }), 'lb', 'next: passes over what is kept off this day');
+  eq(SH.rolling(['a']).next({ a: true }), 'a', 'next: with one workout there is nothing else');
+  // from the log: a replaced day keeps the order the week showed, also once it was trained
+  const wk = (moves, adds) => ({ '2027-01-04': { moves, adds } });
+  const marked = wk({ 'repl:ub@2027-01-05': '2027-01-05' }, { '2027-01-05': ['ua'] });
+  eq(SH.replacedOn(marked, '2027-01-05', 'ua'), 'ub', 'replacedOn: the workout that stood there');
+  eq(SH.replacedOn(marked, '2027-01-05', 'la'), null, 'replacedOn: another workout that day replaced nothing');
+  const twoThatDay = wk({ 'repl:ub@2027-01-05': '2027-01-05' }, { '2027-01-05': ['ua', 'lb'] });
+  eq([SH.replacedOn(twoThatDay, '2027-01-05', 'ua'), SH.replacedOn(twoThatDay, '2027-01-05', 'lb')], ['ub', null], 'replacedOn: a workout trained on top of it replaced nothing');
+  eq(run(SH.rollingAfter(rot, [{ date: '2027-01-05', tpl: 'ua' }, { date: '2027-01-05', tpl: 'lb' }], twoThatDay, 'on'), 2), 'la ub', 'log, on: an extra workout on a replaced day does not start the order over');
+  eq(SH.replacedOn(marked, '2027-01-06', 'ua'), null, 'replacedOn: another day');
+  eq(SH.replacedOn(wk({ 'repl:ub@2027-01-05': '2027-01-05', 'add:ua:2027-01-05': '2027-01-07' }, { '2027-01-05': ['ua'] }), '2027-01-05', 'ua'), null, 'replacedOn: moved on, so it replaces nothing');
+  eq(SH.replacedOn(wk({ 'repl:ub@Tue': '2027-01-05' }, { '2027-01-05': ['ua'] }), '2027-01-05', 'ua'), null, 'replacedOn: a fixed week has no order');
+  const log = [{ date: '2027-01-05', tpl: 'ua' }];
+  eq(run(SH.rollingAfter(rot, log, marked, 'on'), 4), 'la ub lb ua', 'log, on: trained in its place, the order goes on from it');
+  eq(run(SH.rollingAfter(rot, log, marked, 'swap'), 4), 'lb ub la ub', 'log, swap: the other half of the trade still comes');
+  eq(run(SH.rollingAfter(rot, log, {}, 'on'), 4), 'ub lb la ua', 'log: trained without replacing a day, what waited longest is next');
+  eq(run(SH.rollingAfter(rot, log.concat({ date: '2027-01-06', tpl: 'la' }, { date: '2027-01-07', tpl: 'ub' }), marked, 'on'), 4), 'lb ua la ub', 'log, on: and it holds in the days after');
 }
 
 console.log('schedhist: ' + n + ' checks passed');

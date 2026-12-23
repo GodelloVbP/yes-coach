@@ -1,5 +1,5 @@
 """Shared pieces of the end-to-end tests: the real built app in headless Chrome with Supabase faked in memory."""
-import json, base64, subprocess, time, uuid, datetime, urllib.parse, sys, contextlib, pathlib, os
+import json, base64, subprocess, time, uuid, datetime, urllib.parse, sys, contextlib, pathlib, os, re
 from playwright.sync_api import sync_playwright
 import cover
 
@@ -12,6 +12,8 @@ EMAILS = {ALICE: 'alice@example.com', OWNER: 'owner@example.com'}
 
 OLD_MENUS = os.environ.get('YC_MENU') == 'old'  # YC_MENU=old runs the tests on the menus from before 22 December 2026 (what newMenu: false gives everyone, and 'try' everyone who did not turn the new ones on)
 DEFAULT_MENUS = False  # a test sets this to see what config.js gives a device that chose nothing
+MOTION = False  # animations are off (the browser asks for less motion): they cost a fifth of a run and make tests wait. A file about motion sets
+# harness.MOTION = True, one session passes motion=True, and YC_MOTION=full turns them on for everything.
 OLD_LOOK = os.environ.get('YC_LOOK') == 'old'  # YC_LOOK=old: the new menus with the look from before (what newLook: false gives everyone)
 
 def jwt(uid):
@@ -33,6 +35,7 @@ class Backend:
         self.tickets, self.messages, self.calls, self.requests = [], [], [], []
         self.admins = set(admins)
         self.docs = []
+        self.users = 1  # how many people the start page's counter says there are
         self.grants = None  # None: the OAuth server is off (404)
         self.push_subs = []  # rest alerts: devices that allowed them
         self.rest_calls = []  # and what the app asked the rest-push function
@@ -134,7 +137,7 @@ class Backend:
                 else: self.docs.append({k: v for k, v in row.items() if k in ('data', 'path')})
             return ok([], 201)
         if path == '/rest/v1/docs': return ok([], 201)
-        if path == '/rest/v1/rpc/user_count': return ok(1)
+        if path == '/rest/v1/rpc/user_count': return ok(self.users)
         if path == '/rest/v1/rpc/is_admin': return ok(me in self.admins)
         if path == '/rest/v1/rpc/admin_reply':
             self.calls.append(('admin_reply', body)); self.message(body['p_ticket'], 'admin', body['p_body'])
@@ -170,16 +173,19 @@ class Backend:
 
 PAGE = {}  # the page being driven: waiting must go through Playwright, or its route handlers (the fake server) never run
 _tally = {'passed': 0, 'failed': 0}
+# YC_NAMES=<folder>: write the name of every check there, one file per test, to see that a rewrite lost none
+NAMES = open(os.path.join(os.environ['YC_NAMES'], os.path.basename(sys.argv[0])[:-3] + '.txt'), 'a', buffering=1) if os.environ.get('YC_NAMES') else None
 def check(name, cond, extra=''):
     cover.snap(1.0)
     _tally['passed' if cond else 'failed'] += 1
+    if NAMES: NAMES.write(name.replace('\n', ' ') + '\n')
     if not cond: print('FAIL', name, extra)
 _prof = {'launch': 0.0, 'sleep': 0.0, 'sessions': 0, 'start': time.time()}
 def done():
     """Print the result and exit non-zero when a check failed. The last line of every suite."""
     print('passed', _tally['passed'], 'failed', _tally['failed'])
     if os.environ.get('YC_PROFILE'): print('PROFILE renderer: ' + ', '.join('%s %.1fs' % (k[2:].replace('Duration', ''), v) for k, v in _prof.items() if k.startswith('m_')), file=sys.stderr)
-    if os.environ.get('YC_PROFILE'): print('PROFILE wall %.1fs, %d sessions, browser start-up %.1fs, app boot per session %.1fs in total (the Train click %.1fs of it), fixed sleeps %.1fs' % (time.time() - _prof['start'], _prof['sessions'], _prof['launch'], _prof.get('boot', 0.0), _prof.get('train', 0.0), _prof['sleep']), file=sys.stderr)
+    if os.environ.get('YC_PROFILE'): print('PROFILE wall %.1fs, %d sessions, browser start-up %.1fs, app boot per session %.1fs in total, fixed sleeps %.1fs' % (time.time() - _prof['start'], _prof['sessions'], _prof['launch'], _prof.get('boot', 0.0), _prof['sleep']), file=sys.stderr)
     raise SystemExit(1 if _tally['failed'] else 0)
 def until(fn, secs=8):
     """Poll fn every 100 ms (through Playwright, so the fake server keeps answering) until it is truthy; False after secs."""
@@ -217,6 +223,11 @@ def _browser(pw):
 # workers. The scenarios of a file must not depend on each other: each one builds its own Backend and browser context.
 _SHARD = tuple(int(x) for x in os.environ['YC_SHARD'].split('/')) if os.environ.get('YC_SHARD') else None
 _calls = [0]
+def skip():
+    """Count one scenario; True when another part of a split file runs it. session() and visitor() ask this; a file that opens its own browser context
+    has to ask it too, or every part runs all of it."""
+    k = _calls[0]; _calls[0] += 1
+    return bool(_SHARD) and k % _SHARD[1] != _SHARD[0]
 
 def serve():
     """The static server for the app on PORT, ready as soon as it answers."""
@@ -229,22 +240,39 @@ def serve():
         except OSError: time.sleep(0.03)
     return p
 
-def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, lang='en', clock=None, sw=False):
-    k = _calls[0]; _calls[0] += 1
-    if _SHARD and k % _SHARD[1] != _SHARD[0]: return []
+def with_config(ctx, change):
+    """Serve config.js changed for this context: a dict of settings ({'strava': True, 'effortOnly': ['alice@example.com']})."""
+    text = (pathlib.Path(REPO) / 'config.js').read_text()
+    for k, v in change.items():
+        text, n = re.subn(r"(?m)^(\s*%s: )(?:\[[^\]]*\]|'[^']*'|[^,\s]+)" % re.escape(k), lambda m: m.group(1) + json.dumps(v), text, count=1)
+        if not n: raise KeyError('config.js has no setting ' + k)
+    ctx.route('**/config.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=text))
+
+LOCAL = re.compile(r'^(?!(http://localhost[:/]|data:|blob:))')  # everything that is not the test's own server
+
+def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, lang='en', clock=None, sw=False, config=None, motion=None, height=900, init=None, at=None, tour=False):
+    """Open the app signed in as uid, on Train (home=True: on Home), and run scenario(page). Returns the errors of the page.
+    config: settings of config.js to change (see with_config); init: a script to run before the app's own; at: what follows the address ('?strava=ok#settings',
+    and then the scenario waits for the page itself). All three save a second load.
+    tour=True: the test works the tutorial of a new account itself; otherwise it is skipped as soon as it is in the way."""
+    if skip(): return []
     _t = time.time()
     br = _browser(pw)
-    ctx = br.new_context(**({'reduced_motion': 'reduce'} if os.environ.get('YC_MOTION') == 'reduce' else {}), device_scale_factor=float(os.environ.get('DSF', '1')), viewport={'width': width, 'height': 900}, permissions=['clipboard-read', 'clipboard-write'], bypass_csp=not csp, **({'user_agent': ua} if ua else {}))
+    still = not (MOTION if motion is None else motion) and os.environ.get('YC_MOTION') != 'full'
+    ctx = br.new_context(**({'reduced_motion': 'reduce'} if still else {}), device_scale_factor=float(os.environ.get('DSF', '1')), viewport={'width': width, 'height': height}, permissions=['clipboard-read', 'clipboard-write'], bypass_csp=not csp, **({'user_agent': ua} if ua else {}))
     sess = {'access_token': jwt(uid), 'token_type': 'bearer', 'expires_in': 3600, 'expires_at': 4102444800, 'refresh_token': 'r',
             'user': {'id': uid, 'email': EMAILS[uid], 'aud': 'authenticated', 'role': 'authenticated'}}
     ctx.add_init_script("localStorage.setItem('sb-qazvzhhoalkyyasakphs-auth-token', %s)" % json.dumps(json.dumps(sess)))
     if not sw: ctx.add_init_script("try { ServiceWorkerContainer.prototype.register = () => Promise.reject(new Error('no service worker in this test')); } catch (e) {}")  # the app registers sw.js on every load; only tests about it want the real one
     menus(ctx)
     if lang: ctx.add_init_script("if (!sessionStorage.getItem('lang-init')) { localStorage.setItem('yc-lang', %s); sessionStorage.setItem('lang-init', '1'); }" % json.dumps(lang))
-    ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://localhost') else (EXTERNAL.append(r.request.url), r.abort()))  # nothing else leaves the machine
+    ctx.route(LOCAL, lambda r: (EXTERNAL.append(r.request.url), r.abort()))  # nothing leaves the machine; the app's own files do not pass through Python
     ctx.route(SUPA + '/**', be.handle)
+    if config: with_config(ctx, config)
+    if init: ctx.add_init_script(init)
     if clock: ctx.clock.install(time=clock)  # a fixed start time that then runs on, for tests about today
     page = ctx.new_page(); errors = []
+    if not tour: skip_tour(page)
     _prof['launch'] += time.time() - _t; _prof['sessions'] += 1
     if os.environ.get('YC_PROFILE'):
         _w = page.wait_for_timeout
@@ -257,14 +285,14 @@ def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, l
     page.on('pageerror', lambda e: errors.append(str(e) + ' @ ' + str(getattr(e, 'stack', ''))[:600]))
     page.on('console', lambda m: errors.append('CSP: ' + m.text) if 'Content Security Policy' in m.text else None)
     page.on('dialog', lambda d: d.dismiss())
-    page.goto(BASE + '#home')  # signed-in users open on Train; #home keeps the old tests on the page they were written for
-    if not home:
-        page.wait_for_selector('#v-home', state='visible')  # the app opens on Home
-        _c = time.time()
-        try: page.click('#hm-train', timeout=1500)
-        except Exception: pass  # a dialog on top (ticket pop-up) leaves the user on Home
-        _prof['train'] = _prof.get('train', 0.0) + time.time() - _c
-    PAGE['p'] = page
+    page.goto(BASE + (at or ('#home' if home else '')))  # signed-in users open on Train
+    if not at: page.wait_for_selector('#v-home' if home else '#v-train', state='visible')
+    PAGE.update(p=page, fresh=not home and not at)
+    for name in ('goto', 'reload', 'route', 'add_init_script', 'evaluate', 'click', 'fill'):  # after any of these the page is no longer as it was opened (see on_train)
+        def wrapped(*a, _o=getattr(page, name), **k):
+            PAGE['fresh'] = False
+            return _o(*a, **k)
+        setattr(page, name, wrapped)
     _prof['boot'] = _prof.get('boot', 0.0) + time.time() - _t
     try: scenario(page)
     except Exception:
@@ -280,6 +308,78 @@ def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, l
             except Exception: pass
         ctx.close()
     return errors
+
+def auth_user(uid):
+    return {'id': uid, 'aud': 'authenticated', 'role': 'authenticated', 'email': EMAILS[uid], 'app_metadata': {}, 'user_metadata': {}, 'created_at': '2026-01-01T00:00:00Z'}
+
+# the human check (Cloudflare Turnstile): hands out TOKEN-1, TOKEN-2, ... and remembers in window.__ts how it was drawn
+TURNSTILE = """window.__n = 0; window.__ts = [];
+window.turnstile = { render(box, o) { window.__ts.push({ box: box.id, key: o.sitekey, appearance: o.appearance }); window.__o = o; setTimeout(() => o.callback('TOKEN-' + (++window.__n)), 30); return 7; },
+  reset() { setTimeout(() => window.__o.callback('TOKEN-' + (++window.__n)), 30); } };"""
+
+def skip_tour(page):
+    """The tutorial opens by itself on the first Train of a new account. A test that is about something else presses Skip as soon as it is in the way."""
+    page.add_locator_handler(page.locator('.tour'), lambda: page.click('#tour-skip'))
+
+def visitor(pw, scenario, label='', be=None, uid=ALICE, lang='en', width=390, height=844, at='', captcha='ok', auth=None, config=None, init=None, motion=None, mobile=False, tour=False):
+    """A browser nobody is signed in to, on the start page (at: another address), with the app's own security policy on; runs scenario(page, log) and
+    checks that the page raised no errors, broke no policy and asked nothing of other sites. The auth server lets uid in.
+    captcha: 'ok', 'refused' (Supabase says no to the token) or 'blocked' (Cloudflare cannot be reached). auth(path, body): an answer of the test's own,
+    (status, data), or None. log: auth [(path, token)], supa [(method, path, body)], cf and other [address], errors."""
+    if skip(): return
+    _t = time.time(); be = be or Backend()
+    still = not (MOTION if motion is None else motion) and os.environ.get('YC_MOTION') != 'full'
+    ctx = _browser(pw).new_context(viewport={'width': width, 'height': height}, is_mobile=mobile, has_touch=mobile, **({'reduced_motion': 'reduce'} if still else {}))
+    menus(ctx)
+    if lang: ctx.add_init_script("if (!sessionStorage.getItem('li')) { localStorage.setItem('yc-lang', %s); sessionStorage.setItem('li', '1'); }" % json.dumps(lang))
+    ctx.add_init_script("try { ServiceWorkerContainer.prototype.register = () => Promise.reject(new Error('no service worker in this test')); } catch (e) {}")
+    log = {'auth': [], 'supa': [], 'cf': [], 'other': [], 'errors': []}
+    needs_token = not (config and config.get('turnstileKey') == '')
+    def supa(route):
+        r = route.request; hd = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
+        if r.method == 'OPTIONS': return route.fulfill(status=204, headers=hd)
+        path = r.url.replace(SUPA, '').split('?')[0]
+        log['supa'].append((r.method, path, r.post_data or ''))
+        if not path.startswith('/auth/v1/'): return be.handle(route)
+        body = json.loads(r.post_data) if r.post_data else {}
+        token = (body.get('gotrue_meta_security') or {}).get('captcha_token')
+        log['auth'].append((path, token))
+        j = lambda o, c=200: route.fulfill(status=c, content_type='application/json', body=json.dumps(o), headers=hd)
+        own = auth(path, body) if auth else None
+        if own: return j(own[1], own[0])
+        if path.startswith(('/auth/v1/token', '/auth/v1/signup', '/auth/v1/recover')) and (captcha == 'refused' or needs_token and not str(token).startswith('TOKEN')):
+            return j({'code': 400, 'error_code': 'captcha_failed', 'msg': 'captcha verification process failed'}, 400)
+        if path == '/auth/v1/token': return j({'access_token': jwt(uid), 'token_type': 'bearer', 'expires_in': 3600, 'refresh_token': 'r', 'user': auth_user(uid)})
+        if path == '/auth/v1/signup': return j(dict(auth_user(uid), email=body.get('email')))  # no session: the confirmation email is on its way
+        if path == '/auth/v1/user': return j(auth_user(uid))
+        return j({})
+    ctx.route(LOCAL, lambda r: (log['other'].append(r.request.url), r.abort()))
+    ctx.route(SUPA + '/**', supa)
+    ctx.route('https://challenges.cloudflare.com/**', lambda r: (log['cf'].append(r.request.url), r.abort() if captcha == 'blocked' else r.fulfill(status=200, content_type='application/javascript', body=TURNSTILE)))
+    if config: with_config(ctx, config)
+    if init: ctx.add_init_script(init)
+    def watch(page):  # also a tab the scenario opens itself
+        if not tour: skip_tour(page)
+        page.on('pageerror', lambda e: log['errors'].append(str(e)) if 'Access is denied for this document' not in str(e) else None)  # the scripts above, running in about:blank
+        page.on('console', lambda m: log['errors'].append('CSP: ' + m.text) if 'Content Security Policy' in m.text else None)
+    ctx.on('page', watch)
+    page = ctx.new_page(); PAGE.update(p=page, fresh=False); _prof['sessions'] += 1
+    cover.attach(ctx, page)
+    try:
+        page.goto(BASE + at if not at.startswith('/') else BASE.replace('/index.html', at))
+        if not at: page.wait_for_selector('#hm-login', state='visible')
+        _prof['boot'] = _prof.get('boot', 0.0) + time.time() - _t
+        scenario(page, log)
+    except Exception:
+        print('PAGE ERRORS:', log['errors'][:5])
+        raise
+    finally:
+        cover.finish(); ctx.close()
+    check('no page errors, nothing asked of other sites' + (' (%s)' % label if label else ''), not log['errors'] and not log['other'], (log['errors'][:3], log['other'][:3]))
+
+def wait_js(page, expr, secs=8):
+    """Wait until this expression is true in the page; an error after secs."""
+    if not until(lambda: page.evaluate(expr), secs): raise AssertionError('timeout: ' + expr)
 
 
 # ---- helpers shared by the test files: dates, seeding the fake backend, reading what it stored, driving the page
@@ -357,12 +457,114 @@ def food_entries(be, date=TODAY):
     """The food entries stored for that date, without the deleted (None) ones."""
     return [e for e in ((doc(be, 'yc/food/' + date) or {}).get('entries') or {}).values() if e]
 
+# ---- the week and the plan, in both looks. In the new look the week is on Plan and every part of Plan has a page of its own; in the old look the week is on Train.
+LOOK2 = not (DEFAULT_MENUS or OLD_MENUS or OLD_LOOK)
+
+def on_week(page):
+    """Go to the page with the week (Plan in the new look, Train in the old one) and wait for its days."""
+    if LOOK2:
+        if not page.locator('#week').is_visible():
+            page.click('#tab-plan')
+            if not page.locator('#week').is_visible(): page.click('#tab-plan')  # a page of Plan was open
+    elif not page.locator('#week').is_visible(): page.click('#tab-train')
+    page.wait_for_selector('#wk-rows .wk-blk', timeout=8000)
+
+def on_month(page):
+    """From the week (on_week) to the month: the other half of the switch in the new look, under the week in the old one."""
+    if LOOK2: page.locator('#plan-view [role=radio]').nth(1).click()
+    page.wait_for_selector('#mo-grid .mo-blk', timeout=5000)
+
+def day_bar(page, date):
+    """The bar of a date in the week."""
+    return page.locator('#wk-rows .wk-day > .wk-blk[data-date="%s"]' % date).first  # not the picture of the day before a change, which slides off it
+
+def day_open(page, date):
+    """Open a day of the week that has a workout (nothing happens when it is open), and give back what is in it."""
+    b = day_bar(page, date)
+    if not page.locator('#wk-sheet').is_visible() or (b.get_attribute('aria-expanded') == 'false' if LOOK2 else b.get_attribute('aria-pressed') != 'true'): b.click()
+    page.wait_for_selector('#wk-sheet', state='visible', timeout=5000)
+    return page.locator('#wk-sheet')
+
+def pick_slab(page, name):
+    """Choose a workout by name in the sheet that is open."""
+    page.locator('.sheet .slab', has=page.get_by_text(name, exact=True)).first.click()
+
+def day_replace(page, date, name):
+    """Give a planned day another workout."""
+    sheet = day_open(page, date)
+    if LOOK2: sheet.locator('.wk-replace').click(); pick_slab(page, name)
+    else: sheet.locator('.wk-replace select').first.select_option(label=name)
+    page.wait_for_timeout(200)
+
+def day_add(page, date, name):
+    """Put a workout on a rest day."""
+    if LOOK2: day_bar(page, date).click(); pick_slab(page, name)
+    else: day_bar(page, date).click(); page.locator('#wk-sheet .wk-add select, #wk-sheet select').first.select_option(label=name)
+    page.wait_for_timeout(200)
+
+def day_move(page, date, to):
+    """Move a planned workout to another date, with the menu (not by dragging)."""
+    sheet = day_open(page, date)
+    if LOOK2: sheet.locator('.wk-move').click(); page.click('.sheet [data-date="%s"]' % to)
+    else: sheet.locator('.wk-mv select').first.select_option(to)
+    page.wait_for_timeout(200)
+
+def day_remove(page, date):
+    """Take a planned workout off its day (the old look asks first; the new one does it at once and offers Undo)."""
+    day_open(page, date).locator('.wk-remove').click()
+    if not LOOK2: page.click('#wk-sheet .confirm button.danger')
+
+def week_names(page):
+    """{date: the names planned on it} of the week on screen ('' on a rest day)."""
+    return page.evaluate("Object.fromEntries([...document.querySelectorAll('#wk-rows .wk-day > .wk-blk')].map((b) => [b.dataset.date, (b.getAttribute('aria-label') || '').split('Planned: ')[1] || '']))")
+
+def swap_today(page, name):
+    """On Train: choose another workout for today."""
+    page.click('#btn-swap')
+    if LOOK2: pick_slab(page, name)
+    else: page.click('.swaprow[aria-label^="Train %s"]' % name)
+
+def plan_page(page, which=None):
+    """Go to Plan, or to one of its pages in the new look: 'days', 'workouts' or 'check'. In the old look all of it is on Plan."""
+    page.click('#tab-plan')
+    if not LOOK2: page.wait_for_selector('#editor', state='visible', timeout=8000); return
+    if not page.locator('#pl-days').is_visible(): page.click('#tab-plan')
+    if which: page.click('#pl-' + which); page.wait_for_function("document.querySelector('#nav-back') && !document.querySelector('#nav-back').hidden")
+
+def per_week(page, n):
+    """On Plan: pick n workouts a week."""
+    plan_page(page, 'days')
+    chips = page.locator('.pw-days[aria-label="Workouts a week"] .pk-chip')
+    if LOOK2 and not chips.first.is_visible(): page.click('#pw-less summary')
+    chips.nth(n - 1).click()
+
+def plan_workout(page, name):
+    """Open a workout to change its exercises."""
+    plan_page(page, 'workouts')
+    if LOOK2: page.locator('#editor .slab', has=page.get_by_text(name, exact=True)).first.click()
+    else: page.locator('#editor button[aria-label="Edit day, %s"], #editor button[aria-label="Edit, %s"]' % (name, name)).first.click()
+    page.wait_for_selector('#ed-name', timeout=5000)
+
+def on_train(page, sel='#btn-start'):
+    """The app just opened, on Train, with sel on screen. session() has only just opened it there, so the first call in a scenario does not
+    load it again; when the scenario did anything before (a click, a route, another load), this is a new load."""
+    if not PAGE.get('fresh'): page.goto(BASE)
+    PAGE['fresh'] = False
+    page.wait_for_selector(sel, timeout=8000)
+
 def start_workout(page, ex='bench', button='#btn-start', settle=300, ready=None):
-    """Open the app, tap the start button (a selector) and wait for the first load field of ex (or for the selector ready) to be there."""
-    page.goto(BASE); page.wait_for_selector(button, timeout=8000); page.click(button)
+    """Tap the start button (a selector) on Train and wait for the first load field of ex (or for the selector ready) to be there."""
+    on_train(page, button); page.click(button)
     if ready: page.wait_for_selector(ready, state='attached')
     else: page.wait_for_selector('#f-%s_1-load' % ex, state='visible')
     if settle: page.wait_for_timeout(settle)
+
+def start_any(page, name):
+    """Start a workout today, also when the week has none today (which weekday the tests run on decides that): Train anyway, and choose it."""
+    if LOOK2:
+        page.wait_for_selector('#btn-start:visible, #btn-anyway:visible')
+        if page.is_visible('#btn-anyway'): page.click('#btn-anyway'); pick_slab(page, name)
+    page.click('#btn-start')
 
 def tick(page, key):
     """Tap the tick of the set with this key ('bench_1')."""
@@ -372,12 +574,89 @@ def log_set(page, key, load, reps):
     """Fill load and reps of a set and tick it."""
     page.fill('#f-%s-load' % key, str(load)); page.fill('#f-%s-reps' % key, str(reps)); tick(page, key)
 
+def next_exercise(page):
+    """While logging: go to the next exercise with the bar at the bottom (the rest bar has its own way on)."""
+    page.locator('#rest-next:visible, #focus-next:visible').first.click()
+
+def show_all(page, on=True):
+    """While logging: every exercise on one page, or one at a time again."""
+    if page.locator('#session').evaluate("(n) => n.classList.contains('focus')") != on: return
+    if LOOK2 and on and page.locator('#rest-skip').is_visible(): page.click('#rest-skip')  # the rest bar covers the bar with the list
+    if LOOK2 and on and page.locator('#focus-list').is_visible(): page.click('#focus-list'); page.locator('.sheet .acts button').last.click(); page.wait_for_selector('.sheet', state='detached')
+    else: page.click('#focus-toggle')
+
+def last_of(page, key):
+    """What the row of this set says about last time, as text; '' when it says nothing."""
+    b = page.locator('.set:has(#f-%s-load) .set-last' % key)
+    return (b.text_content() or '').strip() if b.count() else ''
+
+def prog_tab(page, name):
+    """On Progress: the part to look at, 'lifts', 'body' or 'days' (the old look has everything on one page)."""
+    if LOOK2: page.locator('#p-tabs .seg-b').nth(('lifts', 'body', 'days').index(name)).click(); page.wait_for_timeout(100)
+
+LIFT = '#p-lift' if LOOK2 else '#plist .p-detail'  # where a lift's details are once it is tapped
+
+def food_page(page, which='day'):
+    """Food, or one of its pages in the new look: 'add', 'mine' (your foods and meals), 'targets' or 'trend'. In the old look all of it is on Food; a folded part is opened."""
+    if not page.locator('#v-food').is_visible(): page.click('#tab-food')
+    page.wait_for_selector('#fd-body', state='visible', timeout=8000)
+    if not LOOK2:
+        fold = {'mine': '#fd-ownfoods', 'targets': '#fd-targets'}.get(which)
+        if fold and page.get_attribute(fold, 'open') is None: page.click(fold + ' > summary')
+        return
+    if not page.locator('#fd-go').is_visible(): page.click('#tab-food')  # a page of Food was open
+    if which != 'day': page.click('#fd-go-' + which)
+
+def find_food(page, q):
+    """Type in the search box of Food (on the page Add food in the new look)."""
+    if LOOK2 and not page.locator('#fd-name').is_visible():
+        if page.locator('#fd-meal-add').is_visible(): page.click('#fd-meal-add')
+        else: food_page(page, 'add')
+    page.fill('#fd-name', q)
+
+def day_ate(page, what='Protein'):
+    """How much 'Protein' or 'Calories' the day on Food says you ate, as text."""
+    if not LOOK2: return page.locator('#fd-meter .fd-mrow:has-text("%s") b' % what).first.inner_text()
+    r = page.locator('#fd-meter .fd-left.' + ('p' if what == 'Protein' else 'k'))
+    small = r.locator('small')
+    return small.inner_text().split(' of ')[0] if small.count() and ' of ' in small.inner_text() else r.locator('b').inner_text()
+
 def menus(ctx):
     """Give a browser context the menus and the look this run is about (YC_MENU, YC_LOOK). session() does it; a test that makes its own context calls it."""
     if DEFAULT_MENUS: return ctx
     for key, old in (('yc-menu', OLD_MENUS), ('yc-look', OLD_LOOK)):  # only when nothing is chosen yet, so a choice made in the test stays
         ctx.add_init_script("try { if (localStorage.getItem('%s') === null) localStorage.setItem('%s', '\"%s\"'); } catch (e) {}" % (key, key, 'old' if old else 'new'))
     return ctx
+
+XL = '#xl-one' if LOOK2 else '#xl-list'  # where an exercise from the list opens: a page of its own in the new look
+XL_DETAIL = '#xl-one' if LOOK2 else '.xl-detail'
+
+def wz_next(page, suggested=(1, 0, 1)):
+    """The setup question on screen, answered with what the app suggests: its Next button in the old look; in the new look, which has none, a tap on
+    the answer that is marked already, or else on the suggested one (3 days, gym, about a year)."""
+    page.wait_for_selector('#wiz .wz-opt', state='visible')
+    if not LOOK2: return page.click('#wz-go')
+    mark = page.locator('#wiz .wz-opt[aria-checked=true]')
+    (mark if mark.count() else page.locator('#wiz .wz-opt').nth(suggested[page.locator('#wiz .wz-dots span.on').count() - 1])).click()
+
+def came_from(page, name):
+    """The import step of the setup: say which app the history comes from."""
+    page.locator('#wiz').get_by_role('button' if LOOK2 else 'radio', name=name, exact=True).click()
+
+# init=LATE: what the app writes is answered window.__late milliseconds later (0 until a test sets it), for a tap that comes before the answer
+LATE = """(() => { const f = window.fetch; window.fetch = async (...a) => { const r = await f(...a);
+  const m = String((a[1] || {}).method || (a[0] || {}).method || 'GET'); if (m !== 'GET' && window.__late) await new Promise((ok) => setTimeout(ok, window.__late)); return r; }; })();"""
+
+def close_exercise(page, name):
+    """In the list of exercises: close the one that is open."""
+    if LOOK2: page.click('#nav-back'); page.wait_for_selector('#xl-list', state='visible')
+    else: page.locator('#xl-list .xl-row:visible').filter(has=page.locator('.xl-name:text-is("%s")' % name)).click()
+
+def bar_weight(page, to=None):
+    """Settings, Logging: the weight of the bar that is chosen, or choose another."""
+    if to and LOOK2: page.locator('#set-plates .set-bar [role=radio]', has_text=re.compile('^%s ' % to)).click()
+    elif to: page.select_option('#set-bar', to)
+    return page.locator('#set-plates .set-bar [aria-checked=true]').inner_text().split()[0] if LOOK2 else page.locator('#set-bar').input_value()
 
 def open_tab(page, tab):
     """Go to a tab; feedback and exercises sit behind Settings."""

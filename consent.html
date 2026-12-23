@@ -1,30 +1,11 @@
-<!doctype html><html lang="en" data-nopick><head><meta charset="utf-8"><!--sec--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+RGopL4UZRT91ZOxbYmOdIjhk9iVfX3dLnmvDiUCJ/M=' 'sha256-wIOtMU0BZJosjHnYbzYWBft2EK9cnS4dh4hqfq6HXZ8=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'self' https://qazvzhhoalkyyasakphs.supabase.co wss://qazvzhhoalkyyasakphs.supabase.co https://challenges.cloudflare.com; base-uri 'none'; object-src 'none'; form-action 'self'"><style id="fb">html{display:none}</style><script>if(self===top){document.getElementById("fb").remove()}else{top.location=self.location}</script><!--/sec--><script src="i18n.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en" data-nopick><head><meta charset="utf-8"><!--sec--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-vmARoLkONnmIH+bgcSNCWDqlVPbAecUPjxpy4ADHKrI=' 'sha256-wIOtMU0BZJosjHnYbzYWBft2EK9cnS4dh4hqfq6HXZ8=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'self' https://qazvzhhoalkyyasakphs.supabase.co wss://qazvzhhoalkyyasakphs.supabase.co https://challenges.cloudflare.com; base-uri 'none'; object-src 'none'; form-action 'self'"><style id="fb">html{display:none}</style><script>if(self===top){document.getElementById("fb").remove()}else{top.location=self.location}</script><!--/sec--><script src="i18n.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Yes Coach! connect an AI</title>
 <link rel="icon" type="image/png" href="icon-192.png">
-<style>
-:root { --bg: #fff; --ink: #26358f; --soft: #56619f; --line: #c4c9e6; --card: #f4f5fc; --bad: #b3261e; color-scheme: light; }
-@media (prefers-color-scheme: dark) { :root { --bg: #10142b; --ink: #e3e6fa; --soft: #a1a8d4; --line: #333b6b; --card: #181d3d; --bad: #ff8a80; color-scheme: dark; } }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 "Helvetica Neue", Arial, sans-serif; }
-main { max-width: 34rem; margin: 0 auto; padding: 2rem max(16px, env(safe-area-inset-right, 0px)) 3rem max(16px, env(safe-area-inset-left, 0px)); }
-h1, h2 { font-family: "Arial Narrow", "Roboto Condensed", sans-serif; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.15; }
-h1 { font-size: 1.6rem; } h2 { font-size: 1rem; margin: 1.6rem 0 0.4rem; }
-p, li { color: var(--soft); } a { color: var(--ink); }
-.who { background: var(--card); border: 1px solid var(--line); padding: 0.8rem 1rem; margin: 1rem 0; color: var(--ink); }
-.who b { display: block; font-size: 1.15rem; overflow-wrap: anywhere; }
-ul { padding-left: 1.2rem; margin: 0.3rem 0; }
-label { display: block; margin: 0.8rem 0 0.2rem; color: var(--soft); font-size: 0.9rem; }
-input { box-sizing: border-box; width: 100%; font: inherit; padding: 0.6rem; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
-.row { display: flex; gap: 0.7rem; flex-wrap: wrap; margin-top: 1.4rem; }
-button { font: inherit; font-family: "Arial Narrow", "Roboto Condensed", sans-serif; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.7rem 1.3rem; border: 2px solid var(--ink); background: var(--ink); color: var(--bg); cursor: pointer; }
-button.ghost { background: transparent; color: var(--ink); }
-button:hover { filter: brightness(1.15); } button:active { transform: translateY(1px); } button:disabled { opacity: 0.5; cursor: default; }
-.err { color: var(--bad); min-height: 1.4em; }
-.warn { color: var(--bad); font-weight: 700; }
-[hidden] { display: none !important; }
-</style></head><body><main>
-<p><a href="./">‹ Yes Coach!</a></p>
-<h1>Connect an AI</h1>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="pages.css"></head><body><main>
+<a class="logo" href="./" aria-label="Yes Coach!"><svg viewBox="0 0 52 40" aria-hidden="true"><g transform="translate(8 0) skewX(-14)"><rect x="0" y="12" width="7" height="16" class="b"/><rect x="9" y="2" width="9" height="36" class="b"/><rect x="20" y="12" width="7" height="16" fill="#ff8a65"/><rect x="29" y="2" width="9" height="36" class="b"/></g></svg></a>
+<h1 id="h">Connect an AI</h1>
 
 <p id="msg">One moment.</p>
 
@@ -34,27 +15,35 @@ button:hover { filter: brightness(1.15); } button:active { transform: translateY
   <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
   <div id="cap" translate="no"></div>
   <p class="err" id="login-err" role="alert"></p>
-  <div class="row"><button type="submit" id="login-go">Sign in</button></div>
+  <div class="row"><button class="go" type="submit" id="login-go"><span>Sign in</span></button></div>
 </form>
 
 <section id="ask" hidden>
   <div class="who"><span>An app wants to connect to your Yes Coach! account:</span><b id="client">An app</b><small id="client-uri"></small></div>
   <p id="dest"></p>
-  <p>Signed in as <b id="me"></b>.</p>
-  <h2>If you allow it, it can</h2>
+  <ul class="may">
+    <li>Read your plan, log, notes, food and About you</li>
+    <li>Change your plan, and add or remove sets and food</li>
+    <li class="no">Never your password, and it cannot delete your plan or account</li>
+  </ul>
+  <details><summary>Everything it can do</summary>
   <ul>
     <li>read your plan, exercises, logged sessions, progress and notes, your food log, your own foods and saved meals, and your About you details (age, weight and so on)</li>
     <li>replace the exercises in a training day, change your weekly schedule, add exercises, answer your notes, log meals and remove food entries, and remember your foods, portion sizes and saved meals</li>
     <li>add sets to your log and remove sets from it</li>
   </ul>
-  <h2>It can not</h2>
+  </details>
+  <details><summary>What it can not do</summary>
   <ul>
     <li>edit a logged set, or delete a whole session</li>
     <li>delete your plan, exercises or account: it has no tool for that, and the database blocks deleting rows for connected apps</li>
   </ul>
-  <p>What it reads goes to that AI and is handled under its own privacy terms. Only allow this if you just started it yourself from your AI app. You can disconnect it any time in More, Connected AI apps.</p>
+  </details>
+  <p>What it reads goes to that AI and is handled under its own privacy terms. Only allow this if you just started it yourself from your AI app.</p>
+  <p>Stop it any time under More, Connected AI apps.</p>
+  <p>Signed in as <b id="me" translate="no"></b></p>
   <p class="err" id="ask-err" role="alert"></p>
-  <div class="row"><button type="button" id="ok">Allow</button><button type="button" class="ghost" id="no">Deny</button></div>
+  <div class="row"><button class="go" type="button" id="ok"><span>Allow</span></button><button type="button" id="no"><span>No</span></button></div>
 </section>
 
 <script src="config.js"></script>
@@ -84,9 +73,12 @@ button:hover { filter: brightness(1.15); } button:active { transform: translateY
       // ChatGPT only by its own callback paths: the older fixed one, and /connector/oauth/<id> that the developer platform and directory use
       const gpt = host === 'chatgpt.com' && (path === '/connector_platform_oauth_redirect' || /^\/connector\/oauth\/[^/]+$/.test(path));
       const known = gpt || ['claude.ai', 'claude.com', 'localhost', '127.0.0.1'].some((k) => host === k || host.endsWith('.' + k));
-      $('#dest').textContent = 'After you allow it, you go to ' + host + '.' + (known ? '' : ' That is not Claude or ChatGPT. Only continue if you trust this app.');
+      $('#dest').textContent = 'After you allow it, you go to ' + host + '.';
+      if (!known) { const w = document.createElement('span'); w.textContent = 'That is not Claude or ChatGPT. Only continue if you trust this app.'; $('#dest').append(' ', w); }
       $('#dest').className = known ? '' : 'warn';
-      if (!known) $('#ok').textContent = 'Allow anyway';
+      if (!known) $('#ok span').textContent = 'Allow anyway';
+      // the title names the AI by where you go back to, never by what the app calls itself
+      $('#h').textContent = gpt ? 'Let ChatGPT into your log?' : known && /(^|\.)claude\.(ai|com)$/.test(host) ? 'Let Claude into your log?' : 'Let this app into your log?';
     }
     const s = (await sb.auth.getSession()).data.session;
     $('#me').textContent = (s && s.user && s.user.email) || '';

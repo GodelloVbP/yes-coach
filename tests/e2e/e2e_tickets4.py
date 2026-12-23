@@ -1,7 +1,6 @@
 """Tickets of 6 and 7 Dec: on a touch screen the bars at the bottom stay under the keyboard (any text field, Feedback too); an added
 exercise goes right after the one you are on; a set changed after its tick shows no "updated" label that the next tick box covers;
 the exercise list sticks under the session header; Why and Step stay once every set is ticked."""
-import re
 from harness import *
 
 COARSE = "(() => { const mm = window.matchMedia.bind(window); window.matchMedia = (q) => /pointer:\\s*coarse/.test(q) ? mm('(min-width: 0px)') : mm(q); })()"

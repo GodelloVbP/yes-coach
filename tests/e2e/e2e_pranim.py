@@ -1,6 +1,9 @@
 """New personal records hit hard: the PR tag slams in when you tick the set, the finish screen slides the records in. Nothing moves with reduced motion."""
 import re
+import harness
 from harness import *
+
+harness.MOTION = True  # this file is about what moves
 
 BACK = days_ago(5)
 def seed(be):
@@ -13,7 +16,7 @@ def seed(be):
 def open_day(page, reduced=False):
     if reduced: page.emulate_media(reduced_motion='reduce')
     start_workout(page, button='text=Start Push day', settle=0)
-    if page.is_visible('#focus-toggle'): page.click('#focus-toggle')  # all exercises, so every field is on the page
+    show_all(page)  # all exercises, so every field is on the page
     page.wait_for_timeout(300)
 
 def anim(page, sel): return page.evaluate("(s) => getComputedStyle(document.querySelector(s)).animationName", sel)

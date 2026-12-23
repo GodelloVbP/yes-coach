@@ -129,10 +129,10 @@ const profileOut = (root: Json): Json => {
   return n ? { ...p, days_per_week: n } : p;
 };
 // The day the app offers next, by the app's own rules (rollingPlan and nextTemplate in src/yes-coach.html).
-// rotation: the day trained longest ago (never trained first, in list order). fixed: the next weekday that has a day (today's, unless it is done).
+// first of all: a workout the person put on today or moved to today. rotation: else the line of schedhist.js: the day trained longest ago (never trained first, in list order), or what follows a replaced day. fixed: the next weekday that has a day (today's, unless it is done).
 // no schedule: the day after the last one trained in the list, else the day set for today's weekday, else the first.
 // logged: the sessions with a day, oldest first; done: whether a session has a done set.
-const nextDay = (root: Json, days: Record<string, Json>, logged: { date: string; template: string; done: boolean }[], today: string): Json | null => {
+const nextDay = (root: Json, days: Record<string, Json>, logged: { date: string; template: string; done: boolean }[], today: string, weeks: Record<string, Json> = {}): Json | null => {
   const ids = byOrder(days);
   if (!ids.length) return null;
   const last: Record<string, string> = {};
@@ -140,19 +140,36 @@ const nextDay = (root: Json, days: Record<string, Json>, logged: { date: string;
   const pick = (id: string, why: string) => ({ id, name: days[id].name, why });
   const sc = root && root.schedule && root.schedule.enabled ? root.schedule : null;
   const dow = WEEKDAYS[(new Date(today + 'T00:00:00Z').getUTCDay() + 6) % 7];
+  const doneToday = logged.some((s) => s.done && s.date === today);
+  // the workout someone put on a date themselves (Replace, Another workout), or moved to it; the week of a moved one can be another week
+  const putOn = (date: string): string | undefined => {
+    const wk = weeks[SCHEDHIST.mondayOf(date)] || {}, mv = wk.moves || {};
+    const here = ((wk.adds || {})[date] || []).find((id: string) => days[id] && !mv['add:' + id + ':' + date]);
+    if (here) return here;
+    for (const w of Object.values(weeks)) for (const [k, v] of Object.entries((w && w.moves) || {})) {
+      const id = v === date && !k.startsWith('repl:') ? k.replace(/^add:(.+):[^:]+$/, '$1').replace(/@[^@]+$/, '') : '';
+      if (id && days[id]) return id;
+    }
+  };
+  const own = sc && !doneToday ? putOn(today) : undefined;
+  if (own) return pick(own, 'Chosen for today.');
   if (sc && sc.mode === 'rotation') {
     const rot = (sc.rotation || []).filter((id: string) => days[id] && !days[id].adhoc);
     if ((sc.days || []).length && rot.length) {
-      let q = rot.map((_: string, i: number) => i);
-      logged.forEach((s) => { if (!s.done) return; const k = q.findIndex((i: number) => rot[i] === s.template); if (k >= 0) q = [...q.slice(0, k), ...q.slice(k + 1), q[k]]; });
-      const id = rot[q[0]];
+      const how = root.settings && root.settings.on_replace === 'swap' ? 'swap' : 'on';
+      const done = logged.filter((s) => s.done);
+      const id = SCHEDHIST.rollingAfter(rot, done.map((s) => ({ date: s.date, tpl: s.template })), weeks, how).next();
+      const prev = done[done.length - 1];
+      if (prev && days[prev.template] && SCHEDHIST.replacedOn(weeks, prev.date, prev.template)) return pick(id, 'Rotation: next in the order after ' + days[prev.template].name + '.');
       return pick(id, last[id] ? 'Rotation: trained longest ago (' + last[id] + ').' : 'Rotation: not trained yet.');
     }
   } else if (sc && sc.mode === 'fixed') {
-    const doneToday = logged.some((s) => s.done && s.date === today);
     for (let off = doneToday ? 1 : 0; off < 8; off += 1) {
       const wd = WEEKDAYS[(WEEKDAYS.indexOf(dow) + off) % 7], id = sc.week && sc.week[wd];
-      if (id && days[id] && !days[id].adhoc) return pick(id, off === 0 ? 'Planned for today (' + wd + ').' : 'Next in the week: ' + wd + '.');
+      const date = SCHEDHIST.addDays(today, off), moved = ((weeks[SCHEDHIST.mondayOf(date)] || {}).moves || {})[id + '@' + wd];
+      const put = off ? putOn(date) : undefined;
+      if (put) return pick(put, 'Put on ' + wd + ' by the person.');
+      if (id && days[id] && !days[id].adhoc && !moved) return pick(id, off === 0 ? 'Planned for today (' + wd + ').' : 'Next in the week: ' + wd + '.');
     }
   }
   const lastTpl = [...logged].reverse().find((s) => s.template && ids.includes(s.template));
@@ -366,7 +383,7 @@ const PLANCHECK: any = (() => { const module: any = { exports: {} };
     var lookup = function (id) { return describe(ctx.lookup ? ctx.lookup(id) : null); };
 
     days.forEach(function (d) {
-      var perMuscle = {}, mainSets = {}, compoundSets = {}, total = 0, firstCompound = {}, sawCompound = false, orderFlag = null;
+      var perMuscle = {}, mainSets = {}, compoundSets = {}, firstCompound = {}, sawCompound = false, orderFlag = null;
       var fd = d.perWeek != null && isFinite(Number(d.perWeek)) ? Number(d.perWeek) : f;
       var sec = 5 * 60; // getting started
       var items = d.items;
@@ -409,7 +426,6 @@ const PLANCHECK: any = (() => { const module: any = { exports: {} };
           if (x.muscles[m] >= 1) mainSets[m] = (mainSets[m] || 0) + sets;
           if (x.role === 'compound' && x.muscles[m] >= 1) compoundSets[m] = (compoundSets[m] || 0) + sets;
         });
-        total += sets;
       }
       if (orderFlag && orderFlag.after) add('warn', 'order', [d.name, orderFlag.name]);
       Object.keys(perMuscle).forEach(function (m) {
@@ -1333,7 +1349,10 @@ const looser = (db, q, limit, type = '') => {
   }
   return null;
 };
-// rough small, medium and large portions by kind of food, in grams (the same table the app falls back on)
+// rough small, medium and large portions by kind of food, in grams (the app offers them too)
+// Checked against Portie-online: meat portion 100 g, fish 125 g, meat substitute 90 g, a serving spoon of vegetables 55 g, of potatoes 70 g, of rice or beans 60 g,
+// a bowl of yoghurt 150 g, a soup bowl 250 g, a handful of nuts 25 g, a biscuit or cake 20 g. Spoon-based sizes are 2, 3 and 4 spoons (vegetables, potatoes) or
+// 3, 4 and 5 (rice, pasta, beans). Meals have no RIVM portion: an estimate.
 const SIZES = {
   Meals: [200, 350, 500], Restaurant: [200, 350, 500], 'Fast food': [150, 250, 400], Soups: [200, 250, 350],
   Meat: [75, 100, 150], Fish: [75, 125, 175], 'Plant-based': [60, 90, 150], 'Cold cuts': [15, 30, 60],
@@ -1342,10 +1361,10 @@ const SIZES = {
   Dairy: [100, 150, 250], Cheese: [20, 40, 60], Eggs: [50, 100, 150], 'Nuts and seeds': [15, 25, 50],
   Snacks: [25, 40, 100], Sweets: [15, 30, 60], 'Fats and oils': [5, 10, 20], Spreads: [10, 20, 40], Sauces: [15, 25, 50], Supplements: [15, 30, 60],
 };
-// which of RIVM's household measures is the everyday one: a normal slice or piece first, spoons and sips last (the app's ranking)
+// which of RIVM's household measures is the everyday one: a normal slice or piece first, spoons and sips last
 const measureScore = (m, type, g) => {
   const t = m.toLowerCase();
-  if (/afval/.test(t) || (/^stuks/.test(t) && g < 20 && ['Vegetables', 'Potatoes'].includes(type))) return 2;
+  if (/afval/.test(t) || (/^stuks/.test(t) && g < 20 && ['Vegetables', 'Potatoes'].includes(type))) return 2; // one green bean is not a portion
   if (/^(hoeveelheid|voor 1 toastje|voor 1 beschuit|scheutje|snufje|mespunt)/.test(t)) return 0;
   if (/^slok/.test(t)) return 1;
   if (/^(theelepel|dessert\/paplepel|dessertlepel)/.test(t)) return 2;
@@ -1547,7 +1566,7 @@ const stateOf = (it) => {
     return { foods: foods, missing: missing, words: words, plant: plant, amount: am, text: text, fixed: (foods.length && !missing.length && fixed) || null };
   };
 
-  var api = { fold: fold, singular: singular, wordsOf: wordsOf, isDrink: isDrink, searchOne: searchOne, searchFoods: searchFoods, aliasFor: aliasFor, mainWord: mainWord, plantPhrase: plantPhrase, sayPhrase: sayPhrase, plantFoods: plantFoods, plantFirst: plantFirst, looser: looser, search: search, parseAmount: parseAmount, amountIn: amountIn, localize: localize, spellOptions: spellOptions, editDistance: editDistance, amountFor: amountFor, englishPart: englishPart, portionsOf: portionsOf, stateOf: stateOf, measureScore: measureScore, SIZES: SIZES, STOP: STOP, ALIASES: ALIASES, LADDERS: LADDERS };
+  var api = { fold: fold, singular: singular, wordsOf: wordsOf, isDrink: isDrink, searchOne: searchOne, searchFoods: searchFoods, aliasFor: aliasFor, mainWord: mainWord, stop: STOP, sizes: SIZES, measureScore: measureScore, plantPhrase: plantPhrase, sayPhrase: sayPhrase, plantFoods: plantFoods, plantFirst: plantFirst, looser: looser, search: search, parseAmount: parseAmount, amountIn: amountIn, localize: localize, spellOptions: spellOptions, editDistance: editDistance, amountFor: amountFor, englishPart: englishPart, portionsOf: portionsOf, stateOf: stateOf, measureScore: measureScore, SIZES: SIZES, STOP: STOP, ALIASES: ALIASES, LADDERS: LADDERS };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.YC_FOODSEARCH = api;
 })(typeof window !== 'undefined' ? window : this);
@@ -1847,7 +1866,52 @@ const SCHEDHIST: any = (() => { const module: any = { exports: {} };
     return { ok: true, n: n, from: list[0], to: addDays(cur, -1), planned: tot.planned, completed: tot.completed, partial: tot.partial, missed: tot.missed, skipped: tot.skipped };
   }
 
-  root.YC_SCHEDHIST = { WD: WD, addDays: addDays, mondayOf: mondayOf, effective: effective, same: same, dates: dates, entryAt: entryAt, reconcile: reconcile, restoreEntries: restoreEntries, isPartial: isPartial, coverageStart: coverageStart, weekPlan: weekPlan, weekMoves: weekMoves, weekSlots: weekSlots, consistency: consistency };
+  // ---- a rolling order: which workout comes next (the app's week and the connector's next_day both ask here).
+  // rot: the order, as ids (one may be in it more than once). The line holds the places of the order, the next one first. A place that is
+  // trained goes to the back, so whatever waited longest is next. Putting another workout on a day uses up the place of that day, and then
+  //   how 'on' (the default): the order goes on from the workout that was chosen;
+  //   how 'swap': the two trade places, once. Every other day stays as it was.
+  // A chosen workout that is not in the order just takes the place of the one it replaces.
+  function rolling(rot, how) {
+    var q = rot.map(function (_, i) { return i; }), lent = {}; // lent: a place that has the workout of another place this round
+    var own = function (i) { return lent[i] == null ? i : lent[i]; }; // the place whose workout is trained here
+    var on = function (i) { return rot[own(i)]; };
+    var find = function (tpl, not) { for (var k = 0; k < q.length; k += 1) if (k !== not && on(q[k]) === tpl) return k; return -1; };
+    var use = function (k) { var i = q[k], o = own(i); q = q.slice(0, k).concat(q.slice(k + 1), [i]); delete lent[i]; return o; };
+    return { // take and replace return the place in the order of the workout that is trained, -1 for one that is not in it
+      take: function (tpl) { var k = find(tpl); return k < 0 ? -1 : use(k); },
+      replace: function (old, tpl) {
+        var r = Math.max(0, find(old));
+        if (old === tpl) return use(r);
+        var c = find(tpl, how === 'swap' ? r : -1);
+        if (c < 0) { use(r); return -1; }
+        if (how === 'swap') { var o = own(q[c]); lent[q[c]] = own(q[r]); use(r); return o; }
+        lent = {};
+        var i = q[c];
+        q = q.slice(c + 1).concat(q.slice(0, c + 1));
+        return i;
+      },
+      // the next workout, passing over the ones in avoid (an object by id) while there is another
+      next: function (avoid) { for (var k = 0; k < q.length; k += 1) if (!avoid || !avoid[on(q[k])]) return on(q[k]); return on(q[0]); },
+    };
+  }
+  // The workout that tpl took the place of on a date, or null: the marker 'repl:<workout>@<date it was planned on>' in the week's moves,
+  // beside the added workout itself: the first of the day in adds, for a workout trained on top of it comes after it. A workout that was
+  // moved on or removed after that replaces nothing.
+  function replacedOn(weeks, date, tpl) {
+    var wk = (weeks || {})[mondayOf(date)] || {}, mv = wk.moves || {}, old = null;
+    if (((wk.adds || {})[date] || [])[0] !== tpl || mv['add:' + tpl + ':' + date]) return null;
+    Object.keys(mv).sort().forEach(function (k) { var m = /^repl:(.+)@\d{4}-\d\d-\d\d$/.exec(k); if (m && mv[k] === date && !old) old = m[1]; });
+    return old;
+  }
+  // the line after everything that was trained. done: [{ date, tpl }], oldest first
+  function rollingAfter(rot, done, weeks, how) {
+    var L = rolling(rot, how);
+    done.forEach(function (s) { var old = replacedOn(weeks, s.date, s.tpl); if (old) L.replace(old, s.tpl); else L.take(s.tpl); });
+    return L;
+  }
+
+  root.YC_SCHEDHIST = { rolling: rolling, replacedOn: replacedOn, rollingAfter: rollingAfter, WD: WD, addDays: addDays, mondayOf: mondayOf, effective: effective, same: same, dates: dates, entryAt: entryAt, reconcile: reconcile, restoreEntries: restoreEntries, isPartial: isPartial, coverageStart: coverageStart, weekPlan: weekPlan, weekMoves: weekMoves, weekSlots: weekSlots, consistency: consistency };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.YC_SCHEDHIST;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));
 return module.exports; })();
@@ -1954,7 +2018,7 @@ const foodDayOut = (date: string, doc: Json, root: Json) => {
   return {
     date, entries: entries.map(([id, e]) => entryOut(id, e, cal)), totals: macros(totalsOf(entries), cal),
     ...(cal && noKcal ? { calories_note: noKcal + (noKcal === 1 ? ' entry has' : ' entries have') + ' no calories (kcal is null), so the calorie total is a minimum.' } : {}),
-    targets: { ...(cal && tg.kcal ? { kcal: tg.kcal } : {}), ...(tg.protein ? { protein_g: tg.protein } : {}) },
+    targets: { ...(cal && tg.kcal ? { kcal: tg.kcal } : {}), ...(tg.protein ? { protein_g: tg.protein } : {}), ...(tg.carbs ? { carbs_g: tg.carbs } : {}), ...(tg.fat ? { fat_g: tg.fat } : {}) },
     ...(cal ? {} : { note: 'Calories are hidden for this person: leave them out of your answer.' }),
   };
 };
@@ -2273,7 +2337,7 @@ const TOOLS: Tool[] = [
     name: 'get_overview', title: 'Get overview', annotations: RO, inputSchema: obj({}),
     description: 'The person\'s profile, body_weight (the latest logged weight and its date, the change over about 4 weeks since the date given, and up to 12 entries of the last 12 weeks, newest first), weekly schedule, training days (with last_trained), next_day (the day the app offers next, and why), the last 5 sessions and how many notes wait for an answer.',
     run: async (db) => {
-      const [root, ex, days, rows, notes, body] = await Promise.all([db.get('yc'), loadExercises(db), loadDays(db), db.list('yc/sessions/', { desc: true, limit: OVERVIEW_SESSIONS }), db.list('yc/notes/', { desc: true, limit: 100 }), db.list('yc/body/', { desc: true, limit: BODY_READ })]);
+      const [root, ex, days, rows, weeks, notes, body] = await Promise.all([db.get('yc'), loadExercises(db), loadDays(db), db.list('yc/sessions/', { desc: true, limit: OVERVIEW_SESSIONS }), db.list('yc/weeks/', { desc: true, limit: 12 }), db.list('yc/notes/', { desc: true, limit: 100 }), db.list('yc/body/', { desc: true, limit: BODY_READ })]);
       const week = inWeek(root);
       const recent = rows.slice(0, 5);
       // oldest first, with the day each session belongs to: for last_trained and for the day the app offers next
@@ -2281,7 +2345,7 @@ const TOOLS: Tool[] = [
       const trained: Record<string, string> = {};
       logged.forEach((s) => { if (s.done && s.template) trained[s.template] = s.date; });
       return {
-        profile: profileOut(root), body_weight: bodyOut(body), schedule: readSchedule(root, days), next_day: nextDay(root, days, logged, todayOf(root)),
+        profile: profileOut(root), body_weight: bodyOut(body), schedule: readSchedule(root, days), next_day: nextDay(root, days, logged, todayOf(root), Object.fromEntries(weeks.map((r) => [idOf(r.path), r.data]))),
         training_days: byOrder(days).map((id) => ({ id, name: days[id].name, kind: days[id].kind || 'Other', exercises: (days[id].items || []).length, in_week: week.has(id), last_trained: trained[id] || null })),
         recent_sessions: recent.map((r) => { const s = sessionOut(r.path, r.data, ex, days, true); return { date: s.date, label: s.label, day: s.day, exercises: s.exercises.length, sets: s.exercises.reduce((n: number, e: Json) => n + e.sets.length, 0) }; }),
         notes_waiting: notes.filter((n) => (n.data.status || 'new') === 'new' && !n.data.reply).length,
@@ -2711,7 +2775,7 @@ const TOOLS: Tool[] = [
       if (!ids.length && !exId) fail('Give set_ids, or an exercise_id to remove all its sets from the session.');
       if (ids.length && exId) fail('Give set_ids or exercise_id, not both.');
       const path = 'yc/sessions/' + sid;
-      const [doc, ex, days] = await Promise.all([db.get(path), loadExercises(db), loadDays(db)]);
+      const [doc, ex] = await Promise.all([db.get(path), loadExercises(db)]);
       if (!doc) fail('No session ' + sid + '. Call get_sessions for the session_id.');
       const live = (k: string): Json | null => { const st = (doc.sets || {})[k]; return st && st.ex && !st.removed ? st : null; };
       let keys: string[];

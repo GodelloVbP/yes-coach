@@ -26,7 +26,7 @@ with browse() as pw:
         page.fill('#f-bench_2-reps', '9')
         before = page.evaluate(STATE)
         check('set up: how-to open, plates open, note and reps typed', before['how'] and before['plates'] and before['note'] == 'felt heavy' and before['reps2'] == '9', before)
-        mark = page.evaluate("() => { const e = document.querySelector('.ex:not(.off)'); e.dataset.mark = 'same'; return e.dataset.mark; }")
+        page.evaluate("() => { document.querySelector('.ex:not(.off)').dataset.mark = 'same'; }")
         # + Set
         page.locator('.ex:visible .ex-actions .skew', has_text='+ Set').click(); page.wait_for_timeout(600)
         a = page.evaluate(STATE)

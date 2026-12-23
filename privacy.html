@@ -1,21 +1,26 @@
-<!doctype html><html lang="en" data-nopick data-blocks><head><meta charset="utf-8"><!--sec--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4O6tJfA85UW6PWbWHlLy93Tgmtp3bzyTsws3OK9jvXU=' 'sha256-wIOtMU0BZJosjHnYbzYWBft2EK9cnS4dh4hqfq6HXZ8='; frame-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'"><style id="fb">html{display:none}</style><script>if(self===top){document.getElementById("fb").remove()}else{top.location=self.location}</script><!--/sec--><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en" data-nopick data-blocks><head><meta charset="utf-8"><!--sec--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4O6tJfA85UW6PWbWHlLy93Tgmtp3bzyTsws3OK9jvXU=' 'sha256-wIOtMU0BZJosjHnYbzYWBft2EK9cnS4dh4hqfq6HXZ8='; frame-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'"><style id="fb">html{display:none}</style><script>if(self===top){document.getElementById("fb").remove()}else{top.location=self.location}</script><!--/sec--><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yes Coach! privacy</title>
 <link rel="icon" type="image/png" href="icon-192.png">
 <script src="i18n.js"></script>
-<style>
-:root { --bg: #fff; --ink: #26358f; --soft: #56619f; --line: #c4c9e6; color-scheme: light; }
-@media (prefers-color-scheme: dark) { :root { --bg: #10142b; --ink: #e3e6fa; --soft: #a1a8d4; --line: #333b6b; color-scheme: dark; } }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 "Helvetica Neue", Arial, sans-serif; }
-main { max-width: 40rem; margin: 0 auto; padding: 2rem max(16px, env(safe-area-inset-right, 0px)) 3rem max(16px, env(safe-area-inset-left, 0px)); }
-h1, h2 { font-family: "Arial Narrow", "Roboto Condensed", sans-serif; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.15; }
-h2 { font-size: 1.1rem; margin-top: 2rem; }
-p, li { color: var(--soft); } a { color: var(--ink); }
-#langs a { display: inline-block; padding: 0.6rem 0; margin-right: 0.9rem; } #langs a[aria-current] { font-weight: 700; text-decoration: none; }
-</style></head><body><main><p><a href="./">‹ Yes Coach!</a></p>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="pages.css"></head><body><main><a class="logo" href="./" aria-label="Yes Coach!"><svg viewBox="0 0 52 40" aria-hidden="true"><g transform="translate(8 0) skewX(-14)"><rect x="0" y="12" width="7" height="16" class="b"/><rect x="9" y="2" width="9" height="36" class="b"/><rect x="20" y="12" width="7" height="16" fill="#ff8a65"/><rect x="29" y="2" width="9" height="36" class="b"/></g></svg></a>
 <p id="langs" translate="no" hidden></p>
-<h1 data-t>Privacy</h1>
+<h1 data-t>No ads. No tracking.</h1>
 <p data-t>Yes Coach! is a free workout tracker with no ads and no tracking. This page says what it stores and why.</p>
+
 <h2 data-t>What is stored</h2>
+<p data-t>Your email, a scrambled password, and what you log: workouts, plan, food, weight and notes.</p>
+
+<h2 data-t>Who can see it</h2>
+<p data-t>Only you, and what you connect yourself: an AI, Strava or a calendar. Feedback you send goes to the person who runs the app.</p>
+
+<h2 data-t>Deleting your data</h2>
+<p data-t>More, Delete my account removes your account and all your data for good, including the tickets you sent. You can download a full backup first.</p>
+<h2 data-t>Contact</h2>
+<p data-t>Questions or requests: <span id="contact"></span>.</p>
+<h2 data-t>In full</h2>
+<details>
+<summary><h2 data-t>Everything that is stored</h2></summary>
 <ul><li data-t>Your email address and a password (kept in scrambled form, never as plain text), to sign you in.</li>
 <li data-t>What you enter: your training log, plan, schedule and its earlier versions, notes, food log, body weight log, your own foods and saved meals, and the details you give in About you (such as age, weight and notes about your body).</li>
 <li data-t>Your device's time zone (such as Europe/Amsterdam), so a connected AI logs food on your own day.</li>
@@ -23,7 +28,9 @@ p, li { color: var(--soft); } a { color: var(--ink); }
 <li data-t>If you switch on the rest alert: the notification address your browser's push service gave this device, its keys, and for as long as a rest runs, the time the alert is due.</li>
 <li data-t>If you add your plan to a calendar: a long random link address and the text of your planned workouts for the next 8 weeks, which the calendar app you chose reads through that link. Anyone who has the link can see your planned workouts. Train, Add to calendar, More makes a new link or stops sharing.</li>
 <li data-t>What you send through the Feedback tab: your message, your first name, my replies, and with each ticket the email you sign in with, the app version, your browser and device type, your screen size and your language. Never your training data.</li></ul>
-<h2 data-t>Where and who can see it</h2>
+</details>
+<details>
+<summary><h2 data-t>Where it is and who can see it</h2></summary>
 <p data-t>Your data is stored with Supabase, the database service that runs Yes Coach!. Each account can only read its own data; this is enforced by the database itself. The person who runs Yes Coach! can read the tickets you send, including the first name and sign-in email saved with them so I know who I am talking to, and nothing else you enter. Your data is not sold, shared or used for advertising, and there are no analytics or third-party trackers.</p>
 <p data-t>So the app can open with no signal, a copy of your plan, log and settings is kept in this browser on your device. It is removed when you sign out or delete your account.</p>
 <p data-t>If you build a plan before you have an account, your answers and the plan stay in this browser only and are not sent anywhere until you create an account.</p>
@@ -31,13 +38,13 @@ p, li { color: var(--soft); } a { color: var(--ink); }
 <p data-t>If you switch on the rest alert, the push service of your phone's maker or browser (such as Apple, Google or Mozilla) delivers the notification. It receives an empty message and the address of your device, nothing about your workout.</p>
 <p data-t>Fonts and charts are served from the same site, and there are no analytics, trackers or ads. Apart from exercise videos (below), the one other website involved is Cloudflare Turnstile, a bot check that loads only on the sign-in screen (and the screen where you approve a connection), before you are signed in. Cloudflare sees your IP address and browser details when it runs; once you are signed in, it is not loaded. Pages carry a content security policy that only allows the app's own code, its connection to the Supabase database, on those two screens Turnstile, and in the app YouTube's video player.</p>
 <p data-t>Exercise videos come from YouTube, through its privacy-enhanced address youtube-nocookie.com. Nothing is loaded from YouTube until you tap Watch how to do it under an exercise. Then the video player loads from YouTube, which sees your IP address and browser details, and YouTube's own <a href="https://policies.google.com/privacy">privacy policy</a> applies. The videos are made by the YouTube channels named under each video.</p>
-<h2 data-t>AI</h2>
+</details>
+<details>
+<summary><h2 data-t>What an AI gets</h2></summary>
 <p data-t>Yes Coach! never sends your data to an AI service by itself. When you ask an AI for a plan or a review, the app prepares the text and you paste it into an AI chat of your choice yourself.</p>
 <p data-t>You can also connect your own AI app, such as Claude or ChatGPT, to your account. You do that yourself and it asks you first on a screen that says what it can do. A connected app can read your plan, log, notes and the details in About you, and can change your training days, weekly schedule and exercises, answer your notes, log meals and remove food entries, add sets to your log and remove sets from it, and remember your foods, portion sizes and saved meals. It can not edit a set you logged, delete a whole session or anything else, read tickets or delete your account; the database enforces this. What it reads is then handled by that AI under its own privacy terms, not ours. You can disconnect it any time in More, Connected AI apps, and it loses access straight away.</p>
-<h2 data-t>Deleting your data</h2>
-<p data-t>More, Delete my account removes your account and all your data for good, including the tickets you sent. You can download a full backup first.</p>
-<h2 data-t>Contact</h2>
-<p data-t>Questions or requests: <span id="contact"></span>.</p>
+</details>
+
 <script src="config.js"></script>
 <script>
 (function () {

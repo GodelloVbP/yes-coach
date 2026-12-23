@@ -11,11 +11,11 @@ PLAN = {"summary": "Three full-body days.", "weekdays": ["Mon", "Wed", "Fri"], "
 def tpl(be, i): return doc(be, 'yc/templates/' + i)
 
 def answer(page, *picks):
-    """The three setup screens. Each pick is an option's position, or None to keep the default (the Next button)."""
+    """The three setup screens. Each pick is an option's position, or None for what the app suggests."""
     for i in range(3):
-        until(lambda: page.is_visible('#wz-go'))
+        until(lambda: page.is_visible('#wiz .wz-opt'))
         pick = picks[i] if i < len(picks) else None
-        if pick is None: page.click('#wz-go')
+        if pick is None: wz_next(page)
         else: page.locator('#wiz .wz-opt').nth(pick).click()
         page.wait_for_timeout(150)
 
@@ -47,19 +47,22 @@ with browse() as pw:
         ch = page.get_by_role('radiogroup', name='First workout')
         check('preview: First workout, Today picked', ch.get_by_role('radio', name='Today').get_attribute('aria-checked') == 'true')
         note = page.text_content('#wiz')
-        check('preview: says Full A today, then the other days', 'First workout: Full A, Sat 7 Nov.' in note and 'Training days: Sat, Mon, Wed.' in note and 'Missed workouts move' not in note, note[:400])
+        if LOOK2:
+            bars = lambda: [t.strip() for t in page.locator('#wiz .wz-slab').all_text_contents()]
+            check('preview: Full A today, then the other days, each with its weekday', bars() == ['SatFull A', 'MonFull B', 'WedFull C'] and 'Missed workouts move' not in note, bars())
+        else: check('preview: says Full A today, then the other days', 'First workout: Full A, Sat 7 Nov.' in note and 'Training days: Sat, Mon, Wed.' in note and 'Missed workouts move' not in note, note[:400])
         page.click('#wz-start')
         check('saved: Train opens on Full A today', until(lambda: page.is_visible('#btn-start') and 'Full A' in page.text_content('#btn-start')))
         check('saved: no rest day on day one', 'Rest day' not in page.text_content('#today-card'))
         check('saved: the start button is the primary one', 'pop' in page.get_attribute('#btn-start', 'class'))
-        check('toast: up first today', 'up first today' in page.text_content('body'))
+        check('toast: up first today', until(lambda: 'up first today' in page.text_content('body')))  # it comes when the server has the plan; Train is there before that
         sc = root_data(be)['schedule']
         check('schedule: Sat, Mon, Wed with 3 sessions a week', sorted(sc['days']) == sorted(['Sat', 'Mon', 'Wed']) and sc['per_week'] == 3, sc)
         check('schedule: days saved in week order', sc['days'] == ['Mon', 'Wed', 'Sat'], sc['days'])
         check('first day keeps today as its weekday', tpl(be, 'day-1')['weekday'] == 'Sat', tpl(be, 'day-1'))
         its = tpl(be, 'day-1')['items']
         check('a warm-up item from the AI is saved as a warm-up, the lift is not', its[0].get('kind') == 'warmup' and its[1].get('kind') is None, its)
-        page.click('#wk-next'); page.wait_for_timeout(300)
+        on_week(page); page.click('#wk-next'); page.wait_for_timeout(300)
         mon = page.get_attribute('#wk-rows .wk-blk[data-date="2026-11-09"]', 'aria-label') or ''
         wed = page.get_attribute('#wk-rows .wk-blk[data-date="2026-11-11"]', 'aria-label') or ''
         check('next week: Full B on Mon, Full C on Wed', 'Planned: Full B' in mon and 'Planned: Full C' in wed, mon + ' / ' + wed)
@@ -72,10 +75,11 @@ with browse() as pw:
         page.get_by_role('radiogroup', name='First workout').get_by_role('radio', name='Tomorrow').click()
         page.wait_for_timeout(200)
         check('preview: Tomorrow picked', page.get_by_role('radiogroup', name='First workout').get_by_role('radio', name='Tomorrow').get_attribute('aria-checked') == 'true')
-        check('preview: Full A tomorrow', 'First workout: Full A, Sun 8 Nov.' in page.text_content('#wiz') and 'Training days: Sun, Tue, Thu.' in page.text_content('#wiz'), page.text_content('#wiz')[:400])
+        if LOOK2: check('preview: Full A tomorrow', [t.strip() for t in page.locator('#wiz .wz-slab').all_text_contents()] == ['SunFull A', 'TueFull B', 'ThuFull C'], page.locator('#wiz .wz-slab').all_text_contents())
+        else: check('preview: Full A tomorrow', 'First workout: Full A, Sun 8 Nov.' in page.text_content('#wiz') and 'Training days: Sun, Tue, Thu.' in page.text_content('#wiz'), page.text_content('#wiz')[:400])
         page.click('#wz-start')
         until(lambda: page.is_visible('#btn-start'))
-        check('toast: up first tomorrow', 'up first tomorrow' in page.text_content('body'))
+        check('toast: up first tomorrow', until(lambda: 'up first tomorrow' in page.text_content('body')))
         sc = root_data(be)['schedule']
         check('schedule: Sun, Tue, Thu', sc['days'] == ['Tue', 'Thu', 'Sun'] and sc['per_week'] == 3, sc)
         check('first day on Sunday', tpl(be, 'day-1')['weekday'] == 'Sun')
@@ -109,13 +113,15 @@ with browse() as pw:
         check('migration: per_week copied from the profile', until(lambda: root_data(be)['schedule'].get('per_week') == 4), root_data(be))
         check('migration: marked done', root_data(be).get('settings', {}).get('sched_v') == 2)
     session(pw, be, ALICE, migrate_run, clock=SAT)
+    root_data(be).setdefault('settings', {})['sched_v'] = 2  # as the run above left it, also when another part of a split run did that one
     root_data(be)['profile']['days_per_week'] = 2  # About you changed later, and a connector set the schedule without per_week
     root_data(be)['schedule'] = {'enabled': True, 'mode': 'rotation', 'days': ALL, 'rotation': ['a', 'b']}
     def again_run(page):
         page.wait_for_timeout(1500)
         check('migration: runs once, so a schedule without per_week means every day given', 'per_week' not in root_data(be)['schedule'], root_data(be)['schedule'])
-        page.click('#tab-plan'); page.wait_for_timeout(600)
-        check('Plan: no sessions-a-week chip picked from the profile', page.locator('.pw-days[aria-label="Sessions a week"] [aria-pressed=true]').count() == 0)
+        plan_page(page, 'days'); page.wait_for_selector('.pw-days[aria-label="Workouts a week"]', state='attached')
+        per = page.locator('.pw-days[aria-label="Workouts a week"] [aria-pressed=true]').all_text_contents()
+        check('Plan: no sessions-a-week chip picked from the profile', per == (['7'] if LOOK2 else []), per)  # the new look says the seven days it means; the profile says 2
     session(pw, be, ALICE, again_run, clock=SAT)
 
     be = Backend()
@@ -170,7 +176,7 @@ with browse() as pw:
     def pick_hevy(page):
         until(lambda: page.is_visible('#wz-import'))
         page.click('#wz-import')
-        page.get_by_role('radiogroup', name='Coming from').get_by_role('radio', name='Hevy').click()
+        came_from(page, 'Hevy')
         page.set_input_files('#wz-file', files=[{'name': 'workouts.csv', 'mimeType': 'text/csv', 'buffer': CSV.encode()}])
         until(lambda: 'workouts.csv' in page.text_content('#wiz'))
 
@@ -205,20 +211,21 @@ with browse() as pw:
     # ---- the setup screens: defaults, a tap moves on, Back, experience changes the plan
     be = Backend()
     def setup_run(page):
-        until(lambda: page.is_visible('#wz-go'))
-        check('setup: one question on screen', page.locator('#wiz .wz-opts').count() == 1 and 'How often' in page.text_content('#wz-qh'))
-        check('setup: 3 days picked by default', page.locator('#wiz .wz-opt[aria-checked=true]').text_content() == '3')
+        until(lambda: page.is_visible('#wiz .wz-opt'))
+        check('setup: one question on screen', page.locator('#wiz [role=radiogroup]').count() == 1 and ('How many days' if LOOK2 else 'How often') in page.text_content('#wz-qh'))
+        if LOOK2: check('setup: nothing is marked before a tap, and there is no Next', page.locator('#wiz .wz-opt[aria-checked=true]').count() == 0 and page.locator('#wz-go').count() == 0)
+        else: check('setup: 3 days picked by default', page.locator('#wiz .wz-opt[aria-checked=true]').text_content() == '3')
         check('setup: first of three steps', page.locator('.wz-dots span.on').count() == 1 and page.locator('.wz-dots span').count() == 3)
         check('setup: no calorie or goal question any more', 'Calories' not in page.text_content('#wiz') and 'goal' not in page.text_content('#wiz').lower())
         words = len(page.text_content('#intro').split())
         check('setup: a short screen (under 60 words)', words < 60, words)
         page.locator('#wiz .wz-opt').nth(3).click()  # 5 days: the tap moves on
         check('setup: a tap answers and moves on', until(lambda: 'Where' in page.text_content('#wz-qh')))
-        check('setup: Gym picked by default', 'Gym' in page.locator('#wiz .wz-opt[aria-checked=true]').text_content())
-        page.get_by_role('button', name='Back', exact=True).click()
+        if not LOOK2: check('setup: Gym picked by default', 'Gym' in page.locator('#wiz .wz-opt[aria-checked=true]').text_content())
+        page.get_by_role('button', name='Go back', exact=True).click()
         check('setup: Back keeps the answer', until(lambda: page.locator('#wiz .wz-opt[aria-checked=true]').text_content() == '5'))
-        page.click('#wz-go'); page.click('#wz-go')
-        check('setup: A while picked by default', until(lambda: 'How long' in page.text_content('#wz-qh')) and 'A while' in page.locator('#wiz .wz-opt[aria-checked=true]').text_content())
+        wz_next(page); wz_next(page)
+        check('setup: the third question', until(lambda: 'How long' in page.text_content('#wz-qh')) and (LOOK2 or 'A while' in page.locator('#wiz .wz-opt[aria-checked=true]').text_content()))
         page.locator('#wiz .wz-opt').nth(0).click()  # new to it: builds
         check('setup: the last answer builds the plan', until(lambda: page.is_visible('#wz-start'), 4))
         txt = page.text_content('#wiz')
@@ -227,7 +234,7 @@ with browse() as pw:
         check('5 days: upper and lower body, then push, pull and legs', all(x in txt for x in ('Upper A', 'Lower A', 'Push', 'Pull', 'Legs')), txt[:500])
         page.get_by_role('button', name='Change my answers').click()
         check('preview: Change my answers goes back to the questions', until(lambda: page.is_visible('#wz-qh')))
-        page.click('#wz-go')
+        for _ in range(3 if LOOK2 else 1): wz_next(page)
         until(lambda: page.is_visible('#wz-start'))
         page.click('#wz-start'); until(lambda: page.is_visible('#btn-start'))
         check('saved: experience and days in the profile', root_data(be)['profile'].get('experience') == 'new' and root_data(be)['profile'].get('days_per_week') == 5, root_data(be)['profile'])
@@ -237,26 +244,41 @@ with browse() as pw:
     # ---- a reload in the middle of setup, or while pasting, keeps the answers
     be = Backend()
     def resume_run(page):
-        until(lambda: page.is_visible('#wz-go'))
+        until(lambda: page.is_visible('#wiz .wz-opt'))
         page.locator('#wiz .wz-opt').nth(2).click()   # 4 days
         until(lambda: 'Where' in page.text_content('#wz-qh'))
         page.reload()
         if until(lambda: page.is_visible('#hm-train'), 3): page.click('#hm-train')
         check('reload: back on the second question', until(lambda: page.is_visible('#wz-qh') and 'Where' in page.text_content('#wz-qh')))
-        page.get_by_role('button', name='Back', exact=True).click()
+        page.get_by_role('button', name='Go back', exact=True).click()
         check('reload: the first answer kept', until(lambda: page.locator('#wiz .wz-opt[aria-checked=true]').text_content() == '4'))
-        page.click('#wz-go'); page.click('#wz-go'); page.click('#wz-go')
+        for _ in range(3): wz_next(page); page.wait_for_timeout(100)
         until(lambda: page.is_visible('#wz-start'))
         page.click('.wz-aibox > summary'); page.click('#wz-ai')
         until(lambda: page.is_visible('#wz-answer'))
         page.reload()
         if until(lambda: page.is_visible('#hm-train'), 3): page.click('#hm-train')
         check('reload: back on the paste step, so the AI answer can still be pasted', until(lambda: page.is_visible('#wz-answer')))
-        page.get_by_role('button', name='Back', exact=True).click()
+        page.get_by_role('button', name='Go back', exact=True).click()
         check('reload: the plan is still there', until(lambda: page.is_visible('#wz-start')) and 'Upper A' in page.text_content('#wiz'))
         page.click('#wz-start'); until(lambda: page.is_visible('#btn-start'))
         check('saved: the draft is gone', until(lambda: page.evaluate("localStorage.getItem('yc-wiz-draft')") is None))
     session(pw, be, ALICE, resume_run, width=390, clock=SAT)
+
+    # ---- a slow line: the answers to older writes come in after the plan was saved on this phone, and do not bring the setup back
+    SLOW = """(() => { const f = window.fetch; window.fetch = async (...a) => { const r = await f(...a);
+      if (String(a[0] && a[0].url || a[0]).includes('/rpc/yc_update')) await new Promise((ok) => setTimeout(ok, 400)); return r; }; })();"""
+    be = Backend()
+    def slow_run(page):
+        answer(page); until(lambda: page.is_visible('#wz-start'))
+        page.evaluate("() => { window.__again = 0; new MutationObserver(() => { const q = document.querySelector('#wz-qh'); if (q && q.checkVisibility()) window.__again += 1; }).observe(document.body, { childList: true, subtree: true, attributes: true }); }")
+        page.click('#wz-start')
+        check('slow line: Train opens on the plan', until(lambda: page.is_visible('#btn-start'), 12))
+        page.wait_for_timeout(600)
+        check('slow line: the setup questions do not come back after the plan is saved', page.evaluate('window.__again') == 0, page.evaluate('window.__again'))
+        check('slow line: no draft of the setup is left behind', page.evaluate("localStorage.getItem('yc-wiz-draft')") is None)
+        check('slow line: the plan is on the server', root_data(be).get('intro_seen') is True and len(root_data(be)['schedule']['rotation']) == 3, root_data(be))
+    session_ok(pw, be, slow_run, 'slow line', width=390, clock=SAT, init=SLOW)
 
     # ---- I will build my own: no plan, an empty Train that points at the plan, and Food asks about calories once
     be = Backend()
@@ -265,6 +287,9 @@ with browse() as pw:
         page.click('.wz-skip')
         check('own: Train with no days', until(lambda: page.is_visible('#btn-build')))
         check('own: Build my plan is the main button', 'pop' in page.get_attribute('#btn-build', 'class'))
+        if LOOK2:
+            page.click('#tab-plan')
+            check('own: Plan is empty too, with the same button', until(lambda: page.is_visible('#plan-build')) and page.is_hidden('#week') and page.is_hidden('#plan-view'))
         check('own: no empty month or calendar button', page.is_hidden('#month') and page.is_hidden('.cal-cta'))
         check('own: setup marked seen, calories still to ask', until(lambda: root_data(be).get('intro_seen') is True and root_data(be).get('ask_cal') is True))
         page.click('#tab-food')

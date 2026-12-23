@@ -9,18 +9,23 @@ def seed(be, show_cal=True):
     seed_exercise(be, 'bench', 'Bench press')
     seed_template(be, 'push', 'Push day', [item('bench', 1, 2)], weekday=WEEKDAY)
 
+def month_day(page, date):
+    """How the month draws a day in the new look (filled is done, outlined is planned or started), and what it says."""
+    return page.locator('#mo-grid .mo-blk[data-date="%s"]' % date).evaluate("""(b) => { const s = getComputedStyle(b, '::before'), no = 'rgba(0, 0, 0, 0)';
+      return { filled: s.backgroundColor !== no, outlined: parseFloat(s.borderTopWidth) >= 2 && s.borderTopColor !== no, today: s.outlineStyle === 'solid', says: b.getAttribute('aria-label') }; }""")
+
 with browse() as pw:
     # ---- 1. a custom workout with a run
     be = Backend(); seed(be)
     def s1(page):
-        page.goto(BASE); page.wait_for_selector('text=Start Push day', timeout=8000)
+        on_train(page, 'text=Start Push day')
         page.click('#btn-swap')
         check('the change panel offers a custom workout', page.is_visible('#swap-custom') and 'off your plan' in page.inner_text('#swap-custom'))
         page.click('#swap-custom')
         check('it asks for a name', page.is_visible('#custom-name') and page.is_visible('#custom-go'))
         page.fill('#custom-name', '8k run'); page.click('#custom-go')
         page.wait_for_selector('#sb-day', state='visible')
-        check('the session opens under that name, blank', page.text_content('#sb-day') == '8k run' and page.locator('#session .ex').count() == 0, page.text_content('#sb-day'))
+        check('the session opens under that name, blank', page.text_content('#sb-day') == '8k run' and page.locator('#session .ex').count() == 0 and page.locator('.sheet').count() == 0, page.text_content('#sb-day'))
         tpl = doc(be, 'yc/templates/custom-' + TODAY)
         check('a hidden day is saved behind it', tpl is not None and tpl.get('adhoc') is True and tpl['name'] == '8k run' and tpl['items'] == [], tpl)
         page.click('text=+ Add exercise'); page.fill('.pk-search', 'outdoor run')
@@ -52,10 +57,13 @@ with browse() as pw:
         page.click('.run-where button[data-w="outdoor"]')
         check('and where it was changed', until(lambda: (sess() or {}).get('where') == 'outdoor'), sess())
         page.click('#sb-back'); page.wait_for_selector('#pickday', state='visible')
-        check('the custom day is done today', '✓ 8k run' in page.text_content('#today-card') and 'Done:' not in page.text_content('#today-card'), page.text_content('#today-card'))
-        page.click('.mainnav [data-view="plan"]')
-        page.wait_for_timeout(500)
-        check('and it is not a training day in the plan', '8k run' not in page.inner_text('#v-plan'))
+        check('the custom day is done today', ('8k run done' if LOOK2 else '✓ 8k run') in page.text_content('#today-card') and 'Done:' not in page.text_content('#today-card'), page.text_content('#today-card'))
+        if LOOK2:
+            on_week(page)
+            check('and in the week', '8k run' in (day_bar(page, TODAY).text_content() or '') and 'Done:' in day_bar(page, TODAY).get_attribute('aria-label'), day_bar(page, TODAY).get_attribute('aria-label'))
+            plan_page(page, 'days'); txt = page.inner_text('#editor'); plan_page(page, 'workouts'); txt += page.inner_text('#editor')
+        else: page.click('.mainnav [data-view="plan"]'); page.wait_for_timeout(500); txt = page.inner_text('#v-plan')
+        check('and it is not a training day in the plan', 'push day' in txt.lower() and '8k run' not in txt.lower(), txt)
     session_ok(pw, be, s1, 'custom workout', width=390)
 
     # ---- 1b. last time's distance comes back, finish ends on Train
@@ -63,7 +71,7 @@ with browse() as pw:
     seed_exercise(be, 'treadmill-run', 'Treadmill run', 'Other', 'min', category='cardio', library_id='l289')
     seed_session(be, days_ago(3), {'treadmill-run_1': {'ex': 'treadmill-run', 'n': 1, 'kind': 'work', 'minutes': 30, 'km': 5, 'elev': 20, 'where': 'treadmill', 'done': True, 'at': 1}})
     def s1b(page):
-        page.goto(BASE); page.wait_for_selector('text=Start Push day', timeout=8000)
+        on_train(page, 'text=Start Push day')
         page.click('#btn-swap'); page.click('#swap-custom'); page.click('#custom-go')
         page.wait_for_selector('#sb-day', state='visible')
         check('a blank name falls back to Custom workout', page.text_content('#sb-day') == 'Custom workout', page.text_content('#sb-day'))
@@ -86,15 +94,20 @@ with browse() as pw:
     # ---- 1c. every custom workout is new; a started one shows in the week and can be continued or deleted
     be = Backend(); seed(be)
     def s1c(page):
-        page.goto(BASE); page.wait_for_selector('text=Start Push day', timeout=8000)
+        on_train(page, 'text=Start Push day')
         page.click('#btn-swap'); page.click('#swap-custom'); page.fill('#custom-name', 'First'); page.click('#custom-go')
         page.wait_for_selector('#sb-day', state='visible')
         check('the day record exists from the start', until(lambda: (doc(be, 'yc/sessions/' + TODAY) or {}).get('template') == 'custom-' + TODAY), doc(be, 'yc/sessions/' + TODAY))
         page.click('#sb-back'); page.wait_for_selector('#pickday', state='visible')
-        check('the Today card offers to continue it', page.is_visible('#btn-continue') and 'First' in page.text_content('#btn-continue'))
-        blk = page.locator('#wk-rows .wk-blk.is-today')
-        check('it shows in the week as in progress', '…' in blk.inner_text() and 'In progress' in blk.get_attribute('aria-label'), blk.get_attribute('aria-label'))
-        check('and in the month', '…' in page.inner_text('#mo-grid .mo-blk.is-today'))
+        check('the Today card offers to continue it', page.is_visible('#btn-continue') and page.locator('#today-card').get_by_role('button', name='Continue First').count() == 1 and 'First' in page.text_content('#today-card'), page.text_content('#today-card'))
+        on_week(page)
+        blk = page.locator('#wk-rows .wk-blk.is-today').first
+        check('it shows in the week as in progress', ('started' if LOOK2 else '…') in blk.inner_text().lower() and 'In progress' in blk.get_attribute('aria-label'), [blk.inner_text(), blk.get_attribute('aria-label')])
+        on_month(page)
+        if LOOK2: m = month_day(page, TODAY); check('and in the month', m['outlined'] and not m['filled'] and 'In progress: First' in m['says'], m)
+        else: check('and in the month', '…' in page.inner_text('#mo-grid .mo-blk.is-today'))
+        if LOOK2: page.click('#mo-grid .mo-blk.is-today')  # opens it in the week
+        page.wait_for_selector('#wk-sheet', state='visible')
         check('the day sheet has Continue and Delete workout', page.locator('#wk-sheet .wk-open:has-text("Continue")').count() == 1 and page.locator('#wk-sheet .wk-del').count() == 1)
         page.click('#wk-sheet .wk-open:has-text("Continue")'); page.wait_for_selector('#sb-day', state='visible')
         check('Continue goes back into that workout', page.text_content('#sb-day') == 'First')
@@ -117,20 +130,24 @@ with browse() as pw:
         page.click('#toast-undo')
         check('Undo brings it back', until(lambda: doc(be, 'yc/templates/custom-' + TODAY + '-2') is not None and doc(be, 'yc/sessions/' + TODAY + '~custom-' + TODAY + '-2') is not None), [d['path'] for d in be.docs if 'custom' in d['path']])
         # delete the first from the week
-        page.click('#wk-rows .wk-blk.is-today'); page.click('#wk-sheet .wk-del >> nth=0'); page.click('#delete-day-go')
+        on_week(page); day_open(page, TODAY); page.click('#wk-sheet .wk-del >> nth=0'); page.click('#delete-day-go')
         check('deleting from the week works too', until(lambda: doc(be, 'yc/templates/custom-' + TODAY) is None and doc(be, 'yc/sessions/' + TODAY) is None), [d['path'] for d in be.docs if 'custom' in d['path']])
     session_ok(pw, be, s1c, 'custom days', width=390)
 
     # ---- 2. the month schedule and the calendar button
     be = Backend(); seed(be)
     def s2(page):
-        page.goto(BASE); page.wait_for_selector('text=Start Push day', timeout=8000)
+        on_train(page, 'text=Start Push day')
         days = calendar.monthrange(TD.year, TD.month)[1]
-        check('the month shows below the calendar button', page.is_visible('#month') and page.locator('#mo-grid .mo-blk').count() == days, page.locator('#mo-grid .mo-blk').count())
-        order = page.evaluate("(() => { const a = document.querySelector('#btn-cal').getBoundingClientRect().top, m = document.querySelector('#month').getBoundingClientRect().top; return a < m; })()")
-        check('Add to calendar sits above it as a big outlined button', order and 'pop' not in page.get_attribute('#btn-cal', 'class') and 'big' in page.get_attribute('#btn-cal', 'class'))
-        check('today is marked and planned', page.locator('#mo-grid .mo-blk.is-today').count() == 1 and '•' in page.inner_text('#mo-grid .mo-blk.is-today'))
-        check('a planned weekday repeats through the month', page.locator('#mo-grid .mo-blk:has-text("•")').count() >= days // 7, page.locator('#mo-grid .mo-blk:has-text("•")').count())
+        if LOOK2:
+            on_week(page); on_month(page)
+            check('the month shows in the place of the week', page.is_visible('#month') and page.is_hidden('#week') and page.locator('#mo-grid .mo-blk').count() == days, page.locator('#mo-grid .mo-blk').count())
+        else: check('the month shows below the calendar button', page.is_visible('#month') and page.locator('#mo-grid .mo-blk').count() == days, page.locator('#mo-grid .mo-blk').count())
+        if not LOOK2: order = page.evaluate("(() => { const a = document.querySelector('#btn-cal').getBoundingClientRect().top, m = document.querySelector('#month').getBoundingClientRect().top; return a < m; })()")
+        if not LOOK2: check('Add to calendar sits above it as a big outlined button', order and 'pop' not in page.get_attribute('#btn-cal', 'class') and 'big' in page.get_attribute('#btn-cal', 'class'))
+        if LOOK2: m = month_day(page, TODAY); check('today is marked and planned', page.locator('#mo-grid .mo-blk.is-today').count() == 1 and m['today'] and m['outlined'] and not m['filled'] and 'Planned: Push day' in m['says'], m)
+        else: check('today is marked and planned', page.locator('#mo-grid .mo-blk.is-today').count() == 1 and '•' in page.inner_text('#mo-grid .mo-blk.is-today'))
+        check('a planned weekday repeats through the month', page.locator('#mo-grid .mo-blk[aria-label*="Planned: "]').count() >= days // 7, page.locator('#mo-grid .mo-blk[aria-label*="Planned: "]').count())
         title = page.inner_text('#h-month')
         page.click('#mo-next')
         ny, nm = (TD.year + (TD.month == 12), TD.month % 12 + 1)
@@ -140,7 +157,12 @@ with browse() as pw:
         page.click('#mo-next')
         first = page.locator('#mo-grid .mo-blk').first
         first.click()
-        check('a day in the month opens its week above', until(lambda: page.get_attribute('#wk-rows .wk-blk[aria-pressed="true"]', 'data-date') == TD.replace(day=1).isoformat()), page.get_attribute('#wk-rows .wk-blk[aria-pressed="true"]', 'data-date'))
+        if LOOK2:
+            d1 = TD.replace(day=1).isoformat()
+            check('a day in the month opens its week', until(lambda: page.is_visible('#week') and page.is_hidden('#month') and day_bar(page, d1).count() == 1) and page.evaluate("document.activeElement.dataset.date") == d1, [page.is_visible('#week'), page.evaluate("document.activeElement.outerHTML.slice(0, 200)")])
+            plan_page(page, 'days')
+            check('Add to calendar is a big outlined button', page.is_visible('#btn-cal') and 'pop' not in page.get_attribute('#btn-cal', 'class') and 'big' in page.get_attribute('#btn-cal', 'class'))
+        else: check('a day in the month opens its week above', until(lambda: page.get_attribute('#wk-rows .wk-blk[aria-pressed="true"]', 'data-date') == TD.replace(day=1).isoformat()), page.get_attribute('#wk-rows .wk-blk[aria-pressed="true"]', 'data-date'))
         page.click('#btn-cal')
         check('the calendar panel opens', page.is_visible('#cal-panel') and page.get_attribute('#btn-cal', 'aria-expanded') == 'true')
     session_ok(pw, be, s2, 'month', width=390)
@@ -150,8 +172,8 @@ with browse() as pw:
     seed_doc(be, 'yc/myfoods/own-bad', {'food': 'own:bad', 'name': 'Broken thing', 'own': 'nope'})
     def s3(page):
         page.click('#tab-food'); page.wait_for_selector('#fd-body', state='visible', timeout=8000)
-        check('Your own foods starts folded, with only its heading showing', page.is_visible('#h-fd-own') and not page.is_visible('#fd-own-new') and page.get_attribute('#fd-ownfoods', 'open') is None)
-        page.click('#fd-ownfoods > summary')
+        check('Your own foods start out of the way', not page.is_visible('#fd-own-new') and (page.is_visible('#fd-go-mine') if LOOK2 else page.is_visible('#h-fd-own') and page.get_attribute('#fd-ownfoods', 'open') is None))
+        food_page(page, 'mine')
         check('the Food page has a Your own foods section with a Create button', page.is_visible('#fd-ownfoods') and page.is_visible('#fd-own-new') and 'Nothing saved yet' in page.inner_text('#fd-own-list'))
         check('and no Claude button while Claude is not connected', not page.is_visible('#fd-own-claude'))
         page.click('#fd-own-new')
@@ -166,7 +188,7 @@ with browse() as pw:
         page.fill('#fd-p', '1'); page.fill('#fd-c', '6.7'); page.fill('#fd-f', '1.5'); page.click('#fd-add')
         check('saved, and on to how much', until(lambda: doc(be, 'yc/myfoods/own-oat-drink') is not None and page.is_visible('#fd-g')), doc(be, 'yc/myfoods/own-oat-drink'))
         check('the card says it is saved and what to do next', 'Saved' in page.text_content('#fd-card-title') and 'How much' in page.text_content('#fd-card-title'), page.text_content('#fd-card-title'))
-        check('it is listed under Your own foods', until(lambda: 'Oat drink' in page.inner_text('#fd-own-list')) and 'per 100 ml' in page.inner_text('#fd-own-list'), page.inner_text('#fd-own-list'))
+        check('it is listed under Your own foods', until(lambda: 'Oat drink' in page.inner_text('#fd-own-list')) and (LOOK2 or 'per 100 ml' in page.inner_text('#fd-own-list')), page.inner_text('#fd-own-list'))
         d = doc(be, 'yc/myfoods/own-oat-drink')
         check('stored per 100 ml with its key', d['food'] == 'own:oat-drink' and d['own'] == {'kcal': 46, 'p': 1, 'c': 6.7, 'f': 1.5, 'u': 'ml'} and d['name'] == 'Oat drink', d)
         page.fill('#fd-g', '250')
@@ -177,7 +199,7 @@ with browse() as pw:
         e = entry() or {}
         check('as an own food, in ml', e.get('src') == 'own' and e.get('ref') == 'oat-drink' and e.get('g') == 250 and e.get('u') == 'ml' and e.get('kcal') == 115 and e.get('p') == 2.5 and e.get('c') == 16.8 and e.get('f') == 3.8, e)
         # found again by search, first, marked yours
-        page.fill('#fd-name', 'oat'); until(lambda: page.locator('#fd-hits .fd-save').count() > 0)  # the foods you use show on an empty box first
+        find_food(page, 'oat'); until(lambda: page.locator('#fd-hits .fd-save').count() > 0)  # the foods you use show on an empty box first
         first = page.locator('#fd-hits .fd-hit').first
         check('search lists it first, as yours', 'Oat drink' in first.inner_text() and 'Yours' in first.inner_text(), first.inner_text())
         check('a broken saved food is skipped', 'Broken thing' not in page.inner_text('#fd-hits'))
@@ -190,10 +212,10 @@ with browse() as pw:
         check('credit line says it is your own', 'Your own food' in page.inner_text('#fd-src'))
         # the list under Your own foods
         page.click('#fd-cancel'); page.wait_for_timeout(300)
-        page.click('#fd-own-list .fd-own-row >> text=Log it')
+        food_page(page, 'mine'); page.click('#fd-own-list .gorow' if LOOK2 else '#fd-own-list .fd-own-row >> text=Log it')
         check('Log it in the list opens the amount', until(lambda: page.is_visible('#fd-g')) and 'Oat drink' in page.text_content('#fd-card-title'))
         page.click('#fd-cancel'); page.wait_for_timeout(300)
-        page.fill('#fd-name', 'oat'); until(lambda: page.locator('#fd-hits .fd-save').count() > 0)  # the foods you use show on an empty box first
+        find_food(page, 'oat'); until(lambda: page.locator('#fd-hits .fd-save').count() > 0)  # the foods you use show on an empty box first
         page.locator('#fd-hits .fd-hit').first.click(); page.wait_for_selector('#fd-g', state='visible')
         # edit the numbers
         page.click('text=Edit this food')
@@ -202,14 +224,15 @@ with browse() as pw:
         check('the numbers are replaced, the name stays', until(lambda: (doc(be, 'yc/myfoods/own-oat-drink') or {}).get('own', {}).get('kcal') == 50), doc(be, 'yc/myfoods/own-oat-drink'))
         check('the old entry keeps the numbers it was logged with', (entry() or {}).get('kcal') == 115)
         page.click('#fd-cancel'); page.wait_for_timeout(300)
-        page.click('#fd-own-list .fd-own-row >> text=Delete')
+        if LOOK2: food_page(page, 'mine'); page.click('#fd-own-list .gorow'); page.click('text=Delete this food')
+        else: page.click('#fd-own-list .fd-own-row >> text=Delete')
         check('forgetting marks it gone', until(lambda: (doc(be, 'yc/myfoods/own-oat-drink') or {}).get('gone') is True), doc(be, 'yc/myfoods/own-oat-drink'))
         check('and takes it off the list', until(lambda: 'Oat drink' not in page.inner_text('#fd-own-list')), page.inner_text('#fd-own-list'))
         page.click('#toast-undo')
         check('Undo puts it back', until(lambda: (doc(be, 'yc/myfoods/own-oat-drink') or {}).get('gone') is None and 'Oat drink' in page.inner_text('#fd-own-list')))
         check('the entry already logged stays', entry() is not None)
         # the new-food shortcut from a search keeps what was typed
-        page.fill('#fd-name', 'grandmas soup'); until(lambda: page.locator('#fd-hits .fd-save').count() > 0)
+        find_food(page, 'grandmas soup'); until(lambda: page.locator('#fd-hits .fd-save').count() > 0)
         page.locator('#fd-hits .fd-save').click()
         check('the shortcut fills in the name', page.input_value('#fd-own-name') == 'grandmas soup')
     session_ok(pw, be, s3, 'own food', width=390)
@@ -219,22 +242,29 @@ with browse() as pw:
     seed_doc(be, 'yc/myfoods/own-skyr', {'food': 'own:skyr', 'name': 'Skyr vanille', 'aka': {}, 'n': 0, 'last': 0, 'portions': {}, 'own': {'kcal': 63, 'p': 11, 'c': 4, 'f': 0.2, 'u': 'g'}, 'source': 'https://www.example.nl/producten/skyr'})
     seed_doc(be, 'yc/myfoods/own-pasta', {'food': 'own:pasta', 'name': 'Pasta sauce', 'aka': {}, 'n': 0, 'last': 0, 'portions': {}, 'own': {'kcal': 60, 'p': 1.5, 'c': 9, 'f': 2, 'u': 'g'}, 'source': 'javascript:alert(1)'})
     def s3a(page):
-        page.click('#tab-food'); page.wait_for_selector('#fd-own-list .fd-own-row', state='attached', timeout=8000)
-        check('the folded heading counts your foods', page.inner_text('#fd-own-count') == '2', page.inner_text('#fd-own-count'))
-        page.click('#fd-ownfoods > summary')
-        row = page.locator('#fd-own-list .fd-own-row', has_text='Skyr vanille')
+        page.click('#tab-food'); page.wait_for_selector('#fd-own-list :is(.fd-own-row, .gorow)', state='attached', timeout=8000)
+        cnt = page.locator('#fd-go-mine .gr-v' if LOOK2 else '#fd-own-count').inner_text(); check('the way there counts your foods', cnt == '2', cnt)
+        food_page(page, 'mine')
+        def own(name):  # where a food of yours says its source: in its row, or in the new look on its card
+            if not LOOK2: return page.locator('#fd-own-list .fd-own-row', has_text=name)
+            if vis(page, '#fd-form'): page.click('#fd-cancel')
+            page.locator('#fd-own-list .gorow', has_text=name).click(); page.wait_for_selector('#fd-src', state='visible'); return page.locator('#fd-src')
+        edit = lambda: page.click('text=Edit this food') if LOOK2 else own('Skyr vanille').get_by_text('Edit').click()
+        row = own('Skyr vanille')
         a = row.locator('a')
         check('the source is a link to the page', a.count() == 1 and a.get_attribute('href') == 'https://www.example.nl/producten/skyr' and a.text_content() == 'example.nl', a.count())
         check('it opens in a new tab without handing over the page', a.get_attribute('target') == '_blank' and 'noopener' in a.get_attribute('rel') and 'noreferrer' in a.get_attribute('rel'))
         check('the row says Source', 'Source: example.nl' in row.text_content(), row.text_content())
-        odd = page.locator('#fd-own-list .fd-own-row', has_text='Pasta sauce')
+        odd = own('Pasta sauce')
         check('a source that is not a web address is shown as text, never a link', odd.locator('a').count() == 0 and 'javascript:alert(1)' in odd.text_content(), odd.text_content())
-        row.get_by_text('Edit').click()
+        if LOOK2: own('Skyr vanille')
+        edit()
         check('edit opens', until(lambda: page.input_value('#fd-own-name') == 'Skyr vanille'))
         page.click('#fd-add'); page.wait_for_timeout(500)
         check('saving with the same numbers keeps the source', (doc(be, 'yc/myfoods/own-skyr') or {}).get('source') == 'https://www.example.nl/producten/skyr', doc(be, 'yc/myfoods/own-skyr'))
         page.click('#fd-cancel'); page.wait_for_timeout(300)
-        page.locator('#fd-own-list .fd-own-row', has_text='Skyr vanille').get_by_text('Edit').click()
+        if LOOK2: own('Skyr vanille')
+        edit()
         until(lambda: page.input_value('#fd-own-name') == 'Skyr vanille')
         page.fill('#fd-kcal', '70'); page.click('#fd-add')
         check('new numbers typed by hand drop the old source', until(lambda: (doc(be, 'yc/myfoods/own-skyr') or {}).get('own', {}).get('kcal') == 70 and 'source' not in (doc(be, 'yc/myfoods/own-skyr') or {})), doc(be, 'yc/myfoods/own-skyr'))
@@ -245,7 +275,7 @@ with browse() as pw:
     def s3b(page):
         page.evaluate("window.__opened = []; window.__oc = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (/claude\\.ai/.test(this.href)) { window.__opened.push(this.href); return; } return window.__oc.call(this); }; 0")
         page.click('#tab-food'); page.wait_for_selector('#fd-body', state='visible', timeout=8000)
-        page.click('#fd-ownfoods > summary')
+        food_page(page, 'mine')
         check('Add with Claude shows once Claude is connected', until(lambda: page.is_visible('#fd-own-claude')))
         page.click('#fd-own-claude'); until(lambda: page.evaluate('window.__opened.length') > 0)
         u = page.evaluate('window.__opened[0]') or ''
@@ -259,11 +289,12 @@ with browse() as pw:
     seed_root(be, profile={'days_per_week': 4}, schedule={'enabled': True, 'mode': 'rotation', 'days': list(WEEKDAYS), 'rotation': ['a', 'b', 'c', 'd']})
     for i, n in enumerate('abcd'): seed_template(be, n, 'Day ' + n.upper(), [], order=i + 1, kind='Other', focus='')
     def s5(page):
-        page.goto(BASE); page.wait_for_selector('#wk-rows .wk-blk', timeout=8000)
+        on_train(page, '#today-card')
         def planned_next(k=1):
+            on_week(page)
             for _ in range(k): page.click('#wk-next')
             page.wait_for_timeout(200)
-            n = page.locator('#wk-rows .wk-blk:has-text("•")').count()
+            n = sum(1 for x in week_names(page).values() if x)
             for _ in range(k): page.click('#wk-prev')
             return n
         check('all seven days ticked, 4 sessions a week from the set-up: next week has 4 training days, not 7', planned_next(1) == 4, planned_next(1))
@@ -272,32 +303,31 @@ with browse() as pw:
         used = [n for n in names if 'Planned' in n]
         check('the days used are spread out, not a block of four in a row', all(not ('Planned' in names[i] and 'Planned' in names[i + 1] and 'Planned' in names[i + 2]) for i in range(5)), names)
         check('the four days are used in order', len(set(n.split(', ')[-1] for n in used)) == 4, used)
-        page.click('.mainnav [data-view="plan"]'); page.wait_for_selector('.pw-set', timeout=5000)
-        check('Plan says Days you can train and has Workouts a week', 'Days you can train' in page.text_content('.pw-set') and 'Workouts a week' in page.text_content('.pw-set'))
+        plan_page(page, 'days')
+        if LOOK2: check('Training days asks which days and says how many workouts a week', 'Which days?' in page.text_content('#editor') and page.inner_text('#pw-less summary') == '4 workouts a week' and page.is_visible('.pw-days[aria-label="Workouts a week"]'), page.inner_text('#pw-less'))
+        else: check('Plan says Days you can train and has Workouts a week', 'Days you can train' in page.text_content('.pw-set') and 'Workouts a week' in page.text_content('.pw-set'))
         chips = page.locator('.pw-days[aria-label="Workouts a week"] .pk-chip')
         check('the set-up value is selected', chips.count() == 7 and page.get_attribute('.pw-days[aria-label="Workouts a week"] .pk-chip >> nth=3', 'aria-pressed') == 'true')
-        check('and it explains the spread', 'spread over your 7 days' in page.text_content('.pw-per-note'), page.text_content('.pw-per-note'))
-        page.click('.pw-days[aria-label="Workouts a week"] .pk-chip >> nth=4')
+        check('and it explains the spread', ('spread over these days' if LOOK2 else 'spread over your 7 days') in page.text_content('.pw-per-note'), page.text_content('.pw-per-note'))
+        per_week(page, 5)
         check('picking 5 saves it', until(lambda: ((doc(be, 'yc') or {}).get('schedule') or {}).get('per_week') == 5), (doc(be, 'yc') or {}).get('schedule'))
         check('the days you can train stay as they were', ((doc(be, 'yc') or {}).get('schedule') or {}).get('days') == WEEKDAYS)
-        page.click('.mainnav [data-view="train"]'); page.wait_for_selector('#wk-rows .wk-blk')
         check('next week now has 5', planned_next(1) == 5, planned_next(1))
-        page.click('.mainnav [data-view="plan"]'); page.wait_for_selector('.pw-set')
-        page.click('.pw-days[aria-label="Workouts a week"] .pk-chip >> nth=6')
-        page.click('.mainnav [data-view="train"]'); page.wait_for_selector('#wk-rows .wk-blk')
+        per_week(page, 7)
         check('7 sessions a week uses every day', planned_next(1) == 7, planned_next(1))
         # fewer days than sessions is said, not guessed
-        page.click('.mainnav [data-view="plan"]'); page.wait_for_selector('.pw-set')
+        plan_page(page, 'days')
         for w in ('Sat', 'Sun', 'Fri'): page.click('.pw-days[aria-label="Days you train"] .pk-chip:has-text("%s")' % w)
-        check('too few days for the sessions: it says so', 'Pick more days or fewer workouts' in page.text_content('.pw-per-note'), page.text_content('.pw-per-note'))
+        check('too few days for the sessions: it says so', ('more than the days you picked' if LOOK2 else 'Pick more days or fewer workouts') in page.text_content('.pw-per-note'), page.text_content('.pw-per-note'))
     session_ok(pw, be, s5, 'schedule', width=390)
 
     # ---- 6. switching tabs must not move or resize the page: one content column, and a fade instead of a slide
     COL = "() => { const v = document.querySelector('.view:not([hidden])'); const e = [...v.querySelectorAll('.in')].find((n) => n.getBoundingClientRect().width > 0 && !n.closest('[hidden]')); const r = e.getBoundingClientRect(); return { left: Math.round(r.left), width: Math.round(r.width), dx: v.style.getPropertyValue('--dx'), dy: v.style.getPropertyValue('--dy') }; }"
-    for width in (390, 768, 1000, 1280):
-        be = Backend(); seed(be)
-        def s6(page, width=width):
-            page.goto(BASE); page.wait_for_selector('text=Start Push day', timeout=8000)
+    be = Backend(); seed(be)
+    def s6(page):
+        on_train(page, 'text=Start Push day')
+        for width in (390, 768, 1000, 1280):
+            page.set_viewport_size({'width': width, 'height': 900}); page.wait_for_timeout(200)
             cols = {}
             for v in ('plan', 'progress', 'food', 'settings', 'train'):  # Train last: its first load plays its own entrance once
                 page.click(('.mainnav [data-view="%s"]' if width < 1024 else '#tab-%s') % v); page.wait_for_timeout(350)
@@ -309,7 +339,7 @@ with browse() as pw:
                 check('%d: the tabs beside the sidebar share one column; Progress may be wider but starts further left, never right' % width, len(ref) == 1 and cols['progress']['left'] <= cols['train']['left'], cols)
             check('%d: a tab switch is a fade, not a slide' % width, all(c['dx'] in ('0px', '') and c['dy'] in ('0px', '') for c in cols.values()), cols)
             check('%d: no sideways overflow on any tab' % width, page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"))
-        session_ok(pw, be, s6, 'tabs %d' % width, width=width)
+    session_ok(pw, be, s6, 'tabs', width=390, motion=True)
 
     # ---- 4. the message bar never covers the page: it is a row of the top bar at every width, and its X closes it
     SHOW = "document.getElementById('toast-text').textContent = 'Saved.'; document.getElementById('toast').hidden = false; 0"
@@ -317,7 +347,7 @@ with browse() as pw:
     for width, name in ((1280, 'desktop'), (900, 'tablet'), (390, 'phone')):
         be = Backend(); seed(be)
         def s4(page, name=name):
-            page.goto(BASE); page.wait_for_selector('text=Start Push day', timeout=8000)
+            on_train(page, 'text=Start Push day')
             before = page.evaluate("document.querySelector('#today-card').getBoundingClientRect().top")
             page.evaluate(SHOW); page.wait_for_timeout(200)
             r = page.evaluate(MEASURE)
@@ -328,9 +358,10 @@ with browse() as pw:
             page.click('#toast-x'); page.wait_for_timeout(100)
             check(name + ': the X closes the message', page.is_hidden('#toast'))
             # a real message while scrolled (a workout taken off the week): the page moves down by the bar instead of going under it
-            page.click('#wk-sheet .wk-remove'); page.wait_for_timeout(150)
+            if LOOK2: on_week(page); day_open(page, TODAY)
+            else: page.click('#wk-sheet .wk-remove'); page.wait_for_timeout(150)
             page.evaluate("document.body.append(Object.assign(document.createElement('div'), { style: 'height: 3000px' })); window.scrollTo(0, 300)"); page.wait_for_timeout(150)
-            page.evaluate("[...document.querySelectorAll('#wk-sheet button')].find((b) => b.textContent.trim() === 'Remove').click()"); page.wait_for_timeout(250)
+            page.evaluate("document.querySelector('#wk-sheet .wk-remove').click()" if LOOK2 else "[...document.querySelectorAll('#wk-sheet button')].find((b) => b.textContent.trim() === 'Remove').click()"); page.wait_for_timeout(250)
             sy = page.evaluate("window.scrollY")
             check(name + ': a message while scrolled moves the page down by the bar (the scroll does not grow)', page.is_visible('#toast') and sy <= 302, sy)  # without the fix the scroll grows by the bar's height
         session_ok(pw, be, s4, name, width=width)

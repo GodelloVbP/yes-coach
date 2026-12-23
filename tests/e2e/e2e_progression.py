@@ -109,7 +109,7 @@ with browse() as pw:
     def s9b(page):
         open_day(page)
         diff = lambda n: page.locator('.set:has(#f-bench_%d-load) .fld-d' % n)
-        check('the row shows the jump', diff(1).is_visible() and diff(1).text_content() == '+2.5', diff(1).text_content())
+        check('the jump is shown', '+2.5' in page.inner_text('.ex-sug') if LOOK2 else diff(1).is_visible() and diff(1).text_content() == '+2.5', diff(1).text_content())
         page.fill('#f-bench_1-load', '55')
         check('a typed weight shows its own difference', until(lambda: diff(1).text_content() == '−5'), diff(1).text_content())
         page.fill('#f-bench_1-load', '60')

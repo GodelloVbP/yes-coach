@@ -31,9 +31,26 @@ with browse() as pw:
             be.docs.append({'path': 'yc/templates/' + k, 'data': {'name': n, 'order': i + 1, 'kind': n, 'focus': '', 'items': [{'ex': 'bench', 'order': 1, 'sets': 3, 'reps': '8', 'target': ''}]}})
         return be
     be = plan_be('fixed')
+    NATIVE = "[...document.querySelectorAll('select')].every(s => s.classList.contains('ysel-native') && getComputedStyle(s).opacity === '0')"
+    def plan_fixed2(page):  # the new look: the weekday is on Training days, the choice is a sheet
+        plan_workout(page, 'Pull')
+        check('no native dropdown is visible any more', page.evaluate(NATIVE) and page.locator('#ed-kind').count() == 1)
+        plan_page(page, 'workouts')
+        check('Pull is under Not in your week', page.evaluate("[...document.querySelectorAll('#editor .sec')].find((s) => s.textContent === 'Not in your week').nextElementSibling.textContent").startswith('Pull'))
+        gap = page.evaluate("document.querySelector('#pw-new').getBoundingClientRect().top - [...document.querySelectorAll('#editor .slab')].pop().getBoundingClientRect().bottom")
+        check('room between Not in your week and New workout', gap >= 16, gap)
+        plan_page(page, 'days')
+        page.click('#pw-board [aria-label^="Fri"]'); page.wait_for_selector('.sheet')
+        check('a rest day asks what to train on it: every workout', page.inner_text('.sheet h2').lower() == 'every fri' and page.locator('.sheet .sl-n').all_text_contents() == ['Push', 'Legs', 'Pull'], page.inner_text('.sheet'))
+        page.keyboard.press('Escape'); check('Escape closes it', page.locator('.sheet').count() == 0)
+        check('and the focus is back on the day', page.evaluate("document.activeElement.getAttribute('aria-label') || ''").startswith('Fri'))
+        page.click('#pw-board [aria-label^="Fri"]'); pick_slab(page, 'Pull')
+        page.wait_for_function("document.querySelector('#pw-board').textContent.includes('Pull')")
+        check('picking from the list sets Fri', until(lambda: doc(be, 'yc')['schedule']['week'].get('Fri') == 'pull'), doc(be, 'yc'))
     def plan_fixed(page):
+        if LOOK2: return plan_fixed2(page)
         open_tab(page, 'plan'); page.wait_for_selector('.pw-srow')
-        check('no native dropdown is visible any more', page.evaluate("[...document.querySelectorAll('select')].every(s => s.classList.contains('ysel-native') && getComputedStyle(s).opacity === '0')"))
+        check('no native dropdown is visible any more', page.evaluate(NATIVE))
         check('styled dropdown button replaces the select', page.locator('.pw-srow .ysel-btn').count() == 1)
         gap = page.evaluate("(() => { const a = document.querySelector('.pw-spare').getBoundingClientRect(); const b = document.querySelector('.pw-more > .foot-row').getBoundingClientRect(); return b.top - a.bottom; })()")
         check('room between Not in your week and New training day', gap >= 16, gap)
@@ -48,32 +65,32 @@ with browse() as pw:
 
     be = plan_be('fixed')
     def plan_week(page):
-        open_tab(page, 'plan'); page.wait_for_selector('.pw-srow')
-        page.click('.pw-srow >> text=Edit'); page.wait_for_selector('.pw-inweek')
+        plan_workout(page, 'Pull'); page.wait_for_selector('.pw-inweek')
         check('editor shows In your week with weekday chips', page.locator('.pw-inweek .pk-chip').count() == 7 and 'Not in your week yet' in page.inner_text('.pw-inweek'))
         page.click('.pw-inweek .pk-chip >> text=Fri')
         check('Fri chip is on and saved', page.get_attribute('.pw-inweek .pk-chip:has-text("Fri")', 'aria-pressed') == 'true' and doc(be, 'yc')['schedule']['week'].get('Fri') == 'pull')
+        if LOOK2: check('the chip keeps the focus after a tap', page.evaluate("document.activeElement.textContent.trim()") == 'Fri', page.evaluate("document.activeElement.outerHTML.slice(0, 200)"))
         page.click('.pw-inweek .pk-chip >> text=Mon')
         check('taking a taken day replaces it and says so', doc(be, 'yc')['schedule']['week']['Mon'] == 'pull' and 'Push is no longer on Mon' in page.inner_text('#toast'), page.inner_text('#toast'))
         page.click('#toast-undo')
         check('undo puts Push back on Monday', until(lambda: doc(be, 'yc')['schedule']['week']['Mon'] == 'push'), doc(be, 'yc'))
         page.click('.pw-inweek .pk-chip >> text=Fri')
         check('tapping an on chip takes it out of the week', until(lambda: doc(be, 'yc')['schedule']['week'].get('Fri') == ''))
-        check('delete is visible without opening anything', page.is_visible('#ed-delete') and page.inner_text('#ed-delete').lower() == 'delete this day')
+        check('delete is visible without opening anything', page.is_visible('#ed-delete') and page.inner_text('#ed-delete').lower() == ('delete this workout' if LOOK2 else 'delete this day'))
         gap = page.evaluate("(() => { const a = document.querySelector('.pw-daymore').getBoundingClientRect(); const b = document.querySelector('#ed-delete').getBoundingClientRect(); return b.top - a.bottom; })()")
         check('delete has room above it', gap >= 24, gap)
         page.click('.pw-daymore summary'); page.wait_for_timeout(300); page.click('#ed-kind ~ .ysel-btn, .pw-daymore .ysel-btn')
         check('type picker is a styled list', until(lambda: page.locator('.ysel-pop').count() == 1))
         page.keyboard.press('Escape')
         page.click('#ed-delete'); check('first tap asks again', 'tap again' in page.inner_text('#ed-delete').lower())
-        page.click('#ed-delete'); page.wait_for_selector('.pw-top')
+        page.click('#ed-delete'); page.wait_for_selector('#pw-new' if LOOK2 else '.pw-top')
         left = [l for l in page.inner_text('#editor').splitlines() if re.search(r'\bpull\b(?![-\w])', l, re.I)]  # the plan check may say "pull-up"; the day's name is gone
         check('second tap deletes the day', doc(be, 'yc/templates/pull') is None and not left, left)
     session_ok(pw, be, plan_week, 'plan week', width=390)
 
     be = plan_be('rotation')
     def plan_rot(page):
-        open_tab(page, 'plan'); page.wait_for_selector('.pw-srow'); page.click('.pw-srow >> text=Edit'); page.wait_for_selector('.pw-inweek')
+        plan_workout(page, 'Pull'); page.wait_for_selector('.pw-inweek')
         check('rotation: Put in your week button', page.inner_text('.pw-inweek button').lower() == 'put in your week')
         page.click('.pw-inweek button')
         check('rotation: day joins the order', doc(be, 'yc')['schedule']['rotation'] == ['push', 'legs', 'pull'], doc(be, 'yc'))
@@ -87,8 +104,10 @@ with browse() as pw:
     be.docs.append({'path': 'yc', 'data': {'intro_seen': True, 'app': 'yes-coach'}})
     def home_a(page):
         page.wait_for_selector('#v-home', state='visible')
+        if LOOK2:
+            for i in range(page.locator('.hm-fold').count()): page.locator('.hm-fold > summary').nth(i).click()
         txt = page.inner_text('#v-home')
-        for want in ('Feedback', 'Send bugs and feature requests', 'Free and private', '100% free. Forever.', 'No ads.', 'No tracking.', 'export it any time', 'What makes it different', 'Your next weight, worked out', 'Your own AI coach'):
+        for want in ('Feedback', 'Send bugs and feature requests', '100% free. Forever.', 'No ads.', 'No tracking.', 'export it any time', 'Your next weight, worked out', 'Bring your own AI') if LOOK2 else ('Feedback', 'Send bugs and feature requests', 'Free and private', '100% free. Forever.', 'No ads.', 'No tracking.', 'export it any time', 'What makes it different', 'Your next weight, worked out', 'Your own AI coach'):
             check('home says: ' + want, want.lower() in txt.lower(), txt[:200])
         check('home no longer promises 24 hours', '24 hours' not in txt and 'Made with you' not in txt)
         check('bullets are ticks', page.locator('.hm-checks li').count() == 5)
@@ -179,13 +198,13 @@ with browse() as pw:
         be.docs.append({'path': 'yc/sessions/' + day, 'data': {'date': day, 'label': 'Legs', 'finished_at': 1, 'sets': {'a': {'ex': 'squat', 'n': 1, 'order': 1, 'kind': 'work', 'reps': r1, 'load': l1, 'done': True}, 'b': {'ex': 'squat', 'n': 2, 'order': 1, 'kind': 'work', 'reps': r2, 'load': l2, 'done': True}}}})
     def trends(page):
         open_tab(page, 'progress'); page.wait_for_selector('.prow'); page.click('.prow')
-        page.wait_for_selector('.p-detail svg')
-        check('heaviest set is the default chart', 'heaviest set per workout' in (page.get_attribute('.p-detail svg', 'aria-label') or '').lower() or 'heaviest set' in page.inner_text('.p-detail').lower(), page.inner_text('.p-detail')[:200])
-        nums = page.evaluate("[...document.querySelectorAll('.p-detail svg text')].map(t => parseFloat(t.textContent)).filter(n => !isNaN(n))")
+        page.wait_for_selector(LIFT + ' svg')
+        check('heaviest set is the default chart', 'heaviest set per workout' in (page.get_attribute(LIFT + ' svg', 'aria-label') or '').lower() or 'heaviest set' in page.inner_text(LIFT).lower(), page.inner_text(LIFT)[:200])
+        nums = page.evaluate("[...document.querySelectorAll('%s svg text')].map(t => parseFloat(t.textContent)).filter(n => !isNaN(n))" % LIFT)
         check('axis stays at lifted weights (no estimated 1RM above 80 kg)', nums and max(nums) <= 90, nums)
-        page.click('.p-detail >> text=Est. strength')
-        check('estimate chart says it is an estimate', 'An estimate of the most you could lift once' in page.inner_text('.p-detail'))
-        labs = page.evaluate("[...document.querySelectorAll('.p-detail .val-lab')].map(t => t.textContent)")
+        page.click(LIFT + ' >> text=Est. strength')
+        check('estimate chart says it is an estimate', 'An estimate of the most you could lift once' in page.inner_text(LIFT))
+        labs = page.evaluate("[...document.querySelectorAll('%s .val-lab')].map(t => t.textContent)" % LIFT)
         check('estimate points are labelled as estimates', labs and all(l.startswith('≈') for l in labs), labs)
     session_ok(pw, be, trends, 'trends', width=1000)
 
@@ -204,7 +223,7 @@ with browse() as pw:
         for tab in ('train', 'plan', 'progress', 'food', 'feedback', 'settings', 'home'):
             if page.is_visible('#tab-' + tab): page.click('#tab-' + tab)
             page.wait_for_timeout(250)
-        page.click('#tab-progress'); page.wait_for_selector('#p-days rect', state='attached')
+        page.click('#tab-progress'); prog_tab(page, 'days'); page.wait_for_selector('#p-days rect', state='attached')
         check('the chart (d3) loads from this site with the policy on', page.evaluate("typeof d3") == 'object')
         check('fonts come from this site', page.evaluate("document.fonts.check('700 1em \"Barlow Condensed\"')") is True)
         open_more(page)

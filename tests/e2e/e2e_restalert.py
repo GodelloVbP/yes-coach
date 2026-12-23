@@ -1,5 +1,4 @@
 """Rest alerts: the setting, the device, and the hand-over to the server when the app goes to the background during a rest."""
-import re
 from harness import *
 
 KEY = 'BPvENfCtRnTXuxtA2fpYyWDexuyvvsQQy6HdjU6EM5rWA1DokN5Jyv_3TXdKmYhI_jaAG1fg60Zcbl__K-3yJ7U'
@@ -22,24 +21,23 @@ def seed(be):
     seed_exercise(be, 'bench', 'Bench press')
     seed_template(be, 'push', 'Push day', [item('bench')], weekday=WEEKDAY)
 
-def with_key(page, key=KEY, mock=True, perm=None):
-    page.route('**/config.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=re.sub(r"vapidPublicKey: '[^']*'", "vapidPublicKey: '%s'" % key, r.fetch().text())))
-    if perm: page.add_init_script("window.__perm = '%s';" % perm)
-    if mock: page.add_init_script(MOCK)
+def with_key(key=KEY, mock=True, perm=None, more=''):
+    """What session() needs for a device that can show rest alerts: the key in config.js, and the browser's side of it (MOCK)."""
+    return {'config': {'vapidPublicKey': key}, 'init': ("window.__perm = '%s';\n" % perm if perm else '') + (MOCK if mock else '') + more}
 
 with browse() as pw:
     # ---- 1. without the key (not set up) nothing shows
     be = Backend(); seed(be)
     def s1(page):
-        with_key(page, key='', mock=False); page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000)
+        on_train(page)
         open_more(page); page.wait_for_timeout(300)
         check('not set up: no rest alert setting, no hint', page.locator('#push-row').is_hidden() and page.locator('#push-note').is_hidden())
-    session_ok(pw, be, s1, 'not set up', width=390)
+    session_ok(pw, be, s1, 'not set up', width=390, **with_key(key='', mock=False))
 
     # ---- 2. set up: switch it on and off
     be = Backend(); seed(be)
     def s2(page):
-        with_key(page); page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000)
+        on_train(page)
         open_more(page)
         open_fold(page, '#push-row')
         check('the setting is there and off', until(lambda: page.is_visible('#set-push')) and not page.is_checked('#set-push'))
@@ -50,12 +48,12 @@ with browse() as pw:
         check('the words for the notification went to the service worker', until(lambda: page.evaluate('window.__sw.texts[0]') == {'type': 'text', 'title': 'Rest is over', 'body': 'Time for the next set.'}), page.evaluate('window.__sw.texts'))
         page.uncheck('#set-push')
         check('switching it off forgets the device', until(lambda: not be.push_subs), be.push_subs)
-    session_ok(pw, be, s2, 'on and off', width=390)
+    session_ok(pw, be, s2, 'on and off', width=390, **with_key())
 
     # ---- 3. a rest while the app goes away
     be = Backend(); seed(be)
     def s3(page):
-        with_key(page); page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000)
+        on_train(page)
         open_more(page)
         open_fold(page, '#push-row')
         page.wait_for_selector('#set-push', state='visible'); page.check('#set-push'); until(lambda: len(be.push_subs) == 1)
@@ -73,46 +71,46 @@ with browse() as pw:
         check('going away twice does not ask twice', len([c for c in be.rest_calls if c.get('action') == 'schedule']) == 1, be.rest_calls)
         page.evaluate(SHOW)
         check('coming back cancels it, by its id', until(lambda: any(c.get('action') == 'cancel' and c.get('id') == 'alert-1' for c in be.rest_calls)), be.rest_calls)
-    session_ok(pw, be, s3, 'rest', width=390)
+    session_ok(pw, be, s3, 'rest', width=390, **with_key())
 
     # ---- 4. switched off: going away asks nothing
     be = Backend(); seed(be)
     def s4(page):
-        with_key(page); start_workout(page, settle=0)
+        start_workout(page, settle=0)
         log_set(page, 'bench_1', 60, 8); until(lambda: page.is_visible('#restbar'))
         page.evaluate(HIDE); page.wait_for_timeout(400)
         check('without the setting nothing is sent', not be.rest_calls, be.rest_calls)
-    session_ok(pw, be, s4, 'off', width=390)
+    session_ok(pw, be, s4, 'off', width=390, **with_key())
 
     # ---- 5. notifications blocked in the phone
     be = Backend(); seed(be)
     def s5(page):
-        with_key(page, perm='denied'); page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000)
+        on_train(page)
         open_more(page)
         open_fold(page, '#push-row')
         check('blocked: it says where to allow them', until(lambda: 'blocked' in page.text_content('#push-note')), page.text_content('#push-note'))
-    session_ok(pw, be, s5, 'blocked', width=390)
+    session_ok(pw, be, s5, 'blocked', width=390, **with_key(perm='denied'))
 
     # ---- 6. an iPhone browser tab can not receive pushes: the hint says what to do
     be = Backend(); seed(be)
     IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
     def s6(page):
-        with_key(page, mock=False); page.add_init_script("delete window.PushManager; delete window.Notification;"); page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000)
+        on_train(page)
         open_more(page)
         open_fold(page, '#push-note')
         check('iPhone browser: the hint says to add it to the home screen', until(lambda: 'home screen' in page.text_content('#push-note')) and page.locator('#push-row').is_hidden(), page.text_content('#push-note'))
-    session_ok(pw, be, s6, 'iPhone', width=390, ua=IOS)
+    session_ok(pw, be, s6, 'iPhone', width=390, ua=IOS, **with_key(mock=False, more='delete window.PushManager; delete window.Notification;'))
 
     # ---- 7. in German the notification words are German
     be = Backend(); seed(be)
     def s7(page):
-        with_key(page); page.goto(BASE); page.wait_for_selector('#btn-start', timeout=8000)
+        on_train(page)
         open_more(page)
         open_fold(page, '#push-row')
         page.wait_for_selector('#set-push', state='visible'); page.check('#set-push')
         check('German: the words are sent in German', until(lambda: page.evaluate('window.__sw.texts[0]') == {'type': 'text', 'title': 'Die Pause ist vorbei', 'body': 'Zeit f\u00fcr den n\u00e4chsten Satz.'}), page.evaluate('window.__sw.texts'))
         check('German: the setting reads German', 'Pause' in page.text_content('#push-row'), page.text_content('#push-row'))
-    session_ok(pw, be, s7, 'German', width=390, lang='de')
+    session_ok(pw, be, s7, 'German', width=390, lang='de', **with_key())
 
     # ---- 8. the real service worker registers under the strict content policy
     be = Backend(); seed(be)

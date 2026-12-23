@@ -12,9 +12,9 @@ with browse() as pw:
         p.on('pageerror', lambda e: errs.append(str(e)))
         p.goto('http://localhost:%d/%s' % (PORT, path)); p.wait_for_timeout(900)
         return ctx, p, errs
-    cases = (('privacy.html', 'de', 'Datenschutz', 'Daten', 25), ('privacy.html', 'fr', 'Confidentialité', 'données', 25),
-             ('connect.html', 'nl', 'Yes Coach! koppeling voor Claude en ChatGPT', 'Koppelen in ChatGPT', 59), ('connect.html', 'es', 'Conector de Yes Coach! para Claude y ChatGPT', 'Conectar en ChatGPT', 59),
-             ('connect.html', 'it', 'Connettore Yes Coach! per Claude e ChatGPT', 'Collegare in ChatGPT', 59))
+    cases = (('privacy.html', 'de', 'Keine Werbung. Kein Tracking.', 'gespeichert', 30), ('privacy.html', 'fr', 'Pas de pub. Pas de pistage.', 'stocké', 30),
+             ('connect.html', 'nl', 'Je AI als coach', 'Koppelen in ChatGPT', 64), ('connect.html', 'es', 'Tu IA como entrenadora', 'Conectar en ChatGPT', 64),
+             ('connect.html', 'it', 'La tua IA come coach', 'Collegare in ChatGPT', 64))
     for page, lang, h1, frag, n in cases:
         tag = page + ' ' + lang
         ctx, p, errs = page_for(page, lang)
@@ -29,11 +29,27 @@ with browse() as pw:
         check(tag + ' no console errors', not errs, str(errs[:2]))
         if page == 'connect.html': check(tag + ' code kept', p.locator('code').count() >= 3 and 'supabase.co/functions/v1/mcp' in p.inner_text('main'))
         ctx.close()
+    # the address with one tap; what is long is folded away, and a link to a fold opens it
+    ctx, p, errs = page_for('connect.html', 'en')
+    ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
+    check('connect: three steps and one button', p.locator('.nums li').count() == 3 and p.locator('main button').count() == 1)
+    p.click('#copy'); p.wait_for_selector('#copied:not(:empty)')
+    check('connect: Copy the address copies the address shown', p.evaluate('navigator.clipboard.readText()') == p.inner_text('#address') and p.inner_text('#address').endswith('/mcp') and 'Copied' in p.inner_text('#copied'))
+    check('connect: the long parts are closed', p.locator('details').count() == 5 and p.locator('details[open]').count() == 0)
+    p.goto('about:blank'); p.goto('http://localhost:%d/connect.html#chatgpt' % PORT)
+    check('connect: a link to the ChatGPT steps opens them', p.locator('details[open]').count() == 1 and p.is_visible('#chatgpt ol'))
+    ctx.close()
+    ctx, p, errs = page_for('privacy.html', 'en')
+    check('privacy: in short first, in full one tap away', p.is_visible('text=Only you, and what you connect yourself') and p.locator('details').count() == 3 and p.locator('details[open]').count() == 0)
+    for i in range(3): p.locator('summary').nth(i).click()
+    txt = p.inner_text('main')
+    check('privacy: the full text is all there', all(x in txt for x in ("Your device's time zone", 'Cloudflare Turnstile', 'youtube-nocookie.com', 'Each account can only read its own data', 'never sends your data to an AI service by itself')))
+    ctx.close()
     ctx, p, errs = page_for('connect.html', 'de')
     p.click('#langs a[lang="fr"]'); p.wait_for_timeout(1200)
-    check('switch to French', p.text_content('h1').strip() == 'Connecteur Yes Coach! pour Claude et ChatGPT', p.text_content('h1'))
+    check('switch to French', p.text_content('h1').strip() == 'Ton IA comme coach', p.text_content('h1'))
     p.click('#langs a[lang="en"]'); p.wait_for_timeout(1200)
-    check('switch to English', p.text_content('h1').strip() == 'Yes Coach! connector for Claude and ChatGPT' and p.inner_text('#contact').strip() != '', p.text_content('h1'))
+    check('switch to English', p.text_content('h1').strip() == 'Your AI as your coach' and p.inner_text('#contact').strip() != '', p.text_content('h1'))
     ctx.close()
     br.close()
 done()

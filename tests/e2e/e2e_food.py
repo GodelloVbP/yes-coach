@@ -14,9 +14,9 @@ with browse() as pw:
         def hold(route): held.append(route)  # the tables stay on their way until released
         page.route('**/foods-*.json*', hold)
         page.route('**/portions-nevo.json*', hold)
-        page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
+        food_page(page, 'add')
         check('the tables are asked for when Food opens, before anything is typed', until(lambda: len(seen) >= 1), seen)
-        page.fill('#fd-name', 'kwark')
+        find_food(page, 'kwark')
         check('while they load the results say so', until(lambda: 'Loading foods…' in page.inner_text('#fd-hits')), page.inner_text('#fd-hits') if vis(page, '#fd-hits') else 'hidden')
         for r in held: r.continue_()
         check('and the results follow', until(lambda: page.locator('#fd-hits .fd-hit b').count() > 2 and 'Loading' not in page.inner_text('#fd-hits')))
@@ -25,9 +25,9 @@ with browse() as pw:
     be = Backend(); root(be)
     def failing(page):
         page.route('**/foods-nevo.json*', lambda r: r.abort())
-        page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
+        food_page(page, 'add')
         page.wait_for_timeout(400)
-        page.fill('#fd-name', 'kwark')
+        find_food(page, 'kwark')
         check('a failed load says so, with Try again', until(lambda: 'Could not load the food list.' in page.inner_text('#fd-hits') and page.locator('#fd-hits .fd-state button').count() == 1), page.inner_text('#fd-hits') if vis(page, '#fd-hits') else 'hidden')
         check('it does not offer to save the food as a duplicate', 'as your own food' not in page.inner_text('#fd-hits'))
         page.unroute('**/foods-nevo.json*')
@@ -38,8 +38,8 @@ with browse() as pw:
     # ---- no match
     be = Backend(); root(be)
     def nothing(page):
-        page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
-        page.fill('#fd-name', 'zzqxv')
+        food_page(page, 'add')
+        find_food(page, 'zzqxv')
         check('no match says so above the Save and Log rows', until(lambda: 'No food found for “zzqxv”' in page.inner_text('#fd-hits')))
         t = page.inner_text('#fd-hits')
         check('and the two rows follow it', t.index('No food found') < t.index('Log “zzqxv” once') and t.index('No food found') < t.index('Save “zzqxv”'), t)
@@ -48,9 +48,9 @@ with browse() as pw:
     # ---- F-03: the first portion is a normal serving, never a 1 g piece, a whole animal or a bulk pack
     be = Backend(); root(be)
     def portions(page):
-        page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
+        food_page(page, 'add')
         def first_line(q, name=None):
-            page.fill('#fd-name', q)
+            find_food(page, q)
             until(lambda: page.locator('#fd-hits .fd-hit b').count() > 0 and (name is None or any(name == page.locator('#fd-hits .fd-hit b').nth(i).inner_text() for i in range(page.locator('#fd-hits .fd-hit b').count()))))
             page.wait_for_timeout(150)
             hits = page.locator('#fd-hits .fd-hit')
@@ -68,7 +68,7 @@ with browse() as pw:
         check('hummus (NEVO) starts at a spoon or a slice amount', 10 <= grams(hum) <= 60, hum)
         usda = first_line('hummus commercial', 'Hummus, commercial')
         check('USDA hummus does not start at a guessed 240 g', grams(usda) == 100 and 'Estimate' in usda, usda)
-        page.fill('#fd-name', 'kalkoen rauw'); until(lambda: page.locator('#fd-hits .fd-hit').count() > 0)
+        find_food(page, 'kalkoen rauw'); until(lambda: page.locator('#fd-hits .fd-hit').count() > 0)
         page.locator('#fd-hits .fd-hit', has_text='Kalkoen rauw').first.click()
         check('the turkey card starts at 100 g with sizes of a meat portion', page.input_value('#fd-g') == '100', page.input_value('#fd-g'))
     session_ok(pw, be, portions, 'portions', width=390)
@@ -76,8 +76,8 @@ with browse() as pw:
     # ---- F-05: three size chips and More sizes, Dutch household words in English
     be = Backend(); root(be)
     def chips(page):
-        page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
-        page.fill('#fd-name', 'tarwebrood bruin'); until(lambda: page.locator('#fd-hits .fd-hit').count() > 0)
+        food_page(page, 'add')
+        find_food(page, 'tarwebrood bruin'); until(lambda: page.locator('#fd-hits .fd-hit').count() > 0)
         page.locator('#fd-hits .fd-hit', has_text='Tarwebrood bruin').first.click()
         until(lambda: page.locator('#fd-amount .fd-chip').count() > 0)
         vis_chips = page.locator('#fd-amount .fd-chip:visible')
@@ -91,8 +91,8 @@ with browse() as pw:
     # ---- F-06, F-08, F-10: the own food form
     be = Backend(); root(be)
     def own(page):
-        page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
-        page.click('#fd-ownfoods > summary'); page.click('#fd-own-new')
+        food_page(page, 'add')
+        food_page(page, 'mine'); page.click('#fd-own-new')
         check('protein, carbs and fat say 0, not optional', [page.get_attribute(x, 'placeholder') for x in ('#fd-p', '#fd-c', '#fd-f')] == ['0', '0', '0'])
         page.fill('#fd-own-name', 'Oat drink'); page.select_option('#fd-unit', 'ml'); page.fill('#fd-kcal', '46'); page.fill('#fd-p', '300')
         page.click('#fd-add')
@@ -109,9 +109,9 @@ with browse() as pw:
     # ---- F-07: the message bar does not cover the date or the meter, and the meter has no dead space under it
     be = Backend(); root(be)
     def toast(page):
-        page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
+        food_page(page, 'add')
         check('no empty quick row under the meter when there is nothing to copy', not vis(page, '#fd-quick'))
-        page.fill('#fd-name', 'bier pils'); until(lambda: page.locator('#fd-hits .fd-hit').count() > 0)
+        find_food(page, 'bier pils'); until(lambda: page.locator('#fd-hits .fd-hit').count() > 0)
         page.locator('#fd-hits .fd-hit').first.click(); page.click('#fd-add')
         check('Added toast shows', until(lambda: vis(page, '#toast') and 'Added' in page.inner_text('#toast-text')))
         r = page.evaluate("(() => { const b = (s) => document.querySelector(s).getBoundingClientRect(); return { toast: b('#toast').bottom, date: b('#fd-date').top, meter: b('#fd-meter').top }; })()")
@@ -126,15 +126,17 @@ with browse() as pw:
     YDAY = days_ago(1)
     seed_food(be, YDAY, {'a': {'name': 'Rice', 'kcal': 130, 'p': 3, 'c': 28, 'f': 0.3, 'at': 1, 'g': 200, 'u': 'g'}})
     def recents(page):
-        page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
+        food_page(page, 'add')
         page.click('#fd-name')
-        check('an empty search box with focus shows six foods you use', until(lambda: page.locator('#fd-hits .fd-hit').count() == 6), page.locator('#fd-hits .fd-hit').count())
-        names = [page.locator('#fd-hits .fd-hit b').nth(i).inner_text() for i in range(6)]
+        often, n = ('#fd-often .fo-row', 13) if LOOK2 else ('#fd-hits .fd-hit', 6)  # new look: a list on the page, with yesterday's rice in it too
+        check('the foods you use are there before you type', until(lambda: page.locator(often).count() == n), page.locator(often).count())
+        names = [page.locator(often + ' b').nth(i).inner_text() for i in range(6)]
         want = [NEVO[i][1] for i in range(11, 5, -1)]
         check('the most used first', [n.split(' ')[0] for n in names] == [n.split(' ')[0] for n in want], names)
-        page.fill('#fd-name', 'x'); check('one letter shows nothing', until(lambda: not vis(page, '#fd-hits')))
-        page.fill('#fd-name', ''); check('clearing the box shows them again', until(lambda: page.locator('#fd-hits .fd-hit').count() == 6))
+        find_food(page, 'x'); check('one letter shows nothing', until(lambda: not vis(page, '#fd-hits')))
+        find_food(page, ''); check('clearing the box shows them again', until(lambda: vis(page, often) and page.locator(often).count() == n))
         page.keyboard.press('Escape')
+        food_page(page)
         check('today has no Copy to today', page.locator('#fd-list .fd-row-copy').count() == 0)
         page.click('#fd-prev')
         check('another day offers Copy to today per entry', until(lambda: page.locator('#fd-list .fd-row-copy').count() == 1), page.inner_text('#fd-list'))
@@ -148,9 +150,9 @@ with browse() as pw:
     # ---- one search with the connector: the plain food first, amounts said with the food
     be = Backend(); root(be)
     def shared(page):
-        page.click('#tab-food'); page.wait_for_selector('#fd-name', state='visible', timeout=8000)
+        food_page(page, 'add')
         def first(q):
-            page.fill('#fd-name', q)
+            find_food(page, q)
             until(lambda: page.locator('#fd-hits .fd-hit b').count() >= 1 and 'Loading' not in page.inner_text('#fd-hits'))
             page.wait_for_timeout(300)
             return page.locator('#fd-hits .fd-hit').first
@@ -164,7 +166,7 @@ with browse() as pw:
         h.click(); page.wait_for_selector('#fd-g', state='visible', timeout=4000)
         check('and the card opens with 87.5', page.input_value('#fd-g') == '87.5', page.input_value('#fd-g'))
         page.click('#fd-cancel') if page.locator('#fd-cancel').count() else page.keyboard.press('Escape')
-        page.fill('#fd-name', '')
+        find_food(page, '')
         h = first('a large cookie')
         h.click(); page.wait_for_selector('#fd-g', state='visible', timeout=4000)
         check('a large cookie opens at 75 g', page.input_value('#fd-g') == '75', page.input_value('#fd-g'))
