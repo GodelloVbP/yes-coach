@@ -6646,7 +6646,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const cap = h('div', 'ex-cap');
     if (item.planned) {
       const p = prefill(item, 1);
-      const at = p.load != null ? wS(p.load, unit) + (uw ? ' ' + uw : '') : item.target ? withUnit(tgtShow(item.target, unit), uw) : '';
+      const at = p.load != null ? wS(p.load, unit) + (uw ? ' ' + uw : '') : item.target && !(unit === 'bw' && firstNum(item.target) != null) ? withUnit(tgtShow(item.target, unit), uw) : '';
       const tv = h('div', 'eb-v eb-target');
       tv.append(h('b', '', item.sets + ' × ' + repsText(item.reps)));
       if (at) tv.append(' @ ', h('b', '', at));
@@ -13979,6 +13979,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     ED = cur;
     redraw();
   };
+  // sets are kept per exercise, so a workout has an exercise once: picking it again says so and changes nothing (as in today's workout and in Exercises)
+  const alreadyIn = (tplId, ex) => {
+    const t = ED && ED.id === tplId ? ED.doc : S.templates[tplId];
+    if (!t || !(t.items || []).some((x) => x.ex === ex)) return false;
+    showToast(T('{0} is already in {1}.').replace('{0}', T(exName(ex))).replace('{1}', T(t.name)), null);
+    return true;
+  };
   const itemRows = (list, d) => {
     const tplId = ED.id;
     d.items = d.items || [];
@@ -14047,12 +14054,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         const swap = btn('skew small', 'Replace');
         swap.setAttribute('aria-expanded', 'false');
         const oldGroup = groupOf((libOfEx(it.ex) || e).group);
-        // the target stays when the new exercise trains the same body part, since it is probably in the same range; otherwise it is cleared, and the toast says so
+        // the target stays when the new exercise trains the same body part and is measured the same (100 kg says nothing about push-ups, or about kg
+        // of help), since it is probably in the same range; otherwise it is cleared, and the toast says so
         const onSwap = async (pick) => {
           const old = it.ex;
           const oldTarget = it.target;
           const now = await resolveExercise(pick);
-          const same = groupOf((S.exercises[now] || {}).group) === oldGroup;
+          if (now === old || alreadyIn(tplId, now)) return;
+          const same = groupOf((S.exercises[now] || {}).group) === oldGroup && measureOf(S.exercises[now] || {}) === measureOf(e);
           putBack(tplId, (items) => { if (items[i] && items[i].ex === old) Object.assign(items[i], { ex: now }, same ? {} : { target: '' }); }); // by its id: the workout can be closed by now
           if (!same && oldTarget) { showToast('Target cleared for ' + exName(now) + '.', () => putBack(tplId, (items) => { if (items[i]) Object.assign(items[i], { ex: old, target: oldTarget }); })); }
         };
@@ -14178,6 +14187,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const tplId = ED.id;
     const onPick = async (r) => {
       const id = await resolveExercise(r);
+      if (alreadyIn(tplId, id)) return;
       putBack(tplId, (items) => items.push({ ex: id, sets: r.sets || 3, reps: String(r.reps || '10'), target: '', note: null })); // by its id: the workout can be closed by now
     };
     onPick.extra = exerciseChoices();
