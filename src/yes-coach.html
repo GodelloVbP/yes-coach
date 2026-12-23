@@ -3291,17 +3291,29 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const notes = Object.entries(S.notes).filter(([, n]) => n && n.about === from);
     return { sessions, sets, days, notes };
   };
+  // the measure a set was logged in, for an exercise that goes away: what that exercise says of its sets has to stand in the sets
+  const measuredIn = (e, date, st) => setKey(e, { unit: st.unit || (e.unit_since && date < e.unit_since ? e.prev_unit : unitKey(e)) });
   // the parts of a merge, on a copy: also used on a backup from before the merge (sinceMerged)
-  const mergeSets = (doc, from, to) => {
+  const mergeSets = (doc, from, to, e) => {
     const sets = doc.sets || (doc.sets = {});
     let n = Object.entries(sets).reduce((m, [k, st]) => (st && st.ex === to ? Math.max(m, st.n || 0, Number(k.slice(to.length + 1)) || 0) : m), 0);
     Object.entries(sets).filter(([, st]) => st && st.ex === from).sort((x, y) => (x[1].n || 0) - (y[1].n || 0)).forEach(([k, st]) => {
       n += 1;
       delete sets[k];
-      sets[to + '_' + n] = Object.assign({}, st, { ex: to, n });
+      const unit = e ? measuredIn(e, doc.date, st) : st.unit;
+      sets[to + '_' + n] = Object.assign({}, st, { ex: to, n }, unit ? { unit } : {});
     });
+    // what was changed in that workout alone (added, taken off, the number of rows, the order) is kept per exercise too
+    ['added', 'skipped', 'rows'].forEach((f) => {
+      const m = doc[f];
+      if (!m || m[from] == null) return;
+      const { [from]: v, ...rest } = m;
+      doc[f] = Object.assign(rest, { [to]: m[to] == null ? v : f === 'skipped' ? v && m[to] : f === 'added' ? v || m[to] : v + m[to] });
+    });
+    if (Array.isArray(doc.order)) doc.order = [...new Set(doc.order.map((x) => (x === from ? to : x)))];
     return doc;
   };
+  const usedIn = (d, ex) => ['added', 'skipped', 'rows'].some((f) => d[f] && d[f][ex] != null) || (Array.isArray(d.order) && d.order.includes(ex)); // also without a set of it
   const mergeItems = (t, from, to) => {
     const seen = new Set();
     const items = [];
@@ -3314,10 +3326,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const a = S.exercises[from], b = S.exercises[to];
     if (!a || !b || from === to) throw new Error('bad merge');
     const sc = mergeScope(from);
-    for (const [id, d0] of sc.sessions) {
+    for (const [id, d0] of Object.entries(S.sessions).filter(([, d]) => Object.values(d.sets || {}).some((st) => st && st.ex === from) || usedIn(d, from))) {
       const doc = clone(d0);
       delete doc._local;
-      mergeSets(doc, from, to);
+      mergeSets(doc, from, to, a);
       doc.updated_at = Date.now();
       await S.rootRef.collection('sessions').doc(id).set(doc);
       S.sessions[id] = doc;
@@ -3335,7 +3347,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (nid !== id) { await S.rootRef.collection('notes').doc(id).delete(); delete S.notes[id]; }
     }
     const [unit, basis] = measure.split(':');
-    const keep = Object.assign({}, b, { unit, load_basis: unit === 'kg' ? basis : null }, !b.library_id && a.library_id ? { library_id: a.library_id } : {},
+    // what you set on the one that goes and not on the one that stays comes along: its note, rest, warm-up, plates, and its step when that is in this measure
+    const own = {};
+    ['rest_s', 'warmup', 'plates'].forEach((f) => { if (a[f] != null && b[f] == null) own[f] = a[f]; });
+    if (a.my_note && a.my_note !== b.my_note) own.my_note = [b.my_note, a.my_note].filter(Boolean).join('\n').slice(0, 1500);
+    const as = { unit, load_basis: unit === 'kg' ? basis : null };
+    if (Number(a.inc) > 0 && !(Number(b.inc) > 0) && unitKey(a) === unitKey(as)) own.inc = a.inc;
+    const keep = Object.assign({}, b, own, as, !b.library_id && a.library_id ? { library_id: a.library_id } : {},
       { merged_from: [...new Set([].concat(b.merged_from || [], from, a.merged_from || []))] }); // a backup from before now is read with this
     delete keep.trend_since; // the sets say what they were measured in, so no new trend starts here
     await putExercise(to, keep);
@@ -15331,7 +15349,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       Object.entries(out.sessions).forEach(([id, doc]) => {
         // a workout you have here already holds these sets: the merge moved them
         if (S.sessions[id] && !S.sessions[id]._local) Object.entries(doc.sets || {}).forEach(([k, st]) => { if (st && st.ex === from) delete doc.sets[k]; });
-        else mergeSets(doc, from, to);
+        else mergeSets(doc, from, to, (bk.exercises || {})[from]);
       });
       Object.entries(out.templates).forEach(([id, t]) => { if ((t.items || []).some((it) => it.ex === from)) out.templates[id] = mergeItems(t, from, to); });
       Object.entries(out.notes).filter(([, nt]) => nt && nt.about === from).forEach(([id, nt]) => {
