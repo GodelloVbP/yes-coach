@@ -15832,5 +15832,19 @@
   "de": "{0} ist schon in {1}.",
   "fr": "{0} est déjà dans {1}.",
   "it": "{0} è già in {1}."
+ },
+ "+{0}: your set reached {1} last time": {
+  "nl": "+{0}: je set haalde vorige keer {1}",
+  "es": "+{0}: tu serie llegó a {1} la última vez",
+  "de": "+{0}: dein Satz hat letztes Mal {1} erreicht",
+  "fr": "+{0} : ta série a atteint {1} la dernière fois",
+  "it": "+{0}: la tua serie ha raggiunto {1} l’ultima volta"
+ },
+ "-{0}: your set reached {1} last time": {
+  "nl": "-{0}: je set haalde vorige keer {1}",
+  "es": "-{0}: tu serie llegó a {1} la última vez",
+  "de": "-{0}: dein Satz hat letztes Mal {1} erreicht",
+  "fr": "-{0} : ta série a atteint {1} la dernière fois",
+  "it": "-{0}: la tua serie ha raggiunto {1} l’ultima volta"
  }
 }

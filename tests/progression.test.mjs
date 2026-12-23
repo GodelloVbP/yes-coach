@@ -47,6 +47,10 @@ t('plan target newer than the last session wins; an older one does not', () => {
   const r = S({ history: h, target: '65', targetAt: '2026-10-30' });
   assert.equal(r.load, 62.5);
 });
+t('one set: the sentence speaks of your set', () => {
+  assert.equal(S({ sets: 1, history: [H('2026-11-02', [60], 8)] }).reason, '+2.5 kg: your set reached 8 last time');
+  assert.equal(S({ sets: 1, unit: 'assist', inc: 5, history: [H('2026-11-02', [30], 8)] }).reason, '-5 kg: your set reached 8 last time');
+});
 t('fixed reps, every set reached: add the step', () => {
   const r = S({ history: [H('2026-11-02', [60, 60, 60], 8)] });
   assert.equal(r.load, 62.5); assert.equal(r.reps, 8); assert.equal(r.kind, 'up'); assert.equal(r.delta, 2.5);

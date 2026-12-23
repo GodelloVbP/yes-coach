@@ -2759,7 +2759,7 @@ html.big-text:root .more-list .p-caret { grid-area: 1 / 4; }
               <label class="ed-f"><span class="lab">Body part</span><select id="xl-f-group"></select></label>
               <label class="ed-f"><span class="lab">How you measure it</span><select id="xl-f-unit"><option value="kg">Weight in kg</option><option value="stack">Machine pin</option><option value="bw">Bodyweight reps</option><option value="assist">Assistance in kg</option><option value="min">Minutes</option></select></label>
               <p class="note wide" id="xl-unit-note" hidden></p>
-              <label class="ed-f"><span class="lab">Weight step when you go up (optional)</span><input id="xl-f-inc" type="number" min="0" step="any" inputmode="decimal" placeholder="For example: 2.5"></label>
+              <label class="ed-f"><span class="lab">Weight step when you go up (optional)</span><input id="xl-f-inc" type="text" autocomplete="off" inputmode="decimal" placeholder="For example: 2.5"></label>
             </div>
             <div class="foot-row"><button class="skew pop small" type="submit"><span>Add exercise</span></button><button class="skew small" type="button" id="xl-f-cancel"><span>Cancel</span></button><span class="note wz-err" id="xl-f-msg" role="alert"></span></div>
           </form>
@@ -6684,11 +6684,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const stepBox = h('div', 'ex-stepbox');
     stepBox.hidden = true;
     const stepIn = h('input');
-    stepIn.type = 'number'; stepIn.min = '0'; stepIn.step = 'any'; stepIn.inputMode = 'decimal'; stepIn.id = 'step-' + item.ex;
+    stepIn.type = 'text'; stepIn.autocomplete = 'off'; stepIn.inputMode = 'decimal'; stepIn.id = 'step-' + item.ex;
     stepIn.setAttribute('aria-label', 'Weight step when you go up');
     const stepSave = btn('skew small pop', 'Save');
     stepSave.addEventListener('click', () => {
-      const v = stepIn.value === '' ? null : Number(stepIn.value);
+      const v = parseNum(stepIn.value);
       const upd = { inc: v != null && v > 0 ? wIn(v, unit, (S.exercises[item.ex] || {}).inc) : null }; // kept in kg, typed as shown
       S.exercises[item.ex] = Object.assign({}, S.exercises[item.ex], upd);
       S.rootRef.collection('exercises').doc(item.ex).update(upd).catch(() => showToast('Not saved. Check your connection.', null));
@@ -9104,7 +9104,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const XL_PAGE = 40; // rows drawn at a time: 300 rows at once is a very long page
   const XL = { tab: 'All', sort: 'group', open: null, sig: '', rsig: '', limit: XL_PAGE };
   // the list only changes with your exercises and sessions; suggestions also follow your plan
-  const xlSig = () => XL.sort + '|' + Object.keys(S.exercises).length + '|' + Object.keys(S.sessions).length;
+  const xlSig = () => [XL.sort, Object.keys(S.exercises).length, Object.keys(S.sessions).length, shoulderNote()].join('|');
   const recSig = () => Object.keys(S.exercises).length + '|' + Object.keys(S.sessions).length + '|' + Object.values(S.templates).map((t) => (t.items || []).length).join();
   // which of your exercises is which library entry, and how many sessions each has
   const libOfEx = (id) => { const e = S.exercises[id]; if (!e) return null; const lid = e.library_id && LIB_BY_ID.has(e.library_id) ? e.library_id : libMatch(e.name); return lid ? LIB_BY_ID.get(lid) : null; };
@@ -9495,7 +9495,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (Object.values(S.exercises).some((e) => nameKey(e.name) === nameKey(name))) { msg.textContent = 'You already have ' + name + '.'; return; }
     const unit = $('#xl-f-unit').value;
     const group = $('#xl-f-group').value;
-    const incV = Number($('#xl-f-inc').value);
+    const incV = parseNum($('#xl-f-inc').value);
     let id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'exercise';
     while (S.exercises[id]) id += '-2';
     try {
@@ -9620,9 +9620,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   // Entries go into the day as it is on the server: this phone may not know yet that the connector or another phone logged something for it.
   const putEntries = (date, entries, had) => { const r = foodRef(date); return r.merge ? r.merge({ date, entries }) : had ? r.update({ entries }) : r.set({ date, entries }); };
-  const addFood = async (e, date = S.fday) => {
+  const addFood = async (e, date = S.fday, at = Date.now()) => {
     const id = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    const entry = { name: e.name, kcal: e.kcal, p: e.p == null ? null : e.p, c: e.c == null ? null : e.c, f: e.f == null ? null : e.f, at: Date.now() };
+    const entry = { name: e.name, kcal: e.kcal, p: e.p == null ? null : e.p, c: e.c == null ? null : e.c, f: e.f == null ? null : e.f, at };
     if (e.src) Object.assign(entry, { src: e.src, ref: e.ref, g: e.g == null ? null : e.g, u: e.u || 'g' });
     if (e.est) entry.est = true;
     if (e.quick) entry.quick = true;
@@ -9649,7 +9649,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const removeFood = (id, date = S.fday) => {
     const gone = dropEntries([id], date);
-    if (gone) showToast('Removed ' + gone[0].name + '.', () => { addFood(gone[0], date); });
+    if (gone) showToast('Removed ' + gone[0].name + '.', () => { addFood(gone[0], date, gone[0].at || Date.now()); });
   };
 
   // ---- your meals: usual meals you log with one tap (the connected AI can save them too), and amounts you can change in place
@@ -10088,7 +10088,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     });
     // what was said with the food ("half a bag of crisps") becomes the amount the card opens with
     if (r.amount) leaders.forEach((l) => { l.amt = FS.amountFor(FDB, l.it, r.amount); });
-    return { leaders, missing: r.missing, plant: r.plant, amount: r.amount, fixed: r.fixed };
+    return { leaders, missing: r.missing, plant: r.plant, amount: r.amount, text: r.text, fixed: r.fixed };
   };
   // the same food for a person: same name stem and the same numbers per 100 g or ml (within 5%), so there is nothing to choose between them
   const stemOf = (it) => (it.stem != null ? it.stem : (it.stem = wordsOf(it.name).slice(0, it.src === 'usda' ? 2 : 1).join(' ')));
@@ -10522,10 +10522,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (!q.trim()) closeHits(); // the foods you eat often are on the page already
   };
   // a food you logged before: one from the tables opens again by amount, starting at what you had last time; another one with the numbers it had
-  const openKnown = async (e) => {
+  const openKnown = async (e, am) => {
     if (e.src && !FDB) { try { await loadFoodDb(); } catch (err) { /* offline: the numbers of last time, then */ } }
     const it = e.src && foodOf(e);
-    if (it) { pickFood({ it, label: e.name, full: e.name }, e.g); return; }
+    const said = it && am ? FS.amountFor(FDB, it, am) : null;
+    if (it) { pickFood({ it, label: e.name, full: e.name }, said ? said.g : e.g); return; }
     openCard('mine', e.name, h('span', 'note', 'The same as last time'));
     FD.mineName = e.name;
     FD.mineFrom = e;
@@ -10536,6 +10537,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const paintHits = (q) => {
     const box = $('#fd-hits');
+    FD.hitsFor = q;
     const ql = foldW(q.trim());
     const toks = wordsOf(q);
     const starts = (ws) => toks.length > 0 && toks.every((t) => ws.some((w) => w.startsWith(t)));
@@ -10546,8 +10548,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       .sort((x, y) => n0(y.n) - n0(x.n) || n0(y.last) - n0(x.last)) : [])
       .map((d) => { const [src, ref] = String(d.food).split(':'); const it = foodByKey(src, ref); return it ? { it, label: it.loc || it.disp, full: it.loc || it.name, key: d.food } : null; })
       .filter(Boolean).slice(0, 3);
-    const mine = ql.length >= 2 ? knownFoods().filter((e) => !inMeal || (e.src && e.g > 0)).filter((e) => foldW(e.name).includes(ql) && !remembered.some((r) => r.full.toLowerCase() === e.name.toLowerCase())).slice(0, 3) : [];
     const found = searchFoods(q);
+    const flat = (s) => foldW(s).replace(/['’]/g, ' ').trim();
+    const bare = found.amount ? flat(found.text) : ''; // what was typed without the amount in it
+    const mine = ql.length >= 2 ? knownFoods().filter((e) => !inMeal || (e.src && e.g > 0)).filter((e) => (foldW(e.name).includes(ql) || (bare.length >= 2 && flat(e.name).includes(bare))) && !remembered.some((r) => r.full.toLowerCase() === e.name.toLowerCase())).slice(0, 3) : [];
     const db = found.leaders.filter((x) => !mine.some((e) => e.name.toLowerCase() === x.full.toLowerCase()) && !remembered.some((r) => r.key === x.it.src + ':' + x.it.ref));
     box.replaceChildren();
     meals.forEach((m) => {
@@ -10566,7 +10570,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const row = h('span', 'fd-tags');
       row.append(h('span', 'fd-bub mine', 'Yours'), h('span', 'fd-mini', [showCal() && e.kcal != null ? big(e.kcal) + ' kcal' : '', e.p != null ? 'P ' + num(e.p) + ' g' : ''].filter(Boolean).join(' · ') || 'logged before'));
       b.append(h('b', '', e.name), row);
-      b.addEventListener('click', () => openKnown(e));
+      b.addEventListener('click', () => openKnown(e, foldW(e.name).includes(ql) ? null : found.amount));
       box.append(b);
     });
     const addHit = (hit) => {
@@ -10611,7 +10615,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     FD.t = setTimeout(() => searchNow(q), 120);
   });
   $('#fd-name').addEventListener('focus', () => { warmFoodDb(); if (!FD.quiet) showRecents(); });
-  $('#fd-name').addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeHits(); if (ev.key === 'Enter') { ev.preventDefault(); const first = $('#fd-hits .fd-hit:not(.fd-meal):not(.fd-more)'); if (first && !$('#fd-hits').hidden) first.click(); } }); // enter picks the first food, it never logs a meal
+  $('#fd-name').addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeHits(); if (ev.key === 'Enter') { ev.preventDefault(); const q = ev.target.value; if (FDB && q.trim().length >= 2 && FD.hitsFor !== q) { clearTimeout(FD.t); paintHits(q); } const first = $('#fd-hits .fd-hit:not(.fd-meal):not(.fd-more)'); if (first && !$('#fd-hits').hidden) first.click(); } }); // enter picks the first food, it never logs a meal
   $('#fd-form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     if (FD.mode === 'custom') { await saveCustomFood(); return; }
@@ -10625,6 +10629,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (showCal() && vals.kcal == null && (vals.p == null || Number.isNaN(vals.p))) { msg.textContent = 'Fill in calories (kcal) or protein.'; $('#fd-nums').hidden = false; $('#fd-kcal').focus(); return; }
     const bad = [['p', '#fd-p'], ['c', '#fd-c'], ['f', '#fd-f']].find(([k]) => Number.isNaN(vals[k]));
     if (bad) { msg.textContent = 'Enter grams as numbers, or leave them empty.'; $('#fd-nums').hidden = false; $(bad[1]).focus(); return; }
+    if (FD.pick && !(fnum($('#fd-g').value) > 0 && fnum($('#fd-g').value) <= 5000)) { msg.textContent = 'Enter an amount above 0, up to 5000.'; $('#fd-g').focus(); return; }
     msg.textContent = '';
     const from = FD.pick && FD.pick.label === name ? { src: FD.pick.it.src, ref: FD.pick.it.ref, g: fnum($('#fd-g').value), u: FD.pick.it.u } : {};
     // a meal from your log again, with the numbers as they were: its foods come along
@@ -11126,10 +11131,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     }
     const fdays = Object.keys(S.food).filter((d) => d >= addDays(today(), -27) && d <= today()).map(dayTotals).filter((d) => d.k || d.m);
     const md = fdays.filter((d) => d.m); // the days with protein, carbs or fat; a day can have calories only, and the other way round
+    const macs = [['p', 'protein'], ['c', 'carbs'], ['f', 'fat']].filter(([k]) => md.some((d) => d[k] > 0)); // someone can write down protein only
+    const macAv = macs.map(([k, w]) => Math.round(d3.mean(md, (d) => d[k])) + ' g ' + w).join(', ');
     if (!showCal()) {
-      if (md.length) {
-        const av = (k) => Math.round(d3.mean(md, (d) => d[k]));
-        out.push('## Nutrition, past 4 weeks', '', '- Logged protein, carbs and fat on ' + md.length + ' of 28 days. Average per logged day: ' + av('p') + ' g protein, ' + av('c') + ' g carbs, ' + av('f') + ' g fat.' + (targets().protein ? ' Protein target ' + targets().protein + ' g a day.' : ''), '- The lifter does not track calories. Do not ask for calorie numbers unless they bring it up.', '');
+      if (macs.length) {
+        out.push('## Nutrition, past 4 weeks', '', '- Logged ' + macs.map(([, w]) => w).join(', ').replace(/, ([^,]*)$/, ' and $1') + ' on ' + md.length + ' of 28 days. Average per logged day: ' + macAv + '.' + (targets().protein ? ' Protein target ' + targets().protein + ' g a day.' : ''), '- The lifter does not track calories. Do not ask for calorie numbers unless they bring it up.', '');
       }
     }
     else if (fdays.length) {
@@ -11138,7 +11144,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const av = (ds, k) => Math.round(d3.mean(ds, (d) => d[k]));
       const on = (ds) => (ds.length < fdays.length ? ' (on the ' + plural(ds.length, 'day') + ' with a number for it)' : '');
       out.push('## Nutrition, past 4 weeks', '');
-      out.push('- Logged ' + fdays.length + ' of 28 days. Average per logged day: ' + [kd.length && av(kd, 'kcal') + ' kcal' + on(kd), md.length && av(md, 'p') + ' g protein, ' + av(md, 'c') + ' g carbs, ' + av(md, 'f') + ' g fat' + on(md)].filter(Boolean).join(', ') + '. Days are only as complete as the lifter logged them.');
+      out.push('- Logged ' + fdays.length + ' of 28 days. Average per logged day: ' + [kd.length && av(kd, 'kcal') + ' kcal' + on(kd), macAv && macAv + on(md)].filter(Boolean).join(', ') + '. Days are only as complete as the lifter logged them.');
       if (tg.kcal || tg.protein) out.push('- Targets: ' + [tg.kcal ? tg.kcal + ' kcal' : '', tg.protein ? tg.protein + ' g protein' : ''].filter(Boolean).join(', ') + ' a day.');
       out.push('');
     }
@@ -13868,7 +13874,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       saveSched(m);
       return;
     }
+    const every = m.per && perWeekOf({ per_week: m.per }) === m.days.length; // a workout on every day you picked: that stays so
     m.days = m.days.includes(w) ? m.days.filter((x) => x !== w) : WEEKDAYS.filter((x) => x === w || m.days.includes(x));
+    if (every) m.per = m.days.length;
     if (!m.rotation.length) m.rotation = templatesSorted().map((t) => t.id);
     if (!m.rotation.length) m.rotation = [newDay()];
     saveSched(m);
@@ -14167,10 +14175,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         dn.disabled = i === d.items.length - 1;
         const rm = plainBtn('pw-mi danger', 'Remove ' + e.name + ' from ' + d.name, null, () => {
           const gone = d.items.splice(i, 1)[0];
+          const mates = gone.group ? d.items.filter((y) => y.group === gone.group).map((y) => y.ex) : [];
           ED.open = null;
           commitOrder();
           redraw();
-          showToast(e.name + ' is out of ' + d.name + '.', () => putBack(tplId, (items) => items.splice(i, 0, gone)));
+          showToast(e.name + ' is out of ' + d.name + '.', () => putBack(tplId, (items) => { items.splice(i, 0, gone); items.forEach((y) => { if (mates.includes(y.ex) && !y.group) y.group = gone.group; }); }));
         });
         rm.id = 'ed-remove-' + i;
         menu.append(up, dn, rm);
@@ -14201,11 +14210,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         const note = edInput('ed-note-' + i, it.note);
         note.addEventListener('input', () => { it.note = note.value || null; saveTemplate(); });
         const f = h('div', 'ed-fields');
-        const inc = edInput('ed-inc-' + i, e.inc != null ? (window.YC_PROGRESSION ? num(incFor(it.ex)) : wS(e.inc, e.unit)) : '', 'number');
+        const inc = edInput('ed-inc-' + i, e.inc != null ? (window.YC_PROGRESSION ? num(incFor(it.ex)) : wS(e.inc, e.unit)) : '');
         inc.min = '0'; inc.step = 'any'; inc.inputMode = 'decimal';
         inc.placeholder = window.YC_PROGRESSION ? num(incFor(it.ex)) : '';
         inc.addEventListener('change', () => {
-          const v = inc.value === '' ? null : Number(inc.value);
+          const v = parseNum(inc.value);
           const upd = v != null && v > 0 ? { inc: wIn(v, e.unit, e.inc) } : { inc: null };
           S.exercises[it.ex] = Object.assign({}, e, upd);
           S.rootRef.collection('exercises').doc(it.ex).update(upd).catch(() => showToast('Not saved. Check your connection.', null));

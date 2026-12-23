@@ -7,6 +7,8 @@
   var R = {
     up: '+{0}: all {1} sets reached {2} last time',
     less_help: '-{0}: all {1} sets reached {2} last time',
+    up_one: '+{0}: your set reached {1} last time', // one set, so no 'all'
+    less_help_one: '-{0}: your set reached {1} last time',
     at_limit: 'Same weight: your last sets were close to failure',
     short: 'Same weight again: not every set reached {0}',
     stuck: 'Stuck at {0}: same weight again',
@@ -277,7 +279,7 @@
         return out({ load: L, reps: perB[0], repsBySet: perB, kind: 'same', delta: 0, reason: fill(R.big_jump, [amt(step), top + extra]), lastLoad: L });
       }
       var reached = at.filter(function (x) { return x.reps >= top; }).length;
-      return out({ load: up, reps: repsFor(0), repsBySet: null, kind: assist ? 'down' : 'up', delta: up - L, reason: fill(assist ? R.less_help : R.up, [amt(step), reached, top]), lastLoad: L });
+      return out({ load: up, reps: repsFor(0), repsBySet: null, kind: assist ? 'down' : 'up', delta: up - L, reason: reached === 1 ? fill(assist ? R.less_help_one : R.up_one, [amt(step), top]) : fill(assist ? R.less_help : R.up, [amt(step), reached, top]), lastLoad: L });
     }
 
     if (short) {

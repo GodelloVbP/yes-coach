@@ -136,4 +136,60 @@ with browse() as pw:
         page.click('#sb-more'); page.click('#m-date'); page.fill('#sess-date', '2026-12-22'); page.click('#sb-date-go')
         check('on another date it is there, and not on both', until(lambda: ids() == ['2026-12-22']), ids())
     session_ok(pw, be, custom, 'custom on another date', width=390, clock=WED)
+
+    # ---- Food: the amount on the card, Enter in the search, Undo, a food of your own with an amount in front
+    be = seed(settings={'show_calories': True})
+    seed_doc(be, 'yc/myfoods/own-lasagne', {'food': 'own:mama-s-lasagne', 'name': "Mama's lasagne", 'n': 1, 'last': 1, 'aka': {}, 'portions': {}, 'own': {'kcal': 150, 'p': 8, 'c': 12, 'f': 7, 'u': 'g'}})
+    seed_food(be, '2026-12-22', {'z': {'name': "Mama's lasagne", 'src': 'own', 'ref': 'mama-s-lasagne', 'g': 300, 'u': 'g', 'kcal': 450, 'p': 24, 'c': 36, 'f': 21, 'at': 1}})
+    seed_food(be, '2026-12-23', {k: {'name': n, 'kcal': 100 * i, 'p': i, 'c': i, 'f': i, 'at': i} for i, (k, n) in enumerate((('a', 'First'), ('b', 'Second'), ('c', 'Third')), 1)})
+    def food(page):
+        logged = lambda: [e['name'] for e in food_entries(be, '2026-12-23')]
+        shown = lambda: [t.split('\n')[0] for t in page.locator('#fd-list .fd-row, #fd-list li').all_inner_texts()]
+        page.click('#tab-food'); page.wait_for_selector('#fd-list'); was = shown()
+        page.locator('#fd-list button[aria-label^="Remove First"], #fd-list button[aria-label="Remove First"]').first.click(); until(lambda: len(logged()) == 2); page.click('#toast-undo')
+        check('Undo puts what you removed back where it stood', until(lambda: len(logged()) == 3 and shown() == was and len(was) > 0), (was, shown()))
+        page.click('#fd-go-add'); page.fill('#fd-name', '200g mama\'s lasagne'); page.wait_for_selector('#fd-hits .fd-hit')
+        hit = page.locator('#fd-hits .fd-hit', has_text="Mama's lasagne").first
+        check('200g in front of a food of your own: it is found', until(lambda: hit.count() == 1), page.inner_text('#fd-hits')[:200])
+        hit.click(); page.wait_for_selector('#fd-g', state='visible'); check('and the card opens with 200', page.input_value('#fd-g') == '200', page.input_value('#fd-g'))
+        for bad in ('', '15o', '0'):
+            page.fill('#fd-g', bad); page.click('#fd-add'); page.wait_for_timeout(150)
+            check('amount %r: it asks for one and adds nothing' % bad, 'amount above 0' in page.inner_text('#fd-msg') and len(logged()) == 3, (page.inner_text('#fd-msg'), logged()))
+        page.fill('#fd-g', '150'); page.click('#fd-add'); check('a right amount goes in', until(lambda: len(logged()) == 4), logged())
+        page.click('#fd-go-add'); page.fill('#fd-name', 'banana'); page.wait_for_selector('#fd-hits .fd-hit'); page.wait_for_timeout(300)
+        page.fill('#fd-name', 'egg'); page.keyboard.press('Enter'); page.wait_for_selector('#fd-g', state='visible')
+        check('Enter right after typing takes the food you typed, not the one before', 'egg' in page.inner_text('#fd-form').lower() and 'banana' not in page.inner_text('#fd-form').lower(), page.inner_text('#fd-form')[:160])
+    session_ok(pw, be, food, 'food', width=390, clock=WED)
+
+    # ---- the plan: a comma in the weight step, Undo of a superset, the number a week follows the days
+    be = seed(); seed_exercise(be, 'row', 'Row', 'Back'); seed_exercise(be, 'dip', 'Dip', 'Chest')
+    seed_template(be, 'push', 'Push day', [item('bench', 1, 2, group='a'), item('row', 2, 2, group='a'), item('dip', 3, 2)], weekday='Mon')
+    seed_template(be, 'pull', 'Pull day', [item('row', 1, 2)], order=2)
+    root_data(be)['schedule'] = {'enabled': True, 'mode': 'rotation', 'days': ['Mon', 'Wed', 'Thu', 'Fri'], 'rotation': ['push', 'pull'], 'per_week': 4}
+    def plan(page):
+        per = lambda: root_data(be)['schedule'].get('per_week')
+        groups = lambda: [bool(i.get('group')) for i in doc(be, 'yc/templates/push')['items']]
+        plan_page(page, 'days'); day = lambda d: page.click('.pw-days button[data-f="wd%s"]' % d)
+        day('Fri'); check('a workout every training day: one day less is one workout less', until(lambda: per() == 3), per())
+        day('Fri'); check('and one day more is one more', until(lambda: per() == 4), per())
+        per_week(page, 2); until(lambda: per() == 2); day('Fri'); page.wait_for_timeout(400); check('fewer workouts than days: that number stays', per() == 2, per())
+        plan_workout(page, 'Push day'); page.locator('.pw-tap').first.click(); page.click('#ed-remove-0'); until(lambda: len(groups()) == 2)
+        check('one of the two gone: no superset', groups() == [False, False], groups())
+        page.click('#toast-undo'); check('Undo: the superset is back', until(lambda: groups() == [True, True, False]), groups())
+    session_ok(pw, be, plan, 'plan', width=390, clock=WED)
+    be = seed()
+    def step(page):
+        page.click('#btn-start'); page.wait_for_selector('.set.now'); page.evaluate("document.querySelector('.ex-sug-step').click()")
+        page.fill('#step-bench', '1,25'); page.locator('.ex-stepbox button', has_text='Save').first.click()
+        check('a weight step of 1,25 is 1.25', until(lambda: doc(be, 'yc/exercises/bench').get('inc') == 1.25), doc(be, 'yc/exercises/bench'))
+    session_ok(pw, be, step, 'step', width=390, clock=WED)
+
+    # ---- someone who only runs
+    be = Backend(); seed_root(be); seed_exercise(be, 'run', 'Easy run', 'Cardio', 'min'); seed_template(be, 'runs', 'Run', [item('run', 1, 1, '30 min')], kind='Cardio', focus='')
+    for d in ('2026-12-15', '2026-12-18', '2026-12-21'): seed_session(be, d, {'run_1': {'ex': 'run', 'n': 1, 'done': True, 'minutes': 30, 'km': 5, 'kind': 'work', 'unit': 'min', 'order': 1, 'at': 1}}, 'runs', finished_at=5)
+    def runner(page):
+        page.click('#tab-progress'); prog_tab(page, 'days'); page.wait_for_timeout(300)
+        check('three runs are three workouts in Progress', '3 workouts' in page.inner_text('main').lower() and 'Nothing logged yet' not in page.inner_text('main'), page.inner_text('main')[:300])
+        prog_tab(page, 'lifts'); page.wait_for_timeout(300); check('and the page with exercises does not say nothing is logged at all', 'Nothing logged yet' not in page.inner_text('main'), page.inner_text('main')[:300])
+    session_ok(pw, be, runner, 'only runs', width=390, clock=WED)
 done()

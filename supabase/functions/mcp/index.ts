@@ -16,7 +16,7 @@ type Json = any;
 
 const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']; // the newest first: it is what a client asking for an unknown version is answered with
 // The build stamp in serverInfo.version, so the owner can see which code is live. Set it to the date of the change and a counter whenever this file changes.
-const VERSION = '2026-12-23.2';
+const VERSION = '2026-12-23.3';
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const KINDS = ['Push', 'Pull', 'Legs', 'Other'];
 const UNITS = ['kg', 'bw', 'stack', 'assist', 'min'];
@@ -488,6 +488,8 @@ const PROGRESSION: any = (() => { const module: any = { exports: {} };
   var R = {
     up: '+{0}: all {1} sets reached {2} last time',
     less_help: '-{0}: all {1} sets reached {2} last time',
+    up_one: '+{0}: your set reached {1} last time', // one set, so no 'all'
+    less_help_one: '-{0}: your set reached {1} last time',
     at_limit: 'Same weight: your last sets were close to failure',
     short: 'Same weight again: not every set reached {0}',
     stuck: 'Stuck at {0}: same weight again',
@@ -758,7 +760,7 @@ const PROGRESSION: any = (() => { const module: any = { exports: {} };
         return out({ load: L, reps: perB[0], repsBySet: perB, kind: 'same', delta: 0, reason: fill(R.big_jump, [amt(step), top + extra]), lastLoad: L });
       }
       var reached = at.filter(function (x) { return x.reps >= top; }).length;
-      return out({ load: up, reps: repsFor(0), repsBySet: null, kind: assist ? 'down' : 'up', delta: up - L, reason: fill(assist ? R.less_help : R.up, [amt(step), reached, top]), lastLoad: L });
+      return out({ load: up, reps: repsFor(0), repsBySet: null, kind: assist ? 'down' : 'up', delta: up - L, reason: reached === 1 ? fill(assist ? R.less_help_one : R.up_one, [amt(step), top]) : fill(assist ? R.less_help : R.up, [amt(step), reached, top]), lastLoad: L });
     }
 
     if (short) {
@@ -3322,9 +3324,11 @@ const TOOLS: Tool[] = [
         if (m && m.saved) {
           const sm = savedAll.find((x) => x.id === str(m.saved, 60));
           if (!sm) fail('Unknown saved meal "' + str(m.saved, 60) + '". Read the person\'s saved meals to see their ids.');
-          sm.items.forEach((i) => note(i, ''));
+          // a food of the person's own goes in with the numbers it has now, as in the app
+          const items = sm.items.map((i) => { const f = i.src === 'own' ? fdb.byKey.get(foodKey('own', i.ref)) : undefined; return f ? itemOf(f, i.g, !!i.est) : i; });
+          items.forEach((i) => note(i, ''));
           usedSaved.set(sm.id, { sm: sm, times: (usedSaved.get(sm.id)?.times || 0) + 1 });
-          return { name: str(m.name, 80) || sm.name, items: sm.items };
+          return { name: str(m.name, 80) || sm.name, items };
         }
         const raw = Array.isArray(m && m.items) ? m.items : [];
         if (raw.length > 12) fail('At most 12 foods in one meal. Nothing was saved; split it into two meals.');

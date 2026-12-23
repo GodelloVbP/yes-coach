@@ -784,6 +784,16 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   ok((await call(T, 'log_meals', { meals: [{}] })).err, 'a meal needs foods or a saved meal');
   ok((await call(TB, 'get_my_foods')).json.meals.length === 0 && mineRows(B).length === 0 && !rows.some((x) => x.user_id === B && x.path.startsWith('yc/meals/')), 'another person has none of it');
 
+  // a food of her own that she corrected goes in with its present numbers, also from a meal saved before that
+  await call(T, 'save_custom_food', { name: 'Test bar', kcal_per_100: 400, protein_per_100: 10, carbs_per_100: 50, fat_per_100: 15 });
+  r = await call(T, 'save_meal', { name: 'Bar and egg', items: [{ food: 'own:test-bar', grams: 50 }, { food: egg.food, grams: 50 }] });
+  ok(!r.err && rowA('yc/meals/bar-and-egg').data.items[0].p === 5, 'a meal with a food of her own: ' + r.text.slice(0, 160));
+  rowA('yc/myfoods/own-test-bar').data.own.p = 30;
+  r = await call(T, 'log_meals', { date: '2026-10-26', meals: [{ saved: 'bar-and-egg' }] });
+  const bar = Object.values(rowA('yc/food/2026-10-26').data.entries).find((e) => e.name === 'Bar and egg') || {};
+  ok(!r.err && bar.items && bar.items[0].p === 15 && bar.items[0].g === 50 && rowA('yc/meals/bar-and-egg').data.items[0].p === 5, 'logged with the numbers it has now: ' + JSON.stringify(bar).slice(0, 200));
+  await call(T, 'remove_saved', { meal: 'bar-and-egg' }); await call(T, 'remove_saved', { food: 'own:test-bar' });
+
   // removing: forgotten foods and removed meals go away, and a forgotten food can come back
   ok((await call(T, 'remove_saved', {})).err && (await call(T, 'remove_saved', { food: pb.food, meal: 'usual-lunch' })).err, 'exactly one of food or meal');
   ok((await call(T, 'remove_saved', { food: 'nevo:123456' })).err && (await call(T, 'remove_saved', { meal: 'nope' })).err && (await call(T, 'remove_saved', { meal: 'constructor' })).err, 'unknown ones are refused');
