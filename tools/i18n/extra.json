@@ -15517,5 +15517,12 @@
   "de": "nicht gespeichert",
   "fr": "pas enregistré",
   "it": "non salvato"
+ },
+ "Working sets per week": {
+  "nl": "Worksets per week",
+  "es": "Series efectivas por semana",
+  "de": "Arbeitssätze pro Woche",
+  "fr": "Séries de travail par semaine",
+  "it": "Serie di lavoro a settimana"
  }
 }
