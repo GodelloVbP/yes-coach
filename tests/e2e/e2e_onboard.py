@@ -8,7 +8,9 @@ PLAN = {"summary": "Three full-body days.", "weekdays": ["Mon", "Wed", "Fri"], "
     {"name": "Full B", "kind": "Other", "focus": "hinge, pull", "items": [{"ex": "l43", "sets": 3, "reps": "8", "target": "", "rest_s": 150, "note": None}]},
     {"name": "Full C", "kind": "Other", "focus": "lunge, row", "items": [{"ex": "l46", "sets": 3, "reps": "10", "target": "", "rest_s": 120, "note": None}]}]}
 
-def tpl(be, i): return doc(be, 'yc/templates/' + i)
+def tpl(be, n):
+    """The n-th workout of the plan: its id says nothing (it is never used again)."""
+    return sorted((d['data'] for d in docs_under(be, 'yc/templates/')), key=lambda t: t['order'])[n - 1]
 
 def answer(page, *picks):
     """The three setup screens. Each pick is an option's position, or None for what the app suggests."""
@@ -57,8 +59,8 @@ with browse() as pw:
         sc = root_data(be)['schedule']
         check('schedule: Sat, Mon, Wed with 3 sessions a week', sorted(sc['days']) == sorted(['Sat', 'Mon', 'Wed']) and sc['per_week'] == 3, sc)
         check('schedule: days saved in week order', sc['days'] == ['Mon', 'Wed', 'Sat'], sc['days'])
-        check('first day keeps today as its weekday', tpl(be, 'day-1')['weekday'] == 'Sat', tpl(be, 'day-1'))
-        its = tpl(be, 'day-1')['items']
+        check('first day keeps today as its weekday', tpl(be, 1)['weekday'] == 'Sat', tpl(be, 1))
+        its = tpl(be, 1)['items']
         check('a warm-up item from the AI is saved as a warm-up, the lift is not', its[0].get('kind') == 'warmup' and its[1].get('kind') is None, its)
         on_week(page); page.click('#wk-next'); page.wait_for_timeout(300)
         mon = page.get_attribute('#wk-rows .wk-blk[data-date="2026-11-09"]', 'aria-label') or ''
@@ -79,7 +81,7 @@ with browse() as pw:
         check('toast: up first tomorrow', until(lambda: 'up first tomorrow' in page.text_content('body')))
         sc = root_data(be)['schedule']
         check('schedule: Sun, Tue, Thu', sc['days'] == ['Tue', 'Thu', 'Sun'] and sc['per_week'] == 3, sc)
-        check('first day on Sunday', tpl(be, 'day-1')['weekday'] == 'Sun')
+        check('first day on Sunday', tpl(be, 1)['weekday'] == 'Sun')
     session(pw, be, ALICE, tomorrow_run, width=390, clock=SAT)
 
     # ---- the request: home exercises only, and the answer in Dutch
@@ -141,7 +143,7 @@ with browse() as pw:
         check('local: Start training is the main button', 'Start training' in page.text_content('#wz-start') and 'pop' in page.get_attribute('#wz-start', 'class'))
         page.click('#wz-start')
         check('local: Train opens on Full body A today', until(lambda: page.is_visible('#btn-start') and 'Full body A' in page.text_content('#btn-start')))
-        t = tpl(be, 'day-1')
+        t = tpl(be, 1)
         check('local: about 60 minutes is 6 exercises', len(t['items']) == 6, len(t['items']))
         check('local: a calibration cue on the first loaded lift', bool(t['items'][0].get('note')), t['items'][0])
         check('local: exercises created for the plan', len(docs_under(be, 'yc/exercises/')) >= 10)
@@ -157,7 +159,7 @@ with browse() as pw:
         check('local: 4 days is upper and lower body', all(x in txt for x in ('Upper A', 'Lower A', 'Upper B', 'Lower B')), txt[:300])
         check('local: home has no machines or barbells', not any(w in txt for w in ('Machine', 'Leg press', 'Barbell', 'Cable', 'pulldown')), txt)
         page.click('#wz-start'); until(lambda: page.is_visible('#btn-start'))
-        check('local: 45 minutes is at most 4 exercises', 3 <= len(tpl(be, 'day-1')['items']) <= 4, tpl(be, 'day-1')['items'])
+        check('local: 45 minutes is at most 4 exercises', 3 <= len(tpl(be, 1)['items']) <= 4, tpl(be, 1)['items'])
         check('local: 4 sessions a week', root_data(be)['schedule']['per_week'] == 4 and len(root_data(be)['schedule']['days']) == 4)
     session(pw, be, ALICE, home4_run, width=390, clock=SAT)
 
