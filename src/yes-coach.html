@@ -10112,9 +10112,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     showToast((old ? 'Updated ' : 'Saved ') + name + '. It shows first in search.', null);
   };
   const forgetOwn = (it) => {
-    const id = 'own-' + it.ref;
+    // its document can have another id than its key (Claude cut the id shorter for a while), and there can be two with one key: then it is the one you opened
+    const ids = Object.keys(S.myfoods || {}).filter((k) => ownOk(S.myfoods[k], it.ref));
+    const id = ids.find((k) => { const x = ownItemOf(S.myfoods[k]); return ['name', 'u', 'kcal', 'p', 'c', 'f'].every((n) => x[n] === it[n]); }) || ids[0];
+    if (!id) return;
     const doc = S.myfoods[id];
-    if (!doc) return;
     S.myfoods[id] = { gone: true };
     S.rootRef.collection('myfoods').doc(id).set({ gone: true }).catch(() => showToast('Not saved. Check your connection.', null));
     if (!$('#fd-form').hidden) closeCard();
