@@ -6900,6 +6900,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     }
   };
   const setWidth = (inp) => setWidths([inp]);
+  const refitNow = () => { const inps = $$('#session .set.now .fld input'); if (inps.length) setWidths(inps); }; // another width, text size or font
 
   // one header for the columns of an exercise, so a row does not repeat "reps" and "kg"
   const buildSetHead = (item, unit, ex, last) => {
@@ -7757,7 +7758,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // the text size the person chose (browser or phone setting): from 140% up the layout switches to its roomier variant (.big-text)
   const syncTextSize = () => document.documentElement.classList.toggle('big-text', (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) >= 22.4);
   syncTextSize();
-  window.addEventListener('resize', syncTextSize);
+  window.addEventListener('resize', () => { syncTextSize(); refitNow(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refitNow);
   // where the visible screen sits against the page's bottom edge: more than 0 when it hangs below it (iOS after the keyboard), and then
   // the bars follow it down. A nudge of the scroll lets iOS put the screen back.
   const vvShift = () => { const v = window.visualViewport; return v ? Math.max(0, Math.round(v.offsetTop + v.height - window.innerHeight)) : 0; };
@@ -9116,7 +9118,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (r.lib) {
       box.append(h('p', '', r.desc), h('p', 'note', 'Main ' + r.primary + (r.secondary && r.secondary !== 'none' ? ' · Also ' + r.secondary : '') + ' · Start with ' + r.lib.sets + ' × ' + repsText(r.lib.reps)));
       const sh = shoulderTag(r.shoulder);
-      if (sh) box.append(h('p', 'note', sh + '.'));
+      if (sh) box.append(h('p', 'note', sh));
       const vid = videoBox(r.lib);
       if (vid) box.append(vid);
     } else if (TRAINS[r.group]) box.append(h('p', 'note', r.desc));
@@ -15612,7 +15614,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const save = () => {
       clearTimeout(meTimer);
       $('#me-state').textContent = 'Saving…';
-      meTimer = setTimeout(() => { const pr = readProfile(meF); logProfileWeight(pr); saveRoot({ profile: pr }).then(() => { $('#me-state').textContent = 'Saved'; }, () => { $('#me-state').textContent = 'Not saved. Check your connection.'; }); paintExport(); paintImport(); }, 600);
+      meTimer = setTimeout(() => { const pr = readProfile(meF); logProfileWeight(pr); saveRoot({ profile: pr }).then(() => { $('#me-state').textContent = pr.height_cm && !(pr.height_cm >= 100 && pr.height_cm <= 250) ? 'Fill in your height in cm, for example 182.' : 'Saved'; }, () => { $('#me-state').textContent = 'Not saved. Check your connection.'; }); paintExport(); paintImport(); }, 600);
     };
     PROFILE.forEach((d) => meF[d.key] && meF[d.key].addEventListener(d.opts ? 'change' : 'input', save));
   };
@@ -16256,7 +16258,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (v === 'plan' && same && S.editing && S.editing !== 'list') { saveTemplate(true); S.editing = 'list'; S.edFrom = null; }
       if (S.view === 'plan' && !same && S.edFrom && S.edFrom[0] !== '_') { saveTemplate(true); S.editing = 'list'; S.edFrom = null; } // it was opened from More: Plan itself starts at its own page
       if (v === 'progress' && same) S.lift = null;
-      if (v === 'train' && S.wiz && W && W.step === 'start' && (W.adjust || same)) { if (W.adjust && !W.fix) S.ask = W.ask; closeWizard(); }
+      if (v === 'train' && S.wiz && W && W.step === 'start' && (W.adjust || same)) { // what was typed or answered waits for the next time it is opened
+        if (W.adjust) { if (!W.fix) S.ask = W.ask; closeWizard(); } else { W = null; S.wiz = false; renderTrain(); }
+      }
       if (v === 'food' && same) { S.fsub = ''; hideCard(); }
       setView(v);
       if (!same || more) { if (['exercises', 'news', 'feedback'].includes(v)) window.scrollTo({ top: 0 }); else restore(); } else { still += 1; window.scrollTo({ top: 0 }); }

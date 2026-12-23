@@ -15706,5 +15706,47 @@
   "de": "{0} Einstellungen",
   "fr": "{0} réglages",
   "it": "{0} impostazioni"
+ },
+ "Fill in your height in cm, for example 182.": {
+  "nl": "Vul je lengte in cm in, bijvoorbeeld 182.",
+  "es": "Escribe tu altura en cm, por ejemplo 182.",
+  "de": "Gib deine Größe in cm ein, zum Beispiel 182.",
+  "fr": "Indique ta taille en cm, par exemple 182.",
+  "it": "Scrivi la tua altezza in cm, per esempio 182."
+ },
+ "Total load ({0})": {
+  "nl": "Totaal gewicht ({0})",
+  "es": "Peso total ({0})",
+  "de": "Gesamtgewicht ({0})",
+  "fr": "Charge totale ({0})",
+  "it": "Carico totale ({0})"
+ },
+ "Dairy": {
+  "nl": "Zuivel",
+  "es": "Lácteos",
+  "de": "Milchprodukte",
+  "fr": "Produits laitiers",
+  "it": "Latticini"
+ },
+ "Fish": {
+  "nl": "Vis",
+  "es": "Pescado",
+  "de": "Fisch",
+  "fr": "Poisson",
+  "it": "Pesce"
+ },
+ "Confirm deleting {0}": {
+  "nl": "Bevestig dat je {0} verwijdert",
+  "es": "Confirma que eliminas {0}",
+  "de": "Löschen von {0} bestätigen",
+  "fr": "Confirme la suppression de {0}",
+  "it": "Conferma l’eliminazione di {0}"
+ },
+ "Change workout length": {
+  "nl": "Duur van de training wijzigen",
+  "es": "Cambiar la duración del entrenamiento",
+  "de": "Trainingsdauer ändern",
+  "fr": "Changer la durée de la séance",
+  "it": "Cambia la durata dell’allenamento"
  }
 }

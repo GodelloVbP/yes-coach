@@ -96,7 +96,7 @@
       let re;
       try { re = new RegExp('^' + body + '$'); } catch (e) { return; }
       const weight = parts.join('').length;
-      pats.push({ re, idx, to: v, weight, strict: /^\{\d+\}/.test(key) && weight <= 14 });
+      pats.push({ re, idx, to: v, weight, strict: /^\{\d+\}/.test(key) && weight <= 14 && !key.endsWith('.') });
     });
     pats.sort((a, b) => b.weight - a.weight);
   };
@@ -134,7 +134,7 @@
     for (const p of pats) {
       const m = p.re.exec(s);
       if (!m) continue;
-      // a pattern must not swallow several sentences, and a short one that starts with a gap ("{0} sets") only takes numbers
+      // a pattern must not swallow several sentences, and a short one that starts with a gap ("{0} sets") only takes numbers, unless it is a sentence ("{0} is out of {1}.")
       if (m.slice(1).some((c) => /[.!?] [A-Z]/.test(c) || (p.strict && !/^(?:\d[\d.,/×x –+-]*|[A-Z])$/.test(c)))) continue;
       const parts = {};
       p.idx.forEach((n, i) => { const raw = m[i + 1]; const t = lookup(norm(raw), depth + 1); parts[n] = t != null ? t : tail(raw, depth); });

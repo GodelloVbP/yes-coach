@@ -77,7 +77,7 @@ with browse() as pw:
         open_more(page); page.click('#more-me'); page.fill('#me-height_cm', '1,82')
         check('typed as 1,82 it is kept as 182', until(lambda: root_data(be)['profile'].get('height_cm') == 182), root_data(be)['profile'])
         food_page(page, 'targets'); check('and the advice is the same', until(lambda: kcal() == was), kcal())
-        open_more(page); page.click('#more-me'); page.fill('#me-height_cm', '18'); until(lambda: root_data(be)['profile'].get('height_cm') == 18)
+        open_more(page); page.click('#more-me'); page.fill('#me-height_cm', '18'); check('a height that cannot be: it says so', until(lambda: 'for example 182' in page.inner_text('#me-state')), page.inner_text('#me-state'))
         food_page(page, 'targets'); check('a height that cannot be: no advice, it is asked for', until(lambda: 'kcal' not in kcal() and 'height' in kcal().lower()), kcal())
     session_ok(pw, be, height, 'height', width=390, clock=WED)
 
@@ -97,7 +97,7 @@ with browse() as pw:
     # ---- lists in a sentence
     def dutch(page):
         def says(s): return page.evaluate("""(s) => new Promise((ok) => { const p = document.createElement('p'); p.textContent = s; document.querySelector('main').append(p); setTimeout(() => { ok(p.textContent); p.remove(); }, 100); })""", s)
-        for s, want in (('Main Upper chest · Also Front delts, triceps', 'Hoofdspier Bovenborst · Ook Voorste deltaspieren, triceps'), ('This backup adds: 1 workout, 1 note, 9 settings.', 'Deze back-up voegt toe: 1 training, 1 notitie, 9 instellingen.'), ('Next: Legs, Nordic thing', None)):
+        for s, want in (('Main Upper chest · Also Front delts, triceps', 'Hoofdspier Bovenborst · Ook Voorste deltaspieren, triceps'), ('This backup adds: 1 workout, 1 note, 9 settings.', 'Deze back-up voegt toe: 1 training, 1 notitie, 9 instellingen.'), ('Curl is out of Push day.', 'Curl staat niet meer in Push day.'), ('Next: Legs, Nordic thing', None)):
             got = says(s); check('in Dutch: ' + s, got == want if want else 'Nordic thing' in got, got)
     session_ok(pw, seed(), dutch, 'dutch', width=390, clock=WED, lang='nl')
 done()
