@@ -58,7 +58,7 @@ with browse() as pw:
         check('no sideways scroll', pg.evaluate(NO_SIDEWAYS))
         pg.click('#hm-signup'); check('Create an account opens the form', until(lambda: pg.is_visible('#au-email')) and pg.inner_text('#au-h').lower() == 'make an account')
         pg.click('#au-alt'); check('I have an account: the same form to sign in', pg.inner_text('#au-h').lower() == 'welcome back' and pg.inner_text('#au-go').lower() == 'sign in')
-        pg.click('#au-back'); check('Home page goes back', until(lambda: pg.is_visible('#h-home')))
+        pg.click('#au-back'); check('the logo goes back to the home page', until(lambda: pg.is_visible('#h-home')))
         until(lambda: pg.evaluate("scrollTo(0, 2000)") or pg.wait_for_timeout(300) or pg.is_visible('.hm-barcta')); pg.click('.hm-barcta')  # going back puts the page at its old place first
         check('the button in the bar opens the questions, not an account', until(lambda: pg.is_visible('#wz-qh')))
     def narrow2(pg, log):

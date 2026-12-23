@@ -112,8 +112,8 @@ with browse() as pw:
         check('the button says what follows: Create an account to start training', page.inner_text('#wz-keep').lower() == ('create an account' if LOOK2 else 'create an account to start training'), page.inner_text('#wz-keep'))
         page.click('#wz-keep')
         check('Create an account to start training opens the sign-up form', until(lambda: page.is_visible('#au-email')) and ('make an account' if LOOK2 else 'create your account') in page.inner_text('#au-h').lower())
-        page.fill('#au-email', EMAILS[NEW]); page.fill('#au-pass', 'longenough1'); page.click('#au-go')
-        check('sign-up: the confirmation email is sent', until(lambda: 'confirmation link' in page.inner_text('#au-msg')))
+        page.fill('#au-email', EMAILS[NEW]); page.fill('#au-pass', 'longenough1'); page.fill('#au-pass2', 'longenough1'); page.click('#au-go')
+        check('sign-up: the confirmation email is sent', until(lambda: page.is_visible('#au-sent') and EMAILS[NEW] in page.inner_text('#au-sent')))
         check('sign-up went through the captcha', log['cf'] and any(x[1] == '/auth/v1/signup' and 'TOKEN' in x[2] for x in log['supa']))
         check('sign-up sends no answers or plan', not any(x[0] != 'GET' and ('days_per_week' in x[2] or names3[0] in x[2]) for x in log['supa']))
         check('the plan is still kept after sign-up', trial(page) and len(trial(page)['plan']['days']) == 3)
@@ -145,7 +145,7 @@ with browse() as pw:
         check('existing: plan built before signing in', build(page, (3, 0, 2)))  # 5 days
         page.click('#wz-keep'); page.wait_for_selector('#au-email', state='visible')
         page.click('#au-back')
-        check('the form\'s Back to the home page goes Home, plan kept', until(lambda: page.is_visible('#hm-trial')) and page.is_hidden('#au-email') and 'see my plan' in page.inner_text('#hm-trial').lower())
+        check('the logo on the form goes Home, plan kept', until(lambda: page.is_visible('#hm-trial')) and page.is_hidden('#au-email') and 'see my plan' in page.inner_text('#hm-trial').lower())
         page.click('#hm-trial'); page.wait_for_selector('#wz-keep', state='visible')
         page.click('#wz-keep'); page.wait_for_selector('#au-email', state='visible')
         page.click('#au-alt')  # Have an account? Sign in

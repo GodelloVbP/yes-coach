@@ -43,7 +43,15 @@ body.signed-out .wz-sticky { bottom: 0; } /* the plan built before an account: n
 body.signed-out.authing main, body.signed-out:not(.authing) #auth { display: none !important; }
 body:not(.signed-out) .hm-login, body.signed-out #hm-trainrow, body.signed-out #hm-claude, body.signed-out #hm-claude-panel, body.signed-out #hm-ticket, body.signed-out #hm-fb { display: none !important; }
 .auth { padding-block: 2rem 3rem; display: flex; flex-direction: column; gap: 1rem; max-width: 26rem; }
+.au-top { display: flex; flex-direction: column; gap: 1rem; }
 .auth h2 { font-size: var(--t4); }
+.auth h2:focus { outline: none; }
+.au-home { display: block; padding: 0; border: 0; background: none; line-height: 0; cursor: pointer; }
+.au-home:disabled { cursor: default; }
+#au-sent p { margin: 0; }
+.au-sent-a { display: flex; align-items: center; gap: 0.875rem; margin-bottom: 0.875rem; padding: 0.875rem 1rem; background: var(--faint); }
+.au-sent-a svg { flex: none; width: 2.75rem; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#au-sent .au-sent-m { font-size: var(--t3); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
 .au-form { display: flex; flex-direction: column; gap: 0.875rem; }
 .au-form input { font: inherit; font-size: var(--t3); font-weight: 600; color: var(--ink); background: transparent; border: 0; border-bottom: 2px solid var(--ctl); border-radius: 0; min-height: 44px; padding: 0.25rem 0; width: 100%; }
 .au-form input:focus { outline: none; border-bottom-color: var(--ink); box-shadow: 0 1px 0 var(--ink); }
@@ -53,17 +61,24 @@ body:not(.signed-out) .hm-login, body.signed-out #hm-trainrow, body.signed-out #
 .au-show { align-self: flex-start; font-size: var(--t1); min-height: 36px; }
 </style>
 '''
+# the logo is the way back to the home page
+brand_home = brand.replace('<svg', '<button type="button" class="au-home" id="au-back" aria-label="Yes Coach! home"><svg', 1).replace('</svg>', '</svg></button>', 1)
 auth = f'''<section class="auth in" id="auth" hidden aria-labelledby="au-h">
-  {brand}
+  <div class="au-top">
+  {brand_home}
   <h2 id="au-h">Sign in</h2>
+  </div>
   <p class="note">A free, ad-free workout tracker. Your account keeps your log and plan on all your devices.</p>
   <form id="au-form" class="au-form" novalidate>
     <label class="ed-f" id="au-email-f"><span class="lab">Email</span><input id="au-email" type="email" autocomplete="email" inputmode="email"></label>
-    <label class="ed-f" id="au-pass-f"><span class="lab">Password</span><input id="au-pass" type="password" autocomplete="current-password" aria-describedby="au-pw-hint"><span class="note" id="au-pw-hint" hidden>At least 8 characters.</span><button class="textbtn au-show" type="button" id="au-show" aria-pressed="false" aria-controls="au-pass">Show password</button></label>
+    <label class="ed-f" id="au-pass-f"><span class="lab">Password</span><input id="au-pass" type="password" autocomplete="current-password" aria-describedby="au-pw-hint"><span class="note" id="au-pw-hint" hidden>At least 8 characters.</span></label>
+    <label class="ed-f" id="au-pass2-f" hidden><span class="lab">The same password again</span><input id="au-pass2" type="password" autocomplete="new-password"></label>
+    <button class="textbtn au-show" type="button" id="au-show" aria-pressed="false" aria-controls="au-pass au-pass2">Show password</button>
+    <div id="au-sent" hidden><div class="au-sent-a"><svg viewBox="0 0 48 36" aria-hidden="true"><rect x="2" y="2" width="44" height="32" rx="4"/><path d="M4 5l20 16L44 5"/></svg><div><p class="lab" id="au-sent-l"></p><p class="au-sent-m" id="au-sent-m" translate="no"></p></div></div><p id="au-sent-t"></p></div>
     <div id="au-cap" translate="no"></div>
     <button class="skew pop big" type="submit" id="au-go"><span>Sign in</span></button>
     <p class="note" id="au-msg" aria-live="polite"></p>
-    <div class="foot-row"><button class="textbtn" type="button" id="au-resend" hidden>Send the email again</button><button class="textbtn" type="button" id="au-back">Back to the home page</button></div>
+    <div class="foot-row"><button class="textbtn" type="button" id="au-resend" hidden>Send the email again</button></div>
     <div class="foot-row"><button class="textbtn" type="button" id="au-alt"></button><button class="textbtn" type="button" id="au-forgot">Forgot password?</button></div>
   </form>
   <p class="note"><a class="link" href="privacy.html">Privacy</a></p>

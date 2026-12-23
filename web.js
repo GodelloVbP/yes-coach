@@ -280,12 +280,14 @@
   };
 
   // ------------------------------------------------------------------ sign-in screen
-  let mode = recoveryLink ? 'newpass' : 'in'; // in | up | reset | newpass
+  let mode = recoveryLink ? 'newpass' : 'in'; // in | up | reset | newpass | sent (an email is on its way: a page of its own)
   const COPY = {
     in: { h: 'Sign in', go: 'Sign in', alt: 'New here? Create an account' },
     up: { h: 'Create your account', go: 'Create account', alt: 'Have an account? Sign in' },
     reset: { h: 'Reset your password', go: 'Send reset link', alt: 'Back to sign in' },
     newpass: { h: 'Choose a new password', go: 'Save password', alt: '' },
+    sent: { h: 'Check your email', go: 'I opened the link', alt: 'Use another address' },
+    sentReset: { h: 'Check your email', go: 'Back to sign in', alt: '' },
   };
   const COPY2 = { in: { h: 'Welcome back', alt: 'I am new here' }, up: { h: 'Make an account', alt: 'I have an account' } }; // in the new look
   const say = (msg, bad, good, extra) => {
@@ -296,26 +298,48 @@
     if (extra) m.append(' ', extra);
   };
   let sentTo = ''; // the address a confirmation email went to, for Send the email again
+  let sentFor = 'up'; // what the email is for: 'up' (confirm the new account) or 'reset' (a new password)
+  const twice = () => mode === 'up' || mode === 'newpass'; // where a password is chosen it is typed twice
   const paint = () => {
     const look2 = document.documentElement.classList.contains('look2');
-    const c = Object.assign({}, COPY[mode], look2 ? COPY2[mode] : null);
-    $('#au-back').textContent = t(look2 ? 'Home page' : 'Back to the home page');
+    const sent = mode === 'sent';
+    const c = Object.assign({}, COPY[sent && sentFor === 'reset' ? 'sentReset' : mode], look2 ? COPY2[mode] : null);
     $('#au-h').textContent = t(c.h);
     $('#au-go span').textContent = t(c.go);
     $('#au-alt').textContent = t(c.alt);
     $('#au-alt').hidden = !c.alt;
-    $('#au-email-f').hidden = mode === 'newpass';
-    $('#au-pass-f').hidden = mode === 'reset';
+    $('#au-email-f').hidden = mode === 'newpass' || sent;
+    $('#au-pass-f').hidden = mode === 'reset' || sent;
+    $('#au-show').hidden = mode === 'reset' || sent;
+    $('#au-pass2-f').hidden = !twice();
+    $('#au-pass2').value = '';
+    $('#au-sent').hidden = !sent;
+    if (sent) {
+      $('#au-sent-l').textContent = t(sentFor === 'reset' ? 'Email' : 'Link sent to');
+      $('#au-sent-m').textContent = sentTo;
+      // an app on the home screen of a phone does not share its sign-in with the browser the link opens in: there the button below finishes it
+      $('#au-sent-t').textContent = t(sentFor === 'reset' ? 'If this address has an account, a link for a new password is on its way. Nothing there? Look in your spam folder.'
+        : onHomeScreen() ? 'Open the link in that email, then come back here. Nothing there? Look in your spam folder.' : 'Open the link in that email and you are in. Nothing there? Look in your spam folder.');
+    }
     $('#au-forgot').hidden = mode !== 'in';
-    $('#au-back').hidden = mode === 'newpass';
+    $('#au-back').disabled = mode === 'newpass';
     $('#au-pass').autocomplete = mode === 'in' ? 'current-password' : 'new-password';
-    $('#au-pw-hint').hidden = !(mode === 'up' || mode === 'newpass');
-    $('#au-resend').hidden = true;
+    $('#au-pw-hint').hidden = !twice();
+    $('#au-resend').hidden = !(sent && sentFor === 'up');
     // a new mode starts with the password hidden again
-    $('#au-pass').type = 'password';
+    $('#au-pass').type = $('#au-pass2').type = 'password';
     $('#au-show').setAttribute('aria-pressed', 'false');
     $('#au-show').textContent = t('Show password');
     say('');
+  };
+  const onHomeScreen = () => { try { return navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } };
+  // the email is on its way: a new page, from the top, and a screen reader starts at its title
+  const showSent = (what, address) => {
+    mode = 'sent'; sentFor = what; sentTo = address;
+    paint();
+    window.scrollTo({ top: 0 });
+    $('#au-h').tabIndex = -1;
+    $('#au-h').focus({ preventScroll: true });
   };
   // signed out, people see Home first; the sign-in form opens from its buttons
   const openAuth = () => {
@@ -333,11 +357,11 @@
     else { document.body.classList.remove('authing'); if (window.YC_HOME) window.YC_HOME(); } // from the plan built before an account too: Home
     window.scrollTo({ top: 0 });
   });
-  $('#au-alt').addEventListener('click', () => { mode = mode === 'in' ? 'up' : 'in'; paint(); });
+  $('#au-alt').addEventListener('click', () => { mode = mode === 'in' || mode === 'sent' ? 'up' : 'in'; paint(); });
   $('#au-forgot').addEventListener('click', () => { mode = 'reset'; paint(); });
   $('#au-show').addEventListener('click', () => {
     const on = $('#au-pass').type === 'password';
-    $('#au-pass').type = on ? 'text' : 'password';
+    $('#au-pass').type = $('#au-pass2').type = on ? 'text' : 'password';
     $('#au-show').setAttribute('aria-pressed', String(on));
     $('#au-show').textContent = t(on ? 'Hide password' : 'Show password');
   });
@@ -362,10 +386,14 @@
   });
   $('#au-form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    const em = $('#au-email').value.trim();
     const pw = $('#au-pass').value;
+    // under "Check your email": sign in with what was just filled in, or go to the sign-in form when there is nothing to do it with
+    const opened = mode === 'sent' && sentFor === 'up' && !!pw;
+    if (mode === 'sent' && !opened) { mode = 'in'; paint(); $('#au-email').value = sentTo; $('#au-pass').focus(); return; }
+    const em = opened ? sentTo : $('#au-email').value.trim();
     if (mode !== 'newpass' && !EMAIL_RE.test(em)) { say('Enter your email address.', true); $('#au-email').focus(); return; }
     if (mode !== 'reset' && pw.length < 8) { say('Use a password of at least 8 characters.', true); $('#au-pass').focus(); return; }
+    if (twice() && pw !== $('#au-pass2').value) { say('The two passwords are not the same.', true); $('#au-pass2').focus(); return; }
     const go = $('#au-go');
     go.disabled = true;
     say('One moment…');
@@ -386,7 +414,7 @@
     const stuck = new Promise((r) => { timer = setTimeout(() => r({ error: { message: 'timeout' } }), window.YC_AUTH_TIMEOUT || 18000); });
     try {
       let req;
-      if (mode === 'in') req = sb.auth.signInWithPassword({ email: em, password: pw, options: { captchaToken } });
+      if (mode === 'in' || opened) req = sb.auth.signInWithPassword({ email: em, password: pw, options: { captchaToken } });
       else if (mode === 'up') req = sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: cfg.appUrl, captchaToken } });
       else if (mode === 'reset') req = sb.auth.resetPasswordForEmail(em, { redirectTo: cfg.appUrl, captchaToken });
       else req = sb.auth.updateUser({ password: pw });
@@ -397,6 +425,7 @@
     go.disabled = false;
     if (res.error) {
       const m = res.error.message || '';
+      if (/not confirmed/i.test(m)) { showSent('up', em); say('Not confirmed yet. Open the link in the email first.', true); return; } // also for someone who comes back later and signs in
       const wrong = /invalid login/i.test(m);
       let extra = null;
       if (wrong) { // the way out sits next to the message, not two rows lower
@@ -410,12 +439,12 @@
       say(wrong ? 'That email or password is not right.' : m === 'timeout' ? 'That is taking too long. Check your connection and try again.' : /already registered/i.test(m) ? 'That email already has an account. Sign in instead.' : /captcha/i.test(m) ? 'The human check failed. Try again.' : /rate limit/i.test(m) ? 'Too many tries. Wait a few minutes and try again.' : !navigator.onLine ? 'No connection. Try again when you are online.' : 'That did not work. Try again in a moment.', true, false, extra);
       return;
     }
-    if (mode === 'reset') { say('If that email has an account, a reset link is on its way.'); return; }
+    if (mode === 'reset') { showSent('reset', em); return; }
     if (mode === 'up' && !(res.data && res.data.session)) {
-      mode = 'in'; paint();
-      sentTo = em;
-      say('A confirmation link was sent to ' + em + '. Open it and you are signed in.', false, true);
-      $('#au-resend').hidden = false;
+      const u = res.data && res.data.user;
+      // Supabase sends nothing to an address that already has an account, and says so with an empty list: without this the person waits for an email that never comes
+      if (u && Array.isArray(u.identities) && !u.identities.length) { mode = 'in'; paint(); say('That email already has an account. Sign in instead.', true); $('#au-pass').focus(); return; }
+      showSent('up', em);
       return;
     }
     if (mode === 'newpass') { history.replaceState(null, '', location.pathname); start(res.data.user); }
