@@ -125,9 +125,9 @@ if __name__ == '__main__' and not OLD_MENUS:
     # ---- food: the card, the calories switch, and a jump to About you that comes back to Food
     def s5(page):
         fresh(page); page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])')
-        page.click('#fd-targets > summary'); check('Show calories is on the page', until(lambda: page.is_visible('#set-cal')) and not page.is_checked('#set-cal'))
+        food_page(page, 'targets'); check('Show calories is on the page', until(lambda: page.is_visible('#set-cal')) and not page.is_checked('#set-cal'))
         page.click('#set-cal'); check('and works there', until(lambda: page.is_visible('#fd-t-kcal')) and until(lambda: (root_data(be).get('settings') or {}).get('show_calories') is True), root_data(be).get('settings'))
-        page.locator('#fd-sug .textbtn').first.click(); check('Add your details opens About you', until(lambda: page.is_visible('#me-fields')))
+        page.locator('#fd-sug button').first.click(); check('Add your details opens About you', until(lambda: page.is_visible('#me-fields')))
         back(page); check('Back returns to Food, not to More', is_at(page, 'food', 2), here(page))
     be = full(); session_ok(pw, be, s5, 'food')
 

@@ -14,7 +14,7 @@ def food_on(be, n, **e):
 TRENDS = "(() => { const v = (s) => { const e = document.querySelector(s); return !!e && !e.hidden && e.getClientRects().length > 0; }; const sec = document.querySelector('#fd-range').closest('section'); return { range: v('#fd-range'), sum: v('#fd-sum'), metric: v('#fd-metric'), note: v('#fd-chart-note'), chart: v('#fd-chart'), take: document.querySelector('#fd-take').hidden ? '' : document.querySelector('#fd-take').textContent, height: Math.round(sec.getBoundingClientRect().height) }; })()"
 
 def add_food(page):
-    if page.get_attribute('#fd-ownfoods', 'open') is None: page.click('#fd-ownfoods > summary')
+    food_page(page, 'mine')
     page.click('#fd-own-new'); page.fill('#fd-own-name', 'Rice'); page.fill('#fd-kcal', '130'); page.fill('#fd-p', '3'); page.fill('#fd-c', '28'); page.fill('#fd-f', '0.3'); page.click('#fd-add')
     until(lambda: page.is_visible('#fd-g')); page.fill('#fd-g', '200'); page.click('#fd-add')
 
@@ -22,11 +22,11 @@ with browse() as pw:
     # ---- 6. Food trends
     be = Backend(); seed(be, history=False)
     def f1(page):
-        page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])', timeout=8000); page.wait_for_timeout(400)
+        page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])', timeout=8000); food_page(page, 'trend'); page.wait_for_timeout(400)
         r = page.evaluate(TRENDS)
         check('no food at all: one note, nothing else', r['take'] == 'Log food to see your trends.' and not (r['range'] or r['sum'] or r['metric'] or r['note'] or r['chart']), r)
         check('and no blank chart-sized region', r['height'] < 120, r)
-        add_food(page)
+        add_food(page); page.wait_for_timeout(300); food_page(page, 'trend')
         check('after logging food the summary is back', until(lambda: page.evaluate(TRENDS)['sum']), page.evaluate(TRENDS))
         r = page.evaluate(TRENDS)
         check('one day makes no chart yet: the period control and summary stay, no note, no leftover message', r['range'] and r['sum'] and not (r['chart'] or r['note'] or r['metric']) and r['take'] == '', r)
@@ -35,7 +35,7 @@ with browse() as pw:
 
     be = Backend(); seed(be, history=False); [food_on(be, n, kcal=200, p=10, c=20, f=5) for n in (150, 151, 152)]
     def f2(page):
-        page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])', timeout=8000); page.wait_for_timeout(400)
+        page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])', timeout=8000); food_page(page, 'trend'); page.wait_for_timeout(400)
         r = page.evaluate(TRENDS)
         check('food only outside this period: says so and keeps the period control', r['take'] == 'No food logged in this period.' and r['range'] and not (r['sum'] or r['chart'] or r['note'] or r['metric']), r)
         page.locator('#fd-range .seg-b', has_text='All').click()
@@ -47,15 +47,15 @@ with browse() as pw:
 
     be = Backend(); seed(be, history=False); [food_on(be, n, p=20) for n in (2, 3, 4)]
     def f3(page):
-        page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])', timeout=8000); page.wait_for_timeout(400)
+        page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])', timeout=8000); food_page(page, 'trend'); page.wait_for_timeout(400)
         r = page.evaluate(TRENDS)
         check('calories on but food without them: says so and keeps the period control', r['take'] == 'No nutrient values for this period.' and r['range'] and not (r['sum'] or r['chart']), r)
         page.click('#tab-settings'); page.wait_for_selector('#set-cal', state='attached'); page.evaluate("(() => { const c = document.querySelector('#set-cal'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); })()"); page.wait_for_timeout(300)
-        page.click('#tab-food'); page.wait_for_timeout(400)
+        page.click('#tab-food'); food_page(page, 'trend'); page.wait_for_timeout(400)
         r = page.evaluate(TRENDS)
         check('calories off: the protein shows and the message is gone', r['chart'] and r['sum'] and r['take'] == '', r)
         page.click('#tab-settings'); page.evaluate("(() => { const c = document.querySelector('#set-cal'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); })()"); page.wait_for_timeout(300)
-        page.click('#tab-food'); page.wait_for_timeout(400)
+        page.click('#tab-food'); food_page(page, 'trend'); page.wait_for_timeout(400)
         check('calories on again: the message returns, nothing stale', page.evaluate(TRENDS)['take'] == 'No nutrient values for this period.' and not page.evaluate(TRENDS)['chart'], page.evaluate(TRENDS))
     session_ok(pw, be, f3, 'food, calorie mode', width=390)
 

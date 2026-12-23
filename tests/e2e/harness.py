@@ -584,6 +584,31 @@ def prog_tab(page, name):
 
 LIFT = '#v-progress' if LOOK2 else '#plist .p-detail'  # where a lift's details are once it is tapped
 
+def food_page(page, which='day'):
+    """Food, or one of its pages in the new look: 'add', 'mine' (your foods and meals), 'targets' or 'trend'. In the old look all of it is on Food; a folded part is opened."""
+    if not page.locator('#v-food').is_visible(): page.click('#tab-food')
+    page.wait_for_selector('#fd-body', state='visible', timeout=8000)
+    if not LOOK2:
+        fold = {'mine': '#fd-ownfoods', 'targets': '#fd-targets'}.get(which)
+        if fold and page.get_attribute(fold, 'open') is None: page.click(fold + ' > summary')
+        return
+    if not page.locator('#fd-go').is_visible(): page.click('#tab-food')  # a page of Food was open
+    if which != 'day': page.click('#fd-go-' + which)
+
+def find_food(page, q):
+    """Type in the search box of Food (on the page Add food in the new look)."""
+    if LOOK2 and not page.locator('#fd-name').is_visible():
+        if page.locator('#fd-meal-add').is_visible(): page.click('#fd-meal-add')
+        else: food_page(page, 'add')
+    page.fill('#fd-name', q)
+
+def day_ate(page, what='Protein'):
+    """How much 'Protein' or 'Calories' the day on Food says you ate, as text."""
+    if not LOOK2: return page.locator('#fd-meter .fd-mrow:has-text("%s") b' % what).first.inner_text()
+    r = page.locator('#fd-meter .fd-left.' + ('p' if what == 'Protein' else 'k'))
+    small = r.locator('small')
+    return small.inner_text().split(' of ')[0] if small.count() and ' of ' in small.inner_text() else r.locator('b').inner_text()
+
 def menus(ctx):
     """Give a browser context the menus and the look this run is about (YC_MENU, YC_LOOK). session() does it; a test that makes its own context calls it."""
     if DEFAULT_MENUS: return ctx

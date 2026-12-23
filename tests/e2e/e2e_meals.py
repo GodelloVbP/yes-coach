@@ -24,10 +24,10 @@ with browse() as pw:
         rows = page.locator('#fd-list .fd-row')
         check('three entries, a meal is one of them, not four lines', rows.count() == 3 and page.locator('.fd-items').count() == 1, rows.count())
         meal = page.locator('.fd-row:has(.fd-items)')
-        check('the meal shows its own words and its protein', MEAL in meal.inner_text() and 'P 16.4 g' in meal.inner_text())
+        check('the meal shows its own words and its protein', MEAL in meal.inner_text() and ('16.4 g' if LOOK2 else 'P 16.4 g') in meal.inner_text())
         check('its foods are tucked away until opened', not vis(page, '.fd-items li') and page.get_attribute('.fd-items', 'open') is None)
         check('a single food and a plain entry have nothing to open', page.locator('.fd-row:has-text("Appel") .fd-items').count() == 0 and page.locator('.fd-row:has-text("Banana") .fd-items').count() == 0)
-        check('a guessed amount on a single food shows a ~', '· ~120 g' in page.locator('.fd-row:has-text("Appel")').inner_text())
+        check('a guessed amount on a single food shows a ~', '~120 g' in page.locator('.fd-row:has-text("Appel")').inner_text())
         check('no calories anywhere while they are hidden', 'kcal' not in page.inner_text('#fd-list'))
         page.click('.fd-items summary')
         lis = page.locator('.fd-items li')
@@ -35,7 +35,7 @@ with browse() as pw:
         texts = [lis.nth(i).inner_text() for i in range(3)]
         check('guessed amounts have a ~, a said weight does not', '~70 g' in texts[0] and '· 50 g' in texts[1] and '~' not in texts[1] and '~20 g' in texts[2], texts)
         check('each food shows its protein', 'P 5.2 g' in texts[0] and 'P 6.2 g' in texts[1])
-        prot = page.locator('#fd-meter .fd-mrow:has-text("Protein") b').first.inner_text().replace(',', '')
+        prot = day_ate(page).replace(',', '')
         check('the day total counts the meal once', int(prot) == round(16.4 + 0.3 + 1.3), prot)
 
         # remove the meal, then undo: it comes back with its foods
@@ -47,7 +47,7 @@ with browse() as pw:
         check('and the saved entry has them too', len(saved) >= 1 and len(saved[-1]['items']) == 3 and saved[-1]['items'][0].get('est') is True, saved)
 
         # add it again from your own foods
-        page.fill('#fd-name', 'slices')
+        find_food(page, 'slices')
         check('the meal is offered under your own foods', until(lambda: vis(page, '#fd-hits .fd-hit:has(.mine)'), 8))
         page.click('#fd-hits .fd-hit:has(.mine)')
         page.wait_for_selector('#fd-form', state='visible'); page.click('#fd-add')
@@ -75,7 +75,7 @@ with browse() as pw:
         page.click('#tab-food'); page.wait_for_selector('#fd-list .fd-row', timeout=8000)
         names = [page.locator('#fd-list .fd-row-name').nth(i).inner_text() for i in range(page.locator('#fd-list .fd-row').count())]
         check('only real entries are listed, the rest of the day still shows', names == ['Odd meal', 'Fine'], names)
-        check('text stored as a number is not shown or added up', 'NaN' not in page.inner_text('#fd-list') and 'lots' not in page.inner_text('#fd-list') and page.locator('#fd-meter .fd-mrow:has-text("Protein") b').first.inner_text() == '2')
+        check('text stored as a number is not shown or added up', 'NaN' not in page.inner_text('#fd-list') and 'lots' not in page.inner_text('#fd-list') and day_ate(page) == '2')
         page.click('.fd-items summary')
         check('only real foods inside a meal are listed', [page.locator('.fd-items li').nth(i).inner_text() for i in range(page.locator('.fd-items li').count())] == ['Ok · 10 g · P 1 g', 'Also ok'])
         tz = page.evaluate('Intl.DateTimeFormat().resolvedOptions().timeZone')

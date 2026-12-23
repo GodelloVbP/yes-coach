@@ -2061,11 +2061,108 @@ html.big-text.look2 .seg-scroll .seg-b { padding-inline: 0.5rem; }
 .look2 .p-st::before { content: ''; position: absolute; left: 3px; top: 0; bottom: 0; width: 4px; background: var(--line); transform: skewX(-6deg); }
 @media (min-width: 40rem) { .look2 .p-sum:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
-/* Food: fuller bars, a card without a frame */
-.look2 .fd-day h2 { flex: 0 1 12rem; min-width: 0; }
-.look2 .fd-bar { height: 14px; margin-inline: 2px; border: 0; background: var(--line); transform: skewX(-14deg); }
-.look2 .fd-card { border: 0; padding: 1rem 0.875rem; }
-.look2 .fd-hits { border: 0; margin-top: 0; box-shadow: 0 6px 20px rgba(16, 20, 43, 0.14); }
+/* ---- Food: the day, and a page for each thing below it */
+.look2 #fd-body { display: block; }
+.look2 #fd-body > [data-fs] { display: none; }
+.look2 #fd-body[data-s="day"] > [data-fs~="day"]:not([hidden]), .look2 #fd-body[data-s="add"] > [data-fs~="add"], .look2 #fd-body[data-s="madd"] > [data-fs~="madd"], .look2 #fd-body[data-s="card"] > [data-fs~="card"], .look2 #fd-body[data-s="mine"] > [data-fs~="mine"], .look2 #fd-body[data-s="meal"] > [data-fs~="meal"], .look2 #fd-body[data-s="targets"] > [data-fs~="targets"], .look2 #fd-body[data-s="trend"] > [data-fs~="trend"] { display: block; }
+.look2 #fd-body > .fd-day { gap: 0; }
+.look2 #fd-body[data-s="day"] > .fd-day[data-fs~="day"]:not([hidden]), .look2 #fd-body[data-s="day"] > .acts[data-fs~="day"]:not([hidden]) { display: flex; }
+.look2 #fd-body[data-s="card"] #fd-often { display: none; }
+.look2 #fd-body .p-sec { margin: 0; padding: 0; border: 0; background: none; }
+.look2 #fd-body .p-sec::before { content: none; }
+.look2 .fd-day h2 { order: -1; flex: 1 1 auto; min-width: 0; font-size: 1.5rem; text-align: left; }
+.look2 .fd-day .icon[disabled] { visibility: hidden; }
+.look2 #fd-prev { margin-right: 0; } .look2 #fd-next { margin-right: -0.625rem; }
+.look2 #fd-body .fd-top.blk { margin: 0; padding: 0; background: none; border: 0; }
+.look2 #fd-body[data-s="day"] .p-sec { margin-top: 1.625rem; }
+.look2 #fd-body .p-head { margin: 0 0 0.25rem; padding: 0; border: 0; }
+.look2 #fd-body .p-head h2 { padding: 0; font-size: 1.5rem; letter-spacing: 0.02em; }
+.look2 #fd-body .p-head h2::before, .look2 #fd-body .p-head::before { content: none; }
+.look2 .fd-top.blk::before { content: none; }
+.look2 .fd-meter { display: block; }
+.fd-left { margin-top: 0.875rem; }
+.fl-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 0.5rem; }
+.fl-h b { font-family: var(--f-head); font-weight: 800; font-size: 2.875rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.fl-h span { flex: 1 1 auto; font-weight: 600; }
+.fl-h small { font-size: 1rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.look2 .fd-bar { height: 26px; margin: 0.5rem 4px 0; border: 0; background: var(--tint); transform: skewX(-14deg); }
+.look2 .fd-left .fd-bar i { background: var(--pop); }
+.look2 .fd-left .fd-bar.over i { background: var(--warn); }
+.look2 .fd-msplit { justify-content: flex-start; gap: 0.25rem 1.5rem; flex-wrap: wrap; margin: 1rem 0 0; padding: 0; border: 0; font-weight: 500; }
+.look2 .fd-msplit b { font-size: 1.25rem; margin-left: 0.375rem; }
+.look2 #fd-go { margin-top: 1.5rem; }
+.look2 #fd-list, .look2 .fd-list { border-top: 0; }
+.look2 .fd-row { grid-template-columns: minmax(0, 1fr) auto auto 34px; gap: 0 0.75rem; min-height: 60px; padding: 0.5rem 0; }
+.look2 .fd-row-name { grid-column: 1; grid-row: 1; font-weight: 600; font-size: 1.0625rem; line-height: 1.3; }
+.look2 .fd-row-mac { grid-column: 1; grid-row: 2; font-size: 1rem; line-height: 1.4; }
+.look2 .fd-row-p, .look2 .fd-row-kcal { grid-row: 1 / span 2; align-self: center; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.look2 .fd-row-p { grid-column: 2; font-family: var(--f-head); font-weight: 700; font-size: 1.375rem; }
+.look2 .fd-row-kcal { grid-column: 3; min-width: 4.25rem; font-family: var(--f-body); font-weight: 500; font-size: 1rem; color: var(--ink-soft); }
+.look2 .fd-plain .fd-row-kcal, .look2 .fd-row-kcal:empty { min-width: 0; }
+.look2 .fd-row .icon-b { grid-column: 4; grid-row: 1 / span 2; margin-right: -0.625rem; }
+.look2 .fd-row > .fd-items, .look2 .fd-row > .fd-row-copy { grid-row: auto; }
+.look2 .fd-amt { min-height: 32px; font-weight: 500; }
+.look2 .fd-quickrow { padding-inline: 0; background: none; }
+.look2 .fd-items summary { min-height: 44px; }
+.fw-bars { display: flex; align-items: flex-end; gap: 0.5rem; padding: 0 0.375rem; }
+.fw-b { flex: 1 1 0; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: center; cursor: pointer; }
+.fw-b b { font-family: var(--f-head); font-weight: 700; font-size: 1.0625rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.fw-b i { display: block; min-height: 3px; background: var(--ink); transform: skewX(-8deg); }
+.fw-b[aria-current] i { background: var(--pop); }
+.fw-b small { font-size: 0.9375rem; line-height: 1.6; color: var(--ink-soft); }
+.fw-b[aria-current] small { font-weight: 700; color: var(--ink); }
+.fw-b:hover i { filter: brightness(1.15); }
+/* the page Add food */
+.look2 #h-fd-add, .look2 #h-fd-trend, .look2 #fd-ownfoods > summary, .look2 #fd-targets > summary, .look2 #fd-ownfoods > .note { display: none; }
+.look2 .fd-find + #fd-often { margin-top: 1.125rem; }
+.look2 #fd-name { min-height: 54px; padding: 0 0.875rem; border: 0; border-bottom: 3px solid var(--ink); background: var(--tint); font-size: 1.125rem; }
+.look2 .fd-hits { margin: 0.625rem 0 0; border: 0; background: none; }
+.look2 .fd-hits[hidden] { display: none; }
+.look2 .fd-hit { min-height: 60px; justify-content: center; padding: 0.5rem 0; }
+.look2 .fd-hit b { font-weight: 600; font-size: 1.0625rem; }
+.look2 .fd-hit .fd-mini { font-size: 1rem; }
+.look2 .fd-hit.fd-new { align-items: flex-start; background: none; text-align: left; }
+.look2 .fd-hit:active { background: var(--press); }
+.look2 .fd-state, .look2 .fd-credit { padding-inline: 0; }
+.look2 .fd-hits > :last-child { border-bottom: 0; }
+.fo-row { display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid var(--line); }
+.fo-t { flex: 1 1 auto; min-width: 0; min-height: 60px; padding: 0.5rem 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.fo-t:hover { background: var(--hover); }
+.fo-t:active { background: var(--press); }
+.fo-t b { display: block; font-weight: 600; font-size: 1.0625rem; line-height: 1.3; overflow-wrap: anywhere; }
+.fo-t small { display: block; font-size: 1rem; line-height: 1.35; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.fo-n { flex: none; font-family: var(--f-head); font-weight: 700; font-size: 1.375rem; }
+.look2 .fo-add { margin-right: -0.625rem; }
+.look2 .fd-card { padding: 0.5rem 0 1rem; border: 0; background: none; }
+.look2 .fd-card-title b { font-size: 1.75rem; font-weight: 800; font-style: italic; }
+.look2 #fd-body .ed-f input, .look2 #fd-body .ed-f select { min-height: 54px; padding-inline: 0.875rem; border: 0; border-bottom: 3px solid var(--ink); background-color: var(--tint); font-size: 1.125rem; }
+.look2 #fd-body .ed-f .ysel-btn { min-height: 54px; padding-inline: 0.875rem 0.5rem; border-bottom: 3px solid var(--ink); background-color: var(--tint); }
+.look2 #menu-cur.long { font-size: 1.25rem; }
+.look2 #fd-range { margin: 0 auto; }
+.look2 #fd-sum { margin: 1.125rem 0; }
+.look2 #fd-metric { margin-bottom: 0.875rem; }
+.look2 .fd-result b { font-size: 2.25rem; font-weight: 800; }
+.look2 .fd-card .foot-row { margin: 0.5rem 6px 0; }
+.look2 .fd-card .foot-row .pop { flex: 1 1 auto; }
+/* targets, one meal, my foods */
+.look2 #fd-targets .ed-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.875rem; }
+.look2 #fd-targets .ed-f { width: 100%; max-width: none; }
+.look2 #fd-targets .ed-f input { width: 100%; }
+.look2 #fd-targets .fd-cal { margin: 0 0 1rem; }
+.look2 #fd-off { display: none; }
+.look2 #fd-sug { margin-top: 1.25rem; padding: 0; background: none; }
+.look2 #fd-sug .acts { margin-top: 0; }
+.look2 #fd-meal .figs { margin-top: 1.25rem; }
+.look2 #fd-meal .ed-f { width: 100%; max-width: none; }
+.look2 #fd-ownfoods .acts { margin-top: 1.25rem; }
+@media (min-width: 48rem) { .look2 #fd-targets .ed-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+html.big-text.look2 .fw-bars { gap: 0.25rem; }
+html.big-text.look2 .fw-b b, html.big-text.look2 .fw-b small { font-size: 0.8125rem; }
+html.big-text.look2 .fd-row { grid-template-columns: minmax(0, 1fr) auto 34px; }
+html.big-text.look2 .fd-row-name { grid-column: 1 / 3; } html.big-text.look2 .fd-row-mac { grid-column: 1 / 3; }
+html.big-text.look2 .fd-row-p { grid-column: 1; grid-row: 3; justify-self: start; } html.big-text.look2 .fd-row-kcal { grid-column: 2; grid-row: 3; } html.big-text.look2 .fd-row .icon-b { grid-column: 3; }
+html.big-text.look2 .fd-row > .fd-items, html.big-text.look2 .fd-row > .fd-row-copy { grid-row: auto; }
+@media (forced-colors: active) { .fw-b i { forced-color-adjust: none; background: CanvasText; } .fw-b[aria-current] i { background: Highlight; } .look2 .fd-left .fd-bar i { forced-color-adjust: none; background: Highlight; } }
 /* tags and portions lean like the buttons; only the frame, so the words stay upright */
 .look2 .fd-chip, .look2 .chip.grp { position: relative; isolation: isolate; border-color: transparent; background: none; }
 .look2 .fd-chip::before, .look2 .chip.grp::before { content: ''; position: absolute; inset: -2px; z-index: -1; transform: skewX(-14deg); border: 2px solid var(--ctl); background: var(--paper); }
@@ -2785,6 +2882,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
 
   // a plain button: class, text, an optional screen-reader label and a click handler
   const plainBtn = (cls, text, aria, onClick) => { const b = h('button', cls, text); b.type = 'button'; if (aria) b.setAttribute('aria-label', aria); if (onClick) b.addEventListener('click', onClick); return b; };
+  const edField = (label, input) => { const f = h('label', 'ed-f'); f.append(h('span', 'lab', label), input); return f; };
+  const edInput = (id, value, type) => { const i = h('input'); i.type = type || 'text'; i.id = id; i.value = value == null ? '' : String(value); i.autocomplete = 'off'; return i; };
   // a section heading with a back link on the right (Schedule maker, Edit day)
   const barHead = (title, back, onBack) => { const head = h('div', 'bar'); head.append(h('h2', '', title), backBtn(back, onBack, 'back')); return head; };
   // Open or close a panel and keep its trigger's aria-expanded in step.
@@ -3183,7 +3282,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const dayAria = (d, done, planned, open) => {
     const nm = (id) => (S.templates[id] ? S.templates[id].name : 'workout');
     const what = [].concat(done.map((x) => 'Done: ' + nm(x.template)), planned.map((p) => 'Planned: ' + nm(p.tpl)), open.map((x) => 'In progress: ' + nm(x.template)));
-    return isoDow(d) + ' ' + dm(d) + (d === today() ? ', today' : '') + ', ' + (what.length ? what.join(', ') : 'rest');
+    return isoDow(d) + ' ' + dm(d) + (d === today() ? ', today' : '') + ', ' + (what.length ? what.join(', ') : L2 ? 'Rest day' : 'rest');
   };
   const kindKey = (tplId) => { const t = S.templates[tplId]; const k = t ? t.kind : null; return ['Pull', 'Push', 'Legs'].includes(k) ? k : 'Other'; };
   // warm-ups and test sets are logged but never count as working sets or in Progress
@@ -4041,7 +4140,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     // nothing logged to eat today yet: a quiet way to go and do it
     if (!entriesOf(today()).some(([, e]) => !e.quick)) {
       const eat = h('p', 'fin-eat');
-      eat.append(plainBtn('textbtn', 'Log what you ate', null, () => { close(); S.fday = today(); setView('food'); window.scrollTo({ top: 0 }); const f = $('#fd-name'); if (f) f.focus(); }));
+      eat.append(plainBtn('textbtn', 'Log what you ate', null, () => { close(); S.fday = today(); if (L2) S.fsub = 'add'; setView('food'); window.scrollTo({ top: 0 }); const f = $('#fd-name'); if (f) f.focus(); }));
       inn.append(eat);
     }
     done.addEventListener('click', close);
@@ -4612,7 +4711,6 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     S.templates[id] = doc;
     S.rootRef.collection('templates').doc(id).set(doc).catch(() => showToast('The workout was not saved. Check your connection.', null));
     S.swapOpen = false;
-    closeSheet(); // it was started from the sheet with the workouts
     openSession(date, id);
     queueWrite(SID(), { started_at: Date.now() }); // the day's record exists from the start, so it shows in the week
   };
@@ -9064,7 +9162,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   });
 
   // ------------------------------------------------------------------ food: your own entries per day, and trends like Progress
-  // yc/food/<date> = { date, entries: { id: { name, kcal, p, c, f, at, [src, ref, g, u, est], [items] } } }; targets live in root.nutrition = { kcal, protein }
+  // yc/food/<date> = { date, entries: { id: { name, kcal, p, c, f, at, [src, ref, g, u, est], [items] } } }; targets live in root.nutrition = { kcal, protein, [carbs, fat] }
   // A meal logged by a connected AI is one entry with its foods in items: [{ src, ref, name, g, u, kcal, p, c, f, est }]; est marks a guessed amount.
   const foodRef = (date) => S.rootRef.collection('food').doc(date);
   const fnum = (v) => { const t = String(v == null ? '' : v).trim().replace(',', '.'); if (!t) return null; const n = Number(t); return Number.isFinite(n) && n >= 0 ? Math.round(n * 10) / 10 : NaN; };
@@ -9112,6 +9210,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const tg = targets();
     const fill = (box, prominent) => {
       box.replaceChildren();
+      if (sg.missing && L2) {
+        const go = btn('skew', 'Work it out for me');
+        go.addEventListener('click', () => openSettingFor($('#me-fields'), 'start'));
+        box.append(acts(go), h('p', 'note', 'Needs your age, height and weight.'));
+        return;
+      }
       if (sg.missing) {
         const go = h('button', 'textbtn', 'Add your ' + sg.missing.join(', ').replace(/, ([^,]*)$/, ' and $1'));
         go.type = 'button';
@@ -9128,7 +9232,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const use = btn('skew small', same ? 'These are your targets' : tg.kcal || tg.protein ? 'Use these instead' : 'Use these as my targets');
       use.disabled = same;
       use.addEventListener('click', () => {
-        saveRoot({ nutrition: { kcal: cal ? sg.kcal : tg.kcal || null, protein: sg.protein } }).catch(() => showToast('Not saved. Check your connection.', null));
+        saveRoot({ nutrition: Object.assign({}, tg, { kcal: cal ? sg.kcal : tg.kcal || null, protein: sg.protein }) }).catch(() => showToast('Not saved. Check your connection.', null));
         renderFood();
         showToast(cal ? 'Targets set: ' + big(sg.kcal) + ' kcal and ' + sg.protein + ' g protein.' : 'Protein target set: ' + sg.protein + ' g a day.', null);
       });
@@ -9270,6 +9374,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return wrap;
   };
   const paintMeals = () => {
+    if (L2) return; // they are on the pages Add food and My foods and meals
     const list = mealsList();
     $('#fd-meals').hidden = !list.length;
     const box = $('#fd-sm-list');
@@ -9294,7 +9399,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     }
   };
   // the amount of a food in an entry: tap it, type another, press enter. A food from the tables gets its numbers worked out again.
-  const amountEl = (g, u, est, label, onSet) => {
+  const amountEl = (g, u, est, label, onSet, redraw = paintFoodList) => {
     const b = h('button', 'fd-amt', (est ? '~' : '') + num(g) + ' ' + u);
     b.type = 'button';
     b.setAttribute('aria-label', 'Change the amount of ' + label + ': ' + num(g) + ' ' + u);
@@ -9310,9 +9415,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         if (done) return;
         done = true;
         const v = fnum(inp.value);
-        if (save && v > 0 && v <= 5000) { if (v !== g) onSet(v); else paintFoodList(); } else {
+        if (save && v > 0 && v <= 5000) { if (v !== g) onSet(v); else redraw(); } else {
           if (save) showToast('Enter an amount above 0, up to 5000.', null);
-          paintFoodList();
+          redraw();
         }
       };
       inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); finish(true); } if (ev.key === 'Escape') finish(false); });
@@ -9323,26 +9428,27 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     });
     return b;
   };
+  // what g grams of a food hold: from the tables, or scaled from the numbers it has when the tables are not there
+  const amountOf = (it, g, tables) => {
+    const hit = foodByKey(it.src, it.ref, tables);
+    if (hit) { const k = g / 100; return { kcal: Math.round(hit.kcal * k), p: r1((hit.p || 0) * k), c: r1((hit.c || 0) * k), f: r1((hit.f || 0) * k) }; }
+    const k = g / it.g;
+    return { kcal: Math.round(n0(it.kcal) * k), p: r1(n0(it.p) * k), c: r1(n0(it.c) * k), f: r1(n0(it.f) * k) };
+  };
   const changeAmount = async (date, id, idx, g) => {
     let tables = null;
     try { tables = await loadFoodDb(); } catch (err) { tables = null; } // offline: the stored numbers are scaled instead
-    const nutrients = (it) => {
-      const hit = foodByKey(it.src, it.ref, tables);
-      if (hit) { const k = g / 100; return { kcal: Math.round(hit.kcal * k), p: r1((hit.p || 0) * k), c: r1((hit.c || 0) * k), f: r1((hit.f || 0) * k) }; }
-      const k = g / it.g;
-      return { kcal: Math.round(n0(it.kcal) * k), p: r1(n0(it.p) * k), c: r1(n0(it.c) * k), f: r1(n0(it.f) * k) };
-    };
     const cur = ((S.food[date] || {}).entries || {})[id]; // read after the tables loaded: the entry may have changed meanwhile
     if (!cur || typeof cur !== 'object') return;
     let next;
     if (idx == null) {
       if (!isN(cur.g) || !(cur.g > 0) || !cur.src) return;
-      next = Object.assign({}, cur, nutrients(cur), { g, est: false });
+      next = Object.assign({}, cur, amountOf(cur, g, tables), { g, est: false });
     } else {
       const items = Array.isArray(cur.items) ? cur.items.slice() : [];
       const it = items[idx];
       if (!goodItem(it) || !it.src) return;
-      const upd = Object.assign({}, it, nutrients(it), { g });
+      const upd = Object.assign({}, it, amountOf(it, g, tables), { g });
       delete upd.est;
       items[idx] = upd;
       const t = sumItems(items.filter(goodItem));
@@ -9419,7 +9525,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     $('#fd-body').hidden = !ready;
     if (!ready) return;
     if (!S.fday || S.fday > today()) S.fday = today();
-    $('#fd-date').textContent = fdDayWord(S.fday);
+    $('#fd-date').textContent = L2 ? (S.fday === today() ? 'Today' : S.fday === addDays(today(), -1) ? 'Yesterday' : longDay(S.fday)) : fdDayWord(S.fday);
+    foodPage();
     $('#fd-body').classList.toggle('fd-plain', !showCal());
     $('#fd-off').hidden = showCal();
     $('#fd-next').disabled = S.fday >= today();
@@ -9430,7 +9537,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     paintOwnFoods();
     paintMeals();
     paintFoodList();
-    paintFoodTrend();
+    if (L2) { paintFoodWeek(); paintOften(); paintMeal(); }
+    if (!L2 || S.fsub === 'trend') paintFoodTrend();
     paintTargets();
     paintSuggestion();
   };
@@ -9441,6 +9549,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const tg = targets();
     const box = $('#fd-meter');
     box.replaceChildren();
+    if (L2) { paintLeft(box, t, tg); return; }
     const meterRow = (label, v, tgt, unit, cls) => {
       const row = h('div', 'fd-mrow');
       const head = h('div', 'fd-mhead');
@@ -9458,7 +9567,6 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         const wide = Math.min(100, (v / tgt) * 100);
         fill.style.width = wide + '%';
         bar.append(fill);
-        if (L2) { if (meterWas[cls] !== undefined && meterWas[cls] !== wide && !calm()) fill.animate([{ width: meterWas[cls] + '%' }, { width: wide + '%' }], { duration: 350, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }); meterWas[cls] = wide; }
         const say = cls === 'p' ? (v >= tgt ? 'Target reached.' : big(tgt - v) + ' ' + unit + ' left')
           : v >= tgt * 0.9 && v <= tgt * 1.1 ? 'On target.' : v < tgt ? big(tgt - v) + ' ' + unit + ' left' : big(v - tgt) + ' ' + unit + ' above your target';
         row.append(bar, h('span', 'note', say));
@@ -9485,23 +9593,29 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         const when = new Date(isN(e.at) ? e.at : Date.now());
         const nm = h('span', 'fd-row-name');
         nm.append('Ate something', ' · ' + clock(when));
-        q.append(nm, plainBtn('icon', '×', 'Remove this entry', () => removeFood(id)));
+        q.append(nm, L2 ? cross('Remove this entry', () => removeFood(id)) : plainBtn('icon', '×', 'Remove this entry', () => removeFood(id)));
         box.append(q);
         return;
       }
       const row = h('div', 'fd-row');
       const mac = [isN(e.p) ? 'P ' + (e.rough ? '~' : '') + num(e.p) + ' g' : '', isN(e.c) ? 'C ' + num(e.c) + ' g' : '', isN(e.f) ? 'F ' + num(e.f) + ' g' : ''].filter(Boolean).join(' · ');
-      const x = plainBtn('icon', '×', 'Remove ' + e.name, () => removeFood(id));
+      const x = L2 ? cross('Remove ' + e.name, () => removeFood(id)) : plainBtn('icon', '×', 'Remove ' + e.name, () => removeFood(id));
       const cal = showCal();
       const nameEl = h('span', 'fd-row-name');
       nameEl.append(e.name);
+      const under = h('span', 'fd-row-mac'); // new look: the amount, carbs and fat; protein has its own place
       if (isN(e.g) && e.g > 0) {
-        nameEl.append(' · ');
+        if (!L2) nameEl.append(' · ');
         // a food from the tables has its amount changed in place; the numbers follow
-        nameEl.append(e.src && e.ref != null ? amountEl(e.g, e.u === 'ml' ? 'ml' : 'g', !!e.est, e.name, (g) => changeAmount(S.fday, id, null, g)) : (e.est ? '~' : '') + num(e.g) + ' ' + (e.u === 'ml' ? 'ml' : 'g'));
+        (L2 ? under : nameEl).append(e.src && e.ref != null ? amountEl(e.g, e.u === 'ml' ? 'ml' : 'g', !!e.est, e.name, (g) => changeAmount(S.fday, id, null, g)) : (e.est ? '~' : '') + num(e.g) + ' ' + (e.u === 'ml' ? 'ml' : 'g'));
       }
       row.append(nameEl, h('span', 'fd-row-kcal', cal && isN(e.kcal) ? big(e.kcal) + ' kcal' : ''), x);
-      if (mac) row.append(h('span', 'fd-row-mac', mac));
+      if (L2) {
+        const rest = [isN(e.c) ? 'C ' + num(e.c) + ' g' : '', isN(e.f) ? 'F ' + num(e.f) + ' g' : ''].filter(Boolean).join(' · ');
+        if (rest) under.append((under.childNodes.length ? ' · ' : '') + rest);
+        row.insertBefore(h('span', 'fd-row-p', isN(e.p) ? (e.rough ? '~' : '') + num(e.p) + ' g' : ''), row.children[1]);
+        row.append(under);
+      } else if (mac) row.append(h('span', 'fd-row-mac', mac));
       if (S.fday !== today()) row.append(plainBtn('textbtn fd-row-copy', 'Copy to today', 'Copy ' + e.name + ' to today', () => copyToToday(id))); // another day: one tap puts it on today
       // a meal with several foods stays one line; what is in it opens underneath
       const items = (Array.isArray(e.items) ? e.items : []).map((i, idx) => [i, idx]).filter(([i]) => i && typeof i === 'object' && typeof i.name === 'string');
@@ -9653,7 +9767,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return row;
   };
   const per100 = (it) => 'per 100 ' + it.u + ': ' + (showCal() ? it.kcal + ' kcal · ' : '') + 'P ' + num(it.p || 0) + ' g · C ' + num(it.c || 0) + ' g · F ' + num(it.f || 0) + ' g';
-  const closeHits = () => { $('#fd-hits').hidden = true; $('#fd-name').setAttribute('aria-expanded', 'false'); };
+  const closeHits = () => { if (L2) $('#fd-often').hidden = false; $('#fd-hits').hidden = true; $('#fd-name').setAttribute('aria-expanded', 'false'); };
   // the numbers that will be added, in one line, from whatever is in the fields
   const paintResult = () => {
     const v = { kcal: fnum($('#fd-kcal').value), p: fnum($('#fd-p').value), c: fnum($('#fd-c').value), f: fnum($('#fd-f').value) };
@@ -9691,17 +9805,19 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     $('#fd-result').replaceChildren();
     $('#fd-result').hidden = typing;
     $('.fd-find').hidden = true;
-    $('#fd-add').firstChild.textContent = S.fday === today() ? 'Add to today' : 'Add to ' + isoDow(S.fday) + ' ' + dm(S.fday);
+    addLabel();
     ['#fd-kcal', '#fd-p', '#fd-c', '#fd-f'].forEach((sel) => { $(sel).value = ''; });
     closeHits();
     if (!M2 && !(history.state && history.state.fdCard)) { try { history.pushState({ fdCard: 1 }, ''); } catch (e) { /* sandboxed preview */ } }
     enter($('#fd-form'));
+    foodPage();
+    if (L2) window.scrollTo({ top: 0 }); // the card is the whole page
   };
-  const hideCard = () => { $('#fd-form').hidden = true; $('#fd-src').hidden = true; $('.fd-find').hidden = false; FD.pick = null; FD.mode = null; FD.mineFrom = null; };
+  const hideCard = () => { $('#fd-form').hidden = true; $('#fd-src').hidden = true; $('.fd-find').hidden = false; FD.pick = null; FD.mode = null; FD.mineFrom = null; foodPage(); };
   // closing the card also drops its history entry, so the back button never has to be pressed twice
   const closeCard = () => { hideCard(); if (!M2 && history.state && history.state.fdCard) { try { history.back(); } catch (e) { /* sandboxed preview */ } } };
   if (!M2) window.addEventListener('popstate', () => { if (!$('#fd-form').hidden) hideCard(); });
-  $('#fd-cancel').addEventListener('click', () => { closeCard(); FD.quiet = true; $('#fd-name').focus(); FD.quiet = false; }); // focus without the recents list: it would move the page under the next tap
+  $('#fd-cancel').addEventListener('click', () => { closeCard(); if (L2 && S.fsub === 'mine') return; FD.quiet = true; $('#fd-name').focus(); FD.quiet = false; }); // focus without the recents list: it would move the page under the next tap
   $('#fd-adjust').addEventListener('click', () => { const open = $('#fd-nums').hidden; $('#fd-nums').hidden = !open; $('#fd-adjust').setAttribute('aria-expanded', String(open)); });
   ['#fd-kcal', '#fd-p', '#fd-c', '#fd-f'].forEach((sel) => $(sel).addEventListener('input', () => { paintResult(); FD.rough = false; $$('#fd-rough .fd-chip').forEach((c) => c.setAttribute('aria-pressed', 'false')); }));
   // a rough guess: three sizes with a typical amount of protein, marked with a ~ afterwards
@@ -9800,8 +9916,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     $('#fd-own-count').textContent = list.length ? String(list.length) : '';
     const box = $('#fd-own-list');
     box.replaceChildren();
-    if (!list.length) box.append(h('p', 'note', 'Nothing saved yet.'));
-    list.forEach((d) => {
+    if (L2) paintMine(list);
+    else if (!list.length) box.append(h('p', 'note', 'Nothing saved yet.'));
+    if (!L2) list.forEach((d) => {
       const it = ownItemOf(d);
       const row = h('div', 'fd-own-row');
       const info = h('div', 'fd-own-info');
@@ -10027,6 +10144,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     $('#fd-src').textContent = it.src === 'own' ? 'Your own food. The numbers are per 100 ' + it.u + ', as you entered them.'
       : (it.src === 'nevo' ? 'Based on data from NEVO online version 2025/9.0, RIVM, Bilthoven.' : 'Food data: USDA FoodData Central.')
       + (official ? ' Portions: Portie-online versie 2026/2.0, RIVM, Bilthoven.' : ' Portions: Yes Coach estimates.');
+    const from = L2 && it.src === 'own' && sourceOf((ownFoodDoc(it.ref) || {}).source);
+    if (from) $('#fd-src').append(' ', from);
     $('#fd-src').hidden = false;
     fillFromPick();
     $('#fd-name').value = '';
@@ -10056,9 +10175,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     keep.type = 'button';
     keep.append(h('b', '', '+ Save “' + q.trim() + '” as your own food'), h('span', 'fd-mini', 'Numbers from the package. Saved for next time.'));
     keep.addEventListener('click', () => openCustom({ name: q.trim() }));
-    box.append(...(keepToo ? [keep, own] : [own]));
+    box.append(...(L2 && S.fsub === 'madd' ? (keepToo ? [keep] : []) : keepToo ? [keep, own] : [own]));
   };
-  const showHits = () => { $('#fd-hits').hidden = false; $('#fd-name').setAttribute('aria-expanded', 'true'); };
+  const showHits = () => { if (L2) $('#fd-often').hidden = true; $('#fd-hits').hidden = false; $('#fd-name').setAttribute('aria-expanded', 'true'); };
   // the tables may still be on their way (or may not come): say so instead of showing nothing
   const searchNow = (q) => {
     const box = $('#fd-hits');
@@ -10089,6 +10208,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // an empty search box with focus shows the six foods you use most (they are remembered as yours in yc/myfoods)
   const showRecents = () => {
     const q = $('#fd-name').value;
+    if (L2) { if (!q.trim()) closeHits(); return; } // the foods you eat often are on the page already
     if (q.trim() || !$('#fd-form').hidden) return;
     const ok = (d) => d && typeof d === 'object' && !d.gone && typeof d.food === 'string' && typeof d.name === 'string' && d.name;
     const paint = () => {
@@ -10103,18 +10223,32 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     };
     if (FDB) paint(); else loadFoodDb().then(paint, () => {});
   };
+  // a food you logged before: one from the tables opens again by amount, starting at what you had last time; another one with the numbers it had
+  const openKnown = async (e) => {
+    if (e.src && !FDB) { try { await loadFoodDb(); } catch (err) { /* offline: the numbers of last time, then */ } }
+    const it = e.src && foodByKey(e.src, e.ref);
+    if (it) { pickFood({ it, label: e.name, full: e.name }, e.g); return; }
+    openCard('mine', e.name, h('span', 'note', 'The same as last time'));
+    FD.mineName = e.name;
+    FD.mineFrom = e;
+    [['#fd-kcal', e.kcal], ['#fd-p', e.p], ['#fd-c', e.c], ['#fd-f', e.f]].forEach(([sel, v]) => { $(sel).value = v == null ? '' : num(v); });
+    paintResult();
+    $('#fd-name').value = '';
+    $('#fd-add').focus();
+  };
   const paintHits = (q) => {
     const box = $('#fd-hits');
     const ql = foldW(q.trim());
     const toks = wordsOf(q);
     const starts = (ws) => toks.length > 0 && toks.every((t) => ws.some((w) => w.startsWith(t)));
     // your own first: meals you saved, foods you logged or the connected AI remembered, then the tables
-    const meals = toks.length ? mealsList().filter((m) => starts(wordsOf(m.name))).slice(0, 3) : [];
+    const inMeal = L2 && S.fsub === 'madd'; // a food for one of your meals: no meals in it, and only foods with an amount
+    const meals = toks.length && !inMeal ? mealsList().filter((m) => starts(wordsOf(m.name))).slice(0, 3) : [];
     const remembered = (toks.length ? Object.values(S.myfoods || {}).filter((d) => d && typeof d === 'object' && !d.gone && typeof d.food === 'string' && starts(wordsOf((d.name || '') + ' ' + Object.keys(d.aka && typeof d.aka === 'object' ? d.aka : {}).join(' '))))
       .sort((x, y) => n0(y.n) - n0(x.n) || n0(y.last) - n0(x.last)) : [])
       .map((d) => { const [src, ref] = String(d.food).split(':'); const it = foodByKey(src, ref); return it ? { it, label: it.loc || it.disp, full: it.loc || it.name, key: d.food } : null; })
       .filter(Boolean).slice(0, 3);
-    const mine = ql.length >= 2 ? knownFoods().filter((e) => foldW(e.name).includes(ql) && !remembered.some((r) => r.full.toLowerCase() === e.name.toLowerCase())).slice(0, 3) : [];
+    const mine = ql.length >= 2 ? knownFoods().filter((e) => !inMeal || (e.src && e.g > 0)).filter((e) => foldW(e.name).includes(ql) && !remembered.some((r) => r.full.toLowerCase() === e.name.toLowerCase())).slice(0, 3) : [];
     const found = searchFoods(q);
     const db = found.leaders.filter((x) => !mine.some((e) => e.name.toLowerCase() === x.full.toLowerCase()) && !remembered.some((r) => r.key === x.it.src + ':' + x.it.ref));
     box.replaceChildren();
@@ -10124,7 +10258,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const row = h('span', 'fd-tags');
       row.append(h('span', 'fd-bub mine', 'Your meal'), h('span', 'fd-mini', [m.p ? 'P ' + num(m.p) + ' g' : '', showCal() ? big(m.kcal) + ' kcal' : ''].filter(Boolean).join(' · ')));
       b.append(h('b', '', m.name), row);
-      b.addEventListener('click', () => { $('#fd-name').value = ''; closeHits(); logMeal(m); });
+      b.addEventListener('click', () => { $('#fd-name').value = ''; closeHits(); if (L2) { S.fsub = ''; window.scrollTo({ top: 0 }); } logMeal(m); });
       box.append(b);
     });
     remembered.forEach((r) => box.append(yoursHit(r)));
@@ -10134,18 +10268,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const row = h('span', 'fd-tags');
       row.append(h('span', 'fd-bub mine', 'Yours'), h('span', 'fd-mini', [showCal() && e.kcal != null ? big(e.kcal) + ' kcal' : '', e.p != null ? 'P ' + num(e.p) + ' g' : ''].filter(Boolean).join(' · ') || 'logged before'));
       b.append(h('b', '', e.name), row);
-      b.addEventListener('click', () => {
-        // a food you took from the tables before opens again by amount, starting at what you had last time
-        const it = e.src && foodByKey(e.src, e.ref);
-        if (it) { pickFood({ it, label: e.name, full: e.name }, e.g); return; }
-        openCard('mine', e.name, h('span', 'note', 'The same as last time'));
-        FD.mineName = e.name;
-        FD.mineFrom = e;
-        [['#fd-kcal', e.kcal], ['#fd-p', e.p], ['#fd-c', e.c], ['#fd-f', e.f]].forEach(([sel, v]) => { $(sel).value = v == null ? '' : num(v); });
-        paintResult();
-        $('#fd-name').value = '';
-        $('#fd-add').focus();
-      });
+      b.addEventListener('click', () => openKnown(e));
       box.append(b);
     });
     const addHit = (hit) => {
@@ -10190,7 +10313,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     FD.t = setTimeout(() => searchNow(q), 120);
   });
   $('#fd-name').addEventListener('focus', () => { warmFoodDb(); if (!FD.quiet) showRecents(); });
-  document.addEventListener('pointerdown', (ev) => { if (!ev.target.closest('#fd-hits') && ev.target !== $('#fd-name')) closeHits(); });
+  if (!L2) document.addEventListener('pointerdown', (ev) => { if (!ev.target.closest('#fd-hits') && ev.target !== $('#fd-name')) closeHits(); });
   $('#fd-name').addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeHits(); if (ev.key === 'Enter') { ev.preventDefault(); const first = $('#fd-hits .fd-hit:not(.fd-meal):not(.fd-more)'); if (first && !$('#fd-hits').hidden) first.click(); } }); // enter picks the first food, it never logs a meal
   $('#fd-form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
@@ -10211,38 +10334,305 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const rough = FD.rough && FD.mode === 'new' && vals.p != null; // read before the card closes and forgets
     const was = FD.mode === 'mine' ? FD.mineFrom : null;
     if (was && Array.isArray(was.items) && (showCal() ? ['kcal', 'p', 'c', 'f'] : ['p', 'c', 'f']).every((k) => (vals[k] == null ? null : vals[k]) === (was[k] == null ? null : was[k]))) from.items = was.items;
+    if (S.fsub === 'madd' && !(from.src && from.g > 0)) { msg.textContent = 'Enter an amount above 0, up to 5000.'; return; }
     closeCard();
     closeHits();
     $('#fd-name').value = '';
+    if (S.fsub === 'madd') { S.fsub = 'meal'; addToMeal(Object.assign({ name }, vals, from)); window.scrollTo({ top: 0 }); return; }
+    if (L2) { S.fsub = ''; window.scrollTo({ top: 0 }); } // back to the day: the bars show what it added
     await addFood(Object.assign({ name }, vals, from, rough ? { rough: true } : {}), S.fday);
     enter($('#fd-list').lastElementChild);
     showToast('Added ' + name + '.', null);
   });
   $('#fd-off-go').addEventListener('click', () => openSettingFor($('#set-cal')));
   // the add button always names the day the food goes to, also when you change day with a card open
-  const addLabel = () => { $('#fd-add').firstChild.textContent = S.fday === today() ? 'Add to today' : 'Add to ' + isoDow(S.fday) + ' ' + dm(S.fday); };
+  const addLabel = () => { $('#fd-add').firstChild.textContent = addText(); };
   $$('[data-view]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.view !== 'food' && !$('#fd-form').hidden) closeCard(); }));
   $('#fd-prev').addEventListener('click', () => { S.fday = addDays(S.fday, -1); renderFood(); addLabel(); enter($('#fd-meter'), -16); });
   $('#fd-next').addEventListener('click', () => { if (S.fday < today()) { S.fday = addDays(S.fday, 1); renderFood(); addLabel(); enter($('#fd-meter'), 16); } });
 
+  // ---- Food in the new look: the day, and pages below it. S.fsub says which one is open: '' (the day), 'add', 'targets', 'mine' (your foods and
+  // meals), 'trend', 'meal' (one meal of yours, FD.meal: { id, name, items }; no id yet when it is new) and 'madd' (a food for that meal).
+  const FOOD_SUBS = { add: 'Add food', targets: 'Daily targets', mine: 'My foods and meals', trend: 'Trends', meal: 'New meal', madd: 'Add food' };
+  const foodTitle = (k) => (k === 'meal' && FD.meal && FD.meal.id ? FD.meal.name : FOOD_SUBS[k]);
+  const foodPath = () => ({ meal: ['fs:mine', 'fs:meal'], madd: ['fs:mine', 'fs:meal', 'fs:madd'] }[S.fsub] || (FOOD_SUBS[S.fsub] ? ['fs:' + S.fsub] : []));
+  const foodPage = () => { if (L2) $('#fd-body').dataset.s = !$('#fd-form').hidden ? 'card' : S.fsub || 'day'; };
+  const openFood = (sub) => { if (sub) hideToast(); FD.often = null; S.fsub = sub; if (!$('#fd-form').hidden) hideCard(); renderFood(); window.scrollTo({ top: 0 }); };
+  const addText = () => (S.fsub === 'madd' ? 'Add to the meal' : S.fday === today() ? 'Add to today' : 'Add to ' + isoDow(S.fday) + ' ' + dm(S.fday));
+  const macLine = (x) => [isN(x.g) && x.g > 0 ? num(x.g) + ' ' + (x.u === 'ml' ? 'ml' : 'g') : '', isN(x.p) ? num(r1(x.p)) + ' g protein' : '', showCal() && isN(x.kcal) ? big(x.kcal) + ' kcal' : ''].filter(Boolean).join(' · ');
+  // what is left of a target is the big number; without a target, what you ate
+  const paintLeft = (box, t, tg) => {
+    const row = (k, v, tgt, unit, label) => {
+      const r = h('div', 'fd-left ' + k);
+      const near = k === 'k' && tgt && v >= tgt * 0.9 && v <= tgt * 1.1; // calories: within 10% is on target
+      const over = k === 'k' && tgt && v > tgt * 1.1;
+      const met = tgt && (k === 'p' ? v >= tgt : near);
+      const line = h('div', 'fl-h');
+      line.append(h('b', '', big(!tgt || met ? v : Math.abs(tgt - v))), h('span', '', !tgt || met ? unit : over ? unit + ' above your target' : unit + ' left'));
+      if (tgt) line.append(h('small', '', met ? (k === 'p' ? 'Target reached.' : 'On target.') : T('{0} of {1}').replace('{0}', big(v)).replace('{1}', big(tgt))));
+      r.append(line);
+      if (tgt) {
+        const bar = h('div', 'fd-bar ' + k + (over ? ' over' : ''));
+        bar.setAttribute('role', 'img');
+        bar.setAttribute('aria-label', label + ' ' + Math.round((v / tgt) * 100) + '% of your target');
+        const fill = h('i');
+        const wide = Math.min(100, (v / tgt) * 100);
+        fill.style.width = wide + '%';
+        bar.append(fill);
+        if (meterWas[k] !== undefined && meterWas[k] !== wide && !calm()) fill.animate([{ width: meterWas[k] + '%' }, { width: wide + '%' }], { duration: 350, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+        meterWas[k] = wide;
+        r.append(bar);
+      }
+      box.append(r);
+    };
+    row('p', t.p, tg.protein, 'g protein', 'Protein');
+    if (showCal()) { row('k', t.kcal, tg.kcal, 'kcal', 'Calories'); if (t.n > t.k) box.append(h('p', 'fd-partial', 'Some entries have no calories yet.')); }
+    const split = h('p', 'fd-msplit');
+    [['Carbs', t.c, tg.carbs], ['Fat', t.f, tg.fat]].forEach(([l, v, g]) => { const s = h('span'); s.append(l, h('b', '', big(v) + (g ? ' / ' + big(g) : '') + ' g')); split.append(s); });
+    box.append(split);
+  };
+  // protein of the last seven days; the day on screen is the orange one, a tap on a bar opens its day
+  const paintFoodWeek = () => {
+    const box = $('#fd-week');
+    const end = S.fday > addDays(today(), -7) ? today() : S.fday;
+    const days = [6, 5, 4, 3, 2, 1, 0].map((i) => addDays(end, -i));
+    const p = days.map((d) => dayTotals(d).p);
+    box.hidden = !p.some((v) => v > 0);
+    if (box.hidden) return;
+    const max = Math.max(...p, targets().protein || 0);
+    const bars = h('div', 'fw-bars');
+    days.forEach((d, i) => {
+      const b = h('button', 'fw-b');
+      b.type = 'button';
+      b.setAttribute('aria-label', T(isoDow(d)) + ' ' + T(dm(d)) + ', ' + big(p[i]) + ' g ' + T('Protein').toLowerCase());
+      if (d === S.fday) b.setAttribute('aria-current', 'date');
+      const bar = h('i');
+      bar.style.height = Math.round((p[i] / max) * 84) + 'px';
+      b.append(h('b', '', p[i] ? big(p[i]) : ''), bar, h('small', '', isoDow(d)));
+      b.addEventListener('click', () => { S.fday = d; renderFood(); window.scrollTo({ top: 0 }); });
+      bars.append(b);
+    });
+    box.replaceChildren(sec(end === today() ? 'Protein this week' : 'Protein that week'), bars);
+  };
+  // ---- the foods and meals you eat often: the plus adds the same as last time, the name opens it so you can change the amount
+  const oftenFoods = () => {
+    const saved = new Set(mealsList().map((m) => m.name.toLowerCase()));
+    const n = new Map();
+    Object.keys(S.food).forEach((d) => entriesOf(d).forEach(([, e]) => { const k = e.name.toLowerCase(); n.set(k, (n.get(k) || 0) + 1); }));
+    const logged = knownFoods().filter((e) => !saved.has(e.name.toLowerCase()));
+    // foods of yours you did not log here yet: your own ones, and those your AI app remembered; they start at their usual amount
+    const known = new Set(logged.map((e) => e.src + ':' + e.ref));
+    const more = Object.values(S.myfoods || {}).filter((d) => d && typeof d === 'object' && !d.gone && typeof d.food === 'string' && typeof d.name === 'string' && d.name && !known.has(d.food)).map((d) => {
+      const [src, ref] = d.food.split(':');
+      const it = foodByKey(src, ref);
+      if (!it) return null;
+      const own = myFoodPortions(it);
+      const g = own.length ? own[0][1] : portionPlan(it).start;
+      const e = Object.assign({ name: it.loc || it.disp || d.name, src, ref, g, u: it.u }, amountOf({ src, ref, g, kcal: it.kcal, p: it.p, c: it.c, f: it.f }, g));
+      n.set(e.name.toLowerCase(), n0(d.n));
+      return e;
+    }).filter(Boolean);
+    const list = logged.concat(more).sort((a, b) => n.get(b.name.toLowerCase()) - n.get(a.name.toLowerCase()));
+    return S.fsub === 'madd' ? list.filter((e) => e.src && isN(e.g) && e.g > 0) : list;
+  };
+  const addAgain = async (e) => {
+    const date = S.fday;
+    const ids = await copyEntries([[null, e]], date);
+    if (ids) showToast('Added ' + e.name + '.', () => dropEntries(ids, date));
+  };
+  const paintOften = () => {
+    const box = $('#fd-often');
+    if (S.fsub !== 'add' && S.fsub !== 'madd') { box.replaceChildren(); FD.often = null; return; }
+    const inMeal = S.fsub === 'madd';
+    const have = inMeal ? FD.meal.items : entriesOf(S.fday).map(([, e]) => e);
+    const count = (name) => { const c = have.filter((x) => x.name.toLowerCase() === name.toLowerCase()).length; return c ? c + ' ×' : ''; };
+    if (FD.often) { FD.often.forEach(([name, el]) => { el.textContent = count(name); }); return; } // the rows stay where they are while you tap them
+    FD.often = [];
+    box.replaceChildren();
+    if (!FDB && Object.values(S.myfoods || {}).some((d) => d && !d.gone)) loadFoodDb().then(() => { FD.often = null; paintOften(); }, () => {}); // their names and numbers are in the tables
+    const row = (name, sub, add, open) => {
+      const r = h('div', 'fo-row');
+      const t = h('button', 'fo-t');
+      t.type = 'button';
+      t.append(h('b', '', name), h('small', '', sub));
+      t.addEventListener('click', open);
+      const c = h('span', 'fo-n', count(name));
+      const plus = h('button', 'icon-b fo-add');
+      plus.type = 'button';
+      plus.setAttribute('aria-label', 'Add ' + name + ' to ' + (inMeal ? 'the meal' : S.fday === today() ? 'today' : isoDow(S.fday) + ' ' + dm(S.fday)));
+      plus.append(icon('plus'));
+      plus.addEventListener('click', add);
+      r.append(t, c, plus);
+      FD.often.push([name, c]);
+      return r;
+    };
+    const rows = inMeal ? [] : mealsList().slice(0, 6).map((m) => row(m.name, T(plural(m.items.length, 'food')) + ' · ' + macLine({ p: m.p, kcal: m.kcal }), () => logMeal(m), () => openMeal(m)));
+    oftenFoods().slice(0, 15).forEach((e) => rows.push(row(e.name, macLine(e) || 'logged before', () => { if (inMeal) addToMeal(e); else addAgain(e); }, () => openKnown(e))));
+    if (!rows.length) { box.append(h('p', 'note', 'What you eat often will be listed here.')); return; }
+    box.append(h('h2', 'lab', 'You eat these often'), ...rows);
+  };
+  // ---- one meal of yours: what is in it and how much. A saved meal keeps every change; a new one waits for its name and Save.
+  const openMeal = (m) => { FD.meal = { id: m.id, name: m.name, items: m.items.map((x) => Object.assign({}, x)) }; openFood('meal'); };
+  const storeMeal = () => {
+    const m = FD.meal;
+    if (!m.id || !S.meals[m.id]) return;
+    const t = sumItems(m.items);
+    const doc = Object.assign({}, S.meals[m.id], { name: m.name, items: m.items, kcal: Math.round(t.kcal), p: r1(t.p), c: r1(t.c), f: r1(t.f) });
+    S.meals[m.id] = doc;
+    mealsRef().doc(m.id).set(doc).catch(() => showToast('Not saved. Check your connection.', null));
+  };
+  const addToMeal = (e) => {
+    const m = FD.meal;
+    if (m.items.length >= 12) { showToast('A meal can hold 12 foods.', null); return; }
+    const it = { name: String(e.name).slice(0, 120), g: e.g, u: e.u === 'ml' ? 'ml' : 'g', kcal: n0(e.kcal), p: n0(e.p), c: n0(e.c), f: n0(e.f), src: e.src, ref: e.ref };
+    m.items.push(it);
+    storeMeal();
+    renderFood();
+    showToast('Added ' + it.name + '.', () => { m.items = m.items.filter((x) => x !== it); storeMeal(); renderFood(); });
+  };
+  const paintMeal = () => {
+    const box = $('#fd-meal');
+    if (S.fsub !== 'meal') { box.replaceChildren(); return; }
+    if (box.contains(document.activeElement) && document.activeElement.id === 'fd-meal-name' && box.dataset.n === String(FD.meal.items.length)) return; // someone is typing the name
+    const m = FD.meal;
+    box.dataset.n = String(m.items.length);
+    box.replaceChildren();
+    const inp = edInput('fd-meal-name', m.name);
+    inp.className = 'tf';
+    inp.maxLength = 60;
+    inp.placeholder = 'Post-workout shake';
+    inp.addEventListener('input', () => { m.name = inp.value.trim().slice(0, 60) || (m.id ? m.name : ''); });
+    inp.addEventListener('change', storeMeal);
+    box.append(edField('Name', inp));
+    if (m.items.length) {
+      const t = sumItems(m.items);
+      const figs = h('div', 'figs');
+      const fig = (v, l) => { const d = h('div'); d.append(h('b', '', v), h('small', '', l)); figs.append(d); };
+      fig(big(t.p), 'g protein');
+      if (showCal()) fig(big(t.kcal), 'kcal');
+      fig(String(m.items.length), m.items.length === 1 ? 'food' : 'foods');
+      box.append(figs);
+    }
+    const list = h('div', 'fd-list');
+    m.items.forEach((i, k) => {
+      const r = h('div', 'fd-row');
+      const nm = h('span', 'fd-row-name', i.name);
+      const u = i.u === 'ml' ? 'ml' : 'g';
+      const sub = h('span', 'fd-row-mac');
+      sub.append(i.src ? amountEl(i.g, u, !!i.est, i.name, async (g) => {
+        let tables = null;
+        try { tables = await loadFoodDb(); } catch (err) { tables = null; } // offline: the stored numbers are scaled instead
+        m.items = m.items.map((x) => { if (x !== i) return x; const n = Object.assign({}, x, amountOf(x, g, tables), { g }); delete n.est; return n; });
+        storeMeal();
+        renderFood();
+      }, paintMeal) : num(i.g) + ' ' + u);
+      r.append(nm, h('span', 'fd-row-p', num(r1(n0(i.p))) + ' g'), h('span', 'fd-row-kcal', showCal() ? big(n0(i.kcal)) + ' kcal' : ''));
+      if (!m.id || m.items.length > 1) r.append(cross('Remove ' + i.name, () => { m.items = m.items.filter((x) => x !== i); storeMeal(); renderFood(); showToast('Removed ' + i.name + '.', () => { m.items.splice(k, 0, i); storeMeal(); renderFood(); }); }));
+      r.append(sub);
+      list.append(r);
+    });
+    box.append(list);
+    const more = btn('skew' + (m.items.length ? '' : ' pop'), 'Add a food');
+    more.id = 'fd-meal-add';
+    more.addEventListener('click', () => openFood('madd'));
+    const msg = h('p', 'note wz-err');
+    msg.id = 'fd-meal-msg';
+    msg.setAttribute('role', 'alert');
+    if (m.id) {
+      const log = btn('skew pop', addText());
+      log.id = 'fd-meal-log';
+      log.addEventListener('click', () => { const now = mealsList().find((x) => x.id === m.id); if (now) { S.fsub = ''; logMeal(now); window.scrollTo({ top: 0 }); } });
+      box.append(acts(log, m.items.length < 12 && more), acts(plainBtn('textbtn', 'Remove this meal', null, () => { S.fsub = 'mine'; removeMeal({ id: m.id, name: m.name }); window.scrollTo({ top: 0 }); })));
+      return;
+    }
+    const save = btn('skew pop', 'Save meal');
+    save.id = 'fd-meal-save';
+    save.addEventListener('click', () => {
+      m.name = inp.value.trim().slice(0, 60);
+      if (!m.name) { msg.textContent = 'Give it a name.'; inp.focus(); return; }
+      if (mealsList().some((x) => foldW(x.name) === foldW(m.name))) { msg.textContent = 'You already have a meal with this name.'; inp.focus(); return; }
+      FD.meal = null;
+      S.fsub = 'mine';
+      saveMeal(m.name, m.items);
+      window.scrollTo({ top: 0 });
+    });
+    box.append(msg, acts(m.items.length && save, m.items.length < 12 && more));
+  };
+  // ---- your meals and your own foods in one list
+  const paintMine = (foods) => {
+    const box = $('#fd-own-list');
+    const meals = mealsList();
+    const rows = meals.map((m) => goRow(m.name, '', () => openMeal(m), null, T('Meal') + ' · ' + T(plural(m.items.length, 'food'))))
+      .concat(foods.map((d) => goRow(d.name, '', () => { FD.often = null; pickFood({ it: ownItemOf(d), label: d.name, full: d.name }); }, null, 'Your food')));
+    box.replaceChildren(...(rows.length ? rows : [h('p', 'note', 'Nothing saved yet.')]));
+    const go = $('#fd-rows');
+    const tg = targets();
+    go.replaceChildren(
+      goRow('Daily targets', [tg.protein ? big(tg.protein) + ' g' : '', tg.kcal && showCal() ? big(tg.kcal) + ' kcal' : ''].filter(Boolean).join(', '), () => openFood('targets'), 'fd-go-targets'),
+      goRow('My foods and meals', rows.length ? String(rows.length) : '', () => openFood('mine'), 'fd-go-mine'),
+      goRow('Trends', '', () => openFood('trend'), 'fd-go-trend'),
+    );
+  };
+  const cross = (label, onClick) => { const b = plainBtn('icon-b', '', label, onClick); b.append(icon('x')); return b; };
+  if (L2) {
+    const body = $('#fd-body');
+    const put = (id, tag, cls, page, before) => { const e = h(tag, cls); e.id = id; e.dataset.fs = page; body.insertBefore(e, before); return e; };
+    const find = $('.fd-find').closest('section');
+    const eaten = $('#fd-list').closest('section');
+    const trend = $('#fd-chart').closest('section');
+    [[$('.fd-day'), 'day'], [$('#fd-askcal'), 'day'], [$('.fd-top'), 'day'], [$('#fd-meals'), 'none'], [find, 'add madd card'], [eaten, 'day'], [$('#fd-ownfoods'), 'mine'], [trend, 'trend'], [$('#fd-targets'), 'targets']].forEach(([e, p]) => { e.dataset.fs = p; });
+    const go = btn('skew pop', 'Add food');
+    go.id = 'fd-go-add';
+    go.addEventListener('click', () => { openFood('add'); FD.quiet = true; $('#fd-name').focus({ preventScroll: true }); FD.quiet = false; });
+    put('fd-go', 'div', 'acts', 'day', eaten).append(go, $('#fd-yday'));
+    $('#fd-yday').className = 'skew';
+    $('#fd-yday').replaceChildren(h('span', '', 'Same as yesterday'));
+    put('fd-week', 'section', '', 'day', $('#fd-ownfoods'));
+    put('fd-rows', 'div', 'gorows', 'day', $('#fd-ownfoods'));
+    put('fd-meal', 'div', '', 'meal', $('#fd-ownfoods'));
+    const often = h('div');
+    often.id = 'fd-often';
+    $('.fd-find').after(often);
+    ['#fd-ownfoods', '#fd-targets'].forEach((s) => { $(s).open = true; });
+    // my foods: the list first, then what you can make
+    const make = $('#fd-own-new').parentNode;
+    const meal = btn('skew pop', 'New meal');
+    meal.id = 'fd-meal-new';
+    meal.addEventListener('click', () => { if (!FD.meal || FD.meal.id) FD.meal = { id: null, name: '', items: [] }; openFood('meal'); });
+    make.className = 'acts';
+    make.prepend(meal);
+    $('#fd-own-new').className = 'skew';
+    $('#fd-own-new').replaceChildren(h('span', '', 'New food'));
+    $('#fd-own-claude').className = 'skew';
+    $('#fd-ownfoods').append(make);
+    // targets: protein first, then calories, carbs and fat
+    const field = (id, label) => { const i = edInput(id, ''); i.inputMode = 'numeric'; i.placeholder = 'none'; return edField(label, i); };
+    const fields = $('#fd-targets .ed-fields');
+    fields.prepend($('#fd-t-p').closest('label'));
+    fields.append(field('fd-t-c', 'Carbs (g)'), field('fd-t-f', 'Fat (g)'));
+    $('#fd-t-state').textContent = 'Leave empty for no target.';
+  }
+
   // ---- targets
+  const TARGETS = [['#fd-t-kcal', 'kcal'], ['#fd-t-p', 'protein']].concat(L2 ? [['#fd-t-c', 'carbs'], ['#fd-t-f', 'fat']] : []);
   let tgtTimer = 0;
   const paintTargets = () => {
     const tg = targets();
     $('#fd-tgt-sum').textContent = [tg.kcal && showCal() ? big(tg.kcal) + ' kcal' : '', tg.protein ? big(tg.protein) + ' g protein' : ''].filter(Boolean).join(' · ');
-    [['#fd-t-kcal', tg.kcal], ['#fd-t-p', tg.protein]].forEach(([sel, v]) => { if (document.activeElement !== $(sel)) $(sel).value = v ? String(v) : ''; });
+    TARGETS.forEach(([sel, k]) => { if (document.activeElement !== $(sel)) $(sel).value = tg[k] ? String(tg[k]) : ''; });
   };
-  ['#fd-t-kcal', '#fd-t-p'].forEach((sel) => $(sel).addEventListener('input', () => {
+  TARGETS.forEach(([sel]) => $(sel).addEventListener('input', () => {
     clearTimeout(tgtTimer);
     tgtTimer = setTimeout(() => {
-      const k = fnum($('#fd-t-kcal').value);
-      const p = fnum($('#fd-t-p').value);
-      if (Number.isNaN(k) || Number.isNaN(p)) { $('#fd-t-state').textContent = 'Enter targets as numbers, or leave them empty.'; return; }
-      saveRoot({ nutrition: { kcal: showCal() ? k || null : targets().kcal || null, protein: p || null } }).then(() => { $('#fd-t-state').textContent = 'Saved.'; }).catch(() => { $('#fd-t-state').textContent = 'Not saved. Check your connection.'; });
+      const next = Object.assign({}, targets());
+      const typed = TARGETS.map(([el, k]) => [k, fnum($(el).value)]);
+      if (typed.some(([, v]) => Number.isNaN(v))) { $('#fd-t-state').textContent = 'Enter targets as numbers, or leave them empty.'; return; }
+      typed.forEach(([k, v]) => { if (k !== 'kcal' || showCal()) next[k] = v || null; }); // hidden calories keep their target
+      saveRoot({ nutrition: next }).then(() => { $('#fd-t-state').textContent = 'Saved.'; }).catch(() => { $('#fd-t-state').textContent = 'Not saved. Check your connection.'; });
       paintMeter();
       paintFoodTrend();
       paintSuggestion();
-      $('#fd-tgt-sum').textContent = [k && showCal() ? big(k) + ' kcal' : '', p ? big(p) + ' g protein' : ''].filter(Boolean).join(' · ');
+      paintTargets();
     }, 600);
   }));
 
@@ -10255,6 +10645,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return [days, b];
   });
   const paintFoodTrend = () => {
+    if (L2 && S.fsub !== 'trend') return; // the page is not open: the chart has no width to fill
     if (!d3.select) return later(paintFoodTrend);
     fdRangeBtns.forEach(([days, b]) => b.setAttribute('aria-checked', String(days === S.frange)));
     const word = RANGES.find((r) => r[0] === S.frange)[2];
@@ -13170,8 +13561,6 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // ------------------------------------------------------------------ day editor
   const KINDS = [['Pull', 'Pull (back)'], ['Push', 'Push (chest, shoulders)'], ['Legs', 'Legs'], ['Other', 'Other']];
   let ED = null; // {id, doc, timer, status}
-  const edField = (label, input) => { const f = h('label', 'ed-f'); f.append(h('span', 'lab', label), input); return f; };
-  const edInput = (id, value, type) => { const i = h('input'); i.type = type || 'text'; i.id = id; i.value = value == null ? '' : String(value); i.autocomplete = 'off'; return i; };
   // Supersets: neighbouring exercises with the same `group` are done as one round. A group needs two or more neighbours.
   const newGroupId = () => 's' + Math.random().toString(36).slice(2, 6);
   const normGroups = (items) => {
@@ -14308,7 +14697,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       }
       const b = h('button', 'restday');
       b.type = 'button';
-      b.setAttribute('aria-label', T(w) + ', ' + T('rest'));
+      b.setAttribute('aria-label', T(w) + ', ' + T('Rest day'));
       const n = h('span', 'sl-d');
       n.append(h('small', '', w));
       b.append(n, h('span', 'rb-t', 'Rest day'), icon('plus'));
@@ -15693,6 +16082,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (v === 'settings' && S.set) return p.concat(S.setFrom ? (S.setFrom === 'train' ? [] : [S.setFrom]) : ['settings'], 'set:' + S.set);
       if (v === 'exercises' || v === 'news' || v === 'feedback') return p.concat('settings', v);
       if (v === 'progress' && L2 && S.lift) return p.concat('progress', 'lift');
+      if (v === 'food' && L2) return p.concat('food', foodPath());
       return p.concat(v);
     };
     const over = () => OVER.filter((o) => o[1]()).map((o) => 'o:' + o[0]);
@@ -15701,13 +16091,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const url = (p) => {
       const k = p.filter((x) => x.slice(0, 2) !== 'o:');
       const top = k[k.length - 1];
-      const hash = top === 'lift' ? 'progress' : top === 'edit' ? 'plan/' + encodeURIComponent(S.editing) : top.slice(0, 4) === 'sub:' ? 'plan/' + top.slice(4) : top.slice(0, 4) === 'set:' ? 'settings/' + top.slice(4) : VIEWS.includes(top) && top !== 'train' && !(top === 'home' && guest()) ? top : '';
+      const hash = top === 'lift' ? 'progress' : top.slice(0, 3) === 'fs:' ? 'food/' + (top === 'fs:meal' || top === 'fs:madd' ? 'mine' : top.slice(3)) : top === 'edit' ? 'plan/' + encodeURIComponent(S.editing) : top.slice(0, 4) === 'sub:' ? 'plan/' + top.slice(4) : top.slice(0, 4) === 'set:' ? 'settings/' + top.slice(4) : VIEWS.includes(top) && top !== 'train' && !(top === 'home' && guest()) ? top : '';
       return location.pathname + location.search + (hash ? '#' + hash : '');
     };
     const put = (how, n, p) => { try { history[how]({ yc: n, p: p.join('/') }, '', url(p)); last = n; return true; } catch (e) { return false; } }; // a sandboxed preview has no history
     // a page below another one comes in from the right; the way back brings the page above in from the left. Tabs only fade (setView).
     let shown = null;
-    const isSub = (k) => k === 'edit' || k === 'lift' || k.slice(0, 4) === 'sub:' || k.slice(0, 4) === 'set:' || k === 'exercises' || k === 'news' || k === 'feedback';
+    const isSub = (k) => k === 'edit' || k === 'lift' || k.slice(0, 3) === 'fs:' || k.slice(0, 4) === 'sub:' || k.slice(0, 4) === 'set:' || k === 'exercises' || k === 'news' || k === 'feedback';
     const turn = (pg) => {
       const was = shown;
       const now = pg.join('/');
@@ -15729,7 +16119,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       paintTop(pg);
       paintHelp();
       // the food card opens over the day: closed again, the day is where it was, with the total in sight
-      const card = S.view === 'food' && !$('#fd-form').hidden;
+      const card = !L2 && S.view === 'food' && !$('#fd-form').hidden;
       if (card && cardY === null) cardY = window.scrollY;
       else if (!card && cardY !== null) { if (S.view === 'food') window.scrollTo({ top: cardY }); cardY = null; }
       if (moving || location.hash.includes('=')) return; // an email link still waits in the address for the sign-in to read it
@@ -15765,6 +16155,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         if (from && from.slice(0, 4) === 'set:') { S.editing = 'list'; ED = null; openPage(from.slice(4)); } else { S.editing = from || 'list'; renderEditor(); }
       } else if (k.slice(0, 4) === 'sub:') { S.editing = 'list'; renderEditor(); }
       else if (k === 'lift') { S.lift = null; renderProgress(); }
+      else if (k.slice(0, 3) === 'fs:') openFood({ 'fs:meal': 'mine', 'fs:madd': 'meal' }[k] || '');
       else if (k.slice(0, 4) === 'set:') { const id = S.set, from = S.setFrom; S.set = null; S.setFrom = null; if (from) setView(from); else { paintPages(); $('#more-' + id).focus({ preventScroll: true }); } }
       else if (k === 'exercises' || k === 'news' || k === 'feedback') { setView('settings'); $('#more-' + k).focus({ preventScroll: true }); }
       else setView('train');
@@ -15794,6 +16185,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (!VIEWS.includes(v)) { if (S.view !== 'train') setView('train'); return; }
       if (v === 'settings' && PAGES[sub] && PAGES[sub].secs) { buildPages(); openPage(sub); return; }
       if (v === 'plan') { let id = sub; try { id = decodeURIComponent(sub || ''); } catch (e) { id = ''; } S.editing = id || 'list'; }
+      if (v === 'food' && L2) S.fsub = ['add', 'targets', 'mine', 'trend'].includes(sub) ? sub : '';
       setView(v);
     };
     const onPop = () => {
@@ -15818,16 +16210,17 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const paintTop = (p) => {
       const k = p[p.length - 1];
       const sub = isSub(k);
-      const title = k === 'lift' ? exName(S.lift) : k === 'edit' ? (L2 && S.templates[S.editing] ? S.templates[S.editing].name : 'Edit day') : k.slice(0, 4) === 'sub:' ? PLAN_SUBS[k.slice(4)][0] : k.slice(0, 4) === 'set:' ? pageLabel(k.slice(4)) : k === 'news' ? "What's new" : k === 'exercises' ? 'Exercises' : k === 'feedback' ? 'Feedback' : '';
+      const title = k === 'lift' ? exName(S.lift) : k.slice(0, 3) === 'fs:' ? foodTitle(k.slice(3)) : k === 'edit' ? (L2 && S.templates[S.editing] ? S.templates[S.editing].name : 'Edit day') : k.slice(0, 4) === 'sub:' ? PLAN_SUBS[k.slice(4)][0] : k.slice(0, 4) === 'set:' ? pageLabel(k.slice(4)) : k === 'news' ? "What's new" : k === 'exercises' ? 'Exercises' : k === 'feedback' ? 'Feedback' : '';
       const col = L2 && k === 'edit' && S.templates[S.editing] ? tplColor(S.editing) : '';
       const key = here + '|' + title + '|' + col;
       if (key === topKey) return;
       topKey = key;
       $('#appbar').classList.toggle('sub', sub);
       $('#appbar').classList.toggle('col', !!col);
+      $('#menu-cur').classList.toggle('long', sub && T(title).length > 19);
       if (col) $('#appbar').style.setProperty('--c', col);
       $('#nav-back').hidden = !sub;
-      if (sub) { $('#menu-cur').textContent = title; $('#page-h1').textContent = title; } else if (S.view === 'plan' || S.view === 'settings' || (L2 && S.view === 'progress')) { const t = S.view === 'plan' ? 'Plan' : S.view === 'progress' ? 'Progress' : 'More'; $('#menu-cur').textContent = t; $('#page-h1').textContent = t; }
+      if (sub) { $('#menu-cur').textContent = title; $('#page-h1').textContent = title; } else if (S.view === 'plan' || S.view === 'settings' || (L2 && (S.view === 'progress' || S.view === 'food'))) { const t = { plan: 'Plan', progress: 'Progress', food: 'Food' }[S.view] || 'More'; $('#menu-cur').textContent = t; $('#page-h1').textContent = t; }
     };
     // a tab: the page as you left it; the tab you are on goes to its top (from a page below it: to the tab's own page)
     const tab = (v) => {
@@ -15836,6 +16229,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (more) { S.set = null; S.setFrom = null; }
       if (v === 'plan' && same && S.editing && S.editing !== 'list') { saveTemplate(true); S.editing = 'list'; S.edFrom = null; }
       if (v === 'progress' && same) S.lift = null;
+      if (v === 'food' && same && L2) { S.fsub = ''; hideCard(); }
       setView(v);
       if (!same || more) { if (['exercises', 'news', 'feedback'].includes(v)) window.scrollTo({ top: 0 }); else restore(); } else { still += 1; window.scrollTo({ top: 0 }); }
     };

@@ -45,7 +45,7 @@ with browse() as pw:
         page.click('#bw-all > summary')
         check('the list has one row', page.locator('#bw-list li').count() == 1 and '81.9 kg' in page.inner_text('#bw-list'), page.inner_text('#bw-list'))
         # protein per kg on Food uses it: 81.9 kg x 1.6 g, no goal
-        page.click('#tab-food'); page.wait_for_selector('#fd-sug', state='attached')
+        food_page(page, 'targets'); page.wait_for_selector('#fd-sug', state='attached')
         sug = lambda: page.text_content('#fd-sug') or ''
         check('the suggested protein uses the logged weight', until(lambda: '130 g protein a day' in sug()), sug())
         # About you shows it, and a weight changed there is today's entry

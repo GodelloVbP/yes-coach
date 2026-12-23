@@ -2004,7 +2004,7 @@ const foodDayOut = (date: string, doc: Json, root: Json) => {
   return {
     date, entries: entries.map(([id, e]) => entryOut(id, e, cal)), totals: macros(totalsOf(entries), cal),
     ...(cal && noKcal ? { calories_note: noKcal + (noKcal === 1 ? ' entry has' : ' entries have') + ' no calories (kcal is null), so the calorie total is a minimum.' } : {}),
-    targets: { ...(cal && tg.kcal ? { kcal: tg.kcal } : {}), ...(tg.protein ? { protein_g: tg.protein } : {}) },
+    targets: { ...(cal && tg.kcal ? { kcal: tg.kcal } : {}), ...(tg.protein ? { protein_g: tg.protein } : {}), ...(tg.carbs ? { carbs_g: tg.carbs } : {}), ...(tg.fat ? { fat_g: tg.fat } : {}) },
     ...(cal ? {} : { note: 'Calories are hidden for this person: leave them out of your answer.' }),
   };
 };

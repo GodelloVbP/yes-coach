@@ -15587,5 +15587,215 @@
   "de": "{0} Tipps",
   "fr": "{0} conseils",
   "it": "{0} consigli"
+ },
+ "Work it out for me": {
+  "nl": "Reken het voor me uit",
+  "es": "Calcúlalo por mí",
+  "de": "Für mich ausrechnen",
+  "fr": "Calcule pour moi",
+  "it": "Calcolalo per me"
+ },
+ "Needs your age, height and weight.": {
+  "nl": "Daar zijn je leeftijd, lengte en gewicht voor nodig.",
+  "es": "Hacen falta tu edad, tu altura y tu peso.",
+  "de": "Dafür braucht es dein Alter, deine Größe und dein Gewicht.",
+  "fr": "Il faut ton âge, ta taille et ton poids.",
+  "it": "Servono la tua età, la tua altezza e il tuo peso."
+ },
+ "My foods and meals": {
+  "nl": "Mijn eten en maaltijden",
+  "es": "Mis alimentos y comidas",
+  "de": "Meine Lebensmittel und Mahlzeiten",
+  "fr": "Mes aliments et repas",
+  "it": "I miei alimenti e pasti"
+ },
+ "New meal": {
+  "nl": "Nieuwe maaltijd",
+  "es": "Nueva comida",
+  "de": "Neue Mahlzeit",
+  "fr": "Nouveau repas",
+  "it": "Nuovo pasto"
+ },
+ "New food": {
+  "nl": "Nieuw product",
+  "es": "Nuevo alimento",
+  "de": "Neues Lebensmittel",
+  "fr": "Nouvel aliment",
+  "it": "Nuovo alimento"
+ },
+ "Add to the meal": {
+  "nl": "Bij de maaltijd zetten",
+  "es": "Añadir a la comida",
+  "de": "Zur Mahlzeit hinzufügen",
+  "fr": "Ajouter au repas",
+  "it": "Aggiungi al pasto"
+ },
+ "Add {0} to the meal": {
+  "nl": "{0} bij de maaltijd zetten",
+  "es": "Añadir {0} a la comida",
+  "de": "{0} zur Mahlzeit hinzufügen",
+  "fr": "Ajouter {0} au repas",
+  "it": "Aggiungi {0} al pasto"
+ },
+ "Protein this week": {
+  "nl": "Eiwit deze week",
+  "es": "Proteína esta semana",
+  "de": "Eiweiß diese Woche",
+  "fr": "Protéines cette semaine",
+  "it": "Proteine questa settimana"
+ },
+ "Protein that week": {
+  "nl": "Eiwit die week",
+  "es": "Proteína de esa semana",
+  "de": "Eiweiß in dieser Woche",
+  "fr": "Protéines de cette semaine-là",
+  "it": "Proteine di quella settimana"
+ },
+ "What you eat often will be listed here.": {
+  "nl": "Wat je vaak eet, komt hier te staan.",
+  "es": "Aquí verás lo que comes a menudo.",
+  "de": "Was du oft isst, steht dann hier.",
+  "fr": "Ce que tu manges souvent s’affichera ici.",
+  "it": "Qui vedrai quello che mangi spesso."
+ },
+ "You eat these often": {
+  "nl": "Dit eet je vaak",
+  "es": "Lo que comes a menudo",
+  "de": "Das isst du oft",
+  "fr": "Ce que tu manges souvent",
+  "it": "Quello che mangi spesso"
+ },
+ "A meal can hold 12 foods.": {
+  "nl": "In een maaltijd passen 12 producten.",
+  "es": "En una comida caben 12 alimentos.",
+  "de": "In eine Mahlzeit passen 12 Lebensmittel.",
+  "fr": "Un repas peut contenir 12 aliments.",
+  "it": "Un pasto può contenere 12 alimenti."
+ },
+ "Post-workout shake": {
+  "nl": "Shake na de training",
+  "es": "Batido después de entrenar",
+  "de": "Shake nach dem Training",
+  "fr": "Shake d’après séance",
+  "it": "Shake dopo l’allenamento"
+ },
+ "Add a food": {
+  "nl": "Product toevoegen",
+  "es": "Añadir un alimento",
+  "de": "Lebensmittel hinzufügen",
+  "fr": "Ajouter un aliment",
+  "it": "Aggiungi un alimento"
+ },
+ "Remove this meal": {
+  "nl": "Deze maaltijd weghalen",
+  "es": "Quitar esta comida",
+  "de": "Diese Mahlzeit entfernen",
+  "fr": "Supprimer ce repas",
+  "it": "Rimuovi questo pasto"
+ },
+ "Save meal": {
+  "nl": "Maaltijd opslaan",
+  "es": "Guardar comida",
+  "de": "Mahlzeit speichern",
+  "fr": "Enregistrer le repas",
+  "it": "Salva il pasto"
+ },
+ "You already have a meal with this name.": {
+  "nl": "Je hebt al een maaltijd met deze naam.",
+  "es": "Ya tienes una comida con este nombre.",
+  "de": "Du hast schon eine Mahlzeit mit diesem Namen.",
+  "fr": "Tu as déjà un repas avec ce nom.",
+  "it": "Hai già un pasto con questo nome."
+ },
+ "Meal": {
+  "nl": "Maaltijd",
+  "es": "Comida",
+  "de": "Mahlzeit",
+  "fr": "Repas",
+  "it": "Pasto"
+ },
+ "Leave empty for no target.": {
+  "nl": "Leeg laten betekent: geen doel.",
+  "es": "Déjalo vacío si no quieres objetivo.",
+  "de": "Leer lassen heißt: kein Ziel.",
+  "fr": "Laisse vide pour ne pas avoir d’objectif.",
+  "it": "Lascia vuoto se non vuoi un obiettivo."
+ },
+ "g protein left": {
+  "nl": "g eiwit te gaan",
+  "es": "g de proteína por comer",
+  "de": "g Eiweiß übrig",
+  "fr": "g de protéines restants",
+  "it": "g di proteine da mangiare"
+ },
+ "kcal left": {
+  "nl": "kcal te gaan",
+  "es": "kcal por comer",
+  "de": "kcal übrig",
+  "fr": "kcal restantes",
+  "it": "kcal da mangiare"
+ },
+ "kcal above your target": {
+  "nl": "kcal boven je doel",
+  "es": "kcal por encima de tu objetivo",
+  "de": "kcal über deinem Ziel",
+  "fr": "kcal au-dessus de ton objectif",
+  "it": "kcal oltre il tuo obiettivo"
+ },
+ "Your food": {
+  "nl": "Jouw product",
+  "es": "Tu alimento",
+  "de": "Dein Lebensmittel",
+  "fr": "Ton aliment",
+  "it": "Il tuo alimento"
+ },
+ "{0} food": {
+  "nl": "{0} product",
+  "es": "{0} alimento",
+  "de": "{0} Lebensmittel",
+  "fr": "{0} aliment",
+  "it": "{0} alimento"
+ },
+ "{0} foods": {
+  "nl": "{0} producten",
+  "es": "{0} alimentos",
+  "de": "{0} Lebensmittel",
+  "fr": "{0} aliments",
+  "it": "{0} alimenti"
+ },
+ "food": {
+  "nl": "product",
+  "es": "alimento",
+  "de": "Lebensmittel",
+  "fr": "aliment",
+  "it": "alimento"
+ },
+ "foods": {
+  "nl": "producten",
+  "es": "alimentos",
+  "de": "Lebensmittel",
+  "fr": "aliments",
+  "it": "alimenti"
+ },
+ "g carbs": {
+  "nl": "g koolhydraten",
+  "es": "g de carbohidratos",
+  "de": "g Kohlenhydrate",
+  "fr": "g de glucides",
+  "it": "g di carboidrati"
+ },
+ "g fat": {
+  "nl": "g vet",
+  "es": "g de grasa",
+  "de": "g Fett",
+  "fr": "g de lipides",
+  "it": "g di grassi"
+ },
+ "Add food": {
+  "nl": "Eten toevoegen",
+  "es": "Añadir comida",
+  "de": "Essen eintragen",
+  "fr": "Ajouter un aliment",
+  "it": "Aggiungi cibo"
  }
 }

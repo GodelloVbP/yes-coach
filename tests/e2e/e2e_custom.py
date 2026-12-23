@@ -172,8 +172,8 @@ with browse() as pw:
     seed_doc(be, 'yc/myfoods/own-bad', {'food': 'own:bad', 'name': 'Broken thing', 'own': 'nope'})
     def s3(page):
         page.click('#tab-food'); page.wait_for_selector('#fd-body', state='visible', timeout=8000)
-        check('Your own foods starts folded, with only its heading showing', page.is_visible('#h-fd-own') and not page.is_visible('#fd-own-new') and page.get_attribute('#fd-ownfoods', 'open') is None)
-        page.click('#fd-ownfoods > summary')
+        check('Your own foods start out of the way', not page.is_visible('#fd-own-new') and (page.is_visible('#fd-go-mine') if LOOK2 else page.is_visible('#h-fd-own') and page.get_attribute('#fd-ownfoods', 'open') is None))
+        food_page(page, 'mine')
         check('the Food page has a Your own foods section with a Create button', page.is_visible('#fd-ownfoods') and page.is_visible('#fd-own-new') and 'Nothing saved yet' in page.inner_text('#fd-own-list'))
         check('and no Claude button while Claude is not connected', not page.is_visible('#fd-own-claude'))
         page.click('#fd-own-new')
@@ -188,7 +188,7 @@ with browse() as pw:
         page.fill('#fd-p', '1'); page.fill('#fd-c', '6.7'); page.fill('#fd-f', '1.5'); page.click('#fd-add')
         check('saved, and on to how much', until(lambda: doc(be, 'yc/myfoods/own-oat-drink') is not None and page.is_visible('#fd-g')), doc(be, 'yc/myfoods/own-oat-drink'))
         check('the card says it is saved and what to do next', 'Saved' in page.text_content('#fd-card-title') and 'How much' in page.text_content('#fd-card-title'), page.text_content('#fd-card-title'))
-        check('it is listed under Your own foods', until(lambda: 'Oat drink' in page.inner_text('#fd-own-list')) and 'per 100 ml' in page.inner_text('#fd-own-list'), page.inner_text('#fd-own-list'))
+        check('it is listed under Your own foods', until(lambda: 'Oat drink' in page.inner_text('#fd-own-list')) and (LOOK2 or 'per 100 ml' in page.inner_text('#fd-own-list')), page.inner_text('#fd-own-list'))
         d = doc(be, 'yc/myfoods/own-oat-drink')
         check('stored per 100 ml with its key', d['food'] == 'own:oat-drink' and d['own'] == {'kcal': 46, 'p': 1, 'c': 6.7, 'f': 1.5, 'u': 'ml'} and d['name'] == 'Oat drink', d)
         page.fill('#fd-g', '250')
@@ -199,7 +199,7 @@ with browse() as pw:
         e = entry() or {}
         check('as an own food, in ml', e.get('src') == 'own' and e.get('ref') == 'oat-drink' and e.get('g') == 250 and e.get('u') == 'ml' and e.get('kcal') == 115 and e.get('p') == 2.5 and e.get('c') == 16.8 and e.get('f') == 3.8, e)
         # found again by search, first, marked yours
-        page.fill('#fd-name', 'oat'); until(lambda: page.locator('#fd-hits .fd-save').count() > 0)  # the foods you use show on an empty box first
+        find_food(page, 'oat'); until(lambda: page.locator('#fd-hits .fd-save').count() > 0)  # the foods you use show on an empty box first
         first = page.locator('#fd-hits .fd-hit').first
         check('search lists it first, as yours', 'Oat drink' in first.inner_text() and 'Yours' in first.inner_text(), first.inner_text())
         check('a broken saved food is skipped', 'Broken thing' not in page.inner_text('#fd-hits'))
@@ -212,10 +212,10 @@ with browse() as pw:
         check('credit line says it is your own', 'Your own food' in page.inner_text('#fd-src'))
         # the list under Your own foods
         page.click('#fd-cancel'); page.wait_for_timeout(300)
-        page.click('#fd-own-list .fd-own-row >> text=Log it')
+        food_page(page, 'mine'); page.click('#fd-own-list .gorow' if LOOK2 else '#fd-own-list .fd-own-row >> text=Log it')
         check('Log it in the list opens the amount', until(lambda: page.is_visible('#fd-g')) and 'Oat drink' in page.text_content('#fd-card-title'))
         page.click('#fd-cancel'); page.wait_for_timeout(300)
-        page.fill('#fd-name', 'oat'); until(lambda: page.locator('#fd-hits .fd-save').count() > 0)  # the foods you use show on an empty box first
+        find_food(page, 'oat'); until(lambda: page.locator('#fd-hits .fd-save').count() > 0)  # the foods you use show on an empty box first
         page.locator('#fd-hits .fd-hit').first.click(); page.wait_for_selector('#fd-g', state='visible')
         # edit the numbers
         page.click('text=Edit this food')
@@ -224,14 +224,15 @@ with browse() as pw:
         check('the numbers are replaced, the name stays', until(lambda: (doc(be, 'yc/myfoods/own-oat-drink') or {}).get('own', {}).get('kcal') == 50), doc(be, 'yc/myfoods/own-oat-drink'))
         check('the old entry keeps the numbers it was logged with', (entry() or {}).get('kcal') == 115)
         page.click('#fd-cancel'); page.wait_for_timeout(300)
-        page.click('#fd-own-list .fd-own-row >> text=Delete')
+        if LOOK2: food_page(page, 'mine'); page.click('#fd-own-list .gorow'); page.click('text=Delete this food')
+        else: page.click('#fd-own-list .fd-own-row >> text=Delete')
         check('forgetting marks it gone', until(lambda: (doc(be, 'yc/myfoods/own-oat-drink') or {}).get('gone') is True), doc(be, 'yc/myfoods/own-oat-drink'))
         check('and takes it off the list', until(lambda: 'Oat drink' not in page.inner_text('#fd-own-list')), page.inner_text('#fd-own-list'))
         page.click('#toast-undo')
         check('Undo puts it back', until(lambda: (doc(be, 'yc/myfoods/own-oat-drink') or {}).get('gone') is None and 'Oat drink' in page.inner_text('#fd-own-list')))
         check('the entry already logged stays', entry() is not None)
         # the new-food shortcut from a search keeps what was typed
-        page.fill('#fd-name', 'grandmas soup'); until(lambda: page.locator('#fd-hits .fd-save').count() > 0)
+        find_food(page, 'grandmas soup'); until(lambda: page.locator('#fd-hits .fd-save').count() > 0)
         page.locator('#fd-hits .fd-save').click()
         check('the shortcut fills in the name', page.input_value('#fd-own-name') == 'grandmas soup')
     session_ok(pw, be, s3, 'own food', width=390)
@@ -241,22 +242,29 @@ with browse() as pw:
     seed_doc(be, 'yc/myfoods/own-skyr', {'food': 'own:skyr', 'name': 'Skyr vanille', 'aka': {}, 'n': 0, 'last': 0, 'portions': {}, 'own': {'kcal': 63, 'p': 11, 'c': 4, 'f': 0.2, 'u': 'g'}, 'source': 'https://www.example.nl/producten/skyr'})
     seed_doc(be, 'yc/myfoods/own-pasta', {'food': 'own:pasta', 'name': 'Pasta sauce', 'aka': {}, 'n': 0, 'last': 0, 'portions': {}, 'own': {'kcal': 60, 'p': 1.5, 'c': 9, 'f': 2, 'u': 'g'}, 'source': 'javascript:alert(1)'})
     def s3a(page):
-        page.click('#tab-food'); page.wait_for_selector('#fd-own-list .fd-own-row', state='attached', timeout=8000)
-        check('the folded heading counts your foods', page.inner_text('#fd-own-count') == '2', page.inner_text('#fd-own-count'))
-        page.click('#fd-ownfoods > summary')
-        row = page.locator('#fd-own-list .fd-own-row', has_text='Skyr vanille')
+        page.click('#tab-food'); page.wait_for_selector('#fd-own-list :is(.fd-own-row, .gorow)', state='attached', timeout=8000)
+        cnt = page.locator('#fd-go-mine .gr-v' if LOOK2 else '#fd-own-count').inner_text(); check('the way there counts your foods', cnt == '2', cnt)
+        food_page(page, 'mine')
+        def own(name):  # where a food of yours says its source: in its row, or in the new look on its card
+            if not LOOK2: return page.locator('#fd-own-list .fd-own-row', has_text=name)
+            if vis(page, '#fd-form'): page.click('#fd-cancel')
+            page.locator('#fd-own-list .gorow', has_text=name).click(); page.wait_for_selector('#fd-src', state='visible'); return page.locator('#fd-src')
+        edit = lambda: page.click('text=Edit this food') if LOOK2 else own('Skyr vanille').get_by_text('Edit').click()
+        row = own('Skyr vanille')
         a = row.locator('a')
         check('the source is a link to the page', a.count() == 1 and a.get_attribute('href') == 'https://www.example.nl/producten/skyr' and a.text_content() == 'example.nl', a.count())
         check('it opens in a new tab without handing over the page', a.get_attribute('target') == '_blank' and 'noopener' in a.get_attribute('rel') and 'noreferrer' in a.get_attribute('rel'))
         check('the row says Source', 'Source: example.nl' in row.text_content(), row.text_content())
-        odd = page.locator('#fd-own-list .fd-own-row', has_text='Pasta sauce')
+        odd = own('Pasta sauce')
         check('a source that is not a web address is shown as text, never a link', odd.locator('a').count() == 0 and 'javascript:alert(1)' in odd.text_content(), odd.text_content())
-        row.get_by_text('Edit').click()
+        if LOOK2: own('Skyr vanille')
+        edit()
         check('edit opens', until(lambda: page.input_value('#fd-own-name') == 'Skyr vanille'))
         page.click('#fd-add'); page.wait_for_timeout(500)
         check('saving with the same numbers keeps the source', (doc(be, 'yc/myfoods/own-skyr') or {}).get('source') == 'https://www.example.nl/producten/skyr', doc(be, 'yc/myfoods/own-skyr'))
         page.click('#fd-cancel'); page.wait_for_timeout(300)
-        page.locator('#fd-own-list .fd-own-row', has_text='Skyr vanille').get_by_text('Edit').click()
+        if LOOK2: own('Skyr vanille')
+        edit()
         until(lambda: page.input_value('#fd-own-name') == 'Skyr vanille')
         page.fill('#fd-kcal', '70'); page.click('#fd-add')
         check('new numbers typed by hand drop the old source', until(lambda: (doc(be, 'yc/myfoods/own-skyr') or {}).get('own', {}).get('kcal') == 70 and 'source' not in (doc(be, 'yc/myfoods/own-skyr') or {})), doc(be, 'yc/myfoods/own-skyr'))
@@ -267,7 +275,7 @@ with browse() as pw:
     def s3b(page):
         page.evaluate("window.__opened = []; window.__oc = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (/claude\\.ai/.test(this.href)) { window.__opened.push(this.href); return; } return window.__oc.call(this); }; 0")
         page.click('#tab-food'); page.wait_for_selector('#fd-body', state='visible', timeout=8000)
-        page.click('#fd-ownfoods > summary')
+        food_page(page, 'mine')
         check('Add with Claude shows once Claude is connected', until(lambda: page.is_visible('#fd-own-claude')))
         page.click('#fd-own-claude'); until(lambda: page.evaluate('window.__opened.length') > 0)
         u = page.evaluate('window.__opened[0]') or ''

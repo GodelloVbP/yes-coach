@@ -59,7 +59,7 @@ with browse() as pw:
         return be
     def create(page):
         page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])', timeout=8000)
-        page.click('#fd-ownfoods > summary'); page.click('#fd-own-new'); page.fill('#fd-own-name', 'Brand new'); page.fill('#fd-kcal', '100'); page.fill('#fd-p', '5'); page.fill('#fd-c', '10'); page.fill('#fd-f', '2'); page.click('#fd-add'); page.wait_for_timeout(500)
+        food_page(page, 'mine'); page.click('#fd-own-new'); page.fill('#fd-own-name', 'Brand new'); page.fill('#fd-kcal', '100'); page.fill('#fd-p', '5'); page.fill('#fd-c', '10'); page.fill('#fd-f', '2'); page.click('#fd-add'); page.wait_for_timeout(500)
         return page.inner_text('#fd-msg')
     def allowed(page):
         msg = create(page); check('100 kept and 450 forgotten: a new food is allowed', 'full' not in msg, msg)

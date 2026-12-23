@@ -145,3 +145,8 @@ The new look (what the tests run on) has the week on Plan, and a page of its own
 - `week_names(page)`: `{date: the names planned on it}` of the week on screen.
 - `swap_today(page, name)`: another workout for today, on Train.
 - `plan_page(page, which=None)`: Plan, or its page `'days'`, `'workouts'` or `'check'`. `plan_workout(page, name)`: a workout with its exercises. `per_week(page, n)`: pick n workouts a week there.
+
+Other pages that differ between the looks:
+
+- `prog_tab(page, 'lifts' | 'body' | 'days')`: a part of Progress. `LIFT`: where the details of a lift are once it is tapped.
+- `food_page(page, 'day' | 'add' | 'mine' | 'targets' | 'trend')`: Food or one of its pages. `find_food(page, q)`: search a food. `day_ate(page, 'Protein')`: what the day says you ate.

@@ -61,6 +61,15 @@ with browse() as pw:
     def s3(page):
         page.set_viewport_size({'width': 390, 'height': 844})
         page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])', timeout=8000); page.wait_for_timeout(500)
+        if LOOK2:
+            check('the calorie question is still asked', page.is_visible('#fd-askcal'))
+            check('Add food is on screen at 390 x 844, calorie question and all', page.evaluate("document.querySelector('#fd-go-add').getBoundingClientRect().bottom < document.querySelector('.mainnav').getBoundingClientRect().top"))
+            check('then what you ate, then the pages below', page.evaluate("(() => { const t = (s) => document.querySelector(s).getBoundingClientRect().top; return t('#fd-go-add') < t('#fd-list') && t('#fd-list') < t('#fd-go-targets') && t('#fd-go-targets') < t('#fd-go-mine') && t('#fd-go-mine') < t('#fd-go-trend'); })()"))
+            food_page(page, 'mine')
+            check('New meal is the main button, New food is outlined', 'pop' in page.get_attribute('#fd-meal-new', 'class') and 'pop' not in page.get_attribute('#fd-own-new', 'class'))
+            food_page(page, 'targets')
+            check('the suggestion is under Daily targets', page.is_visible('#fd-sug') and page.locator('#fd-targets #fd-sug').count() == 1)
+            return
         r = page.evaluate("""() => {
           const q = (s) => document.querySelector(s), top = (s) => q(s).getBoundingClientRect().top, bottom = (s) => q(s).getBoundingClientRect().bottom;
           return { search: [Math.round(top('#fd-name')), Math.round(bottom('#fd-name'))], nav: Math.round(top('.mainnav')), eaten: top('#fd-list'), own: top('#fd-ownfoods'), targets: top('#fd-targets'), trends: top('#fd-range') > 0 ? top('#fd-range') : 0, sugTop: !!q('#fd-sug-top') };
@@ -83,7 +92,7 @@ with browse() as pw:
     def s4(page):
         page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])', timeout=8000)
         check('the note is not in the main flow', page.locator('#fd-body > #fd-off').count() == 0 and page.locator('#fd-targets #fd-off').count() == 1)
-        page.click('#fd-targets > summary')
+        food_page(page, 'targets')
         if OLD_MENUS:
             check('it says calories are hidden', until(lambda: page.is_visible('#fd-off')) and 'Calories are hidden.' in page.inner_text('#fd-off'), page.inner_text('#fd-off'))
             check('the link is Show calories', page.inner_text('#fd-off-go').strip().lower() == 'show calories', page.inner_text('#fd-off-go'))
