@@ -36,16 +36,23 @@ begin
   if tg_op = 'INSERT' then
     -- a save of a document that already exists (an upsert fires this trigger too) is never a new document; the update that follows is looked at below
     if exists (select 1 from public.docs where user_id = new.user_id and path = new.path) then return new; end if;
-  elsif pg_column_size(new.data) <= 8192 or octet_length(new.data::text) <= octet_length(old.data::text) then
-    return new; -- a small document, or one that gets no bigger: nothing to count
+    select count(*), coalesce(sum(pg_column_size(data)), 0) into many, used from public.docs where user_id = new.user_id;
+    if many >= 20000 then raise exception 'too many documents' using errcode = '54000'; end if;
+    if used + pg_column_size(new.data) > 31457280 then raise exception 'too much data' using errcode = '54000'; end if;
+    return new;
   end if;
-  select count(*), coalesce(sum(pg_column_size(data)), 0) into many, used from public.docs where user_id = new.user_id and path <> new.path;
-  if tg_op = 'INSERT' and many >= 20000 then raise exception 'too many documents' using errcode = '54000'; end if;
-  if used + pg_column_size(new.data) > 31457280 then raise exception 'too much data' using errcode = '54000'; end if;
-  return new;
+  -- An update is looked at when it is written (after), so both sizes are the room on the disk; before that the new one is not packed yet and looks bigger.
+  -- A tiny document, or one that takes no more room than it did: nothing to count. Not the length of the text: a long text of one letter takes hardly any
+  -- room, and could otherwise be swapped for the same length of text that does.
+  if pg_column_size(new.data) <= 1024 or pg_column_size(new.data) <= pg_column_size(old.data) then return null; end if;
+  select coalesce(sum(pg_column_size(data)), 0) into used from public.docs where user_id = new.user_id;
+  if used > 31457280 then raise exception 'too much data' using errcode = '54000'; end if;
+  return null;
 end $$;
 drop trigger if exists docs_limit on public.docs;
-create trigger docs_limit before insert or update of data on public.docs for each row execute function public.docs_limit();
+create trigger docs_limit before insert on public.docs for each row execute function public.docs_limit();
+drop trigger if exists docs_limit_after on public.docs;
+create trigger docs_limit_after after update of data on public.docs for each row execute function public.docs_limit();
 
 -- Nested objects merge; anything else is replaced. The app relies on this for partial updates.
 create or replace function public.jsonb_deep_merge(a jsonb, b jsonb) returns jsonb
@@ -93,6 +100,9 @@ grant execute on function public.yc_update(text, jsonb) to authenticated;
 do $$ begin
   alter publication supabase_realtime add table public.docs;
 exception when duplicate_object then null; end $$;
+-- Deletions are not sent. Row-level security does not apply to them: everyone who listens would get the account id and the name of the document
+-- (the date of a workout or a weigh-in, the name of a food). Another device sees a deletion when it next reads all rows (web.js, resync).
+alter publication supabase_realtime set (publish = 'insert, update');
 
 -- The number of accounts, for the Home page ("N people train with Yes Coach!"). Returns a count only, no emails.
 create or replace function public.user_count() returns integer

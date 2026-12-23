@@ -300,6 +300,10 @@ const spellOptions = (db, q) => {
 };
 const searchFoods = (db, q, limit, type = '') => {
   const out = searchPlain(db, q, limit, type);
+  // "half and half" is a food (cream): it comes before what only has "half" in its name
+  const words = plainWords(q).split(' ');
+  const called = calledSo(db, ARTICLES[words[0]] ? words.slice(1) : words).filter((f) => !type || fold(f.type) === fold(type));
+  if (called.length) return out.filter((f) => called.includes(f)).concat(called.filter((f) => !out.includes(f)).sort((a, b) => a.name.length - b.name.length), out.filter((f) => !called.includes(f))).slice(0, limit);
   if (out.length) return out;
   const o = spellOptions(db, q);
   if (!o) return out;
@@ -534,19 +538,24 @@ const stateOf = (it) => {
   const unitOf = (w) => (UNIT_WORDS[w] ? w : UNIT_WORDS[singular(w)] ? singular(w) : UNIT_OF[w] || UNIT_OF[singular(w)] || null);
   // "of": "a bag of crisps", "een zak van", "deux tranches de pain", "mezzo sacchetto di patatine", "eine Tüte voll"
   const FILLER = ['of', 'van', 'de', 'd', 'du', 'des', 'di', 'del', 'della', 'dello', 'voll', 'vol'];
-  // { rest: the food words, grams, count, size, unit } or null when no amount is said (or nothing is left to search)
-  const parseAmount = (q) => {
-    let t = fold(q).replace(/,/g, '.').replace(/['’]/g, ' ').replace(/([a-z])-(?=[a-z])/g, '$1 ').replace(/\s+/g, ' ').trim();
+  // what was typed as plain words with a space between them, "2,5" as 2.5
+  const plainWords = (q) => fold(q).replace(/,/g, '.').replace(/['’]/g, ' ').replace(/([a-z])-(?=[a-z])/g, '$1 ').replace(/\s+/g, ' ').trim();
+  // { rest: the food words, grams, count, size, unit } or null when no amount is said (or nothing is left to search).
+  // named(words) says that a food is called what these words start with ("big mac"): the amount ends there
+  const parseAmount = (q, named) => {
+    let t = plainWords(q);
     t = t.replace(/\bcuilleres? a (soupe|cafe|the)\b/g, (x, k) => (k === 'soupe' ? 'tablespoon' : 'teaspoon')); // "une cuillère à soupe de"
     const am = {};
     // a weight or volume anywhere: "200g kipfilet", "kipfilet 150 g", "250 ml melk"
     const m = /(?:^|\s)(\d+(?:\.\d+)?)\s*(kg|g|gr|gram|grams|gramm|grammes|gramos|grammi|ml|cl|l)\b/.exec(t);
-    if (m) { const n = Number(m[1]); am.grams = Math.round(n * ({ kg: 1000, cl: 10, l: 1000 }[m[2]] || 1) * 10) / 10; t = (t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim(); }
+    // "1.200 g" and "1,200 ml" are twelve hundred, nobody weighs a thousandth of a gram; "1,250 kg" and "0,5 l" are decimals
+    if (m) { const n = Number(/^[1-9]\d{0,2}\.\d{3}$/.test(m[1]) && !/^(kg|cl|l)$/.test(m[2]) ? m[1].replace('.', '') : m[1]); am.grams = Math.round(n * ({ kg: 1000, cl: 10, l: 1000 }[m[2]] || 1) * 10) / 10; t = (t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim(); }
     const words = t.split(' ').filter(Boolean);
     let i = 0, art = false;
     for (; i < words.length - 1; i += 1) { // the food is the last word at least
       const w = words[i];
       const half = COUNT_WORDS[w] != null && COUNT_WORDS[w] < 1;
+      if (named && named(words.slice(i))) { if (art) delete am.count; break; } // "a big mac" is no amount, "2 big macs" is two
       if (am.grams == null && /^\d+(\.\d+)?$/.test(w) && am.count == null) am.count = Number(w);
       else if (am.grams == null && /^\d\/\d$/.test(w) && am.count == null) am.count = Number(w[0]) / Number(w[2]);
       else if (am.grams == null && ARTICLES[w] && (am.count == null || am.count < 1)) { if (am.count == null) { am.count = 1; art = true; } } // "half a bag": the article adds nothing
@@ -561,9 +570,27 @@ const stateOf = (it) => {
     if (am.grams == null && am.count == null && !am.size && !am.unit) return null; // "a" before a plain food is no amount
     return am;
   };
+  // The foods that are called what looks like an amount: "big mac", "half and half", "quattro formaggi", "3 musketeers". The first two words stand next to each other
+  // in the name: a size or a figure where the name or a part of it starts ("McDONALD'S, BIG MAC"; further on it says how much is in it, "minimal 2 fruits"),
+  // a number word anywhere ("Pizza quattro formaggi"). The other words are in the name too. The names are the ones the tables have: in a translated US name a size is
+  // mostly a description ("große Frikadelle").
+  const calledSo = (db, words) => {
+    const [a, b] = words;
+    if (b == null || !(SIZE_WORDS[a] || COUNT_WORDS[a] != null || /^\d+$/.test(a)) || unitOf(b) || FILLER.includes(b)) return [];
+    const x = singular(a), y = singular(b);
+    if (!/^[a-z0-9]+$/.test(y)) return [];
+    const typing = words.length === 2; // the last word can still be on its way: its start is enough
+    const re = new RegExp((COUNT_WORDS[a] != null ? '(^|[ (])' : '(^|, )') + a + '[ -]+' + y + (typing ? '' : '(e?s)?(?![a-z0-9])'));
+    const toks = wordsOf(words.join(' ')).filter((w) => !STOP.includes(w));
+    const fits = (name, ws) => {
+      const i = ws ? ws.findIndex((w, k) => w === x && ws[k + 1] && (typing ? ws[k + 1].startsWith(y) : ws[k + 1] === y)) : -1;
+      return i >= 0 && (!name || re.test(fold(name))) && toks.every((t) => ws.some((w) => w.startsWith(t)));
+    };
+    return db.items.filter((f) => fits(f.name, f.w) || fits(f.alt, f.w2) || fits('', f.wsyn) || fits('', f.wsyn3) || (f.src === 'nevo' && !!f.loc && fits(f.loc, wordsOf(f.loc))));
+  };
   // a size word that is part of the name ("Petits pois", "Petit pain") is not an amount: only a size was read, and a food's name starts with it
   const amountIn = (db, q) => {
-    const am = parseAmount(q);
+    const am = parseAmount(q, (words) => calledSo(db, words).length > 0);
     if (!am || am.grams != null || am.unit || (am.count != null && am.count !== 1) || !am.size) return am;
     const lead = wordsOf(q).filter((w) => !ARTICLES[w])[0];
     return searchOne(db, q, 4).some((f) => [f.loc, f.name, f.alt].some((n) => n && wordsOf(n)[0] === lead)) ? null : am;

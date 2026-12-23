@@ -1,4 +1,5 @@
 """Food: the day, and its pages. Add food (the plus adds the same as last time, the name opens it), a meal you put together, targets, the week in bars."""
+import math
 from harness import *
 
 NEVO = {r[1]: r for r in json.load(open(REPO + '/foods-nevo.json'))['foods']}
@@ -113,6 +114,93 @@ with browse() as pw:
         food_page(page, 'targets'); page.fill('#fd-t-p', '100'); page.click('#nav-back'); until(lambda: n()['protein'] == 100); page.wait_for_timeout(700)
         check('and so does the row', page.locator('#fd-go-targets .gr-v').inner_text() == '100 g, 2,000 kcal', page.locator('#fd-go-targets .gr-v').inner_text())
     session_ok(pw, be, targets, 'targets', width=390)
+
+    # ---- a typed number: three figures behind a dot, a comma or a space are thousands, a comma is a decimal sign too
+    be = Backend(); seed_root(be, settings={'show_calories': True}, nutrition={'kcal': 2000, 'protein': 100})
+    seed_food(be, TODAY, {'a': dict(at(EGG, 100), at=1)})
+    def typed(page):
+        n = lambda: root_data(be)['nutrition']
+        for text, kcal in (('2,200', 2200), ('1.850', 1850), ('2 100', 2100), ('1950', 1950)):
+            food_page(page, 'targets'); page.fill('#fd-t-kcal', text); page.click('#nav-back')
+            check('a target of %s is %d' % (text, kcal), until(lambda: n()['kcal'] == kcal, 3), n())
+        food_page(page, 'targets'); page.fill('#fd-t-f', '62,5'); page.click('#nav-back')
+        check('62,5 is sixty-two and a half', until(lambda: n().get('fat') in (62.5, 63), 3), n())
+        for text, g in (('1.200', 1200), ('2,5', 2.5), ('1,200', 1200), ('80.5', 80.5)):
+            page.locator('#fd-list .fd-amt').click(); page.fill('.fd-amt-in', text); page.keyboard.press('Enter')
+            check('an amount of %s is %g g' % (text, g), until(lambda: food_entries(be)[0]['g'] == g and food_entries(be)[0]['kcal'] == math.floor(NEVO[EGG][5] * g / 100 + 0.5), 3), food_entries(be))
+        food_page(page, 'add'); page.locator('.fo-t').first.click(); page.fill('#fd-g', '1,200')
+        check('in the card of a food too', until(lambda: page.input_value('#fd-kcal') == str(NEVO[EGG][5] * 12), 3), page.input_value('#fd-kcal'))
+        page.click('#fd-cancel'); page.click('#nav-back')
+        food_page(page, 'mine'); page.click('#fd-own-new'); page.fill('#fd-own-name', 'Kwark'); page.fill('#fd-kcal', '57'); page.fill('#fd-p', '8,5'); page.fill('#fd-c', '3.9'); page.click('#fd-add')
+        check('and 8,5 g protein in a food of your own is eight and a half', until(lambda: ((doc(be, 'yc/myfoods/own-kwark') or {}).get('own') or {}).get('p') == 8.5) and doc(be, 'yc/myfoods/own-kwark')['own']['c'] == 3.9, doc(be, 'yc/myfoods/own-kwark'))
+    session_ok(pw, be, typed, 'typed numbers', width=390)
+
+    # ---- numbers you changed on a food from the tables stay yours, and follow the amount
+    be = Backend(); seed_root(be, settings={'show_calories': True}, nutrition={'kcal': 2000, 'protein': 100})
+    LUNCH = {'items': [dict(at(EGG, 50), kcal=110, p=12), at(BREAD, 70)]}
+    seed_food(be, TODAY, {'a': dict(at(BREAD, 50), at=1, kcal=110, p=12), 'b': dict(name='Lunch', at=2, kcal=110 + at(BREAD, 70)['kcal'], p=round(12 + at(BREAD, 70)['p'], 1), c=30, f=6, **LUNCH)})
+    def changed(page):
+        e = lambda k: doc(be, 'yc/food/' + TODAY)['entries'][k]
+        got = lambda i: [i.get(k) for k in ('g', 'kcal', 'p', 'c')]; carbs = lambda g: math.floor(NEVO[BREAD][7] * g / 10 + 0.5) / 10
+        amount = lambda row, text: (row.locator('.fd-amt').first.click(), page.fill('.fd-amt-in', text), page.keyboard.press('Enter'))
+        food_page(page); bread = page.locator('#fd-list .fd-row').first
+        amount(bread, '100')
+        check('twice the amount is twice your numbers, and the table for the rest', until(lambda: e('a')['g'] == 100, 3) and got(e('a')) == [100, 220, 24, carbs(100)], e('a'))
+        amount(bread, '50')
+        check('and back is what you typed', until(lambda: e('a')['g'] == 50, 3) and got(e('a')) == [50, 110, 12, carbs(50)], e('a'))
+        page.locator('#fd-list .fd-items summary').click(); amount(page.locator('#fd-list .fd-items'), '100')
+        check('a food in a meal too', until(lambda: e('b')['items'][0]['g'] == 100, 3) and got(e('b')['items'][0])[:3] == [100, 220, 24] and e('b')['kcal'] == 220 + at(BREAD, 70)['kcal'], e('b'))
+        val = lambda: [page.input_value(s) for s in ('#fd-g', '#fd-kcal', '#fd-p')]
+        food_page(page, 'add'); page.locator('.fo-row', has_text=BREAD).locator('.fo-t').click(); page.wait_for_selector('#fd-g', state='visible')
+        check('the name opens it with your numbers', val() == ['50', '110', '12'], val())
+        page.fill('#fd-g', '150'); check('that follow there as well', until(lambda: val() == ['150', '330', '36'], 3), val())
+        page.click('#fd-adjust'); page.fill('#fd-p', '30'); page.fill('#fd-g', '75')
+        check('a number typed in the card follows a new amount', until(lambda: val() == ['75', '165', '15'], 3), val())
+        page.click('#fd-cancel'); page.click('#nav-back')
+        # rounding is no change: the table's numbers are used, not the rounded ones of a small amount
+        find_food(page, EGG); page.locator('#fd-hits .fd-hit').first.click(); page.fill('#fd-g', '1'); page.click('#fd-add')
+        small = page.locator('#fd-list .fd-row').last; until(lambda: small.locator('.fd-amt').count() == 1, 3); amount(small, '100')
+        check('from 1 g to 100 g is the table', until(lambda: any(got(x) == got(at(EGG, 100)) for x in food_entries(be)), 3), food_entries(be))
+    session_ok(pw, be, changed, 'changed numbers', width=390)
+
+    # ---- a food of your own that you corrected: what you add from then on is right, what is logged stays
+    be = Backend(); seed_root(be, settings={'show_calories': True}, nutrition={'kcal': 2000, 'protein': 100})
+    seed_doc(be, 'yc/myfoods/own-bar', {'food': 'own:bar', 'name': 'Bar', 'aka': {}, 'n': 0, 'last': 0, 'portions': {}, 'own': {'kcal': 37, 'p': 30, 'c': 35, 'f': 12, 'u': 'g'}})
+    BAR = {'src': 'own', 'ref': 'bar', 'name': 'Bar', 'g': 60, 'u': 'g', 'kcal': 22, 'p': 18, 'c': 21, 'f': 7.2}
+    seed_food(be, days_ago(1), {'a': dict(BAR, at=1), 'b': dict(at(EGG, 50), at=2, kcal=99)})
+    seed_doc(be, 'yc/meals/snack', {'name': 'Snack', 'items': [BAR, at(EGG, 50)], 'kcal': 22 + at(EGG, 50)['kcal'], 'p': 24, 'c': 21, 'f': 12, 'n': 1, 'last': 1})
+    def corrected(page):
+        kcal = lambda d=TODAY: sorted((e['name'], e['kcal']) for e in food_entries(be, d))
+        food_page(page, 'mine'); page.locator('#fd-own-list .gorow', has_text='Bar').click(); page.click('text=Edit this food'); page.fill('#fd-kcal', '370'); page.click('#fd-add')
+        until(lambda: doc(be, 'yc/myfoods/own-bar')['own']['kcal'] == 370); page.click('#fd-cancel')
+        food_page(page, 'add'); row = lambda name: page.locator('.fo-row', has_text=name)
+        snack = 222 + at(EGG, 50)['kcal']
+        check('the list says the right number', '222 kcal' in row('Bar').inner_text() and '%d kcal' % snack in row('Snack').inner_text(), page.locator('.fo-row').all_inner_texts())
+        row('Bar').locator('.fo-add').click(); row('Snack').locator('.fo-add').click()
+        check('the plus and a saved meal add the food as it is now', until(lambda: kcal() == [('Bar', 222), ('Snack', snack)], 4), kcal())
+        check('with the meal and its foods the same', [i['kcal'] for e in food_entries(be) for i in e.get('items', [])] == [222, at(EGG, 50)['kcal']], food_entries(be))
+        for r in range(2): page.click('#tab-food'); page.locator('#fd-list .icon-b').first.click(); page.wait_for_timeout(300)
+        until(lambda: vis(page, '#fd-yday')); page.click('#fd-yday')
+        check('and so does Same as yesterday, a food from the tables stays as it was', until(lambda: kcal() == sorted([('Bar', 222), (EGG, 99)]), 4), kcal())
+        check('what was logged keeps its numbers', kcal(days_ago(1)) == sorted([('Bar', 22), (EGG, 99)]), kcal(days_ago(1)))
+        food_page(page, 'mine'); page.locator('#fd-own-list .gorow', has_text='Snack').click()
+        check('the meal opens with the right number', until(lambda: '222 kcal' in page.inner_text('#fd-meal')), page.inner_text('#fd-meal'))
+    session_ok(pw, be, corrected, 'own food corrected', width=390)
+
+    # ---- calories hidden: opening what you had before and adding it does not lose them
+    be = Backend(); seed_root(be, settings={'show_calories': False}, nutrition={'protein': 100})
+    MEAL = [at(EGG, 100), at(BREAD, 70)]
+    seed_food(be, days_ago(1), {'a': {'name': 'Pizza out', 'at': 1, 'kcal': 900, 'p': 35, 'c': None, 'f': None}, 'b': {'name': 'Breakfast', 'at': 2, 'kcal': sum(i['kcal'] for i in MEAL), 'p': 19, 'c': 28, 'f': 11, 'items': MEAL}})
+    def hidden(page):
+        kcal = lambda: sorted(((e['name'], e['kcal']) for e in food_entries(be)), key=str)
+        want = [('Breakfast', sum(i['kcal'] for i in MEAL)), ('Pizza out', 900)]
+        for name in ('Pizza out', 'Breakfast'):
+            food_page(page, 'add'); page.locator('.fo-row', has_text=name).locator('.fo-t').click(); page.wait_for_selector('#fd-add', state='visible')
+            check('no calories on the card: ' + name, 'kcal' not in page.inner_text('#fd-form'), page.inner_text('#fd-form')); page.click('#fd-add'); until(lambda: vis(page, '#fd-meter'))
+        check('the calories stay in the log', until(lambda: kcal() == want, 4), kcal())
+        food_page(page, 'add'); page.locator('.fo-row', has_text='Pizza out').locator('.fo-add').click()
+        check('also the next time', until(lambda: kcal() == want + [('Pizza out', 900)], 4), kcal())
+    session_ok(pw, be, hidden, 'calories hidden', width=390)
 
     # ---- small phone, German: nothing is wider than the screen
     def small(page):

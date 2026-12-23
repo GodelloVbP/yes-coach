@@ -90,6 +90,17 @@ with browse() as pw:
         check('and has no button that adds to them', page.locator('#pc-add, #pc-fix').count() == 0)
     session_ok(pw, be, s3b, 'full', width=390)
 
+    # 3c. what it offers can be done where the person trains: from the questions (5 days, no equipment, two years or more) to the button
+    be = Backend(); seed_doc(be, 'yc', {'app': 'yes-coach', 'schema': 1})
+    def s3c(page):
+        page.wait_for_selector('#wiz .wz-opt')
+        for i in (3, 2, 2): page.locator('#wiz .wz-opt').nth(i).click(); page.wait_for_timeout(200)
+        page.click('#wz-start'); page.wait_for_selector('#btn-start'); until(lambda: 'schedule' in root_data(be))
+        to_plan(page); open_check(page)
+        check('without equipment it offers no exercise with a dumbbell', page.text_content('#pc-head') == 'Hamstrings: 8 more sets a week' and page.text_content('#pc-add') == 'Add Single-leg hip thrust to Lower A', [page.text_content('#pc-head'), page.text_content('#pc-add')])
+        page.click('#pc-add'); check('and that is what goes in the plan', until(lambda: doc(be, 'yc/exercises/single-leg-hip-thrust') is not None) and doc(be, 'yc/exercises/single-leg-romanian-deadlift') is None)
+    session_ok(pw, be, s3c, 'no equipment', width=390)
+
     # 4. an empty list in config: everyone sees it, also in Dutch
     be = Backend(); seed(be, BAD)
     def s4(page):

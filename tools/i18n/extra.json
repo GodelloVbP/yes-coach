@@ -15370,5 +15370,551 @@
   "de": "Noch nicht bestätigt. Öffne zuerst den Link in der E-Mail.",
   "fr": "Pas encore confirmé. Ouvre d'abord le lien dans l'e-mail.",
   "it": "Non ancora confermato. Apri prima il link nell'email."
+ },
+ "You were signed out. Sign in to save your changes": {
+  "nl": "Je bent uitgelogd. Log in om je wijzigingen op te slaan",
+  "es": "Se cerró tu sesión. Inicia sesión para guardar tus cambios",
+  "de": "Du wurdest abgemeldet. Melde dich an, um deine Änderungen zu speichern",
+  "fr": "Tu as été déconnecté. Connecte-toi pour enregistrer tes modifications",
+  "it": "Sei stato disconnesso. Accedi per salvare le tue modifiche"
+ },
+ "A change made earlier could not be saved.": {
+  "nl": "Een eerdere wijziging kon niet worden opgeslagen.",
+  "es": "Un cambio anterior no se ha podido guardar.",
+  "de": "Eine frühere Änderung konnte nicht gespeichert werden.",
+  "fr": "Une modification précédente n’a pas pu être enregistrée.",
+  "it": "Una modifica precedente non è stata salvata."
+ },
+ "{0} was also changed on another device. That version is kept.": {
+  "nl": "{0} is ook op een ander apparaat aangepast. Die versie blijft staan.",
+  "es": "{0} también se cambió en otro dispositivo. Se queda esa versión.",
+  "de": "{0} wurde auch auf einem anderen Gerät geändert. Diese Version bleibt.",
+  "fr": "{0} a aussi été modifié sur un autre appareil. Cette version est gardée.",
+  "it": "{0} è stato modificato anche su un altro dispositivo. Resta quella versione."
+ },
+ "This was also changed on another device. That version is kept.": {
+  "nl": "Dit is ook op een ander apparaat aangepast. Die versie blijft staan.",
+  "es": "Esto también se cambió en otro dispositivo. Se queda esa versión.",
+  "de": "Das wurde auch auf einem anderen Gerät geändert. Diese Version bleibt.",
+  "fr": "Cela a aussi été modifié sur un autre appareil. Cette version est gardée.",
+  "it": "Questo è stato modificato anche su un altro dispositivo. Resta quella versione."
+ },
+ "That is taking too long. Look in your email first: the link may be there already.": {
+  "nl": "Dit duurt te lang. Kijk eerst in je e-mail: misschien staat de link er al.",
+  "es": "Está tardando demasiado. Mira primero tu correo: puede que el enlace ya esté ahí.",
+  "de": "Das dauert zu lange. Sieh zuerst in deinen E-Mails nach: Der Link ist vielleicht schon da.",
+  "fr": "Ça prend trop de temps. Regarde d’abord tes e-mails : le lien y est peut-être déjà.",
+  "it": "Ci sta mettendo troppo. Guarda prima nella tua email: il link potrebbe essere già lì."
+ },
+ "Could not check your Strava connection. Try again later.": {
+  "nl": "Je Strava-koppeling kon niet worden gecontroleerd. Probeer het later opnieuw.",
+  "es": "No se pudo comprobar tu conexión con Strava. Inténtalo más tarde.",
+  "de": "Deine Strava-Verbindung konnte nicht geprüft werden. Versuche es später erneut.",
+  "fr": "Impossible de vérifier ta connexion à Strava. Réessaie plus tard.",
+  "it": "Impossibile controllare il collegamento a Strava. Riprova più tardi."
+ },
+ "Not disconnected. Try again.": {
+  "nl": "Niet ontkoppeld. Probeer opnieuw.",
+  "es": "No desconectado. Inténtalo de nuevo.",
+  "de": "Nicht getrennt. Versuche es erneut.",
+  "fr": "Non déconnecté. Réessaie.",
+  "it": "Non scollegato. Riprova."
+ },
+ "That is not a number.": {
+  "nl": "Dat is geen getal.",
+  "es": "Eso no es un número.",
+  "de": "Das ist keine Zahl.",
+  "fr": "Ce n'est pas un nombre.",
+  "it": "Questo non è un numero."
+ },
+ "Its note goes too.": {
+  "nl": "De notitie gaat ook weg.",
+  "es": "Su nota también se elimina.",
+  "de": "Die Notiz wird auch gelöscht.",
+  "fr": "Sa note est supprimée aussi.",
+  "it": "Anche la sua nota viene eliminata."
+ },
+ "Are the weights in this file in kg or lb?": {
+  "nl": "Zijn de gewichten in dit bestand in kg of lb?",
+  "es": "¿Los pesos de este archivo están en kg o en lb?",
+  "de": "Sind die Gewichte in dieser Datei in kg oder lb?",
+  "fr": "Les charges de ce fichier sont-elles en kg ou en lb ?",
+  "it": "I pesi in questo file sono in kg o in lb?"
+ },
+ "What you use in the app": {
+  "nl": "Wat je in de app gebruikt",
+  "es": "Lo que usas en la app",
+  "de": "Das nutzt du in der App",
+  "fr": "Ce que tu utilises dans l’appli",
+  "it": "Quello che usi nell’app"
+ },
+ "Yes Coach cannot find the weights in this file, so nothing was imported. Copy and paste works with any AI chat.": {
+  "nl": "Yes Coach kan de gewichten in dit bestand niet vinden, dus er is niets geïmporteerd. Kopiëren en plakken werkt met elke AI-chat.",
+  "es": "Yes Coach no encuentra los pesos en este archivo, así que no se ha importado nada. Copiar y pegar funciona con cualquier chat de IA.",
+  "de": "Yes Coach findet die Gewichte in dieser Datei nicht, daher wurde nichts importiert. Kopieren und Einfügen klappt mit jedem KI-Chat.",
+  "fr": "Yes Coach ne trouve pas les charges dans ce fichier, donc rien n’a été importé. Le copier-coller marche avec n’importe quelle IA.",
+  "it": "Yes Coach non trova i pesi in questo file, quindi non è stato importato nulla. Copia e incolla funziona con qualsiasi chat di AI."
+ },
+ "After that {0} × {1}.": {
+  "nl": "Daarna {0} × {1}.",
+  "es": "Después {0} × {1}.",
+  "de": "Danach {0} × {1}.",
+  "fr": "Ensuite {0} × {1}.",
+  "it": "Poi {0} × {1}."
+ },
+ "After that {0} × {1}, with {2}% of the weight.": {
+  "nl": "Daarna {0} × {1}, met {2}% van het gewicht.",
+  "es": "Después {0} × {1}, con el {2} % del peso.",
+  "de": "Danach {0} × {1}, mit {2} % des Gewichts.",
+  "fr": "Ensuite {0} × {1}, avec {2} % de la charge.",
+  "it": "Poi {0} × {1}, {2}% del peso."
+ },
+ "{0} was twice in {1}. It is one exercise now, with {2}.": {
+  "nl": "{0} stond twee keer in {1}. Het is nu één oefening, met {2}.",
+  "es": "{0} estaba dos veces en {1}. Ahora es un solo ejercicio, con {2}.",
+  "de": "{0} war zweimal in {1}. Es ist jetzt eine Übung: {2}.",
+  "fr": "{0} était deux fois dans {1}. C’est maintenant un seul exercice, avec {2}.",
+  "it": "{0} era due volte in {1}. Ora è un solo esercizio, con {2}."
+ },
+ "The .json file you saved under Export and backup. You see what it adds before anything changes.": {
+  "nl": "Het .json-bestand dat je bij Export en back-up hebt opgeslagen. Je ziet wat het toevoegt voordat er iets verandert.",
+  "es": "El archivo .json que guardaste en Exportar y copia de seguridad. Verás qué añade antes de que cambie nada.",
+  "de": "Die .json-Datei, die du unter Export und Backup gespeichert hast. Du siehst, was sie hinzufügt, bevor sich etwas ändert.",
+  "fr": "Le fichier .json enregistré dans Export et sauvegarde. Tu vois ce qu'il ajoute avant que quoi que ce soit change.",
+  "it": "Il file .json salvato in Esporta e backup. Vedi cosa aggiunge prima che cambi qualcosa."
+ },
+ "Merge {0} into {1}? Its logged sets, training days and notes move over and are counted as {2}. Sets logged in another measure stay in your log but are not compared. This cannot be undone.": {
+  "nl": "{0} samenvoegen met {1}? De gelogde sets, trainingsdagen en notities gaan mee en tellen als {2}. Sets die in een andere maat zijn gelogd, blijven in je logboek staan maar worden niet vergeleken. Dit kan niet ongedaan worden gemaakt.",
+  "es": "¿Fusionar {0} con {1}? Sus series registradas, días de entrenamiento y notas pasan al otro y cuentan como {2}. Las series registradas en otra medida se quedan en tu registro, pero no se comparan. No se puede deshacer.",
+  "de": "{0} mit {1} zusammenführen? Die geloggten Sätze, Trainingstage und Notizen wandern mit und zählen als {2}. Sätze, die in einem anderen Maß geloggt wurden, bleiben in deinem Log, werden aber nicht verglichen. Das lässt sich nicht rückgängig machen.",
+  "fr": "Fusionner {0} avec {1} ? Ses séries enregistrées, jours d'entraînement et notes passent à l'autre et comptent comme {2}. Les séries enregistrées dans une autre mesure restent dans ton journal mais ne sont pas comparées. Impossible d'annuler.",
+  "it": "Unire {0} a {1}? Le serie registrate, i giorni di allenamento e le note passano all'altro e contano come {2}. Le serie registrate in un'altra misura restano nel diario ma non vengono confrontate. Non si può annullare."
+ },
+ "Back to Progress": {
+  "nl": "Terug naar Voortgang",
+  "es": "Volver a Progreso",
+  "de": "Zurück zu Fortschritt",
+  "fr": "Retour à Progrès",
+  "it": "Torna a Progressi"
+ },
+ "Back to Plan": {
+  "nl": "Terug naar Plan",
+  "es": "Volver a Plan",
+  "de": "Zurück zum Plan",
+  "fr": "Retour à Plan",
+  "it": "Torna a Piano"
+ },
+ "Back to Train": {
+  "nl": "Terug naar Training",
+  "es": "Volver a Entrenar",
+  "de": "Zurück zu Training",
+  "fr": "Retour à Entraînement",
+  "it": "Torna ad Allenamento"
+ },
+ "Set a target under Daily targets to see it here.": {
+  "nl": "Stel bij Dagdoelen een doel in om het hier te zien.",
+  "es": "Fija un objetivo en Objetivos diarios para verlo aquí.",
+  "de": "Lege unter Tagesziele ein Ziel fest, um es hier zu sehen.",
+  "fr": "Fixe un objectif dans Objectifs quotidiens pour le voir ici.",
+  "it": "Imposta un obiettivo in Obiettivi giornalieri per vederlo qui."
+ },
+ "Put foods together and log them in one tap.": {
+  "nl": "Zet producten bij elkaar en log ze met één tik.",
+  "es": "Junta alimentos y regístralos con un toque.",
+  "de": "Fass Lebensmittel zusammen und trag sie mit einem Tippen ein.",
+  "fr": "Réunis des aliments et note-les en un geste.",
+  "it": "Metti insieme gli alimenti e registrali con un tocco."
+ },
+ "Give your meal a name.": {
+  "nl": "Geef je maaltijd een naam.",
+  "es": "Ponle un nombre a tu comida.",
+  "de": "Gib deiner Mahlzeit einen Namen.",
+  "fr": "Donne un nom à ton repas.",
+  "it": "Dai un nome al tuo pasto."
+ },
+ "Choose what is in it.": {
+  "nl": "Kies wat erin zit.",
+  "es": "Elige qué lleva.",
+  "de": "Wähle, was drin ist.",
+  "fr": "Choisis ce qu’il contient.",
+  "it": "Scegli cosa contiene."
+ },
+ "Give your food a name.": {
+  "nl": "Geef je product een naam.",
+  "es": "Ponle un nombre a tu alimento.",
+  "de": "Gib deinem Lebensmittel einen Namen.",
+  "fr": "Donne un nom à ton aliment.",
+  "it": "Dai un nome al tuo alimento."
+ },
+ "Numbers": {
+  "nl": "Getallen",
+  "es": "Números",
+  "de": "Zahlen",
+  "fr": "Chiffres",
+  "it": "Numeri"
+ },
+ "You find these on the package.": {
+  "nl": "Deze staan op de verpakking.",
+  "es": "Los encuentras en el envase.",
+  "de": "Sie stehen auf der Packung.",
+  "fr": "Tu les trouves sur l’emballage.",
+  "it": "Li trovi sulla confezione."
+ },
+ "Brachioradialis": {
+  "nl": "Brachioradialis",
+  "es": "Braquiorradial",
+  "de": "Brachioradialis",
+  "fr": "Brachio-radial",
+  "it": "Brachioradiale"
+ },
+ "Kettlebell": {
+  "nl": "Kettlebell",
+  "es": "Kettlebell",
+  "de": "Kettlebell",
+  "fr": "Kettlebell",
+  "it": "Kettlebell"
+ },
+ "Kettlebells": {
+  "nl": "Kettlebells",
+  "es": "Kettlebells",
+  "de": "Kettlebells",
+  "fr": "Kettlebells",
+  "it": "Kettlebell"
+ },
+ "Step": {
+  "nl": "Step",
+  "es": "Step",
+  "de": "Step",
+  "fr": "Step",
+  "it": "Step"
+ },
+ "Pool": {
+  "nl": "Zwembad",
+  "es": "Piscina",
+  "de": "Schwimmbecken",
+  "fr": "Piscine",
+  "it": "Piscina"
+ },
+ "{0} set in existing workouts": {
+  "nl": "{0} set in bestaande trainingen",
+  "es": "{0} serie en entrenamientos existentes",
+  "de": "{0} Satz in vorhandenen Trainings",
+  "fr": "{0} série dans des séances existantes",
+  "it": "{0} serie in allenamenti esistenti"
+ },
+ "{0} sets in existing workouts": {
+  "nl": "{0} sets in bestaande trainingen",
+  "es": "{0} series en entrenamientos existentes",
+  "de": "{0} Sätze in vorhandenen Trainings",
+  "fr": "{0} séries dans des séances existantes",
+  "it": "{0} serie in allenamenti esistenti"
+ },
+ "{0} note": {
+  "nl": "{0} notitie",
+  "es": "{0} nota",
+  "de": "{0} Notiz",
+  "fr": "{0} note",
+  "it": "{0} nota"
+ },
+ "{0} notes": {
+  "nl": "{0} notities",
+  "es": "{0} notas",
+  "de": "{0} Notizen",
+  "fr": "{0} notes",
+  "it": "{0} note"
+ },
+ "{0} week plan": {
+  "nl": "{0} weekplan",
+  "es": "{0} plan semanal",
+  "de": "{0} Wochenplan",
+  "fr": "{0} plan de semaine",
+  "it": "{0} piano settimanale"
+ },
+ "{0} week plans": {
+  "nl": "{0} weekplannen",
+  "es": "{0} planes semanales",
+  "de": "{0} Wochenpläne",
+  "fr": "{0} plans de semaine",
+  "it": "{0} piani settimanali"
+ },
+ "{0} day of food": {
+  "nl": "{0} dag eten",
+  "es": "{0} día de comidas",
+  "de": "{0} Tag Essen",
+  "fr": "{0} jour de repas",
+  "it": "{0} giorno di pasti"
+ },
+ "{0} days of food": {
+  "nl": "{0} dagen eten",
+  "es": "{0} días de comidas",
+  "de": "{0} Tage Essen",
+  "fr": "{0} jours de repas",
+  "it": "{0} giorni di pasti"
+ },
+ "{0} saved meal": {
+  "nl": "{0} opgeslagen maaltijd",
+  "es": "{0} comida guardada",
+  "de": "{0} gespeicherte Mahlzeit",
+  "fr": "{0} repas enregistré",
+  "it": "{0} pasto salvato"
+ },
+ "{0} saved meals": {
+  "nl": "{0} opgeslagen maaltijden",
+  "es": "{0} comidas guardadas",
+  "de": "{0} gespeicherte Mahlzeiten",
+  "fr": "{0} repas enregistrés",
+  "it": "{0} pasti salvati"
+ },
+ "{0} remembered food": {
+  "nl": "{0} onthouden product",
+  "es": "{0} alimento recordado",
+  "de": "{0} gemerktes Lebensmittel",
+  "fr": "{0} aliment mémorisé",
+  "it": "{0} alimento memorizzato"
+ },
+ "{0} remembered foods": {
+  "nl": "{0} onthouden producten",
+  "es": "{0} alimentos recordados",
+  "de": "{0} gemerkte Lebensmittel",
+  "fr": "{0} aliments mémorisés",
+  "it": "{0} alimenti memorizzati"
+ },
+ "{0} food entry in existing days": {
+  "nl": "{0} regel eten op bestaande dagen",
+  "es": "{0} registro de comida en días existentes",
+  "de": "{0} Eintrag Essen an vorhandenen Tagen",
+  "fr": "{0} ligne de repas dans des jours existants",
+  "it": "{0} voce di cibo in giorni esistenti"
+ },
+ "{0} food entries in existing days": {
+  "nl": "{0} regels eten op bestaande dagen",
+  "es": "{0} registros de comida en días existentes",
+  "de": "{0} Einträge Essen an vorhandenen Tagen",
+  "fr": "{0} lignes de repas dans des jours existants",
+  "it": "{0} voci di cibo in giorni esistenti"
+ },
+ "{0} setting": {
+  "nl": "{0} instelling",
+  "es": "{0} ajuste",
+  "de": "{0} Einstellung",
+  "fr": "{0} réglage",
+  "it": "{0} impostazione"
+ },
+ "{0} settings": {
+  "nl": "{0} instellingen",
+  "es": "{0} ajustes",
+  "de": "{0} Einstellungen",
+  "fr": "{0} réglages",
+  "it": "{0} impostazioni"
+ },
+ "Fill in your height in cm, for example 182.": {
+  "nl": "Vul je lengte in cm in, bijvoorbeeld 182.",
+  "es": "Escribe tu altura en cm, por ejemplo 182.",
+  "de": "Gib deine Größe in cm ein, zum Beispiel 182.",
+  "fr": "Indique ta taille en cm, par exemple 182.",
+  "it": "Scrivi la tua altezza in cm, per esempio 182."
+ },
+ "Total load ({0})": {
+  "nl": "Totaal gewicht ({0})",
+  "es": "Peso total ({0})",
+  "de": "Gesamtgewicht ({0})",
+  "fr": "Charge totale ({0})",
+  "it": "Carico totale ({0})"
+ },
+ "Dairy": {
+  "nl": "Zuivel",
+  "es": "Lácteos",
+  "de": "Milchprodukte",
+  "fr": "Produits laitiers",
+  "it": "Latticini"
+ },
+ "Fish": {
+  "nl": "Vis",
+  "es": "Pescado",
+  "de": "Fisch",
+  "fr": "Poisson",
+  "it": "Pesce"
+ },
+ "Confirm deleting {0}": {
+  "nl": "Bevestig dat je {0} verwijdert",
+  "es": "Confirma que eliminas {0}",
+  "de": "Löschen von {0} bestätigen",
+  "fr": "Confirme la suppression de {0}",
+  "it": "Conferma l’eliminazione di {0}"
+ },
+ "Change workout length": {
+  "nl": "Duur van de training wijzigen",
+  "es": "Cambiar la duración del entrenamiento",
+  "de": "Trainingsdauer ändern",
+  "fr": "Changer la durée de la séance",
+  "it": "Cambia la durata dell’allenamento"
+ },
+ "Fewer workouts than days? They are spread over the week.": {
+  "nl": "Minder trainingen dan dagen? Ze worden over de week verdeeld.",
+  "es": "¿Menos entrenamientos que días? Se reparten por la semana.",
+  "de": "Weniger Trainings als Tage? Sie werden über die Woche verteilt.",
+  "fr": "Moins de séances que de jours ? Elles sont réparties sur la semaine.",
+  "it": "Meno allenamenti che giorni? Sono distribuiti nella settimana."
+ },
+ "Missed days are skipped. No day left for {0}.": {
+  "nl": "Gemiste dagen worden overgeslagen. Geen dag meer voor {0}.",
+  "es": "Los días perdidos se omiten. No queda día para {0}.",
+  "de": "Verpasste Tage werden übersprungen. Kein Tag mehr für {0}.",
+  "fr": "Les jours manqués sont sautés. Plus de jour pour {0}.",
+  "it": "I giorni persi vengono saltati. Nessun giorno rimasto per {0}."
+ },
+ "More help, {0}: {1} days since your last session": {
+  "nl": "Meer hulp, {0}: {1} dagen sinds je laatste training",
+  "es": "Más ayuda, {0}: han pasado {1} días desde tu última sesión",
+  "de": "Mehr Hilfe, {0}: {1} Tage seit deinem letzten Training",
+  "fr": "Plus d’aide, {0} : {1} jours depuis ta dernière séance",
+  "it": "Più aiuto, {0}: sono passati {1} giorni dall’ultima sessione"
+ },
+ "More help, {0}: you missed reps at this weight three sessions in a row": {
+  "nl": "Meer hulp, {0}: drie trainingen op rij herhalingen gemist met dit gewicht",
+  "es": "Más ayuda, {0}: te faltaron repeticiones con este peso tres sesiones seguidas",
+  "de": "Mehr Hilfe, {0}: dreimal in Folge Wiederholungen verpasst mit diesem Gewicht",
+  "fr": "Plus d’aide, {0} : des répétitions manquées à ce poids trois séances de suite",
+  "it": "Più aiuto, {0}: ripetizioni mancate con questo peso per tre sessioni di fila"
+ },
+ "rest {0} → {1}": {
+  "nl": "rust {0} → {1}",
+  "es": "descanso {0} → {1}",
+  "de": "Pause {0} → {1}",
+  "fr": "repos {0} → {1}",
+  "it": "recupero {0} → {1}"
+ },
+ "new note": {
+  "nl": "nieuwe notitie",
+  "es": "nota nueva",
+  "de": "neue Notiz",
+  "fr": "nouvelle note",
+  "it": "nuova nota"
+ },
+ "note removed": {
+  "nl": "notitie weg",
+  "es": "nota quitada",
+  "de": "Notiz entfernt",
+  "fr": "note retirée",
+  "it": "nota tolta"
+ },
+ "now a warm-up": {
+  "nl": "nu opwarmen",
+  "es": "ahora es calentamiento",
+  "de": "jetzt Aufwärmen",
+  "fr": "maintenant échauffement",
+  "it": "ora è riscaldamento"
+ },
+ "not a warm-up any more": {
+  "nl": "geen opwarmen meer",
+  "es": "ya no es calentamiento",
+  "de": "kein Aufwärmen mehr",
+  "fr": "n’est plus un échauffement",
+  "it": "non è più riscaldamento"
+ },
+ "not a superset any more": {
+  "nl": "geen superset meer",
+  "es": "ya no es superserie",
+  "de": "kein Supersatz mehr",
+  "fr": "n’est plus un superset",
+  "it": "non è più superserie"
+ },
+ "another order": {
+  "nl": "andere volgorde",
+  "es": "otro orden",
+  "de": "andere Reihenfolge",
+  "fr": "autre ordre",
+  "it": "altro ordine"
+ },
+ "{0} is already in {1}.": {
+  "nl": "{0} staat al in {1}.",
+  "es": "{0} ya está en {1}.",
+  "de": "{0} ist schon in {1}.",
+  "fr": "{0} est déjà dans {1}.",
+  "it": "{0} è già in {1}."
+ },
+ "+{0}: your set reached {1} last time": {
+  "nl": "+{0}: je set haalde vorige keer {1}",
+  "es": "+{0}: tu serie llegó a {1} la última vez",
+  "de": "+{0}: dein Satz hat letztes Mal {1} erreicht",
+  "fr": "+{0} : ta série a atteint {1} la dernière fois",
+  "it": "+{0}: la tua serie ha raggiunto {1} l’ultima volta"
+ },
+ "-{0}: your set reached {1} last time": {
+  "nl": "-{0}: je set haalde vorige keer {1}",
+  "es": "-{0}: tu serie llegó a {1} la última vez",
+  "de": "-{0}: dein Satz hat letztes Mal {1} erreicht",
+  "fr": "-{0} : ta série a atteint {1} la dernière fois",
+  "it": "-{0}: la tua serie ha raggiunto {1} l’ultima volta"
+ },
+ "Many mistakes fixed": {
+  "nl": "Veel fouten opgelost",
+  "es": "Muchos errores corregidos",
+  "de": "Viele Fehler behoben",
+  "fr": "Beaucoup d’erreurs corrigées",
+  "it": "Molti errori corretti"
+ },
+ "What you log without signal stays safe and is sent later, also when you close the app.": {
+  "nl": "Wat je zonder bereik logt blijft bewaard en wordt later verstuurd, ook als je de app sluit.",
+  "es": "Lo que registras sin cobertura queda guardado y se envía más tarde, también si cierras la app.",
+  "de": "Was du ohne Empfang einträgst, bleibt gespeichert und wird später gesendet, auch wenn du die App schließt.",
+  "fr": "Ce que tu notes sans réseau reste enregistré et part plus tard, même si tu fermes l’app.",
+  "it": "Quello che registri senza rete resta salvato e viene inviato più tardi, anche se chiudi l’app."
+ },
+ "After midnight the app goes to the new day by itself.": {
+  "nl": "Na middernacht gaat de app vanzelf naar de nieuwe dag.",
+  "es": "Después de medianoche la app pasa sola al nuevo día.",
+  "de": "Nach Mitternacht wechselt die App von selbst auf den neuen Tag.",
+  "fr": "Après minuit, l’app passe toute seule au nouveau jour.",
+  "it": "Dopo mezzanotte l’app passa da sola al nuovo giorno."
+ },
+ "Workouts are spread over the week. With fewer workouts than training days there is rest between them.": {
+  "nl": "Trainingen zijn verdeeld over de week. Met minder trainingen dan trainingsdagen zit er rust tussen.",
+  "es": "Los entrenamientos se reparten por la semana. Con menos entrenamientos que días de entrenamiento hay descanso entre ellos.",
+  "de": "Trainings sind über die Woche verteilt. Bei weniger Trainings als Trainingstagen liegen Pausen dazwischen.",
+  "fr": "Les séances sont réparties sur la semaine. Avec moins de séances que de jours d’entraînement, il y a du repos entre elles.",
+  "it": "Gli allenamenti sono distribuiti sulla settimana. Con meno allenamenti che giorni di allenamento c’è riposo tra uno e l’altro."
+ },
+ "A suggested weight is always one you can load. A heavy and a light day each keep their own weight.": {
+  "nl": "Een voorgesteld gewicht kun je altijd laden. Een zware en een lichte dag houden elk hun eigen gewicht.",
+  "es": "Un peso sugerido siempre se puede cargar. Un día pesado y uno ligero conservan cada uno su propio peso.",
+  "de": "Ein vorgeschlagenes Gewicht lässt sich immer laden. Ein schwerer und ein leichter Tag behalten jeweils ihr eigenes Gewicht.",
+  "fr": "Un poids suggéré peut toujours être chargé. Un jour lourd et un jour léger gardent chacun leur propre poids.",
+  "it": "Un peso suggerito si può sempre caricare. Un giorno pesante e uno leggero mantengono ciascuno il proprio peso."
+ },
+ "Import asks if a file is in kg or lb, and keeps the distance of your runs.": {
+  "nl": "Importeren vraagt of een bestand in kg of lb is, en bewaart de afstand van je runs.",
+  "es": "Al importar se pregunta si el archivo está en kg o lb, y se conserva la distancia de tus carreras.",
+  "de": "Beim Import wird gefragt, ob eine Datei in kg oder lb ist, und die Strecke deiner Läufe bleibt erhalten.",
+  "fr": "L’import demande si un fichier est en kg ou en lb, et garde la distance de tes courses.",
+  "it": "L’importazione chiede se un file è in kg o lb e mantiene la distanza delle tue corse."
+ },
+ "Numbers you correct on a food stay corrected.": {
+  "nl": "Cijfers die je bij een voedingsmiddel verbetert, blijven verbeterd.",
+  "es": "Los números que corriges en un alimento se quedan corregidos.",
+  "de": "Zahlen, die du bei einem Lebensmittel korrigierst, bleiben korrigiert.",
+  "fr": "Les chiffres que tu corriges sur un aliment restent corrigés.",
+  "it": "I numeri che correggi su un alimento restano corretti."
+ },
+ "Strava gets each workout once, on the right day.": {
+  "nl": "Strava krijgt elke training één keer, op de juiste dag.",
+  "es": "Strava recibe cada entrenamiento una sola vez, en el día correcto.",
+  "de": "Strava bekommt jedes Training einmal, am richtigen Tag.",
+  "fr": "Strava reçoit chaque séance une seule fois, au bon jour.",
+  "it": "Strava riceve ogni allenamento una sola volta, nel giorno giusto."
+ },
+ "Changing your plan with an AI does what the preview says.": {
+  "nl": "Je plan aanpassen met een AI doet wat het voorbeeld laat zien.",
+  "es": "Cambiar tu plan con una IA hace lo que dice la vista previa.",
+  "de": "Deinen Plan mit einer KI ändern macht, was die Vorschau zeigt.",
+  "fr": "Modifier ton programme avec une IA fait ce que montre l’aperçu.",
+  "it": "Modificare il tuo piano con un’IA fa quello che mostra l’anteprima."
+ },
+ "Back takes you to where you came from.": {
+  "nl": "Terug brengt je naar waar je vandaan kwam.",
+  "es": "Atrás te lleva a donde estabas.",
+  "de": "Zurück bringt dich dorthin, wo du herkamst.",
+  "fr": "Retour te ramène là d’où tu viens.",
+  "it": "Indietro ti riporta da dove venivi."
  }
 }

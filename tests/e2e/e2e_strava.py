@@ -108,7 +108,7 @@ with browse() as pw:
     be = Backend(); seed(be, finished=None, settings={'strava_auto': True}); be.strava_connected = True
     def s4(page):
         on_train(page)
-        page.evaluate("window.YC_STRAVA.status()"); page.wait_for_timeout(500)
+        check('nothing asked Strava anything before the workout', not be.strava_calls and page.evaluate('window.YC_STRAVA.cached()') is None, be.strava_calls)
         page.click('#btn-start'); page.wait_for_selector('#f-legext_1-load', state='visible')
         for i in (1, 2, 3):
             log_set(page, 'legext_%d' % i, 25, 10); page.wait_for_timeout(250)
@@ -126,6 +126,50 @@ with browse() as pw:
         check('the sets are in the description, equal sets together', 'Leg extension: 3 × 10 @ 25 kg' in p['description'] and 'Logged with Yes Coach!' in p['description'], p['description'])
         check('the day remembers it was posted', until(lambda: (doc(be, 'yc/sessions/' + TODAY) or {}).get('strava', {}).get('id') == 5001), doc(be, 'yc/sessions/' + TODAY))
     session_ok(pw, be, s4, 'automatic', width=390, config=strava(), init=LATE)
+
+    # connected, but the switch is off; or the switch is still on from before it was disconnected: nothing is posted by itself
+    for label, auto, linked in (('the switch is off', False, True), ('no longer connected', True, False)):
+        be = Backend(); seed(be, finished=None, settings={'strava_auto': auto}); be.strava_connected = linked
+        def s4b(page, be=be, label=label, linked=linked):
+            start_workout(page, 'legext'); log_set(page, 'legext_1', 25, 10); page.wait_for_timeout(300)
+            page.locator('button.skew:visible', has_text=re.compile(r'^\s*Finish', re.I)).first.click(); page.click('#finish-go')
+            until(lambda: be.strava_calls); page.wait_for_timeout(500)
+            check(label + ': finishing posts nothing and says nothing of Strava', not be.strava_posts and all(c['action'] == 'status' for c in be.strava_calls) and 'Strava' not in (page.text_content('#toast') or '') and page.locator('.fin button.st-day').count() == (1 if linked else 0), (be.strava_calls, page.text_content('#toast')))
+        session_ok(pw, be, s4b, label, width=390, config=strava())
+
+    # ---- 4c. it reaches Strava but the answer never reaches the phone: tapping again sends the same name of the workout, by which the function knows it
+    be = Backend(); seed(be, finished=True); be.strava_connected = True
+    answer, sent = be.handle, []
+    def lossy(route):
+        call = json.loads(route.request.post_data or '{}') if '/functions/v1/strava' in route.request.url and route.request.method == 'POST' else {}
+        if call.get('action') != 'post': return answer(route)
+        sent.append(call)
+        if len(sent) == 1: return route.abort()
+        return answer(route)
+    be.handle = lossy
+    def s4c(page):
+        on_train(page, '#today-card .t-head'); until(lambda: page.locator(DAY + ' .st-day').count() == 1); page.click(DAY + ' .st-day')
+        check('an answer that got lost: it says it could not post', until(lambda: 'Could not post to Strava' in page.text_content('#toast')), page.text_content('#toast'))
+        page.click(DAY + ' button.st-day')
+        check('tapping again makes it a link', until(lambda: page.locator(DAY + ' a.st-day').count() == 1))
+        check('both times with the same name for the workout', len(sent) == 2 and sent[0].get('sid') == sent[1].get('sid') and (sent[0].get('sid') or '').startswith(TODAY + ' '), [c.get('sid') for c in sent])
+    session_ok(pw, be, s4c, 'lost answer', width=390, config=strava())
+
+    # ---- 4d. logged on another day than it was done (typed in later, or added by a connected AI): on Strava it stands on its own day
+    wed = datetime.datetime(2026, 12, 16, 10, 0)
+    be = Backend(); seed(be, finished=None); be.strava_connected = True
+    def ms(d): return int(d.timestamp() * 1000)
+    late, night = ms(wed - datetime.timedelta(minutes=30)), ms(datetime.datetime(2026, 12, 14, 23, 40))
+    for date, at, step in (('2026-12-15', late, 60000), ('2026-12-14', night, 900000)):
+        seed_session(be, date, {'legext_%d' % i: work_set('legext', i, 10, 25, at=at + i * step, ticked_at=at + i * step, unit='kg:total', order=i) for i in (1, 2, 3)}, template='legs', split='Legs', label='Legs', started_at=at, finished_at=at + 4 * step)
+    def s4d(page):
+        on_train(page, '#today-card'); on_week(page)
+        for date in ('2026-12-15', '2026-12-14'):
+            day = day_open(page, date); until(lambda: day.locator('button.st-day').count() == 1); n = len(be.strava_posts); day.locator('button.st-day').click(); until(lambda: len(be.strava_posts) > n)
+        p = be.strava_posts
+        check("Tuesday's workout typed in on Wednesday is posted on Tuesday, with a guess for how long it took", p[0]['start'] == '2026-12-15T12:00:00' and p[0]['seconds'] == 600, p[0])
+        check('one that started on the day itself keeps its own time, also when it ran past midnight', p[1]['start'] == '2026-12-14T23:40:00' and p[1]['seconds'] == 2700, p[1])
+    session_ok(pw, be, s4d, 'another day', width=390, config=strava(), clock=wed)
 
     # ---- 5. the switch is off: nothing is posted by itself; the button does it once
     be = Backend(); seed(be, finished=True); be.strava_connected = True
@@ -165,6 +209,31 @@ with browse() as pw:
         on_train(page, '#today-card .t-head'); page.wait_for_timeout(800)
         check('set up but not connected: no Post to Strava button', page.locator('.st-day').count() == 0)
     session_ok(pw, be, s8, 'not connected', width=390, config=strava())
+
+    # ---- 7b. the function gives an error for a moment: that is not "Not connected", and Disconnect does not say it worked
+    be = Backend(); seed(be, finished=None); be.strava_connected = True; up, down, refused = be.handle, [502], []
+    def hiccup(route):
+        if down == ['lost'] and '"disconnect"' in (route.request.post_data or ''): be.strava_connected = False; return route.abort()
+        if down == ['lost']: return up(route)
+        if down and '/functions/v1/strava' in route.request.url and route.request.method == 'POST': refused.append(route.request.post_data or ''); return route.fulfill(status=down[0], headers={'access-control-allow-origin': '*', 'content-type': 'application/json'}, body='{"error":"Not now. Try again."}')
+        return up(route)
+    be.handle = hiccup
+    def state(page): return page.text_content('#strava-state')
+    def s8b(page):
+        open_row(page)
+        check('no answer about the connection: it says so and offers neither button', until(lambda: 'Could not check your Strava connection' in state(page)) and page.locator('#strava-connect').is_hidden() and page.locator('#strava-off').is_hidden(), state(page))
+        down.clear()
+        page.click('#tab-train'); open_row(page)
+        check('asked again when the page is opened again', until(lambda: 'Connected to Strava' in state(page)) and page.is_visible('#strava-off'), state(page))
+        for code in (502, 401, 500):
+            down[:] = [code]; refused.clear(); page.click('#strava-off'); until(lambda: any('disconnect' in x for x in refused) and page.is_enabled('#strava-off'))
+            check('%d on Disconnect: not disconnected, and the button stays' % code, until(lambda: 'Not disconnected. Try again.' in state(page)) and page.is_visible('#strava-off') and page.locator('#strava-connect').is_hidden() and be.strava_connected, state(page))
+        down.clear(); page.click('#strava-off')
+        check('and then it works', until(lambda: 'Not connected.' in state(page)) and page.is_visible('#strava-connect') and not be.strava_connected, state(page))
+        page.evaluate("window.YC_STRAVA.finish('abc', 'mine')"); until(lambda: page.evaluate('window.YC_STRAVA.cached()')); page.click('#tab-train'); open_row(page); until(lambda: page.is_visible('#strava-off'))
+        down[:] = ['lost']; page.click('#strava-off')
+        check('disconnected, but the answer got lost: it asks, and says how it is', until(lambda: 'Not connected.' in state(page)) and page.is_visible('#strava-connect'), state(page))
+    session_ok(pw, be, s8b, 'hiccup', width=390, config=strava())
 
     # ---- 8. German
     be = Backend(); seed(be, finished=None); be.strava_connected = True

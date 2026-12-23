@@ -11,6 +11,7 @@ class Asks:
     def __init__(self, dest=OWN, bad=False, already=False, invalid=False):
         self.dest, self.bad, self.already, self.invalid = dest, bad, already, invalid
     def __call__(self, path, body):
+        if path == '/auth/v1/token' and self.bad == 'unconfirmed': return 400, {'code': 400, 'error_code': 'email_not_confirmed', 'msg': 'Email not confirmed'}
         if path == '/auth/v1/token' and self.bad: return 400, {'error': 'invalid_grant', 'error_description': 'Invalid login credentials'}
         if path.endswith('/consent') and self.back: return 200, {'redirect_url': self.back}
         if path.endswith('/consent'): return 200, {'redirect_url': 'https://claude.ai/cb?' + ('code=1' if body['action'] == 'approve' else 'error=access_denied')}
@@ -63,6 +64,8 @@ with browse() as pw:
     def bad(pg, log):
         sign_in(pg, 'bad'); pg.wait_for_selector('#login-err:not(:empty)')
         check('bad password', pg.is_hidden('#ask') and 'not right' in pg.inner_text('#login-err') and not pg.is_disabled('#login-go'), pg.inner_text('#login-err'))
+        asks.bad = 'unconfirmed'; pg.click('#login-go')
+        check('an address that is not confirmed yet', until(lambda: 'confirmation email' in pg.inner_text('#login-err')), pg.inner_text('#login-err'))
         asks.bad, asks.invalid = False, True
         sign_in(pg); pg.wait_for_selector('#msg:has-text("not valid")')
         check('invalid request', pg.is_hidden('#ask'))

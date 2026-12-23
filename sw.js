@@ -1,8 +1,10 @@
 // Yes Coach! service worker. Two jobs: shows the "Rest is over" notification when a push arrives, and lets the app open with no signal.
 // Offline start is network first: every request of the app's own files goes to the network, and only when that fails (no signal, or the
 // page itself takes longer than WAIT) is the copy from the last visit used. Online, nothing is ever served from here, so nobody is stuck on an old release.
-// The files carry ?v=<release>, so the stored index.html names exactly the files of its own release; when a new index.html is stored,
-// the files of releases older than the previous one are dropped. Cross-origin requests (Supabase, the human check), other methods and
+// One exception: when the stored page is shown because the new one is slow, its files come from here too. The site ignores ?v=, so the network would
+// give that old page the files of the new release.
+// The files carry ?v=<release>, so the stored index.html names exactly the files of its own release. A new index.html is stored only after all its
+// files are, so what is stored always opens with no signal; then the files of releases older than the previous one are dropped. Cross-origin requests (Supabase, the human check), other methods and
 // privacy.html, connect.html and consent.html are never touched.
 const STORE = 'yc-push-text';
 const read = async () => {
@@ -21,16 +23,24 @@ const prune = async (c, cur) => {
   const keep = new Set([cur, all[all.length - 1]]);
   await Promise.all(keys.filter((k) => { const v = release(k.url); return v && !keep.has(v); }).map((k) => c.delete(k)));
 };
+// the files of its release that a page names, on this site
+const filesOf = (html) => [...new Set([...html.matchAll(/(?:src|href)="([^"#]+\?v=\d{8,})"/g)].map((m) => here(m[1]).href))].filter((u) => new URL(u).origin === self.location.origin && FILE.test(new URL(u).pathname));
 const savePage = async (c, res) => {
-  const copy = res.clone();
+  const html = await res.clone().text();
+  const all = await Promise.all(filesOf(html).map(async (u) => {
+    if (await c.match(new Request(u), { ignoreVary: true })) return true;
+    try { const r = await fetch(u); if (r.ok) await c.put(new Request(u), r); return r.ok; } catch (e) { return false; }
+  }));
+  if (all.includes(false)) return; // the signal went away halfway: the page before this one stays, with its files
   await c.put(homeKey(), res);
-  const m = /\?v=(\d{8,})/.exec(await copy.text());
+  const m = /\?v=(\d{8,})/.exec(html);
   if (m) await prune(c, m[1]);
 };
 const saveFile = async (c, req, res, skipKnown) => {
   if (skipKnown && (await c.match(req, { ignoreVary: true }))) { if (res.body) res.body.cancel().catch(() => {}); return; } // a versioned address always holds the same file
   await c.put(req, res);
 };
+let old = null; // the release of the stored page, while that one is on screen instead of the network's
 // the page: network, but not longer than WAIT when a stored copy exists
 const page = (e) => {
   let saved = Promise.resolve();
@@ -38,8 +48,11 @@ const page = (e) => {
   e.waitUntil(net.then(() => saved));
   return (async () => {
     const first = await Promise.race([net, new Promise((r) => setTimeout(() => r(undefined), WAIT))]);
+    old = null;
     if (first && first.status < 500) return first;
     const hit = await (await caches.open(APP)).match(homeKey(), { ignoreVary: true });
+    const v = hit && /\?v=(\d{8,})/.exec(await hit.clone().text());
+    if (v) old = v[1];
     if (first === undefined) return hit || (await net) || Response.error(); // slow: the stored page now, the new one is being stored
     return hit || first || Response.error(); // no network (null) or a server error
   })();
@@ -47,6 +60,7 @@ const page = (e) => {
 const file = (e) => {
   const req = e.request;
   const versioned = new URL(req.url).searchParams.has('v');
+  if (old && release(req.url) === old) return caches.open(APP).then((c) => c.match(req, { ignoreVary: true })).then((r) => r || fetch(req).catch(() => Response.error()));
   let saved = Promise.resolve();
   const net = fetch(req).then((r) => { if (r.ok && r.type === 'basic') { const copy = r.clone(); saved = caches.open(APP).then((c) => saveFile(c, req, copy, versioned)).catch(() => {}); } return r; }, () => null);
   e.waitUntil(net.then(() => saved));
@@ -64,11 +78,7 @@ self.addEventListener('fetch', (e) => {
 const warm = async () => {
   const c = await caches.open(APP);
   const res = await fetch(homeKey(), { cache: 'no-cache' });
-  if (!res.ok || res.redirected) return;
-  const html = await res.clone().text();
-  await savePage(c, res);
-  const urls = [...new Set([...html.matchAll(/(?:src|href)="([^"#]+\?v=\d{8,})"/g)].map((m) => here(m[1]).href))].filter((u) => new URL(u).origin === self.location.origin && FILE.test(new URL(u).pathname));
-  await Promise.all(urls.map((u) => fetch(u).then((r) => (r.ok ? c.put(new Request(u), r) : null)).catch(() => {})));
+  if (res.ok && !res.redirected) await savePage(c, res);
 };
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim().then(() => warm()).catch(() => {})));

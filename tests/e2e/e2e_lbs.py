@@ -187,6 +187,24 @@ with browse() as pw:
         check('a pin record speaks of pin, not lb or kg', 'pin' in pr.lower() and ' lb' not in pr and ' kg' not in pr, pr)
     session_ok(pw, be, s6, 'kg history in lb', width=390)
 
+    # ---- a step set in kg reads as a step that exists in lb, and assistance that goes up says so with the weight in the field
+    def own(unit, load, back, plan='8', **more):
+        be = Backend(); seed_root(be, settings={'weight_unit': 'lb'})
+        seed_exercise(be, 'row', 'Barbell row' if unit == 'kg' else 'Assisted pull-up', 'Back', unit, **more)
+        seed_template(be, 'pull', 'Pull day', [item('row', 1, 3, plan, target_at=days_ago(60))], kind='Pull', focus='Back', weekday=WEEKDAY)
+        seed_session(be, days_ago(back), {'row_%d' % n: work_set('row', n, 8, load, unit='kg:total' if unit == 'kg' else unit) for n in (1, 2, 3)}, 'pull')
+        return be
+    def s7(page):
+        page.goto(BASE); open_day(page)
+        check('an own step of 2.5 kg is 5 lb: 135 + 5 = 140', page.input_value('#f-row_1-load') == '140' and '+5 lb:' in sug_text(page), (page.input_value('#f-row_1-load'), sug_text(page)))
+        check('and the menu and its box say 5 lb', step_text('5 lb') in page.text_content('.ex:not(.off) .ex-sug-step') and page.input_value('#step-row') == '5', (page.text_content('.ex:not(.off) .ex-sug-step'), page.input_value('#step-row')))
+    session_ok(pw, own('kg', K135, 5, inc=2.5), s7, 'own step from kg', width=390)
+    for lang, say in (('en', 'More help, 40 lb assist: 40 days since your last session'), ('de', 'Mehr Hilfe, 40 lb Unterstützung: 40 Tage seit deinem letzten Training')):
+        def s8(page):
+            page.goto(BASE); open_day(page)
+            check('%s: more help after a long break, 40 lb in the field and in the sentence' % lang, page.input_value('#f-row_1-load') == '40' and say in sug_text(page), (page.input_value('#f-row_1-load'), sug_text(page)))
+        session_ok(pw, own('assist', 15, 40), s8, 'assistance ' + lang, width=390, lang=lang)
+
     # ---- lb chosen on another device, in German: the words stay lb
     be = Backend(); seed(be, unit='lb')
     def s5(page):

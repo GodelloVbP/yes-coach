@@ -62,4 +62,63 @@ with browse() as pw:
         wait_js(pg, 'document.body.classList.contains("signed-out") === false')
         check('reset link: the new password is saved', any(m == 'PUT' and p == '/auth/v1/user' for m, p, _ in log['supa']))
     visitor(pw, reset, 'reset link', at=TOK % (jwt(ALICE), 'recovery'))
+
+    # 4 the link opens in a browser that never had the app (a mail app's own): the language question comes first and loads the page again
+    title = lambda pg: pg.inner_text('#au-h').lower()
+    puts = lambda log: [b for m, p, b in log['supa'] if m == 'PUT' and p == '/auth/v1/user']
+    def reset_first(pg, log):
+        pg.wait_for_selector('.yl-b[lang=en]'); pg.click('.yl-b[lang=en]'); pg.wait_for_selector('.yl', state='detached')
+        check('reset link on a first visit: after the language question it still asks for the new password', until(lambda: pg.is_visible('#au-pass2') and 'new password' in title(pg)), title(pg))
+        pg.reload()
+        check('and after loading the page again', until(lambda: pg.is_visible('#au-pass2')))
+        pg.fill('#au-pass', 'brandnewpass1'); pg.fill('#au-pass2', 'brandnewpass1'); pg.click('#au-go')
+        check('the new password is saved and the app opens', until(lambda: puts(log) and pg.is_visible('#v-train') and pg.is_hidden('#auth')), puts(log))
+        pg.reload(); pg.wait_for_selector('#v-train', state='visible')
+        check('and it is not asked again', pg.is_hidden('#auth'))
+    visitor(pw, reset_first, 'reset link, first visit', lang=None, at=TOK % (jwt(ALICE), 'recovery'))
+    def not_now(pg, log):
+        until(lambda: pg.is_visible('#au-pass2')); check('the reset can be put off', pg.inner_text('#au-alt') == 'Not now', pg.inner_text('#au-alt'))
+        pg.click('#au-alt')
+        check('Not now opens the app with the old password', until(lambda: pg.is_visible('#v-train') and pg.is_hidden('#auth')) and not puts(log))
+        pg.reload(); pg.wait_for_selector('#v-train', state='visible'); check('and it does not come back', pg.is_hidden('#auth'))
+    visitor(pw, not_now, 'reset put off', at=TOK % (jwt(ALICE), 'recovery'))
+    def dead_first(pg, log):
+        pg.wait_for_selector('.yl-b[lang=en]'); pg.click('.yl-b[lang=en]'); pg.wait_for_selector('.yl', state='detached')
+        check('a dead link on a first visit: it still says so after the language question', until(lambda: pg.is_visible('#au-msg') and 'no longer works' in pg.inner_text('#au-msg')), pg.inner_text('#au-msg'))
+        pg.reload(); pg.wait_for_selector('#hm-login', state='visible'); check('once', pg.is_hidden('#auth'))
+    visitor(pw, dead_first, 'dead link, first visit', lang=None, at='#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid')
+
+    # 5 the link opens in a second tab while the first one waits
+    def two_tabs(pg, log):
+        pg.click('#hm-login'); pg.click('#au-forgot'); pg.fill('#au-email', 'alice@example.com'); pg.click('#au-go'); until(lambda: 'check your email' in title(pg))
+        t2 = pg.context.new_page(); t2.goto(BASE + TOK % (jwt(ALICE), 'recovery')); PAGE['p'] = t2
+        until(lambda: t2.is_visible('#au-pass2')); t2.wait_for_timeout(500)
+        check('the waiting tab goes on waiting', 'check your email' in title(pg), title(pg))
+        t2.fill('#au-pass', 'brandnewpass1'); t2.fill('#au-pass2', 'brandnewpass1'); t2.click('#au-go')
+        check('once the password is saved, both tabs are in the app', until(lambda: t2.is_visible('#v-train') and pg.is_visible('#v-train') and pg.is_hidden('#auth')), (title(pg), pg.is_visible('#auth')))
+        PAGE['p'] = pg
+    visitor(pw, two_tabs, 'reset link in a second tab')
+    # somebody may have tried this address before, with a password of their own: the one typed on the page that waits is the one that counts
+    def typed_here(pg, log):
+        pg.click('#hm-signup'); pg.fill('#au-email', 'alice@example.com'); pg.fill('#au-pass', 'mine12345'); pg.fill('#au-pass2', 'mine12345'); pg.click('#au-go'); until(lambda: 'check your email' in title(pg))
+        t2 = pg.context.new_page(); t2.goto(BASE + TOK % (jwt(ALICE), 'signup')); PAGE['p'] = t2
+        check('the page that waited opens the app', until(lambda: pg.is_visible('#v-train') and pg.is_hidden('#auth')))
+        check('and sets the password that was typed on it', until(lambda: puts(log)) and json.loads(puts(log)[0]).get('password') == 'mine12345' and len(puts(log)) == 1, puts(log))
+        PAGE['p'] = pg
+    visitor(pw, typed_here, 'sign-up link in a second tab')
+
+    # 6 what the server refuses is said as it is
+    said = {'/auth/v1/user': (422, {'code': 422, 'error_code': 'same_password', 'msg': 'New password should be different from the old password.'}),
+            '/auth/v1/signup': (429, {'code': 429, 'error_code': 'over_email_send_rate_limit', 'msg': 'For security purposes, you can only request this after 41 seconds.'}),
+            '/auth/v1/recover': (429, {'code': 429, 'error_code': 'over_email_send_rate_limit', 'msg': 'For security purposes, you can only request this after 41 seconds.'})}
+    def same_pass(pg, log):
+        until(lambda: pg.is_visible('#au-pass2')); pg.fill('#au-pass', 'oldpassword1'); pg.fill('#au-pass2', 'oldpassword1'); pg.click('#au-go')
+        check('the password you have already', until(lambda: 'That is your password now' in pg.inner_text('#au-msg')), pg.inner_text('#au-msg'))
+    visitor(pw, same_pass, 'same password', at=TOK % (jwt(ALICE), 'recovery'), auth=lambda path, body: said.get(path) if body else None)
+    def too_soon(pg, log):
+        pg.click('#hm-signup'); pg.fill('#au-email', 'new@example.com'); pg.fill('#au-pass', 'mine12345'); pg.fill('#au-pass2', 'mine12345'); pg.click('#au-go')
+        check('signing up again within a minute: the email of the first try is on its way', until(lambda: 'check your email' in title(pg) and 'new@example.com' in pg.inner_text('#au-sent')), title(pg))
+        pg.reload(); pg.click('#hm-login'); pg.click('#au-forgot'); pg.fill('#au-email', 'new@example.com'); pg.click('#au-go')
+        check('and so for a second reset link', until(lambda: 'check your email' in title(pg)), title(pg))
+    visitor(pw, too_soon, 'a second email within a minute', auth=lambda path, body: said.get(path) if body else None)
 done()

@@ -16,6 +16,11 @@ t('parseReps', () => {
   assert.deepEqual(P.parseReps('Max'), { mode: 'max' });
   assert.equal(P.parseReps(''), null);
   assert.equal(P.parseReps('until it burns'), null);
+  // typed the way the app shows it in the other languages, and with a long dash
+  for (const w of ['8 tot 12', '8 bis 12', '8 a 12', '8 à 12', '8 – 12', '8—12', '8 TOT 12', '8 bis 12 pro Arm']) assert.deepEqual(P.parseReps(w), { mode: 'range', lo: 8, hi: 12 }, w);
+  assert.deepEqual(P.parseReps('Máx'), { mode: 'max' });
+  assert.deepEqual(P.parseReps('8 al lado'), { mode: 'fixed', n: 8 });
+  assert.equal(S({ reps: '8 bis 12', history: [H('2026-11-02', [60, 60, 60], 8)] }).load, 60); // 8 is the bottom of the range, not the goal
 });
 t('default increments', () => {
   assert.equal(P.defaultInc({ unit: 'kg', equipment: 'Barbell', group: 'Legs', name: 'Squat' }), 2.5); // the smallest jump, also for the big lifts
@@ -42,6 +47,24 @@ t('plan target newer than the last session wins; an older one does not', () => {
   const r = S({ history: h, target: '65', targetAt: '2026-10-30' });
   assert.equal(r.load, 62.5);
 });
+t('one set: the sentence speaks of your set', () => {
+  assert.equal(S({ sets: 1, history: [H('2026-11-02', [60], 8)] }).reason, '+2.5 kg: your set reached 8 last time');
+  assert.equal(S({ sets: 1, unit: 'assist', inc: 5, history: [H('2026-11-02', [30], 8)] }).reason, '-5 kg: your set reached 8 last time');
+});
+t('the new weight missed, then the sets done lighter: no step up', () => {
+  const day = (d) => H(d, [62.5, 60, 60], [6, 8, 8]);
+  for (const history of [[day('2026-11-02')], [day('2026-11-02'), day('2026-10-30'), day('2026-10-27'), day('2026-10-24')]]) {
+    const r = S({ history }); assert.equal(r.load, 60); assert.equal(r.kind, 'same'); assert.equal(r.reason, 'Same weight again: not every set reached 8');
+  }
+  assert.equal(S({ history: [H('2026-11-02', [70, 60, 60, 60], [3, 8, 8, 8])] }).load, 62.5); // a top set first, and then every planned set
+  assert.equal(S({ history: [H('2026-11-02', [60, 60, 70], [8, 8, 3])] }).load, 62.5); // and one at the end
+});
+t('what is also done with dumbbells or an EZ-bar can go below the bar', () => {
+  const at = (equipment, more) => S(Object.assign({ today: '2026-12-20', grid: P.gridOf(Object.assign({ unit: 'kg', equipment, bar: 20 }, more)), history: [H('2026-11-02', [20, 20, 20], 8)] })).load;
+  assert.equal(at('Barbell'), 20);
+  for (const e of ['Dumbbells or barbell', 'EZ-bar', 'Barbell or cable', 'Barbell or machine']) assert.ok(at(e) < 20, e + ' ' + at(e));
+  assert.equal(at('EZ-bar', { ownBar: true }), 20); // the bar the person chose for it
+});
 t('fixed reps, every set reached: add the step', () => {
   const r = S({ history: [H('2026-11-02', [60, 60, 60], 8)] });
   assert.equal(r.load, 62.5); assert.equal(r.reps, 8); assert.equal(r.kind, 'up'); assert.equal(r.delta, 2.5);
@@ -65,9 +88,9 @@ t('short at the same weight twice: stuck', () => {
 t('short at the same weight three times: ten percent down, to a loadable weight', () => {
   const sh = (d) => H(d, [60, 60, 60], [8, 6, 6]);
   const r = S({ history: [sh('2026-11-02'), sh('2026-10-29'), sh('2026-10-26')] });
-  assert.equal(r.load, 53.75); assert.equal(r.kind, 'down');
+  assert.equal(r.load, 55); assert.equal(r.kind, 'down'); // 54: whole steps of 2.5 from 60
   const r2 = S({ inc: 5, history: [sh('2026-11-02'), sh('2026-10-29'), sh('2026-10-26')] });
-  assert.equal(r2.load, 53.75);
+  assert.equal(r2.load, 55);
   const r3 = S({ inc: 1, history: [sh('2026-11-02'), sh('2026-10-29'), sh('2026-10-26')] });
   assert.equal(r3.load, 54);
 });
@@ -101,7 +124,27 @@ t('14 days is still normal', () => {
 });
 t('over 28 days off: ten percent down', () => {
   const r = S({ history: [H('2026-09-20', [60, 60, 60], 8)] });
-  assert.equal(r.load, 53.75); assert.equal(r.kind, 'down'); assert.match(r.reason, /46 days/);
+  assert.equal(r.load, 55); assert.equal(r.kind, 'down'); assert.equal(r.reason, 'Down to 55 kg: 46 days since your last session');
+});
+t('time off counts from the last time in any workout', () => {
+  assert.equal(S({ seen: '2026-11-03', history: [H('2026-09-20', [60, 60, 60], 8)] }).load, 62.5);
+  assert.match(S({ seen: '2026-10-15', history: [H('2026-09-20', [60, 60, 60], 8)] }).reason, /^Back after 21 days/);
+  assert.match(S({ seen: '2026-08-01', history: [H('2026-09-20', [60, 60, 60], 8)] }).reason, /46 days/); // an older day says nothing
+});
+t('a heavier set on top of the working sets is no miss', () => {
+  const day = (d) => H(d, [80, 80, 80, 90], [8, 8, 8, 3]);
+  const up = S({ history: [day('2026-11-02'), day('2026-10-29'), day('2026-10-26')] });
+  assert.equal(up.load, 82.5); assert.equal(up.reason, '+2.5 kg: all 3 sets reached 8 last time');
+  assert.equal(S({ history: [H('2026-11-02', [80, 80, 80, 90], [8, 8, 8, 8])] }).reason, '+2.5 kg: all 4 sets reached 8 last time');
+  // a miss at the working weight stays a miss, and heavier sets still fill the number of sets
+  assert.match(S({ history: [H('2026-11-02', [80, 80, 80, 90], [8, 8, 6, 8])] }).reason, /not every set reached 8/);
+  assert.equal(S({ history: [H('2026-11-02', [80, 80, 90], [8, 8, 3])] }).load, 82.5);
+  // the reps to do next are counted from the working sets, and so is how hard it was
+  assert.deepEqual(S({ reps: '8 to 12', history: [H('2026-11-02', [80, 80, 80, 90], [10, 9, 9, 3])] }).repsBySet, [11, 10, 10]);
+  const hard = H('2026-11-02', [80, 80, 80, 90], [8, 8, 8, 3], { rir: 2 }); hard.sets[3].rir = 0; hard.sets[0].rir = 1; hard.sets[1].rir = 0.5;
+  assert.equal(S({ history: [hard] }).load, 82.5);
+  // assistance: less help than the working sets is the heavier set
+  assert.equal(S({ unit: 'assist', inc: 5, history: [H('2026-11-02', [30, 30, 30, 20], [8, 8, 8, 3])] }).load, 25);
 });
 t('max reps: last best plus one, same weight', () => {
   const r = S({ reps: 'max', sets: 1, history: [H('2026-11-02', [20], 11)] });
@@ -184,17 +227,66 @@ t('bodyweight under 5 reps twice: the assisted version is named', () => {
   assert.equal(S({ unit: 'bw', reps: '5 to 8', history: [two[0]] }).reason, P.REASONS.bw_up); // once is not twice
   assert.equal(S({ unit: 'bw', reps: '5 to 8', history: [two[0], H('2026-10-30', [null, null], [5, 4])] }).reason, P.REASONS.bw_up);
 });
-t('pounds: usual lb steps, and the suggestion snaps to lb', () => {
+t('pounds: usual lb steps, and the suggestion is a weight in lb', () => {
   assert.equal(P.defaultInc({ unit: 'kg', equipment: 'Barbell', lb: true }), 5); // two 2.5 lb plates
   assert.equal(P.defaultInc({ unit: 'kg', equipment: 'Barbell', lb: true, minPlate: 1.25 }), 2.5);
   assert.equal(P.defaultInc({ unit: 'kg', equipment: 'Dumbbell', lb: true }), 5);
   assert.equal(P.defaultInc({ unit: 'kg', equipment: 'Cable', lb: true }), 5);
   assert.equal(P.defaultInc({ unit: 'assist', lb: true }), 10);
   assert.equal(P.defaultInc({ unit: 'stack', lb: true }), 1); // a pin is a pin
-  assert.equal(P.stepFor(5, true), 2.5);
   const up = S({ inc: 5, uw: 'lb', lb: true, history: [H('2026-11-02', [135, 135, 135], 8)] });
   assert.equal(up.load, 140); assert.equal(up.reason, '+5 lb: all 3 sets reached 8 last time');
   const off = S({ inc: 5, uw: 'lb', lb: true, today: '2026-12-20', history: [H('2026-11-02', [135, 135, 135], 8)] });
-  assert.equal(off.load, 122.5); // 90% of 135, to 2.5 lb
+  assert.equal(off.load, 120); assert.match(off.reason, /^Down to 120 lb/); // 90% of 135, in the 5 lb steps that exist
+});
+t('the weights that exist', () => {
+  assert.deepEqual(P.gridOf({ unit: 'kg', equipment: 'Barbell' }), { by: 2.5, from: 20 });
+  assert.deepEqual(P.gridOf({ unit: 'kg', equipment: 'Barbell', bar: 15, minPlate: 0.5 }), { by: 1, from: 15 });
+  assert.deepEqual(P.gridOf({ unit: 'kg', plates: true, lb: true }), { by: 5, from: 45 });
+  assert.deepEqual(P.gridOf({ unit: 'kg', equipment: 'Dumbbell', lb: true }), { by: 5, from: 0 });
+  assert.deepEqual(P.gridOf({ unit: 'assist', lb: true }), { by: 10, from: 0 });
+  for (const e of [{ unit: 'kg', equipment: 'Dumbbell' }, { unit: 'stack', lb: true }, { unit: 'assist' }, { unit: 'kg', equipment: 'Plate-loaded machine', load_basis: 'per_side' }]) assert.equal(P.gridOf(e), null);
+});
+t('a new weight can be loaded, and the reason names that weight', () => {
+  const sh = (L, d) => H(d, [L, L, L], [8, 6, 6]);
+  const LB = 0.45359237;
+  const run = (ex, L, o = {}) => S(Object.assign({ inc: P.resolveInc(ex, []).inc, grid: P.gridOf(ex), lb: ex.lb, unit: ex.unit, uw: ex.lb ? 'lb' : 'kg' }, o, { history: (o.days || ['2026-11-02', '2026-10-29', '2026-10-26']).map((d) => (o.up ? H(d, [L, L, L], 8) : sh(L, d))) }));
+  const bar = { unit: 'kg', equipment: 'Barbell' }, db = { unit: 'kg', equipment: 'Dumbbell' };
+  for (let L = 20; L <= 120; L += 2.5) {
+    const r = run(bar, L);
+    assert.ok((r.load - 20) % 2.5 === 0 && r.load >= 20 && (r.load < L || L === 20), L + ' -> ' + r.load);
+    assert.ok(r.reason.includes(' ' + r.load + ' kg'), r.reason);
+  }
+  for (let L = 4; L <= 40; L += 2) { const r = run(db, L); assert.ok(r.load % 2 === 0 && r.load < L && r.load > 0, L + ' -> ' + r.load); }
+  // an empty bar has nothing under it: the weight stays, with a reason that fits
+  assert.equal(run(bar, 20).reason, 'Stuck at 20 kg: same weight again');
+  assert.equal(run(bar, 20, { days: ['2026-09-20'] }).reason, 'Back after 46 days: same weight as last time');
+  assert.equal(run(db, 2).load, 2);
+  // a bar the app does not know (61 on it): steps from the last weight
+  assert.equal(run(bar, 61, { up: true }).load, 63.5);
+  // logged in lb (135), now in kg: the plates make 65, not 63.73, and the reason says how much more that is
+  const kg = run(bar, 61.23, { up: true });
+  assert.equal(kg.load, 65); assert.equal(kg.reason, '+3.77 kg: all 3 sets reached 8 last time');
+  // logged in kg (60), now in lb
+  const lbBar = { unit: 'kg', equipment: 'Barbell', lb: true };
+  const lb = run(lbBar, 132.3, { up: true });
+  assert.equal(lb.load, 140); assert.equal(lb.reason, '+7.7 lb: all 3 sets reached 8 last time');
+  // an own step of 2.5 kg reads 5.51 lb
+  const own = run(Object.assign({ inc: 2.5 / LB }, lbBar), 135, { up: true });
+  assert.equal(own.load, 140); assert.equal(own.reason, '+5 lb: all 3 sets reached 8 last time');
+  assert.equal(run(Object.assign({ inc: 5 * LB }, bar), 60, { up: true }).load, 62.5); // and 5 lb reads 2.27 kg
+  assert.deepEqual(P.resolveInc(bar, [61.23, 61.23, 63.5, 63.5]), { inc: 2.5, from: 'usual' }); // a log in lb teaches no step in kg
+});
+t('assistance: easier is more help, and the words say so', () => {
+  const sh = (d) => H(d, [30, 30, 30], [8, 6, 6]);
+  const more = S({ unit: 'assist', inc: 5, history: [sh('2026-11-02'), sh('2026-10-29'), sh('2026-10-26')] });
+  assert.equal(more.load, 35); assert.equal(more.reason, 'More help, 35 kg: you missed reps at this weight three sessions in a row');
+  const off = S({ unit: 'assist', inc: 10, uw: 'lb', lb: true, grid: P.gridOf({ unit: 'assist', lb: true }), history: [H('2026-09-20', [33.07, 33.07, 33.07], 8)] });
+  assert.equal(off.load, 40); assert.equal(off.reason, 'More help, 40 lb: 46 days since your last session');
+  // less than a whole step left: the reason names what is left, and at 0 there is nothing left to take away
+  const last = S({ unit: 'assist', inc: 5, history: [H('2026-11-02', [3, 3, 3], 8)] });
+  assert.equal(last.load, 0); assert.equal(last.reason, '-3 kg: all 3 sets reached 8 last time');
+  const none = S({ unit: 'assist', inc: 5, history: [H('2026-11-02', [0, 0, 0], 8)] });
+  assert.equal(none.load, 0); assert.equal(none.kind, 'same'); assert.match(none.reason, /add some weight/);
 });
 console.log('progression ok,', n, 'groups');

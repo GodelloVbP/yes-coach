@@ -12,6 +12,7 @@ const SERVICE = 'service-key-secret';
 
 let rows = []; // strava_links
 let dbStatus = 0; // when set, the links table answers with this
+let oldTable = false; // the table as it was before strava.sql got the column posted
 const mockLog = [];
 const mock = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -27,7 +28,8 @@ const mock = http.createServer((req, res) => {
       if (tok !== SERVICE) return send(401, { message: 'only the service key may use this table' }); // no policy, roles revoked
       const eq = (k) => { const v = url.searchParams.get(k); return v && v.startsWith('eq.') ? decodeURIComponent(v.slice(3)) : null; };
       if (req.method === 'GET') return send(200, rows.filter((r) => !eq('user_id') || r.user_id === eq('user_id')));
-      if (req.method === 'POST') { const b = JSON.parse(buf); rows = rows.filter((r) => r.user_id !== b.user_id).concat(b); return send(201, null); }
+      if (req.method === 'POST') { const b = JSON.parse(buf); rows = rows.filter((r) => r.user_id !== b.user_id).concat({ ...(oldTable ? {} : { posted: [] }), ...rows.find((r) => r.user_id === b.user_id), ...b }); return send(201, null); } // only the columns that are sent change
+      if (req.method === 'PATCH') { const b = JSON.parse(buf); if (oldTable && 'posted' in b) return send(400, { code: 'PGRST204', message: "Could not find the 'posted' column" }); rows.filter((r) => r.user_id === eq('user_id')).forEach((r) => Object.assign(r, b)); return send(204); }
       if (req.method === 'DELETE') { rows = rows.filter((r) => r.user_id !== eq('user_id')); return send(204); }
     }
     send(404, {});
@@ -37,7 +39,7 @@ await new Promise((r) => mock.listen(0, r));
 const base = 'http://127.0.0.1:' + mock.address().port;
 
 // a fake Strava, answered inside the fetch the handler is given
-const strava = { calls: [], tokenReply: null, activityStatus: 200, nextId: 9001 };
+const strava = { calls: [], tokenReply: null, activityStatus: 200, nextId: 9001, ended: null }; // ended: an access token that is older than six hours
 const fakeStrava = async (u, init) => {
   const url = new URL(u);
   const body = init && init.body ? Object.fromEntries(new URLSearchParams(String(init.body))) : {};
@@ -50,7 +52,7 @@ const fakeStrava = async (u, init) => {
     if (body.grant_type === 'refresh_token') return json(200, { access_token: 'AT2', refresh_token: 'RT2', expires_at: Math.floor(clock / 1000) + 21600 });
   }
   if (url.pathname === '/api/v3/activities') return strava.activityStatus === 200 ? json(201, { id: strava.nextId++ }) : json(strava.activityStatus, { message: 'no' });
-  if (url.pathname === '/oauth/deauthorize') return json(200, {});
+  if (url.pathname === '/oauth/deauthorize') return json(body.access_token === strava.ended ? 401 : 200, {});
   return json(404, {});
 };
 let clock = 1_800_000_000_000;
@@ -144,11 +146,32 @@ ok(!strava.calls.some((c) => c.path === '/oauth/token'), 'a token that is still 
 r = await post(TOK.ben, { action: 'post', ...GOOD });
 ok(r.status === 409 && r.json.error === 'reconnect', 'someone who did not connect has to connect first');
 
+// ---- the same workout again (the phone never heard the first answer): it is on Strava once, and the answer is the one that got lost
+const acts = () => strava.calls.filter((c) => c.path === '/api/v3/activities').length;
+strava.calls.length = 0;
+r = await post(TOK.anna, { action: 'post', ...GOOD, sid: '2026-11-09 1' });
+const again = await post(TOK.anna, { action: 'post', ...GOOD, sid: '2026-11-09 1' });
+ok(r.status === 200 && again.status === 200 && again.text === r.text && acts() === 1, 'posted once, answered twice: ' + again.text);
+r = await post(TOK.anna, { action: 'post', ...GOOD, sid: '2026-11-09 2' });
+ok(r.json.posted === true && r.json.id !== again.json.id && acts() === 2, 'another workout of that day is its own activity');
+await post(TOK.anna, { action: 'post', ...GOOD }); r = await post(TOK.anna, { action: 'post', ...GOOD });
+ok(r.json.posted === true && acts() === 4, 'an app from before this sends no id: posted as before');
+strava.activityStatus = 500; await post(TOK.anna, { action: 'post', ...GOOD, sid: 'x' }); strava.activityStatus = 200;
+ok((await post(TOK.anna, { action: 'post', ...GOOD, sid: 'x' })).json.posted === true && acts() === 6, 'what Strava did not take can be sent again');
+for (let i = 0; i < 25; i += 1) await post(TOK.anna, { action: 'post', ...GOOD, sid: 'many ' + i });
+ok(rows[0].posted.length === 20 && rows[0].posted[19][0] === 'many 24', 'only the last ones are kept');
+// the function is deployed before strava.sql was run again: it posts, and only does not remember
+oldTable = true; delete rows[0].posted; strava.calls.length = 0;
+r = await post(TOK.anna, { action: 'post', ...GOOD, sid: 'early' });
+ok(r.status === 200 && r.json.posted === true && acts() === 1 && !('posted' in rows[0]), 'without the column it still posts: ' + r.text);
+oldTable = false; rows[0].posted = [['early', 5]];
+
 // ---- an old token is refreshed, and the new one kept
 rows[0].expires_at = new Date(clock - 1000).toISOString(); strava.calls.length = 0;
 r = await post(TOK.anna, { action: 'post', ...GOOD });
 ok(r.status === 200 && strava.calls[0].body.grant_type === 'refresh_token' && strava.calls[0].body.refresh_token === 'RT1' && strava.calls.find((c) => c.path === '/api/v3/activities').auth === 'Bearer AT2', 'refreshed, then posted with the new token');
 ok(rows[0].access_token === 'AT2' && rows[0].refresh_token === 'RT2' && rows[0].athlete_id === 777 && new Date(rows[0].expires_at).getTime() > clock, 'the new tokens are kept');
+ok(rows[0].posted[0][0] === 'early', 'and so is what was posted');
 
 // ---- when Strava says no
 rows[0].expires_at = new Date(clock - 1000).toISOString(); strava.tokenReply = () => new Response('{}', { status: 400 });
@@ -174,6 +197,19 @@ r = await post(TOK.anna, { action: 'disconnect' });
 ok(r.json.connected === false && rows.length === 0 && strava.calls.some((c) => c.path === '/oauth/deauthorize' && c.body.access_token === 'AT1'), 'Strava is told, the tokens are gone');
 ok((await post(TOK.anna, { action: 'status' })).json.connected === false, 'and she is disconnected');
 ok((await post(TOK.anna, { action: 'disconnect' })).json.connected === false, 'disconnecting twice is fine');
+
+// a token works at Strava for six hours: later, a new one is asked for first, or the permission would stay there
+await finish(TOK.anna, 'good-code', await stateOf());
+rows[0].expires_at = new Date(clock - 1000).toISOString(); strava.ended = 'AT1'; strava.calls.length = 0;
+const told = () => strava.calls.filter((c) => c.path === '/oauth/deauthorize').map((c) => c.body.access_token).join();
+r = await post(TOK.anna, { action: 'disconnect' });
+ok(r.json.connected === false && rows.length === 0 && told() === 'AT2', 'the next day Strava is told with a token that works: ' + told());
+// Strava does not know the connection any more: the tokens go all the same
+await finish(TOK.anna, 'good-code', await stateOf());
+rows[0].expires_at = new Date(clock - 1000).toISOString(); strava.tokenReply = () => new Response('{}', { status: 400 });
+r = await post(TOK.anna, { action: 'disconnect' });
+ok(r.status === 200 && r.json.connected === false && rows.length === 0, 'cancelled in Strava before: gone here too: ' + r.text);
+strava.tokenReply = null;
 
 console.log(n + ' checks passed');
 mock.close();

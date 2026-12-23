@@ -36,6 +36,13 @@
     return s;
   }
 
+  // what still does not fit at the smallest size is cut
+  function cut(ctx, text, maxW) {
+    if (ctx.measureText(text).width <= maxW) return text;
+    while (text && ctx.measureText(text + '…').width > maxW) text = text.slice(0, -1).trim();
+    return text + '…';
+  }
+
   function wrap(ctx, text, maxW, maxLines) {
     var words = String(text).replace(/\s+/g, ' ').trim().split(' ');
     var lines = [], cur = '';
@@ -87,7 +94,8 @@
       ctx.fillText(String(data.date || '').toUpperCase(), PAD, c.date);
       ctx.fillStyle = WHITE;
       fit(ctx, String(data.title || '').toUpperCase(), '800', W - 2 * PAD, c.titleSize, 70, HEAD);
-      ctx.fillText(String(data.title || '').toUpperCase(), PAD, c.title);
+      var title = cut(ctx, String(data.title || '').toUpperCase(), W - 2 * PAD), titleW = ctx.measureText(title).width;
+      ctx.fillText(title, PAD, c.title);
 
       // numbers
       var stats = [];
@@ -105,7 +113,7 @@
         ctx.fillText(String(st[1]).toUpperCase(), x + 28, c.statsY + c.statsH - 18);
       });
 
-      var layout = { mode: tiles ? 'tiles' : 'list', total: lines.length, shown: 0, more: 0, tiles: [], bottom: 0 };
+      var layout = { mode: tiles ? 'tiles' : 'list', total: lines.length, shown: 0, more: 0, tiles: [], bottom: 0, title: title, titleW: titleW };
       var next;
       if (!tiles) {
         // exercises as a list

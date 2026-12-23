@@ -34,6 +34,15 @@
       history.replaceState(null, '', location.pathname);
     }
   } catch (e) { /* no address bar to read: nothing to do */ }
+  // On a first visit the language question comes first and choosing one loads the page again. By then the address is clean, so what the link was for
+  // is kept for this tab: the reset until the password is saved (or put off), the dead link for one more load.
+  const tab = {
+    get: (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, on) => { try { if (on) sessionStorage.setItem(k, '1'); else sessionStorage.removeItem(k); } catch (e) { /* storage off: only this load knows */ } },
+  };
+  if (recoveryLink) tab.set('yc-reset', true); else if (tab.get('yc-reset') && storedUser()) recoveryLink = true;
+  if (linkError) { let first = false; try { first = !localStorage.getItem('yc-lang'); } catch (e) { /* no storage, no question */ } tab.set('yc-deadlink', first); }
+  else if (tab.get('yc-deadlink')) { linkError = true; tab.set('yc-deadlink', false); }
   const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { flowType: 'implicit', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   // visible text goes through the same dictionary as the rest of the app; {0}, {1} are filled in first so a whole sentence is looked up
   const t = (s, ...a) => {
@@ -92,19 +101,42 @@
   // network trouble reads as code 'unavailable', which the app retries quietly
   const asError = (e) => {
     const err = new Error((e && e.message) || 'Something went wrong');
-    const net = !navigator.onLine || (e && (e.name === 'TypeError' || /fetch|network|load failed/i.test(e.message || '')));
+    const net = !navigator.onLine || (e && (e.name === 'TypeError' || e.name === 'AuthRetryableFetchError' || /fetch|network|load failed/i.test(e.message || '')));
     err.code = net ? 'unavailable' : e && e.code === 'P0002' ? 'not-found' : e && (e.status === 401 || /jwt/i.test(e.message || '')) ? 'auth' : (e && e.code) || 'error';
+    err.status = (e && e.status) || 0;
     return err;
   };
+  // Not a refusal: no signal, no sign-in, or a server that cannot do it right now (restarting, too busy, a time-out, read-only while its disk is full).
+  // The same write can go through later. An account that is full (54000) and a missing document also come with a 5xx status, and those are final.
+  const later = (e) => ['unavailable', 'auth', '57014', '25006'].includes(e.code) || ((e.status >= 500 || e.status === 429) && e.code !== '54000' && e.code !== 'not-found');
   // a rejected token: try to renew it once; if that fails too, say so (the app keeps unsent sets and shows Sign in)
   const authLost = () => { if (lost || !started) return; lost = true; window.dispatchEvent(new Event('yc-auth')); };
   let renewing = null;
   const renew = () => renewing || (renewing = sb.auth.refreshSession().then((r) => !r.error && !!(r.data && r.data.session), () => false).finally(() => { renewing = null; }));
+  let leaving = false; // this page is about to load again: somebody else signed in here, or the person signs out
+  // Whether there is a sign-in to send with. Without one the server takes a request for a visitor's: it refuses a write and shows no rows.
+  const session = async () => {
+    let r;
+    try { r = await sb.auth.getSession(); } catch (e) { r = { error: e }; }
+    if (r.data && r.data.session) return !uid || r.data.session.user.id === uid ? 'yes' : 'later';
+    return r.error && asError(r.error).code === 'unavailable' ? 'later' : 'no';
+  };
   const call = async (q) => {
     // a query is lazy: re-running it after a renewed token sends it again with the new token
     // no signal: say so at once instead of letting the client retry for half a minute
     if (!navigator.onLine) throw asError(new TypeError('Failed to fetch (offline)'));
-    const once = async () => { try { return await q; } catch (e) { return { error: e }; } };
+    if (uid) { // before sign-in only the public things are asked
+      const s = await session();
+      if (s === 'no') authLost();
+      if (s !== 'yes') { const e = new Error('No sign-in'); e.code = s === 'no' ? 'auth' : 'unavailable'; throw e; }
+    }
+    const once = async () => {
+      if (leaving) return { error: new TypeError('Failed to fetch (leaving)') }; // nothing of the first person goes out under the other one's sign-in
+      let r;
+      try { r = await q; } catch (e) { r = { error: e }; }
+      if (r.error && r.status) { try { r.error.status = r.status; } catch (e) { r.error = Object.assign({}, r.error, { message: r.error.message, status: r.status }); } }
+      return r;
+    };
     let res = await once();
     if (res.error && asError(res.error).code === 'auth') {
       if (await renew()) res = await once(); else authLost();
@@ -121,7 +153,7 @@
   const saveMirror = () => {
     clearTimeout(mirrorTimer);
     mirrorTimer = null;
-    if (!uid || !window.caches) return;
+    if (!uid || !window.caches || leaving) return; // leaving: the copy was just removed, and this page can still run for a moment
     const rows = [];
     cache.forEach((d, p) => rows.push({ path: p, data: d }));
     caches.open(MIRROR).then((c) => c.put(mirrorKey(), new Response(JSON.stringify(rows)))).catch(() => {});
@@ -140,14 +172,62 @@
   };
   // Writes other than a workout's sets (those have the app's own queue): the plan, the week, exercises, notes, food. With no signal they are kept here,
   // per account, in the order they were made, and sent when the signal is back; until then the change shows from the cache, and a resync keeps it.
+  // The app can be open twice (two tabs, or a tab and the installed app) and both share the stored list: each change has an id (i), and a tab only adds
+  // its own and takes away what it sent. A change that could not be stored (private mode, storage full) is kept until the page closes.
   const OUTBOX = () => 'yc-outbox-' + uid;
   let outbox = [];
-  const loadOutbox = () => { try { outbox = JSON.parse(localStorage.getItem(OUTBOX()) || '[]') || []; } catch (e) { outbox = []; } };
-  const saveOutbox = () => { try { if (outbox.length) localStorage.setItem(OUTBOX(), JSON.stringify(outbox)); else localStorage.removeItem(OUTBOX()); } catch (e) { /* private mode: kept until the page closes */ } };
+  const unstored = new Set();
+  const gone = new Set(); // sent or given up in this tab: the stored list can still have them when the storage was full
+  const opId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const readBox = () => {
+    let kept = null;
+    try { kept = JSON.parse(localStorage.getItem(OUTBOX()) || '[]'); } catch (e) { outbox = outbox.filter((o) => !gone.has(o.i)); return; } // no storage: the list in memory is the only one
+    if (!Array.isArray(kept)) kept = [];
+    kept = kept.filter((o) => o && o.p && !gone.has(o.i));
+    const there = new Set(kept.map((o) => o.i));
+    outbox = kept.concat(outbox.filter((o) => unstored.has(o.i) && !there.has(o.i) && !gone.has(o.i)));
+  };
+  const saveBox = () => {
+    try {
+      if (outbox.length) localStorage.setItem(OUTBOX(), JSON.stringify(outbox)); else localStorage.removeItem(OUTBOX());
+      unstored.clear();
+    } catch (e) { outbox.forEach((o) => unstored.add(o.i)); }
+    window.dispatchEvent(new Event('yc-outbox'));
+  };
+  // changes kept by a version without ids; that one also wrote the first food of a day as a whole document, over what another device had logged
+  const loadOutbox = () => { readBox(); if (outbox.some((o) => !o.i)) { outbox.forEach((o) => { if (o.i) return; o.i = opId(); if (o.op === 'set' && /^(yc\/)?food\//.test(o.p)) o.op = 'merge'; }); saveBox(); } };
+  const keepOp = (o) => { readBox(); outbox.push(o); saveBox(); };
+  const dropOp = (o) => {
+    gone.add(o.i);
+    readBox();
+    saveBox();
+    if (!unstored.size) return;
+    // full: what is stored without what was sent is shorter, so that fits; what did not fit gets another try after it
+    try {
+      const kept = JSON.parse(localStorage.getItem(OUTBOX()) || '[]').filter((x) => !gone.has(x.i));
+      if (kept.length) localStorage.setItem(OUTBOX(), JSON.stringify(kept)); else localStorage.removeItem(OUTBOX());
+    } catch (e) { /* storage off */ }
+    saveBox();
+  };
+  // signed out in another tab with no signal: nobody else says so
+  window.addEventListener('storage', (ev) => { if (ev.newValue === null && /^sb-.+-auth-token$/.test(ev.key || '')) signedOut(); });
+  window.addEventListener('storage', (ev) => { if (uid && ev.key === OUTBOX()) { readBox(); window.dispatchEvent(new Event('yc-outbox')); } });
   const boxed = (p) => !/^(yc\/)?sessions\//.test(p); // yc/sessions/<date> has the app's own queue
   // The server answers an update with its whole document. That copy is taken only when nothing newer was written to the document in the meantime and no
   // other write to it is still on its way: the answer to an older update does not have the newer change yet and would put the old state back on screen.
   const flying = new Map(); // per document: how many writes are on their way, and the number of the newest
+  // A read of all rows can be answered after a change that it does not have yet. Every read under way hears which documents were touched since it was
+  // asked, and leaves those as they are here (see resync).
+  const reads = new Set();
+  const touch = (p) => reads.forEach((r) => r.add(p));
+  const patchDoc = (o) => call(sb.rpc('yc_update', { p_path: o.p, p_patch: o.d }));
+  const putDoc = (o, keep) => call(sb.from('docs').upsert({ user_id: uid, path: o.p, data: o.d, updated_at: new Date().toISOString() }, { onConflict: 'user_id,path', ignoreDuplicates: !!keep }));
+  // 'merge' adds to a document that may not be there yet: made when it is missing, and never put over one that another device or the connector made
+  const mergeDoc = async (o) => {
+    try { return await patchDoc(o); } catch (e) { if (e.code !== 'not-found') throw e; }
+    await putDoc(o, true);
+    return patchDoc(o);
+  };
   const sendOp = async (o) => {
     const f = flying.get(o.p) || { n: 0, last: 0 };
     flying.set(o.p, f);
@@ -155,61 +235,116 @@
     const mine = f.last += 1;
     let d;
     try {
-      d = await (o.op === 'set' ? call(sb.from('docs').upsert({ user_id: uid, path: o.p, data: o.d, updated_at: new Date().toISOString() }, { onConflict: 'user_id,path' }))
-        : o.op === 'update' ? call(sb.rpc('yc_update', { p_path: o.p, p_patch: o.d }))
-          : call(sb.from('docs').delete().eq('path', o.p)));
-    } finally { f.n -= 1; }
-    if (o.op === 'update' && !f.n && mine === f.last && !outbox.some((x) => x.p === o.p)) { cache.set(o.p, d); notify(o.p); }
+      d = await (o.op === 'set' ? putDoc(o) : o.op === 'update' ? patchDoc(o) : o.op === 'merge' ? mergeDoc(o) : call(sb.from('docs').delete().eq('path', o.p)));
+    } finally { f.n -= 1; touch(o.p); }
+    if ((o.op === 'update' || o.op === 'merge') && !f.n && mine === f.last && !outbox.some((x) => x.p === o.p && x.i !== o.i)) { cache.set(o.p, d); notify(o.p); }
   };
   const applyOp = (o) => {
     if (o.op === 'set') cache.set(o.p, clone(o.d));
-    else if (o.op === 'update') { if (cache.has(o.p)) cache.set(o.p, merge(clone(cache.get(o.p)), clone(o.d))); }
+    else if (o.op === 'update' || o.op === 'merge') { if (cache.has(o.p) || o.op === 'merge') cache.set(o.p, merge(clone(cache.get(o.p)) || {}, clone(o.d))); }
     else cache.delete(o.p);
     notify(o.p);
+  };
+  // A whole document that waited here (hours, or days) was made from the copy this device had then (o.b). What another device or the connector changed since
+  // stays: field by field, a field only one side changed takes that change, and one that both changed keeps the server's.
+  // (The database gives the fields of a document back in an order of its own, so the order says nothing.)
+  const sorted = (v) => (Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object' ? Object.keys(v).sort().map((k) => [k, sorted(v[k])]) : v);
+  const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b) || JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+  const plain = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const mergeLate = (was, mine, now) => {
+    let clash = false;
+    const out = {};
+    new Set([...Object.keys(now), ...Object.keys(mine)]).forEach((k) => {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+      let v = now[k];
+      if (same(now[k], mine[k]) || same(mine[k], was[k])) v = now[k];
+      else if (same(now[k], was[k])) v = mine[k];
+      else if (plain(now[k]) && plain(mine[k])) { const r = mergeLate(plain(was[k]) ? was[k] : {}, mine[k], now[k]); v = r.doc; clash = clash || r.clash; } else if (k !== 'updated_at' && k !== 'at') clash = true;
+      if (v !== undefined) out[k] = v;
+    });
+    return { doc: out, clash };
+  };
+  const sendLate = async (o) => {
+    if (o.op !== 'set' || !o.b) return sendOp(o);
+    const rows = await call(sb.from('docs').select('data').eq('path', o.p).limit(1));
+    if (!rows.length || same(rows[0].data, o.b)) return sendOp(o);
+    const r = mergeLate(o.b, o.d, rows[0].data);
+    if (r.clash && window.YC_TOAST) window.YC_TOAST(r.doc.name ? t('{0} was also changed on another device. That version is kept.', r.doc.name) : t('This was also changed on another device. That version is kept.'));
+    await sendOp(Object.assign({}, o, { d: r.doc }));
+    if (!outbox.some((x) => x.p === o.p && x.i !== o.i)) { cache.set(o.p, r.doc); notify(o.p); }
   };
   let synced = false; // the server's rows have been read at least once since sign-in
   window.YC_SYNCED = () => synced;
   let flushing = null;
-  const flush = () => flushing || (flushing = (async () => {
-    while (outbox.length) {
-      try { await sendOp(outbox[0]); } catch (e) {
-        const c = asError(e).code;
-        if (c === 'unavailable' || c === 'auth') return false; // no signal or no token: try again later, in the same order
-        console.error('A change kept on this phone was refused and is dropped', outbox[0].p, e); // it would never go through, and would hold up the rest
+  let stuck = false; // the server is there but cannot take the waiting changes right now
+  const setStuck = (on) => { if (stuck === on) return; stuck = on; window.dispatchEvent(new Event('yc-outbox')); };
+  const sendBox = async () => {
+    for (readBox(); outbox.length; readBox()) {
+      const o = outbox[0];
+      try { await sendLate(o); } catch (e) {
+        if (later(e)) { setStuck(e.code !== 'unavailable' && e.code !== 'auth'); return false; } // everything stays, in the same order
+        console.error('A change kept on this phone was refused and is dropped', o.p, e); // it would never go through, and would hold up the rest
+        if (e.code !== 'not-found' && window.YC_TOAST) window.YC_TOAST('A change made earlier could not be saved.'); // not found: what it changed was deleted since
+        setTimeout(() => resync().catch(() => {}), 0); // the screen still shows it
       }
-      outbox.shift(); saveOutbox();
+      dropOp(o);
+      setStuck(false);
     }
     return true;
-  })().finally(() => { flushing = null; }));
-  // a write: sent now, or kept for later when there is no signal (or older ones are still waiting, so the order holds)
+  };
+  // One tab sends at a time. A tab that holds the turn but was put to sleep must not keep the others waiting for good: after three tries they go ahead.
+  let refused = 0;
+  const flush = () => flushing || (flushing = (navigator.locks && refused < 3
+    ? navigator.locks.request(OUTBOX(), { ifAvailable: true }, (lock) => { if (!lock) { refused += 1; return false; } refused = 0; return sendBox(); })
+    : sendBox().finally(() => { refused = 0; })).finally(() => { flushing = null; }));
+  // a write: sent now, or kept for later when that cannot be done now (or older ones are still waiting, so the order holds)
   const write = async (o) => {
-    if (boxed(o.p) && outbox.length) { outbox.push(o); saveOutbox(); flush(); return; }
+    touch(o.p);
+    if (boxed(o.p) && outbox.length) { keepOp(o); flush(); return; }
     try { await sendOp(o); } catch (e) {
-      if (boxed(o.p) && asError(e).code === 'unavailable') { outbox.push(o); saveOutbox(); return; }
+      if (boxed(o.p) && later(e)) { keepOp(o); return; }
       resync().catch(() => {}); throw e;
     }
   };
+  setInterval(() => { if (started && outbox.length && navigator.onLine && !lost) flush(); }, 20000);
   window.YC_OUTBOX = () => outbox.length;
-  const wipeMirror = () => (window.caches ? caches.delete(MIRROR).catch(() => {}) : Promise.resolve());
+  window.YC_STUCK = () => stuck && outbox.length > 0;
+  window.YC_FLUSH = () => { if (outbox.length) flush(); };
+  // what this device keeps for the person who is leaving: the copy of the rows, the open workout and its rest. Unsent changes and typed values stay, under their account.
+  const wipeMirror = () => {
+    leaving = true;
+    try { ['yc-active', 'yc-rest'].forEach((k) => localStorage.removeItem(k)); } catch (e) { /* storage off: nothing was kept */ }
+    return window.caches ? caches.delete(MIRROR).catch(() => {}) : Promise.resolve();
+  };
+  let readNo = 0, readDone = 0, readAt = 0;
   const resync = async () => {
     // a session that could not be renewed offline must not read as an empty account: without a token the server answers with no rows at all
     if (!navigator.onLine) { const e = new Error('Offline'); e.code = 'unavailable'; throw e; } // the client would retry its token for half a minute
-    const sess = await sb.auth.getSession();
-    if (!sess.data || !sess.data.session) { const e = new Error('No session'); e.code = 'unavailable'; throw e; }
+    if (await session() !== 'yes') { const e = new Error('No session'); e.code = 'unavailable'; throw e; }
     if (outbox.length) await flush();
     const rows = [];
-    for (let from = 0; ; from += 1000) {
-      const page = await call(sb.from('docs').select('path,data').order('path').range(from, from + 999));
-      rows.push(...page);
-      if (page.length < 1000) break;
-    }
+    const since = new Set();
+    const n = readNo += 1;
+    readAt = Date.now();
+    reads.add(since);
+    try {
+      for (let from = 0; ; from += 1000) {
+        const page = await call(sb.from('docs').select('path,data').order('path').range(from, from + 999));
+        rows.push(...page);
+        if (page.length < 1000) break;
+      }
+    } finally { reads.delete(since); }
+    if (n < readDone) return; // a later read was answered first
+    readDone = n;
     // tell only the subscribers whose documents differ from what we held
     const old = new Map(cache);
+    const ours = (p) => since.has(p) || (flying.get(p) || { n: 0 }).n > 0; // written here, or heard of, after the read was asked: newer than its answer
     cache.clear();
-    rows.forEach((r) => cache.set(r.path, r.data));
+    rows.forEach((r) => { if (!ours(r.path)) cache.set(r.path, r.data); });
+    old.forEach((d, p) => { if (ours(p)) cache.set(p, d); });
     outbox.forEach((o) => applyOp(o)); // changes still waiting stay what the person sees
     old.forEach((d, p) => { if (!cache.has(p)) notify(p); });
-    cache.forEach((d, p) => { if (!old.has(p) || JSON.stringify(old.get(p)) !== JSON.stringify(d)) notify(p); });
+    cache.forEach((d, p) => { if (!old.has(p) || !same(old.get(p), d)) notify(p); });
     if (!synced) { synced = true; notify(); } // the first answer of the server: the app may now tell a new account from a slow line
     saveMirror();
   };
@@ -219,22 +354,30 @@
     return {
       get: async () => {
         const rows = await call(sb.from('docs').select('data').eq('path', p).limit(1));
-        if (rows.length) cache.set(p, rows[0].data);
+        touch(p);
+        if (rows.length && !same(cache.get(p), rows[0].data)) { cache.set(p, rows[0].data); notify(p); }
         return { exists: rows.length > 0, data: () => clone(rows.length ? rows[0].data : undefined) };
       },
       set: async (d) => {
+        const b = cache.get(p);
         cache.set(p, clone(d));
         notify(p);
-        await write({ op: 'set', p, d: clone(d) });
+        await write(Object.assign({ i: opId(), op: 'set', p, d: clone(d) }, b === undefined ? {} : { b }));
+      },
+      // add to the document, which is made when it is not there yet
+      merge: async (patch) => {
+        const o = { i: opId(), op: 'merge', p, d: clone(patch) };
+        applyOp(o);
+        await write(o);
       },
       update: async (patch) => {
         if (cache.has(p)) { cache.set(p, merge(clone(cache.get(p)), clone(patch))); notify(p); }
-        await write({ op: 'update', p, d: clone(patch) });
+        await write({ i: opId(), op: 'update', p, d: clone(patch) });
       },
       delete: async () => {
         cache.delete(p);
         notify(p);
-        await write({ op: 'delete', p });
+        await write({ i: opId(), op: 'delete', p });
       },
       onSnapshot: (cb, onErr) => listen('doc', p, cb, onErr),
       collection: (name) => colRef(full + '/' + name),
@@ -244,13 +387,16 @@
   const startSync = () => {
     sb.channel('docs-' + uid)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'docs', filter: 'user_id=eq.' + uid }, (ev) => {
-        if (ev.eventType === 'DELETE') { if (ev.old && ev.old.path) cache.delete(ev.old.path); } else if (ev.new && ev.new.path) cache.set(ev.new.path, ev.new.data);
+        touch((ev.eventType === 'DELETE' ? ev.old : ev.new || {}).path);
+        if (ev.eventType === 'DELETE') { if (ev.old && ev.old.path) cache.delete(ev.old.path); } else if (ev.new && ev.new.path) { cache.set(ev.new.path, ev.new.data); outbox.forEach((o) => { if (o.p === ev.new.path) applyOp(o); }); }
         notify(ev.eventType === 'DELETE' ? ev.old && ev.old.path : ev.new && ev.new.path);
       })
       .subscribe();
     // catch up after the phone slept or lost signal
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') resync().catch(() => {}); else if (mirrorTimer) saveMirror(); });
     window.addEventListener('online', () => resync().catch(() => {}));
+    // deletions made on another device are not sent (schema.sql): a window that stays open beside others looks again when it is used, at most once a minute
+    window.addEventListener('focus', () => { if (Date.now() - readAt > 60000) resync().catch(() => {}); });
   };
 
   // ------------------------------------------------------------------ what the app asks for
@@ -285,7 +431,7 @@
     in: { h: 'Welcome back', go: 'Sign in', alt: 'I am new here' },
     up: { h: 'Make an account', go: 'Create account', alt: 'I have an account' },
     reset: { h: 'Reset your password', go: 'Send reset link', alt: 'Back to sign in' },
-    newpass: { h: 'Choose a new password', go: 'Save password', alt: '' },
+    newpass: { h: 'Choose a new password', go: 'Save password', alt: 'Not now' },
     sent: { h: 'Check your email', go: 'I opened the link', alt: 'Use another address' },
     sentReset: { h: 'Check your email', go: 'Back to sign in', alt: '' },
   };
@@ -339,6 +485,10 @@
     $('#au-h').tabIndex = -1;
     $('#au-h').focus({ preventScroll: true });
   };
+  // the reset is done or put off
+  const resetDone = () => { tab.set('yc-reset', false); recoveryLink = false; mode = 'in'; history.replaceState(null, '', location.pathname); };
+  const closeAuth = () => { document.body.classList.remove('signed-out', 'authing'); $('#auth').hidden = true; };
+  const showNewPass = () => { mode = 'newpass'; paint(); $('#auth').hidden = false; document.body.classList.add('signed-out'); openAuth(); };
   // signed out, people see Home first; the sign-in form opens from its buttons
   const openAuth = () => {
     $('#auth').hidden = false;
@@ -351,11 +501,20 @@
   // Create an account to start training, under the plan built before an account
   window.YC_OPEN_AUTH = (m) => { mode = m === 'in' ? 'in' : 'up'; paint(); openAuth(); $('#au-email').focus(); };
   $('#au-back').addEventListener('click', () => {
-    if (started) { document.body.classList.remove('signed-out', 'authing'); $('#auth').hidden = true; } // back to the app, the waiting sets and the bar
+    if (started) closeAuth(); // back to the app, the waiting sets and the bar
     else { document.body.classList.remove('authing'); if (window.YC_HOME) window.YC_HOME(); } // from the plan built before an account too: Home
     window.scrollTo({ top: 0 });
   });
-  $('#au-alt').addEventListener('click', () => { mode = mode === 'in' || mode === 'sent' ? 'up' : 'in'; paint(); });
+  $('#au-alt').addEventListener('click', () => {
+    if (mode === 'newpass') { // Not now: into the app with the old password; it can be changed under More, Account
+      resetDone();
+      paint();
+      if (started) closeAuth(); else sb.auth.getSession().then(({ data }) => { if (data && data.session) start(data.session.user); });
+      return;
+    }
+    mode = mode === 'in' || mode === 'sent' ? 'up' : 'in';
+    paint();
+  });
   $('#au-forgot').addEventListener('click', () => { mode = 'reset'; paint(); });
   $('#au-show').addEventListener('click', () => {
     const on = $('#au-pass').type === 'password';
@@ -424,6 +583,8 @@
     if (res.error) {
       const m = res.error.message || '';
       if (/not confirmed/i.test(m)) { showSent('up', em); say('Not confirmed yet. Open the link in the email first.', true); return; } // also for someone who comes back later and signs in
+      // a second try within a minute: the email of the first one is on its way
+      if ((mode === 'up' || mode === 'reset') && /only request this after/i.test(m)) { showSent(mode, em); return; }
       const wrong = /invalid login/i.test(m);
       let extra = null;
       if (wrong) { // the way out sits next to the message, not two rows lower
@@ -434,7 +595,7 @@
         extra.textContent = t('Forgot password?');
         extra.addEventListener('click', () => { mode = 'reset'; paint(); });
       }
-      say(wrong ? 'That email or password is not right.' : m === 'timeout' ? 'That is taking too long. Check your connection and try again.' : /already registered/i.test(m) ? 'That email already has an account. Sign in instead.' : /captcha/i.test(m) ? 'The human check failed. Try again.' : /rate limit/i.test(m) ? 'Too many tries. Wait a few minutes and try again.' : !navigator.onLine ? 'No connection. Try again when you are online.' : 'That did not work. Try again in a moment.', true, false, extra);
+      say(wrong ? 'That email or password is not right.' : /different from the old/i.test(m) ? 'That is your password now. Choose another one.' : m === 'timeout' && mode === 'up' ? 'That is taking too long. Look in your email first: the link may be there already.' : m === 'timeout' ? 'That is taking too long. Check your connection and try again.' : /already registered/i.test(m) ? 'That email already has an account. Sign in instead.' : /captcha/i.test(m) ? 'The human check failed. Try again.' : /rate limit/i.test(m) ? 'Too many tries. Wait a few minutes and try again.' : !navigator.onLine ? 'No connection. Try again when you are online.' : 'That did not work. Try again in a moment.', true, false, extra);
       return;
     }
     if (mode === 'reset') { showSent('reset', em); return; }
@@ -445,7 +606,7 @@
       showSent('up', em);
       return;
     }
-    if (mode === 'newpass') { history.replaceState(null, '', location.pathname); start(res.data.user); }
+    if (mode === 'newpass') { resetDone(); if (started) closeAuth(); else start(res.data.user); }
   });
 
   // ------------------------------------------------------------------ account section in Settings
@@ -522,7 +683,20 @@
       return box;
     };
     const close = () => { const box = $('#acct-ask'); box.replaceChildren(); box.className = ''; box.removeAttribute('role'); };
-    const signOut = async () => { await sb.auth.signOut(); await wipeMirror(); location.reload(); };
+    const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise((r) => setTimeout(r, ms))]);
+    // Signing out has to work with no signal too, and when the server does not answer: the sign-in kept on this device is removed here in any case.
+    const leave = async () => {
+      leaving = true;
+      if (navigator.onLine) await within(sb.auth.signOut(), 8000);
+      try { Object.keys(localStorage).filter((k) => /^sb-.+-auth-token/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* storage off: nothing was kept */ }
+      await wipeMirror();
+      location.reload();
+    };
+    const signOut = async () => {
+      $('#acct-msg').textContent = t('One moment…');
+      if (navigator.onLine && window.YC_PUSH) await within(window.YC_PUSH.forget(), 4000); // this device gets no more rest alerts of this account
+      await leave();
+    };
     $('#acct-out').addEventListener('click', () => {
       const n = window.YC_PENDING ? window.YC_PENDING() : 0;
       if (!n && !outbox.length) { signOut(); return; }
@@ -545,7 +719,12 @@
           busy = true;
           box.go.disabled = true;
           $('#acct-msg').textContent = t('Deleting…');
-          try { await call(sb.rpc('delete_me')); outbox = []; saveOutbox(); await sb.auth.signOut(); await wipeMirror(); location.reload(); } catch (e) { busy = false; box.go.disabled = false; $('#acct-msg').textContent = t('Account not deleted: {0}', e.message); }
+          try {
+            if (window.YC_STRAVA && window.YC_STRAVA.enabled()) await within(window.YC_STRAVA.disconnect(), 10000); // Yes Coach! also leaves the person's list of apps at Strava
+            await call(sb.rpc('delete_me'));
+            outbox = []; saveBox();
+            await leave();
+          } catch (e) { busy = false; box.go.disabled = false; $('#acct-msg').textContent = t('Account not deleted: {0}', e.message); }
         },
       }, $('#acct-del'));
       // a short lock: a double-tap cannot reach Delete everything
@@ -574,14 +753,18 @@
     uid = user.id;
     email = user.email || '';
     loadOutbox();
-    document.body.classList.remove('signed-out', 'authing');
-    $('#auth').hidden = true;
+    closeAuth();
     window.dispatchEvent(new Event('yc-start'));
     // the first copy of the rows comes from the server; when it does not answer within a few seconds (no signal, a bad line) the copy of the last visit
     // is used, and the server's answer replaces it when it arrives. The app queues writes and retries them.
-    const first = await Promise.race([resync().then(() => true, () => false), new Promise((r) => setTimeout(() => r(false), 5000))]);
+    let asked = 0; // when the read that is still coming in was asked for
+    const ask = () => { asked = Date.now(); return resync().finally(() => { asked = 0; }); };
+    const first = await Promise.race([ask().then(() => true, () => false), new Promise((r) => setTimeout(() => r(false), 5000))]);
     if (!first && !cache.size && await loadMirror()) outbox.forEach((o) => applyOp(o));
     startSync();
+    // the first read failed (a server that is starting up, a line that broke): ask again until there is an answer, the app shows Loading until then.
+    // One that is still coming in on a slow line gets a minute: asking twice makes both slower.
+    const again = setInterval(() => { if (synced) clearInterval(again); else if (Date.now() - asked > 60000) ask().catch(() => {}); }, 10000);
     accountSection();
     resolveSignedIn();
     if (otherLink && window.YC_TOAST) { otherLink = false; setTimeout(() => window.YC_TOAST('That link is for another account. Sign out first, then use it.'), 600); }
@@ -608,36 +791,43 @@
       }
     } catch (e) { /* not stored: it is fetched when it is first needed, as before */ }
   };
+  // signed out in another tab, or the token could not be renewed: unsent sets stay; with none, go back to the start
+  const signedOut = () => {
+    if (!started || leaving) return;
+    if ((window.YC_PENDING && window.YC_PENDING()) || outbox.length) authLost(); else wipeMirror().then(() => location.reload());
+  };
   const openSignIn = () => { mode = 'in'; paint(); document.body.classList.add('signed-out'); openAuth(); $('#au-email').focus(); };
   window.YC_LOST = () => lost;
   window.YC_SIGN_IN = openSignIn; // the Sign in button of the "You were signed out" bar: the form opens, the queue stays
   // a rejected token that could not be renewed, found outside the save queue (the connections list): the same state and form, nothing signed out
   window.YC_REAUTH = () => { authLost(); openSignIn(); };
-  sb.auth.onAuthStateChange((event, session) => {
-    if (event === 'PASSWORD_RECOVERY') { mode = 'newpass'; paint(); $('#auth').hidden = false; document.body.classList.add('signed-out'); openAuth(); return; }
-    if (event === 'SIGNED_OUT') {
-      if (!started) return;
-      // signed out in another tab, or the token could not be renewed: unsent sets stay; with none, go back to the start
-      if ((window.YC_PENDING && window.YC_PENDING()) || outbox.length) authLost(); else wipeMirror().then(() => location.reload());
-      return;
-    }
-    if (session && started) {
-      if (session.user.id !== uid) { location.reload(); return; } // another account: its own data, this one's sets stay untouched on the phone
+  // the first person's changes stay on the phone under their own account, so there is nothing to ask before the page loads again for the other one
+  window.addEventListener('beforeunload', (ev) => { if (leaving) ev.stopImmediatePropagation(); });
+  sb.auth.onAuthStateChange((event, sess) => {
+    // every open tab hears of a reset link; only the one it was opened in asks for the password, the others go on
+    if (event === 'PASSWORD_RECOVERY') { if (recoveryLink) showNewPass(); return; }
+    if (event === 'SIGNED_OUT') { signedOut(); return; }
+    if (sess && started) {
+      if (sess.user.id !== uid) { wipeMirror().then(() => location.reload()); return; } // another account: its own data, this one's sets stay untouched on the phone
       if (lost) { // the same person is back: the form closes and the waiting sets go out (the app retries on 'online')
         lost = false;
-        document.body.classList.remove('signed-out', 'authing');
-        $('#auth').hidden = true;
+        closeAuth();
         window.dispatchEvent(new Event('yc-auth'));
         window.dispatchEvent(new Event('online'));
       }
       return;
     }
-    if (session && mode !== 'newpass') start(session.user);
+    if (!sess || mode === 'newpass') return;
+    // The link was opened while this page waits for it: the password typed here is the one that counts. When somebody had tried this address before, the
+    // account can still have theirs. (Not from inside this callback: the client waits for it.)
+    const pw = mode === 'sent' && sentFor === 'up' && sess.user.email && sess.user.email.toLowerCase() === sentTo.toLowerCase() ? $('#au-pass').value : '';
+    if (pw) setTimeout(() => sb.auth.updateUser({ password: pw }).catch(() => {}), 0);
+    start(sess.user);
   });
   if (!navigator.onLine && storedUser()) start(storedUser()); // no signal: do not wait for the client to try renewing an old token
   sb.auth.getSession().then(({ data, error }) => {
-    if (data && data.session && mode !== 'newpass') start(data.session.user);
-    else if (!started) {
+    if (data && data.session) { if (mode === 'newpass') showNewPass(); else start(data.session.user); } else if (!started) {
+      if (mode === 'newpass') { resetDone(); linkError = !error || asError(error).code !== 'unavailable'; } // the reset link gave no sign-in to change the password with
       const u = storedUser();
       if (u && mode !== 'newpass' && !linkError && (!navigator.onLine || (error && asError(error).code === 'unavailable'))) start(u); // no signal: the app opens on the last copy of the data, the token is renewed when the signal is back
       else {

@@ -43,7 +43,7 @@ try {
   const install = (f) => sql(fs.readFileSync(path.join(ROOT, f), 'utf8'));
   FILES.forEach(install);
 
-  const ANNA = '00000000-0000-0000-0000-00000000000a', BEN = '00000000-0000-0000-0000-00000000000b', OWNER = '00000000-0000-0000-0000-00000000000c';
+  const ANNA = '00000000-0000-0000-0000-00000000000a', BEN = '00000000-0000-0000-0000-00000000000b', OWNER = '00000000-0000-0000-0000-00000000000c', CARL = '00000000-0000-0000-0000-00000000000d', DORA = '00000000-0000-0000-0000-00000000000e';
   sql(`insert into auth.users values ('${ANNA}', 'anna@example.com'), ('${BEN}', 'ben@example.com'), ('${OWNER}', 'owner@example.com'); insert into public.admins values ('${OWNER}');`);
   // one request, the way the API makes it: the role and the claims of the token, then the statement
   const req = (who, text) => {
@@ -69,6 +69,7 @@ try {
   // ---- closed to everyone who comes in through the API
   for (const t of ['admins', 'strava_links']) ok(denied(req(ANNA, 'select * from ' + t)) && denied(req(OWNER, 'select * from ' + t)), t + ' is closed, for the owner too');
   ok(denied(req(ANNA, `insert into admins values ('${ANNA}')`)), 'nobody makes themselves owner');
+  ok(sql(`set role service_role; insert into public.strava_links (user_id, access_token, refresh_token, expires_at) values ('${ANNA}', 'a', 'r', now()) returning posted`) === '[]', 'the strava function keeps a link, with nothing posted yet');
 
   // ---- tickets
   const tid = req(ANNA, "insert into tickets (type, first_name, title, body) values ('bug', 'Anna', 'It broke', 'It broke badly') returning id").out;
@@ -103,7 +104,17 @@ try {
 
   // ---- limits
   ok(/push_subs_https/.test(req(ANNA, "insert into push_subs (endpoint) values ('http://10.0.0.1/')").error || ''), 'a device address has to be https');
+  const PUSH = (keys) => `insert into push_subs (endpoint, p256dh, auth) values ('https://web.push.apple.com/keys', ${keys})`;
+  ok(!req(BEN, PUSH("repeat('k', 88), repeat('a', 24)")).error, 'the keys of a device fit');
+  ok(/push_subs_keys/.test(req(ANNA, PUSH("repeat('k', 100000), 'a'")).error || '') && /push_subs_keys/.test(req(ANNA, PUSH("'k', repeat('a', 100000)")).error || ''), 'and have a size limit');
+  const FEED = (prefs) => `insert into calendar_feeds (token, prefs) values ('${'c'.repeat(48)}', ${prefs}) on conflict (user_id) do update set prefs = excluded.prefs`;
+  ok(!req(BEN, FEED(`'{"time": "18:00", "min": 75}'`)).error && /calendar_feeds_prefs/.test(req(BEN, FEED("jsonb_build_object('t', repeat('x', 100000))")).error || ''), 'the time and length of the calendar link fit, anything big does not');
   ok(/too_many_alerts/.test(req(ANNA, 'insert into rest_alerts select from generate_series(1, 9)').error || ''), 'a handful of rest alerts per person');
+  const open = sql(`select string_agg(c.table_name || '.' || c.column_name, ' ') from information_schema.columns c
+    where c.table_schema = 'public' and c.data_type in ('text', 'jsonb') and has_column_privilege('authenticated', 'public.' || c.table_name, c.column_name, 'insert')
+      and not exists (select 1 from pg_constraint k join pg_attribute a on a.attrelid = k.conrelid and a.attnum = any (k.conkey)
+        where k.contype = 'c' and k.conrelid = ('public.' || c.table_name)::regclass and a.attname = c.column_name)`);
+  ok(open === '', 'every text a person can save has a limit: ' + open);
   ok(/docs_size/.test(req(BEN, `insert into docs (path, data) select 'yc/big', jsonb_build_object('t', repeat('x', 300000))`).error || ''), 'a document has a size limit');
   ok(/docs_path_len/.test(req(BEN, `insert into docs (path) values (repeat('p', 400))`).error || ''), 'and so has its name');
   const noise = (kb) => `jsonb_build_object('t', (select string_agg(md5(random()::text), '') from generate_series(1, ${kb * 32})))`; // text that does not compress
@@ -112,12 +123,57 @@ try {
   ok(/too much data/.test(fill(200, 220, 240).error || ''), 'more than 30 MB does not');
   ok(!req(BEN, `insert into docs (path) values ('yc/small')`).error && !req(BEN, `update docs set data = '{"t": "short"}' where path = 'yc/f/1'`).error, 'small saves and making room still work');
   ok(!req(BEN, `insert into docs (path) select 'yc/s/' || i from generate_series(1, 40) i`).error && /too much data/.test(req(BEN, `update docs set data = ${noise(240)} where path like 'yc/s/%'`).error || ''), 'growing small documents afterwards is not a way around it');
+  ok(!req(BEN, `update docs set data = ${noise(150)} where path = 'yc/f/2'`).error && !req(BEN, `select yc_update('yc/small', '{"n": 1}')`).error, 'nor does the limit stop a big document that gets smaller, or a small edit');
+  // a day of food packs well: as it comes in it looks bigger than it lies on the disk. Taking one food away has to work in a full account too
+  const many = `jsonb_build_object('entries', (select jsonb_object_agg('e' || i, jsonb_build_object('name', 'Wholemeal bread', 'kcal', 100, 'p', 4)) from generate_series(1, 120) i))`;
+  ok(!req(BEN, `insert into docs (path, data) values ('yc/food/x', ${many})`).error, 'a day of food');
+  for (let k = 240; k >= 1; k = Math.floor(k / 2)) while (!fill(5000 + k * 100 + Math.floor(Math.random() * 90), 0, k).error && !req(BEN, `insert into docs (path, data) values ('yc/g/' || gen_random_uuid(), ${noise(k)})`).error);
+  ok(!req(BEN, `select yc_update('yc/food/x', '{"entries": {"e1": null}}')`).error, 'one food less in a full account');
+  // what counts is the room a document takes on the disk: text that compresses well takes little, and may not be swapped for text that does not
+  const used = (who) => Number(sql(`select sum(pg_column_size(data)) from public.docs where user_id = '${who}'`));
+  sql(`insert into auth.users values ('${CARL}', 'carl@example.com'), ('${DORA}', 'dora@example.com')`);
+  ok(!req(CARL, `insert into docs (path, data) select 'yc/z/' || i, jsonb_build_object('t', repeat('a', 250000)) from generate_series(1, 160) i`).error && used(CARL) < 1e6, '160 documents of one letter hardly take room: ' + used(CARL));
+  const swap = [0, 1, 2, 3].map((k) => req(CARL, `update docs set data = ${noise(240)} where path in (select 'yc/z/' || i from generate_series(${k * 40 + 1}, ${k * 40 + 40}) i)`).error || '');
+  ok(swap[0] === '' && /too much data/.test(swap[3]) && used(CARL) <= 31457280, 'swapping them for real text counts: ' + used(CARL) + ' ' + swap.map((x) => x.slice(0, 40)));
+  ok(!req(DORA, "insert into docs (path) select 'yc/t/' || i from generate_series(1, 5000) i").error && /too much data/.test(req(DORA, `update docs set data = ${noise(7)}`).error || '') && used(DORA) <= 31457280, 'so does growing thousands of tiny documents a little: ' + used(DORA));
+  sql(`delete from auth.users where id in ('${CARL}', '${DORA}')`);
   ok(!req(ANNA, doc('yc/other')).error, 'someone else notices nothing');
 
+  // ---- live sync: a deletion is sent to everyone who listens, whoever it belongs to (row-level security does not apply to it), so it is not sent at all
+  sql("select pg_create_logical_replication_slot('live', 'pgoutput')");
+  const live = () => { const l = sql("select string_agg(chr(get_byte(data, 0)), '') from pg_logical_slot_get_binary_changes('live', null, null, 'proto_version', '1', 'publication_names', 'supabase_realtime')"); return ['I', 'U', 'D'].map((x) => l.split(x).length - 1).join(' '); };
+  req(ANNA, doc('yc/body/2026-12-20')); req(ANNA, `select yc_update('yc/body/2026-12-20', '{"kg": 71}')`);
+  ok(live() === '1 1 0', 'her other devices hear of what she adds and changes');
+  req(ANNA, "delete from docs where path = 'yc/body/2026-12-20'");
+  ok(live() === '0 0 0', 'nobody hears of what she deletes');
+
+  // ---- two tickets of one person, one linked to the other as a duplicate: the account can still be deleted. In what order Postgres takes the rows depends
+  // on the statistics of the table, so this is a table like a live one, with both directions of the link
+  sql(`insert into auth.users select gen_random_uuid(), 'p' || i || '@example.com' from generate_series(1, 20) i;
+    insert into public.tickets (user_id, type, title, body) select id, 'bug', 'Some title', 'Some text' from auth.users where email like 'p%';`);
+  for (const [label, dup, orig] of [['the newer', 1, 0], ['the older', 0, 1]]) {
+    sql(`insert into auth.users values ('${CARL}', 'carl@example.com')`);
+    const own = ['one', 'two'].map((x) => req(CARL, `insert into tickets (type, title, body) values ('bug', 'Timer ${x}', 'It broke') returning id`).out);
+    const other = req(BEN, "insert into tickets (type, title, body) values ('bug', 'Timer too', 'It broke') returning id").out;
+    for (const d of [own[dup], other]) ok(req(OWNER, `select status from admin_set_ticket('${d}', 'open', null, null, '${own[orig]}')`).out === 'open', 'linked to ' + own[orig]);
+    ok(!req(OWNER, `select admin_set_ticket('${own[orig]}', 'planned')`).error && sql(`select status from public.tickets where id = '${other}'`) === 'planned', 'a duplicate follows its original');
+    sql('vacuum analyze public.tickets');
+    const gone = req(CARL, 'select delete_me()');
+    ok(!gone.error && sql(`select count(*) from auth.users where id = '${CARL}'`) === '0' && sql(`select count(*) from public.tickets where user_id = '${CARL}'`) === '0', label + ' ticket linked: the account and both tickets are gone ' + (gone.error || ''));
+    ok(sql(`select status || ' ' || (duplicate_of is null) from public.tickets where id = '${other}'`) === 'open true', "someone else's duplicate is back in the owner's queue, on its own");
+    sql(`delete from public.tickets where id = '${other}'`);
+  }
+  sql("delete from auth.users where email like 'p%'");
+
   // ---- deleting the account takes everything with it; the files can be run again
-  ok(!req(ANNA, 'select delete_me()').error && ['docs', 'tickets', 'calendar_feeds', 'push_subs', 'rest_alerts'].every((t) => sql(`select count(*) from public.${t} where user_id = '${ANNA}'`) === '0') && sql('select count(*) from auth.users') === '2', 'her account and all her rows are gone, the others stay');
+  ok(!req(ANNA, 'select delete_me()').error && ['docs', 'tickets', 'calendar_feeds', 'push_subs', 'rest_alerts', 'strava_links'].every((t) => sql(`select count(*) from public.${t} where user_id = '${ANNA}'`) === '0') && sql('select count(*) from auth.users') === '2', 'her account and all her rows are gone, the others stay');
   FILES.forEach(install);
   ok(req(BEN, "select data from docs where path = 'yc'").out === '{"b": 2}', 'all files can be run again, the data stays');
+  // rows from before a limit existed do not stop the files, and stay
+  sql(`alter table public.calendar_feeds drop constraint calendar_feeds_prefs; alter table public.push_subs drop constraint push_subs_keys;
+    update public.calendar_feeds set prefs = jsonb_build_object('t', repeat('x', 5000)) where user_id = '${BEN}'; update public.push_subs set p256dh = repeat('k', 5000) where user_id = '${BEN}';`);
+  FILES.forEach(install);
+  ok(sql(`select octet_length(prefs::text) > 5000 from public.calendar_feeds where user_id = '${BEN}'`) === 't' && /calendar_feeds_prefs/.test(req(BEN, FEED("jsonb_build_object('t', repeat('x', 5000))")).error || ''), 'also over rows that are too big, and the limit holds from then on');
   console.log(n + ' checks passed');
 } finally {
   server.kill('SIGINT'); // under runuser the signal goes on to Postgres

@@ -96,7 +96,7 @@
       let re;
       try { re = new RegExp('^' + body + '$'); } catch (e) { return; }
       const weight = parts.join('').length;
-      pats.push({ re, idx, to: v, weight, strict: /^\{\d+\}/.test(key) && weight <= 14 });
+      pats.push({ re, idx, to: v, weight, strict: /^\{\d+\}/.test(key) && weight <= 14 && !key.endsWith('.') });
     });
     pats.sort((a, b) => b.weight - a.weight);
   };
@@ -109,7 +109,17 @@
       const u = t != null ? t : depth < 2 ? pieces(rest) : null;
       if (u != null) return m[1] + u;
     }
-    return dateFix(raw);
+    const all = depth < 2 ? list(norm(raw)) : null;
+    return all != null ? all : dateFix(raw);
+  };
+  // a list in a gap ("Chest, Back, Quads"): only when every word of it is known, so a name someone typed stays whole
+  const list = (s) => {
+    for (const by of [' · ', ', ']) {
+      if (!s.includes(by)) continue;
+      const out = s.split(by).map((x) => { const t = lookup(norm(x), 2); return t != null ? t : by === ' · ' ? list(norm(x)) : null; });
+      return out.every((x) => x != null) ? out.join(by) : null;
+    }
+    return null;
   };
   const lookup = (s, depth) => {
     const hit = exact.get(s);
@@ -124,7 +134,7 @@
     for (const p of pats) {
       const m = p.re.exec(s);
       if (!m) continue;
-      // a pattern must not swallow several sentences, and a short one that starts with a gap ("{0} sets") only takes numbers
+      // a pattern must not swallow several sentences, and a short one that starts with a gap ("{0} sets") only takes numbers, unless it is a sentence ("{0} is out of {1}.")
       if (m.slice(1).some((c) => /[.!?] [A-Z]/.test(c) || (p.strict && !/^(?:\d[\d.,/×x –+-]*|[A-Z])$/.test(c)))) continue;
       const parts = {};
       p.idx.forEach((n, i) => { const raw = m[i + 1]; const t = lookup(norm(raw), depth + 1); parts[n] = t != null ? t : tail(raw, depth); });

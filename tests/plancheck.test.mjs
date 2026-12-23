@@ -124,6 +124,15 @@ ok(close(rw.weekly.back.sets, 12 * 10 / 7 + 1.5 * 10 / 7), 'back: Back A twice i
 ok(close(rw.weekly.quads.sessions, 15 / 7), 'quads: Legs A twice and Legs B once in 7 slots: ' + rw.weekly.quads.sessions);
 ok(!rw.findings.some((f) => f.code === 'vol_high' && f.level !== 'info'), 'above the range is information only: ' + rw.findings.map((f) => f.text).join(' | '));
 
+// a range, max and per side in the words of every language of the app, and with a long dash
+for (const w of ['8 to 12', '8-12', '8 – 12', '8 tot 12', '8 bis 12', '8 a 12', '8 à 12']) ok(PC.repsInfo(w).range, 'a range: ' + w);
+ok(!PC.repsInfo('8').range && !PC.repsInfo('8 al lado').range && PC.repsInfo('máx').max && PC.repsInfo('max').max, 'one number is no range, and max is max');
+for (const w of ['per arm', 'per leg', 'per side', 'per been', 'per kant', 'por brazo', 'por pierna', 'por lado', 'pro Arm', 'pro Bein', 'pro Seite', 'par bras', 'par jambe', 'par côté', 'per braccio', 'per gamba', 'per lato']) ok(PC.repsInfo('10 ' + w).perSide, 'per side: ' + w);
+ok(!PC.repsInfo('10').perSide, 'plain reps are not per side');
+{
+  const de = PC.check({ perWeek: 2, days: [upperA, lowerA].map((d) => ({ ...d, items: d.items.map((it) => ({ ...it, reps: '8 bis 12' })) })) }, ctx());
+  ok(!de.findings.some((f) => f.code === 'fixed_reps'), 'a range typed in German is no fixed number: ' + de.findings.map((f) => f.text).join(' | '));
+}
 // more sets than the range: information, not a warning
 const big = { name: 'Big', items: [it('Barbell bench press', 8, '6 to 10', 150), it('Incline dumbbell press', 8, '8 to 12'), it('Seated cable row', 8, '8 to 12'), it('Squat', 4, '6 to 10', 150), it('Romanian deadlift', 4, '8 to 12')] };
 const rb = PC.check({ perWeek: 2, days: [big] }, ctx({ length: 600 }));

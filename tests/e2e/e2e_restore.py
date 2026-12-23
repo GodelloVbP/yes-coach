@@ -112,10 +112,78 @@ if __name__ == '__main__':
         check('and the setup is over', until(lambda: page.locator('#wz-go').count() == 0 or page.is_hidden('#wz-go')) and root_data(be).get('intro_seen') is True and root_data(be).get('schedule') == SCHED, root_data(be))
     session_ok(pw, be, first, 'first start')
 
+    # ---- an account that has answered the setup questions: units and About you come back field by field, and an answer you gave stays
+    bk = json.loads(FILE); bk['root'].update(settings={'tz': 'America/New_York', 'lang': 'fr', 'sched_v': 9, 'pin_v': 9, 'weight_unit': 'lb', 'run_unit': 'mi', 'plates_lb': [45, 25, 10], 'show_calories': False},
+        profile={'experience': 'years', 'where': 'home', 'days_per_week': 5, 'sex': 'female', 'age': 41, 'height_cm': 170, 'goal': 'muscle'}, nutrition={'kcal': 2100, 'protein': 140})
+    be = Backend(); seed_root(be, profile={'experience': 'new', 'where': 'gym', 'days_per_week': 3}, settings={'show_calories': True}, nutrition={'protein': 120})
+    def fields(page):
+        until(lambda: root_data(be).get('settings', {}).get('tz')); mine = dict(root_data(be)['settings'])
+        to_backup(page); pick(page, '#ex-restore', json.dumps(bk))
+        check('the settings it adds are counted: a schedule, 3 settings, 4 of About you, 1 goal', until(lambda: '9 settings' in shown(page)), shown(page))
+        page.locator('#restore-preview .skew').click(); until(lambda: 'Restored ' in shown(page))
+        r = root_data(be)
+        check('the units are back, what this device fills in and what you chose here stays', r['settings'] == dict(mine, weight_unit='lb', run_unit='mi', plates_lb=[45, 25, 10]) and mine['show_calories'] is True, (mine, r['settings']))
+        check('About you is filled in, your own answers stay', r['profile'] == {'experience': 'new', 'where': 'gym', 'days_per_week': 3, 'sex': 'female', 'age': 41, 'height_cm': 170, 'goal': 'muscle'}, r['profile'])
+        check('the same for the food goals', r['nutrition'] == {'kcal': 2100, 'protein': 120}, r['nutrition'])
+        page.set_input_files('#ex-restore', files=[]); pick(page, '#ex-restore', json.dumps(bk))
+        check('the second time there is nothing left', until(lambda: 'Nothing to restore' in shown(page)), shown(page))
+    session_ok(pw, be, fields, 'field by field')
+    # a target the person took away (null) stays away; one that was never filled in comes along
+    be = Backend(); seed_root(be, profile={'experience': 'new', 'where': 'gym', 'days_per_week': 3}, settings={'show_calories': True}, nutrition={'protein': 120, 'kcal': None})
+    def emptied(page):
+        to_backup(page); pick(page, '#ex-restore', json.dumps(bk)); until(lambda: 'settings' in shown(page)); page.locator('#restore-preview .skew').click()
+        check('a calorie target that was taken away does not come back', until(lambda: root_data(be)['profile'].get('sex') == 'female') and root_data(be)['nutrition'].get('kcal') is None, root_data(be)['nutrition'])
+    session_ok(pw, be, emptied, 'a target taken away')
+
+    # ---- the other doors: with training days of your own you first see what changes, and the plan is asked about
+    be = used()
+    def import_page(page):
+        until(lambda: root_data(be).get('sched_hist') and (root_data(be).get('settings') or {}).get('tz')); was = copy.deepcopy(be.docs)
+        open_more(page); page.click('#more-import'); page.locator('#imp .q-b:has-text("Yes Coach backup")').click()
+        check('it says that you see it first', 'You see what it adds before anything changes.' in page.inner_text('#imp-new-how'), page.inner_text('#imp-new-how'))
+        pick(page, '#imp-new-file', FILE)
+        check('More, Import: the backup page with what it adds', until(lambda: page.is_visible('#restore-preview') and '1 workout, 1 set in existing workouts' in shown(page)) and page.is_visible('#rs-plan'), page.inner_text('#v-settings')[:300])
+        check('and nothing has changed yet', be.docs == was)
+        page.uncheck('#rs-plan'); page.locator('#restore-preview .skew').click(); until(lambda: 'Restored 4 items.' in shown(page))
+        check('without the tick your plan stays', doc(be, 'yc/templates/push')['name'] == 'Chest day' and doc(be, 'yc/sessions/' + days_ago(7)) is not None)
+    session_ok(pw, be, import_page, 'import page')
+    be = used()
+    def plan_door(page):
+        until(lambda: root_data(be).get('sched_hist') and (root_data(be).get('settings') or {}).get('tz')); was = copy.deepcopy(be.docs)
+        open_more(page); page.click('#more-import'); page.click('#imp-to-plan')
+        until(lambda: page.is_visible('#wz-import')); page.click('#wz-import'); came_from(page, 'Yes Coach backup'); pick(page, '#wz-file', FILE); page.wait_for_timeout(300); page.click('#wz-go')
+        check('Make a new plan, with the backup: the same page', until(lambda: page.is_visible('#restore-preview') and page.is_visible('#rs-plan')), page.inner_text('body')[:300])
+        check('and nothing has changed yet there either', be.docs == was)
+    session_ok(pw, be, plan_door, 'new plan')
+
+    # ---- two exercises became one after the backup was made: their sets are here already, under the other name, and do not come back beside them
+    TWO = json.loads(FILE); D = days_ago(20); D2 = days_ago(16)
+    TWO['exercises']['imp-bench'] = dict(TWO['exercises']['bench'], name='Bench Press (Barbell)')
+    TWO['templates']['push']['items'] = TWO['templates']['push']['items'] + [item('imp-bench', 2, 2)]
+    TWO['notes']['%s_imp-bench' % D] = {'text': 'Grip a bit wider', 'date': D, 'about': 'imp-bench', 'about_label': 'Bench Press (Barbell)'}
+    for d in (D, D2): TWO['sessions'][d] = dict(TWO['sessions'][OLD], date=d, sets={'bench_1': work_set('bench', 1, 8, 60), 'imp-bench_1': work_set('imp-bench', 1, 10, 50), 'imp-bench_2': work_set('imp-bench', 2, 9, 50)})
+    def merged(noted):
+        be = full()
+        seed_session(be, D, {'bench_1': work_set('bench', 1, 8, 60), 'bench_2': work_set('bench', 2, 10, 50), 'bench_3': work_set('bench', 3, 9, 50)}, finished_at=5, started_at=1)
+        if noted: doc(be, 'yc/exercises/bench')['merged_from'] = ['imp-bench']
+        return be
+    for noted in (True, False):
+        be = merged(noted)
+        def after_merge(page):
+            to_backup(page); pick(page, '#ex-restore', json.dumps(TWO))
+            check('after a merge: only the workout that is not here and the note', until(lambda: 'This backup adds: 1 workout, 1 note.' in shown(page)), shown(page))
+            page.locator('#restore-preview .skew').click(); until(lambda: 'Restored ' in shown(page))
+            loads = lambda d: [(k, st['ex'], st['n'], st['reps'], st['load']) for k, st in sorted(doc(be, 'yc/sessions/' + d)['sets'].items())]
+            want = [('bench_1', 'bench', 1, 8, 60), ('bench_2', 'bench', 2, 10, 50), ('bench_3', 'bench', 3, 9, 50)]
+            check('every set is there once', loads(D) == want and loads(D2) == want, (loads(D), loads(D2)))
+            check('the exercise that is gone stays gone, also in the plan', doc(be, 'yc/exercises/imp-bench') is None and [i['ex'] for i in doc(be, 'yc/templates/push')['items']] == ['bench'])
+            check('its note is with the other one', (doc(be, 'yc/notes/%s_bench' % D) or {}).get('about') == 'bench' and doc(be, 'yc/notes/%s_imp-bench' % D) is None)
+        session_ok(pw, be, after_merge, 'after a merge' if noted else 'after an old merge')
+
     # ---- a file that is not a backup
     be = full()
     def wrong(page):
-        to_backup(page); until(lambda: root_data(be).get('sched_hist')); was = copy.deepcopy(be.docs)  # at the start the app begins its own schedule history
+        to_backup(page); until(lambda: root_data(be).get('sched_hist') and (root_data(be).get('settings') or {}).get('tz')); was = copy.deepcopy(be.docs)  # at the start the app begins its own schedule history
         for text in ('not json', '{"app":"other","sessions":{}}', '[]', '{"app":"yes-coach"}'):
             page.set_input_files('#ex-restore', files=[]); page.evaluate("document.querySelector('#restore-preview').replaceChildren()"); pick(page, '#ex-restore', text)
             check('not a backup: ' + text, until(lambda: 'not a Yes Coach! backup' in shown(page)) and page.locator('#restore-preview .skew').count() == 0, shown(page))

@@ -1,7 +1,8 @@
 """YC-09 import summary and YC-10 connector recovery, against the built app and the fake backend (no live accounts).
 
 Import: the finish of 'Only import my history' is a summary (imported / already in the log / month range) with View progress and Done; a retry
-after a partial failure counts the first attempt once. Connector: a failed grants list is told apart (401 rejected sign-in, renewed once first,
+after a partial failure counts the first attempt once. What is in the file comes in as it is: kg or lb is asked when the file does not say it, a weight
+column that is not known stops the import, sets of two names that are one exercise are all kept, and names in any alphabet stay apart. Connector: a failed grants list is told apart (401 rejected sign-in, renewed once first,
 then the sign-in form with nobody signed out; 403 the account's own refusal, Try again; 503 or no answer temporary), each state offers its own
 step on Home and in Settings, never opens Claude's connectors page for a sign-in problem, never shows Disconnect or the plan settings, and a
 recovered backend returns to the normal connected view. Failure states only show where the connector was seen working, so every scenario first loads with a good answer."""
@@ -26,9 +27,9 @@ def dom_text(page, sel):
     (headings, buttons and .wz-msg are uppercase), so 'imported' would never match and a 'not in' check would pass for the wrong reason."""
     return page.eval_on_selector(sel, "e => { const o = [], w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const t = w.currentNode.nodeValue.trim(); if (t) o.push(t); } return o.join('\\n'); }")
 
-def pick_file(page, text):
+def pick_file(page, text, app='Hevy'):
     until(lambda: page.is_visible('#wz-import')); page.click('#wz-import')
-    came_from(page, 'Hevy')
+    came_from(page, app)
     page.set_input_files('#wz-file', files=[{'name': 'w.csv', 'mimeType': 'text/csv', 'buffer': text.encode()}])
     until(lambda: 'w.csv' in page.text_content('#wiz'))
 
@@ -38,9 +39,19 @@ def wizard_closed(page):
     """closeWizard() hides #intro and leaves the last step's elements in #wiz, so 'closed' means not visible, not removed."""
     return page.is_hidden('#intro') and not page.locator('#wiz .wz-done').is_visible() and not page.locator('#wz-done').is_visible()
 
-def import_history(page, text):
-    pick_file(page, text); page.click('#wz-history')
+def import_history(page, text, app='Hevy'):
+    pick_file(page, text, app); page.click('#wz-history')
     return until(lambda: summary_shown(page), 10)
+
+STRONG = 'Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE\n'
+def strong(rows, head=STRONG):
+    """A Strong export: rows are (day of October, exercise, set order, weight, reps[, seconds])."""
+    return head + ''.join('2026-10-%02d 18:07:14,"Evening",1h,"%s",%s,%s,%s,0,%s,"","",\n' % (tuple(r) + (0,))[:6] for r in rows)
+
+def sets_of(be, date):
+    """{key: (reps, load, minutes, unit)} of the stored workout of that date, loads to 3 decimals."""
+    return {k: (x.get('reps'), None if x.get('load') is None else round(x['load'], 3), x.get('minutes'), x.get('unit')) for k, x in ((doc(be, 'yc/sessions/' + date) or {}).get('sets') or {}).items()}
+def exercises(be): return {d['path'].split('/')[-1]: d['data'] for d in docs_under(be, 'yc/exercises/')}
 
 def summary(page): return dom_text(page, '#wiz .wz-done')
 
@@ -169,6 +180,127 @@ with browse() as pw:
         check('Dutch: the summary and its buttons are the Dutch strings', '2 trainingen geïmporteerd' in t and 'Voortgang bekijken' in w, w)
         check('Dutch: the heading is translated', 'Import complete' not in dom_text(page, '#h-intro') and 'Import voltooid' in dom_text(page, '#h-intro'), dom_text(page, '#h-intro'))
     session_ok(pw, be, dutch, 'import nl', width=390, clock=SAT, lang='nl')
+
+    # ---------------- kg or lb
+    LIFTS = [(d, ex, i, w, 5) for d in (5, 8, 12) for ex, w in (('Bench Press (Barbell)', 185), ('Squat (Barbell)', 225)) for i in (1, 2, 3)]
+    def new_lb():
+        be = Backend(); seed_root(be, settings={'weight_unit': 'lb'}); doc(be, 'yc').pop('intro_seen'); return be
+    be = new_lb()
+    def pounds(page):
+        pick_file(page, strong(LIFTS), 'Strong'); page.click('#wz-go')
+        check('a file without a unit: it asks kg or lb first', until(lambda: page.is_visible('#wz-unit-lb')) and 'kg or lb?' in dom_text(page, '#wiz') and page.locator('#wiz .wz-opt').count() == 2, dom_text(page, '#wiz'))
+        check('the unit of the app is marked as the usual one', page.get_attribute('#wz-unit-lb', 'aria-checked') == 'true' and 'What you use in the app' in page.text_content('#wz-unit-lb') and page.get_attribute('#wz-unit-kg', 'aria-checked') == 'false')
+        check('nothing is written before the answer', not docs_under(be, 'yc/sessions/') and page.locator('#wz-start').count() == 0)
+        page.click('#wz-unit-kg'); until(lambda: page.is_visible('#wz-start'))
+        page.get_by_role('button', name='Change my answers', exact=True).click(); until(lambda: page.is_visible('#wz-go')); page.click('#wz-go')
+        check('a wrong tap can be put right: back, and it asks again', until(lambda: page.is_visible('#wz-unit-lb')), dom_text(page, '#wiz'))
+        page.click('#wz-unit-lb')
+        check('then the plan', until(lambda: page.is_visible('#wz-start')), dom_text(page, '#wiz'))
+        heads = page.locator('#wiz .wz-slab')
+        for i in range(heads.count()): heads.nth(i).click()
+        said = [l for l in page.inner_text('#wiz').split('\n') if '@' in l]
+        lbs = [float(re.search(r'@ ([\d.]+) lb', l).group(1)) for l in said]
+        check('the starting weights are a little below what was lifted, in lb', lbs and max(lbs) <= 225, said)
+        page.click('#wz-start')
+        check('the plan and the history are saved', until(lambda: len(docs_under(be, 'yc/sessions/')) == 3, 10))
+        loads = {k: v[1] for k, v in sets_of(be, '2026-10-05').items()}
+        check('pounds are kept as their exact kg', sorted(set(loads.values())) == [round(185 * 0.45359237, 3), round(225 * 0.45359237, 3)], loads)
+    session_ok(pw, be, pounds, 'no unit, plan, lb', width=390, clock=SAT)
+
+    be = Backend()
+    def kilos(page):
+        pick_file(page, strong(LIFTS[:3]), 'Strong'); page.click('#wz-history'); until(lambda: page.is_visible('#wz-unit-kg'))
+        check('someone who counts in kg: kg is the usual one', page.get_attribute('#wz-unit-kg', 'aria-checked') == 'true')
+        page.get_by_role('button', name='Go back', exact=True).click()
+        check('Go back leads to the file', until(lambda: page.is_visible('#wz-history') and 'w.csv' in page.text_content('#wiz')))
+        page.click('#wz-history'); until(lambda: page.is_visible('#wz-unit-kg')); page.click('#wz-unit-kg')
+        check('the history alone comes in after the answer too', until(lambda: summary_shown(page), 10) and {v[1] for v in sets_of(be, '2026-10-05').values()} == {185}, sets_of(be, '2026-10-05'))
+    session_ok(pw, be, kilos, 'no unit, history, kg', width=390, clock=SAT)
+
+    be = new_lb()
+    def said_lb(page):
+        text = '"title","start_time","exercise_title","set_index","set_type","weight_lbs","reps"\n' + ''.join('"Push","%d Oct 2026, 18:00","Bench Press (Barbell)","%d","normal","%s","5"\n' % (d, i, w) for d in (5, 12) for i, w in enumerate((135, 185, 225)))
+        check('a file that says lb is not asked about', import_history(page, text), dom_text(page, '#wiz'))
+        check('and its pounds are exact', [v[1] for v in sets_of(be, '2026-10-05').values()] == [round(w * 0.45359237, 3) for w in (135, 185, 225)], sets_of(be, '2026-10-05'))
+        page.click('#wz-view-progress')
+        check('Progress says what was lifted', until(lambda: '225 lb' in page.inner_text('#v-progress')), page.inner_text('#v-progress')[:400])
+    session_ok(pw, be, said_lb, 'lb in the header', width=390, clock=SAT)
+
+    # ---------------- runs and planks have a time, not 0 reps
+    be = Backend()
+    def timed(page):
+        check('a file with only timed work comes in, with nothing to ask', import_history(page, strong([(5, 'Plank', 1, '0.0', 0, 60), (5, 'Running', 1, '0.0', 0, 1800), (5, 'Rowing Machine', 1, '0.0', 0, 600)]), 'Strong'), dom_text(page, '#wiz'))
+        got = sorted((v[0] is None, v[2]) for v in sets_of(be, '2026-10-05').values())
+        check('the times are kept and no set says 0 reps', got == [(True, 1), (True, 10), (True, 30)], sets_of(be, '2026-10-05'))
+    session_ok(pw, be, timed, 'timed work', width=390, clock=SAT)
+
+    # ---------------- the distance of a run, and a weight in kg as the file has it
+    be = Backend()
+    def far(page):
+        rows = [('Running', '', '', '5.25', 1800), ('Bench Press (Barbell)', '61.235', 5, '', '')]
+        text = HEAD + '\n' + ''.join('"Day","5 Oct 2026, 18:00","5 Oct 2026, 19:00","","%s","","","0","normal","%s","%s","%s","%s",""\n' % r for r in rows)
+        check('a file with a run comes in', import_history(page, text), dom_text(page, '#wiz'))
+        got = doc(be, 'yc/sessions/2026-10-05')['sets'].values()
+        check('the run keeps its distance and time', [(x.get('km'), x.get('minutes')) for x in got if x.get('minutes')] == [(5.25, 30)], list(got))
+        check('and the weight is not rounded to half a kilo', [x['load'] for x in got if x.get('reps')] == [61.24] and not any('km' in x for x in got if x.get('reps')), list(got))
+    session_ok(pw, be, far, 'distance', width=390, clock=SAT)
+    be = Backend()
+    def miles(page):
+        text = 'Date,Exercise,Category,Weight (kgs),Reps,Distance,Distance Unit,Time,Comment\n' + ''.join('2026-10-05,%s,Cardio,,,%s,%s,0:30:00,\n' % r for r in (('Running', 3, 'miles'), ('Running', 5, '')))
+        check('a FitNotes file comes in', import_history(page, text, 'FitNotes'), dom_text(page, '#wiz'))
+        check('miles become km, a distance without a unit is left out', sorted(x.get('km') or 0 for x in doc(be, 'yc/sessions/2026-10-05')['sets'].values()) == [0, 4.83], doc(be, 'yc/sessions/2026-10-05')['sets'])
+    session_ok(pw, be, miles, 'miles', width=390, clock=SAT)
+
+    # ---------------- two names that are one exercise, and names in another alphabet
+    be = Backend()
+    def one_day(page):
+        rows = [('Chest Dip', '', 12), ('Chest Dip', '', 10), ('Chest Dip (Weighted)', 20, 6), ('Chest Dip (Weighted)', 25, 4), ('Romanian Deadlift (Barbell)', 100, 8), ('Romanian Deadlift (Barbell)', 100, 8), ('Romanian Deadlift (Dumbbell)', 40, 12),
+                ('Жим лёжа', 80, 5), ('Жим лёжа', 82.5, 5), ('Приседания', 120, 5), ('Приседания', 120, 5), ('Тяга', 140, 3)]
+        text = '"title","start_time","exercise_title","set_index","set_type","weight_kg","reps"\n' + ''.join('"Day","5 Oct 2026, 18:00","%s","0","normal","%s","%s"\n' % r for r in rows)
+        check('the file comes in', import_history(page, text), dom_text(page, '#wiz'))
+        got = sets_of(be, '2026-10-05')
+        check('every set of the day is there', len(got) == 12 and sorted(v[0] for v in got.values()) == sorted(r[2] for r in rows), got)
+        check('the sets of one exercise are numbered on', {k: v[1] for k, v in got.items() if k.startswith('romanian-deadlift')} == {'romanian-deadlift_1': 100, 'romanian-deadlift_2': 100, 'romanian-deadlift_3': 40}, got)
+        check('and each knows its number', all(k.endswith('_%d' % x['n']) for k, x in doc(be, 'yc/sessions/2026-10-05')['sets'].items()))
+        names = {i: e['name'] for i, e in exercises(be).items() if i.startswith('imp-')}
+        check('three names in Cyrillic are three exercises', sorted(names.values()) == ['Жим лёжа', 'Приседания', 'Тяга'], names)
+        by = {names[i]: [v[1] for k, v in got.items() if k.rsplit('_', 1)[0] == i] for i in names}
+        check('each with its own sets', by == {'Жим лёжа': [80, 82.5], 'Приседания': [120, 120], 'Тяга': [140]}, by)
+        check('weight on a dip is kept, in kg', {v[1:] for k, v in got.items() if k.startswith('chest-dip') and v[1]} == {(20, None, 'kg:total'), (25, None, 'kg:total')}, got)
+        check('while the exercise itself keeps counting reps, as half its sets had no weight', exercises(be)['chest-dip']['unit'] == 'bw', exercises(be)['chest-dip'])
+        page.click('#wz-done'); until(lambda: wizard_closed(page))
+        page.evaluate("document.querySelector('#tab-exercises').click()"); page.wait_for_selector('#xl-new'); page.click('#xl-new')
+        page.fill('#xl-f-name', 'Становая'); page.select_option('#xl-f-group', index=2); page.evaluate("document.querySelector('#xl-form').requestSubmit()")
+        check('an exercise of your own in Cyrillic is not refused as one you have', until(lambda: 'Становая' in [e['name'] for e in exercises(be).values()]), page.inner_text('#xl-f-msg'))
+    session_ok(pw, be, one_day, 'one day, many names', width=390, clock=SAT)
+
+    # ---------------- the weight column under its other names
+    NEW = 'Workout #;Date;Workout Name;Duration (sec);Exercise Name;Set Order;Weight (kg);Reps;RPE;Distance (meters);Seconds;Notes;Workout Notes\n'
+    row = lambda d, ex, n, w, reps, secs='': '1;2026-10-%02d 18:07:14;"Evening";3600;"%s";%s;%s;%s;;;%s;"";""\n' % (d, ex, n, w, reps, secs)
+    be = Backend()
+    def android(page):
+        text = NEW + ''.join(row(d, 'Squat (Barbell)', 1, '100.0', 10) + row(d, 'Squat (Barbell)', 'Rest Timer', '', '', '120.0') + row(d, 'Squat (Barbell)', 2, '102.5', 8) + row(d, 'Squat (Barbell)', 'Note', '', '') + row(d, 'Triceps Dip (Weighted)', 1, '20.0', 8) for d in (5, 12))
+        check('Strong with Weight (kg): it comes in, and it does not ask', import_history(page, text, 'Strong'), dom_text(page, '#wiz'))
+        got = sets_of(be, '2026-10-05')
+        check('with its weights, and the rest timer is no set', got == {'squat_1': (10, 100, None, 'kg:total'), 'squat_2': (8, 102.5, None, 'kg:total'), 'triceps-dip_1': (8, 20, None, 'kg:total')}, got)
+        page.click('#wz-view-progress')
+        check('Progress shows the dip with its weight', until(lambda: re.search(r'triceps dip\s+20 kg × 8', page.inner_text('#v-progress').lower())), page.inner_text('#v-progress')[:500])
+    session_ok(pw, be, android, 'Weight (kg)', width=390, clock=SAT)
+
+    be = Backend()
+    def fitnotes(page):
+        text = 'Date,Exercise,Category,Weight,Weight Unit,Reps,Distance,Distance Unit,Time,Comment\n2026-10-05,Flat Barbell Bench Press,Chest,60.0,kgs,10,,,,\n2026-10-12,Flat Barbell Bench Press,Chest,135,lbs,10,,,,\n'
+        check('FitNotes with a Weight Unit column comes in, and it does not ask', import_history(page, text, 'FitNotes'), dom_text(page, '#wiz'))
+        got = [list(sets_of(be, d).values()) for d in ('2026-10-05', '2026-10-12')]
+        check('each row in the unit it says', got == [[(10, 60, None, 'kg:total')], [(10, round(135 * 0.45359237, 3), None, 'kg:total')]], got)
+    session_ok(pw, be, fitnotes, 'Weight and Weight Unit', width=390, clock=SAT)
+
+    be = Backend()
+    def stone(page):
+        pick_file(page, strong(LIFTS[:3], STRONG.replace('Weight', 'Weight (st)')), 'Strong'); page.click('#wz-history')
+        check('a weight column it does not know: it stops and says so', until(lambda: 'cannot find the weights in this file' in dom_text(page, '#wiz')), dom_text(page, '#wiz'))
+        check('and nothing is written', not docs_under(be, 'yc/sessions/') and not docs_under(be, 'yc/exercises/'))
+    session_ok(pw, be, stone, 'unknown weight column', width=390, clock=SAT)
 
     # ---------------- YC-10: Home button
     be = claude_be()

@@ -5,10 +5,10 @@ from harness import *
 NAMES = ['Assisted pull-up', 'Lat pulldown', 'Seated cable row', 'Machine chest press', 'Incline dumbbell bench press', 'Assisted dips', 'One-handed dumbbell row',
          'Machine chest fly', 'Face pull', 'Tricep extension', 'Dumbbell preacher curl', 'Lateral raise', 'Cable crunch', 'Cross armed extension', 'Hanging leg raise', 'Plank']
 
-RUN = """async ([n, note, weights]) => {
+RUN = """async ([n, note, weights, title]) => {
   const names = NAMES_JSON;
   const lines = names.slice(0, n).map((name, i) => ({ name, detail: (10 + i) + ' @ ' + (20 + i) + ' kg', sets: i % 4 === 3 ? '2 sets' : '3 sets', pr: i === 4 || i === 8 }));
-  const cv = await window.YC_SHARE.render({ title: 'Upper A', date: 'Thursday 19 Nov', minutes: 84, sets: 38, volume: 6420, note: note ? 'Slept badly, shoulder felt fine, will push the incline next week.' : '', lines,
+  const cv = await window.YC_SHARE.render({ title: title || 'Upper A', date: 'Thursday 19 Nov', minutes: 84, sets: 38, volume: 6420, note: note ? 'Slept badly, shoulder felt fine, will push the incline next week.' : '', lines,
     words: { time: 'Time', sets: 'Working sets', volume: 'Volume', pr: 'PR', more: '+ {0} more', tagline: 'Free forever. No tracking, no ads.' } }, { weights: weights !== false, note: !!note });
   const g = cv.getContext('2d');
   // text pixels (near white) inside each tile's name band
@@ -20,6 +20,9 @@ with browse() as pw:
     be = Backend(); seed_root(be)
     def sc(page):
         run = lambda n, note=False, weights=True: page.evaluate(RUN, [n, note, weights])
+        for n in (1, 8):
+            L = page.evaluate(RUN, [n, False, True, 'Wide Workout With Many Words And Weights'])['layout']  # 40 characters, the most a name can have
+            check('a long name stays on the picture', L['titleW'] <= 1080 - 2 * 72 and L['title'].startswith('WIDE WORKOUT'), (L['titleW'], L['title']))
         for n in (1, 3, 6):
             r = run(n)
             check('%d exercises: the list, all shown, 1080 x 1350' % n, r['layout']['mode'] == 'list' and r['layout']['shown'] == n and r['w'] == 1080 and r['h'] == 1350, r['layout'])

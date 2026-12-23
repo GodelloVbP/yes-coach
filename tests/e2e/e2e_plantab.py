@@ -90,6 +90,32 @@ with browse() as pw:
         check('Undo goes back to moving to the next day', until(lambda: sched()['mode'] == 'rotation') and page.get_attribute('#pw-mode button:has-text("Do it next time")', 'aria-checked') == 'true', sched())
     session_ok(pw, be, s4, 'menu', width=390)
 
+    # 4b. "Miss a day?" there and back: the order, every workout in it and the number a week are as they were
+    def four(**more):
+        be = Backend(); seed(be)
+        for i, n in enumerate('cd'): seed_template(be, n, n.upper(), [item('bench', 1, 3)], order=3 + i)
+        root_data(be)['schedule'] = dict({'enabled': True, 'mode': 'rotation', 'days': ['Mon', 'Wed', 'Fri'], 'rotation': ['a', 'b', 'c', 'd']}, **more); return be
+    def there(be, what, week, toast):
+        def s(page):
+            on_train(page, '#today-card'); plan_page(page, 'days')
+            sched = lambda: root_data(be)['schedule']; was = {k: sched().get(k) for k in ('days', 'rotation', 'per_week')}
+            page.click('#pw-mode button:has-text("Skip it")')
+            check(what + ': Skip it gives each used day its workout', until(lambda: sched()['mode'] == 'fixed') and {k: v for k, v in sched()['week'].items() if v} == week, sched())
+            check(what + ': and says what has no day', page.inner_text('#toast-text') == toast, page.inner_text('#toast-text'))
+            page.reload(); page.wait_for_selector('#tab-plan'); plan_page(page, 'days')
+            page.click('#pw-mode button:has-text("Do it next time")')
+            check(what + ': back again, nothing is lost', until(lambda: sched()['mode'] == 'rotation') and {k: sched().get(k) or None for k in was} == was, (was, sched()))
+        session_ok(pw, be, s, what, width=390)
+    there(four(per_week=3), 'four workouts on three days', {'Mon': 'a', 'Wed': 'b', 'Fri': 'c'}, 'Missed days are skipped. No day left for D.')
+    there(four(days=['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], rotation=['a', 'b', 'c'], per_week=3), 'three a week on five days', {'Mon': 'a', 'Wed': 'b', 'Fri': 'c'}, 'Missed days are skipped.')
+    # a week changed in between is what the person wants now: the order is made from it
+    be = four(mode='fixed', week={'Mon': 'a', 'Wed': 'd', 'Fri': 'c'}, per_week=2)
+    def s4c(page):
+        on_train(page, '#today-card'); plan_page(page, 'days'); page.click('#pw-mode button:has-text("Do it next time")')
+        sched = lambda: root_data(be)['schedule']
+        check('a week that was changed since makes the new order, with a workout on each of its days', until(lambda: sched()['mode'] == 'rotation') and sched()['rotation'] == ['a', 'd', 'c'] and sched()['days'] == ['Mon', 'Wed', 'Fri'] and not sched().get('per_week'), sched())
+    session_ok(pw, be, s4c, 'changed in between', width=390)
+
     # 5. Workouts a week is one row; the Edit day page
     be = Backend(); seed(be)
     def s5(page):

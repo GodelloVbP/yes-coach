@@ -226,6 +226,38 @@ with browse() as pw:
         check('the shortcut fills in the name', page.input_value('#fd-own-name') == 'grandmas soup')
     session_ok(pw, be, s3, 'own food', width=390)
 
+    # ---- 3b. long names that start the same are two foods; the same name again is the same food
+    be = Backend(); seed(be)
+    seed_doc(be, 'yc/myfoods/own-albert-heijn-terra-plantaardige-drink', {'food': 'own:albert-heijn-terra-plantaardige-drink-have', 'name': 'Albert Heijn Terra plantaardige drink haver', 'aka': {}, 'n': 0, 'last': 0, 'portions': {}, 'own': {'kcal': 45, 'p': 1, 'c': 6, 'f': 1.5, 'u': 'g'}})
+    def long_names(page):
+        MILK, YOG, OAT = 'Albert Heijn Biologische volle melk', 'Albert Heijn Biologische volle yoghurt', 'Albert Heijn Terra plantaardige drink haver'
+        def make(name, kcal):
+            food_page(page, 'mine'); page.click('#fd-own-new'); page.fill('#fd-own-name', name); page.fill('#fd-kcal', str(kcal)); page.click('#fd-add')
+            until(lambda: page.is_visible('#fd-g')); said = page.text_content('#fd-card-title'); page.click('#fd-cancel'); page.wait_for_timeout(300)
+            return said
+        foods = lambda: {d['path'].split('/')[-1]: (d['data']['name'], d['data']['food'], d['data']['own']['kcal']) for d in docs_under(be, 'yc/myfoods/') if d['data'].get('own') and d['data']['name'] != OAT}
+        A, B = 'own-albert-heijn-biologische-volle', 'own-albert-heijn-biologische-volle-2'
+        make(MILK, 64); said = make(YOG, 58)
+        both = {A: (MILK, 'own:' + A[4:], 64), B: (YOG, 'own:' + B[4:], 58)}
+        check('both foods are kept, and it says saved', until(lambda: foods() == both) and 'Saved' in said, (said, foods()))
+        said = make('albert heijn biologische volle yoghurt', 60)
+        check('the same name again changes that food', until(lambda: foods() == dict(both, **{B: ('albert heijn biologische volle yoghurt', 'own:' + B[4:], 60)})) and 'Updated' in said, (said, foods()))
+        # saved by Claude, whose id is cut shorter than its key: still one food
+        make(OAT, 47); got = lambda: [(d['path'].split('/')[-1], d['data']['food'], d['data']['own']['kcal']) for d in docs_under(be, 'yc/myfoods/') if d['data'].get('name') == OAT]
+        check('a food Claude saved under a long name is changed, not doubled', until(lambda: got() == [('own-albert-heijn-terra-plantaardige-drink', 'own:albert-heijn-terra-plantaardige-drink-have', 47)]), got())
+        food_page(page, 'mine')
+        check('both are in the list', 'volle melk' in page.inner_text('#fd-own-list').lower() and 'volle yoghurt' in page.inner_text('#fd-own-list').lower(), page.inner_text('#fd-own-list'))
+        # Edit and Delete find it by its key, not by the id of its document
+        CUT = 'yc/myfoods/own-albert-heijn-terra-plantaardige-drink'; row = page.locator('#fd-own-list .gorow', has_text='plantaardige')
+        row.click(); page.click('text=Edit this food'); page.fill('#fd-kcal', '48'); page.click('#fd-add')
+        check('Edit changes it', until(lambda: got() == [(CUT.split('/')[-1], 'own:albert-heijn-terra-plantaardige-drink-have', 48)]), got()); page.click('#fd-cancel')
+        food_page(page, 'mine'); row.click(); page.click('text=Delete this food')
+        check('Delete takes it off the list', until(lambda: (doc(be, CUT) or {}).get('gone') is True and row.count() == 0 and not vis(page, '#fd-form')), (doc(be, CUT), page.inner_text('#fd-own-list')))
+        check('and says so, with Undo', 'Deleted ' + OAT in page.inner_text('#toast-text') and vis(page, '#toast-undo'))
+        page.click('#toast-undo') if vis(page, '#toast-undo') else None
+        check('that puts it back where it was', until(lambda: got() == [(CUT.split('/')[-1], 'own:albert-heijn-terra-plantaardige-drink-have', 48)] and row.count() == 1), got())
+    session_ok(pw, be, long_names, 'long names', width=390)
+
     # ---- 3a. a food Claude looked up shows where its numbers came from
     be = Backend(); seed(be)
     seed_doc(be, 'yc/myfoods/own-skyr', {'food': 'own:skyr', 'name': 'Skyr vanille', 'aka': {}, 'n': 0, 'last': 0, 'portions': {}, 'own': {'kcal': 63, 'p': 11, 'c': 4, 'f': 0.2, 'u': 'g'}, 'source': 'https://www.example.nl/producten/skyr'})
@@ -307,6 +339,8 @@ with browse() as pw:
         # fewer days than sessions is said, not guessed
         plan_page(page, 'days')
         for w in ('Sat', 'Sun', 'Fri'): page.click('.pw-days[aria-label="Days you train"] .pk-chip:has-text("%s")' % w)
+        check('a workout every day: with three days off there are three workouts less', until(lambda: root_data(be)['schedule'].get('per_week') == 4) and page.locator('.pw-per-note').count() == 0, root_data(be)['schedule'])
+        per_week(page, 7)
         check('too few days for the sessions: it says so', 'more than the days you picked' in page.text_content('.pw-per-note'), page.text_content('.pw-per-note'))
     session_ok(pw, be, s5, 'schedule', width=390)
 

@@ -8,7 +8,9 @@ PLAN = {"summary": "Three full-body days.", "weekdays": ["Mon", "Wed", "Fri"], "
     {"name": "Full B", "kind": "Other", "focus": "hinge, pull", "items": [{"ex": "l43", "sets": 3, "reps": "8", "target": "", "rest_s": 150, "note": None}]},
     {"name": "Full C", "kind": "Other", "focus": "lunge, row", "items": [{"ex": "l46", "sets": 3, "reps": "10", "target": "", "rest_s": 120, "note": None}]}]}
 
-def tpl(be, i): return doc(be, 'yc/templates/' + i)
+def tpl(be, n):
+    """The n-th workout of the plan: its id says nothing (it is never used again)."""
+    return sorted((d['data'] for d in docs_under(be, 'yc/templates/')), key=lambda t: t['order'])[n - 1]
 
 def answer(page, *picks):
     """The three setup screens. Each pick is an option's position, or None for what the app suggests."""
@@ -57,8 +59,8 @@ with browse() as pw:
         sc = root_data(be)['schedule']
         check('schedule: Sat, Mon, Wed with 3 sessions a week', sorted(sc['days']) == sorted(['Sat', 'Mon', 'Wed']) and sc['per_week'] == 3, sc)
         check('schedule: days saved in week order', sc['days'] == ['Mon', 'Wed', 'Sat'], sc['days'])
-        check('first day keeps today as its weekday', tpl(be, 'day-1')['weekday'] == 'Sat', tpl(be, 'day-1'))
-        its = tpl(be, 'day-1')['items']
+        check('first day keeps today as its weekday', tpl(be, 1)['weekday'] == 'Sat', tpl(be, 1))
+        its = tpl(be, 1)['items']
         check('a warm-up item from the AI is saved as a warm-up, the lift is not', its[0].get('kind') == 'warmup' and its[1].get('kind') is None, its)
         on_week(page); page.click('#wk-next'); page.wait_for_timeout(300)
         mon = page.get_attribute('#wk-rows .wk-blk[data-date="2026-11-09"]', 'aria-label') or ''
@@ -79,8 +81,34 @@ with browse() as pw:
         check('toast: up first tomorrow', until(lambda: 'up first tomorrow' in page.text_content('body')))
         sc = root_data(be)['schedule']
         check('schedule: Sun, Tue, Thu', sc['days'] == ['Tue', 'Thu', 'Sun'] and sc['per_week'] == 3, sc)
-        check('first day on Sunday', tpl(be, 'day-1')['weekday'] == 'Sun')
+        check('first day on Sunday', tpl(be, 1)['weekday'] == 'Sun')
     session(pw, be, ALICE, tomorrow_run, width=390, clock=SAT)
+
+    # ---- the plan is made in the evening and started the next morning: it starts on the day that is chosen, as the page says
+    HIDE = "() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => %s }); document.dispatchEvent(new Event('visibilitychange')); }"
+    bars = lambda page: [t.strip()[:3] for t in page.locator('#wiz .wz-slab').all_text_contents()]
+    chosen = lambda page: page.locator('#wiz [role=radiogroup][aria-label="First workout"] [aria-checked=true]').text_content().strip()
+    def morning(page, day, reload):
+        if not reload: page.evaluate(HIDE % "'hidden'")
+        page.clock.set_system_time(SAT + datetime.timedelta(days=day))
+        if reload: page.reload()
+        else: page.evaluate(HIDE % "'visible'")
+        until(lambda: page.is_visible('#wz-start')); page.wait_for_timeout(300)
+    for reload in (True, False):
+        how = 'opened again' if reload else 'left open'
+        be = Backend()
+        def next_day(page):
+            answer(page, 1); until(lambda: page.is_visible('#wz-start'))
+            check(how + ': made on Saturday, for today', (bars(page)[0], chosen(page)) == ('Sat', 'Today'), bars(page))
+            morning(page, 1, reload)
+            check(how + ' on Sunday: today is Sunday now', (bars(page), chosen(page)) == (['Sun', 'Tue', 'Thu'], 'Today'), (bars(page), chosen(page)))
+            page.get_by_role('radiogroup', name='First workout').get_by_role('radio', name='Tomorrow').click(); page.wait_for_timeout(200)
+            check(how + ': tomorrow is Monday', bars(page) == ['Mon', 'Wed', 'Fri'], bars(page))
+            morning(page, 2, reload)
+            check(how + ' on that Monday: it is today, on the same days', (bars(page), chosen(page)) == (['Mon', 'Wed', 'Fri'], 'Today'), (bars(page), chosen(page)))
+            morning(page, 3, reload); page.click('#wz-start'); until(lambda: page.is_visible('#btn-start'))
+            check(how + ' and started on Tuesday: up first today, and so it is', until(lambda: 'up first today' in page.text_content('body')) and root_data(be)['schedule']['days'] == ['Tue', 'Thu', 'Sat'] and 'Rest day' not in page.text_content('#today-card'), root_data(be)['schedule'])
+        session(pw, be, ALICE, next_day, width=390, clock=SAT)
 
     # ---- the request: home exercises only, and the answer in Dutch
     be = Backend()
@@ -141,7 +169,7 @@ with browse() as pw:
         check('local: Start training is the main button', 'Start training' in page.text_content('#wz-start') and 'pop' in page.get_attribute('#wz-start', 'class'))
         page.click('#wz-start')
         check('local: Train opens on Full body A today', until(lambda: page.is_visible('#btn-start') and 'Full body A' in page.text_content('#btn-start')))
-        t = tpl(be, 'day-1')
+        t = tpl(be, 1)
         check('local: about 60 minutes is 6 exercises', len(t['items']) == 6, len(t['items']))
         check('local: a calibration cue on the first loaded lift', bool(t['items'][0].get('note')), t['items'][0])
         check('local: exercises created for the plan', len(docs_under(be, 'yc/exercises/')) >= 10)
@@ -157,7 +185,7 @@ with browse() as pw:
         check('local: 4 days is upper and lower body', all(x in txt for x in ('Upper A', 'Lower A', 'Upper B', 'Lower B')), txt[:300])
         check('local: home has no machines or barbells', not any(w in txt for w in ('Machine', 'Leg press', 'Barbell', 'Cable', 'pulldown')), txt)
         page.click('#wz-start'); until(lambda: page.is_visible('#btn-start'))
-        check('local: 45 minutes is at most 4 exercises', 3 <= len(tpl(be, 'day-1')['items']) <= 4, tpl(be, 'day-1')['items'])
+        check('local: 45 minutes is at most 4 exercises', 3 <= len(tpl(be, 1)['items']) <= 4, tpl(be, 1)['items'])
         check('local: 4 sessions a week', root_data(be)['schedule']['per_week'] == 4 and len(root_data(be)['schedule']['days']) == 4)
     session(pw, be, ALICE, home4_run, width=390, clock=SAT)
 

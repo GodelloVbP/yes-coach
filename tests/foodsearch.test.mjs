@@ -197,6 +197,36 @@ const FR = real('fr'), DE = real('de'), ES = real('es'), IT = real('it');
   { const r = F.search(FR, 'un petit pain', { limit: 4 }); ok(!r.amount && /^Petit pain/.test(r.foods[0].loc), 'French "un petit pain": a roll'); }
 }
 
+// ---- 5b. words that look like an amount but are what the food is called
+{
+  const FR = real('fr'), IT = real('it');
+  const S = (d, q) => { const r = F.search(d, q, { limit: 6 }); const f = r.foods[0] || {}; return { am: r.amount, name: f.loc || f.name || '', g: (F.amountFor(d, f, r.amount) || {}).g }; };
+  const called = (d, q, re) => { const r = S(d, q); ok(!r.am && re.test(r.name), q + ' is a food, no amount: ' + JSON.stringify(r)); };
+  for (const q of ['big mac', 'Big Mac', 'a big mac', 'big ma']) called(db, q, /BIG MAC/);
+  for (const q of ['quarter pounder', 'a quarter pounder', 'quarter pounder with cheese']) called(db, q, /QUARTER POUNDER/);
+  for (const q of ['3 musketeers', '3 musketeers bar']) called(db, q, /3 MUSKETEERS/);
+  called(db, '100 grand', /100 GRAND/);
+  called(db, 'half and half', /half and half/);
+  called(db, 'half om half gehakt', /half-om-half|hoh/);
+  for (const q of ['quattro formaggi', 'pizza quattro formaggi', 'quattro formaggi pizza']) called(db, q, /quattro formaggi/);
+  called(IT, 'quattro formaggi', /quattro formaggi/);
+  called(FR, 'quatre fromages', /quatre fromages/);
+  // an amount in front of such a name is still one
+  { const r = S(db, '2 big macs'); ok(r.am && r.am.count === 2 && !r.am.size && r.am.rest === 'big macs' && /BIG MAC/.test(r.name), '2 big macs: two of them: ' + JSON.stringify(r)); }
+  { const r = S(db, '200 g big mac'); ok(r.g === 200 && !r.am.size && /BIG MAC/.test(r.name), '200 g big mac: ' + JSON.stringify(r)); }
+  { const r = S(FR, 'deux petits pains'); ok(r.am && r.am.count === 2 && /^Petit pain/.test(r.name), 'deux petits pains: two rolls: ' + JSON.stringify(r)); }
+  // and words that say how much keep doing so
+  for (const [q, want] of [['2 eggs', { count: 2 }], ['a large cookie', { count: 1, size: 'large' }], ['large fries', { size: 'large' }], ['small potato', { size: 'small' }], ['half an apple', { count: 0.5 }], ['half apple', { count: 0.5 }], ['halve pizza', { count: 0.5 }],
+    ['half the pizza', { count: 0.5 }], ['2 milk', { count: 2 }], ['2 fruits', { count: 2 }], ['2 cups milk', { count: 2, unit: 'cup' }], ['half volle melk', { count: 0.5 }], ['vier eieren', { count: 4 }]]) {
+    const a = F.amountIn(db, q); ok(a && Object.keys(want).every((k) => a[k] === want[k]), q + ' is an amount: ' + JSON.stringify(a));
+  }
+  { const a = F.amountIn(IT, '2 noci'); ok(a && a.count === 2, '2 noci: two nuts: ' + JSON.stringify(a)); }
+  ok(F.amountIn(db, 'half (') && F.amountIn(db, '2 c++') && F.search(db, 'big (mac', { limit: 3 }).foods.length >= 0, 'signs in the words do no harm');
+}
+
+// ---- 5c. twelve hundred grams, typed with a dot or a comma
+for (const [q, g] of [['1.200 g kipfilet', 1200], ['1,200 ml melk', 1200], ['1,250 kg kipfilet', 1250], ['1.5 kg kipfilet', 1500], ['0,125 l melk', 125], ['12,5 g boter', 12.5], ['0,250 g zout', 0.3], ['kipfilet 1200 g', 1200]]) ok((F.parseAmount(q) || {}).grams === g, q + ' is ' + g + ' g: ' + JSON.stringify(F.parseAmount(q)));
+
 // ---- 6. US foods in the person's language: each part of the name translated, joined again (foods-names-<lang>.json "useg")
 {
   const useg = { beef: 'Bœuf', brisket: 'poitrine', whole: 'entière', 'separable lean only': 'maigre seulement', raw: 'cru', 'chicken': 'Poulet', 'broilers or fryers': 'poulets de chair', breast: 'blanc', 'meat only': 'viande seule', 'cooked': 'cuit', 'roasted': 'rôti' };

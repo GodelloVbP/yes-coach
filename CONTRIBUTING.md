@@ -82,7 +82,7 @@ supabase functions deploy mcp --project-ref qazvzhhoalkyyasakphs --no-verify-jwt
 
   The same goes for `supabase/functions/rest-push/index.ts` (`supabase functions deploy rest-push --project-ref qazvzhhoalkyyasakphs --no-verify-jwt`) and `supabase/functions/strava/index.ts` (the same with `strava`).
 
-  Changed `connector.sql`, `schema.sql`, `tickets.sql`, `push.sql` or `strava.sql`? They need to be run again in the Supabase SQL editor. Say so at the top of the pull request.
+  Changed `connector.sql`, `schema.sql`, `tickets.sql`, `push.sql`, `calendar.sql` or `strava.sql`? They need to be run again in the Supabase SQL editor. Say so at the top of the pull request.
 
 ## Pull requests
 

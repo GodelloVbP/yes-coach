@@ -36,7 +36,7 @@ with browse() as pw:
         blank = page.evaluate("""(() => { const c = document.querySelector('#fin-canvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; const first = [d[0], d[1], d[2]]; for (let i = 0; i < d.length; i += 4 * 97) if (d[i] !== first[0] || d[i+1] !== first[1] || d[i+2] !== first[2]) n += 1; return n; })()""")
         check('the picture is not blank', blank > 200, blank)
         check('weights switch is on by default', page.is_checked('#fin-w'))
-        check('no note switch without a note', page.locator('#fin-n').count() == 0)
+        check('no note switch without a note', not page.is_visible('#fin-n'))
         page.uncheck('#fin-w')
         check('the switch is remembered', page.evaluate("JSON.parse(localStorage.getItem('yc-share-w'))") is False)
         page.check('#fin-w')

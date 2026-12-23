@@ -49,15 +49,47 @@ with browse() as pw:
     def f3(page):
         page.click('#tab-food'); page.wait_for_selector('#fd-body:not([hidden])', timeout=8000); food_page(page, 'trend'); page.wait_for_timeout(400)
         r = page.evaluate(TRENDS)
-        check('calories on but food without them: says so and keeps the period control', r['take'] == 'No nutrient values for this period.' and r['range'] and not (r['sum'] or r['chart']), r)
+        check('calories on but food without them: the protein shows', r['take'] == '' and r['range'] and r['sum'] and r['chart'] and 'protein' in page.inner_text('#fd-sum') and 'kcal' not in page.inner_text('#fd-sum'), (r, page.inner_text('#fd-sum')))
+        check('its chart says what it is', page.inner_text('#fd-metric') == 'Protein' and page.locator('#fd-metric .seg-b').count() == 0 and page.locator('#fd-chart svg rect').count() == 3, page.inner_text('#fd-metric'))
         page.click('#tab-settings'); page.wait_for_selector('#set-cal', state='attached'); page.evaluate("(() => { const c = document.querySelector('#set-cal'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); })()"); page.wait_for_timeout(300)
         page.click('#tab-food'); food_page(page, 'trend'); page.wait_for_timeout(400)
         r = page.evaluate(TRENDS)
         check('calories off: the protein shows and the message is gone', r['chart'] and r['sum'] and r['take'] == '', r)
         page.click('#tab-settings'); page.evaluate("(() => { const c = document.querySelector('#set-cal'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); })()"); page.wait_for_timeout(300)
         page.click('#tab-food'); food_page(page, 'trend'); page.wait_for_timeout(400)
-        check('calories on again: the message returns, nothing stale', page.evaluate(TRENDS)['take'] == 'No nutrient values for this period.' and not page.evaluate(TRENDS)['chart'], page.evaluate(TRENDS))
+        check('calories on again: still the protein, nothing stale', page.evaluate(TRENDS)['take'] == '' and page.evaluate(TRENDS)['chart'] and page.inner_text('#fd-metric') == 'Protein', page.evaluate(TRENDS))
     session_ok(pw, be, f3, 'food, calorie mode', width=390)
+
+    be = Backend(); seed(be, history=False); [food_on(be, n) for n in (2, 3, 4)]
+    def f4(page):
+        food_page(page, 'trend'); page.wait_for_timeout(400); r = page.evaluate(TRENDS)
+        check('food without any number: says so and keeps the period control', r['take'] == 'No nutrient values for this period.' and r['range'] and not (r['sum'] or r['chart']), r)
+    session_ok(pw, be, f4, 'food, no numbers', width=390)
+
+    # some days with calories, some with protein only: every average is over the days that have its number, on Trends and in the text for an AI app
+    def exported(page):
+        page.click('#tab-settings'); page.click('#more-backup'); page.click('#ex-copy'); until(lambda: '## ' in page.input_value('#ex-out'))
+        t = page.input_value('#ex-out'); i = t.find('## Nutrition'); return t[i:].split('\n')[2] if i >= 0 else ''
+    MIX = [(1, dict(kcal=2000, p=80, c=200, f=60)), (2, dict(kcal=2000, p=80, c=200, f=60)), (3, dict(kcal=2000, p=80, c=200, f=60)), (4, dict(kcal=None, p=160)), (5, dict(kcal=None, p=160)), (6, dict(kcal=1000)), (7, dict(kcal=1000))]
+    be = Backend(); seed(be, history=False); [food_on(be, n, **e) for n, e in MIX]
+    def f5(page):
+        food_page(page, 'trend'); page.wait_for_timeout(400); s = page.inner_text('#fd-sum').replace('\n', ' ')
+        check('calories over the five days that have them, protein over its own five', '1,600 kcal a day' in s and '112 g protein a day' in s and '7 of 30 days logged' in s, s)
+        n = []
+        for k in (0, 1): page.locator('#fd-metric .seg-b').nth(k).click(); page.wait_for_timeout(150); n.append(page.locator('#fd-chart svg rect').count())
+        check('each chart has the days with its number', n == [5, 5], n)
+        t = exported(page)
+        check('and the export says the same', 'Logged 7 of 28 days' in t and '1600 kcal (on the 5 days' in t and '112 g protein' in t and 'on the 5 days with a number for it)' in t.split('g fat')[1], t)
+    session_ok(pw, be, f5, 'food, days with one number', width=390)
+    be = Backend(); seed(be, history=False); [food_on(be, n, kcal=2000, p=80, c=200, f=60) for n in (1, 2, 3)]
+    def f6(page):
+        t = exported(page)
+        check('days with every number: the export reads as before', t == '- Logged 3 of 28 days. Average per logged day: 2000 kcal, 80 g protein, 200 g carbs, 60 g fat. Days are only as complete as the lifter logged them.', t)
+    session_ok(pw, be, f6, 'food, full days', width=390)
+    be = Backend(); seed(be, history=False); [food_on(be, n, p=90) for n in (1, 2, 3)]
+    def f7(page):
+        t = exported(page); check('protein only is exported too', 'Logged 3 of 28 days' in t and '90 g protein' in t and 'kcal' not in t, t)
+    session_ok(pw, be, f7, 'food, protein only', width=390)
 
     # ---- 7. Progress notes
     be = Backend(); seed(be)
