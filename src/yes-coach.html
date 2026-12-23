@@ -1157,6 +1157,12 @@ body.fin-open { overflow: hidden; }
 .ydlg .confirm { width: min(100%, 26rem); background: var(--paper); border: 2px solid var(--ink); }
 .hm .foot-row { justify-content: center; }
 /* the tutorial: the page dims, one tab stays lit, a card above it (beside it on a wide screen) says what it is for */
+/* the mark that comes along with a swipe back (an iPhone app on the home screen) */
+.swipe-b { position: fixed; left: -76px; z-index: 95; display: grid; place-items: center; width: 60px; height: 60px; margin-top: -30px; color: var(--bg); transform: translateX(var(--x, 0px)); pointer-events: none; }
+.swipe-b::before { content: ''; position: absolute; inset: 0; background: var(--ink); transform: skewX(-14deg); }
+.swipe-b.go { color: #1d2a78; }
+.swipe-b.go::before { background: var(--pop); }
+.swipe-b .ico { position: relative; width: 26px; height: 26px; }
 .tour { position: fixed; inset: 0; z-index: 75; touch-action: pinch-zoom; }
 .tour-spot { position: absolute; padding: 0; background: none; border: 3px solid var(--pop); box-shadow: 0 0 0 200vmax rgba(10, 14, 40, 0.6); cursor: pointer; transition: left 0.2s ease-out, top 0.2s ease-out; }
 .tour-card { position: absolute; left: 1rem; right: 1rem; max-width: 26rem; margin-inline: auto; padding: 0.5rem 1rem 1rem; overflow-y: auto; background: var(--paper); border: 2px solid var(--ink); display: flex; flex-direction: column; gap: 0.5rem; touch-action: pan-y pinch-zoom; }
@@ -16831,6 +16837,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const st = history.state && history.state.yc ? history.state : null;
       const n = st ? st.yc : 0;
       const key = p.join('/');
+      if (OWN) { if (n !== 1 || st.p !== key) put('replaceState', 1, p); return; }
       if (st && n === p.length && st.p === key) return;
       if (n > p.length) {
         moving = setTimeout(() => { moving = 0; }, 700);
@@ -16901,6 +16908,42 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (v === 'food' && L2) S.fsub = ['add', 'targets', 'mine', 'trend'].includes(sub) ? sub : '';
       setView(v);
     };
+    // An iPhone app on the home screen has no Back button, and the phone's own swipe back shows an empty page. So there the app keeps one
+    // step in the history, which leaves that swipe nowhere to go, and a swipe from the left edge does what Back does. A mark with an arrow
+    // comes along with the finger; it turns coral once letting go means going back.
+    const OWN = navigator.standalone === true;
+    const swipeBack = () => {
+      const EDGE = 24, FAR = 64;
+      const mark = h('div', 'swipe-b');
+      mark.setAttribute('aria-hidden', 'true');
+      mark.append(icon('prev'));
+      let t = null; // the finger: where it started, how far it is, and whether this is a swipe
+      const end = (ok) => { const go = ok && t && t.on && t.dx >= FAR; t = null; mark.remove(); if (go) up(1); };
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 1) { end(false); return; }
+        const f = e.touches[0];
+        const p = f.clientX <= EDGE ? path() : null;
+        t = p && p.length > 1 ? { x: f.clientX, y: f.clientY, dx: 0, on: false } : null;
+      }, { passive: true });
+      document.addEventListener('touchmove', (e) => {
+        if (!t) return;
+        const f = e.touches[0];
+        t.dx = f.clientX - t.x;
+        const dy = Math.abs(f.clientY - t.y);
+        if (!t.on) {
+          if ((drag && drag.held) || (dy > 8 && dy >= t.dx)) { t = null; return; } // a workout being dragged, or the page being scrolled
+          if (t.dx < 8) return;
+          t.on = true;
+          document.body.append(mark);
+        }
+        if (e.cancelable) e.preventDefault();
+        mark.style.top = f.clientY + 'px';
+        mark.style.setProperty('--x', Math.max(0, Math.min(t.dx, FAR + 12)) + 'px');
+        mark.classList.toggle('go', t.dx >= FAR);
+      }, { passive: false });
+      document.addEventListener('touchend', () => end(true));
+      document.addEventListener('touchcancel', () => end(false));
+    };
     const onPop = () => {
       if (moving) { clearTimeout(moving); moving = 0; last = (history.state && history.state.yc) || last; sync(); return; }
       const p = path();
@@ -16961,6 +17004,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       ['click', 'keyup'].forEach((t) => document.addEventListener(t, sync));
       $('#nav-back').addEventListener('click', () => up(1));
       $('#sb-back').addEventListener('click', restore);
+      if (OWN) swipeBack();
       sync();
     };
     return { tab, start, open };
