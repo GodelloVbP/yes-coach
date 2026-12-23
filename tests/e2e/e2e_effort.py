@@ -68,6 +68,20 @@ with browse() as pw:
         check('the reason says easier week', 'Easier week' in page.locator('.ex-sug').first.text_content(), page.locator('.ex-sug').first.text_content())
     session_ok(pw, be, s3, 'easy week', width=390, config=only(ME))
 
+    # ---- 3b. ended on the day it was started: it is off at once, and an easier week from before is still known
+    for label, extra, left in (('the first one', {}, None), ('one long ago', {'easy': {'from': '2024-01-01', 'to': '2024-01-07'}}, {'from': '2024-01-01', 'to': '2024-01-07'})):
+        be = Backend(); seed(be, root_extra=extra, history=hist, sets=4)
+        def s3b(page, left=left, label=label):
+            on_train(page, '#today-card .t-head'); page.wait_for_timeout(300)
+            page.click('#easy-start'); until(lambda: 'end the easier week' in page.locator('#easy-card').inner_text().lower())
+            page.click('#easy-card button:has-text("End the easier week")')
+            check('End on the first day: it is over, and offered as before (%s)' % label, until(lambda: page.locator('#easy-start').is_visible()), page.locator('#easy-card').inner_text())
+            now = lambda: {k: v for k, v in (root_data(be).get('easy') or {}).items() if v} or None
+            check('what is stored is the easier week before it, or none (%s)' % label, until(lambda: now() == left), root_data(be).get('easy'))
+            page.reload(); start_any(page, 'Push day'); page.wait_for_selector('#f-bench_1-load', state='visible'); page.wait_for_timeout(300)
+            check('and today has all its sets (%s)' % label, page.locator('[id^="f-bench_"][id$="-load"]').count() == 4, page.locator('[id^="f-bench_"][id$="-load"]').count())
+        session_ok(pw, be, s3b, 'ended at once: ' + label, width=390, config=only(ME))
+
     # ---- 4. Not now hides it for two weeks; a fresh start of training has no offer
     be = Backend(); seed(be, history=hist, sets=4)
     def s4(page):

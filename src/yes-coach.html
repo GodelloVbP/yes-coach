@@ -5848,7 +5848,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // The suggested next weight: what the rule in progression.js makes of the last few sessions. Off in Settings, or per exercise today with "Use last time".
   const progOn = () => !(S.root && S.root.settings && S.root.settings.progress_suggest === false);
   // ---- an easier week (PLAN_MAKER.md 2.5): offered on the week view, started with one tap, never by itself. For 7 days from the start:
-  // the same weights, half the sets, 3 to 4 reps left. Its sessions are left out of the next-weight rule. S.root.easy = { from, to }.
+  // the same weights, half the sets, 3 to 4 reps left. Its sessions are left out of the next-weight rule. S.root.easy = { from, to, before: the one before it, or null }.
   const easyWeek = () => { const e = S.root && S.root.easy; return e && e.from && e.to ? e : null; };
   const inEasy = (date) => { const e = easyWeek(); return !!e && date >= e.from && date <= e.to; };
   const EASY_REASON = 'Easier week: same weight, half the sets, stop with 3 to 4 reps left';
@@ -12962,7 +12962,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (card.hidden) return;
     if (now) {
       card.append(h('span', 'lab', 'Easier week'), h('p', '', 'Until ' + isoDow(e.to) + ' ' + dm(e.to) + ': the same weights, half the sets, and stop with 3 to 4 reps left. These sessions do not count for the next weight.'));
-      card.append(backBtn('End the easier week', () => { saveRoot({ easy: { from: e.from, to: addDays(today(), -1) < e.from ? e.from : addDays(today(), -1) } }).then(renderTrain).catch(() => showToast('Not saved. Check your connection.', null)); }));
+      // It ended yesterday. Ended on the day it began, it never was: the one before it (before) is the last one again.
+      const ended = e.from < today() ? { from: e.from, to: addDays(today(), -1) } : e.before ? { from: e.before.from, to: e.before.to, before: null } : null;
+      card.append(backBtn('End the easier week', () => { saveRoot({ easy: ended }).then(renderTrain).catch(() => showToast('Not saved. Check your connection.', null)); }));
       return;
     }
     card.append(h('span', 'lab', 'Time for an easier week?'), h('p', '', offer.weeks ? offer.weeks + ' weeks of training without an easier week.' : offer.stalled + ' of your ' + offer.of + ' exercises have not gone up in two weeks.'),
@@ -12972,7 +12974,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const row = h('div', 'foot-row');
     const go = btn('skew small', 'Start easier week'); // an offer, not the next step: Start stays the one orange button on Train
     go.id = 'easy-start';
-    go.addEventListener('click', () => { saveRoot({ easy: { from: today(), to: addDays(today(), 6) } }).then(() => { showToast('Easier week on until ' + dm(addDays(today(), 6)) + '.', null); renderTrain(); }).catch(() => showToast('Not saved. Check your connection.', null)); });
+    go.addEventListener('click', () => { saveRoot({ easy: { from: today(), to: addDays(today(), 6), before: e ? { from: e.from, to: e.to } : null } }).then(() => { showToast('Easier week on until ' + dm(addDays(today(), 6)) + '.', null); renderTrain(); }).catch(() => showToast('Not saved. Check your connection.', null)); });
     const no = backBtn('Not now', () => { saveRoot({ easy_skip: today() }).then(renderTrain).catch(() => {}); });
     no.id = 'easy-skip';
     const how = plainBtn('textbtn', 'How it works', null, () => { S.easyRule = !S.easyRule; rule.hidden = !S.easyRule; how.setAttribute('aria-expanded', String(!rule.hidden)); });
