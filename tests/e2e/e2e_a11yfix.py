@@ -37,6 +37,7 @@ with browse() as pw:
         page.click('#tab-settings'); page.click('#more-exercises'); page.wait_for_timeout(250)
         check('A-07: Exercises, reached from More, has an h1 too', page.inner_text('#page-h1') == 'Exercises' and page.evaluate("[...document.querySelectorAll('h1')].filter((e) => e.checkVisibility()).length") == 1)
         check('A-07: a skip link comes first and leads to the main content', page.evaluate("document.querySelector('a.skip-link') === document.body.querySelector('a, button, input')"))
+        page.wait_for_timeout(400)  # half a second after a new page the app looks once more whether the focus is on something
         page.evaluate("window.scrollTo(0, 0); document.body.tabIndex = -1; document.body.focus()"); page.keyboard.press('Tab'); page.wait_for_timeout(100)
         check('A-07: the first Tab lands on it', page.evaluate("document.activeElement.id") == 'skip-link' and page.evaluate("document.activeElement.getBoundingClientRect().top >= 0"))
         page.keyboard.press('Enter'); page.wait_for_timeout(100)

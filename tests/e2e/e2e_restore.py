@@ -28,7 +28,10 @@ def shown(page): return page.inner_text('#restore-preview')
 def to_backup(page): open_more(page); open_fold(page, '#ex-json')
 
 MONDAY = (datetime.date.fromisoformat(OLD) - datetime.timedelta(days=datetime.date.fromisoformat(OLD).weekday())).isoformat()
-FILE = {}
+def as_file(be):
+    """The backup of an account. The first part checks that this is what the app writes, so the other parts can run without it."""
+    return json.dumps(dict({k: {p.split('/')[2]: v for p, v in stored(be, [k]).items()} for k in KINDS}, app='yes-coach', schema=1, exported_at=now(), root=root_data(be)))
+FILE = as_file(full())
 
 if __name__ == '__main__':
   with browse() as pw:
@@ -37,17 +40,18 @@ if __name__ == '__main__':
     def backup(page):
         to_backup(page)
         with page.expect_download(timeout=8000) as dl: page.click('#ex-json')
-        FILE['text'] = pathlib.Path(dl.value.path()).read_text(); bk = json.loads(FILE['text'])
+        text = pathlib.Path(dl.value.path()).read_text(); bk = json.loads(text)
         check('the backup is one file of this app', bk['app'] == 'yes-coach' and dl.value.suggested_filename.endswith('.json'), dl.value.suggested_filename)
         for k in KINDS: check('it holds ' + k, bk[k] == {p.split('/')[2]: v for p, v in stored(src, [k]).items()} and bk[k], (k, bk[k]))
-        pick(page, '#ex-restore', FILE['text'])
+        check('and it has the same parts as the file the other tests restore', set(json.loads(FILE)) == set(bk) and bk['root']['schedule'] == SCHED, sorted(bk))
+        pick(page, '#ex-restore', text)
         check('in the same account there is nothing to restore', until(lambda: 'Nothing to restore' in shown(page)), shown(page))
     session_ok(pw, src, backup, 'backup')
 
     # ---- an empty account: everything comes back as it was
     be = Backend(); seed_root(be)
     def empty(page):
-        to_backup(page); pick(page, '#ex-restore', FILE['text'])
+        to_backup(page); pick(page, '#ex-restore', FILE)
         check('it says what will be added', until(lambda: 'This backup adds: 2 workouts' in shown(page)), shown(page))
         for w in ('2 exercises', '2 training days', '1 note', '1 week plan', '1 day of food', '1 saved meal', '1 remembered food', '1 weight entry'): check('and counts ' + w, w in shown(page), shown(page))
         check('nothing is written before you say so', stored(be) == {}, list(stored(be)))
@@ -66,7 +70,7 @@ if __name__ == '__main__':
         return be
     be = used()
     def partly(page):
-        to_backup(page); pick(page, '#ex-restore', FILE['text'])
+        to_backup(page); pick(page, '#ex-restore', FILE)
         check('only what is missing is counted', until(lambda: '1 workout, 1 set in existing workouts, 1 saved meal, 1 food entry in existing days' in shown(page)), shown(page))
         check('it asks about the plan by itself', '1 training day goes back to how it was.' in shown(page) and page.is_checked('#rs-plan'), shown(page))
         page.uncheck('#rs-plan'); page.locator('#restore-preview .skew').click(); until(lambda: 'Restored 4 items.' in shown(page))
@@ -74,7 +78,7 @@ if __name__ == '__main__':
         check('a set you have is not overwritten, the missing one is added', sets['bench_1']['reps'] == 12 and sets['bench_1']['load'] == 40 and sets['bench_2']['reps'] == 7, sets)
         check('the same for food', food['a']['g'] == 100 and food['b']['name'] == 'Bread', food)
         check('the plan stays when it is not ticked', doc(be, 'yc/templates/push')['name'] == 'Chest day')
-        page.set_input_files('#ex-restore', files=[]); pick(page, '#ex-restore', FILE['text'])
+        page.set_input_files('#ex-restore', files=[]); pick(page, '#ex-restore', FILE)
         check('the second time only the plan is left', until(lambda: 'This backup adds' not in shown(page) and 'goes back to how it was' in shown(page)), shown(page))
         page.locator('#restore-preview .skew').click()
         check('ticked: the day is as it was', until(lambda: doc(be, 'yc/templates/push')['name'] == 'Push day'), doc(be, 'yc/templates/push'))
@@ -89,11 +93,11 @@ if __name__ == '__main__':
                 if n['left'] <= 0: route.abort(); return
                 n['left'] -= 1
             route.fallback()
-        page.route('**/rest/v1/**', drop); pick(page, '#ex-restore', FILE['text']); until(lambda: 'This backup adds' in shown(page))
+        page.route('**/rest/v1/**', drop); pick(page, '#ex-restore', FILE); until(lambda: 'This backup adds' in shown(page))
         page.locator('#restore-preview .skew').click()
         check('it says that it stopped, and what to do', until(lambda: 'Restore stopped after' in shown(page) and 'Pick the file again to finish' in shown(page), 20), shown(page))
         part = copy.deepcopy(stored(be)); check('part of it is in', 0 < len(part) < len(stored(src)), len(part))
-        page.unroute('**/rest/v1/**', drop); page.set_input_files('#ex-restore', files=[]); pick(page, '#ex-restore', FILE['text']); until(lambda: 'This backup adds' in shown(page))
+        page.unroute('**/rest/v1/**', drop); page.set_input_files('#ex-restore', files=[]); pick(page, '#ex-restore', FILE); until(lambda: 'This backup adds' in shown(page))
         page.locator('#restore-preview .skew').click()
         check('the second time everything is in', until(lambda: stored(be) == stored(src), 15), [p for p in stored(src) if stored(be).get(p) != stored(src)[p]])
     session(pw, be, ALICE, broken)
@@ -103,7 +107,7 @@ if __name__ == '__main__':
     def first(page):
         until(lambda: page.is_visible('#wz-import')); page.click('#wz-import'); came_from(page, 'Yes Coach backup'); pick(page, '#wz-file', 'nothing'); page.wait_for_timeout(300)
         page.click('#wz-go'); check('a wrong file: it says so', until(lambda: 'not a yes coach! backup' in page.inner_text('#wiz').lower()), page.inner_text('#wiz'))
-        page.locator('#wiz button:has-text("Back")').first.click(); until(lambda: page.locator('#wz-file').count() == 1); pick(page, '#wz-file', FILE['text']); page.wait_for_timeout(300); page.click('#wz-go')
+        page.locator('#wiz button:has-text("Back")').first.click(); until(lambda: page.locator('#wz-file').count() == 1); pick(page, '#wz-file', FILE); page.wait_for_timeout(300); page.click('#wz-go')
         check('from the first screen: everything is in', until(lambda: stored(be) == stored(src), 15), [p for p in stored(src) if stored(be).get(p) != stored(src)[p]])
         check('and the setup is over', until(lambda: page.locator('#wz-go').count() == 0 or page.is_hidden('#wz-go')) and root_data(be).get('intro_seen') is True and root_data(be).get('schedule') == SCHED, root_data(be))
     session_ok(pw, be, first, 'first start')
