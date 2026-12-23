@@ -5540,6 +5540,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     else if (over) { flushCorrections(); dropActive(); }
     if (S.fday === was) { S.fday = now; FD.often = null; }
     if (S.weekStart === mondayOf(was)) S.weekStart = mondayOf(now);
+    if (startAgain(W) && W.step === 'preview') renderWizard(true);
     paintBar();
     refresh();
   };
@@ -12044,6 +12045,16 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     try { localStorage.setItem(DRAFT, JSON.stringify({ uid: S.uid || '', q: W.q, imp: W.imp, src: W.src, profile: pr, start: W.start, step: keep ? W.step : 'start', plan: keep ? W.plan : null, chat: keep ? W.chat : [], local: W.local })); } catch (e) { /* private mode: no draft */ }
   };
   const dropDraft = () => { try { localStorage.removeItem(ANSWER_KEY); localStorage.removeItem(DRAFT); } catch (e) { /* nothing stored */ } };
+  // A plan made on one day and opened on another: its first workout is again on the day that is chosen for it, today or tomorrow.
+  // The tomorrow of yesterday is today: that day stays as it was chosen.
+  const startAgain = (w) => {
+    if (!w || w.adjust || !w.plan) return false;
+    const first = w.plan.weekdays[0];
+    if (first === isoDow(addDays(today(), w.start || 0))) return false;
+    if (first === isoDow(today())) w.start = 0;
+    else w.plan.weekdays = startOn(w.plan.weekdays, addDays(today(), w.start || 0));
+    return true;
+  };
   const withDraft = (w) => {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch (e) { d = null; }
@@ -12053,7 +12064,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     w.imp = !!d.imp;
     if (WIZ_SOURCES.some(([k]) => k === d.src)) w.src = d.src;
     w.start = d.start === 1 ? 1 : 0;
-    if (d.plan && d.step !== 'start') { w.plan = d.plan; w.chat = Array.isArray(d.chat) ? d.chat : []; w.local = !!d.local; w.step = d.step; }
+    if (d.plan && d.step !== 'start') { w.plan = d.plan; w.chat = Array.isArray(d.chat) ? d.chat : []; w.local = !!d.local; w.step = d.step; startAgain(w); }
     return w;
   };
   const newWizard = (preset = {}) => (preset.adjust || preset.src ? (x) => x : withDraft)({ adjust: !!preset.adjust, local: false, q: 0, imp: !!preset.src, ask: preset.ask ? String(preset.ask).slice(0, 2000) : '', fix: Array.isArray(preset.fix) ? preset.fix.slice(0, 12).map((f) => ({ level: f.level, text: String(f.text).slice(0, 300) })) : null, start: 0, step: 'start', src: preset.src && WIZ_SOURCES.some(([k]) => k === preset.src) ? preset.src : 'none', file: preset.file || null, rows: null, plan: null, chat: [], msg: '', profile: Object.assign({}, profile()), notes: exportCtx });

@@ -84,6 +84,32 @@ with browse() as pw:
         check('first day on Sunday', tpl(be, 1)['weekday'] == 'Sun')
     session(pw, be, ALICE, tomorrow_run, width=390, clock=SAT)
 
+    # ---- the plan is made in the evening and started the next morning: it starts on the day that is chosen, as the page says
+    HIDE = "() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => %s }); document.dispatchEvent(new Event('visibilitychange')); }"
+    bars = lambda page: [t.strip()[:3] for t in page.locator('#wiz .wz-slab').all_text_contents()]
+    chosen = lambda page: page.locator('#wiz [role=radiogroup][aria-label="First workout"] [aria-checked=true]').text_content().strip()
+    def morning(page, day, reload):
+        if not reload: page.evaluate(HIDE % "'hidden'")
+        page.clock.set_system_time(SAT + datetime.timedelta(days=day))
+        if reload: page.reload()
+        else: page.evaluate(HIDE % "'visible'")
+        until(lambda: page.is_visible('#wz-start')); page.wait_for_timeout(300)
+    for reload in (True, False):
+        how = 'opened again' if reload else 'left open'
+        be = Backend()
+        def next_day(page):
+            answer(page, 1); until(lambda: page.is_visible('#wz-start'))
+            check(how + ': made on Saturday, for today', (bars(page)[0], chosen(page)) == ('Sat', 'Today'), bars(page))
+            morning(page, 1, reload)
+            check(how + ' on Sunday: today is Sunday now', (bars(page), chosen(page)) == (['Sun', 'Tue', 'Thu'], 'Today'), (bars(page), chosen(page)))
+            page.get_by_role('radiogroup', name='First workout').get_by_role('radio', name='Tomorrow').click(); page.wait_for_timeout(200)
+            check(how + ': tomorrow is Monday', bars(page) == ['Mon', 'Wed', 'Fri'], bars(page))
+            morning(page, 2, reload)
+            check(how + ' on that Monday: it is today, on the same days', (bars(page), chosen(page)) == (['Mon', 'Wed', 'Fri'], 'Today'), (bars(page), chosen(page)))
+            morning(page, 3, reload); page.click('#wz-start'); until(lambda: page.is_visible('#btn-start'))
+            check(how + ' and started on Tuesday: up first today, and so it is', until(lambda: 'up first today' in page.text_content('body')) and root_data(be)['schedule']['days'] == ['Tue', 'Thu', 'Sat'] and 'Rest day' not in page.text_content('#today-card'), root_data(be)['schedule'])
+        session(pw, be, ALICE, next_day, width=390, clock=SAT)
+
     # ---- the request: home exercises only, and the answer in Dutch
     be = Backend()
     def request_run(page):
