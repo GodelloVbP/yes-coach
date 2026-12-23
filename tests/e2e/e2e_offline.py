@@ -29,10 +29,10 @@ def entries(page):
     return page.evaluate("""async () => { const c = await caches.open('yc-app'); const o = {}; for (const r of await c.keys()) o[r.url] = (await (await c.match(r)).arrayBuffer()).byteLength; return o; }""")
 def open_new(page):
     """goto right after a release is published: the app may reload itself for the new release at the same moment, which makes the goto end with
-    net::ERR_ABORTED although a page does load. Tolerate only that; the checks after it still demand the page and the build."""
+    net::ERR_ABORTED or "interrupted by another navigation" although a page does load. Tolerate only that; the checks after it still demand the page and the build."""
     try: page.goto(BASE)
     except Exception as e:
-        if 'ERR_ABORTED' not in str(e): raise
+        if 'ERR_ABORTED' not in str(e) and 'interrupted by another navigation to "%s' % BASE not in str(e): raise
         page.wait_for_load_state('load')
 def build(page): return page.evaluate("document.querySelector('meta[name=yc-build]').content")
 def versions(urls): return sorted({m.group(1) for u in urls for m in [re.search(r'\?v=(\d{8,})', u)] if m})

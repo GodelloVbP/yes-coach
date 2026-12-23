@@ -9,7 +9,9 @@ def signin(pg, mode='in', em='a@b.nl', pw='longenough1'):
     pg.wait_for_selector('#hm-login', state='visible')
     pg.click('#hm-signup' if mode == 'up' else '#hm-login')
     pg.wait_for_selector('#au-email', state='visible')
-    pg.fill('#au-email', em); pg.fill('#au-pass', pw); pg.click('#au-go')
+    pg.fill('#au-email', em); pg.fill('#au-pass', pw)
+    if mode == 'up': pg.fill('#au-pass2', pw)
+    pg.click('#au-go')
 
 def token_of(log, path): return [x for x in log['auth'] if x[0] == '/auth/v1/' + path]
 
@@ -65,12 +67,12 @@ with browse() as pw:
 
     # 2 sign up and reset send tokens, and a spent token is replaced
     def sign_up(pg, log):
-        signin(pg, 'up'); wait_js(pg, "document.querySelector('#au-msg').textContent.includes('A confirmation link was sent')")
+        signin(pg, 'up'); pg.wait_for_selector('#au-sent', state='visible')
         check('sign-up: Send the email again is offered', pg.is_visible('#au-resend'))
         s = [x for x in log['auth'] if x[0] == '/auth/v1/signup']
         check('sign-up sends the token: %s' % s, s and s[0][1] == 'TOKEN-1')
-        pg.click('#au-forgot'); wait_js(pg, 'window.__n >= 2')
-        pg.fill('#au-email', 'a@b.nl'); pg.click('#au-go'); wait_js(pg, "document.querySelector('#au-msg').textContent.includes('reset link')")
+        pg.click('#au-alt'); pg.click('#au-alt'); pg.click('#au-forgot'); wait_js(pg, 'window.__n >= 2')
+        pg.fill('#au-email', 'a@b.nl'); pg.click('#au-go'); wait_js(pg, "document.querySelector('#au-sent-t').textContent.includes('new password')")
         r = [x for x in log['auth'] if x[0] == '/auth/v1/recover']
         check('reset sends a fresh token, the first was spent: %s' % r, r and r[0][1] == 'TOKEN-2')
     visitor(pw, sign_up, 'sign-up and reset')

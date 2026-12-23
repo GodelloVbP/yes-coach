@@ -15825,5 +15825,75 @@
   "de": "Es steht nicht dabei, wohin du kommst, wenn du es erlaubst.",
   "fr": "Il n'est pas indiqué où tu iras si tu l'autorises.",
   "it": "Non dice dove andrai quando lo permetti."
+ },
+ "The same password again": {
+  "nl": "Nog een keer hetzelfde wachtwoord",
+  "es": "La misma contraseña otra vez",
+  "de": "Dasselbe Passwort noch einmal",
+  "fr": "Encore le même mot de passe",
+  "it": "Di nuovo la stessa password"
+ },
+ "Check your email": {
+  "nl": "Kijk in je mail",
+  "es": "Mira tu correo",
+  "de": "Schau in dein Postfach",
+  "fr": "Regarde tes e-mails",
+  "it": "Controlla la tua email"
+ },
+ "I opened the link": {
+  "nl": "Ik heb de link geopend",
+  "es": "Ya abrí el enlace",
+  "de": "Link geöffnet",
+  "fr": "J'ai ouvert le lien",
+  "it": "Ho aperto il link"
+ },
+ "Use another address": {
+  "nl": "Ander adres gebruiken",
+  "es": "Usar otra dirección",
+  "de": "Andere Adresse verwenden",
+  "fr": "Utiliser une autre adresse",
+  "it": "Usa un altro indirizzo"
+ },
+ "Link sent to": {
+  "nl": "Link gestuurd naar",
+  "es": "Enlace enviado a",
+  "de": "Link gesendet an",
+  "fr": "Lien envoyé à",
+  "it": "Link inviato a"
+ },
+ "If this address has an account, a link for a new password is on its way. Nothing there? Look in your spam folder.": {
+  "nl": "Als dit adres een account heeft, is er een link voor een nieuw wachtwoord onderweg. Niets te zien? Kijk in je spammap.",
+  "es": "Si esta dirección tiene una cuenta, va en camino un enlace para una nueva contraseña. ¿No ves nada? Mira en la carpeta de spam.",
+  "de": "Wenn diese Adresse ein Konto hat, ist ein Link für ein neues Passwort unterwegs. Nichts da? Schau in den Spam-Ordner.",
+  "fr": "Si cette adresse a un compte, un lien pour un nouveau mot de passe est en route. Rien reçu ? Regarde dans tes spams.",
+  "it": "Se questo indirizzo ha un account, sta arrivando un link per una nuova password. Non vedi niente? Guarda nello spam."
+ },
+ "Open the link in that email, then come back here. Nothing there? Look in your spam folder.": {
+  "nl": "Open de link in die mail en kom dan hier terug. Niets te zien? Kijk in je spammap.",
+  "es": "Abre el enlace de ese correo y vuelve aquí. ¿No ves nada? Mira en la carpeta de spam.",
+  "de": "Öffne den Link in der E-Mail und komm dann hierher zurück. Nichts da? Schau in den Spam-Ordner.",
+  "fr": "Ouvre le lien dans cet e-mail, puis reviens ici. Rien reçu ? Regarde dans tes spams.",
+  "it": "Apri il link in quella email, poi torna qui. Non vedi niente? Guarda nello spam."
+ },
+ "Open the link in that email and you are in. Nothing there? Look in your spam folder.": {
+  "nl": "Open de link in die mail en je bent binnen. Niets te zien? Kijk in je spammap.",
+  "es": "Abre el enlace de ese correo y ya estás dentro. ¿No ves nada? Mira en la carpeta de spam.",
+  "de": "Öffne den Link in der E-Mail und du bist drin. Nichts da? Schau in den Spam-Ordner.",
+  "fr": "Ouvre le lien dans cet e-mail et c'est bon. Rien reçu ? Regarde dans tes spams.",
+  "it": "Apri il link in quella email e sei dentro. Non vedi niente? Guarda nello spam."
+ },
+ "The two passwords are not the same.": {
+  "nl": "De twee wachtwoorden zijn niet hetzelfde.",
+  "es": "Las dos contraseñas no son iguales.",
+  "de": "Die beiden Passwörter sind nicht gleich.",
+  "fr": "Les deux mots de passe ne sont pas identiques.",
+  "it": "Le due password non sono uguali."
+ },
+ "Not confirmed yet. Open the link in the email first.": {
+  "nl": "Nog niet bevestigd. Open eerst de link in de mail.",
+  "es": "Aún no está confirmado. Abre primero el enlace del correo.",
+  "de": "Noch nicht bestätigt. Öffne zuerst den Link in der E-Mail.",
+  "fr": "Pas encore confirmé. Ouvre d'abord le lien dans l'e-mail.",
+  "it": "Non ancora confermato. Apri prima il link nell'email."
  }
 }

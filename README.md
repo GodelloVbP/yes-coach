@@ -33,7 +33,7 @@ A free, ad-free workout tracker. Static site on GitHub Pages, accounts and data 
 
 1. **Supabase** (supabase.com, free plan): New project, region *Central EU (Frankfurt)*, any strong database password.
    - SQL Editor → New query → paste all of `schema.sql` → Run.
-   - Authentication → Sign In / Providers → Email: enabled; turn **Confirm email off** (the free plan sends only a few emails an hour; with it off, sign-up needs no email).
+   - Authentication → Sign In / Providers → Email: enabled; **Confirm email on**. The app then shows a Check your email page after signing up. This needs an email sender of your own (Authentication → Emails → SMTP Settings): Supabase's built-in one sends only a few emails an hour and is meant for testing.
    - Authentication → URL Configuration: Site URL = your app address; add the same address under Redirect URLs.
    - Project Settings → API: copy the Project URL and the publishable key (`sb_publishable_…`, or the legacy `anon` key) into `config.js`. Never put the secret key anywhere in this app.
    - Then run all of `tickets.sql` the same way. After you have created your own account in the app, make yourself the owner (this unlocks the Tickets bar at the top of the Feedback & Requests tab):
@@ -54,8 +54,8 @@ What the code enforces:
 - **Tests:** `node tests/merge.test.mjs` (deep merge cannot pollute `Object.prototype`), `node --experimental-strip-types --no-warnings supabase/tests/mcp.test.mjs` (connector), `node supabase/tests/sql.test.mjs` (runs the `.sql` files in a Postgres of its own and checks who can reach what; skipped when the machine has no Postgres).
 
 Set in the Supabase dashboard (code cannot do these):
-- Authentication, Attack Protection: turn on CAPTCHA with provider Cloudflare Turnstile and the secret key. The app already sends the token (`captcha.js`). Sign-up is open and email confirmation is off, so bots can create accounts.
-- Authentication, Providers, Email: minimum password length 8 or more.
+- Authentication, Attack Protection: turn on CAPTCHA with provider Cloudflare Turnstile and the secret key. The app already sends the token (`captcha.js`). Sign-up is open, so without it bots can create accounts.
+- Authentication, Providers, Email: Confirm email on, minimum password length 8 or more.
 - Authentication, URL Configuration: only your app address under Redirect URLs, no wildcards.
 - Advisors, Security Advisor: run it after each SQL change and fix anything it flags. What stays flagged on purpose: `is_admin`, `admin_set_ticket`, `admin_reply`, `admin_delete_ticket`, `delete_me` and `user_count` are callable because the app calls them that way (`user_count` also by people who are not signed in: the sign-in screen shows the number) (the admin ones check `is_admin()` inside, `delete_me` only touches the caller's own rows). "Leaked password protection" needs the Pro plan.
 - Keep the secret (`service_role`) key out of this repo, the app and the function. Only the public key is used.
@@ -67,7 +67,7 @@ Change `src/yes-coach.html` (the same file runs the claude.ai version), run `pyt
 ## Before the public launch
 
 - Add a contact email in `config.js` (`contactEmail`); the privacy page shows it.
-- Set up a custom email sender (see below) and consider turning Confirm email back on.
+- Check that Confirm email is on and that a sign-up with an address outside your own team gets its email.
 
 ## Connector (an AI app reads your data, changes your plan and logs your food)
 
