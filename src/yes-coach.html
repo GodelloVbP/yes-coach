@@ -5542,7 +5542,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const day = { name: (S.templates[a.tpl] || {}).name || 'Workout', date: a.date };
     flushNotes();
     closeSession();
-    if (stravaOn() && stravaAuto() && window.YC_STRAVA.cached()) postToStrava(finishedSid);
+    if (stravaOn() && stravaAuto()) {
+      // nothing asks whether Strava is connected before a workout, so mostly it still has to be asked here
+      if (window.YC_STRAVA.cached()) postToStrava(finishedSid);
+      else window.YC_STRAVA.status().then((on) => { if (on) postToStrava(finishedSid); }).catch(() => {});
+    }
     const after = () => connInfo().then((c) => { if (c.apps.length && askClaudeOn()) askClaudeReview(day); }).catch(() => {});
     if (sum) showFinish(Object.assign(sum, { sid: finishedSid, tpl: a.tpl }), after); else after();
   };
@@ -14930,8 +14934,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     row.hidden = false;
     $('#strava-sec').hidden = false;
     const on = await window.YC_STRAVA.status();
-    $('#strava-state').textContent = on ? 'Connected to Strava. Finished workouts can be posted with their sets in the description.' : 'Not connected. Connect it, and workouts you finish can be posted to Strava with their sets in the description.';
-    $('#strava-connect').hidden = on;
+    const unknown = !on && window.YC_STRAVA.cached() === null; // no answer: not the same as not connected
+    $('#strava-state').textContent = on ? 'Connected to Strava. Finished workouts can be posted with their sets in the description.' : unknown ? 'Could not check your Strava connection. Try again later.' : 'Not connected. Connect it, and workouts you finish can be posted to Strava with their sets in the description.';
+    $('#strava-connect').hidden = on || unknown;
     $('#strava-off').hidden = !on;
     $('#strava-auto-row').hidden = !on;
     $('#set-strava-auto').checked = stravaAuto();
@@ -14944,7 +14949,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     try { ok = await window.YC_STRAVA.connect(); } catch (e) { ok = false; }
     if (!ok) { b.disabled = false; st.textContent = 'Could not reach Strava. Try again.'; }
   });
-  $('#strava-off').addEventListener('click', async () => { $('#strava-off').disabled = true; try { await window.YC_STRAVA.disconnect(); } catch (e) { /* still connected: the status below says so */ } $('#strava-off').disabled = false; paintStrava(); });
+  $('#strava-off').addEventListener('click', async () => {
+    const b = $('#strava-off');
+    b.disabled = true;
+    const ok = await window.YC_STRAVA.disconnect().catch(() => false);
+    await paintStrava();
+    b.disabled = false;
+    if (!ok && window.YC_STRAVA.cached()) $('#strava-state').textContent = 'Not disconnected. Try again.';
+  });
   $('#set-strava-auto').addEventListener('change', () => {
     saveSetting('strava_auto', $('#set-strava-auto').checked);
   });
