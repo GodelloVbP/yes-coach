@@ -182,4 +182,25 @@ with browse() as pw:
         check('no Legs on Thursday or Friday', 'Legs' not in labs.get('2026-11-12', '') and 'Legs' not in labs.get('2026-11-13', ''), labs)
         check('Sunday after it is not Legs', 'Legs' not in labs.get('2026-11-15', ''), labs)
     session_ok(pw, be, s7, 'added', width=390, clock=SUN)
+
+    MON = datetime.datetime(2026, 11, 2, 10, 0)
+    def three(days, **more):
+        be = Backend(); seed(be); seed_template(be, 'arms', 'Arms', [item('bench', 1, 2)], order=4, kind='Other', focus='')
+        root_data(be)['schedule'] = dict({'enabled': True, 'mode': 'rotation', 'days': days, 'rotation': ['push', 'back', 'legs']}, **more); return be
+    names = lambda page: ', '.join(datetime.date.fromisoformat(d).strftime('%a ') + n for d, n in week_names(page).items() if n)
+    # 10. fewer workouts than days: as far apart as they can be, every week the same days, and the ? says so
+    be = three(['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], per_week=5); root_data(be)['profile'] = {'experience': 'some', 'session_length': 'medium', 'days_per_week': 5, 'where': 'gym'}
+    def s10(page):
+        weekdays = lambda: [' '.join(datetime.date.fromisoformat(d).strftime('%a') for d, n in week_names(page).items() if n) for _ in range(3) if page.click('#wk-next') is None and page.wait_for_timeout(120) is None]
+        per_week(page, 3); page.click('[data-help]:visible'); page.wait_for_selector('.tour')
+        for _ in range(5):
+            if 'Workouts a week' in page.inner_text('.tour') or 'WORKOUTS A WEEK' in page.inner_text('.tour'): break
+            page.click('#tour-next'); page.wait_for_timeout(150)
+        check('the ? says that they are spread over the week', 'They are spread over the week.' in page.inner_text('.tour'), page.inner_text('.tour'))
+        page.keyboard.press('Escape'); page.wait_for_timeout(200)
+        on_week(page); w = weekdays()
+        check('3 of Monday to Friday: Monday, Wednesday, Friday, week after week', w == ['Mon Wed Fri'] * 3, w)
+        plan_page(page); per_week(page, 2); on_week(page); w = weekdays()
+        check('2: Monday and Thursday', w == ['Mon Thu'] * 3, w)
+    session_ok(pw, be, s10, 'fewer than days', width=390, clock=MON, tour=True)
 done()
