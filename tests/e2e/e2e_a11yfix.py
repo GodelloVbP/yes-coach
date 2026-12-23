@@ -42,14 +42,14 @@ with browse() as pw:
         page.keyboard.press('Enter'); page.wait_for_timeout(100)
         check('A-07: Enter moves focus into the content', page.evaluate("document.activeElement.id") == 'main')
         # the days chart: focusable cells are not inside an image
-        page.click('#tab-progress'); page.wait_for_selector('#p-days svg', timeout=8000)
+        page.click('#tab-progress'); page.wait_for_selector('#plist', state='attached'); prog_tab(page, 'days'); page.wait_for_selector('#p-days svg', timeout=8000)
         # light colours
         page.evaluate("document.documentElement.dataset.theme = 'light'")
         check('A-05: the green badge is 4.5:1 on its tint in light mode', page.evaluate("""() => { const g = getComputedStyle(document.documentElement).getPropertyValue('--good').trim(); const x = document.createElement('i'); x.style.color = 'color-mix(in srgb, ' + g + ' 14%, #ffffff)'; document.body.append(x); const t = getComputedStyle(x).color; x.remove(); return [g, t]; }""") and page.evaluate(CR, [page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--good').trim()"), 'rgb(220, 232, 226)']) >= 4.5)
     session_ok(pw, be, main, 'nav', width=390)
     be = Backend(); seed(be, tpl='a')
     def chart(page):
-        page.click('#tab-progress'); page.wait_for_selector('#p-days svg', timeout=8000)
+        page.click('#tab-progress'); page.wait_for_selector('#plist', state='attached'); prog_tab(page, 'days'); page.wait_for_selector('#p-days svg', timeout=8000)
         check('A-06: the days chart is a group, so its focusable days are not inside an image', page.locator('#p-days svg[role=img]').count() == 0 and page.locator('#p-days svg[role=group] [tabindex="0"]').count() >= 1)
     session_ok(pw, be, chart, 'chart', width=390)
 

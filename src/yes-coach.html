@@ -1994,23 +1994,64 @@ button.slab:active { filter: brightness(0.9); }
 .look2 .fin-prs li { padding: 0.625rem 0; background: none; border-left: 0; border-bottom: 1px solid var(--line); }
 .look2 .fin-acts .skew { margin-inline: 0; }
 
-/* Progress: a lift on two lines, its change as coloured words */
-.look2 .prow { gap: 0.125rem 0.75rem; padding: 0.625rem 0.25rem 0.625rem 10px; }
-.look2 .prow .p-spark { grid-row: 1; }
-.look2 .prow .p-ch { grid-row: 1; min-width: 0; padding: 0; text-align: right; background: none; }
-.look2 .prow .p-ch-per { display: inline; margin-left: 0.25rem; font-weight: 600; color: var(--ink-soft); opacity: 1; }
-.look2 .prow .p-line { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 0.75rem; font-size: var(--t1); }
-.look2 .prow .p-line > span { white-space: nowrap; }
-.look2 .prow .p-dot { display: none; }
-.look2 .prow .p-e1 { display: inline; font-weight: inherit; }
-.look2 .p-filters { border-bottom: 0; }
+/* ---- Progress: a tab, a sentence, a chart, the period, the list */
+.look2 .prog-wrap [data-pt] { display: none; }
+.look2 .prog-wrap[data-t="lifts"] [data-pt~="lifts"]:not([hidden]), .look2 .prog-wrap[data-t="body"] [data-pt~="body"]:not([hidden]), .look2 .prog-wrap[data-t="days"] [data-pt~="days"]:not([hidden]), .look2 .prog-wrap[data-t="lift"] [data-pt~="lift"]:not([hidden]) { display: block; }
+.look2 .prog-wrap[data-t="lifts"] #ptabs:not([hidden]), .look2 .prog-wrap[data-t="days"] #ptabs:not([hidden]) { display: flex; }
+.look2 .prog-wrap { gap: 0; }
+.look2 #p-tabs .seg { grid-auto-columns: auto; }
+.look2 #p-tabs .seg-b { padding-inline: 0.375rem; }
+.look2 #p-say { margin: 1.375rem 0 0; }
+.look2 #p-chart, .look2 #bw-chart { margin-top: 0.25rem; }
+.look2 .p-filters { display: flex; flex-direction: column; gap: 0.625rem; margin: 0.875rem 0 0; padding: 0; border-bottom: 0; background: none; }
+.look2 .p-filters[hidden] { display: none; }
+.look2 .prog-wrap .chart .val-lab { font-family: var(--f-head); font-weight: 700; font-size: 1.125rem; }
+.look2 #p-grid { display: block; margin-top: 0.75rem; }
+.look2 #p-grid[hidden] { display: none; }
+.look2 .prog-wrap .p-sec { margin-top: 1.625rem; padding: 0; background: none; border: 0; }
+.look2 #p-lifts-sec { margin-top: 0; }
+.look2 #p-lifts-sec > .p-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.look2 #p-lifts-sec #plist-note:empty { display: none; }
+.look2 .prog-wrap .p-head h2 { font-size: 1.5rem; padding-left: 0; }
+.look2 .prog-wrap .p-head h2::before { content: none; }
+.look2 #p-body-sec > .p-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.look2 .prow { display: grid; grid-template-columns: minmax(0, 1fr) 64px 4.75rem; align-items: center; gap: 0 0.75rem; width: 100%; min-height: 64px; padding: 0.5rem 0; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; }
+.look2 .prow::before { content: none; }
+.look2 .prow .p-name { grid-column: 1; grid-row: 1; font-weight: 700; font-size: 1.0625rem; line-height: 1.25; }
+.look2 .prow .p-line { grid-column: 1; grid-row: 2; display: block; font-size: 1rem; line-height: 1.35; color: var(--ink-soft); }
+.look2 .prow .p-spark { grid-column: 2; grid-row: 1 / 3; display: block; width: 64px; height: 28px; color: var(--ink); }
+@media (max-width: 24rem) { .look2 .prow { grid-template-columns: minmax(0, 1fr) 44px 4.25rem; gap: 0 0.5rem; } .look2 .prow .p-spark { width: 44px; } }
+.look2 .prow .p-ch { grid-column: 3; grid-row: 1 / 3; align-self: center; min-width: 0; padding: 0; background: none; font-family: var(--f-head); font-weight: 700; font-size: 1.25rem; text-align: right; color: var(--ink-soft); }
+.look2 .prow .p-ch.up { color: var(--good); }
+.look2 .prow .p-ch.down { color: var(--warn); }
+.look2 .prow:active { background: var(--press); }
+.look2 .figs, .look2 #p-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; margin: 0.75rem 0 0.5rem; padding: 0; }
+.look2 #p-tiles { margin-top: 1rem; }
+.look2 .figs > div, .look2 #p-tiles .p-tile { display: block; padding: 0 0.625rem; background: none; border: 0; border-left: 2px solid var(--line); transform: none; text-align: left; }
+.look2 #p-tiles .p-tile::before { content: none; }
+.look2 .figs > div:first-child, .look2 #p-tiles .p-tile:first-child { padding-left: 0; border-left: 0; }
+.look2 .figs b, .look2 #p-tiles .p-tile b { display: block; font-family: var(--f-head); font-weight: 800; font-style: normal; font-size: 2.5rem; line-height: 1; color: var(--ink); }
+.look2 .figs small, .look2 #p-tiles .p-tile span { display: block; font-size: 0.9375rem; font-weight: 500; line-height: 1.25; letter-spacing: 0; text-transform: none; color: var(--ink-soft); }
+.look2 #bw-stats { margin-top: 1.5rem; }
+.look2 #p-lift > .seg { margin-top: 0.75rem; }
+.look2 #p-last .foot-row { margin-top: 1rem; }
+.look2 .p-wk { margin-top: 1rem; }
+.look2 .p-wk .slab { margin-top: 0.5rem; }
+.look2 #p-last .gr-v { flex: 0 1 auto; text-align: right; font-weight: 600; color: var(--ink); }
+.look2 #p-last .gorow:disabled .ico { visibility: hidden; }
+.look2 .bw-form { margin-top: 1.25rem; }
+.look2 .bw-form input { font-family: var(--f-head); font-weight: 700; font-size: 1.75rem; }
+.look2 .p-cons-n { font-family: var(--f-head); font-weight: 800; font-size: 2.5rem; line-height: 1; }
+html.big-text.look2 #p-tiles, html.big-text.look2 .figs { grid-auto-flow: row; gap: 0.75rem; }
+html.big-text.look2 .figs > div, html.big-text.look2 #p-tiles .p-tile { padding-left: 0; border-left: 0; }
+@media (min-width: 64rem) {
+  .look2 .prog-wrap[data-t="lifts"] #p-grid:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 2.5rem; }
+  .look2 .prog-wrap[data-t="lifts"] #p-mus-sec { margin-top: 0; }
+  .look2 #p-tabs, .look2 .p-filters { max-width: 40rem; }
+}
 html.big-text.look2 #p-mus-box { overflow-x: auto; }
-html.big-text.look2 .p-tiles { flex-wrap: wrap; }
-html.big-text.look2 .p-tile { flex: 1 1 100%; }
 html.big-text.look2 .seg-b { padding-inline: 0.125rem; letter-spacing: 0; }
 html.big-text.look2 .seg-scroll .seg-b { padding-inline: 0.5rem; }
-.look2 .p-tile { padding-inline: 0.75rem 0.375rem; }
-.look2 .p-log:not([open]) { padding-block: 0.375rem; }
 .look2 .p-sum { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.875rem 0.75rem; }
 .look2 .p-sum:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .look2 .p-st b { white-space: nowrap; }
@@ -7839,7 +7880,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       }
       // the numbers in the unit on screen (lb or kg), so charts, records and trends read in it; the labels say the same
       const cv = (v) => (v == null || !lbsOn() || !isMass(unit) ? v : v / LB);
-      return { date: s.date, est: cv(est), load: cv(best.load), reps: best.reps, sets: sets.length, label: perfLabel(best, e), heavyLoad: heavy ? cv(heavy.load) : null, heavyLabel: heavy ? perfLabel(heavy, e) : null };
+      return { date: s.date, est: cv(est), load: cv(best.load), reps: best.reps, sets: sets.length, label: perfLabel(best, e), heavyLoad: heavy ? cv(heavy.load) : null, heavyReps: heavy ? heavy.reps : null, heavyLabel: heavy ? perfLabel(heavy, e) : null };
     }).filter(Boolean);
   };
   // how each measure is judged: the number that counts, which way is better, and how a change is written
@@ -7927,26 +7968,38 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     svg.append(path, end);
     return svg;
   };
+  const liftLine = (r) => {
+    const g = gainOf(r);
+    const b = h('button', 'prow');
+    b.type = 'button';
+    b.dataset.g = r.group;
+    const nm = h('span', 'p-name', r.exercise);
+    if (r.pr) { const pb = h('span', 'p-pr', 'PR'); pb.title = 'Personal record'; nm.append(' ', pb); }
+    const more = [r.pr ? 'New personal record.' : '', g ? 'Trend: ' + TREND_SAY[g.trend].replace('{0}', g.text).replace('{1}', r.sessions) : 'One workout in this period.'].filter(Boolean).map(T).join(' ');
+    const ch = h('span', 'p-ch' + (g ? ' ' + g.trend : ''), g ? g.text : '');
+    ch.setAttribute('aria-hidden', 'true');
+    b.append(nm, h('span', 'p-line', r.latestLabel), spark(Object.assign({}, r, { trend: null })), ch, h('span', 'sr-only', more));
+    b.addEventListener('click', () => openLift(r.id));
+    return b;
+  };
   const drawList = (all) => {
     const box = $('#plist');
     box.replaceChildren();
     const rows = (all || progressRows(rangeFrom())).filter(inGroup);
     const hidden = progressRows('').filter(inGroup).length - rows.length;
     $('#plist-count').textContent = rows.length ? String(rows.length) : '';
-    $('#plist-note').textContent = 'Best set per workout. Tap a lift for details.' + (hidden ? ' Hidden: ' + plural(hidden, 'lift') + ' with no workouts in this period.' : '');
+    $('#plist-note').textContent = (L2 ? '' : 'Best set per workout. Tap a lift for details.') + (hidden ? ' Hidden: ' + plural(hidden, 'lift') + ' with no workouts in this period.' : '');
     if (!rows.length) { box.append(h('div', 'empty', hidden ? 'Nothing trained here in ' + rangeWord() + '.' : 'Nothing logged here yet.')); return; }
     if (S.picked && !rows.some((r) => r.exercise === S.picked)) S.picked = null;
     rows.forEach((r) => {
+      if (L2) { box.append(liftLine(r)); return; }
       const open = S.picked === r.exercise;
       const b = h('button', 'prow');
       b.type = 'button';
       b.dataset.g = r.group;
       b.setAttribute('aria-expanded', String(open));
       const line = h('span', 'p-line');
-      if (L2) {
-        const part = (...x) => { const e = h('span'); e.append(...x); return e; };
-        line.append(part('Latest ', h('b', '', r.latestLabel)), h('i', 'p-dot', ' · '), part(plural(r.sessions, 'workout')));
-      } else line.append('Latest ', h('b', '', r.latestLabel), ' · ' + plural(r.sessions, 'workout'));
+      line.append('Latest ', h('b', '', r.latestLabel), ' · ' + plural(r.sessions, 'workout'));
       const nm = h('span', 'p-name', r.exercise);
       if (r.pr) { const pb = h('span', 'p-pr', 'PR'); pb.title = 'Personal record'; nm.append(' ', pb); }
       if (r.e1rm != null) line.append(h('span', 'p-e1', 'e1RM ' + num(Math.round(r.e1rm * 10) / 10) + ' ' + KG()));
@@ -7970,15 +8023,16 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // only on the latest and the best point, and one touch area that snaps to the nearest session.
   const lineChart = (box, pts, { name, lower, tip, nobest }) => {
     if (!d3.select) return later(lineChart, box, pts, { name, lower, tip, nobest });
-    const H = 230, mt = 28, mb = 26, mr = 12;
+    const H = L2 ? 196 : 230, mt = 28, mb = 26, mr = 12;
     const svg = chartSvg(box, H, [name].concat(pts.map((p) => 'On ' + fmtDay(parse(p.date)) + ': ' + p.label)).join('; '));
     const W = Math.max(box.clientWidth, 260);
     let lo = d3.min(pts, (p) => p.top);
     let hi = d3.max(pts, (p) => p.top);
     if (lo === hi) { lo -= 1; hi += 1; }
-    const y = d3.scaleLinear([lo - (hi - lo) * 0.15, hi + (hi - lo) * 0.15], [H - mb, mt]).nice(4);
-    const ml = yAxis(svg, y, W - mr);
-    const start = S.range ? rangeFrom() : pts[0].date;
+    const y = d3.scaleLinear([lo - (hi - lo) * (L2 ? 0.28 : 0.15), hi + (hi - lo) * 0.15], [H - mb, mt]).nice(4);
+    const ml = L2 ? 0 : yAxis(svg, y, W - mr);
+    if (L2) svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', H - mb + 2).attr('y2', H - mb + 2).attr('stroke', 'var(--line)').attr('stroke-width', 2);
+    const start = S.range && !L2 ? rangeFrom() : pts[0].date;
     const end = S.range ? today() : pts[pts.length - 1].date;
     const x = d3.scaleUtc([parse(start), parse(end)], [ml + 8, W - mr - 8]);
     const at = (p) => x(parse(p.date));
@@ -7986,22 +8040,25 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const span = dayNum(end) - dayNum(start);
     const fmt = span <= 120 ? fmtDay : span <= 600 ? (d) => MON[d.getUTCMonth()] : (d) => MON[d.getUTCMonth()] + ' ’' + String(d.getUTCFullYear()).slice(2);
     const fit = Math.max(2, Math.floor((W - ml - mr) / (measure(svg.node(), ['30 Sep', 'Sep ’26']) + 18)));
-    const xt = span <= 120 ? x.ticks(fit) : x.ticks(d3.utcMonth.every(Math.max(1, Math.ceil(span / 30.4 / fit))));
-    svg.append('g').selectAll('text').data(xt).join('text').attr('x', (d) => x(d)).attr('y', H - 8).attr('text-anchor', 'middle').text(fmt);
+    const all = span <= 120 ? x.ticks(fit) : x.ticks(d3.utcMonth.every(Math.max(1, Math.ceil(span / 30.4 / fit))));
+    const xt = all.filter((d, i) => i % Math.ceil(all.length / fit) === 0); // d3 gives about as many as asked, sometimes twice that
+    svg.append('g').selectAll('text').data(xt).join('text').attr('x', (d) => x(d)).attr('y', H - 6).attr('text-anchor', (d) => anchorAt(svg, x(d), fmt(d), 0, W)).text(fmt);
     const n = pts.length;
     const gap = (W - ml - mr) / n;
     const dense = gap < 10;
     const f = fitLine(pts, (p) => p.top);
-    svg.append('line').attr('x1', at(pts[0])).attr('x2', at(pts[n - 1])).attr('y1', y(f(pts[0].date))).attr('y2', y(f(pts[n - 1].date)))
+    if (!L2) svg.append('line').attr('x1', at(pts[0])).attr('x2', at(pts[n - 1])).attr('y1', y(f(pts[0].date))).attr('y2', y(f(pts[n - 1].date)))
       .attr('stroke', 'var(--ink-soft)').attr('stroke-width', 2).attr('stroke-dasharray', '6 5');
     svg.append('path').datum(pts).attr('d', d3.line().x(at).y((p) => y(p.top))).attr('fill', 'none').attr('stroke', 'var(--ink)')
-      .attr('stroke-width', dense ? 1.5 : 2.5).attr('stroke-opacity', dense ? 0.6 : 1).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round');
-    svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx', at).attr('cy', (p) => y(p.top)).attr('r', Math.max(1.5, Math.min(4, gap * 0.3))).attr('fill', 'var(--ink)');
+      .attr('stroke-width', L2 ? (dense ? 2.5 : 4) : dense ? 1.5 : 2.5).attr('stroke-opacity', dense && !L2 ? 0.6 : 1).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round');
+    svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx', at).attr('cy', (p) => y(p.top)).attr('r', L2 ? (n > 8 ? 0 : 4) : Math.max(1.5, Math.min(4, gap * 0.3))).attr('fill', 'var(--ink)');
     const last = pts[n - 1];
+    if (L2) svg.append('circle').attr('cx', at(last)).attr('cy', y(last.top)).attr('r', 7).attr('fill', 'var(--pop)').attr('stroke', 'var(--ink)').attr('stroke-width', 3);
     const best = pts.reduce((a, c) => ((lower ? c.top < a.top : c.top > a.top) ? c : a));
     const labels = [last];
     if (!nobest && best !== last && Math.abs(at(best) - at(last)) > measure(svg.node(), [best.label, last.label]) + 12) labels.push(best);
-    svg.append('g').selectAll('text').data(labels).join('text').attr('class', 'val-lab').attr('x', at).attr('y', (p) => y(p.top) - 10)
+    if (L2 && pts[0] !== best && at(last) - at(pts[0]) > measure(svg.node(), [last.label, pts[0].label]) + 24 && (labels.length < 2 || Math.abs(at(best) - at(pts[0])) > measure(svg.node(), [best.label, pts[0].label]) + 24)) labels.push(pts[0]);
+    svg.append('g').selectAll('text').data(labels).join('text').attr('class', 'val-lab').attr('x', at).attr('y', (p) => { const nb = pts.indexOf(p) ? pts[Math.max(0, n - 4)] : pts[Math.min(3, n - 1)]; return L2 && p !== best && nb.top > p.top ? y(p.top) + 24 : y(p.top) - (L2 ? 14 : 10); })
       .attr('text-anchor', (p) => anchorAt(svg, at(p), p.label, 0, W)).text((p) => p.label);
     const focus = svg.append('g').attr('class', 'focus').attr('pointer-events', 'none').style('display', 'none');
     const rule = focus.append('line').attr('y1', mt).attr('y2', H - mb).attr('stroke', 'var(--ctl)');
@@ -8026,9 +8083,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const loaded = row.unit === 'kg' || row.unit === 'stack';
     const key = loaded ? (S.metric === 'est' ? 'est' : 'load') : row.unit === 'bw' ? 'reps' : 'assist';
     const m = METRICS[key];
-    if (loaded) det.append(radioTabs('Chart', [['load', 'Heaviest set'], ['est', 'Est. strength']], key, (k) => { S.metric = k; drawList(); }));
+    if (loaded) det.append(radioTabs('Chart', [['load', 'Heaviest set'], ['est', 'Est. strength']], key, (k) => { S.metric = k; if (L2) drawLift(); else drawList(); }));
     // the best set is a number to read at a glance, not a sentence
-    if (row.sessions > 1) { const best = h('div', 'p-best'); const w = h('span', 'p-st'); w.append(h('b', '', row.bestLabel), h('span', '', 'Best set in this period')); best.append(w); det.append(best); }
+    if (row.sessions > 1 && !L2) { const best = h('div', 'p-best'); const w = h('span', 'p-st'); w.append(h('b', '', row.bestLabel), h('span', '', 'Best set in this period')); best.append(w); det.append(best); }
     const note = (m.note || '') + (key === 'est' && row.unit === 'stack' ? ' Pin numbers only compare on the same machine.' : '');
     if (note.trim()) det.append(h('p', 'note', note.trim()));
     const box = h('div', 'chart');
@@ -8039,7 +8096,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const setTrend = (since) => {
       S.exercises[row.id] = Object.assign({}, e, { trend_since: since });
       S.rootRef.collection('exercises').doc(row.id).update({ trend_since: since }).catch(() => showToast('Not saved. Check your connection.', null));
-      drawList();
+      if (L2) drawLift(); else drawList();
     };
     if (e.trend_since) {
       const b = btn('skew small', 'Show all history');
@@ -8172,9 +8229,152 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     kids.push(h('p', 'note', 'Previous four weeks'));
     body.replaceChildren(...kids);
   };
+  // ---- Progress in three parts: lifts, body weight, workouts. Each opens with one sentence that says what changed, then its chart, then the
+  // period. A tap on a lift opens its own page (S.lift).
+  const PT = [['lifts', 'Lifts'], ['body', 'Body weight'], ['days', 'Workouts']];
+  const PW = {};
+  let wkMore = 0; // workouts shown beyond the first ten
+  if (L2) {
+    const wrap = $('.prog-wrap');
+    const filters = $('.p-filters');
+    const add = (k, tag, cls, before) => { const e = h(tag, cls); e.id = 'p-' + k; wrap.insertBefore(e, before); PW[k] = e; return e; };
+    add('tabs', 'div', '', filters);
+    add('lift', 'div', '', filters).dataset.pt = 'lift';
+    ['take', 'p-start'].forEach((id) => wrap.insertBefore($('#' + id), filters));
+    add('say', 'h2', 'say', filters);
+    wrap.insertBefore($('#p-tiles'), filters);
+    add('chart', 'div', 'chart', filters).dataset.pt = 'lifts';
+    wrap.insertBefore($('#bw-note'), filters).dataset.pt = 'body';
+    wrap.insertBefore($('#bw-chart'), filters).dataset.pt = 'body';
+    add('last', 'div', '', filters.nextSibling).dataset.pt = 'lift';
+    add('wk', 'div', 'p-wk', PW.last.nextSibling).dataset.pt = 'days';
+    filters.append($('#ptabs'));
+    Object.entries({ 'p-tiles': 'days', 'p-body-sec': 'body', 'p-cons-sec': 'days', 'p-lifts-sec': 'lifts', 'p-mus-sec': 'lifts', 'p-days-sec': 'days', 'p-vol-sec': 'days', 'p-log': 'days', ptabs: 'lifts days' }).forEach(([id, t]) => { $('#' + id).dataset.pt = t; });
+  }
+  // what changed over the period, in the measure itself: the best of the first two workouts against the best of the last two, so one bad day does
+  // not decide it. More weight counts first; at the same weight, more reps.
+  const gainOf = (r) => {
+    const s = r.series;
+    if (s.length < 2) return null;
+    const k = s.length > 3 ? 2 : 1;
+    const e = S.exercises[r.id] || {};
+    const lower = r.unit === 'assist';
+    const load = (p) => (lower ? p.load : p.heavyLoad);
+    const pick = (list) => list.reduce((a, c) => { const d = r.unit === 'bw' ? c.reps - a.reps : (lower ? load(a) - load(c) : load(c) - load(a)) || (c.heavyReps || c.reps) - (a.heavyReps || a.reps); return d > 0 ? c : a; });
+    const a = pick(s.slice(0, k)), z = pick(s.slice(-k));
+    const round = (v) => Math.round(v * 10) / 10;
+    if (r.unit !== 'bw') {
+      const d = round(load(z) - load(a));
+      if (d) return { text: signed(d) + ' ' + unitWord(e), by: num(Math.abs(d)) + ' ' + unitWord(e), trend: (d > 0) !== lower ? 'up' : 'down', rel: Math.abs(d) / Math.max(1, Math.abs(load(a))) };
+    }
+    const d = r.unit === 'bw' ? z.reps - a.reps : (z.heavyReps || z.reps) - (a.heavyReps || a.reps);
+    return { text: d ? signed(d) + ' ' + (Math.abs(d) === 1 ? 'rep' : 'reps') : 'Same', by: plural(Math.abs(d), 'rep'), trend: d > 0 ? 'up' : d < 0 ? 'down' : 'flat', rel: r.unit === 'bw' ? Math.abs(d) / Math.max(1, a.reps) : 0.001 * Math.abs(d) };
+  };
+  const openLift = (id) => { S.lift = id; S.picked = null; renderProgress(); window.scrollTo({ top: 0 }); };
+  const heavyPts = (r) => { const m = r.unit === 'bw' ? METRICS.reps : r.unit === 'assist' ? METRICS.assist : METRICS.load; return r.series.map((p) => ({ date: p.date, top: m.top(p), label: m.label ? m.label(p) : p.label, sets: p.sets })).filter((p) => p.top != null); };
+  const paintSay = (text) => { PW.say.textContent = text || ''; PW.say.hidden = !text; };
+  const sayBody = () => {
+    if (!L2 || S.pt !== 'body' || S.lift) return;
+    const from = rangeFrom();
+    const log = bodyLog().filter((e) => !from || e.date >= from);
+    if (!log.length) { const all = bodyLog(); paintSay(all.length ? bodyShow(all[all.length - 1].kg) + ' ' + KG() : 'Your weight'); return; }
+    const d = wN(log[log.length - 1].kg, 'kg') - wN(log[0].kg, 'kg');
+    const by = num(Math.round(Math.abs(d) * 10) / 10) + ' ' + KG();
+    paintSay(log.length < 2 ? bodyShow(log[0].kg) + ' ' + KG() : Math.abs(d) < 0.1 ? 'Your weight is the same' : T(d < 0 ? '{0} lighter in {1}' : '{0} heavier in {1}').replace('{0}', by).replace('{1}', T(rangeWord())));
+  };
+  const paintWorkouts = () => {
+    const from = rangeFrom();
+    const inG = (s) => S.ptab === 'All' || Object.values(s.sets || {}).some((st) => st && isDone(st) && countsAsWork(st) && groupOf((S.exercises[st.ex] || {}).group) === S.ptab);
+    const list = sessionsSorted().filter((s) => hasDone(s) && s.date >= from && inG(s));
+    paintSay(list.length ? T(list.length === 1 ? '1 workout in {1}' : '{0} workouts in {1}').replace('{0}', String(list.length)).replace('{1}', T(rangeWord())) : '');
+    const n = 10 + wkMore;
+    PW.wk.replaceChildren(...list.slice(0, n).map((s) => {
+      const t = S.templates[s.template];
+      const name = t ? t.name : s.label || s.split || 'Workout';
+      return slab({ tpl: t ? s.template : null, name, date: s.date, wd: dm(s.date).split(' ')[1], side: plural(workDone(s), 'set'), aria: T(name) + ', ' + T(fmtLong(parse(s.date))) + ', ' + T(plural(workDone(s), 'set')), tag: t ? 'button' : 'div', onClick: t ? () => openSession(s.date, s.template) : null });
+    }));
+    if (list.length > n) { const b = btn('skew small', 'Show more'); b.id = 'p-wk-more'; b.addEventListener('click', () => { wkMore += 20; paintWorkouts(); }); PW.wk.append(acts(b)); }
+  };
+  // one lift: its numbers, its chart, and what you did the last times
+  const drawLift = () => {
+    const r = progressRows(rangeFrom()).find((x) => x.id === S.lift);
+    const e = S.exercises[S.lift] || {};
+    PW.lift.replaceChildren();
+    PW.last.replaceChildren();
+    if (!r) PW.lift.append(h('p', 'note', 'Nothing trained here in ' + rangeWord() + '.'));
+    else {
+      const figs = h('div', 'figs');
+      const fig = (big, label) => { const d = h('div'); d.append(h('b', '', big), h('small', '', label)); figs.append(d); };
+      const best = bestOf(r.series, r.unit === 'bw' || r.unit === 'assist' ? perfOf(r.unit) : { val: (p) => p.heavyLoad + (p.heavyReps || 0) / 1000, lower: false });
+      if (r.unit === 'bw') fig(num(best.reps), 'reps, best');
+      else {
+        const v = r.unit === 'assist' ? best.load : best.heavyLoad;
+        fig(num(Math.round(v * 10) / 10), T('{0}, best × {1}').replace('{0}', T(unitWord(e))).replace('{1}', num(best.heavyReps || best.reps)));
+        const top = r.unit === 'kg' ? Math.max(...r.series.map((p) => p.est || 0)) : 0;
+        if (top) fig(num(Math.round(top)), T('{0}, 1 rep est.').replace('{0}', KG()));
+      }
+      fig(String(r.sessions), r.sessions === 1 ? 'workout' : 'workouts');
+      PW.lift.append(figs);
+      drawExChart(PW.lift, r);
+      const opt = PW.lift.querySelector('.foot-row');
+      const times = sessionsSorted().filter((s) => workSets(s, S.lift).length).slice(0, 8);
+      PW.last.append(sec('Last times'));
+      const rows = h('div', 'gorows');
+      times.forEach((s) => {
+        const sets = workSets(s, S.lift);
+        const t = S.templates[s.template];
+        const row = goRow(dm(s.date), setsLine(sets, r.unit, r.unit === 'bw' ? '' : unitWord(e)), t ? () => openSession(s.date, s.template) : null, '', t ? t.name : s.label || '');
+        if (!t) row.disabled = true;
+        rows.append(row);
+      });
+      PW.last.append(rows);
+      if (opt) PW.last.append(opt);
+    }
+  };
+  const renderProgress2 = () => {
+    const wrap = $('.prog-wrap');
+    S.pt = S.pt || 'lifts';
+    const ready = S.loaded.sessions && S.loaded.exercises;
+    if (ready && S.lift && !S.exercises[S.lift]) S.lift = null;
+    wrap.dataset.t = !ready ? '' : S.lift ? 'lift' : S.pt;
+    PW.tabs.hidden = !!S.lift;
+    if (!S.lift && PW.tabs.dataset.t !== S.pt) {
+      PW.tabs.dataset.t = S.pt;
+      const held = PW.tabs.contains(document.activeElement);
+      PW.tabs.replaceChildren(radioTabs('Progress', PT, S.pt, (k) => { S.pt = k; wkMore = 0; renderProgress(); enter(wrap, 0, 0); }));
+      if (held) PW.tabs.querySelector('[aria-checked="true"]').focus({ preventScroll: true });
+    }
+    $('#take').textContent = ready ? '' : 'Loading your progress…';
+    if (!ready) { paintSay(''); paintConsistency(false); paintNext(false); return; }
+    renderBody();
+    const rows = flatten();
+    paintPtabs(rows);
+    const none = !rows.some(isWork);
+    const body = S.pt === 'body' && !S.lift;
+    const empty = none && !body;
+    paintNext(empty);
+    $('.p-filters').hidden = body ? !bodyLog().length : none;
+    $('#p-grid').hidden = none || body || !!S.lift;
+    paintConsistency(!none);
+    if (S.lift) { paintSay(''); drawLift(); return; }
+    if (body) { sayBody(); return; }
+    if (none) { paintSay('Nothing logged yet'); $('#take').textContent = 'Progress shows up after your first ticked set.'; PW.chart.replaceChildren(); PW.wk.replaceChildren(); $('#p-tiles').hidden = true; return; }
+    const lifts = progressRows(rangeFrom());
+    if (S.pt === 'days') { fillTotals(rows, lifts.filter(inGroup)); paintWorkouts(); drawVolume(rows); drawTables(rows); return; }
+    const mine = lifts.filter(inGroup).map((r) => ({ r, g: gainOf(r) }));
+    const up = mine.filter((x) => x.g && x.g.trend === 'up').sort((a, b) => b.g.rel - a.g.rel)[0];
+    const lead = up || mine.find((x) => x.g);
+    paintSay(up ? T('{0} is up {1}').replace('{0}', T(up.r.exercise)).replace('{1}', T(up.g.by)) : lead ? T(lead.r.exercise) : '');
+    PW.chart.replaceChildren();
+    const pts = lead ? heavyPts(lead.r) : [];
+    if (pts.length > 1) lineChart(PW.chart, pts, { name: 'Heaviest set per workout for ' + lead.r.exercise, lower: lead.r.unit === 'assist', tip: (p) => [{ text: 'Best set ' + p.label }] });
+    drawList(lifts);
+    drawMuscles();
+  };
   const renderProgress = () => {
     if (S.view !== 'progress') return;
     paintRange();
+    if (L2) { renderProgress2(); return; }
     if (!(S.loaded.sessions && S.loaded.exercises)) { $('#take').textContent = 'Loading your progress…'; paintConsistency(false); paintNext(false); return; }
     renderBody();
     const rows = flatten();
@@ -8201,6 +8401,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const pIndexSecs = () => P_INDEX.map(([id, label]) => [$('#' + id), label, id]).filter(([el]) => el && el.getClientRects().length);
   const pIndexTop = () => (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stick-h')) || 0) + $('#p-index').offsetHeight + 8;
   const paintIndex = () => {
+    if (L2) return;
     const nav = $('#p-index');
     const secs = pIndexSecs();
     nav.hidden = secs.length < 3;
@@ -8358,6 +8559,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         plainBtn('textbtn bw-del', 'Delete', 'Delete the weight of ' + dm(e.date), () => { if (bwEdit === e.date) bwMode(null); removeBody(e.date); }));
       return li;
     }));
+    sayBody();
   };
   $('#bw-kg').addEventListener('input', () => { bwDirty = true; bwSay(''); });
   $('#bw-cancel').addEventListener('click', () => { bwMode(null); bwSay(''); renderBody(); });
@@ -15488,6 +15690,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       }
       if (v === 'settings' && S.set) return p.concat(S.setFrom ? (S.setFrom === 'train' ? [] : [S.setFrom]) : ['settings'], 'set:' + S.set);
       if (v === 'exercises' || v === 'news' || v === 'feedback') return p.concat('settings', v);
+      if (v === 'progress' && L2 && S.lift) return p.concat('progress', 'lift');
       return p.concat(v);
     };
     const over = () => OVER.filter((o) => o[1]()).map((o) => 'o:' + o[0]);
@@ -15496,13 +15699,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const url = (p) => {
       const k = p.filter((x) => x.slice(0, 2) !== 'o:');
       const top = k[k.length - 1];
-      const hash = top === 'edit' ? 'plan/' + encodeURIComponent(S.editing) : top.slice(0, 4) === 'sub:' ? 'plan/' + top.slice(4) : top.slice(0, 4) === 'set:' ? 'settings/' + top.slice(4) : VIEWS.includes(top) && top !== 'train' && !(top === 'home' && guest()) ? top : '';
+      const hash = top === 'lift' ? 'progress' : top === 'edit' ? 'plan/' + encodeURIComponent(S.editing) : top.slice(0, 4) === 'sub:' ? 'plan/' + top.slice(4) : top.slice(0, 4) === 'set:' ? 'settings/' + top.slice(4) : VIEWS.includes(top) && top !== 'train' && !(top === 'home' && guest()) ? top : '';
       return location.pathname + location.search + (hash ? '#' + hash : '');
     };
     const put = (how, n, p) => { try { history[how]({ yc: n, p: p.join('/') }, '', url(p)); last = n; return true; } catch (e) { return false; } }; // a sandboxed preview has no history
     // a page below another one comes in from the right; the way back brings the page above in from the left. Tabs only fade (setView).
     let shown = null;
-    const isSub = (k) => k === 'edit' || k.slice(0, 4) === 'sub:' || k.slice(0, 4) === 'set:' || k === 'exercises' || k === 'news' || k === 'feedback';
+    const isSub = (k) => k === 'edit' || k === 'lift' || k.slice(0, 4) === 'sub:' || k.slice(0, 4) === 'set:' || k === 'exercises' || k === 'news' || k === 'feedback';
     const turn = (pg) => {
       const was = shown;
       const now = pg.join('/');
@@ -15559,6 +15762,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         S.edFrom = null;
         if (from && from.slice(0, 4) === 'set:') { S.editing = 'list'; ED = null; openPage(from.slice(4)); } else { S.editing = from || 'list'; renderEditor(); }
       } else if (k.slice(0, 4) === 'sub:') { S.editing = 'list'; renderEditor(); }
+      else if (k === 'lift') { S.lift = null; renderProgress(); }
       else if (k.slice(0, 4) === 'set:') { const id = S.set, from = S.setFrom; S.set = null; S.setFrom = null; if (from) setView(from); else { paintPages(); $('#more-' + id).focus({ preventScroll: true }); } }
       else if (k === 'exercises' || k === 'news' || k === 'feedback') { setView('settings'); $('#more-' + k).focus({ preventScroll: true }); }
       else setView('train');
@@ -15612,7 +15816,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const paintTop = (p) => {
       const k = p[p.length - 1];
       const sub = isSub(k);
-      const title = k === 'edit' ? (L2 && S.templates[S.editing] ? S.templates[S.editing].name : 'Edit day') : k.slice(0, 4) === 'sub:' ? PLAN_SUBS[k.slice(4)][0] : k.slice(0, 4) === 'set:' ? pageLabel(k.slice(4)) : k === 'news' ? "What's new" : k === 'exercises' ? 'Exercises' : k === 'feedback' ? 'Feedback' : '';
+      const title = k === 'lift' ? exName(S.lift) : k === 'edit' ? (L2 && S.templates[S.editing] ? S.templates[S.editing].name : 'Edit day') : k.slice(0, 4) === 'sub:' ? PLAN_SUBS[k.slice(4)][0] : k.slice(0, 4) === 'set:' ? pageLabel(k.slice(4)) : k === 'news' ? "What's new" : k === 'exercises' ? 'Exercises' : k === 'feedback' ? 'Feedback' : '';
       const col = L2 && k === 'edit' && S.templates[S.editing] ? tplColor(S.editing) : '';
       const key = here + '|' + title + '|' + col;
       if (key === topKey) return;
@@ -15621,7 +15825,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       $('#appbar').classList.toggle('col', !!col);
       if (col) $('#appbar').style.setProperty('--c', col);
       $('#nav-back').hidden = !sub;
-      if (sub) { $('#menu-cur').textContent = title; $('#page-h1').textContent = title; } else if (S.view === 'plan' || S.view === 'settings') { const t = S.view === 'plan' ? 'Plan' : 'More'; $('#menu-cur').textContent = t; $('#page-h1').textContent = t; }
+      if (sub) { $('#menu-cur').textContent = title; $('#page-h1').textContent = title; } else if (S.view === 'plan' || S.view === 'settings' || (L2 && S.view === 'progress')) { const t = S.view === 'plan' ? 'Plan' : S.view === 'progress' ? 'Progress' : 'More'; $('#menu-cur').textContent = t; $('#page-h1').textContent = t; }
     };
     // a tab: the page as you left it; the tab you are on goes to its top (from a page below it: to the tab's own page)
     const tab = (v) => {
@@ -15629,6 +15833,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const more = v === 'settings' && (S.set || ['exercises', 'news', 'feedback'].includes(S.view));
       if (more) { S.set = null; S.setFrom = null; }
       if (v === 'plan' && same && S.editing && S.editing !== 'list') { saveTemplate(true); S.editing = 'list'; S.edFrom = null; }
+      if (v === 'progress' && same) S.lift = null;
       setView(v);
       if (!same || more) { if (['exercises', 'news', 'feedback'].includes(v)) window.scrollTo({ top: 0 }); else restore(); } else { still += 1; window.scrollTo({ top: 0 }); }
     };

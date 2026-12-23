@@ -63,7 +63,8 @@ with browse() as pw:
     be = Backend(); seed(be)
     def p1(page):
         page.click('#tab-progress'); page.wait_for_selector('#plist .prow', timeout=8000); page.wait_for_timeout(500)
-        check('lift list note', page.inner_text('#plist-note').startswith('Best set per workout. Tap a lift for details.'), page.inner_text('#plist-note'))
+        check('lift list note', LOOK2 or page.inner_text('#plist-note').startswith('Best set per workout. Tap a lift for details.'), page.inner_text('#plist-note'))
+        prog_tab(page, 'days')
         check('training days note, without the orange border line', 'training day' in page.inner_text('#days-note') and 'orange' not in page.inner_text('#days-note') and page.inner_text('#days-note').endswith('.'), page.inner_text('#days-note'))
         check('the legend is still there', page.locator('#days-legend').count() == 1 and page.inner_text('#days-legend').strip() != '', page.inner_text('#days-legend'))
         w = page.inner_text('#weekly-note')
@@ -71,7 +72,8 @@ with browse() as pw:
     session_ok(pw, be, p1, 'progress', width=390)
     def p2(page):
         page.click('#tab-progress'); page.wait_for_selector('#plist .prow', timeout=8000); page.wait_for_timeout(500)
-        check('German: lift list note', page.inner_text('#plist-note').startswith('Bester Satz pro Training. Tippe auf eine Übung für Details.'), page.inner_text('#plist-note'))
+        check('German: lift list note', LOOK2 or page.inner_text('#plist-note').startswith('Bester Satz pro Training. Tippe auf eine Übung für Details.'), page.inner_text('#plist-note'))
+        prog_tab(page, 'days')
         check('German: volume note', page.inner_text('#weekly-note').startswith('Arbeitssätze nach Körperpartie, '), page.inner_text('#weekly-note'))
         check('German: training days note', 'Trainingstag' in page.inner_text('#days-note'), page.inner_text('#days-note'))
     session_ok(pw, be, p2, 'progress, German', width=390, lang='de')

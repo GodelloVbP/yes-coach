@@ -119,7 +119,7 @@ with browse() as pw:
                 seed_session(be, day(wk_n, i), {'bench_%d' % n: work_set('bench', n) for n in (1, 2, 3)}, split='Push', plan_sets=3)
     def s6(page):
         page.wait_for_selector('#tab-progress', timeout=8000)
-        open_tab(page, 'progress')
+        open_tab(page, 'progress'); page.wait_for_selector('#p-tabs .seg-b' if LOOK2 else '#p-grid', state='attached'); prog_tab(page, 'days')
         page.wait_for_selector('#p-cons-sec:not([hidden])', timeout=8000)
         check('10 of 12', page.inner_text('#p-cons-sec .p-cons-n') == '10 of 12', page.inner_text('#p-cons-sec'))
         t = page.inner_text('#p-cons-sec')
@@ -133,7 +133,7 @@ with browse() as pw:
     seed_session(be, day(1, 0), {'bench_1': work_set('bench', 1)}, split='Push', plan_sets=3)
     def s6b(page):
         page.wait_for_selector('#tab-progress', timeout=8000)
-        open_tab(page, 'progress')
+        open_tab(page, 'progress'); page.wait_for_selector('#p-tabs .seg-b' if LOOK2 else '#p-grid', state='attached'); prog_tab(page, 'days')
         # #take is empty (so not visible) once a history exists; wait for the loading text to be replaced, not for visibility
         page.wait_for_function("(() => { const t = document.querySelector('#take'); return !!t && !t.textContent.includes('Loading your progress'); })()", timeout=8000)
         check('the workout is drawn, so Progress has finished loading', until(lambda: page.locator('#p-tiles .p-tile').count() == 3))
@@ -155,7 +155,7 @@ with browse() as pw:
     seed_doc(be, 'yc/weeks/' + monday_of(WED), {'moves': {'push@Wed': 'skip', 'repl:push@Wed': WED, 'add:pull:' + WED: 'skip'}, 'adds': {WED: ['pull']}})
     def s6c(page):
         page.wait_for_selector('#tab-progress', timeout=8000)
-        open_tab(page, 'progress')
+        open_tab(page, 'progress'); page.wait_for_selector('#p-tabs .seg-b' if LOOK2 else '#p-grid', state='attached'); prog_tab(page, 'days')
         page.wait_for_selector('#p-cons-sec:not([hidden])', timeout=8000)
         t = page.inner_text('#p-cons-sec')
         check('11 of 11, the removed replacement is skipped', page.inner_text('#p-cons-sec .p-cons-n') == '11 of 11' and '1 skipped' in t and 'missed' not in t, t)
@@ -175,7 +175,7 @@ with browse() as pw:
             seed_session(be, day(wk_n, i), {'bench_%d' % n: work_set('bench', n) for n in (1, 2, 3)}, split=tid.title(), template=tid, plan_sets=3)
     def s6d(page):
         page.wait_for_selector('#tab-progress', timeout=8000)
-        open_tab(page, 'progress')
+        open_tab(page, 'progress'); page.wait_for_selector('#p-tabs .seg-b' if LOOK2 else '#p-grid', state='attached'); prog_tab(page, 'days')
         page.wait_for_selector('#p-cons-sec:not([hidden])', timeout=8000)
         t = page.inner_text('#p-cons-sec')
         check('11 of 12, 1 missed: the Tuesday Legs does not cover Push', page.inner_text('#p-cons-sec .p-cons-n') == '11 of 12' and '1 missed' in t, t)

@@ -15447,5 +15447,117 @@
   "de": "Satz {0} fertig",
   "fr": "Série {0} faite",
   "it": "Serie {0} fatta"
+ },
+ "{0} is up {1}": {
+  "nl": "{0} is {1} omhoog",
+  "es": "{0} ha subido {1}",
+  "de": "{0}: {1} mehr",
+  "fr": "{0} : {1} de plus",
+  "it": "{0}: {1} in più"
+ },
+ "{0} lighter in {1}": {
+  "nl": "{0} lichter in {1}",
+  "es": "{0} menos en {1}",
+  "de": "{0} leichter in {1}",
+  "fr": "{0} de moins sur {1}",
+  "it": "{0} in meno in {1}"
+ },
+ "{0} heavier in {1}": {
+  "nl": "{0} zwaarder in {1}",
+  "es": "{0} más en {1}",
+  "de": "{0} schwerer in {1}",
+  "fr": "{0} de plus sur {1}",
+  "it": "{0} in più in {1}"
+ },
+ "{0} workouts in {1}": {
+  "nl": "{0} trainingen in {1}",
+  "es": "{0} entrenamientos en {1}",
+  "de": "{0} Trainings in {1}",
+  "fr": "{0} séances sur {1}",
+  "it": "{0} allenamenti in {1}"
+ },
+ "1 workout in {1}": {
+  "nl": "1 training in {1}",
+  "es": "1 entrenamiento en {1}",
+  "de": "1 Training in {1}",
+  "fr": "1 séance sur {1}",
+  "it": "1 allenamento in {1}"
+ },
+ "{0}, best × {1}": {
+  "nl": "{0}, beste × {1}",
+  "es": "{0}, mejor × {1}",
+  "de": "{0}, Bestes × {1}",
+  "fr": "{0}, record × {1}",
+  "it": "{0}, migliore × {1}"
+ },
+ "{0}, 1 rep est.": {
+  "nl": "{0}, 1 herh. geschat",
+  "es": "{0}, 1 rep. est.",
+  "de": "{0}, 1 Wdh. gesch.",
+  "fr": "{0}, 1 rép. est.",
+  "it": "{0}, 1 rip. stimata"
+ },
+ "reps, best": {
+  "nl": "herh., beste",
+  "es": "reps., mejor",
+  "de": "Wdh., Bestes",
+  "fr": "rép., record",
+  "it": "rip., migliore"
+ },
+ "Last times": {
+  "nl": "Laatste keren",
+  "es": "Últimas veces",
+  "de": "Letzte Male",
+  "fr": "Dernières fois",
+  "it": "Ultime volte"
+ },
+ "Your weight is the same": {
+  "nl": "Je gewicht is gelijk",
+  "es": "Tu peso es el mismo",
+  "de": "Dein Gewicht ist gleich",
+  "fr": "Ton poids est le même",
+  "it": "Il tuo peso è uguale"
+ },
+ "Your weight": {
+  "nl": "Je gewicht",
+  "es": "Tu peso",
+  "de": "Dein Gewicht",
+  "fr": "Ton poids",
+  "it": "Il tuo peso"
+ },
+ "Nothing logged yet": {
+  "nl": "Nog niets gelogd",
+  "es": "Aún no hay registros",
+  "de": "Noch nichts eingetragen",
+  "fr": "Rien de noté encore",
+  "it": "Ancora niente registrato"
+ },
+ "Progress shows up after your first ticked set.": {
+  "nl": "Je voortgang verschijnt na je eerste afgevinkte set.",
+  "es": "Tu progreso aparece tras tu primera serie marcada.",
+  "de": "Dein Fortschritt erscheint nach deinem ersten abgehakten Satz.",
+  "fr": "Tes progrès s’affichent après ta première série cochée.",
+  "it": "I tuoi progressi appaiono dopo la prima serie spuntata."
+ },
+ "Same": {
+  "nl": "Gelijk",
+  "es": "Igual",
+  "de": "Gleich",
+  "fr": "Pareil",
+  "it": "Uguale"
+ },
+ "workouts": {
+  "nl": "trainingen",
+  "es": "entrenamientos",
+  "de": "Trainings",
+  "fr": "séances",
+  "it": "allenamenti"
+ },
+ "Lifts": {
+  "nl": "Oefeningen",
+  "es": "Ejercicios",
+  "de": "Übungen",
+  "fr": "Exercices",
+  "it": "Esercizi"
  }
 }

@@ -566,6 +566,12 @@ def last_of(page, key):
     b = page.locator('.set:has(#f-%s-load) .set-last' % key)
     return (b.text_content() or '').strip() if b.count() else ''
 
+def prog_tab(page, name):
+    """On Progress: the part to look at, 'lifts', 'body' or 'days' (the old look has everything on one page)."""
+    if LOOK2: page.locator('#p-tabs .seg-b').nth(('lifts', 'body', 'days').index(name)).click(); page.wait_for_timeout(100)
+
+LIFT = '#v-progress' if LOOK2 else '#plist .p-detail'  # where a lift's details are once it is tapped
+
 def menus(ctx):
     """Give a browser context the menus and the look this run is about (YC_MENU, YC_LOOK). session() does it; a test that makes its own context calls it."""
     if DEFAULT_MENUS: return ctx
