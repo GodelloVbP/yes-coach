@@ -181,7 +181,7 @@
   const opId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const readBox = () => {
     let kept = null;
-    try { kept = JSON.parse(localStorage.getItem(OUTBOX()) || '[]'); } catch (e) { return; } // no storage: the list in memory is the only one
+    try { kept = JSON.parse(localStorage.getItem(OUTBOX()) || '[]'); } catch (e) { outbox = outbox.filter((o) => !gone.has(o.i)); return; } // no storage: the list in memory is the only one
     if (!Array.isArray(kept)) kept = [];
     kept = kept.filter((o) => o && o.p && !gone.has(o.i));
     const there = new Set(kept.map((o) => o.i));
@@ -201,7 +201,13 @@
     gone.add(o.i);
     readBox();
     saveBox();
-    if (unstored.size) { try { localStorage.removeItem(OUTBOX()); } catch (e) { /* storage off */ } saveBox(); } // full: the old list has to make room for the shorter one
+    if (!unstored.size) return;
+    // full: what is stored without what was sent is shorter, so that fits; what did not fit gets another try after it
+    try {
+      const kept = JSON.parse(localStorage.getItem(OUTBOX()) || '[]').filter((x) => !gone.has(x.i));
+      if (kept.length) localStorage.setItem(OUTBOX(), JSON.stringify(kept)); else localStorage.removeItem(OUTBOX());
+    } catch (e) { /* storage off */ }
+    saveBox();
   };
   // signed out in another tab with no signal: nobody else says so
   window.addEventListener('storage', (ev) => { if (ev.newValue === null && /^sb-.+-auth-token$/.test(ev.key || '')) signedOut(); });

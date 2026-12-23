@@ -323,4 +323,63 @@ with browse() as pw:
         check('one read of all rows on its way after 26 seconds', len(be.hold) == 1, len(be.hold))
         be.let_go(); check('and its answer is used', until(lambda: page.is_visible('#btn-start') or page.is_visible('#today-card')))
     session_ok(pw, be, patient, 'slow first read')
+
+    # ---- 17. a custom workout with nothing ticked, moved to yesterday with no signal: its old row goes later, and never takes in the workout done today
+    def custom(page, name='Evening workout'):
+        page.click('#btn-swap'); page.click('#swap-custom'); page.fill('#custom-name', name); page.click('#custom-go'); page.wait_for_selector('#note-general', state='attached'); add(page)
+    def add(page, name='Bench press'):
+        page.locator('#session button:visible', has_text='Add exercise').first.click(); page.fill('.pk-search:visible', name); page.wait_for_timeout(300); page.locator('.pk-item:visible .pk-go').first.click(); page.wait_for_selector('#f-bench_1-load', state='attached'); page.wait_for_timeout(300)
+    def move(page, day): page.click('#sb-more'); page.click('#m-date'); page.fill('#sess-date', day); page.click('#sb-date-go'); page.wait_for_timeout(400)
+    ses = lambda be: {d['path'].split('/')[-1]: d['data'] for d in docs_under(be, 'yc/sessions/')}
+    done_sets = lambda d: {k: (s.get('load'), s.get('reps')) for k, s in (d.get('sets') or {}).items() if s.get('done')}
+    for then in (False, True):
+        be = new()
+        def moved(page):
+            custom(page); settled(page); off(page); move(page, days_ago(1)); page.wait_for_timeout(2000)
+            if then: page.click('#sb-back'); page.click('#btn-start'); page.wait_for_selector('#f-bench_1-load', state='visible'); log_set(page, 'bench_1', 60, 8)
+            off(page, False); label = lambda day: (ses(be).get(day) or {}).get('label')
+            if then: check('moved with no signal, then the workout of today: that one is in the log under its own name', until(lambda: done_sets(ses(be).get(TODAY) or {}) == {'bench_1': (60, 8)}, 12) and label(TODAY) == 'Push day', ses(be))
+            else: check('moved with no signal: once there is signal it is not on today any more', until(lambda: list(ses(be)) == [days_ago(1)], 12), list(ses(be)))
+            check('and the custom workout is on yesterday', until(lambda: label(days_ago(1)) == 'Evening workout'), ses(be))
+            check('nothing is left to clear up', until(lambda: page.evaluate("localStorage.getItem('yc-left')") is None, 25), page.evaluate("localStorage.getItem('yc-left')"))
+        session_ok(pw, be, moved, 'moved with no signal' + (', then today' if then else ''), init=OFF)
+
+    # ---- 18. Undo of a deleted custom workout on a line where nothing gets through, and then the app is closed
+    be = new()
+    def hang(page):
+        custom(page); log_set(page, 'bench_1', 100, 5); log_set(page, 'bench_2', 100, 4); until(lambda: len(done_sets(ses(be).get(TODAY) or {})) == 2)
+        page.click('#sb-more'); page.click('#m-delete'); page.click('#delete-day-go'); until(lambda: not ses(be)); page.wait_for_selector('#toast-undo', state='visible')
+        page.evaluate("(() => { window.fetch = () => new Promise(() => {}); })()"); page.click('#toast-undo'); page.wait_for_timeout(500)
+        again = page.context.new_page(); skip_tour(again); url = page.url.split('#')[0]; page.close(); PAGE['p'] = again; again.goto(url)
+        check('it is all there after opening the app again', until(lambda: done_sets(ses(be).get(TODAY) or {}) == {'bench_1': (100, 5), 'bench_2': (100, 4)}, 12) and ses(be)[TODAY].get('label') == 'Evening workout', ses(be))
+    session_ok(pw, be, hang, 'undo on a dead line')
+
+    # ---- 19. a custom workout with ticked sets, put on yesterday by mistake and back: what was logged stays
+    be = new()
+    def there_and_back(page):
+        custom(page); log_set(page, 'bench_1', 100, 5); log_set(page, 'bench_2', 100, 4); until(lambda: len(done_sets(ses(be).get(TODAY) or {})) == 2)
+        move(page, days_ago(1)); add(page); log_set(page, 'bench_1', 60, 8); page.wait_for_timeout(300); page.locator('#s-bench_1 .set-tick, .set:has(#f-bench_1-load) .set-tick').first.click(); page.wait_for_timeout(900)
+        check('nothing is ticked on yesterday', done_sets(ses(be).get(days_ago(1)) or {}) == {}, ses(be)); move(page, TODAY); settled(page)
+        check('back on today: the logged sets are as they were', until(lambda: list(ses(be)) == [TODAY]) and done_sets(ses(be)[TODAY]) == {'bench_1': (100, 5), 'bench_2': (100, 4)}, ses(be))
+    session_ok(pw, be, there_and_back, 'custom there and back')
+
+    # ---- 20. the storage is full, the line comes back for one change and drops again, and the app is closed: what was stored is still sent later
+    be = new(); seed_template(be, 'legs', 'Legs day', [item('row', 1, 2)], order=2, kind='Legs', focus='')
+    def one_only(page):
+        settled(page); off(page); weigh(page, 80); rename(page, 'Push day', 'Chest day')
+        page.evaluate("""() => { for (let n = 4000000; n >= 1; n = Math.floor(n / 2)) { try { localStorage.setItem('filler', (localStorage.getItem('filler') || '') + 'x'.repeat(n)); } catch (e) { /* full at this size */ } } }""")
+        rename(page, 'Legs day', 'Leg day at the other gym'); n = waiting(page)
+        page.evaluate("(() => { const f = window.fetch; let n = 0; window.fetch = (u, o) => (!/get/i.test((o || {}).method || (u || {}).method || 'get') && n++ ? Promise.reject(new TypeError('Failed to fetch')) : f(u, o)); })()")
+        off(page, False); check('some went out, not all', until(lambda: 0 < waiting(page) < n), (n, waiting(page)))
+        page.evaluate("localStorage.removeItem('filler')"); yes_to_leaving(page); page.reload()
+        check('the name that was stored on the phone is saved after opening the app again', until(lambda: doc(be, 'yc/templates/push')['name'] == 'Chest day', 12), doc(be, 'yc/templates/push')['name'])
+    session_ok(pw, be, one_only, 'storage full and one change sent', init=OFF)
+
+    # ---- 21. no signal from the start, a set, Delete (which cannot): it is saved later under its own name
+    be = new()
+    def never_sent(page):
+        settled(page); off(page); page.click('#btn-start'); page.wait_for_selector('#f-bench_1-load', state='visible'); log_set(page, 'bench_1', 60, 8); page.wait_for_timeout(300)
+        page.click('#sb-more'); page.click('#m-delete'); page.click('#delete-day-go'); until(lambda: 'was not deleted' in page.inner_text('#toast')); off(page, False)
+        check('the name and the kind are there', until(lambda: done_sets(ses(be).get(TODAY) or {}) == {'bench_1': (60, 8)}, 12) and (ses(be)[TODAY].get('label'), ses(be)[TODAY].get('split')) == ('Push day', 'Chest'), ses(be))
+    session_ok(pw, be, never_sent, 'never sent, not deleted', init=OFF)
 done()

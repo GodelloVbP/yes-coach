@@ -3474,9 +3474,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const attempt = async () => {
       let exists = S.onServer.has(date);
       // another device may have created today's doc before our listener saw it: check, never overwrite
-      if (!exists || waited) {
+      if (!exists || waited || leftAt(date)) {
         const snap = await ref.get();
         exists = !!(snap && snap.exists);
+        const was = exists ? snap.data() : null;
+        if (was && tplId && was.template === leftAt(date) && was.template !== tplId && !hasDone(was)) exists = false; // only what a moved custom workout left behind: this one takes its place
         if (exists && waited) { dropOlder(patch, snap.data()); if (!Object.keys(patch).length) return; }
       }
       if (exists) { await ref.update(Object.assign({ updated_at: Date.now() }, patch)); S.onServer.add(date); }
@@ -3522,6 +3524,31 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   window.YC_CONFIRM = (o, box) => confirmBox(o, box); // and reuses the confirm panel
   window.YC_TOAST = (msg) => showToast(msg, null); // and the line at the bottom
   const retryAll = () => Object.keys(Q).forEach((d) => { Q[d].error = null; run(d); });
+  // A custom workout with nothing ticked that moved to another date while there was no signal: its old row still has to go. Tried again until it is gone, and
+  // only while it is still that empty one. Kept as day -> workout.
+  const LEFT_KEY = 'yc-left';
+  const leftAt = (sid) => (mineGet(LEFT_KEY) || {})[sid];
+  const setLeft = (sid, tpl) => { const m = Object.assign({}, mineGet(LEFT_KEY)); if (tpl) m[sid] = tpl; else delete m[sid]; mineSet(LEFT_KEY, m); };
+  const clearLeft = () => Object.entries(mineGet(LEFT_KEY) || {}).forEach(async ([sid, tpl]) => {
+    const q = queueFor(sid);
+    if (q.running) return;
+    if (Object.keys(q.patch).length) { run(sid); return; } // a new workout on that date: it takes the place of the row, and the next time there is nothing left to do
+    q.running = true; // a workout that starts on that date meanwhile waits for this
+    try {
+      const snap = await sessRef(sid).get();
+      const d = snap && snap.exists ? snap.data() : null;
+      if (d && d.template === tpl && !hasDone(d)) {
+        await sessRef(sid).delete();
+        S.onServer.delete(sid);
+      }
+      setLeft(sid, null);
+    } catch (e) { /* no signal yet */ }
+    q.running = false;
+    q.cut = false;
+    if (Object.keys(q.patch).length) run(sid);
+  });
+  window.addEventListener('online', clearLeft);
+  setInterval(clearLeft, 20000);
   window.addEventListener('online', retryAll);
   setInterval(() => { if (hasError()) retryAll(); }, 20000);
   window.addEventListener('beforeunload', (ev) => { if (pendingCount() || noteDirty()) { ev.preventDefault(); ev.returnValue = ''; } });
@@ -5612,20 +5639,22 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     await wroteAll(sid, q);
     const restore = async () => {
       if (q) q.cut = false;
-      if (tplDoc) { S.templates[tpl] = tplDoc; await S.rootRef.collection('templates').doc(tpl).set(tplDoc); }
+      if (tplDoc) S.templates[tpl] = tplDoc;
       if (doc) { // through the queue: with no signal it waits there, with the sets that were not sent yet
         S.sessions[sid] = doc;
         const back = clone(doc);
-        delete back._local;
+        if (back._local) ['_local', 'label', 'split', 'source', 'note'].forEach((k) => { delete back[k]; }); // never on the server: run() fills these in
         const w = queueFor(sid);
         w.tpl = tpl || w.tpl || null;
         w.waited = true; // looks at the server first: the delete may have arrived, or not
         queueWrite(sid, back, w.held || []);
       }
       if (ds) { S.drafts[sid] = ds; saveDrafts(); }
-      for (const [id, n] of notes) { S.notes[id] = n; await noteRef(id).set(n); }
+      notes.forEach(([id, n]) => { S.notes[id] = n; });
       if (going && !S.active) { S.active = going; S.away = true; local.set('yc-active', going); } // it goes on where it was
       renderTrain();
+      // all of it is on the phone by now, whatever the line does
+      await Promise.all((tplDoc ? [S.rootRef.collection('templates').doc(tpl).set(tplDoc)] : []).concat(notes.map(([id, n]) => noteRef(id).set(n))));
     };
     try {
       await sessRef(sid).delete();
@@ -7834,23 +7863,31 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     delete S.sessions[was];
     S.onServer.delete(was);
     persistQueue();
-    const sid = sidFor(v, tpl);
+    const sid = sidFor(v, tpl), there = S.sessions[sid];
+    const full = hasDone(there);
+    if (full) { // the same custom workout, done on that date: what is logged there stays as it is
+      ['skipped', 'order', 'rows', 'sets'].forEach((k) => { delete keep[k]; });
+      if (keep.added) keep.added = Object.fromEntries(Object.entries(keep.added).filter(([, on]) => on));
+      if (typed) Object.keys(typed).forEach((k) => { if ((there.sets || {})[k]) delete typed[k]; });
+    }
+    setLeft(sid, null);
     if (typed) { S.drafts[sid] = Object.assign({}, S.drafts[sid], typed); delete S.drafts[was]; saveDrafts(); }
     const ramp = local.get('yc-warmgen') || {};
     Object.keys(ramp).forEach((k) => { if (k.startsWith(was + '|')) ramp[sid + k.slice(was.length)] = 1; }); // its warm-up sets are there already
     local.set('yc-warmgen', ramp);
     const ref = (id) => S.rootRef.collection('notes').doc(id);
     notes.forEach(([id, n]) => {
-      const to = sid + id.slice(was.length), there = S.notes[to];
-      const doc = Object.assign(clone(n), { date: v }, there && there.text ? { text: n.text ? there.text + '\n' + n.text : there.text } : {});
+      const to = sid + id.slice(was.length), had = (S.notes[to] || {}).text;
+      const doc = Object.assign(clone(n), { date: v }, had ? { text: n.text ? had + '\n' + n.text : had } : {});
       delete S.notes[id];
       S.notes[to] = doc;
       ref(to).set(doc).then(() => ref(id).delete()).catch(() => showToast('Not saved. Check your connection.', null));
     });
     deepMerge(localDoc(sid, tpl), clone(keep));
     openSession(v, tpl, from || null);
-    queueWrite(sid, Object.assign({ started_at: Date.now() }, keep));
-    wroteAll(was, q).then(() => sessRef(was).delete()).catch(() => {});
+    queueWrite(sid, Object.assign(full ? {} : { started_at: Date.now() }, keep));
+    setLeft(was, tpl);
+    wroteAll(was, q).then(clearLeft);
   });
   // the keyboard and the rest bar take turns at the bottom
   const fieldFocused = () => { const a = document.activeElement; return !!(a && a.closest && a.closest('#session') && a.matches('input, textarea')); };
@@ -16520,6 +16557,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       S.loaded.sessions = true;
       refresh();
     }, onErr);
+    setTimeout(clearLeft, 3000);
   };
   boot();
 })();
