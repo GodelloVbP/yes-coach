@@ -15433,5 +15433,61 @@
   "de": "Die Notiz wird auch gelöscht.",
   "fr": "Sa note est supprimée aussi.",
   "it": "Anche la sua nota viene eliminata."
+ },
+ "Are the weights in this file in kg or lb?": {
+  "nl": "Zijn de gewichten in dit bestand in kg of lb?",
+  "es": "¿Los pesos de este archivo están en kg o en lb?",
+  "de": "Sind die Gewichte in dieser Datei in kg oder lb?",
+  "fr": "Les charges de ce fichier sont-elles en kg ou en lb ?",
+  "it": "I pesi in questo file sono in kg o in lb?"
+ },
+ "What you use in the app": {
+  "nl": "Wat je in de app gebruikt",
+  "es": "Lo que usas en la app",
+  "de": "Das nutzt du in der App",
+  "fr": "Ce que tu utilises dans l’appli",
+  "it": "Quello che usi nell’app"
+ },
+ "Yes Coach cannot find the weights in this file, so nothing was imported. Copy and paste works with any AI chat.": {
+  "nl": "Yes Coach kan de gewichten in dit bestand niet vinden, dus er is niets geïmporteerd. Kopiëren en plakken werkt met elke AI-chat.",
+  "es": "Yes Coach no encuentra los pesos en este archivo, así que no se ha importado nada. Copiar y pegar funciona con cualquier chat de IA.",
+  "de": "Yes Coach findet die Gewichte in dieser Datei nicht, daher wurde nichts importiert. Kopieren und Einfügen klappt mit jedem KI-Chat.",
+  "fr": "Yes Coach ne trouve pas les charges dans ce fichier, donc rien n’a été importé. Le copier-coller marche avec n’importe quelle IA.",
+  "it": "Yes Coach non trova i pesi in questo file, quindi non è stato importato nulla. Copia e incolla funziona con qualsiasi chat di AI."
+ },
+ "After that {0} × {1}.": {
+  "nl": "Daarna {0} × {1}.",
+  "es": "Después {0} × {1}.",
+  "de": "Danach {0} × {1}.",
+  "fr": "Ensuite {0} × {1}.",
+  "it": "Poi {0} × {1}."
+ },
+ "After that {0} × {1}, with {2}% of the weight.": {
+  "nl": "Daarna {0} × {1}, met {2}% van het gewicht.",
+  "es": "Después {0} × {1}, con el {2} % del peso.",
+  "de": "Danach {0} × {1}, mit {2} % des Gewichts.",
+  "fr": "Ensuite {0} × {1}, avec {2} % de la charge.",
+  "it": "Poi {0} × {1}, {2}% del peso."
+ },
+ "{0} was twice in {1}. It is one exercise now, with {2}.": {
+  "nl": "{0} stond twee keer in {1}. Het is nu één oefening, met {2}.",
+  "es": "{0} estaba dos veces en {1}. Ahora es un solo ejercicio, con {2}.",
+  "de": "{0} war zweimal in {1}. Es ist jetzt eine Übung: {2}.",
+  "fr": "{0} était deux fois dans {1}. C’est maintenant un seul exercice, avec {2}.",
+  "it": "{0} era due volte in {1}. Ora è un solo esercizio, con {2}."
+ },
+ "The .json file you saved under Export and backup. You see what it adds before anything changes.": {
+  "nl": "Het .json-bestand dat je bij Export en back-up hebt opgeslagen. Je ziet wat het toevoegt voordat er iets verandert.",
+  "es": "El archivo .json que guardaste en Exportar y copia de seguridad. Verás qué añade antes de que cambie nada.",
+  "de": "Die .json-Datei, die du unter Export und Backup gespeichert hast. Du siehst, was sie hinzufügt, bevor sich etwas ändert.",
+  "fr": "Le fichier .json enregistré dans Export et sauvegarde. Tu vois ce qu'il ajoute avant que quoi que ce soit change.",
+  "it": "Il file .json salvato in Esporta e backup. Vedi cosa aggiunge prima che cambi qualcosa."
+ },
+ "Merge {0} into {1}? Its logged sets, training days and notes move over and are counted as {2}. Sets logged in another measure stay in your log but are not compared. This cannot be undone.": {
+  "nl": "{0} samenvoegen met {1}? De gelogde sets, trainingsdagen en notities gaan mee en tellen als {2}. Sets die in een andere maat zijn gelogd, blijven in je logboek staan maar worden niet vergeleken. Dit kan niet ongedaan worden gemaakt.",
+  "es": "¿Fusionar {0} con {1}? Sus series registradas, días de entrenamiento y notas pasan al otro y cuentan como {2}. Las series registradas en otra medida se quedan en tu registro, pero no se comparan. No se puede deshacer.",
+  "de": "{0} mit {1} zusammenführen? Die geloggten Sätze, Trainingstage und Notizen wandern mit und zählen als {2}. Sätze, die in einem anderen Maß geloggt wurden, bleiben in deinem Log, werden aber nicht verglichen. Das lässt sich nicht rückgängig machen.",
+  "fr": "Fusionner {0} avec {1} ? Ses séries enregistrées, jours d'entraînement et notes passent à l'autre et comptent comme {2}. Les séries enregistrées dans une autre mesure restent dans ton journal mais ne sont pas comparées. Impossible d'annuler.",
+  "it": "Unire {0} a {1}? Le serie registrate, i giorni di allenamento e le note passano all'altro e contano come {2}. Le serie registrate in un'altra misura restano nel diario ma non vengono confrontate. Non si può annullare."
  }
 }
