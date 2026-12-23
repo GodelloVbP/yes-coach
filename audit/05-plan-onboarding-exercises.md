@@ -2,7 +2,7 @@
 
 Method: built `index.html` in headless Chrome via the e2e harness (port 9050), Supabase faked, 390 px (also 360 px German), scripts in `audit/work/05/`, screenshots in `audit/shots/05/`. A new account is a `Backend()` with no docs. Compared with `DESIGN_AUDIT.md` (DA) and `TEXT_AUDIT.md`.
 
-**Setup warning:** `config.js` has `planCheckOnly: ['stijesiebelink@gmail.com']`. For every other account the Plan check card, "Fix my plan", the easier-week offer and the "How did the last set feel?" tap do not exist (`planCheckOn()`, `src/yes-coach.html:9572`, 3243, 4629). I overrode the config in my own browser context (`lib.py`, `INIT`) to judge them. Suggested weights themselves (`progOn`) are not gated.
+**Setup warning:** `config.js` has `planCheckOnly: ['<owner>']`. For every other account the Plan check card, "Fix my plan", the easier-week offer and the "How did the last set feel?" tap do not exist (`planCheckOn()`, `src/yes-coach.html:9572`, 3243, 4629). I overrode the config in my own browser context (`lib.py`, `INIT`) to judge them. Suggested weights themselves (`progOn`) are not gated.
 
 ## 1. Summary
 
