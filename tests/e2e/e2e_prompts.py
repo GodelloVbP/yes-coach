@@ -92,8 +92,24 @@ with browse() as pw:
         check('left out names are listed', 'Not recognised and left out: zzz' in t, t[:400])
         check('pounds are converted with a note, words are dropped with a note', '135 lb is about 61 kg' in t and 'heavy' in t and 'not a number in kg' in t, t[:700])
         check('Dutch weekday names are read: no "chosen by the app" note', 'gave no training days' not in t and 'Training days' not in t)
-        # ---- a plan that lost most of the days
+        # ---- the same exercise twice on one day: heavy sets, then lighter ones
         again(page)
+        check('request: each exercise once a day', 'Each exercise once per day' in req)
+        two = json.loads(json.dumps(FULL)); d = two['days'][0]['items']
+        d[0].update(sets=1, reps='3 to 5', target='100', note='Elbows in.'); d.append(dict(d[0], sets=3, reps='6 to 8', target='80', note=None)); d.append(dict(d[1], warmup=True))
+        use(page, json.dumps(two))
+        check('preview', until(lambda: page.is_visible('#wz-start'), 5))
+        t = page.inner_text('#wiz')
+        check('it says that the two became one exercise', 'Barbell bench press was twice in Day A. It is one exercise now, with 4 sets.' in t, t[:500])
+        check('a warm-up line next to the work of the same exercise adds no sets', 'Seated cable row was twice in Day A. It is one exercise now, with 3 sets.' in t, t[:500])
+        page.click('#wz-start')
+        got = lambda: [(i['ex'], i['sets'], i['reps'], str(i['target']), i['note'], i.get('kind')) for i in doc(be, 'yc/templates/day-a')['items']]
+        want = [('bench', 4, '3 to 5', '100', 'Elbows in. After that 3 × 6 to 8, with 80% of the weight.', None), ('row', 3, '8 to 12', '60', None, None)]
+        check('saved once, with all its sets and how the lighter ones were meant', until(lambda: got() == want), got())
+        plan_page(page, 'check'); page.wait_for_selector(PC, timeout=8000)
+        check('and the plan check does not mind the note', 'go out of date' not in page.inner_text('#editor'), page.inner_text('#editor')[:400])
+        page.click('#pc-fix'); page.wait_for_selector('#wz-adjust'); page.fill('#wz-adjust', 'my knees hurt'); page.click('#wz-go'); page.wait_for_selector('#wz-answer')
+        # ---- a plan that lost most of the days
         use(page, json.dumps({'summary': 'x', 'weekdays': ['Mon'], 'days': [FULL['days'][0]]}))
         until(lambda: page.is_visible('#wz-start'), 5)
         check('a plan that lost 2 of 3 days warns', 'dropped 2 of your 3 days' in page.inner_text('#wiz'), page.inner_text('#wiz')[:300])

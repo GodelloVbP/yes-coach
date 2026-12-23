@@ -3290,6 +3290,25 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const notes = Object.entries(S.notes).filter(([, n]) => n && n.about === from);
     return { sessions, sets, days, notes };
   };
+  // the parts of a merge, on a copy: also used on a backup from before the merge (sinceMerged)
+  const mergeSets = (doc, from, to) => {
+    const sets = doc.sets || (doc.sets = {});
+    let n = Object.entries(sets).reduce((m, [k, st]) => (st && st.ex === to ? Math.max(m, st.n || 0, Number(k.slice(to.length + 1)) || 0) : m), 0);
+    Object.entries(sets).filter(([, st]) => st && st.ex === from).sort((x, y) => (x[1].n || 0) - (y[1].n || 0)).forEach(([k, st]) => {
+      n += 1;
+      delete sets[k];
+      sets[to + '_' + n] = Object.assign({}, st, { ex: to, n });
+    });
+    return doc;
+  };
+  const mergeItems = (t, from, to) => {
+    const seen = new Set();
+    const items = [];
+    (t.items || []).forEach((it) => { const ex = it.ex === from ? to : it.ex; if (seen.has(ex)) return; seen.add(ex); items.push(Object.assign({}, it, { ex, order: items.length + 1 })); });
+    return Object.assign({}, t, { items });
+  };
+  const mergeNote = (nt, there, to, name) => Object.assign({}, nt, { about: to, about_label: name }, there ? { text: (there.text + '\n' + nt.text).trim().slice(0, 1500) } : {});
+  const mergeNoteId = (id, from, to) => (id.endsWith('_' + from) ? id.slice(0, id.length - from.length) + to : id);
   const mergeExercise = async (from, to, measure) => {
     const a = S.exercises[from], b = S.exercises[to];
     if (!a || !b || from === to) throw new Error('bad merge');
@@ -3297,35 +3316,26 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     for (const [id, d0] of sc.sessions) {
       const doc = clone(d0);
       delete doc._local;
-      const sets = doc.sets || (doc.sets = {});
-      let n = Object.entries(sets).reduce((m, [k, st]) => (st && st.ex === to ? Math.max(m, st.n || 0, Number(k.slice(to.length + 1)) || 0) : m), 0);
-      Object.entries(sets).filter(([, st]) => st && st.ex === from).sort((x, y) => (x[1].n || 0) - (y[1].n || 0)).forEach(([k, st]) => {
-        n += 1;
-        delete sets[k];
-        sets[to + '_' + n] = Object.assign({}, st, { ex: to, n });
-      });
+      mergeSets(doc, from, to);
       doc.updated_at = Date.now();
       await S.rootRef.collection('sessions').doc(id).set(doc);
       S.sessions[id] = doc;
     }
     for (const [id, t] of sc.days) {
-      const seen = new Set();
-      const items = [];
-      (t.items || []).forEach((it) => { const ex = it.ex === from ? to : it.ex; if (seen.has(ex)) return; seen.add(ex); items.push(Object.assign({}, it, { ex, order: items.length + 1 })); });
-      const doc = Object.assign({}, t, { items });
+      const doc = mergeItems(t, from, to);
       S.templates[id] = doc;
       await S.rootRef.collection('templates').doc(id).set(doc);
     }
     for (const [id, nt] of sc.notes) {
-      const nid = id.endsWith('_' + from) ? id.slice(0, id.length - from.length) + to : id;
-      const there = S.notes[nid] && nid !== id ? S.notes[nid] : null;
-      const doc = Object.assign({}, nt, { about: to, about_label: b.name }, there ? { text: (there.text + '\n' + nt.text).trim().slice(0, 1500) } : {});
+      const nid = mergeNoteId(id, from, to);
+      const doc = mergeNote(nt, nid !== id ? S.notes[nid] : null, to, b.name);
       await S.rootRef.collection('notes').doc(nid).set(doc);
       S.notes[nid] = doc;
       if (nid !== id) { await S.rootRef.collection('notes').doc(id).delete(); delete S.notes[id]; }
     }
     const [unit, basis] = measure.split(':');
-    const keep = Object.assign({}, b, { unit, load_basis: unit === 'kg' ? basis : null }, !b.library_id && a.library_id ? { library_id: a.library_id } : {});
+    const keep = Object.assign({}, b, { unit, load_basis: unit === 'kg' ? basis : null }, !b.library_id && a.library_id ? { library_id: a.library_id } : {},
+      { merged_from: [...new Set([].concat(b.merged_from || [], from, a.merged_from || []))] }); // a backup from before now is read with this
     delete keep.trend_since; // the sets say what they were measured in, so no new trend starts here
     await putExercise(to, keep);
     await S.rootRef.collection('exercises').doc(from).delete();
@@ -5642,6 +5652,25 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (sum) showFinish(Object.assign(sum, { sid: finishedSid, tpl: a.tpl }), after); else after();
   };
 
+  // ---- the same exercise twice on one day (heavy sets, then lighter ones; an AI writes days like that): sets are kept per exercise, so two cards
+  // would write over each other's sets. It is one exercise with all its sets, and its tip says how the rest was meant. A warm-up line next to the
+  // work adds no sets: + Warm-up in the workout is for that.
+  const joinItems = (a, b) => {
+    if ((a.kind === 'warmup') !== (b.kind === 'warmup')) return a.kind === 'warmup' ? b : a;
+    const la = firstNum(a.target), lb = firstNum(b.target);
+    const part = la && lb ? Math.round((lb / la) * 20) * 5 : 100;
+    const how = String(a.reps) === String(b.reps) && part === 100 ? '' : T(part === 100 ? 'After that {0} × {1}.' : 'After that {0} × {1}, with {2}% of the weight.').replace('{0}', b.sets).replace('{1}', repsText(b.reps)).replace('{2}', part);
+    return Object.assign({}, a, { sets: (Number(a.sets) || 3) + (Number(b.sets) || 3), note: [String(a.note || '').slice(0, 139 - how.length).trim(), how].filter(Boolean).join(' ') || null });
+  };
+  // keyOf: which exercise of yours an item is
+  const oncePerDay = (items, keyOf = (it) => it.ex) => {
+    const m = new Map();
+    items.forEach((it) => { const k = keyOf(it); m.set(k, m.has(k) ? joinItems(m.get(k), it) : it); });
+    if (m.size === items.length) return items;
+    const out = [...m.values()].map((it) => Object.assign({}, it));
+    normGroups(out);
+    return out;
+  };
   // the session doc of a day when it belongs to that training day (a date can hold another day's workout)
   const ownDoc = (a = S.active) => { const doc = S.sessions[a.sid || a.date]; return doc && (!doc.template || doc.template === a.tpl) ? doc : null; };
   // the exercise cards of a day: the plan, then what was added or logged, in the order chosen for that day
@@ -5649,7 +5678,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const t = S.templates[a.tpl] || { items: [] };
     const doc = ownDoc(a);
     const half = inEasy(a.date);
-    const items = (t.items || []).map((it) => ({ ex: it.ex, sets: Number(it.sets) || 3, reps: it.reps, target: it.target, target_at: it.target_at || null, rest_s: it.rest_s, note: it.note, kind: it.kind || null, group: it.group || null, planned: true })).map((x) => (half && x.kind !== 'warmup' ? Object.assign(x, { sets: Math.max(1, Math.ceil(x.sets / 2)) }) : x));
+    const items = oncePerDay(t.items || []).map((it) => ({ ex: it.ex, sets: Number(it.sets) || 3, reps: it.reps, target: it.target, target_at: it.target_at || null, rest_s: it.rest_s, note: it.note, kind: it.kind || null, group: it.group || null, planned: true })).map((x) => (half && x.kind !== 'warmup' ? Object.assign(x, { sets: Math.max(1, Math.ceil(x.sets / 2)) }) : x));
     const seen = new Set(items.map((i) => i.ex));
     const added = doc && doc.added ? Object.keys(doc.added).filter((k) => doc.added[k]) : [];
     added.forEach((ex) => {
@@ -7829,14 +7858,16 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
 
   // ------------------------------------------------------------------ add exercise
   // "Assisted dips" and "Assisted dip" are one exercise: compare names without case, spaces and a plural s
-  const nameKey = (name) => String(name).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map((w) => (w.length > 3 ? w.replace(/s$/, '') : w)).join(' ');
+  const nameKey = (name) => String(name).normalize('NFC').toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean).map((w) => (w.length > 3 ? w.replace(/s$/, '') : w)).join(' ');
   // a picker row is either one of your own exercises ('ex:<id>') or a library one, which is created on first use
   const resolveExercise = (r) => (r.id.indexOf('ex:') === 0 ? Promise.resolve(r.id.slice(3)) : ensureExercise(r));
   // how a library exercise is counted when it is first created: by weight, also on machines and cables
   const libUnit = (lib) => { const eq = lib.equipment.toLowerCase(); return lib.unit ? lib.unit : /assisted dip/.test(eq) ? 'assist' : /bodyweight|^bar$/.test(eq) ? 'bw' : 'kg'; };
+  // the exercise of yours that stands for a library one; null when you do not have it yet
+  const ownOf = (lib) => (Object.entries(S.exercises).find(([, e]) => e.library_id === lib.id || nameKey(e.name) === nameKey(lib.name)) || [null])[0];
   const ensureExercise = (lib) => {
-    const found = Object.entries(S.exercises).find(([, e]) => e.library_id === lib.id || nameKey(e.name) === nameKey(lib.name));
-    if (found) return Promise.resolve(found[0]);
+    const found = ownOf(lib);
+    if (found) return Promise.resolve(found);
     const id = lib.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const unit = libUnit(lib);
     const doc = {
@@ -9221,7 +9252,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       confirm.hidden = false;
       confirmBox({
         label: 'Confirm merge',
-        text: 'Merge ' + S.exercises[from].name + ' into ' + S.exercises[id].name + '? Its logged sets, training days and notes move over and are counted as ' + measureName(ms.value) + '. Sets logged in another measure stay in your log but are not compared. This cannot be undone. Make a Full backup first if you are unsure.',
+        text: 'Merge ' + S.exercises[from].name + ' into ' + S.exercises[id].name + '? Its logged sets, training days and notes move over and are counted as ' + measureName(ms.value) + '. Sets logged in another measure stay in your log but are not compared. This cannot be undone.',
         yes: 'Merge', keep: 'Cancel', danger: true, yesId: 'xl-merge-yes',
         onYes: () => {
           const gone = S.exercises[from].name;
@@ -10005,7 +10036,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const name = $('#fd-own-name').value.trim().slice(0, 60);
     const u = $('#fd-unit').value === 'ml' ? 'ml' : 'g';
     const v = { kcal: fnum($('#fd-kcal').value), p: fnum($('#fd-p').value), c: fnum($('#fd-c').value), f: fnum($('#fd-f').value) };
-    const slug = FD.customRef || ownSlug(name);
+    let slug = FD.customRef || ownSlug(name);
     const fail = (text, sel) => { msg.textContent = text; if (sel) $(sel).focus(); };
     if (!name || !slug) { fail('Give it a name with letters or numbers.', '#fd-own-name'); return; }
     ['p', 'c', 'f'].forEach((k) => { if (v[k] == null) v[k] = 0; }); // an empty protein, carbs or fat is 0 (the field says so)
@@ -10021,7 +10052,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (Number.isNaN(v.kcal) || (v.kcal != null && v.kcal > 900)) { fail('Enter calories per 100 ' + u + ' as a number up to 900.', '#fd-kcal'); return; }
     if (v.kcal == null) { if (showCal()) { fail('Fill in the calories (kcal) per 100 ' + u + '.', '#fd-kcal'); return; } v.kcal = Math.round(4 * v.p + 4 * v.c + 9 * v.f); } // hidden calories: worked out from the macros
     msg.textContent = '';
-    const id = 'own-' + slug;
+    // a new food under a name you already have replaces that one; a name that only starts the same gets a number behind its id
+    // (a food Claude saved can have an id that is cut shorter than its key, so the id comes from the food itself)
+    const mine = Object.entries(S.myfoods || {}).filter(([, d]) => d && ownOk(d, String(d.food).slice(4)));
+    const have = FD.customRef ? mine.find(([x]) => x === 'own-' + FD.customRef) || mine.find(([, d]) => d.food === 'own:' + FD.customRef) : mine.find(([, d]) => foldW(d.name) === foldW(name));
+    if (have) slug = String(have[1].food).slice(4);
+    else if (!FD.customRef) for (let k = 2; ownFoodDoc(slug) || (S.myfoods['own-' + slug] && !S.myfoods['own-' + slug].gone); k += 1) slug = ownSlug(name) + '-' + k;
+    const id = have ? have[0] : 'own-' + slug;
     const old = S.myfoods[id] && !S.myfoods[id].gone ? S.myfoods[id] : null;
     if (!old && Object.values(S.myfoods || {}).filter((x) => x && !x.gone).length >= 500) { fail('The list of your foods is full. Delete one first.'); return; }
     const doc = Object.assign({ aka: {}, n: 0, last: 0, portions: {} }, old || {}, { food: 'own:' + slug, name, own: { kcal: v.kcal, p: v.p, c: v.c, f: v.f, u } });
@@ -11033,7 +11070,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     } else {
       const w = st.unit ? String(UNIT_OF_KEY[setKey(e, st)] || '').replace(/^kg/, KG()) : unitWord(e);
       const u = st.unit ? String(setKey(e, st)).split(':')[0] : e.unit;
-      t = (st.reps != null ? num(st.reps) : '?') + ' reps' + (e.unit === 'bw' || (st.load === 0 && e.unit === 'kg') ? ' (bodyweight)' : st.load != null ? ' at ' + wS(st.load, u) + (w ? ' ' + w : '') : ' (no weight entered)');
+      t = (st.reps != null ? num(st.reps) : '?') + ' reps' + (u === 'bw' || (st.load === 0 && e.unit === 'kg') ? ' (bodyweight)' : st.load != null ? ' at ' + wS(st.load, u) + (w ? ' ' + w : '') : ' (no weight entered)');
     }
     if (st.rir != null) t += ', ' + num(st.rir) + ' in reserve';
     return t + (KIND_NOTE[st.kind] || '');
@@ -11246,11 +11283,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return rows.filter((r) => r.some((x) => x.trim()));
   };
   // which column holds what, per app (matched against the lower-case header)
+  // the weight: a column with the unit in its name, or a plain one with the unit in a column of its own, or with no unit at all (askUnit)
+  const WEIGHT = { w: /^weight$/, unit: /^weight unit$/, kg: /^weight\s*\(kgs?\)$/, lb: /^weight\s*\(lbs?\)$/ };
   const COLS = {
-    strong: { date: /^date$/, workout: /^workout name$/, ex: /^exercise name$/, set: /^set order$/, w: /^weight$/, unit: /^weight unit$/, reps: /^reps$/, secs: /^seconds$/ },
+    strong: { date: /^date$/, workout: /^workout name$/, ex: /^exercise name$/, set: /^set order$/, ...WEIGHT, reps: /^reps$/, secs: /^seconds$/ },
     hevy: { date: /^start_time$/, workout: /^title$/, ex: /^exercise_title$/, set: /^set_index$/, kind: /^set_type$/, kg: /^weight_kg$/, lb: /^weight_lbs$/, reps: /^reps$/, secs: /^duration_seconds$/ },
-    fitnotes: { date: /^date$/, workout: /^category$/, ex: /^exercise$/, kg: /^weight \(kgs?\)$/, lb: /^weight \(lbs?\)$/, reps: /^reps$/, secs: /^time$/ },
-    fitbod: { date: /^date$/, ex: /^exercise$/, kg: /^weight\s*\(kgs?\)$/, lb: /^weight\s*\(lbs?\)$/, reps: /^reps$/, secs: /^duration/, warm: /^iswarmup$/, mult: /^multiplier$/ },
+    fitnotes: { date: /^date$/, workout: /^category$/, ex: /^exercise$/, ...WEIGHT, reps: /^reps$/, secs: /^time$/ },
+    fitbod: { date: /^date$/, ex: /^exercise$/, ...WEIGHT, reps: /^reps$/, secs: /^duration/, warm: /^iswarmup$/, mult: /^multiplier$/ },
   };
   const isoOf = (s) => {
     let m = s.match(/(\d{4})-(\d{2})-(\d{2})/);
@@ -11261,39 +11300,44 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return Number.isFinite(t) ? localISO(new Date(t)) : null;
   };
   const toSecs = (s) => { if (!s) return null; if (/:/.test(s)) return s.split(':').map(Number).reduce((a, x) => a * 60 + (x || 0), 0); return parseNum(s); };
-  // every logged set as {date, workout, ex, n, kind, reps, kg, minutes}; null when the date or exercise column is missing
+  // a weight in the file as kg: pounds exactly, so 225 lb shows as 225 again
+  const fileKg = (w, unit) => (unit === 'lb' ? w * LB : Math.round(w * 2) / 2);
+  // every logged set as {date, workout, ex, kind, reps, kg, minutes}; null when the date or exercise column is missing. A weight the file gives
+  // without a unit waits in w until the person has said kg or lb (setFileUnit)
   const extractSets = (table, spec) => {
     const head = table[0].map((x) => x.trim().toLowerCase());
     const at = {};
     Object.entries(spec).forEach(([k, rx]) => { at[k] = head.findIndex((x) => rx.test(x)); });
     if (at.date < 0 || at.ex < 0) return null;
     const get = (r, k) => (at[k] >= 0 ? String(r[at[k]] == null ? '' : r[at[k]]).trim() : '');
-    const count = {};
+    // a weight column under a name not known here: every set would come in without its weight, so stop
+    if (!['w', 'kg', 'lb'].some((k) => at[k] >= 0) && head.some((x) => /weight/.test(x) && !/unit|body/.test(x))) throw { code: 'no_weight' };
     return table.slice(1).map((r) => {
       const date = isoOf(get(r, 'date'));
       const ex = get(r, 'ex');
-      if (!date || !ex) return null;
-      const lbs = (at.lb >= 0 && get(r, 'lb') !== '') || /lb/i.test(get(r, 'unit'));
-      let kg = parseNum(lbs ? get(r, at.lb >= 0 ? 'lb' : 'w') : get(r, at.kg >= 0 ? 'kg' : 'w'));
-      if (kg != null && lbs) kg *= 0.4536;
-      if (kg != null && parseNum(get(r, 'mult')) === 2) kg *= 2; // Fitbod: the weight was per dumbbell; Yes Coach logs both
-      if (kg != null) kg = Math.round(kg * 2) / 2;
-      const reps = parseNum(get(r, 'reps'));
+      if (!date || !ex || /^(rest timer|note)$/i.test(get(r, 'set'))) return null; // Strong keeps the rest timer and notes as rows between the sets
+      const inLb = parseNum(get(r, 'lb'));
+      const inKgs = parseNum(get(r, 'kg'));
+      let w = inLb != null ? inLb : inKgs != null ? inKgs : parseNum(get(r, 'w'));
+      const said = get(r, 'unit');
+      const unit = inLb != null ? 'lb' : inKgs != null || !w ? 'kg' : /lb|pound/i.test(said) ? 'lb' : /k/i.test(said) ? 'kg' : null;
+      if (w != null && parseNum(get(r, 'mult')) === 2) w *= 2; // Fitbod: the weight was per dumbbell; Yes Coach logs both
       const secs = toSecs(get(r, 'secs'));
+      let reps = parseNum(get(r, 'reps'));
+      if (reps === 0 && secs) reps = null; // a run or a plank: Strong and Fitbod write 0 reps next to its time
       if (reps == null && !secs) return null;
       const t = (get(r, 'kind') + ' ' + get(r, 'set')).trim().toLowerCase();
       const kind = /warm/.test(t) || t === 'w' || /^(true|1)$/i.test(get(r, 'warm')) ? 'warmup' : /drop/.test(t) || t === 'd' ? 'drop' : 'work';
-      const key = date + '|' + ex;
-      count[key] = (count[key] || 0) + 1;
-      return { date, workout: get(r, 'workout'), ex, n: count[key], kind, reps, kg: kg || kg === 0 ? kg : null, minutes: reps == null && secs ? Math.round(secs / 6) / 10 : null };
+      return { date, workout: get(r, 'workout'), ex, kind, reps, kg: w != null && unit ? fileKg(w, unit) : null, ...(unit ? {} : { w }), minutes: reps == null && secs ? Math.round(secs / 6) / 10 : null };
     }).filter(Boolean);
   };
+  const setFileUnit = (rows, unit) => rows.forEach((r) => { if (r.w != null) { r.kg = fileKg(r.w, unit); delete r.w; } });
   // for an unknown app, Claude reads the header and a few rows and names the columns; the rows are then read here
   const mapColumns = async (table) => {
     const sample = table.slice(0, 16).map((r) => r.join(' | ')).join('\n');
-    const m = (await askCoach('This is the start of a workout log exported from a fitness app, one row per set, columns separated by |. Name the column that holds each field, using the exact header text, or null when there is none.\n\n' + sample + '\n\nAnswer with JSON only: {"date": header, "workout": header or null, "exercise": header, "set": header or null, "set_type": header or null, "weight_kg": header or null, "weight_lbs": header or null, "reps": header, "seconds": header or null}', 'quick')) || {};
+    const m = (await askCoach('This is the start of a workout log exported from a fitness app, one row per set, columns separated by |. Name the column that holds each field, using the exact header text, or null when there is none.\n\n' + sample + '\n\nAnswer with JSON only: {"date": header, "workout": header or null, "exercise": header, "set": header or null, "set_type": header or null, "weight_kg": header or null, "weight_lbs": header or null, "weight": header of a weight column that says neither kg nor lb, or null, "reps": header, "seconds": header or null}', 'quick')) || {};
     const exact = (v) => (v ? new RegExp('^' + String(v).trim().toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$') : /^$^/);
-    return { date: exact(m.date), workout: exact(m.workout), ex: exact(m.exercise), set: exact(m.set), kind: exact(m.set_type), kg: exact(m.weight_kg), lb: exact(m.weight_lbs), reps: exact(m.reps), secs: exact(m.seconds) };
+    return { date: exact(m.date), workout: exact(m.workout), ex: exact(m.exercise), set: exact(m.set), kind: exact(m.set_type), kg: exact(m.weight_kg), lb: exact(m.weight_lbs), w: exact(m.weight), reps: exact(m.reps), secs: exact(m.seconds) };
   };
   const parseExport = async (file, src) => {
     const table = readCsv(file.text);
@@ -11377,7 +11421,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (W.adjust) currentPlanForAI().days.forEach((d) => d.items.forEach((it) => keep.add(it.ex)));
     o.push(...tag('exercise_list', libListFor(p.where, keep), 'format="id | name | group"'));
     if (W.adjust) {
-      const own = Object.entries(S.exercises).filter(([id]) => !libOfEx(id));
+      const own = Object.entries(S.exercises).filter(([id]) => planIdOf(id).startsWith('ex:'));
       if (own.length) o.push(...tag('own_exercises', own.map(([id, e]) => 'ex:' + id + ' | ' + e.name + ' | ' + (e.group || '')).join('\n'), 'note="not in the list; write them as ex:<id>"'));
     }
     if (last) o.push(...tag(W.adjust && W.chat.length === 1 ? 'current_plan' : W.local && W.chat.length === 1 ? 'starting_plan' : 'previous_plan', JSON.stringify(last.plan)));
@@ -11395,7 +11439,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     rules.push('Each session (' + ({ short: 'about 45 minutes: 4 or 5 exercises, about 12 to 16 hard sets', medium: 'about 60 minutes: 5 or 6 exercises, about 16 to 20 hard sets', long: 'about 90 minutes: 6 to 8 exercises, about 20 to 26 hard sets' }[len] || 'about 60 minutes: 5 or 6 exercises') + ') in this order: main lift, other compound lifts, isolation, core.');
     rules.push('Reps as a range for every weighted exercise, never one number: the main lift "' + ({ new: '8 to 10', years: '5 to 8' }[p.experience] || '6 to 10') + '" with rest_s 150 to 180, other compound lifts "8 to 12" with rest_s 90 to 120, isolation "10 to 15" ("12 to 20" for calves and side delts) with rest_s 60 to 90, core "10 to 15" or "30 to 45 s". The app adds reps before weight.');
     rules.push('A warm-up exercise (a mobility drill, easy cardio) gets "warmup": true; it is not counted and gets no next weight. A drill they log with a weight and build up (shoulder rehab, for one) is work, not a warm-up. Do not write warm-up sets as working sets: the app adds ramp-up sets itself.');
+    rules.push('Each exercise once per day: put all its sets in one item. A second item for the same exercise is not possible.');
     rules.push('Only use exercise ids from the list, and only equipment they have. Leave out exercises marked hard on shoulders if their notes mention a shoulder.');
+    if (W.adjust && currentPlanForAI().days.some((d) => d.items.some((it) => it.superset))) rules.push('Exercises of a day with the same "superset" are done together, as one round. Keep them next to each other; the app keeps the superset of exercises that stay.');
     if (W.adjust) rules.push('target: for an exercise that stays, copy its current target as it is; the app moves the weight on from their log. For an exercise new to the plan: about 90% of the recent best set of that lift or a similar one they have done, at the planned reps, or "" when there is none. A load is a weight that exists at their gym: round it to the weight step listed with that exercise in their progress, else to the usual jump (2.5 kg for barbells and cables, 2 kg for dumbbells). Use "" for bodyweight work and for machines with numbered pins.');
     else rules.push('target is the starting load in kg as a plain number in a string ("60"). With history: start each lift at about 90% of the load of its recent best set, at the planned reps, so the first weeks leave 2 to 3 reps in reserve; for a lift they have not done, scale from a similar lift they have done, or leave it "". Without history: never guess loads from age, sex or bodyweight; use "" and make that exercise\'s note a calibration cue such as "First session: find a weight you could lift about 12 times, then do 10". Use "" for bodyweight work and for machines with numbered pins. A load is a weight that exists at their gym: round it to their weight step when they gave one, else to the usual jump (2.5 kg for barbells and cables, 2 kg for dumbbells), and raise a weight by one step at a time.');
     rules.push('reps is text such as "8 to 12", "10 to 15 per arm", "max", "30 to 45 s". rest_s is rest in seconds. note is one short cue on how to do the exercise, or null: no weights, reps, dates or "hold until" in a note.');
@@ -11412,7 +11458,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return o.filter((x) => x !== '').join('\n');
   });
   // ---- adjusting the current plan: what the coach gets, and what changes
-  const planIdOf = (exId) => (libOfEx(exId) || {}).id || 'ex:' + exId;
+  // A library id only when saving it leads back to this same exercise (ensureExercise). A grip version, a second copy or an exercise of your own
+  // that only looks like a library one is "ex:<id>": it would come back as another exercise.
+  const planIdOf = (exId) => { const l = libOfEx(exId); return l && ownOf(l) === exId ? l.id : 'ex:' + exId; };
   const planExName = (id) => (String(id).startsWith('ex:') ? (S.exercises[id.slice(3)] || {}).name || id.slice(3) : (LIB_BY_ID.get(id) || {}).name || id);
   const planDayIds = () => { const m = schedModel(); return [...new Set(m.mode === 'fixed' ? WEEKDAYS.map((w) => m.week[w]).filter(Boolean) : m.rotation)]; };
   // how the days come round: the order of the rotation with its repeats (or the fixed week) as indexes into ids, and sessions a week.
@@ -11461,7 +11509,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const currentPlanForAI = () => {
     const m = schedModel();
-    return { weekdays: trainWeekdays(m), days: planDayIds().map((id) => { const t = S.templates[id]; return { name: t.name, kind: t.kind || 'Other', focus: t.focus || '', items: (t.items || []).map((it) => ({ ex: planIdOf(it.ex), sets: it.sets, reps: it.reps, target: it.target || '', rest_s: it.rest_s == null ? 90 : it.rest_s, note: it.note || null, ...(it.kind === 'warmup' ? { warmup: true } : {}) })) }; }) };
+    return { weekdays: trainWeekdays(m), days: planDayIds().map((id) => { const t = S.templates[id]; return { name: t.name, kind: t.kind || 'Other', focus: t.focus || '', items: oncePerDay(t.items || []).map((it) => ({ ex: planIdOf(it.ex), sets: it.sets, reps: it.reps, target: it.target || '', rest_s: it.rest_s == null ? 90 : it.rest_s, note: it.note || null, ...(it.kind === 'warmup' ? { warmup: true } : {}), ...(it.group ? { superset: it.group } : {}) })) }; }) };
   };
   // the weight step of a lifted exercise and where it comes from, so a new load can be rounded to a weight that exists
   const stepNote = (r) => {
@@ -11630,7 +11678,15 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
           ...(it.kind === 'warmup' || it.warmup === true ? { kind: 'warmup' } : {}),
         };
       }),
-    })).map((d) => Object.assign(d, { items: fixItems(d.items) })).filter((d) => d.items.length);
+    })).map((d) => {
+      const mine = (it) => (it.ex.startsWith('ex:') ? it.ex.slice(3) : ownOf(LIB_BY_ID.get(it.ex)) || it.ex);
+      const once = oncePerDay(d.items, mine);
+      if (once !== d.items) once.filter((it) => d.items.filter((x) => mine(x) === mine(it)).length > 1).forEach((it) => {
+        it.sets = Math.min(8, it.sets);
+        notes.unshift(planExName(it.ex) + ' was twice in ' + d.name + '. It is one exercise now, with ' + plural(it.sets, 'set') + '.');
+      });
+      return Object.assign(d, { items: fixItems(once) });
+    }).filter((d) => d.items.length);
     if (!days.length) return null;
     let wd = [...new Set((Array.isArray(p.weekdays) ? p.weekdays : []).map(weekdayOf).filter(Boolean))];
     const chosen = !wd.length; // no usable training days in the answer: the app picks them
@@ -11763,6 +11819,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // ---- saving: exercises, training days, the schedule and the history, written by the page
   const planExercise = (it) => LIB_BY_ID.get(it.ex);
   const hasLogged = (ex) => Object.values(S.sessions).some((s) => Object.values(s.sets || {}).some((st) => st && st.ex === ex && isDone(st)));
+  // weight on top of the body; next to an assisted exercise the number is the help it gave
+  const addedKg = (r) => r.kg > 0 && !/assist/i.test(r.ex);
   const resolveHistory = async (rows, mapping) => {
     const ids = {};
     const own = new Map(Object.entries(S.exercises).map(([id, e]) => [nameKey(e.name), id]));
@@ -11779,9 +11837,17 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         if (loaded && have && have.unit === 'stack' && !hasLogged(ids[name])) await putExercise(ids[name], Object.assign({}, have, { unit: 'kg', load_basis: 'total' }));
       }
       else {
-        const id = 'imp-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        // an id holds a to z and 0 to 9 only: a name with other letters gets a code of its own behind it, so no two names share an id
+        const code = /(?![a-z0-9])[\p{L}\p{M}\p{N}]/iu.test(name) ? (hashText(nameKey(name)) >>> 0).toString(36) : '';
+        const id = 'imp-' + [name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), code].filter(Boolean).join('-');
         ids[name] = S.exercises[id] ? id : await putExercise(id, { name, group: 'Other', category: mine.every((r) => r.reps == null) ? 'cardio' : 'strength', unit: mine.every((r) => r.reps == null) ? 'min' : loaded ? 'kg' : 'bw', better: 'higher', per_side: false, rest_s: 90, shoulder: null, library_id: null });
       }
+    }
+    // a dip or a push-up that mostly had weight on is counted by that weight, when it has no logged sets yet; its history then shows in Progress
+    for (const id of new Set(Object.values(ids))) {
+      const have = S.exercises[id];
+      const work = rows.filter((r) => ids[r.ex] === id && r.kind !== 'warmup' && r.reps != null);
+      if (have && have.unit === 'bw' && work.filter(addedKg).length * 2 > work.length && !hasLogged(id)) await putExercise(id, Object.assign({}, have, { unit: 'kg', load_basis: 'total' }));
     }
     return ids;
   };
@@ -11808,11 +11874,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       for (const [i, d] of plan.days.entries()) {
         // a target that did not change keeps its date, so the next-weight rule keeps working from the log
         const was = ids[i] && S.templates[ids[i]] ? S.templates[ids[i]].items || [] : [];
-        const items = d.items.map((it, k) => {
+        const items = keepSupersets(d.items.map((it, k) => {
           const old = was.find((o) => o.ex === libToMine[it.ex]);
           const at = old && old.target_at && String(old.target == null ? '' : old.target) === String(it.target == null ? '' : it.target) ? old.target_at : today();
-          return { ex: libToMine[it.ex], order: k + 1, sets: it.sets, reps: it.reps, target: it.target, target_at: at, rest_s: it.rest_s, note: it.note, ...(it.kind === 'warmup' ? { kind: 'warmup' } : {}) };
-        });
+          return { ex: libToMine[it.ex], order: k + 1, sets: it.sets, reps: it.reps, target: it.target, target_at: at, rest_s: it.rest_s, note: it.note, ...(it.kind === 'warmup' ? { kind: 'warmup' } : {}), ...(old && old.group ? { group: old.group } : {}) };
+        }));
         if (!ids[i]) ids[i] = newDay(d.name);
         const doc = Object.assign({}, S.templates[ids[i]], { name: d.name, kind: d.kind, focus: d.focus, items });
         S.templates[ids[i]] = doc;
@@ -11887,12 +11953,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const rs = byDate.get(date);
       const sets = {};
       const groups = {};
+      const count = {}; // the sets are numbered per exercise here, not per name in the file: two names can be one exercise
       rs.forEach((r, i) => {
         const ex = exIds[r.ex];
         const e = S.exercises[ex] || {};
-        const key = ex + '_' + r.n;
-        if (sets[key]) return;
-        sets[key] = { ex, n: r.n, order: i + 1, kind: r.kind, reps: r.reps, load: e.unit === 'bw' || e.unit === 'min' ? null : r.kg, minutes: r.minutes, rir: null, note: null, done: true, at: 0, ticked_at: 0, unit: unitKey(e) };
+        const n = (count[ex] || 0) + 1;
+        count[ex] = n;
+        const extra = e.unit === 'bw' && addedKg(r); // kept in kg, its own measure, on an exercise that counts reps
+        sets[ex + '_' + n] = { ex, n, order: i + 1, kind: r.kind, reps: r.reps, load: (e.unit === 'bw' && !extra) || e.unit === 'min' ? null : r.kg, minutes: r.minutes, rir: null, note: null, done: true, at: 0, ticked_at: 0, unit: extra ? 'kg:total' : unitKey(e) };
         if (r.kind !== 'warmup') groups[groupOf(e.group)] = (groups[groupOf(e.group)] || 0) + 1;
       });
       const top = Object.entries(groups).filter(([g]) => SPLIT_BY_GROUP[g]).sort((a, b) => b[1] - a[1])[0];
@@ -11909,6 +11977,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     not_granted: 'Yes Coach is not allowed to use Claude. Allow it in this page\'s permissions and try again, or copy and paste instead.',
     rate_limited: 'Claude is busy. Try again in a few minutes.',
     bad_file: 'Could not read that file as a workout log. Check the file and the app you picked.',
+    no_weight: 'Yes Coach cannot find the weights in this file, so nothing was imported. Copy and paste works with any AI chat.',
     unavailable: 'Claude is not available here. Open Yes Coach while signed in to claude.ai, or copy and paste instead.',
     prompt_too_large: 'Your history is too large to send at once. Copy and paste instead, and attach the file.',
   };
@@ -12029,13 +12098,18 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const wizStep = (step, msg) => { W.step = step; W.msg = msg || ''; renderWizard(true); };
   // Build: read the export when there is one, then make the plan in the app. Instant, and the same on the web and on claude.ai.
-  const readRows = async () => {
+  // False when the file has weights without a unit: the person is asked first, and then() goes on from there.
+  const readRows = async (then) => {
     if (W.src !== 'none' && W.src !== 'backup' && W.file && !W.rows && !(window.YC_WEB && W.src === 'other')) { wizStep('busy', 'Reading your ' + optName(WIZ_SOURCES, W.src) + ' export…'); W.rows = await parseExport(W.file, W.src); }
+    if (!W.rows || !W.rows.some((r) => r.w != null)) return true;
+    W.then = then;
+    wizStep('unit');
+    return false;
   };
   const buildLocal = async () => {
     W.failed = null;
     try {
-      await readRows();
+      if (!(await readRows(buildLocal))) return;
       // a file that cannot be read here (a file from another app on the web needs an AI) is not silently dropped
       if (W.imp && W.file && !W.rows && W.src !== 'none' && W.src !== 'backup') { wizStep('error', NEEDS_AI); return; }
       if (W.rows && W.imp) {
@@ -12059,7 +12133,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const importOnly = async () => {
     W.failed = null;
     try {
-      await readRows();
+      if (!(await readRows(importOnly))) return;
       if (!W.rows) { wizStep('error', NEEDS_AI); return; }
       wizStep('saving', 'Saving your history…');
       const exIds = await resolveHistory(W.rows, {});
@@ -12079,7 +12153,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     W.failed = null;
     W.ctl = new AbortController();
     try {
-      await readRows();
+      if (!(await readRows(buildPlan))) return;
       if (!(window.claude && window.claude.use)) { wizStep(window.YC_WEB ? 'manual' : 'error', window.YC_WEB ? '' : COACH_ERRORS.unavailable); return; } // no AI in this page: straight to the copy-and-paste step
       wizStep('busy', W.chat.length ? 'Claude is changing the plan…' : 'Claude is building your plan…');
       let plan = cleanPlan(await askCoach(planPrompt()));
@@ -12119,11 +12193,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       wizStep('error', 'Saving stopped part way (' + ((e && (e.message || e.code)) || 'unknown error') + '). Check your connection and press Try again. Nothing is saved twice.');
     }
   };
+  const backupHow = () => 'The .json file you saved under Export and backup. ' + (templatesSorted().length ? 'You see what it adds before anything changes.' : 'Your log, plan, days and notes come back as they were.');
   const NOT_BACKUP = 'That file is not a Yes Coach! backup. Use the file from Full backup.';
   const NEEDS_AI = 'This file needs an AI to read it. Build a plan with your AI, or copy and paste under More, Import.';
   const restoreFromWizard = async () => {
     const bk = readBackup(W.file.text);
     if (!bk) { wizStep('error', NOT_BACKUP); return; }
+    if (templatesSorted().length) { closeWizard(); openRestore(bk); return; } // a plan of today is not replaced without asking
     wizStep('saving', 'Restoring your data…');
     try {
       const plan = planRestore(bk);
@@ -12143,8 +12219,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     W.shown = shown;
     saveDraft();
     box.replaceChildren();
-    $('#h-intro').textContent = { manual: 'Ask your AI', start: W.adjust ? 'Adjust my plan' : W.trial || (S.root && S.root.intro_seen) ? 'Build my plan' : 'Welcome to Yes Coach!', busy: 'Your plan', saving: 'Your plan', done: 'Import complete', error: 'That did not work', preview: !W.adjust ? 'Your plan is ready' : 'Your plan' }[W.step];
-    const asks = W.step === 'start' && !W.adjust; // the question is the title
+    $('#h-intro').textContent = { manual: 'Ask your AI', start: W.adjust ? 'Adjust my plan' : W.trial || (S.root && S.root.intro_seen) ? 'Build my plan' : 'Welcome to Yes Coach!', busy: 'Your plan', saving: 'Your plan', unit: 'Import', done: 'Import complete', error: 'That did not work', preview: !W.adjust ? 'Your plan is ready' : 'Your plan' }[W.step];
+    const asks = (W.step === 'start' && !W.adjust) || W.step === 'unit'; // the question is the title
     $('#intro').classList.toggle('asks', asks);
     $('#h-intro').classList.toggle('vh', asks);
     if (W.step === 'start' && W.adjust) {
@@ -12223,7 +12299,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         box.append(qs);
         if (W.src) {
           const fileBox = h('div', 'wz-file');
-          fileBox.append(h('p', 'note', W.src === 'backup' ? 'The .json file you saved under Export and backup. Your log, plan, days and notes come back as they were.' : IMPORTS[W.src].how.replace(' Then choose the file here.', '').replace(/ Choose the file or paste below\.$/, '')));
+          fileBox.append(h('p', 'note', W.src === 'backup' ? backupHow() : IMPORTS[W.src].how.replace(' Then choose the file here.', '').replace(/ Choose the file or paste below\.$/, '')));
           const lab = h('label', 'skew filebtn');
           const inp = h('input');
           inp.type = 'file';
@@ -12303,6 +12379,28 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       b.append(h('div', 'wz-bar'), h('p', 'wz-msg', W.msg));
       box.append(b);
       if (W.step === 'busy') box.append(backBtn('Stop', () => { if (W.ctl) W.ctl.abort(); }));
+      return;
+    }
+    if (W.step === 'unit') {
+      const q = h('h3', 'wz-qh', 'Are the weights in this file in kg or lb?');
+      q.id = 'wz-qh';
+      const row = h('div', 'qs');
+      row.setAttribute('role', 'radiogroup');
+      row.setAttribute('aria-labelledby', 'wz-qh');
+      ['kg', 'lb'].forEach((u) => {
+        const b = h('button', 'wz-opt q-b');
+        b.type = 'button';
+        b.id = 'wz-unit-' + u;
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', String(u === KG()));
+        b.append(h('b', '', u));
+        if (u === KG()) b.append(h('span', 'wz-sub', 'What you use in the app'));
+        b.addEventListener('click', () => { setFileUnit(W.rows, u); W.then(); });
+        row.append(b);
+      });
+      const fr = h('div', 'foot-row');
+      fr.append(backBtn('Go back', () => wizStep('start'), 'back'));
+      box.append(q, row, fr);
       return;
     }
     if (W.step === 'done') {
@@ -12485,7 +12583,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const isNew = W.profile && W.profile.experience === 'new';
       d.items.forEach((x) => {
         const u = planUnitOf(x.ex);
-        const l = String(x.ex).startsWith('ex:') ? null : LIB_BY_ID.get(x.ex);
+        const l = String(x.ex).startsWith('ex:') ? libOfEx(String(x.ex).slice(3)) : LIB_BY_ID.get(x.ex);
         const r = String(x.reps == null ? '' : x.reps).trim();
         // plain English, translated on screen like every other text (each piece in its own element, so the patterns can find it)
         const dose = /^\d+( to \d+)?$/.test(r) ? (Number(x.sets) === 1 ? 'One set of ' + r + ' reps' : x.sets + ' sets, ' + r + ' reps each') : x.sets + ' × ' + repsText(x.reps);
@@ -13563,6 +13661,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       i = j;
     }
   };
+  // an AI's answer says nothing about supersets, and the heaviest lifts were put first: the exercises of one go back next to each other
+  const keepSupersets = (items) => {
+    const out = [...new Set(items.flatMap((it) => (it.group ? items.filter((x) => x.group === it.group) : [it])))];
+    normGroups(out);
+    out.forEach((it, i) => { it.order = i + 1; });
+    return out;
+  };
   // join item i with the next one, or split them
   const linkSuper = (items, i, on) => {
     const a = items[i];
@@ -14492,7 +14597,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (!m || !days.length) return null;
     const p = profile();
     const slots = ST.SLOTS[p.where] || ST.SLOTS.gym;
-    const has = new Set(days.flatMap((id) => S.templates[id].items.map((it) => planIdOf(it.ex))));
+    const has = new Set(days.flatMap((id) => S.templates[id].items.map((it) => (libOfEx(it.ex) || {}).id)));
     const pick = (MUSCLE_SLOTS[m] || []).flatMap((s) => { const x = slots[s] || {}; return ((p.experience === 'new' && x.new) || []).concat(x.any || []); }).find((id) => LIB_BY_ID.has(id) && !has.has(id) && !(shoulderNote() && LIB_BY_ID.get(id).shoulder === 'skip'));
     if (!pick) return null;
     const day = days.slice().sort((a, b) => (tplMinutes(a) || 0) - (tplMinutes(b) || 0))[0];
@@ -15177,7 +15282,50 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // ------------------------------------------------------------------ restore a backup: adds what is missing, never overwrites
   const KINDS_RESTORE = ['exercises', 'templates', 'notes', 'weeks', 'food', 'meals', 'myfoods', 'body'];
   let restorePlan = null;
-  const planRestore = (bk) => {
+  // Exercises of the backup that were merged into another one since: { from: to }. The exercise that stayed holds the list. A merge from before
+  // that list existed shows in a workout both have: the sets of the exercise that is gone are there, under the other one.
+  const mergesSince = (bk) => {
+    const into = {};
+    Object.entries(S.exercises).forEach(([id, e]) => (e.merged_from || []).forEach((x) => { if (!S.exercises[x]) into[x] = id; }));
+    const same = (st) => JSON.stringify([st.kind, st.reps, st.load, st.minutes, st.ticked_at, st.unit]);
+    const of = (doc, ex) => Object.values(doc.sets || {}).filter((st) => st && st.ex === ex && !st.removed).map(same);
+    const less = (all, gone) => { const left = all.slice(); gone.forEach((x) => { const i = left.indexOf(x); if (i >= 0) left.splice(i, 1); }); return left; };
+    Object.keys(bk.exercises || {}).filter((x) => !S.exercises[x] && !into[x]).forEach((x) => {
+      for (const [id, doc] of Object.entries(bk.sessions || {})) {
+        const here = S.sessions[id];
+        const moved = of(doc, x);
+        if (!here || !moved.length || of(here, x).length) continue;
+        const to = Object.keys(S.exercises).find((o) => !less(moved, less(of(here, o), of(doc, o))).length);
+        if (to) { into[x] = to; return; }
+      }
+    });
+    return into;
+  };
+  // the backup as it would be with those merges done: nothing of an exercise that is gone comes back beside its copy under the other one
+  const sinceMerged = (bk) => {
+    const into = Object.entries(mergesSince(bk));
+    if (!into.length) return bk;
+    const out = Object.assign({}, bk, { exercises: Object.assign({}, bk.exercises), sessions: clone(bk.sessions || {}), templates: Object.assign({}, bk.templates), notes: Object.assign({}, bk.notes) });
+    into.forEach(([from, to]) => {
+      delete out.exercises[from];
+      Object.entries(out.sessions).forEach(([id, doc]) => {
+        // a workout you have here already holds these sets: the merge moved them
+        if (S.sessions[id] && !S.sessions[id]._local) Object.entries(doc.sets || {}).forEach(([k, st]) => { if (st && st.ex === from) delete doc.sets[k]; });
+        else mergeSets(doc, from, to);
+      });
+      Object.entries(out.templates).forEach(([id, t]) => { if ((t.items || []).some((it) => it.ex === from)) out.templates[id] = mergeItems(t, from, to); });
+      Object.entries(out.notes).filter(([, nt]) => nt && nt.about === from).forEach(([id, nt]) => {
+        const nid = mergeNoteId(id, from, to);
+        const there = nid !== id ? out.notes[nid] : null;
+        delete out.notes[id];
+        out.notes[nid] = mergeNote(nt, there, to, S.exercises[to].name);
+      });
+    });
+    return out;
+  };
+  const AUTO_SETTINGS = ['tz', 'lang', 'sched_v', 'pin_v']; // settings the app fills in by itself here
+  const planRestore = (file) => {
+    const bk = sinceMerged(file);
     const plan = { docs: [], sessions: [], sessionSets: [], counts: {} };
     KINDS_RESTORE.forEach((k) => {
       const src = bk[k] || {};
@@ -15212,7 +15360,15 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const cur = S.root || {};
     plan.rootAdd = {};
     const blank = (v) => v == null || v === '' || (typeof v === 'object' && !Object.keys(v).filter((x) => v[x] != null && v[x] !== '').length);
-    ['profile', 'export_ctx', 'settings', 'intro_seen', 'schedule', 'nutrition'].forEach((k) => { if (bk.root && !blank(bk.root[k]) && (blank(cur[k]) || (k === 'schedule' && !cur.schedule.enabled))) plan.rootAdd[k] = bk.root[k]; });
+    ['export_ctx', 'intro_seen', 'schedule'].forEach((k) => { if (bk.root && !blank(bk.root[k]) && (blank(cur[k]) || (k === 'schedule' && !cur.schedule.enabled))) plan.rootAdd[k] = bk.root[k]; });
+    // these are filled in bit by bit (the setup questions, the time zone at the first start), so they are looked at field by field
+    let fields = 0;
+    ['profile', 'settings', 'nutrition'].forEach((k) => {
+      const from = (bk.root && bk.root[k]) || {}, have = cur[k] || {};
+      const miss = Object.keys(from).filter((f) => !blank(from[f]) && blank(have[f]) && !(k === 'settings' && AUTO_SETTINGS.includes(f)));
+      if (miss.length) plan.rootAdd[k] = Object.assign({}, have, ...miss.map((f) => ({ [f]: from[f] })));
+      fields += Math.max(0, miss.length - 1); // the count below adds one for each part
+    });
     if (plan.rootAdd.schedule) plan.schedule = null;
     // the schedule history of the backup: only dates before this account's first entry, never over one, and none after the day the
     // backup was made: what the person's schedule was after that day is unknown, so the gap up to this account's own history is marked
@@ -15221,7 +15377,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     try { madeOn = bk.exported_at ? localISO(new Date(bk.exported_at)) : null; } catch (e) { madeOn = null; }
     const olderHist = SH() && bk.root ? SH().restoreEntries(cur.sched_hist, bk.root.sched_hist, madeOn, today()) : null;
     if (olderHist) plan.rootAdd.sched_hist = olderHist;
-    plan.counts.root = Object.keys(plan.rootAdd).length;
+    plan.counts.root = Object.keys(plan.rootAdd).length + fields;
     return plan;
   };
   // write a planned restore; step(n) reports progress. Skips nothing it has not checked: re-running finishes a stopped restore.
@@ -15282,6 +15438,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     });
     box.append(go);
   };
+  const showRestore = (bk) => {
+    restorePlan = planRestore(bk);
+    paintRestore('Backup from ' + (bk.exported_at ? bk.exported_at.slice(0, 10) : 'an unknown date') + '.', restorePlan);
+  };
+  // the other ways in, for someone who has training days: the same page, which shows what will change and asks about the plan
+  const openRestore = (bk) => { openSettingFor($('#restore-preview')); showRestore(bk); };
   $('#ex-restore').addEventListener('change', (ev) => {
     const f = ev.target.files && ev.target.files[0];
     if (!f) return;
@@ -15290,8 +15452,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const bk = readBackup(String(rd.result));
       if (!bk) { paintRestore(NOT_BACKUP, null); return; }
       if (!S.rootRef) { paintRestore('Your data is not connected. Nothing can be restored.', null); return; }
-      restorePlan = planRestore(bk);
-      paintRestore('Backup from ' + (bk.exported_at ? bk.exported_at.slice(0, 10) : 'an unknown date') + '.', restorePlan);
+      showRestore(bk);
     };
     rd.onerror = () => paintRestore('The file could not be read.', null);
     rd.readAsText(f);
@@ -15636,8 +15797,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (!f) return;
       const rd = new FileReader();
       rd.onload = () => {
-        const text = String(rd.result), k = readBackup(text) ? 'backup' : detectImport(text);
+        const text = String(rd.result), bk = readBackup(text), k = bk ? 'backup' : detectImport(text);
         inp.value = '';
+        if (bk && templatesSorted().length) { openRestore(bk); return; }
         openWizard({ src: k && WIZ_SOURCES.some(([x]) => x === k) ? k : from, file: { name: f.name, text } });
       };
       rd.readAsText(f);
@@ -15649,7 +15811,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       b.addEventListener('click', () => {
         from = k;
         [...list.children].forEach((x) => x.setAttribute('aria-checked', String(x === b)));
-        how.textContent = k === 'backup' ? 'The .json file you saved under Export and backup. Your log, plan, days and notes come back as they were.' : IMPORTS[k].how.replace(' Then choose the file here.', '').replace(/, or paste your notes\.$/, '.');
+        how.textContent = k === 'backup' ? backupHow() : IMPORTS[k].how.replace(' Then choose the file here.', '').replace(/, or paste your notes\.$/, '.');
         inp.accept = k === 'backup' ? '.json,application/json' : '.csv,.txt,.tsv,.json,text/csv,text/plain,application/json';
         go.hidden = false;
       });

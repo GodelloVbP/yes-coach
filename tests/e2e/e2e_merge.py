@@ -58,6 +58,7 @@ with browse() as pw:
         'leg-extension_1': {'ex': 'leg-extension', 'n': 1, 'order': 1, 'kind': 'work', 'reps': 15, 'load': 25, 'rir': None, 'note': None, 'done': True, 'at': 1, 'ticked_at': 1, 'unit': 'stack:'},
         'bench_1': {'ex': 'bench', 'n': 1, 'order': 2, 'kind': 'work', 'reps': 8, 'load': 60, 'rir': None, 'note': None, 'done': True, 'at': 1, 'ticked_at': 1, 'unit': 'kg:total'}}}})
     be.docs.append({'path': 'yc/notes/2026-11-05_imp-leg-extension-machine', 'data': {'text': 'seat on 4', 'about': 'imp-leg-extension-machine', 'about_label': 'Leg Extension (Machine)', 'date': '2026-11-05', 'at': 'x', 'status': 'new'}})
+    before = json.dumps(dict({k: {d['path'].split('/')[2]: d['data'] for d in docs_under(be, 'yc/%s/' % k)} for k in ('exercises', 'templates', 'sessions', 'notes')}, app='yes-coach', schema=1, exported_at='2026-11-06T10:00:00Z', root={}))
     def s3(page):
         page.wait_for_selector('#tab-exercises', state='attached')
         page.evaluate("document.querySelector('#tab-exercises').click()"); page.wait_for_selector('#xl-list .xl-row', timeout=8000)
@@ -72,10 +73,12 @@ with browse() as pw:
         check('kg is preselected, because most sets were logged in it', page.eval_on_selector('#xl-merge-measure', 'e => e.value') == 'kg:total')
         page.click('#xl-merge-go')
         check('it asks first and says what happens', until(lambda: page.is_visible('#xl-merge-yes')) and 'cannot be undone' in page.text_content(XL))
+        check('it does not offer a backup as the way back', 'backup' not in page.text_content(XL).lower(), page.text_content(XL)[-300:])
         page.click('#xl-merge-yes')
         check('the duplicate is gone', until(lambda: doc(be, 'yc/exercises/imp-leg-extension-machine') is None))
         ex = doc(be, 'yc/exercises/leg-extension')
         check('the kept exercise is counted in kg', ex['unit'] == 'kg' and ex.get('library_id') == 'l45', ex)
+        check('and it knows which one went into it', ex.get('merged_from') == ['imp-leg-extension-machine'], ex)
         old = [st for d in docs_under(be, 'yc/sessions/') for st in d['data']['sets'].values() if st['ex'] == 'imp-leg-extension-machine']
         check('no set points at the old exercise', not old, old)
         mine = {d['path'].split('/')[-1]: sorted(st['n'] for st in d['data']['sets'].values() if st['ex'] == 'leg-extension') for d in docs_under(be, 'yc/sessions/')}
@@ -97,6 +100,13 @@ with browse() as pw:
         first = page.evaluate("document.querySelector('.set').innerText.replace(/\\s+/g, ' ').trim()")
         check('the first workout after the merge shows the old weights as Previous', ('25 kg × 10' in page.inner_text('.eb-last')), first + page.inner_text('.ex-brief'))
     session_ok(pw, be, s4, 'previous', width=390, clock=SAT)
+
+    # ---- 4b. a backup from before the merge adds nothing: every set of it is here already
+    def s4b(page):
+        open_more(page); open_fold(page, '#ex-json')
+        page.set_input_files('#ex-restore', files=[{'name': 'b.json', 'mimeType': 'application/json', 'buffer': before.encode()}])
+        check('a backup from before the merge brings nothing back twice', until(lambda: 'Nothing to restore' in page.inner_text('#restore-preview')), page.inner_text('#restore-preview'))
+    session_ok(pw, be, s4b, 'backup from before', width=390, clock=SAT)
 
     # ---- 5. the pin note and a blocked merge
     be = Backend()
