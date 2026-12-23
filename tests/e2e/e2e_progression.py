@@ -80,8 +80,8 @@ with browse() as pw:
     be = Backend(); seed(be, last=OLD)
     def s7(page):
         open_day(page)
-        check('long break: ten percent down', page.input_value('#f-bench_1-load') == '53.75', page.input_value('#f-bench_1-load'))
-        check('and it says why', 'days since your last session' in sug_text(page), sug_text(page))
+        check('long break: ten percent down, in steps that exist', page.input_value('#f-bench_1-load') == '55', page.input_value('#f-bench_1-load'))
+        check('and it says why, with that weight', 'Down to 55 kg: 60 days since your last session' in sug_text(page), sug_text(page))
     session_ok(pw, be, s7, 'break', width=390)
 
     # ---- 8. no history: nothing changes
@@ -129,6 +129,64 @@ with browse() as pw:
         page.click('.ex:not(.off) .ex-menu-btn'); page.click('.ex:not(.off) .ex-sug-step')
         check('and the log line goes', not page.locator('.ex:not(.off) .ex-step-from').is_visible())
     session_ok(pw, be, s9c, 'learned step', width=390)
+
+    # ---- 9d. a heavy day and a light day in one week: each goes on from its own log
+    def two(light_in_week=True, light_reps='12 to 15', light_log=True, heavy=3, light=6):
+        be = Backend(); seed_root(be, schedule={'enabled': True, 'mode': 'rotation', 'days': WEEKDAYS, 'rotation': ['push', 'light'] if light_in_week else ['push']})
+        seed_exercise(be, 'bench', 'Bench press')
+        seed_template(be, 'push', 'Push heavy', [item('bench', 1, 3, '6 to 8', days_ago(30))])
+        seed_template(be, 'light', 'Push light', [item('bench', 1, 3, light_reps, days_ago(30), target='65')], order=2)
+        if light_log: seed_session(be, days_ago(light), {'bench_%d' % n: work_set('bench', n, 15, 70) for n in (1, 2, 3)}, 'light')
+        seed_session(be, days_ago(10), {'bench_%d' % n: work_set('bench', n, 8, 97.5) for n in (1, 2, 3)})
+        seed_session(be, days_ago(heavy), {'bench_%d' % n: work_set('bench', n, 8, 100) for n in (1, 2, 3)})
+        return be
+    brief = lambda page: page.text_content('.ex:not(.off) .ex-brief')
+    def heavy_light(page):
+        plan_workout(page, 'Push light')
+        row = page.locator('.pw-tap').first.inner_text()
+        check('the plan shows the light weight on the light day', '72.5 kg' in row, row)
+        page.click('#tab-train'); start_any(page, 'Push light'); page.wait_for_selector('#f-bench_1-load', state='visible'); page.wait_for_timeout(300)
+        check('light day: a step over the last light day', page.input_value('#f-bench_1-load') == '72.5' and 'reached 15' in sug_text(page), (page.input_value('#f-bench_1-load'), sug_text(page)))
+        check('Last time is the last light day too', '70 kg × 15, 15, 15' in brief(page), brief(page))
+        check('and so is the button in the row', last_of(page, 'bench_1').endswith('70 × 15'), last_of(page, 'bench_1'))
+    session_ok(pw, two(), heavy_light, 'heavy and light', width=390)
+    def heavy_too(page):
+        start_any(page, 'Push heavy'); page.wait_for_selector('#f-bench_1-load', state='visible'); page.wait_for_timeout(300)
+        check('heavy day: a step over the last heavy day', page.input_value('#f-bench_1-load') == '102.5' and '100 kg × 8, 8, 8' in brief(page), (page.input_value('#f-bench_1-load'), brief(page)))
+    session_ok(pw, two(heavy=6, light=3), heavy_too, 'heavy', width=390)
+    def light_first(page):
+        start_any(page, 'Push light'); page.wait_for_selector('#f-bench_1-load', state='visible'); page.wait_for_timeout(300)
+        check('light day never done: the weight of the plan, no line about the heavy day', page.input_value('#f-bench_1-load') == '65' and sug_text(page) == '', (page.input_value('#f-bench_1-load'), sug_text(page)))
+    session_ok(pw, two(light_log=False), light_first, 'light, first time', width=390)
+    # one range on both days, and a light day that is not in the week any more: every time counts, as it did
+    for label, be, day in (('one range', two(light_reps='6-8'), 'Push light'), ('out of the week', two(light_in_week=False), 'Push heavy')):
+        def shared(page, label=label, day=day):
+            start_any(page, day); page.wait_for_selector('#f-bench_1-load', state='visible'); page.wait_for_timeout(300)
+            check(label + ': the last time in any workout counts', page.input_value('#f-bench_1-load') == '102.5' and '100 kg × 8, 8, 8' in brief(page), (page.input_value('#f-bench_1-load'), brief(page)))
+        session_ok(pw, be, shared, label, width=390)
+
+    # ---- 9e. the reps in the plan: a range in your own language is a range, and new reps leave the weight alone
+    for lang, typed in (('de', '8 bis 12'), ('nl', '8 tot 12'), ('fr', '8 à 12'), ('es', '8 – 12')):
+        be = Backend(); seed(be, target_at=OLD, plan_reps=typed)
+        def in_words(page):
+            start_workout(page)
+            check('%s: 8 is the bottom of %s, so the weight stays' % (lang, typed), page.input_value('#f-bench_1-load') == '60' and page.input_value('#f-bench_1-reps') == '9', (page.input_value('#f-bench_1-load'), page.input_value('#f-bench_1-reps')))
+        session_ok(pw, be, in_words, 'range in ' + lang, width=390, lang=lang)
+    be = Backend(); seed(be, target='40', target_at=OLD, plan_reps='8 to 12', reps=(10, 10, 10))
+    def new_reps(page):
+        plan_workout(page, 'Push day')
+        row = page.locator('.pw-tap').first
+        row.click(); page.wait_for_selector('#ed-reps-0', state='visible')
+        box = page.locator('#ed-target-0')
+        check('the weight box does not show the old target under a row that says 60', '60 kg' in row.inner_text() and box.input_value() == '' and box.get_attribute('placeholder') == '60', (row.inner_text(), box.input_value(), box.get_attribute('placeholder')))
+        page.locator('.st:has(#ed-reps-0) .st-b').last.click()
+        it = lambda: doc(be, 'yc/templates/push')['items'][0]
+        check('one tap on reps is saved', until(lambda: it()['reps'] == '9 to 13'), it())
+        check('and the weight stays 60', '60 kg' in row.inner_text() and it()['target_at'] == OLD and it()['target'] == '40', (row.inner_text(), it()))
+        page.locator('.st:has(#ed-target-0) .st-b').last.click()
+        check('a tap on the weight goes on from 60', until(lambda: it()['target'] == '62.5' and it()['target_at'] == TODAY), it())
+        check('and the row says so', until(lambda: '62.5 kg' in row.inner_text()), row.inner_text())
+    session_ok(pw, be, new_reps, 'new reps', width=390)
 
     # ---- 10. on a big screen
     be = Backend(); seed(be)

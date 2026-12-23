@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHandler } from '../functions/mcp/index.ts';
 
-const USERS = { 'tok.anna.x': 'u-anna', 'tok.ben.x': 'u-ben', 'tok.cleo.x': 'u-cleo', 'tok.dina.x': 'u-dina', 'tok.eve.x': 'u-eve', 'tok.finn.x': 'u-finn', 'tok.gus.x': 'u-gus', 'tok.hal.x': 'u-hal', 'tok.hal2.x': 'u-hal2', 'tok.ivy.x': 'u-ivy', 'tok.jan.x': 'u-jan', 'tok.kim.x': 'u-kim' };
+const USERS = { 'tok.anna.x': 'u-anna', 'tok.ben.x': 'u-ben', 'tok.cleo.x': 'u-cleo', 'tok.dina.x': 'u-dina', 'tok.eve.x': 'u-eve', 'tok.finn.x': 'u-finn', 'tok.gus.x': 'u-gus', 'tok.hal.x': 'u-hal', 'tok.hal2.x': 'u-hal2', 'tok.ivy.x': 'u-ivy', 'tok.jan.x': 'u-jan', 'tok.kim.x': 'u-kim', 'tok.lou.x': 'u-lou' };
 const rows = []; // {user_id, path, data, updated_at}
 const SITE = {}; // files of the app's site to serve instead of the real ones (a test fixture), by path
 let clock = Date.UTC(2026, 0, 1); // when a row was last written, as the database keeps it: a new moment for every write
@@ -1755,6 +1755,57 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   ok(of('squat').last_load === 100, 'the last weight is the one before the easier week: ' + JSON.stringify(of('squat')));
   r = await call(T, 'edit_training_day', { day_id: 'day-1', set: [{ exercise_id: 'squat', progress: 'up' }] });
   ok(!r.err && Number(target('squat')) > 100 && !r.json.weights[0].held, 'and up goes up from there: ' + JSON.stringify(r.json.weights));
+}
+
+// ---- the next weight: one that can be loaded, not held back by a heavier set, and a heavy and a light day each from their own log
+{
+  const T = 'tok.lou.x', L = 'u-lou', LB = 0.45359237;
+  const rowL = (path) => rows.find((x) => x.user_id === L && x.path === path);
+  const did = (k, day, exId, sets) => seed(L, 'yc/sessions/' + daysAgo(k) + '_' + day, { date: daysAgo(k), template: day, finished_at: 1, sets: Object.fromEntries(sets.map(([load, reps], i) => [exId + '_' + (i + 1), { ex: exId, n: i + 1, order: i, kind: 'work', reps, load, done: true, unit: 'kg:total' }])) });
+  const it = (exId, i, reps, more = {}) => ({ ex: exId, order: i, sets: 3, reps, target: '', target_at: null, rest_s: 90, note: null, ...more });
+  seed(L, 'yc', { app: 'yes-coach', profile: {}, settings: { tz: 'Europe/Amsterdam' }, intro_seen: true, schedule: { enabled: true, mode: 'rotation', days: ['Mon', 'Thu'], rotation: ['heavy', 'light'] } });
+  for (const [id, name, more] of [['bench', 'Bench press', { plates: true }], ['ohp', 'Overhead press', { plates: true }], ['row', 'Row', { plates: true }], ['curl', 'Curl', {}]]) seed(L, 'yc/exercises/' + id, { ...ex(name, 'Chest'), ...more });
+  seed(L, 'yc/templates/heavy', { name: 'Heavy', order: 1, kind: 'Push', focus: '', items: [it('bench', 1, '5 to 8'), it('ohp', 2, '8'), it('row', 3, '8'), it('curl', 4, '8 bis 12')] });
+  seed(L, 'yc/templates/light', { name: 'Light', order: 2, kind: 'Push', focus: '', items: [it('bench', 1, '12 to 15'), it('row', 2, '8')] });
+  did(9, 'heavy', 'bench', [[100, 8], [100, 8], [100, 8]]);
+  const target = (day, id) => rowL('yc/templates/' + day).data.items.find((x) => x.ex === id).target;
+  const move = (day, id, progress = 'up') => call(T, 'edit_training_day', { day_id: day, set: [{ exercise_id: id, progress }] });
+  // the light day was never done: the heavy day is no weight to move from
+  let r = await move('light', 'bench');
+  ok(!r.err && target('light', 'bench') === '' && /with these reps/.test(r.json.weights[0].note), 'nothing done with these reps yet: no weight is made from the heavy day: ' + JSON.stringify(r.json.weights));
+  did(6, 'light', 'bench', [[65, 15], [65, 15], [65, 15]]);
+  did(3, 'heavy', 'bench', [[102.5, 6], [102.5, 6], [102.5, 5]]);
+  let days = (await call(T, 'get_plan')).json.days;
+  const lastOf = (day, id) => days.find((d) => d.id === day).exercises.find((x) => x.exercise_id === id).last_load;
+  ok(lastOf('light', 'bench') === 65 && lastOf('heavy', 'bench') === 102.5, 'each day has its own last weight: ' + lastOf('light', 'bench') + ' ' + lastOf('heavy', 'bench'));
+  r = await move('light', 'bench');
+  ok(!r.err && target('light', 'bench') === '67.5', 'up on the light day is a step over the light day: ' + JSON.stringify(r.json.weights));
+  r = await move('heavy', 'bench');
+  ok(!r.err && target('heavy', 'bench') === '102.5' && r.json.weights[0].held === true && /one more rep/.test(r.json.weights[0].why), 'and the light day is no missed rep on the heavy one: ' + JSON.stringify(r.json.weights));
+  // the same reps on both days: every time counts, as before
+  did(5, 'light', 'row', [[70, 8], [70, 8], [70, 8]]);
+  r = await move('heavy', 'row');
+  ok(!r.err && target('heavy', 'row') === '72.5', 'one range on two days shares its log: ' + JSON.stringify(r.json.weights));
+  // out of the week: the light day splits nothing any more
+  rowL('yc').data.schedule.rotation = ['heavy'];
+  days = (await call(T, 'get_plan')).json.days;
+  ok(lastOf('light', 'bench') === 102.5 && lastOf('heavy', 'bench') === 102.5, 'with the other day out of the week every time counts');
+
+  // three working sets and one heavier with few reps
+  did(4, 'heavy', 'ohp', [[50, 8], [50, 8], [50, 8], [55, 3]]);
+  r = await move('heavy', 'ohp');
+  ok(!r.err && target('heavy', 'ohp') === '52.5', 'a heavier set on top does not hold the weight: ' + JSON.stringify(r.json.weights));
+  // 135 lb in the log of someone who counts in kg: the plates make 65 (up) and 57.5 (down), not 63.73 and 58.73
+  did(2, 'heavy', 'ohp', [[135 * LB, 8], [135 * LB, 8], [135 * LB, 8]]);
+  r = await move('heavy', 'ohp');
+  ok(!r.err && target('heavy', 'ohp') === '65', 'up from 61.23 kg is a weight the plates make: ' + JSON.stringify(r.json.weights));
+  r = await move('heavy', 'ohp', 'down');
+  ok(!r.err && target('heavy', 'ohp') === '57.5', 'and so is down: ' + JSON.stringify(r.json.weights));
+  // a range typed in German: 8 is its bottom, not the goal
+  did(1, 'heavy', 'curl', [[12, 8], [12, 8], [12, 8]]);
+  r = await move('heavy', 'curl');
+  ok(!r.err && target('heavy', 'curl') === '12' && r.json.weights[0].held === true, 'a range in another language is a range: ' + JSON.stringify(r.json.weights));
+  ok(!/fixed number of reps/.test(JSON.stringify((await call(T, 'get_plan')).json.check.findings.filter((f) => /Curl/.test(f)))), 'also for the check of the week');
 }
 
 // ---- food: a word is taken when it is the food's own name or word, and two products with a long name are two foods

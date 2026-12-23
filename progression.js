@@ -14,6 +14,8 @@
     rep_up: 'Same weight, aim for one more rep',
     back: 'Back after {0} days: same weight as last time',
     long_off: 'Down to {0}: {1} days since your last session',
+    deload_help: 'More help, {0}: you missed reps at this weight three sessions in a row', // assistance goes up to make it easier
+    long_off_help: 'More help, {0}: {1} days since your last session',
     fewer_sets: 'Same weight: last time you did {0} of {1} sets',
     max: 'Beat last time: {0} reps',
     bw_up: 'One more rep on each set',
@@ -29,24 +31,62 @@
   var numStr = function (x) { return String(round2(x)); };
   var fill = function (tpl, args) { return tpl.replace(/\{(\d)\}/g, function (_, i) { return args[Number(i)]; }); };
 
+  // Weights come in these steps. A log or an own step made in the other unit reads 5.51 lb (2.5 kg) or 2.27 kg (5 lb): take the nearest.
+  var LB_STEPS = [1, 2.5, 5, 7.5, 10, 12.5, 15, 20, 25];
+  var KG_STEPS = [0.5, 1, 1.25, 2, 2.5, 4, 5, 7.5, 10];
+  function nearStep(g, steps) { return steps.reduce(function (b, x) { return Math.abs(x - g) < Math.abs(b - g) ? x : b; }); }
+  var lbStep = function (g) { return nearStep(g, LB_STEPS); };
+  var isOdd = function (v) { return Math.abs(v * 20 - Math.round(v * 20)) > 0.01; }; // no step anyone types or has: made in the other unit
+  // the person's own step, or null
+  function ownInc(ex) {
+    var v = Number(ex.inc);
+    if (!(v > 0)) return null;
+    return isOdd(v) && ex.unit !== 'stack' ? nearStep(v, ex.lb ? LB_STEPS : KG_STEPS) : round2(v);
+  }
+  var plateOf = function (ex) { return Number(ex.minPlate) > 0 ? Number(ex.minPlate) : ex.lb ? 2.5 : 1.25; };
+  // lifted with a bar and plates. plates: true, the person's own mark on an exercise that is not in the library
+  var onBar = function (ex) { return ex.plates === true || BARBELL.test(String(ex.equipment || '')); };
+
   // The step for one exercise: an own setting wins, else the smallest usual jump for the kind of equipment.
-  // ex: { inc, unit, load_basis, equipment, name, group, minPlate, lb }. minPlate: the smallest plate the person has (a bar goes up by two of them).
+  // ex: { inc, unit, load_basis, equipment, plates, name, group, minPlate, bar, lb }. minPlate: the smallest plate the person has (a bar goes up by two of them).
   // lb: the person works in pounds, and every number here (inc, minPlate, the loads) is in lb: dumbbells and cables go by 5 lb,
   // a bar by two of the smallest plates (2.5 lb, so 5), assistance by 10.
   function defaultInc(ex) {
     ex = ex || {};
-    var own = Number(ex.inc);
-    if (own > 0) return own;
+    var own = ownInc(ex);
+    if (own) return own;
     var lb = !!ex.lb;
-    var plate = Number(ex.minPlate) > 0 ? Number(ex.minPlate) : lb ? 2.5 : 1.25;
+    var plate = plateOf(ex);
     if (ex.unit === 'stack') return 1;
     if (ex.unit === 'assist') return lb ? 10 : 5;
     if (ex.unit === 'kg' && ex.load_basis === 'per_side') return plate;
     var eq = String(ex.equipment || '');
     if (/dumbbell|kettlebell/i.test(eq)) return lb ? 5 : 2;
     if (/cable/i.test(eq)) return lb ? 5 : 2.5;
-    if (BARBELL.test(eq)) return round2(plate * 2);
+    if (onBar(ex)) return round2(plate * 2);
     return lb ? 5 : INC_DEFAULT;
+  }
+
+  // The weights that exist, for a weight the rule makes up: { by, from }, every so much counted from a weight. On a bar that is what the
+  // plates make (bar: its weight). In lb it is a multiple of the usual step, since the log may be kg. null: whole steps from the last weight.
+  function gridOf(ex) {
+    ex = ex || {};
+    var unit = ex.unit || 'kg';
+    if (unit === 'kg' && ex.load_basis !== 'per_side' && onBar(ex)) return { by: round2(plateOf(ex) * 2), from: Number(ex.bar) > 0 ? Number(ex.bar) : ex.lb ? 45 : 20 };
+    return ex.lb && (unit === 'kg' || unit === 'assist') ? { by: defaultInc(ex), from: 0 } : null;
+  }
+  // a kg weight that is a whole or half number of pounds: it was logged in lb, before the person changed to kg
+  function wasLb(x) { var p = (x / 0.45359237) * 2; return Math.abs(x * 4 - Math.round(x * 4)) > 0.01 && Math.abs(p - Math.round(p)) < 0.04; }
+
+  // One step heavier (dir 1) or lighter (-1) than L, to a weight that exists. Counted from the grid in lb and for a weight that was logged in lb;
+  // any other weight in kg is counted from itself: one the plates cannot make (61 on a 20 kg bar) says the person has a bar or plates the app
+  // does not know. The 0.15 forgives a step or a weight that was rounded itself, and a step is never rounded away.
+  var baseOf = function (L, grid, lb) { return grid && grid.from != null && (lb || wasLb(L)) ? Number(grid.from) : L; };
+  var byOf = function (inc, grid) { return grid && Number(grid.by) > 0 ? Math.min(Number(grid.by), inc) : inc; };
+  function oneStep(L, dir, inc, grid, lb) {
+    var from = baseOf(L, grid, lb), by = byOf(inc, grid), n = (L + dir * inc - from) / by;
+    var to = from === L ? round2(L + dir * inc) : round2(from + by * (dir > 0 ? Math.ceil(n - 0.15) : Math.floor(n + 0.15)));
+    return dir > 0 ? to : Math.max(to, grid && L >= grid.from ? Number(grid.from) : 0); // no lighter than the bar
   }
 
   // The step the log shows: the smallest gap between two neighbouring weights that were each used for two sets or more.
@@ -65,39 +105,32 @@
     return best;
   }
 
-  // History is kept in kg, so a log made in kg and read in lb gives steps like 5.51 (2.5 kg).
-  // Pounds come in these steps; take the nearest.
-  var LB_STEPS = [1, 2.5, 5, 7.5, 10, 12.5, 15, 20, 25];
-  function lbStep(g) { return LB_STEPS.reduce(function (b, x) { return Math.abs(x - g) < Math.abs(b - g) ? x : b; }); }
-
   // The step and where it comes from: 'set' (the person's own), 'log' (learned from what they lifted) or 'usual' (the kind of equipment).
   function resolveInc(ex, loads) {
     ex = ex || {};
-    if (Number(ex.inc) > 0) return { inc: Number(ex.inc), from: 'set' };
+    if (ownInc(ex)) return { inc: ownInc(ex), from: 'set' };
     var usual = defaultInc(ex);
     var unit = ex.unit || 'kg';
     var learned = unit === 'kg' || unit === 'stack' || unit === 'assist' ? learnInc(loads, usual) : null;
     if (learned != null && ex.lb && unit !== 'stack') learned = lbStep(learned);
+    else if (learned != null && unit !== 'stack' && isOdd(learned)) learned = null; // 2.27 kg is 5 lb: it says nothing about the weights in kg
     return learned != null ? { inc: learned, from: 'log' } : { inc: usual, from: 'usual' };
   }
 
   // Plan reps: "8" or "10 per arm" is fixed, "8-12" is a range, "max" is as many as possible. Anything else gives null.
+  // A range is read in every language of the app, since people type it the way it is shown: 8 tot 12, 8 bis 12, 8 a 12, 8 à 12.
   function parseReps(text) {
     var t = String(text == null ? '' : text).toLowerCase().replace(/,/g, '.').trim();
     if (!t) return null;
-    if (/max|amrap/.test(t)) return { mode: 'max' };
+    if (/m[aá]x|amrap/.test(t)) return { mode: 'max' };
     var nums = (t.match(/\d+(\.\d+)?/g) || []).map(Number);
     if (!nums.length) return null;
-    if (nums.length >= 2 && /^\s*\d+(\.\d+)?\s*(-|–|—|to)\s*\d+/.test(t)) {
+    if (nums.length >= 2 && /^\s*\d+(\.\d+)?\s*(-|–|—|to|tot|bis|a|à)\s*\d+/.test(t)) {
       var lo = Math.min(nums[0], nums[1]), hi = Math.max(nums[0], nums[1]);
       return lo === hi ? { mode: 'fixed', n: lo } : { mode: 'range', lo: lo, hi: hi };
     }
     return { mode: 'fixed', n: nums[0] };
   }
-
-  // the smallest weight step the suggestion is rounded to (in lb: half of a 5 lb step)
-  function stepFor(inc, lb) { return lb ? (inc >= 5 ? 2.5 : inc >= 2 ? 1 : inc) : inc >= 2.5 ? 1.25 : inc >= 2 ? 1 : inc; }
-  function snap(x, step) { return round2(Math.round(x / step) * step); }
 
   // extra reps before a jump that is more than 10% of the load
   function bigJumpReps(unit, plan, inc, load) {
@@ -131,10 +164,13 @@
        sets:    planned number of sets
        inc:     step for one jump (see defaultInc)
        uw:      unit word shown after a weight ("kg", "pin", "lb")
-       lb:      true when every load here (history, inc) is in pounds
+       lb:      true when every load here (history, inc, grid) is in pounds
+       grid:    the weights that exist (see gridOf); left out: whole steps from the last weight
        today:   'YYYY-MM-DD'
        target, targetAt: the plan's own target and the day it was set
        history: sessions of this exercise, newest first: [{ date, sets: [{ n, load, reps, rir, kind }] }]
+       seen:    the last day this exercise was done, when that was in a workout that is not in history (see "The same exercise in another
+                workout" in the app): time off counts from there
      }
      output: null when the rule has nothing to say (the screen then shows what it always did), else
        { load, reps, repsBySet, kind: 'up' | 'down' | 'same', delta, reason, lastLoad }  */
@@ -185,21 +221,31 @@
     }).filter(function (s) { return s.sets.length; });
     if (!sess.length) return null;
     var inc = Number(input.inc) > 0 ? Number(input.inc) : INC_DEFAULT;
-    var step = stepFor(inc, !!input.lb);
     var atOrAbove = function (s, L) { return s.sets.filter(function (x) { return assist ? x.load <= L : x.load >= L; }); };
+    // the working sets themselves. A heavier set on top fills the number of sets, but its few reps are no miss at the working weight.
+    var atLoad = function (s, L) { return s.sets.filter(function (x) { return x.load === L; }); };
     var lowTarget = plan.mode === 'range' ? plan.lo : plan.mode === 'fixed' ? plan.n : 0;
     var L = modeLoad(sess[0].sets, assist);
-    var at = atOrAbove(sess[0], L);
-    var days = daysBetween(sess[0].date, input.today || sess[0].date);
-    var harder = function (x, d) { return assist ? Math.max(0, x - d) : x + d; };
-    var easier = function (x) { return assist ? snap(x * 1.1, step) : snap(x * 0.9, step); };
-    var easierThan = function (x) { var y = easier(x); return assist ? (y <= x ? x + step : y) : (y >= x ? Math.max(0, x - step) : y); };
+    var at = atOrAbove(sess[0], L), work = atLoad(sess[0], L);
+    var seen = input.seen && String(input.seen) > String(sess[0].date) ? input.seen : sess[0].date;
+    var days = daysBetween(seen, input.today || seen);
+    // A new weight is one that exists (gridOf), and the reason names that same weight.
+    var grid = input.grid || null;
+    var by = byOf(inc, grid), from = baseOf(L, grid, input.lb);
+    var onto = function (n) { return round2(from + n * by); };
+    var nth = function (x) { return (x - from) / by; };
+    // ten percent easier: the nearest weight that exists, at least one step away. L itself when there is nothing lighter (an empty bar)
+    var easier = function () {
+      if (assist) return onto(Math.max(Math.round(nth(L * 1.1)), Math.floor(nth(L) + 1e-6) + 1));
+      var x = Math.max(onto(Math.min(Math.ceil(nth(L * 0.9) - 0.5 - 1e-6), Math.ceil(nth(L) - 1e-6) - 1)), grid && L >= grid.from ? Number(grid.from) : 0);
+      return x > 0 && x < L ? x : L;
+    };
     var repsFor = function (n) { return plan.mode === 'range' ? plan.lo : plan.mode === 'fixed' ? plan.n : n; };
 
     // ---- time off
-    if (days > 28) {
-      var back = easierThan(L);
-      return out({ load: back, reps: repsFor(0), repsBySet: null, kind: 'down', delta: back - L, reason: fill(R.long_off, [amt(back), days]), lastLoad: L });
+    var back = easier();
+    if (days > 28 && back !== L) {
+      return out({ load: back, reps: repsFor(0), repsBySet: null, kind: 'down', delta: back - L, reason: fill(assist ? R.long_off_help : R.long_off, [amt(back), days]), lastLoad: L });
     }
     if (days >= 15) {
       return out({ load: L, reps: repsFor(0), repsBySet: null, kind: 'same', delta: 0, reason: fill(R.back, [days]), lastLoad: L });
@@ -212,24 +258,26 @@
     }
 
     var top = plan.mode === 'range' ? plan.hi : plan.n;
-    var rirs = at.filter(function (x) { return x.rir != null; });
+    var rirs = work.filter(function (x) { return x.rir != null; });
     var tooHard = rirs.length > 0 && rirs.reduce(function (a, x) { return a + x.rir; }, 0) / rirs.length < 1;
-    var allTop = at.length >= planned && at.every(function (x) { return x.reps >= top; });
-    var short = at.some(function (x) { return x.reps < lowTarget; });
+    var allTop = at.length >= planned && work.every(function (x) { return x.reps >= top; });
+    var short = work.some(function (x) { return x.reps < lowTarget; });
 
     if (allTop) {
       if (tooHard) return out({ load: L, reps: repsFor(0), repsBySet: null, kind: 'same', delta: 0, reason: R.at_limit, lastLoad: L });
       // a big jump (8 to 10 kg dumbbells is 25%): a few more reps first, about 1 for every 3% above 10%, at most 4.
       // Only for a range on kg or assistance, worked out here each time, nothing stored.
-      var extra = bigJumpReps(unit, plan, inc, L);
-      if (extra && !at.every(function (x) { return x.reps >= top + extra; })) {
-        var ordB = at.slice().sort(function (a, b) { return a.n - b.n; });
+      var up = oneStep(L, assist ? -1 : 1, inc, grid, input.lb), step = Math.abs(up - L);
+      if (!step) return out({ load: L, reps: top, repsBySet: null, kind: 'same', delta: 0, reason: fill(R.bw_load, [top]), lastLoad: L }); // no help left to take away
+      var extra = bigJumpReps(unit, plan, step, L);
+      if (extra && !work.every(function (x) { return x.reps >= top + extra; })) {
+        var ordB = work.slice().sort(function (a, b) { return a.n - b.n; });
         var perB = [];
         for (var q = 0; q < Math.max(planned, ordB.length); q += 1) perB.push(Math.min(top + extra, (q < ordB.length ? ordB[q].reps : ordB[ordB.length - 1].reps) + 1));
-        return out({ load: L, reps: perB[0], repsBySet: perB, kind: 'same', delta: 0, reason: fill(R.big_jump, [amt(inc), top + extra]), lastLoad: L });
+        return out({ load: L, reps: perB[0], repsBySet: perB, kind: 'same', delta: 0, reason: fill(R.big_jump, [amt(step), top + extra]), lastLoad: L });
       }
-      var up = harder(L, inc);
-      return out({ load: up, reps: repsFor(0), repsBySet: null, kind: assist ? 'down' : 'up', delta: up - L, reason: fill(assist ? R.less_help : R.up, [amt(inc), at.length, top]), lastLoad: L });
+      var reached = at.filter(function (x) { return x.reps >= top; }).length;
+      return out({ load: up, reps: repsFor(0), repsBySet: null, kind: assist ? 'down' : 'up', delta: up - L, reason: fill(assist ? R.less_help : R.up, [amt(step), reached, top]), lastLoad: L });
     }
 
     if (short) {
@@ -237,15 +285,13 @@
       var c = 0;
       for (var j = 0; j < sess.length; j += 1) {
         if (modeLoad(sess[j].sets, assist) !== L) break;
-        var atJ = atOrAbove(sess[j], L);
-        if (!atJ.some(function (x) { return x.reps < lowTarget; })) break;
+        if (!atLoad(sess[j], L).some(function (x) { return x.reps < lowTarget; })) break;
         c += 1;
       }
-      if (c >= 3) {
-        var d = easierThan(L);
-        return out({ load: d, reps: repsFor(0), repsBySet: null, kind: 'down', delta: d - L, reason: fill(R.deload, [amt(d)]), lastLoad: L });
+      if (c >= 3 && back !== L) {
+        return out({ load: back, reps: repsFor(0), repsBySet: null, kind: 'down', delta: back - L, reason: fill(assist ? R.deload_help : R.deload, [amt(back)]), lastLoad: L });
       }
-      return out({ load: L, reps: repsFor(0), repsBySet: null, kind: 'same', delta: 0, reason: c === 2 ? fill(R.stuck, [amt(L)]) : fill(R.short, [lowTarget]), lastLoad: L });
+      return out({ load: L, reps: repsFor(0), repsBySet: null, kind: 'same', delta: 0, reason: c >= 2 ? fill(R.stuck, [amt(L)]) : fill(R.short, [lowTarget]), lastLoad: L });
     }
 
     if (at.length < planned) {
@@ -254,7 +300,7 @@
 
     // no short sets, not all at the top of the range: one more rep than last time
     if (plan.mode === 'range') {
-      var ordered = at.slice().sort(function (a, b) { return a.n - b.n; });
+      var ordered = work.slice().sort(function (a, b) { return a.n - b.n; });
       var per2 = [];
       for (var k = 0; k < Math.max(planned, ordered.length); k += 1) {
         var r1 = k < ordered.length ? ordered[k].reps : ordered[ordered.length - 1].reps;
@@ -265,7 +311,7 @@
     return out({ load: L, reps: plan.n, repsBySet: null, kind: 'same', delta: 0, reason: fill(R.short, [plan.n]), lastLoad: L }); // not reached for fixed reps: a miss is already a short set
   }
 
-  var api = { suggest: suggest, parseReps: parseReps, defaultInc: defaultInc, learnInc: learnInc, resolveInc: resolveInc, stepFor: stepFor, bigJumpReps: bigJumpReps, REASONS: R };
+  var api = { suggest: suggest, parseReps: parseReps, defaultInc: defaultInc, learnInc: learnInc, resolveInc: resolveInc, gridOf: gridOf, oneStep: oneStep, bigJumpReps: bigJumpReps, REASONS: R };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.YC_PROGRESSION = api;
 })(typeof window !== 'undefined' ? window : this);

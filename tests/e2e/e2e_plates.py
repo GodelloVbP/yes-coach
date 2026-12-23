@@ -51,5 +51,18 @@ with browse() as pw:
         sides = [t.strip() for t in page.locator('#plates-row .pl-p').all_text_contents()]
         check('settings drive the calculator: 95 kg, 15 kg bar, no 25s', sides == ['20', '20'], sides)
     session_ok(pw, be, s2, 'settings', width=390)
+    # a weight the app makes up can be loaded, and the reason, the field and the plates name the same one
+    LB = 0.45359237
+    for unit, load, back, want, why in (('kg', 60, 40, '55', 'Down to 55 kg: 40 days since your last session'), ('lb', 155 * LB, 40, '140', 'Down to 140 lb: 40 days since your last session'),
+                                        ('lb', 60, 5, '140', '+7.7 lb: all 2 sets reached 8 last time'), ('kg', 135 * LB, 5, '65', '+3.77 kg: all 2 sets reached 8 last time')):
+        be = Backend(); seed(be); root_data(be).setdefault('settings', {})['weight_unit'] = unit
+        seed_session(be, days_ago(back), {'row_%d' % n: work_set('row', n, 8, load, unit='kg:total') for n in (1, 2)}, 'pull')
+        doc(be, 'yc/templates/pull')['items'][0]['target_at'] = days_ago(60)
+        def made(page):
+            start_workout(page, 'row', 'text=Start Pull day')
+            got = page.input_value('#f-row_1-load'); say = page.text_content('.ex:not(.off) .ex-sug')
+            page.click('.ex-plates'); plates = page.text_content('#plates-row')
+            check('%s, %s: %s in the field, the reason and the plates' % (unit, round(load, 2), want), got == want and why in say and 'cannot make' not in plates and '= %s %s.' % (want, unit) in plates, (got, say, plates))
+        session_ok(pw, be, made, 'made up %s %s' % (unit, want), width=390)
     no_outside_requests()
 done()
