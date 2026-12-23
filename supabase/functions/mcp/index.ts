@@ -27,7 +27,7 @@ const GROUPS = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Other'];
 const INSTRUCTIONS = [
   'Yes Coach! is a workout tracker. These tools read the signed-in person\'s own plan, log, notes and food log, and change their plan. Plan changes show up in their app at once.',
   'Reading: get_overview gives the profile, the logged body weight, the schedule, the day the app offers next and the latest sessions; get_plan every training day with weights and a check of the week; get_sessions and get_exercise_history the log; list_exercises the exercise ids.',
-  'Changing the plan: edit_training_day changes one day, save_training_day replaces a day, set_schedule sets the week. Each answers with previous, which sent back to the same tool undoes the change.',
+  'Changing the plan: edit_training_day changes one day, save_training_day replaces a day, set_schedule sets the week. Each answers with previous: save_training_day (a day) or set_schedule takes it to undo the change.',
   'Logging: add_sets logs a workout under the names the person says. A set cannot be edited: remove_sets takes the set_ids that add_sets and get_sessions detail give, then add the right one. Food: search_foods, log_meals, get_food_day, remove_food_entry; the app reads nutrients from its tables, so only foods and amounts are given.',
   'Measured and estimated: loads and reps in the log are measured. Estimated one-rep maxes, suggested weights and food amounts marked estimated are estimates.',
   'A drink with plant milk is the drink plus that milk (a cappuccino with oat milk is coffee plus oat drink), not a milk drink plus more milk.',
@@ -45,11 +45,12 @@ const lean = (v: Json): Json => {
 };
 const text = (v: Json): string => JSON.stringify(lean(v));
 const str = (v: Json, max: number, d = ''): string => (v == null ? d : String(v).trim().slice(0, max));
-const int = (v: Json, lo: number, hi: number, d: number): number => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+const int = (v: Json, lo: number, hi: number, d: number): number => { const n = v == null || v === '' ? NaN : Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
 const slug = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 const isDate = (v: Json): boolean => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const today = (): string => new Date().toISOString().slice(0, 10);
 class ToolError extends Error {}
+class ChangedMeanwhile extends ToolError {} // a day was written by the app or another call between the read and the write here
 const fail: (m: string) => never = (m) => { throw new ToolError(m); };
 // a database refusal said by class, so the AI can tell the person what to do: sign in again, tell the app owner, or wait
 const dbError = (status: number): string => status === 401 ? 'The sign-in has expired or was withdrawn. Sign in to the connector again. (database ' + status + ')'
@@ -79,6 +80,12 @@ const database = (env: Env, token: string, userId: string, f: typeof fetch) => {
     get: async (path: string): Promise<Json | null> => {
       const rows = await call('docs?' + new URLSearchParams({ select: 'data', path: 'eq.' + path, limit: '1' }).toString());
       return rows.length ? rows[0].data : null;
+    },
+    // a document with the moment it was last written, and a write that goes through only while that is still the last one (false: someone wrote in between)
+    getAt: async (path: string): Promise<{ data: Json; updated_at: string } | null> => (await call('docs?' + new URLSearchParams({ select: 'data,updated_at', path: 'eq.' + path, limit: '1' }).toString()))[0] || null,
+    putAt: async (path: string, at: string, data: Json): Promise<boolean> => {
+      const rows = await call('docs?' + new URLSearchParams({ select: 'path', path: 'eq.' + path, updated_at: 'eq.' + at }).toString(), { method: 'PATCH', headers: { prefer: 'return=representation' }, body: JSON.stringify({ data, updated_at: new Date().toISOString() }) });
+      return !!rows && rows.length > 0;
     },
     // merge a patch into an existing document in one step (the app's yc_update), so a write from the app or a parallel call
     // at the same moment is not lost; returns the document as it is after the merge
@@ -2274,26 +2281,28 @@ const nextUp = (c: PlanCtx, id: string, it: Json): Json | null => {
   return r && r.load != null && r.lastLoad != null ? r : null;
 };
 // one exercise of a day as it is stored. weights collects what was done with each weight asked for, so the AI can tell the person.
-// dayId: the day being replaced, for what the app keeps on an exercise (warm-up mark, the day a target was set). snap: false leaves
-// a target the person set alone (it is only moved to a loadable weight when it is sent in).
-const buildItem = (c: PlanCtx, it: Json, k: number, dayId: string, weights: Json[], snap = true): Json => {
+// dayId: the day being replaced, for what the app keeps on an exercise (warm-up mark, the day a target was set).
+// old: the exercise as it stands in the day, for a change of some of its values. What is not sent stays exactly as it is there, also when
+// this tool would not take it: the app has no limit on a note or a rest.
+const buildItem = (c: PlanCtx, it: Json, k: number, dayId: string, weights: Json[], old?: Json): Json => {
   const { root, ex, days, w } = c;
   if (!it || typeof it !== 'object') fail('Exercise ' + (k + 1) + ' has to be an object with exercise_id, sets and reps.');
   const exId = str(it && it.exercise_id, 80);
   if (!ex[exId]) fail('Unknown exercise_id "' + exId + '". Call list_exercises or create_exercise.');
   // nothing is cut or changed quietly: a value that does not fit is refused, with the exercise it belongs to
   const at = 'Exercise ' + (k + 1) + ' (' + ex[exId].name + '): ';
-  const sets = Number(it.sets);
-  if (!Number.isInteger(sets) || sets < 1 || sets > 12) fail(at + 'sets has to be a whole number from 1 to 12. Nothing was saved.');
-  const reps = str(it.reps, 200);
-  if (!reps) fail(at + 'reps is needed, as text like "8" or "8 to 10". Nothing was saved.');
-  if (reps.length > 20) fail(at + 'reps is at most 20 characters. Nothing was saved.');
-  const rest = it.rest_s == null || it.rest_s === '' ? 90 : Number(it.rest_s);
-  if (!Number.isInteger(rest) || rest < 0 || rest > 600) fail(at + 'rest_s has to be a whole number of seconds from 0 to 600. Nothing was saved.');
+  const kept = (v: Json): boolean => !!old && v == null;
+  const sets = kept(it.sets) ? old.sets : Number(it.sets);
+  if (!kept(it.sets) && (!Number.isInteger(sets) || sets < 1 || sets > 12)) fail(at + 'sets has to be a whole number from 1 to 12. Nothing was saved.');
+  const reps = kept(it.reps) ? old.reps : str(it.reps, 200);
+  if (!kept(it.reps) && !reps) fail(at + 'reps is needed, as text like "8" or "8 to 10". Nothing was saved.');
+  if (!kept(it.reps) && reps.length > 20) fail(at + 'reps is at most 20 characters. Nothing was saved.');
+  const rest = kept(it.rest_s) ? old.rest_s : it.rest_s == null || it.rest_s === '' ? 90 : Number(it.rest_s);
+  if (!kept(it.rest_s) && (!Number.isInteger(rest) || rest < 0 || rest > 600)) fail(at + 'rest_s has to be a whole number of seconds from 0 to 600. Nothing was saved.');
   if (it.note && String(it.note).trim().length > 140) fail(at + 'note is at most 140 characters, one short cue. Nothing was saved.');
-  let target = str(it.target_kg, 20);
+  let target = kept(it.target_kg) ? String(old.target ?? '') : str(it.target_kg, 20);
   const move = PROGRESS.includes(it.progress) ? it.progress : '';
-  const step = w.step(exId), last = w.last(exId, it.reps);
+  const step = w.step(exId), last = w.last(exId, reps);
   const assist = ex[exId].unit === 'assist'; // heavier there means less help
   if (move === 'auto') target = '';
   else if (move && (!step || last == null)) {
@@ -2310,14 +2319,14 @@ const buildItem = (c: PlanCtx, it: Json, k: number, dayId: string, weights: Json
       target = String(round2(to));
       weights.push({ exercise_id: exId, progress: move, last_load: last, weight_step: step.inc, weight_step_from: step.from, target_kg: target });
     }
-  } else if (snap && target && /^\d+([.,]\d+)?$/.test(target.trim()) && step && step.from !== 'usual' && last != null) {
+  } else if (!kept(it.target_kg) && target && /^\d+([.,]\d+)?$/.test(target.trim()) && step && step.from !== 'usual' && last != null) {
     const asked = Number(target.trim().replace(',', '.'));
     const to = round2(Math.max(0, last + Math.round((asked - last) / step.inc) * step.inc));
     if (to !== asked) { weights.push({ exercise_id: exId, asked_kg: asked, target_kg: String(to), last_load: last, weight_step: step.inc, weight_step_from: step.from, note: 'Moved to the nearest weight the person can load.' }); target = String(to); }
   }
-  const was = ((days[dayId] || {}).items || []).find((o: Json) => o && o.ex === exId);
+  const was = old || ((days[dayId] || {}).items || []).find((o: Json) => o && o.ex === exId);
   const warm = it.warmup === true || (it.warmup !== false && !!was && was.kind === 'warmup'); // a day replaced without the flag keeps the warm-ups the person marked
-  return { ex: exId, order: k + 1, sets, reps, target, target_at: was && was.target_at && String(was.target == null ? '' : was.target) === String(target == null ? '' : target) ? was.target_at : todayOf(root), rest_s: rest, note: it.note ? str(it.note, 140) : null, group: it.superset ? str(it.superset, 8) : '', ...(warm ? { kind: 'warmup' } : {}) };
+  return { ex: exId, order: k + 1, sets, reps, target, target_at: was && was.target_at && String(was.target == null ? '' : was.target) === String(target == null ? '' : target) ? was.target_at : todayOf(root), rest_s: rest, note: kept(it.note) ? old.note : it.note ? str(it.note, 140) : null, group: it.superset ? str(it.superset, 8) : '', ...(warm ? { kind: 'warmup' } : {}) };
 };
 // a superset is two or more exercises next to each other; a lone label is dropped, and a label reused further down becomes its own group
 const tidyGroups = (items: Json[]): void => {
@@ -2335,11 +2344,25 @@ const tidyGroups = (items: Json[]): void => {
     i = j;
   }
 };
-// a day in the shape save_training_day takes, so the answer can be sent back as it is to restore the day
+// a day in the shape save_training_day takes, so the answer can be sent back as it is to restore the day. Empty fields fall out of an
+// answer, so undo says that what is missing was empty (no focus, no warm-up mark, no rest of its own) and not "as it is now"
 const dayIn = (id: string, d: Json): Json => ({
-  id, name: d.name, kind: d.kind || 'Other', focus: d.focus || '',
-  exercises: (d.items || []).map((it: Json) => ({ exercise_id: it.ex, sets: it.sets, reps: it.reps, target_kg: it.target || '', rest_s: it.rest_s, note: it.note || null, superset: it.group || null, ...(it.kind === 'warmup' ? { warmup: true } : {}) })),
+  undo: true, id, name: d.name, kind: d.kind || 'Other', focus: d.focus || '',
+  exercises: (d.items || []).map((it: Json) => ({ exercise_id: it.ex, sets: it.sets, reps: it.reps, target_kg: it.target || '', target_at: it.target_at || null, rest_s: it.rest_s, note: it.note || null, superset: it.group || null, ...(it.kind === 'warmup' ? { warmup: true } : {}) })),
 });
+// and one exercise of it back as it was stored: nothing is checked against the limits, moved to another weight or dated today
+const itemBack = (it: Json, k: number): Json => {
+  const n = (v: Json) => (v == null || v === '' ? {} : { v: Math.max(0, Number(v) || 0) }).v;
+  const sets = n(it && it.sets), rest = n(it && it.rest_s), ex = str(it && it.exercise_id, 80);
+  if (!ex) fail('Exercise ' + (k + 1) + ' of previous has no exercise_id. Send previous back as it was given. Nothing was saved.');
+  return { ex, order: k + 1, ...(sets ? { sets } : {}), reps: str(it.reps, 200), target: str(it.target_kg, 200), ...(realDate(it.target_at) ? { target_at: it.target_at } : {}), ...(rest == null ? {} : { rest_s: rest }), note: str(it.note, 5000) || null, ...(it.superset ? { group: str(it.superset, 20) } : {}), ...(it.warmup === true ? { kind: 'warmup' } : {}) };
+};
+// An exercise stands in a day once: the app keeps the sets of a workout by exercise and number, so two lines of one exercise would share
+// their rows and ticking a set of the first ticks one of the second.
+const onlyOnce = (name: string): never => fail(name + ' would be in this day twice, and a workout holds an exercise once. Give it once with all its sets, for example sets 4 and reps "5, then 8". Nothing was saved.');
+// A new day never gets an id that was used before, not even by a day that is gone: the log names the workouts of a deleted day by its id,
+// so they would take the name of the new one.
+const newDayId = (): string => 'day-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4).padEnd(2, '0');
 // The history entry for today, when the training days or the schedule now ask something else than the latest entry says. A day written
 // here can change what the week asks (with no schedule, a day falls on its own weekday), and the change counts from today, not from the
 // next time the app is opened. The same reconcile as the app's; nothing is written when nothing changed or the account has no root yet.
@@ -2351,17 +2374,22 @@ const syncHistory = async (db: Db): Promise<void> => {
     if (p) await db.patch('yc', { sched_hist: p });
   } catch (_e) { /* the day itself is saved; the app writes the same entry when it opens */ }
 };
-// write a day: an existing one is merged in (what the app keeps on it stays) unless the app changed it since it was read here; a new one is created
+// write a day: an existing one only while it is still the day that was read here (doc holds what the app keeps on it), so of two changes
+// at the same moment neither is lost: the check and the write are one step. A new one is created
 const writeDay = async (db: Db, id: string, was: Json | null, doc: Json): Promise<void> => {
   if (was) {
-    if (JSON.stringify(await db.get('yc/templates/' + id)) !== JSON.stringify(was)) fail('That day was changed in the app a moment ago. Read the plan again and send the day again. Nothing was saved.');
-    await db.patch('yc/templates/' + id, { name: doc.name, kind: doc.kind, focus: doc.focus, items: doc.items });
+    const now = await db.getAt('yc/templates/' + id);
+    if (!now || JSON.stringify(now.data) !== JSON.stringify(was) || !(await db.putAt('yc/templates/' + id, now.updated_at, doc))) throw new ChangedMeanwhile('That day was changed in the app or by another call a moment ago. Read the plan again and send the change again. Nothing was saved.');
   } else {
     await db.ensure('yc/templates/' + id, doc);
     const got = await db.get('yc/templates/' + id);
     if (!got || got.name !== doc.name || (got.items || []).map((x: Json) => x.ex).join() !== doc.items.map((x: Json) => x.ex).join()) fail('Another day was created at the same moment. Try again.');
   }
   await syncHistory(db);
+};
+// a change to a day that lost that race is made again on the day as it is now, so edits sent at the same time all land; after 5 tries it is refused
+const onNewest = async (change: () => Promise<Json>): Promise<Json> => {
+  for (let left = 4; ; left -= 1) try { return await change(); } catch (e) { if (!(e instanceof ChangedMeanwhile) || !left) throw e; }
 };
 const libraryOf = async (ctx: Ctx): Promise<Library> => (ctx.library ? ctx.library() : { byId: new Map(), byName: new Map() });
 const dayResult = async (c: PlanCtx, ctx: Ctx, id: string, doc: Json, weights: Json[], more: Json): Promise<Json> => {
@@ -2493,22 +2521,23 @@ const TOOLS: Tool[] = [
   {
     name: 'save_training_day', title: 'Save training day', annotations: WR,
     inputSchema: obj({
-      id: { type: 'string', description: 'The day to replace. Left out: a new day (refused when a day has that name: send its id).' }, name: { type: 'string' }, kind: { type: 'string', enum: KINDS }, focus: { type: 'string', description: 'A few words, e.g. "Chest and triceps".' },
-      exercises: { type: 'array', maxItems: 12, description: 'The whole list, in order, at most 12. It replaces the old list.', items: obj({
+      id: { type: 'string', description: 'The day to replace. Left out: a new day (refused when a day has that name: send its id).' }, undo: { type: 'boolean', description: 'Part of previous: puts the day back exactly.' }, name: { type: 'string' }, kind: { type: 'string', enum: KINDS }, focus: { type: 'string', description: 'A few words, e.g. "Chest and triceps".' },
+      exercises: { type: 'array', maxItems: 12, description: 'The whole list, in order, at most 12, each exercise once. It replaces the old list.', items: obj({
         exercise_id: { type: 'string' }, sets: { type: 'integer', description: '1 to 12.' }, reps: { type: 'string', description: 'Text, e.g. "8", "8 to 10", "10 per arm", "max", "30 s".' },
         progress: { type: 'string', enum: PROGRESS, description: 'Worked out from the log, no target_kg needed: auto (the app picks), up (one weight_step heavier, or less assistance, by the app\'s rule: held, with the reason in weights, when the last sets were close to failure, the step is big for the load, reps fell short or time was off), hold, down (one step lighter).' },
         target_kg: { type: 'string', description: 'Plain number text, e.g. "60", or "" for the app to suggest. Moved to the nearest loadable weight when the step is set or learned (weights says what was saved). Replaces the app\'s suggestion until the next session is logged.' }, rest_s: { type: 'integer' }, note: { type: 'string', description: 'One short coaching cue.' },
         superset: { type: 'string', description: 'A label such as "A": neighbours sharing it are a superset.' },
-        warmup: { type: 'boolean', description: 'A warm-up: not working sets. Left out: keeps what it was.' },
+        warmup: { type: 'boolean', description: 'A warm-up: not working sets. Left out: keeps what it was.' }, target_at: { type: 'string', description: 'Part of previous.' },
       }, ['exercise_id', 'sets', 'reps']) },
     }, ['name', 'exercises']),
     description: 'Create a training day or replace one: name, kind, focus and the whole exercise list. A value that does not fit (over 12 exercises, a note over 140 characters, no reps) is refused with the reason and nothing is saved; a day the app changed meanwhile is not overwritten. A new day is not in the week until the schedule includes it. The answer has the day, weights (what was done with each weight asked for), plan_check and previous, the day as it was, which sent back here undoes the change.',
     run: async (db, a, ctx) => {
       const [root, ex, days] = await Promise.all([db.get('yc'), loadExercises(db), loadDays(db)]);
-      const name = str(a.name, 40);
+      const undo = a.undo === true && !!days[str(a.id, 40)]; // previous sent back: the day as it was, whatever it was
+      const name = str(a.name, undo ? 200 : 40);
       if (!name) fail('Give the day a name.');
-      if (!Array.isArray(a.exercises) || !a.exercises.length) fail('A day needs at least one exercise.');
-      if (a.exercises.length > 12) fail('A day holds at most 12 exercises and ' + a.exercises.length + ' were sent. Nothing was saved; split it into two days or drop some.');
+      if (!Array.isArray(a.exercises) || (!a.exercises.length && !undo)) fail('A day needs at least one exercise.');
+      if (a.exercises.length > 12 && !undo) fail('A day holds at most 12 exercises and ' + a.exercises.length + ' were sent. Nothing was saved; split it into two days or drop some.');
       let id = str(a.id, 40);
       if (id && !days[id]) fail('Unknown day id "' + id + '". Call get_plan, or leave id out to create a new day.');
       // a retry of a new day must not make a second one
@@ -2516,11 +2545,13 @@ const TOOLS: Tool[] = [
       if (twin) fail('A day called "' + days[twin].name + '" already exists (id ' + twin + '). Send id: "' + twin + '" to replace it, or give the new day another name. Nothing was saved.');
       const c: PlanCtx = { root, ex, days, w: await loadWeights(db, root, ex) };
       const weights: Json[] = [];
-      const items = a.exercises.map((it: Json, k: number) => buildItem(c, it, k, id, weights));
-      tidyGroups(items);
-      if (!id) { let n = 1; while (days['day-' + n]) n += 1; id = 'day-' + n; }
+      const items = a.exercises.map((it: Json, k: number) => (undo ? itemBack(it, k) : buildItem(c, it, k, id, weights)));
+      const twice = undo ? null : items.find((x: Json, k: number) => items.findIndex((y: Json) => y.ex === x.ex) < k);
+      if (twice) onlyOnce(exName(ex, twice.ex));
+      if (!undo) tidyGroups(items);
+      if (!id) id = newDayId();
       const old = days[id] || { order: Object.values(days).reduce((m: number, d: Json) => (d.adhoc ? m : Math.max(m, d.order || 0)), 0) + 1 };
-      const doc = { ...old, name, kind: KINDS.includes(a.kind) ? a.kind : old.kind || 'Other', focus: str(a.focus, 80, old.focus || ''), items };
+      const doc = { ...old, name, kind: KINDS.includes(a.kind) ? a.kind : old.kind || 'Other', focus: undo ? str(a.focus, 400) : str(a.focus, 80, old.focus || ''), items };
       await writeDay(db, id, days[id] || null, doc);
       return dayResult(c, ctx, id, doc, weights, { created: !days[id], ...(days[id] ? { previous: dayIn(id, days[id]) } : {}) });
     },
@@ -2543,7 +2574,7 @@ const TOOLS: Tool[] = [
       }, ['exercise_id']) },
     }, ['day_id']),
     description: 'Change one training day without sending it whole: rename it, then remove, replace, change and add exercises, in that order. Everything else stays: other exercises, notes, supersets, warm-up marks. Values are checked as in save_training_day and nothing is saved when one is refused. The answer has the saved day, plan_check, and previous, the day as it was, which save_training_day takes to undo the change.',
-    run: async (db, a, ctx) => {
+    run: (db, a, ctx) => onNewest(async () => {
       const [root, ex, days] = await Promise.all([db.get('yc'), loadExercises(db), loadDays(db)]);
       const id = str(a.day_id, 40);
       if (!id || !days[id]) fail('Unknown day id "' + id + '". Call get_plan.');
@@ -2569,22 +2600,21 @@ const TOOLS: Tool[] = [
         const i = at(r.from), old = items[i], toId = findExercise(ex, r.to);
         if (toId === old.ex) fail(exName(ex, toId) + ' is already that exercise. Nothing was saved.');
         const same = !!ex[old.ex] && !!ex[toId] && ex[old.ex].group === ex[toId].group; // a target holds for the same body part, as the app's Replace does
-        const built = buildItem(c, { exercise_id: toId, sets: r.sets ?? Math.min(12, old.sets || 1), reps: r.reps ?? old.reps, rest_s: r.rest_s ?? old.rest_s, note: r.note !== undefined ? r.note : old.note, target_kg: same ? old.target : '', superset: old.group, warmup: old.kind === 'warmup' }, i, '', weights, false);
-        if (r.sets == null) built.sets = old.sets;
-        if (same && old.target) built.target_at = old.target_at || built.target_at;
+        if (items.some((x) => x.ex === toId)) onlyOnce(exName(ex, toId));
+        const built = buildItem(c, { exercise_id: toId, sets: r.sets, reps: r.reps, rest_s: r.rest_s, note: r.note, superset: old.group, warmup: old.kind === 'warmup' }, i, '', weights, same ? old : { ...old, target: '', target_at: null });
         if (!same && old.target) notes.push('Target cleared for ' + exName(ex, toId) + ': ' + exName(ex, old.ex) + ' trains another body part.');
         items[i] = built; // a new exercise: nothing else the old one carried comes along
       }
       for (const s of list(a.set)) {
         if (!s || typeof s !== 'object') fail('Each set needs exercise_id.');
         const i = at(s.exercise_id), old = items[i];
-        const built = buildItem(c, { exercise_id: old.ex, sets: s.sets ?? Math.min(12, old.sets || 1), reps: s.reps ?? old.reps, rest_s: s.rest_s ?? old.rest_s, note: s.note !== undefined ? s.note : old.note, target_kg: s.target_kg !== undefined ? s.target_kg : old.target, progress: s.progress, superset: old.group, warmup: old.kind === 'warmup' }, i, id, weights, s.target_kg != null);
-        if (s.sets == null) built.sets = old.sets;
-        items[i] = { ...old, ...built };
+        items[i] = { ...old, ...buildItem(c, { ...s, exercise_id: old.ex, superset: old.group, warmup: old.kind === 'warmup' }, i, id, weights, old) };
       }
       for (const n of list(a.add)) {
         const pos = n && n.position != null ? int(n.position, 1, items.length + 1, items.length + 1) : items.length + 1;
-        items.splice(pos - 1, 0, buildItem(c, n, items.length, '', weights));
+        const built = buildItem(c, n, items.length, '', weights);
+        if (items.some((x) => x.ex === built.ex)) onlyOnce(exName(ex, built.ex));
+        items.splice(pos - 1, 0, built);
       }
       if (!items.length) fail('A day needs at least one exercise, and this change would leave none. Nothing was saved.');
       if (items.length > 12) fail('A day holds at most 12 exercises and this change would make ' + items.length + '. Nothing was saved.');
@@ -2593,7 +2623,7 @@ const TOOLS: Tool[] = [
       const doc = { ...day, name: rename || day.name, items };
       await writeDay(db, id, day, doc);
       return dayResult(c, ctx, id, doc, weights, { previous: dayIn(id, day), ...(notes.length ? { notes } : {}) });
-    },
+    }),
   },
   {
     name: 'set_schedule', title: 'Set weekly schedule', annotations: WR,
@@ -2650,7 +2680,7 @@ const TOOLS: Tool[] = [
       if (hist) patch.sched_hist = hist;
       if (!root) await db.ensure('yc', { app: 'yes-coach', schema: 1, created_at: Date.now() });
       await db.patch('yc', patch);
-      return { saved: true, schedule: readSchedule({ schedule: sc }, days), ...(old ? { previous: scheduleIn(old) } : {}) };
+      return { saved: true, schedule: readSchedule({ schedule: sc }, days), ...(old ? { previous: scheduleIn(old) } : { note: 'There was no schedule before, so there is no previous to go back to.' }) };
     },
   },
   {
@@ -2674,7 +2704,7 @@ const TOOLS: Tool[] = [
       date: { type: 'string', description: 'YYYY-MM-DD, today or earlier. Left out: today in the person\'s time zone.' },
       exercises: { type: 'array', minItems: 1, maxItems: 15, description: 'One exercise or a whole workout, in the order done.', items: obj({ exercise: { type: 'string', description: 'Its id, or its name as the person says it ("bench press").' }, sets: SETS_IN }, ['exercise', 'sets']) },
       session_id: { type: 'string', description: 'For two sessions on one date: the one to add to, e.g. 2026-10-08~day-1.' },
-      day_id: { type: 'string', description: 'For a new session: the training day it belongs to.' },
+      day_id: { type: 'string', description: 'The training day this workout belongs to.' },
       request_id: { type: 'string', description: 'Optional, from the client: a retry with the same id adds nothing and returns what was saved.' },
     }, ['exercises']),
     description: 'Add done sets to the log, for one exercise or a whole workout, to a session that exists or a new one for that date. Exercises are found by id or name (plurals, hyphens, RDL, OHP, DB, BB understood); a name that fits none or several, or only an exercise with a word the person did not say (assisted, Romanian, incline, machine, dumbbell, cable, smith, leverage), comes back as a question with ids and nothing is saved. Each set gets a set_id, which remove_sets takes. A set cannot be edited: remove it and add the right one.',
@@ -2740,21 +2770,24 @@ const TOOLS: Tool[] = [
           return { added: 0, already_saved: true, note: 'This request_id was saved before: ' + earlier.length + ' sets. Nothing was added.', set_ids: earlier.map(([k]) => k), session: { ...out, exercises: out.exercises.filter((x: Json) => mine.has(x.exercise_id)) } };
         }
       }
+      const t = dayId ? days[dayId] : null;
+      // The working sets the day plans, kept with the workout the way the app does (plan_sets), so Progress can tell a partial
+      // workout from a complete one and a later plan change never reclassifies it. A day with none planned, or a custom one, has none.
+      // Counted as the app's sessionTally does: every row of every item of the day (at least one, 3 when the day gives no number), the
+      // rows of a warm-up item included; a row of a working item that is logged as a warm-up stands for no working set and is taken off.
+      const planned = t && !t.adhoc ? (t.items || []).reduce((s: number, it: Json) => {
+        const rows = Math.max(1, Number(it.sets) || 3);
+        const asWarm = it.kind === 'warmup' ? 0 : groups.filter((g) => g.exId === it.ex).reduce((m, g) => m + g.made.filter((x: Json) => x.kind === 'warmup').length, 0);
+        return s + rows - Math.min(rows, asWarm);
+      }, 0) : 0;
+      const ofDay: Json = t ? { template: dayId, split: ({ Pull: 'Back', Push: 'Chest', Legs: 'Legs' } as Json)[t.kind] || t.name, label: t.name, ...(planned > 0 ? { plan_sets: planned } : {}) } : { template: null, split: 'Other', label: 'workout' };
       if (!doc) {
-        const t = dayId ? days[dayId] : null;
         const now = Date.now();
-        // The working sets the day plans, kept with the workout the way the app does (plan_sets), so Progress can tell a partial
-        // workout from a complete one and a later plan change never reclassifies it. A day with none planned, or a custom one, has none.
-        // Counted as the app's sessionTally does: every row of every item of the day (at least one, 3 when the day gives no number), the
-        // rows of a warm-up item included; a row of a working item that is logged as a warm-up stands for no working set and is taken off.
-        const planned = t && !t.adhoc ? (t.items || []).reduce((s: number, it: Json) => {
-          const rows = Math.max(1, Number(it.sets) || 3);
-          const asWarm = it.kind === 'warmup' ? 0 : groups.filter((g) => g.exId === it.ex).reduce((m, g) => m + g.made.filter((x: Json) => x.kind === 'warmup').length, 0);
-          return s + rows - Math.min(rows, asWarm);
-        }, 0) : 0;
-        await db.ensure(path, { date, source: 'connector', template: dayId || null, split: t ? ({ Pull: 'Back', Push: 'Chest', Legs: 'Legs' } as Json)[t.kind] || t.name : 'Other', label: t ? t.name : 'workout', note: null, started_at: now, updated_at: now, ...(date < todayOf(root) ? { finished_at: now } : {}), ...(planned > 0 ? { plan_sets: planned } : {}), sets: {} });
+        await db.ensure(path, { date, source: 'connector', ...ofDay, note: null, started_at: now, updated_at: now, ...(date < todayOf(root) ? { finished_at: now } : {}), sets: {} });
         doc = await db.get(path);
       }
+      // a session that has no training day yet (a run logged at noon) becomes a workout of this day, or the day would never count as trained; a name it has of its own stays
+      const joins: Json = t && doc && !doc.template ? { ...ofDay, ...(doc.label && doc.label !== 'workout' ? { label: doc.label } : {}) } : {};
       const now = Date.now();
       // Row keys stay exId_n, which the app reads. The number comes from a read, so two calls at once can pick the same one and one
       // merge overwrites the other. Each set carries this call's token; after writing, the session is read back (a moment later, so
@@ -2771,17 +2804,18 @@ const TOOLS: Tool[] = [
         const sets: Json = { ...current };
         const patch: Json = {};
         const nOf: Record<string, number> = {}, orderOf: Record<string, number> = {};
+        let top = Math.max(9999, ...Object.values(sets).map((st: Json) => (st && st.order) || 0)); // the highest order so far, these sets included: each new exercise comes after the one before it
         pending.forEach((t) => {
           // the next free row for this exercise counts removed rows too, so a new set never lands on an old key
           if (nOf[t.exId] === undefined) {
             nOf[t.exId] = Object.entries(sets).reduce((m, [k, st]: [string, Json]) => (st && st.ex === t.exId ? Math.max(m, parseInt(k.slice(t.exId.length + 1), 10) || 0, st.n || 0) : m), 0);
-            orderOf[t.exId] = Object.values(sets).reduce((m: number, st: Json) => (st && st.ex === t.exId ? Math.max(m, st.order || 0) : m), 0) || Math.max(9999, ...Object.values(sets).map((st: Json) => (st && st.order) || 0)) + 100;
+            orderOf[t.exId] = Object.values(sets).reduce((m: number, st: Json) => (st && st.ex === t.exId ? Math.max(m, st.order || 0) : m), 0) || top + 100;
           }
-          nOf[t.exId] += 1; orderOf[t.exId] += 1;
+          nOf[t.exId] += 1; orderOf[t.exId] += 1; top = Math.max(top, orderOf[t.exId]);
           t.key = t.exId + '_' + nOf[t.exId];
           patch[t.key] = { ex: t.exId, n: nOf[t.exId], order: orderOf[t.exId], ...t.m, done: true, at: now, ticked_at: now, unit: t.unit === 'kg' ? 'kg:' + (t.e.load_basis === 'per_side' ? 'per_side' : 'total') : t.unit, via: 'connector', wr: token, ...(rid ? { request_id: rid } : {}) };
         });
-        await db.patch(path, { updated_at: now, sets: patch });
+        await db.patch(path, { updated_at: now, ...joins, sets: patch });
         await new Promise((r) => setTimeout(r, 120));
         after = (await db.get(path)) || {};
         pending = pending.filter((t) => !after.sets || !after.sets[t.key as string] || after.sets[t.key as string].wr !== token);
