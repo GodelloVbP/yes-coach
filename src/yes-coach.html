@@ -9641,11 +9641,29 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const paintMeals = () => { // they are on the pages Add food and My foods and meals
   };
+  // Tapping a button closes the amount you are typing in, and that draws its list again. Between the press and the release this would take the button from
+  // under the finger and the tap would do nothing: while a tap is going on the drawing waits. (A phone sends these mouse events with a tap too.)
+  let tapping = false;
+  let tapEnd = 0;
+  const tapWait = new Set();
+  const tapOver = (ms) => { clearTimeout(tapEnd); tapEnd = setTimeout(() => { tapping = false; const fns = [...tapWait]; tapWait.clear(); fns.forEach((fn) => fn()); }, ms); };
+  document.addEventListener('mousedown', () => { tapping = true; tapOver(2000); }, true); // at most this long: the release can be outside the window
+  document.addEventListener('click', () => { tapping = false; }, true); // it reached its button: what that draws does not wait
+  document.addEventListener('mouseup', () => tapOver(0), true); // the click comes first
+  const afterTap = (fn) => { if (tapping) tapWait.add(fn); else setTimeout(fn, 0); };
+  // Takes away what is in a list to draw it again, except the part with an amount that is being typed: that part stays, so the field keeps its focus and its text.
+  const clearAround = (box) => {
+    const a = document.activeElement;
+    const typing = a && a.matches('.fd-amt-in:not([data-done])') && box.contains(a);
+    [...box.children].forEach((c) => { if (!typing || !c.contains(a)) c.remove(); });
+    return box.firstElementChild;
+  };
   // the amount of a food in an entry: tap it, type another, press enter. A food from the tables gets its numbers worked out again.
   const amountEl = (g, u, est, label, onSet, redraw = paintFoodList) => {
-    const b = h('button', 'fd-amt', (est ? '~' : '') + num(g) + ' ' + u);
+    const b = h('button', 'fd-amt');
     b.type = 'button';
-    b.setAttribute('aria-label', 'Change the amount of ' + label + ': ' + num(g) + ' ' + u);
+    const say = () => { b.textContent = (est ? '~' : '') + num(g) + ' ' + u; b.setAttribute('aria-label', 'Change the amount of ' + label + ': ' + num(g) + ' ' + u); };
+    say();
     b.addEventListener('click', () => {
       const inp = h('input', 'fd-amt-in');
       inp.type = 'text';
@@ -9657,11 +9675,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const finish = (save) => {
         if (done) return;
         done = true;
+        inp.dataset.done = '1'; // enter leaves it in focus, but nobody types in it any more
         const v = fnum(inp.value);
-        if (save && v > 0 && v <= 5000) { if (v !== g) onSet(v); else redraw(); } else {
-          if (save) showToast('Enter an amount above 0, up to 5000.', null);
-          redraw();
-        }
+        const ok = v > 0 && v <= 5000;
+        if (save && !ok) showToast('Enter an amount above 0, up to 5000.', null);
+        const set = save && ok && v !== g;
+        if (set) { g = v; est = false; say(); onSet(v); } // saved at once, so the button that is being tapped already works with it
+        afterTap(() => { inp.replaceWith(b); if (!set) redraw(); });
       };
       inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); finish(true); } if (ev.key === 'Escape') finish(false); });
       inp.addEventListener('blur', () => finish(true));
@@ -9816,22 +9836,28 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     paintLeft(box, t, tg);
   };
   const paintFoodList = () => {
+    if (tapping) { tapWait.add(paintFoodList); return; }
     const box = $('#fd-list');
-    box.replaceChildren();
-    const list = entriesOf(S.fday);
+    const date = S.fday;
+    const list = entriesOf(date);
+    let held = clearAround(box); // the row with the amount that is being typed
+    if (held && !list.some(([id]) => id === held.dataset.id)) { held.remove(); held = null; }
+    const put = (r) => (held ? held.before(r) : box.append(r));
     $('#fd-count').textContent = list.length ? String(list.length) : '';
     if (!list.length) { box.append(h('p', 'note', 'Nothing logged ' + (S.fday === today() ? 'today' : 'on this day') + ' yet.')); return; }
     list.forEach(([id, e]) => {
+      if (held && held.dataset.id === id) { held = null; return; } // the rest comes after it
       if (e.quick) { // a one-tap entry from an earlier version: it holds no numbers, and can only be removed now
         const q = h('div', 'fd-row fd-quickrow');
         const when = new Date(isN(e.at) ? e.at : Date.now());
         const nm = h('span', 'fd-row-name');
         nm.append('Ate something', ' · ' + clock(when));
         q.append(nm, cross('Remove this entry', () => removeFood(id)));
-        box.append(q);
+        put(q);
         return;
       }
       const row = h('div', 'fd-row');
+      row.dataset.id = id;
       const x = cross('Remove ' + e.name, () => removeFood(id));
       const cal = showCal();
       const nameEl = h('span', 'fd-row-name');
@@ -9839,7 +9865,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const under = h('span', 'fd-row-mac'); // the amount, carbs and fat; protein has its own place
       if (isN(e.g) && e.g > 0) {
         // a food from the tables has its amount changed in place; the numbers follow
-        under.append(e.src && e.ref != null ? amountEl(e.g, e.u === 'ml' ? 'ml' : 'g', !!e.est, e.name, (g) => changeAmount(S.fday, id, null, g)) : (e.est ? '~' : '') + num(e.g) + ' ' + (e.u === 'ml' ? 'ml' : 'g'));
+        under.append(e.src && e.ref != null ? amountEl(e.g, e.u === 'ml' ? 'ml' : 'g', !!e.est, e.name, (g) => changeAmount(date, id, null, g)) : (e.est ? '~' : '') + num(e.g) + ' ' + (e.u === 'ml' ? 'ml' : 'g'));
       }
       row.append(nameEl, h('span', 'fd-row-kcal', cal && isN(e.kcal) ? big(e.kcal) + ' kcal' : ''), x);
       const rest = [isN(e.c) ? 'C ' + num(e.c) + ' g' : '', isN(e.f) ? 'F ' + num(e.f) + ' g' : ''].filter(Boolean).join(' · ');
@@ -9858,14 +9884,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
           const li = h('li');
           const u = i.u === 'ml' ? 'ml' : 'g';
           li.append(i.name);
-          if (isN(i.g)) { li.append(' · '); li.append(i.src && i.ref != null ? amountEl(i.g, u, !!i.est, i.name, (g) => changeAmount(S.fday, id, idx, g)) : (i.est ? '~' : '') + num(i.g) + ' ' + u); }
+          if (isN(i.g)) { li.append(' · '); li.append(i.src && i.ref != null ? amountEl(i.g, u, !!i.est, i.name, (g) => changeAmount(date, id, idx, g)) : (i.est ? '~' : '') + num(i.g) + ' ' + u); }
           if (isN(i.p)) li.append(' · ', 'P ' + num(i.p) + ' g');
           ul.append(li);
         });
         det.append(h('summary', '', 'What is in it'), ul, saveMealUi(e));
         row.append(det);
       }
-      box.append(row);
+      put(row);
     });
   };
   // ---- food search: NEVO (Dutch) and USDA (international) tables, loaded the first time someone searches
@@ -10668,10 +10694,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const paintMeal = () => {
     const box = $('#fd-meal');
     if (S.fsub !== 'meal') { box.replaceChildren(); return; }
-    if (box.contains(document.activeElement) && document.activeElement.id === 'fd-meal-name' && box.dataset.n === String(FD.meal.items.length)) return; // someone is typing the name
+    if (box.contains(document.activeElement) && document.activeElement.id === 'fd-meal-name' && box.dataset.n === String(FD.meal.items.length)) { FD.mealLate = true; return; } // someone is typing the name: the rest is drawn after it
+    if (tapping) { tapWait.add(paintMeal); return; }
+    FD.mealLate = false;
     const m = FD.meal;
     box.dataset.n = String(m.items.length);
-    box.replaceChildren();
+    const kept = clearAround(box); // the list, with the amount that is being typed
+    const above = (e) => (kept ? kept.before(e) : box.append(e));
     const inp = edInput('fd-meal-name', m.name);
     inp.className = 'tf';
     inp.maxLength = 60;
@@ -10679,7 +10708,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const named = () => { const v = inp.value.trim().slice(0, 60); if (v || !m.id) m.name = v; };
     inp.addEventListener('input', () => { if (!m.id) named(); });
     inp.addEventListener('change', () => { named(); inp.value = m.name; storeMeal(); });
-    box.append(edField('Name', inp));
+    inp.addEventListener('blur', () => { if (FD.mealLate) afterTap(paintMeal); });
+    above(edField('Name', inp));
     if (m.items.length) {
       const t = sumItems(m.items);
       const figs = h('div', 'figs');
@@ -10687,27 +10717,33 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       fig(big(t.p), 'g protein');
       if (showCal()) fig(big(t.kcal), 'kcal');
       fig(String(m.items.length), m.items.length === 1 ? 'food' : 'foods');
-      box.append(figs);
+      above(figs);
     }
-    const list = h('div', 'fd-list');
+    const list = kept || h('div', 'fd-list');
+    let held = kept && clearAround(kept);
     m.items.forEach((i, k) => {
+      if (held && held.dataset.k === String(k)) { held = null; return; }
       const r = h('div', 'fd-row');
+      r.dataset.k = k;
       const nm = h('span', 'fd-row-name', i.name);
       const u = i.u === 'ml' ? 'ml' : 'g';
       const sub = h('span', 'fd-row-mac');
       sub.append(i.src ? amountEl(i.g, u, !!i.est, i.name, async (g) => {
         let tables = null;
         try { tables = await loadFoodDb(); } catch (err) { tables = null; } // offline: the stored numbers are scaled instead
-        m.items = m.items.map((x) => { if (x !== i) return x; const n = Object.assign({}, x, amountOf(x, g, tables), { g }); delete n.est; return n; });
+        const n = Object.assign({}, i, amountOf(i, g, tables), { g });
+        delete n.est;
+        m.items = m.items.map((x) => (x === i ? n : x));
+        i = n; // this row can stay on the page: its next change is about the food as it is now
         storeMeal();
         renderFood();
       }, paintMeal) : num(i.g) + ' ' + u);
       r.append(nm, h('span', 'fd-row-p', num(r1(n0(i.p))) + ' g'), h('span', 'fd-row-kcal', showCal() ? big(n0(i.kcal)) + ' kcal' : ''));
       if (!m.id || m.items.length > 1) r.append(cross('Remove ' + i.name, () => { m.items = m.items.filter((x) => x !== i); storeMeal(); renderFood(); showToast('Removed ' + i.name + '.', () => { m.items.splice(k, 0, i); storeMeal(); renderFood(); }); }));
       r.append(sub);
-      list.append(r);
+      if (held) held.before(r); else list.append(r);
     });
-    box.append(list);
+    if (!kept) box.append(list);
     const more = btn('skew' + (m.items.length ? '' : ' pop'), 'Add a food');
     more.id = 'fd-meal-add';
     more.addEventListener('click', () => openFood('madd'));

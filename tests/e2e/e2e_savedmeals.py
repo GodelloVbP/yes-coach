@@ -136,6 +136,58 @@ with browse() as pw:
         check('with calories on, a saved meal shows them', 'kcal' in page.locator(ROW).first.inner_text())
     session_ok(pw, be, shown, 'calories shown', width=390)
 
+    # ---- tapping something else while an amount is open: the tap does what it says, and the amount is saved. With a mouse and with a finger
+    for how in ('mouse', 'finger'):
+        be = Backend(); seed_root(be, settings={'show_calories': True})
+        AS = [at(EGG, 100), at(BREAD, 70), at(CHEESE, 20)]
+        seed_food(be, TODAY, {k: dict(e, at=i) for i, (k, e) in enumerate(zip('abc', AS))} | {'lunch': dict(name='Lunch', at=9, items=[dict(i) for i in ITEMS], **totals(ITEMS))})
+        seed_doc(be, 'yc/meals/snack', dict(name='Snack', items=AS, n=1, last=1, **totals(AS)))
+        def taps(page, how=how):
+            cdp = page.context.new_cdp_session(page)
+            if how == 'finger': cdp.send('Emulation.setTouchEmulationEnabled', {'enabled': True})
+            def tap(loc):
+                loc.scroll_into_view_if_needed(); page.wait_for_timeout(150)
+                b = loc.bounding_box(); p = {'x': b['x'] + b['width'] / 2, 'y': b['y'] + b['height'] / 2}
+                if how == 'finger':
+                    cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [p]}); page.wait_for_timeout(60); cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+                else:
+                    page.mouse.move(p['x'], p['y']); page.mouse.down(); page.wait_for_timeout(90); page.mouse.up()
+                page.wait_for_timeout(250)
+            says = lambda what: '%s: %s' % (how, what)
+            for where in ('the day', 'a meal'):
+                if where == 'the day': food_page(page); box = '#fd-list'; g = lambda: [e.get('g') for k, e in sorted(day(be)['entries'].items()) if e and k in 'abc']
+                else: food_page(page, 'mine'); page.locator('#fd-own-list .gorow', has_text='Snack').click(); box = '#fd-meal'; g = lambda: [i['g'] for i in meal_doc(be, 'snack')['items']]
+                row = lambda i: page.locator(box + ' .fd-row').nth(i)
+                open_in = lambda: [i for i in range(3) if row(i).locator('.fd-amt-in').count()]
+                until(lambda: page.locator(box + ' .fd-row').count() >= 3); page.wait_for_timeout(500)
+                tap(row(0).locator('.fd-amt')); tap(row(1).locator('.fd-amt'))
+                check(says('a second amount opens, nothing typed in the first: ' + where), open_in() == [1], open_in())
+                page.keyboard.press('Control+a'); page.keyboard.type('90'); tap(row(2).locator('.fd-amt'))
+                check(says('a third one opens, and the second is saved: ' + where), open_in() == [2] and until(lambda: g() == [100, 90, 20], 3), (open_in(), g()))
+                r = row(1).inner_text().replace('\n', ' ')
+                check(says('its row shows the new numbers, once: ' + where), '90 g' in r and '%d kcal' % at(BREAD, 90)['kcal'] in r and page.locator(box + ' .fd-row').count() == (4 if where == 'the day' else 3), r)
+                page.keyboard.press('Control+a'); page.keyboard.type('30'); page.wait_for_timeout(100)
+                tap(row(0).locator('.fd-amt')); check(says('back to the first, the third saved: ' + where), open_in() == [0] and until(lambda: g() == [100, 90, 30], 3), (open_in(), g()))
+                page.keyboard.press('Control+a'); page.keyboard.type('150'); tap(row(1).locator('.icon-b'))
+                check(says('a cross takes its row away while an amount is open, and the amount is saved: ' + where), until(lambda: g() == [150, 30], 3) and open_in() == [], g())
+                r = row(0).inner_text().replace('\n', ' '); check(says('with its numbers: ' + where), '150 g' in r and '%d kcal' % at(EGG, 150)['kcal'] in r, r)
+                tap(row(0).locator('.fd-amt')); page.keyboard.press('Control+a'); page.keyboard.type('abc'); tap(row(1).locator('.fd-amt'))
+                check(says('a wrong amount is refused, and the tap still works: ' + where), open_in() == [1] and g() == [150, 30] and '150 g' in row(0).inner_text(), (open_in(), g()))
+                page.keyboard.press('Escape'); check(says('escape closes it: ' + where), until(lambda: open_in() == [] and row(1).locator('.fd-amt').inner_text() == '30 g', 3))
+            # the name of the meal, tapped with an amount open
+            tap(row(0).locator('.fd-amt')); page.keyboard.press('Control+a'); page.keyboard.type('50'); tap(page.locator('#fd-meal-name')); page.keyboard.press('End'); page.keyboard.type(' 2')
+            check(says('the name takes what you type'), page.input_value('#fd-meal-name') == 'Snack 2' and g() == [50, 30], (page.input_value('#fd-meal-name'), g()))
+            tap(row(0).locator('.fd-amt')); check(says('and the amount opens again'), until(lambda: open_in() == [0], 3) and page.input_value('.fd-amt-in') == '50'); page.keyboard.press('Control+a'); page.keyboard.type('60'); page.keyboard.press('Enter')
+            check(says('for the food as it is now'), until(lambda: g() == [60, 30] and '%d kcal' % at(EGG, 60)['kcal'] in row(0).inner_text().replace('\n', ' '), 3) and meal_doc(be, 'snack')['name'] == 'Snack 2', (g(), row(0).inner_text()))
+            # two foods of one meal in the log
+            food_page(page); page.locator('#fd-list .fd-items summary').click(); li = page.locator('#fd-list .fd-items li')
+            tap(li.nth(0).locator('.fd-amt')); page.keyboard.press('Control+a'); page.keyboard.type('140'); tap(li.nth(1).locator('.fd-amt'))
+            check(says('two foods of one meal, one after the other'), li.nth(1).locator('.fd-amt-in').count() == 1 and until(lambda: day(be)['entries']['lunch']['items'][0]['g'] == 140, 3), li.all_inner_texts())
+            page.keyboard.press('Control+a'); page.keyboard.type('100'); page.keyboard.press('Enter')
+            new = totals([at(BREAD, 140), at(EGG, 100), ITEMS[2]])
+            check(says('both are in the numbers of the meal'), until(lambda: day(be)['entries']['lunch']['kcal'] == new['kcal'] and '%d kcal' % new['kcal'] in page.locator('#fd-list .fd-row', has_text='Lunch').inner_text(), 3), (day(be)['entries']['lunch'], new))
+        session_ok(pw, be, taps, 'taps, ' + how, width=390, height=844)
+
     # ---- nothing saved: no empty section
     be = Backend(); seed_root(be)
     def none(page):
