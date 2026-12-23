@@ -9422,7 +9422,17 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // yc/food/<date> = { date, entries: { id: { name, kcal, p, c, f, at, [src, ref, g, u, est], [items] } } }; targets live in root.nutrition = { kcal, protein, [carbs, fat] }
   // A meal logged by a connected AI is one entry with its foods in items: [{ src, ref, name, g, u, kcal, p, c, f, est }]; est marks a guessed amount.
   const foodRef = (date) => S.rootRef.collection('food').doc(date);
-  const fnum = (v) => { const t = String(v == null ? '' : v).trim().replace(',', '.'); if (!t) return null; const n = Number(t); return Number.isFinite(n) && n >= 0 ? Math.round(n * 10) / 10 : NaN; };
+  // A typed number: "2,5" and "2.5" are the same. Three figures behind a dot, comma or space are thousands, the way big() writes them ("1.200", "1,200", "1 200" and
+  // "1.200,5"): one decimal is all that is kept here, so nobody means a thousandth.
+  const THOUSANDS = /^[1-9]\d{0,2}([.,\s'’])\d{3}(\1\d{3})*((?!\1)[.,]\d+)?$/;
+  const fnum = (v) => {
+    let t = String(v == null ? '' : v).trim();
+    if (!t) return null;
+    const m = THOUSANDS.exec(t);
+    if (m) t = t.slice(0, t.length - (m[3] || '').length).replace(/\D/g, '') + (m[3] || '');
+    const n = Number(t.replace(',', '.'));
+    return Number.isFinite(n) && n >= 0 ? Math.round(n * 10) / 10 : NaN;
+  };
   const big = (n) => Math.round(n).toLocaleString(window.YC_I18N ? window.YC_I18N.current() : 'en-US'); // 1,200 or 1.200, as the language writes it
   // a removed entry can be left empty (null) in the day, and a connected app could store anything: only real entries count
   const entriesOf = (date) => Object.entries(((S.food[date] || {}).entries) || {}).filter(([, e]) => e && typeof e === 'object' && typeof e.name === 'string' && e.name).sort((a, b) => (a[1].at || 0) - (b[1].at || 0));
@@ -10241,14 +10251,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const { official, pcs, slm, sz, start: planStart } = portionPlan(it);
     const mineP = myFoodPortions(it);
     const start = mineP.length ? mineP[0][1] : planStart;
-    const inp = edInput('fd-g', String(grams || start));
+    const inp = edInput('fd-g', num(grams || start));
     inp.inputMode = 'decimal';
     inp.addEventListener('input', fillFromPick);
     row.append(edField('How much (' + it.u + ')', inp));
     const addChip = (label, v, unit, cls) => {
       const b = h('button', 'fd-chip' + (cls ? ' ' + cls : ''), label + ' · ' + unit);
       b.type = 'button';
-      b.addEventListener('click', () => { inp.value = String(v); fillFromPick(); markChip(row, b); });
+      b.addEventListener('click', () => { inp.value = num(v); fillFromPick(); markChip(row, b); });
       row.append(b);
     };
     mineP.forEach(([l, v]) => addChip(l, v, num(v) + ' ' + it.u, 'mine'));

@@ -1,4 +1,5 @@
 """Food: the day, and its pages. Add food (the plus adds the same as last time, the name opens it), a meal you put together, targets, the week in bars."""
+import math
 from harness import *
 
 NEVO = {r[1]: r for r in json.load(open(REPO + '/foods-nevo.json'))['foods']}
@@ -113,6 +114,26 @@ with browse() as pw:
         food_page(page, 'targets'); page.fill('#fd-t-p', '100'); page.click('#nav-back'); until(lambda: n()['protein'] == 100); page.wait_for_timeout(700)
         check('and so does the row', page.locator('#fd-go-targets .gr-v').inner_text() == '100 g, 2,000 kcal', page.locator('#fd-go-targets .gr-v').inner_text())
     session_ok(pw, be, targets, 'targets', width=390)
+
+    # ---- a typed number: three figures behind a dot, a comma or a space are thousands, a comma is a decimal sign too
+    be = Backend(); seed_root(be, settings={'show_calories': True}, nutrition={'kcal': 2000, 'protein': 100})
+    seed_food(be, TODAY, {'a': dict(at(EGG, 100), at=1)})
+    def typed(page):
+        n = lambda: root_data(be)['nutrition']
+        for text, kcal in (('2,200', 2200), ('1.850', 1850), ('2 100', 2100), ('1950', 1950)):
+            food_page(page, 'targets'); page.fill('#fd-t-kcal', text); page.click('#nav-back')
+            check('a target of %s is %d' % (text, kcal), until(lambda: n()['kcal'] == kcal, 3), n())
+        food_page(page, 'targets'); page.fill('#fd-t-f', '62,5'); page.click('#nav-back')
+        check('62,5 is sixty-two and a half', until(lambda: n().get('fat') in (62.5, 63), 3), n())
+        for text, g in (('1.200', 1200), ('2,5', 2.5), ('1,200', 1200), ('80.5', 80.5)):
+            page.locator('#fd-list .fd-amt').click(); page.fill('.fd-amt-in', text); page.keyboard.press('Enter')
+            check('an amount of %s is %g g' % (text, g), until(lambda: food_entries(be)[0]['g'] == g and food_entries(be)[0]['kcal'] == math.floor(NEVO[EGG][5] * g / 100 + 0.5), 3), food_entries(be))
+        food_page(page, 'add'); page.locator('.fo-t').first.click(); page.fill('#fd-g', '1,200')
+        check('in the card of a food too', until(lambda: page.input_value('#fd-kcal') == str(NEVO[EGG][5] * 12), 3), page.input_value('#fd-kcal'))
+        page.click('#fd-cancel'); page.click('#nav-back')
+        food_page(page, 'mine'); page.click('#fd-own-new'); page.fill('#fd-own-name', 'Kwark'); page.fill('#fd-kcal', '57'); page.fill('#fd-p', '8,5'); page.fill('#fd-c', '3.9'); page.click('#fd-add')
+        check('and 8,5 g protein in a food of your own is eight and a half', until(lambda: ((doc(be, 'yc/myfoods/own-kwark') or {}).get('own') or {}).get('p') == 8.5) and doc(be, 'yc/myfoods/own-kwark')['own']['c'] == 3.9, doc(be, 'yc/myfoods/own-kwark'))
+    session_ok(pw, be, typed, 'typed numbers', width=390)
 
     # ---- small phone, German: nothing is wider than the screen
     def small(page):
