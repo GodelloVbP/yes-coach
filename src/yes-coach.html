@@ -502,8 +502,6 @@ html.big-text .more-list .p-caret { grid-area: 1 / 3; justify-self: end; }
 .icon:hover { border-color: var(--line); }
 .icon:disabled { color: var(--line); cursor: default; border-color: transparent; }
 .icon.boxed { border-color: var(--ctl); }
-.icon.danger { color: var(--warn); }
-.icon.armed { border-color: var(--warn); color: var(--warn); font-size: var(--t2); }
 .notebox { display: flex; flex-direction: column; gap: 0.25rem; }
 .nt-text { font: inherit; font-size: var(--t3); width: 100%; resize: vertical; color: var(--ink); background: var(--faint); border: 0; border-bottom: 2px solid var(--ctl); border-radius: 0; padding: 0.625rem 0.75rem; min-height: 6.5rem; max-height: 50vh; line-height: 1.45; }
 .nt-text:focus { outline: none; border-bottom-color: var(--ink); box-shadow: 0 1px 0 var(--ink); }
@@ -583,9 +581,6 @@ html.big-text .more-list .p-caret { grid-area: 1 / 3; justify-self: end; }
 .prow .p-ch-per { display: block; font-size: var(--t1); font-weight: 500; opacity: 0.8; }
 .p-best { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0; }
 .p-more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--ink-soft); font-weight: 600; }
-.ptabs { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 0.625rem; }
-.ptabs .tab { font-size: 1.5rem; flex: none; min-height: 48px; }
-@media (max-width: 439px) { .ptabs { gap: 0 0.5rem; } .ptabs .tab { font-size: 1.3rem; } }
 /* the numbers for the period, each with an orange rule like the dividers above */
 .p-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem 1rem; margin: 0; }
 @media (max-width: 30rem) { .p-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -612,7 +607,6 @@ html.big-text .more-list .p-caret { grid-area: 1 / 3; justify-self: end; }
 .p-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
 @media (min-width: 64rem) { .p-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; } }
 .p-col { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
-.card { display: flex; flex-direction: column; gap: 0.375rem; min-width: 0; }
 .plist { display: flex; flex-direction: column; }
 .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0.125rem 0.75rem; align-items: center; width: 100%; min-height: 56px; padding: 0.5rem 0.25rem; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; color: var(--ink); cursor: pointer; }
 .prow:hover { background: var(--faint); }
@@ -634,8 +628,6 @@ html.big-text .more-list .p-caret { grid-area: 1 / 3; justify-self: end; }
 .prow .p-ch:empty { background: none; }
 @media (max-width: 379px) { .prow .p-spark { display: none; } }
 .p-detail { padding: 0.75rem 0 1.25rem; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 0.375rem; }
-.metric { display: flex; gap: 1rem; }
-.metric .tab { font-size: var(--t2); }
 .chart { position: relative; min-height: 14rem; margin-top: 0.25rem; }
 .chart svg { display: block; overflow: visible; }
 .chart text { fill: var(--ink-soft); font-size: var(--t1); font-family: var(--f-body); font-weight: 500; }
@@ -723,10 +715,6 @@ td.nowrap { white-space: nowrap; }
 .wk-sheet .note { margin: 0; }
 .wk-sheet label.wk-mv { display: flex; flex-direction: column; gap: 0.125rem; font-size: var(--t2); font-weight: 600; color: var(--ink-soft); }
 .wk-sheet label.wk-mv select { font: inherit; font-weight: 600; color: var(--ink); background: transparent; border: 0; border-bottom: 2px solid var(--ctl); min-height: 44px; }
-.pill { font-family: var(--f-head); min-height: 40px; font-size: var(--t2); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 0 0.75rem; transform: skewX(-14deg); border: 2px solid var(--ctl); background: var(--paper); color: var(--ink); cursor: pointer; }
-.pill > span { display: inline-block; transform: skewX(14deg); }
-.pill.done { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-.pill.warn { border-color: var(--warn); box-shadow: 0 0 0 2px var(--warn); }
 .wk-warns { display: flex; flex-direction: column; gap: 0.375rem; }
 .wk-warn { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; color: var(--ink-soft); }
 .wk-warns .wk-warn .icon { flex: none; color: inherit; margin-top: -0.25rem; }
@@ -780,9 +768,6 @@ body.typing .restbar { display: none; }
 @media (max-width: 63.99rem) { html.kb .mainnav, html.kb .restbar, html.kb .focusbar { display: none !important; } }
 
 /* drag and drop in the week view */
-.pill.drag { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
-.pill.dragging { opacity: 0.3; }
-.pill.ghost { position: fixed; z-index: 50; pointer-events: none; margin: 0; box-shadow: 0 8px 20px rgba(38, 53, 143, 0.35); cursor: grabbing; }
 .wk-act { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.25rem 0.75rem 0.75rem 0.5rem; }
 .wk-act .skew { flex: 1 1 7rem; min-height: 44px; font-size: var(--t2); white-space: nowrap; }
 .wk-act .confirm { flex: 1 1 100%; }
@@ -811,13 +796,10 @@ body.typing .restbar { display: none; }
 .swaprow[data-k] .day-wd { color: var(--g); }
 .today[data-k] { border-left-color: var(--g); }
 .today[data-k] .t-head { color: var(--g); }
-.pill[data-k] { border-color: var(--g); }
-.pill.done[data-k] { background: var(--g); border-color: var(--g); color: var(--on-g); }
 .ex[data-g] { border-left: 4px solid var(--g); padding-left: 12px; }
 .chip.grp { border-color: var(--g); }
 #sbar[data-k] .sb-line i { background: var(--g); }
 .prow[data-g] { border-left: 4px solid var(--g); padding-left: 10px; }
-.ptabs .tab[data-g][aria-selected="true"] { border-bottom-color: var(--g); }
 .p-ch.up { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
 .p-ch.down { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
 .p-ch.flat { color: var(--flat); background: color-mix(in srgb, var(--flat) 14%, transparent); }
@@ -844,7 +826,6 @@ body.typing .restbar { display: none; }
 .wz-implink { margin-top: 0.5rem; text-align: left; }
 .fd-askcal { border: 2px solid var(--line); border-radius: 12px; padding: 0.75rem 1rem; margin-block: 0.75rem; }
 .fd-askcal .note { margin: 0.25rem 0 0.5rem; }
-.wz-top p { flex: 1; }
 .wz-skip { flex: none; margin-top: -0.6rem; }
 .wz-q { display: flex; flex-direction: column; gap: 0.25rem; }
 .wz-q .sm-days { padding-inline: 0.375rem; }
@@ -1088,7 +1069,6 @@ a.skew { text-decoration: none; }
   .hm-end .hm-ctas { justify-content: center; }
 }
 .news { padding-block: 1.25rem 3rem; display: flex; flex-direction: column; gap: 0.75rem; }
-.news .textbtn { align-self: flex-start; }
 .hm-users { margin: 0; align-self: center; font-family: var(--f-head); font-size: var(--t3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.375rem 1rem; background: var(--faint); border-left: 4px solid var(--pop); }
 .lang-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.5rem; }
 .lang-opt { display: flex; align-items: center; gap: 0.625rem; min-height: 48px; padding: 0 0.875rem; font: inherit; font-size: var(--t3); font-weight: 700; color: var(--ink); background: var(--paper); border: 2px solid var(--ctl); border-radius: 0; cursor: pointer; text-align: left; }
@@ -1096,7 +1076,6 @@ a.skew { text-decoration: none; }
 .lang-opt .flag { flex: none; }
 .lang-name { flex: 1; }
 .lang-opt[aria-checked="true"]::after { content: "✓"; font-family: var(--f-head); color: var(--pop); }
-.hm-lang { display: flex; flex-direction: column; gap: 0.5rem; }
 .hm-side { gap: 0.75rem; }
 .hm-p { font-size: var(--t3); font-weight: 500; line-height: 1.5; max-width: 40rem; }
 .hm-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
@@ -1265,7 +1244,6 @@ body.fin-open { overflow: hidden; }
 .xl-search { font: inherit; font-size: var(--t3); font-weight: 600; color: var(--ink); background: transparent; border: 0; border-bottom: 2px solid var(--ctl); border-radius: 0; min-height: 48px; padding: 0.25rem 0; width: 100%; -webkit-appearance: none; appearance: none; }
 .xl-search:focus { outline: none; border-bottom-color: var(--ink); box-shadow: 0 1px 0 var(--ink); }
 .xl-search::placeholder { color: var(--ink-soft); opacity: 1; }
-.xl-tabs .tab { font-size: 1.125rem; min-height: 44px; }
 .xl-tools { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.75rem 1rem; }
 .xl-sort { display: flex; flex-direction: column; gap: 0.125rem; min-width: 12rem; }
 .xl-sort select { font: inherit; font-weight: 600; color: var(--ink); border: 0; border-bottom: 2px solid var(--ctl); min-height: 40px; }
@@ -1298,9 +1276,6 @@ body.fin-open { overflow: hidden; }
 .fd-day h2 { font-size: var(--t3); min-width: 12rem; text-align: center; }
 .fd-day .icon[disabled] { opacity: 0.3; cursor: default; }
 .fd-meter { display: flex; flex-direction: column; gap: 0.875rem; }
-.fd-kcal { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
-.fd-kcal b { font-family: var(--f-head); font-size: var(--t5); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-.fd-kcal span { font-weight: 600; color: var(--ink-soft); }
 .fd-bar { height: 12px; background: var(--faint); border: 1px solid var(--line); position: relative; overflow: hidden; }
 .fd-bar i { position: absolute; inset: 0 auto 0 0; background: var(--ink); transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .fd-bar.over i { background: var(--pop); }
@@ -1362,7 +1337,6 @@ body.fin-open { overflow: hidden; }
 .fd-rough .lab { width: 100%; }
 .fd-quick { display: flex; flex-direction: column; gap: 0.5rem; margin-block: 0.75rem; }
 .fd-quick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
-.fd-quick .note { margin: 0; }
 .fd-partial { margin: 0.5rem 0 0; color: var(--ink-soft); font-weight: 600; }
 .fd-quickrow { background: var(--faint); padding-inline: 0.625rem; }
 .fd-quickrow .icon { grid-row: 1; grid-column: 3; }
@@ -1457,7 +1431,7 @@ body.fin-open { overflow: hidden; }
 /* every button, pressed: darker at once, and the skewed and icon ones shrink a little. The class comes from the script below and stays a
    moment after the finger leaves, so even a quick tap is seen (:active alone can be too short on a phone). */
 button.is-pressed, summary.is-pressed, [role="button"].is-pressed, label.skew.is-pressed { filter: brightness(0.86); transition-duration: 0s; }
-.skew.is-pressed, .pk-go.is-pressed, .pk-chip.is-pressed, .pill.is-pressed { transform: skewX(-14deg) scale(0.94); }
+.skew.is-pressed, .pk-go.is-pressed, .pk-chip.is-pressed { transform: skewX(-14deg) scale(0.94); }
 .icon.is-pressed, .arrow.is-pressed, .sb-more.is-pressed, .sb-back.is-pressed, .mark-btn.is-pressed { transform: scale(0.88); }
 .textbtn.is-pressed, .link.is-pressed { filter: none; opacity: 0.5; }
 /* the main (orange) buttons and a ticked set stand on a hard shadow, slanted with them; pressed, the button slides into it */
@@ -1474,9 +1448,8 @@ html[data-theme="dark"] { --sh: #05070f; }
 @keyframes press-ripple { 0% { transform: scale(0.3); opacity: 0.28; } 100% { transform: scale(1.5); opacity: 0; } }
 /* the skewed buttons (Add exercise, + Set, Next exercise, Finish, Add in the picker, chips, pills): a tint over any colour and a small
    press, at once on touch, fading back slowly like the rest. Without motion the tint stays and the press goes (below). */
-.skew, .pk-go, .pk-chip, .pill { transition: box-shadow 0.3s ease-out, filter 0.25s ease-out, transform 0.18s cubic-bezier(0.3, 1.7, 0.5, 1), background-color 0.15s, border-color 0.15s, color 0.15s; }
-.skew:not([disabled]):active, .pk-go:active, .pk-chip:active, .pill:active { box-shadow: inset 0 0 0 100vmax var(--press); transform: skewX(-14deg) scale(0.95); transition-duration: 0s; }
-.pill.warn:active { box-shadow: inset 0 0 0 100vmax var(--press), 0 0 0 2px var(--warn); }
+.skew, .pk-go, .pk-chip { transition: box-shadow 0.3s ease-out, filter 0.25s ease-out, transform 0.18s cubic-bezier(0.3, 1.7, 0.5, 1), background-color 0.15s, border-color 0.15s, color 0.15s; }
+.skew:not([disabled]):active, .pk-go:active, .pk-chip:active { box-shadow: inset 0 0 0 100vmax var(--press); transform: skewX(-14deg) scale(0.95); transition-duration: 0s; }
 /* ---- feedback on every control. Press: shows at once, fades out slowly, so even a quick tap is seen. Hover: mouse only. ---- */
 :root { --press: color-mix(in srgb, var(--ink) 16%, transparent); --hover: color-mix(in srgb, var(--ink) 8%, transparent); }
 .set-tog, summary, .prow, .xl-row, .seg-b, .fd-hit, .pw-tap, .swaprow, .kmenu button, .sb-menu button, .mark-btn, .sb-more, .arrow, select { transition: background-color 0.3s ease-out, border-color 0.15s, color 0.15s, transform 0.18s cubic-bezier(0.3, 1.7, 0.5, 1); }
@@ -1490,7 +1463,7 @@ html[data-theme="dark"] { --sh: #05070f; }
 @media (hover: hover) and (pointer: fine) {
   .skew:not([disabled]):hover { border-color: var(--ink); }
   .skew:not([disabled]):not(.pop):hover { background-color: var(--faint); }
-  .pill:hover, .pk-chip:hover { border-color: var(--ink); }
+  .pk-chip:hover { border-color: var(--ink); }
   .pk-chip:not([aria-pressed="true"]):not([aria-checked="true"]):hover { background-color: var(--faint); }
   .tab:not([aria-selected="true"]):not([aria-current="page"]):not([aria-pressed="true"]):not([aria-checked="true"]):hover { color: var(--ink); border-bottom-color: var(--ctl); }
   .set-tog:hover, summary:hover, .mark-btn:hover, .sb-more:hover, .sb-back:hover, .nav-back:hover, .more-list .more-row:hover { background-color: var(--hover); }
@@ -1499,7 +1472,7 @@ html[data-theme="dark"] { --sh: #05070f; }
   select:hover { border-bottom-color: var(--ink); cursor: pointer; }
   .day-go:hover { stroke: var(--ink); stroke-opacity: 1; stroke-width: 2px; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } .skew:not([disabled]):active, .pk-go:active, .pk-chip:active, .pill:active, .skew.is-pressed, .pk-go.is-pressed, .pk-chip.is-pressed, .pill.is-pressed { transform: skewX(-14deg); } .icon.is-pressed, .arrow.is-pressed, .sb-more.is-pressed, .sb-back.is-pressed, .mark-btn.is-pressed { transform: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } .skew:not([disabled]):active, .pk-go:active, .pk-chip:active, .skew.is-pressed, .pk-go.is-pressed, .pk-chip.is-pressed { transform: skewX(-14deg); } .icon.is-pressed, .arrow.is-pressed, .sb-more.is-pressed, .sb-back.is-pressed, .mark-btn.is-pressed { transform: none; } }
 /* a phone on its side: the exercise row scrolls away with the page and the two bottom bars get slimmer, so more than one set row stays in view */
 @media (orientation: landscape) and (max-height: 480px) and (max-width: 63.99rem) {
   :root { --rest-h: 48px; }
@@ -4065,7 +4038,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     paintAiPicker(pick);
     const kids = [h('p', 'lab', 'Your AI app'), pick];
     if (CONN.apps.length) {
-      kids.push(h('p', '', 'Connected: ' + CONN.apps.map((g) => (g.client && g.client.name) || 'An app').join(', ') + '. ' + aiSay('Your Claude can read your log and change your plan. Disconnect any time in Settings.')));
+      kids.push(h('p', '', 'Connected: ' + CONN.apps.map((g) => (g.client && g.client.name) || 'An app').join(', ') + '. ' + aiSay('Your Claude can read your log and change your plan. Disconnect any time ' + (M2 ? 'under More.' : 'in Settings.'))));
       kids.push(row, open);
     } else if (!aiChosen()) {
       kids.push(h('p', '', 'Choose the AI you use. Its connector page opens and the address is copied.'), steps);
@@ -4154,6 +4127,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     (replyLine() + ' Keep it short.').trim(),
   ].join('\n');
   // "Send to Claude" for a finished day, from the Today card or the day in the week: it stays there after the question was dismissed
+  const putBeside = (host, el) => host.insertBefore(el, L2 ? host.querySelector('#btn-delete-day, .wk-del') : null); // Delete stays the last one
   const besideCls = (host) => (L2 && host.querySelector('.skew:not(.small)') ? 'skew' : 'skew small'); // as big as the buttons it is put beside
   const claudeDayButton = (day, id, cls) => {
     const b = btn(cls, aiSay('Send to Claude'));
@@ -4162,7 +4136,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return b;
   };
   const addClaudeButton = (host, day, id, hostOk) => {
-    const add = () => { if (!CONN.apps.length || !hostOk() || host.querySelector('.cl-day')) return; const b = claudeDayButton(day, id, besideCls(host)); b.classList.add('cl-day'); const at = host.querySelector('#btn-look'); if (at) at.after(b); else host.append(b); };
+    const add = () => { if (!CONN.apps.length || !hostOk() || host.querySelector('.cl-day')) return; const b = claudeDayButton(day, id, besideCls(host)); b.classList.add('cl-day'); const at = host.querySelector('#btn-look'); if (at) at.after(b); else putBeside(host, b); };
     add();
     connInfo().then(add).catch(() => {});
   };
@@ -8018,7 +7992,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
             await onPick(r);
             setOpen(addBtn, pk, false);
             // the next time it opens, the search starts empty again
-            search.value = ''; sel = startSel; chipBtns.forEach((x) => x.setAttribute('aria-pressed', String(x.textContent === sel))); apply();
+            search.value = ''; sel = startSel; apply();
           } catch (e) {
             console.error(e);
             go.firstChild.textContent = 'Not added, try again';
@@ -8033,10 +8007,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     list.append(empty);
     const apply = () => {
       const terms = foldQ(search.value).split(/\s+/).filter(Boolean);
+      const has = (it) => terms.every((t) => it.hay.indexOf(t) >= 0);
+      // what you type is looked for in every body part when the chosen one does not have it
+      const at = terms.length && sel !== 'All' && !items.some((it) => it.g === sel && has(it)) ? 'All' : sel;
+      press(at);
       const per = {};
       let n = 0;
       items.forEach((it) => {
-        const ok = (sel === 'All' || it.g === sel) && terms.every((t) => it.hay.indexOf(t) >= 0);
+        const ok = (at === 'All' || it.g === at) && has(it);
         it.el.hidden = !ok;
         if (ok) { per[it.g] = (per[it.g] || 0) + 1; n += 1; it.el.classList.toggle('alt', per[it.g] % 2 === 0); }
       });
@@ -8045,11 +8023,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     };
     const chipBtns = ['All'].concat(groups).map((g) => {
       const b = btn('pk-chip', g);
-      b.setAttribute('aria-pressed', String(g === sel));
-      b.addEventListener('click', () => { sel = g; chipBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); apply(); });
+      b.dataset.pt = g;
+      b.addEventListener('click', () => { sel = g; apply(); });
       chips.append(b);
       return b;
     });
+    const press = (g) => chipBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pt === g)));
     search.addEventListener('input', apply);
     pk.append(...(onPick && onPick.heading ? [h('p', 'pk-heading', onPick.heading)] : []), top, chips, ...(shoulderNote() ? [h('p', 'note', 'Shoulder flags are general guidance, not a diagnosis.')] : []), list);
     apply();
@@ -9498,10 +9477,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const filterXl = () => {
     const terms = foldQ($('#xl-search').value).split(/\s+/).filter(Boolean);
-    if (L2 && terms.length && XL.tab === 'For you') { XL.tab = 'All'; paintXlTabs(); }
+    const has = (it) => terms.every((t) => it.hay.includes(t));
+    // what you type is looked for in every body part when the chosen one does not have it (For you is no body part at all)
+    if (terms.length && XL.tab !== 'All' && !xlItems.some((it) => it.r.tab === XL.tab && has(it))) { XL.tab = 'All'; paintXlTabs(); }
     let n = 0;
     xlItems.forEach((it) => {
-      const ok = (XL.tab === 'All' || it.r.tab === XL.tab) && terms.every((t) => it.hay.includes(t));
+      const ok = (XL.tab === 'All' || it.r.tab === XL.tab) && has(it);
       it.ok = ok;
       if (ok) n += 1;
       const shown = ok && n <= XL.limit; // the first page of matches; the rest comes with Show more
@@ -9561,7 +9542,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     $('#xl-new').classList.remove('small');
     $('#xl-new span').textContent = 'Add your own';
   }
-  $('#xl-search').addEventListener('input', () => { XL.limit = XL_PAGE; if (L2 && XL.tab === 'For you') { XL.tab = 'All'; paintXlTabs(); } filterXl(); });
+  $('#xl-search').addEventListener('input', () => { XL.limit = XL_PAGE; filterXl(); });
   $('#xl-sort').addEventListener('change', () => { XL.sort = $('#xl-sort').value; XL.sig = ''; XL.limit = XL_PAGE; renderExercises(); });
   // your own exercise
   $('#xl-f-group').append(new Option('Choose a body part', ''));
@@ -9647,7 +9628,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     lose: 'Your goal is to lose weight, so this is about 15% under what you burn. Extra protein helps you keep muscle.',
     muscle: 'Your goal is to gain muscle, so this is a little over what you burn, with plenty of protein.',
     both: 'Your goal is to lose fat and gain muscle, so this is a little under what you burn, with extra protein.',
-    '': 'No goal picked, so this is about what you burn. Pick one in Settings, About you.',
+    '': 'No goal picked, so this is about what you burn. Pick one under About you.',
   };
   const paintSuggestion = () => {
     const sg = suggestIntake();
@@ -9665,7 +9646,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         go.type = 'button';
         go.addEventListener('click', () => openSettingFor($('#me-fields'), 'start'));
         const para = h('p', '', prominent ? 'Want a suggested daily target? ' : '');
-        para.append(go, ' in Settings to get a suggested target.');
+        para.append(go, ' to get a suggested target.');
         box.append(para);
         return;
       }
@@ -9689,7 +9670,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         'It is an estimate. Try it for two or three weeks, then move it up or down by about 150 kcal.',
         'It never suggests eating less than your body uses at rest.',
       ] : [
-        'About ' + num(Math.round((sg.protein / Number(profile().weight_kg)) * 10) / 10) + ' g of protein per kg of body weight a day' + ({ lose: ': higher while losing weight, to keep your muscle.', muscle: ': enough to build muscle.', both: ': extra, so muscle can grow while you lose fat.' }[sg.goal] || '. Pick a goal in Settings, About you, to tailor it.'),
+        'About ' + num(Math.round((sg.protein / Number(profile().weight_kg)) * 10) / 10) + ' g of protein per kg of body weight a day' + ({ lose: ': higher while losing weight, to keep your muscle.', muscle: ': enough to build muscle.', both: ': extra, so muscle can grow while you lose fat.' }[sg.goal] || '. Pick a goal under About you to tailor it.'),
         'Spreading it over your meals works best. Carbs and fat have no target.',
       ]).filter(Boolean).forEach((t) => ul.append(h('li', '', t)));
       how.append(ul);
@@ -12355,7 +12336,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     try {
       await readRows();
       // a file that cannot be read here (a file from another app on the web needs an AI) is not silently dropped
-      if (W.imp && W.file && !W.rows && W.src !== 'none' && W.src !== 'backup') { wizStep('error', 'This file needs an AI to read it. Build a plan with your AI, or copy and paste from Settings.'); return; }
+      if (W.imp && W.file && !W.rows && W.src !== 'none' && W.src !== 'backup') { wizStep('error', NEEDS_AI); return; }
       if (W.rows && W.imp) {
         const ds = [...new Set(W.rows.map((r) => r.date))].sort();
         const last = ds[ds.length - 1];
@@ -12378,7 +12359,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     W.failed = null;
     try {
       await readRows();
-      if (!W.rows) { wizStep('error', 'This file needs an AI to read it. Build a plan with your AI, or copy and paste from Settings.'); return; }
+      if (!W.rows) { wizStep('error', NEEDS_AI); return; }
       wizStep('saving', 'Saving your history…');
       const exIds = await resolveHistory(W.rows, {});
       W.saved = W.saved || [];
@@ -12437,9 +12418,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       wizStep('error', 'Saving stopped part way (' + ((e && (e.message || e.code)) || 'unknown error') + '). Check your connection and press Try again. Nothing is saved twice.');
     }
   };
+  const NOT_BACKUP = 'That file is not a Yes Coach! backup. Use the file from Full backup.';
+  const NEEDS_AI = 'This file needs an AI to read it. Build a plan with your AI, or copy and paste ' + (M2 ? 'under More, Import.' : 'from Settings.');
   const restoreFromWizard = async () => {
     const bk = readBackup(W.file.text);
-    if (!bk) { wizStep('error', 'That file is not a Yes Coach backup. Use the .json file from Settings, Full backup.'); return; }
+    if (!bk) { wizStep('error', NOT_BACKUP); return; }
     wizStep('saving', 'Restoring your data…');
     try {
       const plan = planRestore(bk);
@@ -15903,7 +15886,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       description: lines.join('\n') + (doc.note ? '\n\n' + String(doc.note).slice(0, 500) : '') + '\n\nLogged with Yes Coach!',
     };
   };
-  const stravaFail = (reason) => showToast(reason === 'reconnect' ? 'Strava needs to be connected again. Settings, Strava.' : reason === 'busy' ? 'Strava is busy. Try again in a few minutes.' : 'Could not post to Strava. Try again.', null);
+  const stravaFail = (reason) => showToast(reason === 'reconnect' ? 'Strava needs to be connected again. ' + (M2 ? 'More, Connected apps.' : 'Settings, Strava.') : reason === 'busy' ? 'Strava is busy. Try again in a few minutes.' : 'Could not post to Strava. Try again.', null);
   const stravaPosts = {}; // the workouts that are on their way to Strava: a second tap waits for the first post instead of sending another
   const postToStrava = (sid) => stravaPosts[sid] || (stravaPosts[sid] = sendToStrava(sid).finally(() => { delete stravaPosts[sid]; }));
   const sendToStrava = async (sid) => {
@@ -15930,12 +15913,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (have && have.id) {
         const a = h('a', 'link st-day', 'On Strava');
         a.href = 'https://www.strava.com/activities/' + have.id; a.target = '_blank'; a.rel = 'noopener noreferrer';
-        host.append(a);
+        putBeside(host, a);
       } else if (window.YC_STRAVA.cached() && stravaPayload(sid)) {
         const b = btn(besideCls(host) + ' st-day', 'Post to Strava');
         const post = async () => { b.disabled = true; const ok = await postToStrava(sid).catch(() => false); if (ok) { b.remove(); add(); } else b.disabled = false; };
         b.addEventListener('click', post);
-        host.append(b);
+        putBeside(host, b);
         if (stravaPosts[sid]) post(); // it is being posted by itself after Finish
       }
     };
@@ -16188,7 +16171,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const rd = new FileReader();
     rd.onload = () => {
       const bk = readBackup(String(rd.result));
-      if (!bk) { paintRestore('That file is not a Yes Coach! backup. Use the file from Full backup.', null); return; }
+      if (!bk) { paintRestore(NOT_BACKUP, null); return; }
       if (!S.rootRef) { paintRestore('Your data is not connected. Nothing can be restored.', null); return; }
       restorePlan = planRestore(bk);
       paintRestore('Backup from ' + (bk.exported_at ? bk.exported_at.slice(0, 10) : 'an unknown date') + '.', restorePlan);

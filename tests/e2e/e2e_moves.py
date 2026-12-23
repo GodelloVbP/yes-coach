@@ -1,0 +1,96 @@
+"""Things you move by hand: a workout dragged to another day with the mouse or a held finger, an exercise dragged to another place, an exercise replaced
+in the plan (the target goes when the muscle changes, with Undo), the weight step, and a workout opened on another date."""
+from harness import *
+
+MON = '2026-11-02T10:00:00'
+SCHED = {'enabled': True, 'mode': 'fixed', 'days': ['Mon', 'Wed', 'Fri'], 'week': {'Mon': 'push', 'Wed': 'pull', 'Fri': 'legs'}}
+
+def account():
+    be = Backend(); seed_root(be, profile={'experience': 'some', 'session_length': 'medium', 'days_per_week': 3, 'where': 'gym'}, schedule=SCHED)
+    seed_exercise(be, 'bench', 'Bench press'); seed_exercise(be, 'row', 'Barbell row', 'Back'); seed_exercise(be, 'dips', 'Dips', unit='bw')
+    seed_template(be, 'push', 'Push day', [item('bench', 1, 3, target='60'), item('dips', 2, 3, '10'), item('row', 3, 2)], order=1)
+    seed_template(be, 'pull', 'Pull day', [item('row', 1, 3)], order=2, kind='Pull', focus='Back'); seed_template(be, 'legs', 'Leg day', [item('bench', 1, 3)], order=3, kind='Legs', focus='Legs')
+    return be
+
+def mid(page, loc):
+    b = loc.bounding_box(); return b['x'] + b['width'] / 2, b['y'] + b['height'] / 2
+def drag(page, a, b, drop=True):
+    page.mouse.move(*a); page.mouse.down(); page.mouse.move(a[0] + 4, a[1] + 9)
+    for k in (1, 2, 3, 4): page.mouse.move(a[0] + (b[0] - a[0]) * k / 4, a[1] + (b[1] - a[1]) * k / 4)
+    if drop: page.mouse.up()
+def finger(page, kind, at, sel=None):
+    """A touch, sent to what is under it: Playwright's own mouse is not a finger."""
+    page.evaluate("([k, x, y]) => document.elementFromPoint(x, y).dispatchEvent(new PointerEvent(k, { pointerId: 7, pointerType: 'touch', clientX: x, clientY: y, button: 0, bubbles: true, cancelable: true }))", [kind, at[0], at[1]])
+def order(be): return [i['ex'] for i in doc(be, 'yc/templates/push')['items']]
+
+if __name__ == '__main__':
+  with browse() as pw:
+    be = account()
+    def week(page):
+        panel = lambda: [x.split('\n')[0] for x in page.locator('#wk-sheet:visible, dialog[open]').all_inner_texts()]  # the old look always shows one day: today
+        on_week(page); was = week_names(page); before = panel()
+        check('the week is as planned', was['2026-11-04'] == 'Pull day' and was['2026-11-05'] == '', was)
+        row = lambda d: mid(page, page.locator('#wk-rows .wk-day[data-date="%s"]' % d))
+        drag(page, row('2026-11-04'), row('2026-11-05'), drop=False)
+        check('while you drag, a copy follows and the day under it is marked', page.locator('.ghost').count() == 1 and page.locator('.wk-day.over').get_attribute('data-date') == '2026-11-05')
+        page.mouse.up()
+        check('let go: the workout is on that day', until(lambda: (week_names(page)['2026-11-04'], week_names(page)['2026-11-05']) == ('', 'Pull day')), week_names(page))
+        check('nothing is left hanging', page.locator('.ghost, .dragging, .over').count() == 0)
+        check('it did not open the day as a tap would', panel() == before, panel())
+        saved = until(lambda: any('2026-11-05' in (v or '') for v in (doc(be, 'yc/weeks/2026-11-02') or {'moves': {}})['moves'].values()))
+        check('and it is saved', saved, doc(be, 'yc/weeks/2026-11-02'))
+        if LOOK2:
+            page.click('#toast-undo'); check('Undo puts it back', until(lambda: week_names(page) == was), week_names(page))
+            # a finger: moving at once scrolls the page; holding first picks the workout up
+            a, b = row('2026-11-04'), row('2026-11-05')
+            finger(page, 'pointerdown', a); finger(page, 'pointermove', (a[0], a[1] + 30)); finger(page, 'pointerup', b); page.wait_for_timeout(200)
+            check('a quick swipe moves nothing', week_names(page) == was, week_names(page))
+            finger(page, 'pointerdown', a); page.wait_for_timeout(450)
+            check('held: the workout is picked up', page.locator('.wk-blk.held').count() == 1)
+            finger(page, 'pointermove', (a[0], a[1] + 12)); finger(page, 'pointermove', b); finger(page, 'pointerup', b)
+            check('and goes along to the other day', until(lambda: week_names(page)['2026-11-05'] == 'Pull day' and page.locator('.ghost, .held').count() == 0), week_names(page))
+            page.click('#toast-undo'); until(lambda: week_names(page) == was)
+            finger(page, 'pointerdown', a); page.wait_for_timeout(450); finger(page, 'pointermove', b); finger(page, 'pointercancel', b); page.wait_for_timeout(200)
+            check('a call that comes in between moves nothing', week_names(page) == was and page.locator('.ghost, .dragging').count() == 0, week_names(page))
+    session_ok(pw, be, week, 'the week', width=390, clock=MON)
+
+    be = account()
+    def day(page):
+        plan_workout(page, 'Push day'); page.wait_for_selector('.pw-tap')
+        h = lambda i: mid(page, page.locator('.pw-item [title="Drag to reorder"]').nth(i))
+        a, b = h(0), h(2); drag(page, a, (b[0], b[1] + 25))
+        check('an exercise dragged down is last', until(lambda: order(be) == ['dips', 'row', 'bench']), order(be))
+        check('and the page shows it', 'Bench press' in page.locator('.pw-tap').nth(2).inner_text(), page.locator('.pw-tap').all_inner_texts())
+        # replace the bench press by an exercise for another muscle: 60 kg says nothing about that one
+        page.locator('.pw-tap').nth(2).click(); page.click('.pw-det button:has-text("Replace")'); page.wait_for_selector('.pk-search')
+        page.fill('.pw-det .pk-search', 'bench')
+        on = lambda: page.locator('.pw-det .pk-chip[aria-pressed="true"]').text_content().strip()
+        check('it looks in the same muscle first', on() == 'Chest' and page.locator('.pw-det .pk-item:visible').count() > 0, on())
+        page.fill('.pw-det .pk-search', 'barbell curl'); check('and in the others when it is not there', on() == 'All' and page.locator('.pw-det .pk-item:visible').count() > 0, on())
+        page.locator('.pw-det .pk-item:visible').first.locator('.pk-go').click()
+        now_ = lambda: doc(be, 'yc/templates/push')['items'][2]
+        check('replaced: the new exercise, without the old target', until(lambda: now_()['ex'] != 'bench' and not now_().get('target')), now_())
+        check('it says so', 'Target cleared for' in page.inner_text('#toast-text'), page.inner_text('#toast-text'))
+        check('the sets and reps stay', now_()['sets'] == 3 and now_()['reps'] == '8', now_())
+        page.click('#toast-undo'); check('Undo: the bench press with its target', until(lambda: now_()['ex'] == 'bench' and now_().get('target') == '60'), now_())
+        # the weight step, under More options
+        if page.locator('[id^=ed-inc-]:visible').count() == 0:
+            if page.locator('.pw-det:visible').count() == 0: page.locator('.pw-tap').nth(2).click()
+            page.locator('.pw-det summary, .pw-det button:has-text("More")').first.click()
+        page.fill('#ed-inc-2', '1.25'); page.press('#ed-inc-2', 'Tab')
+        check('the weight step is saved with the exercise', until(lambda: doc(be, 'yc/exercises/bench').get('inc') == 1.25), doc(be, 'yc/exercises/bench'))
+    session_ok(pw, be, day, 'the workout', width=390, clock=MON)
+
+    be = account()
+    def date(page):
+        start_workout(page); tick(page, 'bench_1'); until(lambda: stored_set(be, 'bench_1', '2026-11-02'))
+        page.click('#sb-more'); page.click('#m-date')
+        check('it says that what is ticked stays on today', 'The 1 set ticked here stay on today' in page.inner_text('#sb-date-note') or 'stays on today' in page.inner_text('#sb-date-note'), page.inner_text('#sb-date-note'))
+        page.fill('#sess-date', '2026-11-09'); page.click('#sb-date-go')
+        check('a day that is still to come does not open', page.is_visible('#sb-datebox'))
+        page.fill('#sess-date', '2026-10-30'); page.click('#sb-date-go')
+        check('the other date is open', until(lambda: page.is_hidden('#sb-datebox') and '30' in page.inner_text('#sb-date')), page.inner_text('#sb-date'))
+        tick(page, 'bench_1'); check('a set goes to that date', until(lambda: stored_set(be, 'bench_1', '2026-10-30')), docs_under(be, 'yc/sessions/'))
+        check('and today keeps its own', stored_set(be, 'bench_1', '2026-11-02') is not None and len(docs_under(be, 'yc/sessions/')) == 2)
+    session_ok(pw, be, date, 'another date', width=390, clock=MON)
+  done()

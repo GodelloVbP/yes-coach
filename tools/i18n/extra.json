@@ -4010,13 +4010,6 @@
   "fr": "Pas de fichier nécessaire. Remplis À propos de toi ci-dessus, puis copie le texte ci-dessous dans un chat avec une IA.",
   "it": "Nessun file necessario. Compila Su di te qui sopra, poi copia il testo qui sotto in una chat con un'AI."
  },
- "No goal picked, so this is about what you burn. Pick one in Settings, About you.": {
-  "nl": "Geen doel gekozen, dus dit is ongeveer wat je verbrandt. Kies er een in Instellingen, Over jou.",
-  "es": "No has elegido un objetivo, así que esto es más o menos lo que quemas. Elige uno en Ajustes, Sobre ti.",
-  "de": "Kein Ziel gewählt, daher entspricht das etwa dem, was du verbrauchst. Wähle eines unter Einstellungen, Über dich.",
-  "fr": "Pas d’objectif choisi, donc ceci porte sur ce que tu brûles. Choisis-en un dans Réglages, À propos de toi.",
-  "it": "Nessun obiettivo scelto, quindi è circa ciò che bruci. Sceglilo in Impostazioni, Su di te."
- },
  "No nutrient values for this period.": {
   "nl": "Geen voedingswaarden voor deze periode.",
   "es": "No hay valores nutricionales para este periodo.",
@@ -4877,13 +4870,6 @@
   "de": "und wenig tägliches Gehen (eine Schätzung: ergänze deines unter Über dich)",
   "fr": "et peu de marche au quotidien (une estimation : ajoute la tienne dans À propos de toi)",
   "it": "e poche camminate quotidiane (una stima: aggiungi la tua in Su di te)"
- },
- "in Settings to get a suggested target.": {
-  "nl": "in Instellingen om een voorgesteld doel te krijgen.",
-  "es": "en Ajustes para obtener un objetivo sugerido.",
-  "de": "in den Einstellungen, um ein vorgeschlagenes Ziel zu erhalten.",
-  "fr": "dans Réglages pour obtenir un objectif suggéré.",
-  "it": "in Impostazioni per ottenere un obiettivo suggerito."
  },
  "in existing days": {
   "nl": "in bestaande dagen",
@@ -15524,5 +15510,54 @@
   "de": "Arbeitssätze pro Woche",
   "fr": "Séries de travail par semaine",
   "it": "Serie di lavoro a settimana"
+ },
+ "No goal picked, so this is about what you burn. Pick one under About you.": {
+  "nl": "Geen doel gekozen, dus dit is ongeveer wat je verbrandt. Kies er een bij Over jou.",
+  "es": "No has elegido un objetivo, así que esto es más o menos lo que quemas. Elige uno en Sobre ti.",
+  "de": "Kein Ziel gewählt, daher entspricht das etwa dem, was du verbrauchst. Wähle eines unter Über dich.",
+  "fr": "Pas d’objectif choisi, donc ceci porte sur ce que tu brûles. Choisis-en un dans À propos de toi.",
+  "it": "Nessun obiettivo scelto, quindi è circa ciò che bruci. Sceglilo in Su di te."
+ },
+ "This file needs an AI to read it. Build a plan with your AI, or copy and paste under More, Import.": {
+  "nl": "Dit bestand heeft een AI nodig om het te lezen. Maak een plan met je AI, of kopieer en plak bij Meer, Importeren.",
+  "es": "Este archivo necesita una IA para leerlo. Crea un plan con tu IA o copia y pega en Más, Importar.",
+  "de": "Diese Datei braucht eine KI, um sie zu lesen. Erstelle einen Plan mit deiner KI oder nutze Kopieren und Einfügen unter Mehr, Importieren.",
+  "fr": "Ce fichier a besoin d’une IA pour être lu. Crée un programme avec ton IA, ou passe par le copier-coller dans Plus, Importer.",
+  "it": "Questo file ha bisogno di un’AI per essere letto. Crea un piano con la tua AI o copia e incolla in Altro, Importa."
+ },
+ "to get a suggested target.": {
+  "nl": "om een voorgesteld doel te krijgen.",
+  "es": "para obtener un objetivo sugerido.",
+  "de": ", um ein vorgeschlagenes Ziel zu erhalten.",
+  "fr": "pour obtenir un objectif suggéré.",
+  "it": "per ottenere un obiettivo suggerito."
+ },
+ "Strava needs to be connected again. More, Connected apps.": {
+  "nl": "Strava moet opnieuw gekoppeld worden. Meer, Gekoppelde apps.",
+  "es": "Hay que volver a conectar Strava. Más, Apps conectadas.",
+  "de": "Strava muss neu verbunden werden. Mehr, Verbundene Apps.",
+  "fr": "Strava doit être reconnecté. Plus, Applis connectées.",
+  "it": "Strava va ricollegato. Altro, App collegate."
+ },
+ "Connected: {0}. Your ChatGPT can read your log and change your plan. Disconnect any time under More.": {
+  "nl": "Gekoppeld: {0}. Je ChatGPT kan je logboek lezen en je plan aanpassen. Koppel altijd los bij Meer.",
+  "es": "Conectado: {0}. Tu ChatGPT puede leer tu registro y cambiar tu plan. Desconecta cuando quieras en Más.",
+  "de": "Verbunden: {0}. Dein ChatGPT kann deine Einträge lesen und deinen Plan ändern. Trenne die Verbindung jederzeit unter Mehr.",
+  "fr": "Connecté : {0}. Ton ChatGPT peut lire ton journal et modifier ton programme. Déconnecte-le quand tu veux dans Plus.",
+  "it": "Collegato: {0}. Il tuo ChatGPT può leggere il tuo registro e modificare il tuo piano. Scollega quando vuoi in Altro."
+ },
+ "Connected: {0}. Your Claude can read your log and change your plan. Disconnect any time under More.": {
+  "nl": "Gekoppeld: {0}. Je Claude kan je logboek lezen en je plan aanpassen. Koppel altijd los bij Meer.",
+  "es": "Conectado: {0}. Tu Claude puede leer tu registro y cambiar tu plan. Desconecta cuando quieras en Más.",
+  "de": "Verbunden: {0}. Dein Claude kann deine Einträge lesen und deinen Plan ändern. Trenne die Verbindung jederzeit unter Mehr.",
+  "fr": "Connecté : {0}. Ton Claude peut lire ton journal et modifier ton programme. Déconnecte-le quand tu veux dans Plus.",
+  "it": "Collegato: {0}. Il tuo Claude può leggere il tuo registro e modificare il tuo piano. Scollega quando vuoi in Altro."
+ },
+ "Pick a goal under About you to tailor it.": {
+  "nl": "Kies een doel bij Over jou, dan past het beter bij je.",
+  "es": "Elige un objetivo en Sobre ti para ajustarlo.",
+  "de": "Wähle unter Über dich ein Ziel, dann passt es besser zu dir.",
+  "fr": "Choisis un objectif dans À propos de toi pour l’adapter.",
+  "it": "Scegli un obiettivo in Su di te per adattarlo."
  }
 }

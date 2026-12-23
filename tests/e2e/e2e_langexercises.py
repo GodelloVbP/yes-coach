@@ -23,7 +23,7 @@ def open_settings(page):
 def back_in(page):
     # after a reload the harness' #home hash shows Home first (the new menus open the page you were on): step into the app again
     if OLD_MENUS:
-        page.wait_for_selector('#v-home, #v-train', state='visible')
+        page.wait_for_selector('#v-home:visible, #v-train:visible')
         if page.is_visible('#v-home'):
             try: page.click('#hm-train', timeout=4000)
             except Exception: pass
