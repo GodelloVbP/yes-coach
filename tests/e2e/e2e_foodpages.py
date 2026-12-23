@@ -76,6 +76,11 @@ with browse() as pw:
         check('a name you have is not overwritten', page.inner_text('#fd-meal-msg') == 'You already have a meal with this name.' and len(d()['items']) == 2)
         page.click('#nav-back'); row.click()
         check('a tap opens the meal', title(page) == 'egg sandwich' and page.locator('#fd-meal .fd-row').count() == 2)
+        page.click('#fd-meal-name'); page.keyboard.press('End')
+        for _ in range(len('Egg sandwich')): page.keyboard.press('Backspace')
+        page.keyboard.press('Tab'); page.wait_for_timeout(200)
+        check('an empty name is not taken: the old one stays', d()['name'] == 'Egg sandwich' and page.input_value('#fd-meal-name') == 'Egg sandwich', (d()['name'], page.input_value('#fd-meal-name')))
+        page.fill('#fd-meal-name', 'Egg sandwich two'); page.keyboard.press('Tab'); check('a new name is', until(lambda: d()['name'] == 'Egg sandwich two')); page.fill('#fd-meal-name', 'Egg sandwich'); page.keyboard.press('Tab'); until(lambda: d()['name'] == 'Egg sandwich')
         page.locator('#fd-meal .fd-amt').first.click(); page.fill('.fd-amt-in', '50'); page.keyboard.press('Enter')
         check('an amount can be changed, and is kept', until(lambda: d()['items'][0]['g'] == 50 and d()['items'][0]['p'] == at(EGG, 50)['p']), d()['items'][0])
         page.click('#fd-meal [aria-label="Remove %s"]' % BREAD); check('a food can be taken out', until(lambda: len(d()['items']) == 1) and page.locator('#fd-meal [aria-label^="Remove "]').count() == 0)
@@ -83,6 +88,17 @@ with browse() as pw:
         page.click('#fd-meal-log'); check('Add to today logs it as one line', until(lambda: 'Egg sandwich' in names(be)) and until(lambda: vis(page, '#fd-meter')), names(be))
     before = names(be)
     session_ok(pw, be, meal, 'a meal', width=390)
+
+    # ---- 200 saved meals is the most: what you just put together is not thrown away
+    full = Backend(); seed_root(full); seed_food(full, days_ago(1), {'a': dict(at(EGG, 100), at=2)})
+    for i in range(200): seed_doc(full, 'yc/meals/m%d' % i, {'name': 'Meal %d' % i, 'items': [at(EGG, 50)], 'kcal': 70, 'p': 6, 'c': 1, 'f': 5, 'n': 1, 'last': i})
+    def at_limit(page):
+        food_page(page, 'mine'); page.click('#fd-meal-new'); page.click('#fd-meal-add'); page.locator('.fo-add').first.click(); page.click('#nav-back')
+        page.fill('#fd-meal-name', 'One too many'); page.click('#fd-meal-save')
+        check('it says why it is not saved', until(lambda: 'You have 200 saved meals' in toast(page)), toast(page))
+        page.click('#fd-meal-add'); page.click('#nav-back')
+        check('and the new meal is still there', page.input_value('#fd-meal-name') == 'One too many' and page.locator('#fd-meal .fd-row').count() == 1)
+    session_ok(pw, full, at_limit, '200 meals', width=390)
 
     # ---- targets
     def targets(page):
@@ -93,6 +109,9 @@ with browse() as pw:
         n = lambda: root_data(be)['nutrition']
         check('saved, next to the ones you had', until(lambda: n().get('fat') == 70) and n() == {'kcal': 2000, 'protein': 100, 'carbs': 230, 'fat': 70}, n())
         page.click('#nav-back'); check('the day shows them', until(lambda: '/ 230 g' in page.inner_text('#fd-meter') and '/ 70 g' in page.inner_text('#fd-meter')), page.inner_text('#fd-meter'))
+        food_page(page, 'targets'); page.fill('#fd-t-p', '150'); page.click('#nav-back')
+        check('typed and gone back at once: saved all the same', until(lambda: n()['protein'] == 150) and until(lambda: page.locator('#fd-go-targets .gr-v').inner_text() == '150 g, 2,000 kcal'), n())
+        food_page(page, 'targets'); page.fill('#fd-t-p', '100'); page.click('#nav-back'); until(lambda: n()['protein'] == 100); page.wait_for_timeout(700)
         check('and so does the row', page.locator('#fd-go-targets .gr-v').inner_text() == '100 g, 2,000 kcal', page.locator('#fd-go-targets .gr-v').inner_text())
     session_ok(pw, be, targets, 'targets', width=390)
 

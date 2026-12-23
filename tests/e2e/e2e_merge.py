@@ -18,7 +18,7 @@ def csv(*names):
 
 def import_history(page, text):
     until(lambda: page.is_visible('#wz-import')); page.click('#wz-import')
-    page.get_by_role('radiogroup', name='Coming from').get_by_role('radio', name='Hevy').click()
+    came_from(page, 'Hevy')
     page.set_input_files('#wz-file', files=[{'name': 'w.csv', 'mimeType': 'text/csv', 'buffer': text.encode()}])
     until(lambda: 'w.csv' in page.text_content('#wiz'))
     page.click('#wz-history')

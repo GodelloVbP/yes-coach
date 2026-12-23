@@ -78,6 +78,42 @@ with browse() as pw:
         check('the old workout again: the plan, and nothing left behind', names() == plan and not (doc(be, 'yc/weeks/2026-11-09') or {}).get('moves') and not any((doc(be, 'yc/weeks/2026-11-09') or {}).get('adds', {}).values()), (names(), doc(be, 'yc/weeks/2026-11-09')))
     session_ok(pw, be, s1c, 'a later day', width=390, clock=SUN)
 
+    # 1c2. what is done to a replaced day after that: a workout from outside the order, Skip, the same one again, and a workout that had been moved there
+    be = Backend(); seed(be); seed_template(be, 'arms', 'Arms', [item('bench')], order=4, kind='Arms', focus='')
+    def s1c2(page):
+        def put(date, name): day_replace(page, date, name)
+        on_week(page); page.click('#wk-next'); page.wait_for_timeout(200)
+        names = lambda: ' '.join(week_names(page)['2026-11-%02d' % x] or '-' for x in range(9, 16))
+        plan = 'Back Push Legs Back Push Legs Back'
+        put('2026-11-11', 'Push'); put('2026-11-11', 'Arms')
+        check('replaced with one of the order, then with one from outside it: one workout that day', names() == 'Back Push Arms Back Push Legs Back', names())
+        day_remove(page, '2026-11-11'); page.wait_for_timeout(200)
+        check('Skip on a replaced day: a rest day, and what it replaced comes next', names() == 'Back Push - Legs Back Push Legs', names())
+        day_add(page, '2026-11-11', 'Arms')
+        check('the skipped workout can be put on that day again', names() == 'Back Push Arms Back Push Legs Back', names())
+        put('2026-11-11', 'Legs'); check('back to the plan', names() == plan, names())
+    session_ok(pw, be, s1c2, 'a replaced day, changed again', width=390, clock=SUN)
+    be = Backend(); seed(be, weeks={'2026-11-09': {'moves': {'legs@2026-11-11': '2026-11-13'}}}); seed_template(be, 'arms', 'Arms', [item('bench')], order=4, kind='Arms', focus='')
+    def s1c4(page):
+        on_week(page); page.click('#wk-next'); page.wait_for_timeout(200)
+        names = lambda: ' '.join(week_names(page)['2026-11-%02d' % x] or '-' for x in range(9, 16))
+        moved = names(); check('Legs was moved from Wednesday to Friday', moved.split()[2] == '-' and moved.split()[4] == 'Legs', moved)
+        day_replace(page, '2026-11-13', 'Arms'); check('replaced on Friday', names().split()[2] == '-' and names().split()[4] == 'Arms', names())
+        day_replace(page, '2026-11-13', 'Legs'); check('put back: Legs is on Friday again, not on Wednesday', names() == moved, (moved, names()))
+    session_ok(pw, be, s1c4, 'moved, replaced and back', width=390, clock=SUN)
+
+    # 1c3. a workout put on a rest day by hand: skipped it can come back, replaced it can come back
+    be = Backend(); seed(be); root_data(be)['schedule']['days'] = ['Mon', 'Wed', 'Fri']
+    def s1c3(page):
+        on_week(page); page.click('#wk-next'); page.wait_for_timeout(200)
+        tue = lambda: week_names(page)['2026-11-10']
+        day_add(page, '2026-11-10', 'Push'); check('Push on Tuesday', tue() == 'Push', tue())
+        day_remove(page, '2026-11-10'); page.wait_for_timeout(200); check('skipped', tue() == '', tue())
+        day_add(page, '2026-11-10', 'Push'); check('and there again, once', tue() == 'Push', tue())
+        day_replace(page, '2026-11-10', 'Back'); check('replaced', tue() == 'Back', tue())
+        day_replace(page, '2026-11-10', 'Push'); check('and back', tue() == 'Push', tue())
+    session_ok(pw, be, s1c3, 'by hand', width=390, clock=SUN)
+
     # 1d. trained in its place: the next days are the ones the week showed
     be = Backend(); seed(be, [(D, 'back')], {'2026-11-02': {'moves': {'repl:legs@' + D: D}, 'adds': {D: ['back']}}})
     def s1d(page):

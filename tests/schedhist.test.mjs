@@ -391,6 +391,9 @@ eq(pick(run({ sessions: full().filter((s) => s.date !== at(W[1], 2)), weeks: { [
   const marked = wk({ 'repl:ub@2027-01-05': '2027-01-05' }, { '2027-01-05': ['ua'] });
   eq(SH.replacedOn(marked, '2027-01-05', 'ua'), 'ub', 'replacedOn: the workout that stood there');
   eq(SH.replacedOn(marked, '2027-01-05', 'la'), null, 'replacedOn: another workout that day replaced nothing');
+  const twoThatDay = wk({ 'repl:ub@2027-01-05': '2027-01-05' }, { '2027-01-05': ['ua', 'lb'] });
+  eq([SH.replacedOn(twoThatDay, '2027-01-05', 'ua'), SH.replacedOn(twoThatDay, '2027-01-05', 'lb')], ['ub', null], 'replacedOn: a workout trained on top of it replaced nothing');
+  eq(run(SH.rollingAfter(rot, [{ date: '2027-01-05', tpl: 'ua' }, { date: '2027-01-05', tpl: 'lb' }], twoThatDay, 'on'), 2), 'la ub', 'log, on: an extra workout on a replaced day does not start the order over');
   eq(SH.replacedOn(marked, '2027-01-06', 'ua'), null, 'replacedOn: another day');
   eq(SH.replacedOn(wk({ 'repl:ub@2027-01-05': '2027-01-05', 'add:ua:2027-01-05': '2027-01-07' }, { '2027-01-05': ['ua'] }), '2027-01-05', 'ua'), null, 'replacedOn: moved on, so it replaces nothing');
   eq(SH.replacedOn(wk({ 'repl:ub@Tue': '2027-01-05' }, { '2027-01-05': ['ua'] }), '2027-01-05', 'ua'), null, 'replacedOn: a fixed week has no order');

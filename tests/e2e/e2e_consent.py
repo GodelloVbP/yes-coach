@@ -81,6 +81,19 @@ with browse() as pw:
             check('ChatGPT callback %s known=%s' % (dest, known), ('not Claude' in text and button == 'allow anyway') != known and ('chatgpt' in pg.inner_text('#h').lower()) == known, (text, button, pg.inner_text('#h')))
     where = Asks(); visitor(pw, destinations, 'destinations', at=AT, auth=where)
 
+    # 7b in the language of the app: no sentence is left in English on the page that asks for permission
+    NL = json.loads((pathlib.Path(REPO) / 'i18n' / 'nl.json').read_text())
+    def dutch(pg, log):
+        sign_in(pg); pg.wait_for_selector('#ask:not([hidden])'); pg.wait_for_timeout(300)
+        check('Dutch: the title', pg.inner_text('#h').lower() == 'claude toelaten tot je logboek?', pg.inner_text('#h'))
+        for i in range(2): pg.locator('#ask summary').nth(i).click()
+        texts = pg.evaluate("(() => { const o = [], w = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, t = n.nodeValue.trim().replace(/\\s+/g, ' '); if (t && !n.parentElement.closest('[translate=no], script, form, #client, #client-uri')) o.push(t); } return o; })()")
+        words = {v for v in NL.values() if isinstance(v, str)}; left = [t for t in texts if t not in words and 'claude.ai' not in t]
+        check('Dutch: every sentence is translated', len(texts) > 12 and not left, left)
+        there.dest = 'https://evil.example/cb'; pg.goto('about:blank'); pg.goto(BASE.replace('/index.html', AT)); pg.wait_for_selector('#ask:not([hidden])'); pg.wait_for_timeout(300)
+        check('Dutch: the warning too', 'Dat is niet Claude of ChatGPT.' in pg.inner_text('#dest') and 'Nadat je het toestaat' in pg.inner_text('#dest') and pg.inner_text('#ok').lower() == 'toch toestaan', (pg.inner_text('#dest'), pg.inner_text('#ok')))
+    there = Asks(); visitor(pw, dutch, 'Dutch', at=AT, auth=there, lang='nl')
+
     # 8 the page can not be framed (click-jacking): inside a frame it stays hidden
     def framed(pg, log):
         site = BASE.replace('/index.html', '/attacker.html')

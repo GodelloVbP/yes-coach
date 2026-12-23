@@ -89,15 +89,20 @@ with browse() as pw:
         for i in (1, 2, 3):
             log_set(page, 'legext_%d' % i, 25, 10); page.wait_for_timeout(250)
         page.wait_for_timeout(900)
+        page.evaluate('window.__late = 1500')
         page.locator('button.skew:visible', has_text=re.compile(r'^\s*Finish', re.I)).first.click(); page.click('#finish-go')
-        check('finishing posts it', until(lambda: len(be.strava_posts) == 1), be.strava_calls)
+        if LOOK2:
+            check('while it is on its way, the finish page does not offer to post it again', until(lambda: page.locator('.fin button.st-day').count() == 1) and page.locator('.fin button.st-day').is_disabled())
+            page.evaluate("document.querySelector('.fin button.st-day').click()")
+            check('and then it is a link', until(lambda: page.locator('.fin a.st-day').count() == 1) and page.locator('.fin button.st-day').count() == 0)
+        check('finishing posts it, once', until(lambda: len(be.strava_posts) == 1), be.strava_calls)
         p = be.strava_posts[0]
         check('named for the training day', p['name'] == 'Legs', p)
         check('with the start as local time', re.match(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$', p['start']) is not None, p)
         check('and a duration of at least a minute', 60 <= p['seconds'] <= 3600, p)
         check('the sets are in the description, equal sets together', 'Leg extension: 3 × 10 @ 25 kg' in p['description'] and 'Logged with Yes Coach!' in p['description'], p['description'])
         check('the day remembers it was posted', until(lambda: (doc(be, 'yc/sessions/' + TODAY) or {}).get('strava', {}).get('id') == 5001), doc(be, 'yc/sessions/' + TODAY))
-    session_ok(pw, be, s4, 'automatic', width=390, config=strava())
+    session_ok(pw, be, s4, 'automatic', width=390, config=strava(), init=LATE)
 
     # ---- 5. the switch is off: nothing is posted by itself; the button does it once
     be = Backend(); seed(be, finished=True); be.strava_connected = True

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-nopick><head><meta charset="utf-8"><!--sec--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-QSLkIGKaNM6NtMh465dBe/rz+4hNVHzGg5VdvazTvQQ=' 'sha256-wIOtMU0BZJosjHnYbzYWBft2EK9cnS4dh4hqfq6HXZ8=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'self' https://qazvzhhoalkyyasakphs.supabase.co wss://qazvzhhoalkyyasakphs.supabase.co https://challenges.cloudflare.com; base-uri 'none'; object-src 'none'; form-action 'self'"><style id="fb">html{display:none}</style><script>if(self===top){document.getElementById("fb").remove()}else{top.location=self.location}</script><!--/sec--><script src="i18n.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!doctype html><html lang="en" data-nopick><head><meta charset="utf-8"><!--sec--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-vmARoLkONnmIH+bgcSNCWDqlVPbAecUPjxpy4ADHKrI=' 'sha256-wIOtMU0BZJosjHnYbzYWBft2EK9cnS4dh4hqfq6HXZ8=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'self' https://qazvzhhoalkyyasakphs.supabase.co wss://qazvzhhoalkyyasakphs.supabase.co https://challenges.cloudflare.com; base-uri 'none'; object-src 'none'; form-action 'self'"><style id="fb">html{display:none}</style><script>if(self===top){document.getElementById("fb").remove()}else{top.location=self.location}</script><!--/sec--><script src="i18n.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Yes Coach! connect an AI</title>
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -40,7 +40,8 @@
   </ul>
   </details>
   <p>What it reads goes to that AI and is handled under its own privacy terms. Only allow this if you just started it yourself from your AI app.</p>
-  <p>Signed in as <b id="me"></b>. Stop it any time under More, Connected AI apps.</p>
+  <p>Stop it any time under More, Connected AI apps.</p>
+  <p>Signed in as <b id="me" translate="no"></b></p>
   <p class="err" id="ask-err" role="alert"></p>
   <div class="row"><button class="go" type="button" id="ok"><span>Allow</span></button><button type="button" id="no"><span>No</span></button></div>
 </section>
@@ -72,11 +73,12 @@
       // ChatGPT only by its own callback paths: the older fixed one, and /connector/oauth/<id> that the developer platform and directory use
       const gpt = host === 'chatgpt.com' && (path === '/connector_platform_oauth_redirect' || /^\/connector\/oauth\/[^/]+$/.test(path));
       const known = gpt || ['claude.ai', 'claude.com', 'localhost', '127.0.0.1'].some((k) => host === k || host.endsWith('.' + k));
-      $('#dest').textContent = 'After you allow it, you go to ' + host + '.' + (known ? '' : ' That is not Claude or ChatGPT. Only continue if you trust this app.');
+      $('#dest').textContent = 'After you allow it, you go to ' + host + '.';
+      if (!known) { const w = document.createElement('span'); w.textContent = 'That is not Claude or ChatGPT. Only continue if you trust this app.'; $('#dest').append(' ', w); }
       $('#dest').className = known ? '' : 'warn';
       if (!known) $('#ok span').textContent = 'Allow anyway';
       // the title names the AI by where you go back to, never by what the app calls itself
-      $('#h').textContent = 'Let ' + (gpt ? 'ChatGPT' : known && /(^|\.)claude\.(ai|com)$/.test(host) ? 'Claude' : 'this app') + ' into your log?';
+      $('#h').textContent = gpt ? 'Let ChatGPT into your log?' : known && /(^|\.)claude\.(ai|com)$/.test(host) ? 'Let Claude into your log?' : 'Let this app into your log?';
     }
     const s = (await sb.auth.getSession()).data.session;
     $('#me').textContent = (s && s.user && s.user.email) || '';

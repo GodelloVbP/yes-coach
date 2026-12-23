@@ -42,7 +42,7 @@ with browse() as pw:
             figs = page.inner_text('.figs').replace('\n', ' ')
             check('%d: a tap opens the lift: best set, estimate, workouts' % width, '82.5 kg, best × 5' in figs and '96 kg, 1 rep est.' in figs and '4 workouts' in figs, figs)
             check('%d: the bar at the top has its name and the way back' % width, page.inner_text('#menu-cur').lower() == 'bench press' and vis(page, '#nav-back'))
-            check('%d: the last times, newest first' % width, page.locator('#p-last .gorow').count() == 4 and '82.5 kg × 5, 80 kg × 6' in page.locator('#p-last .gorow').first.inner_text(), page.locator('#p-last .gorow').first.inner_text())
+            check('%d: the last times, newest first' % width, page.locator('#p-last .gorow:has(.gr-v)').count() == 4 and '82.5 kg × 5, 80 kg × 6' in page.locator('#p-last .gorow').first.inner_text(), page.locator('#p-last .gorow').first.inner_text())
             page.click('#nav-back'); page.wait_for_selector('#plist .prow')
             page.locator('#plist .prow', has_text='Pull-up').click(); page.wait_for_selector('.figs')
             check('%d: no estimate on a bodyweight lift' % width, '10 reps, best' in page.inner_text('.figs').replace('\n', ' ') and 'est.' not in page.inner_text('.figs'), page.inner_text('.figs'))

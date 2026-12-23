@@ -72,6 +72,17 @@ with browse() as pw:
         check('the session note box is at least 100 px tall', h >= 100, h)
     session_ok(pw, be, s4, 'session note', width=390)
 
+    # ---- 4b. a note typed right before Finish is saved, and it is on the page after the workout
+    be = Backend(); seed_root(be); seed_exercise(be, 'bench', 'Bench press'); seed_template(be, 'push', 'Push', [item('bench', 1, 1)], weekday=WEEKDAY)
+    def s4b(page):
+        start_workout(page); log_set(page, 'bench_1', 60, 8); page.wait_for_timeout(500)
+        page.evaluate("""() => { const t = document.querySelector('#note-general'); t.value = 'Left knee felt sore'; t.dispatchEvent(new Event('input', { bubbles: true }));
+          [...document.querySelectorAll('button')].find((b) => /^\\s*Finish/i.test(b.textContent) && b.getClientRects().length).click(); }""")
+        page.wait_for_selector('.fin')
+        check('the note is saved', until(lambda: (doc(be, 'yc/notes/%s_general' % TODAY) or {}).get('text') == 'Left knee felt sore'), doc(be, 'yc/notes/%s_general' % TODAY))
+        if LOOK2: check('and the page after the workout has it', page.input_value('#fin-note') == 'Left knee felt sore', page.input_value('#fin-note'))
+    session_ok(pw, be, s4b, 'note before finish', width=390)
+
     # ---- 5. the weight step is on the suggestion, and changing it changes the suggestion
     be = Backend(); seed(be)
     def s5(page):

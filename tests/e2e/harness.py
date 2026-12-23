@@ -559,6 +559,13 @@ def start_workout(page, ex='bench', button='#btn-start', settle=300, ready=None)
     else: page.wait_for_selector('#f-%s_1-load' % ex, state='visible')
     if settle: page.wait_for_timeout(settle)
 
+def start_any(page, name):
+    """Start a workout today, also when the week has none today (which weekday the tests run on decides that): Train anyway, and choose it."""
+    if LOOK2:
+        page.wait_for_selector('#btn-start:visible, #btn-anyway:visible')
+        if page.is_visible('#btn-anyway'): page.click('#btn-anyway'); pick_slab(page, name)
+    page.click('#btn-start')
+
 def tick(page, key):
     """Tap the tick of the set with this key ('bench_1')."""
     page.locator('.set:has(#f-%s-load) .set-tick' % key).click()
@@ -635,6 +642,10 @@ def wz_next(page, suggested=(1, 0, 1)):
 def came_from(page, name):
     """The import step of the setup: say which app the history comes from."""
     page.locator('#wiz').get_by_role('button' if LOOK2 else 'radio', name=name, exact=True).click()
+
+# init=LATE: what the app writes is answered window.__late milliseconds later (0 until a test sets it), for a tap that comes before the answer
+LATE = """(() => { const f = window.fetch; window.fetch = async (...a) => { const r = await f(...a);
+  const m = String((a[1] || {}).method || (a[0] || {}).method || 'GET'); if (m !== 'GET' && window.__late) await new Promise((ok) => setTimeout(ok, window.__late)); return r; }; })();"""
 
 def close_exercise(page, name):
     """In the list of exercises: close the one that is open."""

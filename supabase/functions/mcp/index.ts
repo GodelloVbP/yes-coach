@@ -129,7 +129,7 @@ const profileOut = (root: Json): Json => {
   return n ? { ...p, days_per_week: n } : p;
 };
 // The day the app offers next, by the app's own rules (rollingPlan and nextTemplate in src/yes-coach.html).
-// rotation: the day put on today by hand, else the line of schedhist.js: the day trained longest ago (never trained first, in list order), or what follows a replaced day. fixed: the next weekday that has a day (today's, unless it is done).
+// first of all: a workout the person put on today or moved to today. rotation: else the line of schedhist.js: the day trained longest ago (never trained first, in list order), or what follows a replaced day. fixed: the next weekday that has a day (today's, unless it is done).
 // no schedule: the day after the last one trained in the list, else the day set for today's weekday, else the first.
 // logged: the sessions with a day, oldest first; done: whether a session has a done set.
 const nextDay = (root: Json, days: Record<string, Json>, logged: { date: string; template: string; done: boolean }[], today: string, weeks: Record<string, Json> = {}): Json | null => {
@@ -140,25 +140,36 @@ const nextDay = (root: Json, days: Record<string, Json>, logged: { date: string;
   const pick = (id: string, why: string) => ({ id, name: days[id].name, why });
   const sc = root && root.schedule && root.schedule.enabled ? root.schedule : null;
   const dow = WEEKDAYS[(new Date(today + 'T00:00:00Z').getUTCDay() + 6) % 7];
+  const doneToday = logged.some((s) => s.done && s.date === today);
+  // the workout someone put on a date themselves (Replace, Another workout), or moved to it; the week of a moved one can be another week
+  const putOn = (date: string): string | undefined => {
+    const wk = weeks[SCHEDHIST.mondayOf(date)] || {}, mv = wk.moves || {};
+    const here = ((wk.adds || {})[date] || []).find((id: string) => days[id] && !mv['add:' + id + ':' + date]);
+    if (here) return here;
+    for (const w of Object.values(weeks)) for (const [k, v] of Object.entries((w && w.moves) || {})) {
+      const id = v === date && !k.startsWith('repl:') ? k.replace(/^add:(.+):[^:]+$/, '$1').replace(/@[^@]+$/, '') : '';
+      if (id && days[id]) return id;
+    }
+  };
+  const own = sc && !doneToday ? putOn(today) : undefined;
+  if (own) return pick(own, 'Chosen for today.');
   if (sc && sc.mode === 'rotation') {
     const rot = (sc.rotation || []).filter((id: string) => days[id] && !days[id].adhoc);
     if ((sc.days || []).length && rot.length) {
-      // a workout the person put on today themselves (Replace with, Change today's workout)
-      const wk = weeks[SCHEDHIST.mondayOf(today)] || {};
-      const own = ((wk.adds || {})[today] || []).find((id: string) => days[id] && !(wk.moves || {})['add:' + id + ':' + today]);
-      if (own && !logged.some((s) => s.done && s.date === today)) return pick(own, 'Chosen for today.');
       const how = root.settings && root.settings.on_replace === 'swap' ? 'swap' : 'on';
       const done = logged.filter((s) => s.done);
       const id = SCHEDHIST.rollingAfter(rot, done.map((s) => ({ date: s.date, tpl: s.template })), weeks, how).next();
       const prev = done[done.length - 1];
-      if (prev && SCHEDHIST.replacedOn(weeks, prev.date, prev.template)) return pick(id, 'Rotation: next in the order after ' + days[prev.template].name + '.');
+      if (prev && days[prev.template] && SCHEDHIST.replacedOn(weeks, prev.date, prev.template)) return pick(id, 'Rotation: next in the order after ' + days[prev.template].name + '.');
       return pick(id, last[id] ? 'Rotation: trained longest ago (' + last[id] + ').' : 'Rotation: not trained yet.');
     }
   } else if (sc && sc.mode === 'fixed') {
-    const doneToday = logged.some((s) => s.done && s.date === today);
     for (let off = doneToday ? 1 : 0; off < 8; off += 1) {
       const wd = WEEKDAYS[(WEEKDAYS.indexOf(dow) + off) % 7], id = sc.week && sc.week[wd];
-      if (id && days[id] && !days[id].adhoc) return pick(id, off === 0 ? 'Planned for today (' + wd + ').' : 'Next in the week: ' + wd + '.');
+      const date = SCHEDHIST.addDays(today, off), moved = ((weeks[SCHEDHIST.mondayOf(date)] || {}).moves || {})[id + '@' + wd];
+      const put = off ? putOn(date) : undefined;
+      if (put) return pick(put, 'Put on ' + wd + ' by the person.');
+      if (id && days[id] && !days[id].adhoc && !moved) return pick(id, off === 0 ? 'Planned for today (' + wd + ').' : 'Next in the week: ' + wd + '.');
     }
   }
   const lastTpl = [...logged].reverse().find((s) => s.template && ids.includes(s.template));
@@ -1883,10 +1894,11 @@ const SCHEDHIST: any = (() => { const module: any = { exports: {} };
     };
   }
   // The workout that tpl took the place of on a date, or null: the marker 'repl:<workout>@<date it was planned on>' in the week's moves,
-  // beside the added workout itself (adds). A workout that was moved on or removed after that replaces nothing.
+  // beside the added workout itself: the first of the day in adds, for a workout trained on top of it comes after it. A workout that was
+  // moved on or removed after that replaces nothing.
   function replacedOn(weeks, date, tpl) {
     var wk = (weeks || {})[mondayOf(date)] || {}, mv = wk.moves || {}, old = null;
-    if (((wk.adds || {})[date] || []).indexOf(tpl) < 0 || mv['add:' + tpl + ':' + date]) return null;
+    if (((wk.adds || {})[date] || [])[0] !== tpl || mv['add:' + tpl + ':' + date]) return null;
     Object.keys(mv).sort().forEach(function (k) { var m = /^repl:(.+)@\d{4}-\d\d-\d\d$/.exec(k); if (m && mv[k] === date && !old) old = m[1]; });
     return old;
   }

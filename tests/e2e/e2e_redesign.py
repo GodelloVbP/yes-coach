@@ -63,6 +63,15 @@ if __name__ == '__main__' and LOOK2:
         check('no sideways scroll', page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
     session_ok(pw, be, steps, 'steps', width=360, lang='en')
 
+    # ---- an exercise that is new to the account is saved first: the workout can be closed before that is done
+    be = account()
+    def late(page):
+        plan_workout(page, 'Push day'); page.evaluate('window.__late = 900')
+        page.locator('#editor button', has_text='Add exercise').click(); page.fill('#editor .pk-search', 'leg curl'); page.wait_for_timeout(400); page.locator('#editor .pk-item:visible .skew, #editor .pk-item:visible button').first.click(); page.click('#nav-back')
+        check('added on a slow line, and the page closed at once: it is in the workout', until(lambda: len(tpl(be, 'push')['items']) == 3), [x['ex'] for x in tpl(be, 'push')['items']])
+        check('and only there', len(tpl(be, 'pull')['items']) == 1 and len(tpl(be, 'legs')['items']) == 1)
+    session_ok(pw, be, late, 'closed too early', width=390, init=LATE)
+
     # ---- the month: its colours are explained, a day opens in the week
     def month(page):
         on_week(page); on_month(page)
@@ -89,10 +98,11 @@ if __name__ == '__main__' and LOOK2:
         was = n(); said = page.inner_text('#pc-add') if page.locator('#pc-add').count() else ''
         check('and a button that names the exercise and the workout', said.lower().startswith('add ') and ' to ' in said.lower(), page.inner_text('#editor')[:300])
         if not said: return
-        page.click('#pc-add'); check('one tap adds it', until(lambda: n() == was + 1), (was, n()))
+        page.evaluate("() => { window.__late = 700; const b = document.querySelector('#pc-add'); b.click(); b.click(); }"); page.wait_for_timeout(1700)
+        check('two taps on a slow line add it once', n() == was + 1, (was, n())); page.evaluate('window.__late = 0')
         page.click('#toast-undo'); check('Undo takes it out', until(lambda: n() == was), (was, n()))
         muscles = page.locator('.pc-mus .mbar').count(); check('every muscle has a bar, with its number for a screen reader', muscles >= 8 and ' to ' in page.locator('.pc-mus .mbar b').first.text_content())
-    session_ok(pw, be, checked, 'plan check', width=390)
+    session_ok(pw, be, checked, 'plan check', width=390, init=LATE)
 
     # ---- workouts but no training days: Train still has the next one, and says where to choose days
     def loose(page):

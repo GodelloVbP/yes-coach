@@ -320,10 +320,11 @@
     };
   }
   // The workout that tpl took the place of on a date, or null: the marker 'repl:<workout>@<date it was planned on>' in the week's moves,
-  // beside the added workout itself (adds). A workout that was moved on or removed after that replaces nothing.
+  // beside the added workout itself: the first of the day in adds, for a workout trained on top of it comes after it. A workout that was
+  // moved on or removed after that replaces nothing.
   function replacedOn(weeks, date, tpl) {
     var wk = (weeks || {})[mondayOf(date)] || {}, mv = wk.moves || {}, old = null;
-    if (((wk.adds || {})[date] || []).indexOf(tpl) < 0 || mv['add:' + tpl + ':' + date]) return null;
+    if (((wk.adds || {})[date] || [])[0] !== tpl || mv['add:' + tpl + ':' + date]) return null;
     Object.keys(mv).sort().forEach(function (k) { var m = /^repl:(.+)@\d{4}-\d\d-\d\d$/.exec(k); if (m && mv[k] === date && !old) old = m[1]; });
     return old;
   }

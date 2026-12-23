@@ -4944,6 +4944,25 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     S.weeks[ws] = doc;
     weekBusy = weekBusy.then(() => S.rootRef.collection('weeks').doc(ws).set(clone(doc))).catch(() => showToast('The week change was not saved. Check your connection.', null));
   };
+  // Change the documents of one or more weeks together: wk(monday) gives the one to change, save() writes them all and gives back the undo.
+  // put(date, workout, first) puts a workout on a date. It is there once, and an older Skip or Move of it does not hide it any more.
+  // first: it stands for the workout the order had there (replacedOn in schedhist.js reads the first one of a day as the replacement).
+  const weekEdit = () => {
+    const was = {}, docs = {};
+    const wk = (ws) => { if (!docs[ws]) { was[ws] = clone(S.weeks[ws] || {}); docs[ws] = Object.assign({ moves: {}, adds: {} }, clone(S.weeks[ws] || {})); } return docs[ws]; };
+    const put = (d, id, first) => {
+      const w = wk(mondayOf(d)), k = 'add:' + id + ':' + d, to = w.moves[k];
+      const others = (w.adds[d] || []).filter((x) => x !== id);
+      w.adds[d] = first ? [id].concat(others) : others.concat(id);
+      delete w.moves[k];
+      if (to && to !== 'skip') put(to, id); // it had been moved on from here: it stays where it went
+    };
+    const save = () => {
+      Object.keys(docs).forEach((w) => saveWeek(w, docs[w]));
+      return () => { Object.keys(was).forEach((w) => saveWeek(w, { moves: was[w].moves || {}, adds: was[w].adds || {} })); renderWeek(); };
+    };
+    return { wk, put, save };
+  };
   // The Today card always carries one clear way to change what you train today, with the last time you trained each day.
   // ---- a missed workout, or a long break: one short line under Today's card with the week's own Move and Skip. It changes nothing by
   // being shown; the week keeps deciding what is planned. In a rolling order a missed day simply comes up again, so nothing is shown;
@@ -5028,9 +5047,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // also over into next week.
   const swapToday = (tplId) => {
     const ws = mondayOf(today());
-    const wk = clone(S.weeks[ws] || {});
-    const moves = wk.moves || {};
-    const adds = wk.adds || {};
+    const ed = weekEdit();
     const sc = activeSchedule();
     const rolls = !!(sc && sc.mode === 'rotation' && sc.rotation.includes(tplId));
     const { dates, byDate } = weekModel(ws);
@@ -5041,19 +5058,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const replaced = td.planned;
     let from = null;
     if (!rolls) dates.forEach((d) => { if (!from && d !== today()) { const p = byDate[d].planned.find((x) => x.tpl === tplId); if (p) from = { d, p }; } });
-    // a workout that was moved here from another week keeps its move in that week's document
-    const other = {};
-    const setMove = (p, to) => {
-      const own = p.src || ws;
-      if (own === ws) moves[p.key] = to; else (other[own] || (other[own] = clone((S.weeks[own] || {}).moves || {})))[p.key] = to;
-    };
-    if (from) setMove(from.p, today()); else adds[today()] = (adds[today()] || []).concat(tplId);
+    const setMove = (p, to) => { ed.wk(p.src || ws).moves[p.key] = to; }; // a workout that was moved here from another week keeps its move in that week's document
+    if (from) setMove(from.p, today()); else ed.put(today(), tplId);
     const tmr = addDays(today(), 1);
     // the day it replaces goes to tomorrow, also when that is the next week: it is moved there, not dropped
     const to = from && from.d > today() ? from.d : tmr;
     replaced.forEach((p) => setMove(p, to));
-    saveWeek(ws, { moves, adds });
-    Object.keys(other).forEach((o) => saveWeek(o, { moves: other[o] }));
+    ed.save();
     if (!td.planned.length) return { msg: '' };
     const names = td.planned.map((p) => S.templates[p.tpl].name).join(' and ');
     return { msg: names + ' moved to ' + isoDow(to) + ' ' + dm(to) + '.' };
@@ -5681,6 +5692,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const sum = daySummary();
     if (S.sessions[SID()]) queueWrite(SID(), Object.assign({ finished_at: Date.now() }, sum && sum.planned > 0 && !(S.templates[a.tpl] || {}).adhoc ? { plan_sets: sum.planned } : {}));
     const day = { name: (S.templates[a.tpl] || {}).name || 'Workout', date: a.date };
+    flushNotes();
     closeSession();
     if (stravaOn() && stravaAuto() && window.YC_STRAVA.cached()) postToStrava(finishedSid);
     const after = () => connInfo().then((c) => { if (c.apps.length && askClaudeOn()) askClaudeReview(day); }).catch(() => {});
@@ -7867,9 +7879,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     reply.append(h('div', 'lab', aiApp().name), replyBody);
     const dayName = (S.templates[S.active.tpl] || {}).name || 'Workout';
     el.append(key === 'general' ? noteTag('Whole workout', dayName + ' · ' + dm(S.active.date), 'day') : noteTag('This workout', 'About ' + label + ', today only', 'today'), ta, meta, reply);
-    const box = { el, ta, meta, reply, replyBody, open: !!open, key, label };
+    const box = { el, ta, meta, reply, replyBody, open: !!open, key, label, date: S.active.date };
     const old = noteBoxes[key];
-    if (old && old.ta.value && (noteTimers[key] || noteBusy[key] || document.activeElement === old.ta)) { ta.value = old.ta.value; box.open = true; }
+    if (old && old.date === box.date && old.ta.value && (noteTimers[key] || noteBusy[key] || document.activeElement === old.ta)) { ta.value = old.ta.value; box.open = true; }
     noteBoxes[key] = box;
     ta.addEventListener('input', () => {
       growBox(ta);
@@ -7882,22 +7894,26 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     syncNoteOpen(key);
     return box;
   };
+  const flushNotes = () => Object.keys(noteTimers).forEach((k) => { if (!noteTimers[k]) return; clearTimeout(noteTimers[k]); noteTimers[k] = null; writeNote(noteBoxes[k]); });
   const writeNote = async (box) => {
-    if (!S.rootRef || !S.active) return;
-    const id = noteId(box.key);
+    if (!S.rootRef) return;
+    const id = box.date + '_' + box.key;
     const ref = S.rootRef.collection('notes').doc(id);
     const text = box.ta.value.trim();
     const cur = S.notes[id];
     noteBusy[box.key] = true;
     try {
-      if (!text) { if (cur) await ref.delete(); } else {
-        const data = { text, about: box.key, about_label: box.label, date: S.active.date, at: new Date().toISOString(), status: 'new' };
+      if (!text) { delete S.notes[id]; if (cur) await ref.delete(); } else {
+        const data = { text, about: box.key, about_label: box.label, date: box.date, at: new Date().toISOString(), status: 'new' };
         if (cur && cur.reply) data.reply = cur.reply;
+        S.notes[id] = data; // the page after the workout shows it at once
         await ref.set(data);
       }
       box.meta.textContent = text ? 'Saved.' : '';
     } catch (e) {
+      if (cur) S.notes[id] = cur; else delete S.notes[id];
       box.meta.textContent = 'Not saved. Keep typing to retry.';
+      if (!box.meta.isConnected) showToast('Not saved. Check your connection.', null);
     }
     noteBusy[box.key] = false;
     paintSave();
@@ -9779,9 +9795,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (i.est) o.est = true;
       return o;
     });
-    if (!clean.length) return;
+    if (!clean.length) return false;
     const same = mealsList().find((m) => foldW(m.name) === foldW(name));
-    if (!same && mealsList().length >= 200) { showToast('You have 200 saved meals. Remove one first.', null); return; }
+    if (!same && mealsList().length >= 200) { showToast('You have 200 saved meals. Remove one first.', null); return false; }
     let id = same ? same.id : mealSlug(name);
     if (!same) for (let k = 2; S.meals[id] && !S.meals[id].gone; k += 1) id = mealSlug(name) + '-' + k;
     const t = sumItems(clean);
@@ -9789,6 +9805,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     S.meals[id] = doc;
     renderFood();
     mealsRef().doc(id).set(doc).then(() => showToast('Saved as a meal.', null)).catch(() => showToast('Not saved. Check your connection.', null));
+    return true;
   };
   // under the foods of a logged meal: keep it as one of your meals
   const saveMealUi = (e) => {
@@ -10943,8 +10960,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     inp.className = 'tf';
     inp.maxLength = 60;
     inp.placeholder = 'Post-workout shake';
-    inp.addEventListener('input', () => { m.name = inp.value.trim().slice(0, 60) || (m.id ? m.name : ''); });
-    inp.addEventListener('change', storeMeal);
+    const named = () => { const v = inp.value.trim().slice(0, 60); if (v || !m.id) m.name = v; };
+    inp.addEventListener('input', () => { if (!m.id) named(); });
+    inp.addEventListener('change', () => { named(); inp.value = m.name; storeMeal(); });
     box.append(edField('Name', inp));
     if (m.items.length) {
       const t = sumItems(m.items);
@@ -10993,9 +11011,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       m.name = inp.value.trim().slice(0, 60);
       if (!m.name) { msg.textContent = 'Give it a name.'; inp.focus(); return; }
       if (mealsList().some((x) => foldW(x.name) === foldW(m.name))) { msg.textContent = 'You already have a meal with this name.'; inp.focus(); return; }
+      if (!saveMeal(m.name, m.items)) return;
       FD.meal = null;
       S.fsub = 'mine';
-      saveMeal(m.name, m.items);
+      renderFood();
       window.scrollTo({ top: 0 });
     });
     box.append(msg, acts(m.items.length && save, m.items.length < 12 && more));
@@ -11065,9 +11084,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   TARGETS.forEach(([sel]) => $(sel).addEventListener('input', () => {
     clearTimeout(tgtTimer);
+    const typed = TARGETS.map(([el, k]) => [k, fnum($(el).value)]); // read now: the fields are painted again when the page is left
     tgtTimer = setTimeout(() => {
       const next = Object.assign({}, targets());
-      const typed = TARGETS.map(([el, k]) => [k, fnum($(el).value)]);
       if (typed.some(([, v]) => Number.isNaN(v))) { $('#fd-t-state').textContent = 'Enter targets as numbers, or leave them empty.'; return; }
       typed.forEach(([k, v]) => { if (k !== 'kcal' || showCal()) next[k] = v || null; }); // hidden calories keep their target
       saveRoot({ nutrition: next }).then(() => { $('#fd-t-state').textContent = 'Saved.'; }).catch(() => { $('#fd-t-state').textContent = 'Not saved. Check your connection.'; });
@@ -13218,6 +13237,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const wk = S.weeks[ws] || {};
       const mv = wk.moves || {};
       Object.keys(mv).forEach((k) => {
+        const r = REPL_KEY.test(k) && (wk.adds || {})[mv[k]];
+        if (r && S.templates[r[0]]) gone.add(mv[k]); // a replaced day is used, also when its new workout was skipped or moved on; not when that workout is deleted
         const m = ROLL_KEY.exec(k);
         if (!m || !rot.includes(m[1])) return;
         gone.add(m[2]);
@@ -13227,7 +13248,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         const k = 'add:' + tpl + ':' + d;
         const to = mv[k] || d;
         const old = SH().replacedOn(S.weeks, d, tpl);
-        if (!rot.includes(tpl)) { if (old && d >= from) outside.push({ tpl, date: d, old }); return; }
+        if (!rot.includes(tpl)) { if (old && d >= from && S.templates[tpl]) outside.push({ tpl, date: d, old }); return; }
         if (to !== 'skip' && to >= from) pins.push({ key: k, tpl, date: to, src: ws, old });
       }));
     }
@@ -13484,10 +13505,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         ts.forEach((t) => sel.append(Object.assign(h('option', '', t.name), { value: t.id })));
         sel.addEventListener('change', () => {
           if (!sel.value) return;
-          const wk = clone(S.weeks[ws] || {});
-          const adds = wk.adds || {};
-          adds[d] = (adds[d] || []).concat(sel.value);
-          saveWeek(ws, { moves: wk.moves, adds });
+          const ed = weekEdit();
+          ed.put(d, sel.value);
+          ed.save();
           renderWeek();
         });
         const lab = h('label', 'wk-mv'); lab.append(h('span', '', 'Train on this day'), sel);
@@ -13624,6 +13644,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   $('#mo-prev').addEventListener('click', () => stepMonth(-1));
   $('#mo-next').addEventListener('click', () => stepMonth(1));
+  const REPL_KEY = /^repl:(.+@(\d{4}-\d\d-\d\d))$/; // the mark of a replaced day of the rolling order
   const onReplace = () => (S.root && S.root.settings && S.root.settings.on_replace === 'swap' ? 'swap' : 'on');
   // A day of the rolling order gets another workout (Replace with, Change today's workout). The day's own turn is used up and marked with
   // 'repl:<key>', so rollingPlan and schedhist.js know what stood there. Returns what to say and how to undo it.
@@ -13641,28 +13662,33 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       }
     }
     const ws = mondayOf(d), own = pl.src || ws;
-    const was = {};
-    [ws, own].forEach((w) => { was[w] = clone(S.weeks[w] || {}); });
-    const docs = {};
-    [ws, own].forEach((w) => { docs[w] = docs[w] || clone(S.weeks[w] || {}); docs[w].moves = docs[w].moves || {}; docs[w].adds = docs[w].adds || {}; });
-    const mv = docs[ws].moves, adds = docs[ws].adds;
+    const ed = weekEdit(), mv = ed.wk(ws).moves;
+    const first = !!pl.old || !Object.keys(mv).some((k) => REPL_KEY.test(k) && mv[k] === d); // a second workout of the day that is replaced stands behind the first
     let old = pl.tpl;
     if (/^add:/.test(pl.key)) { // it was put here by hand: take that back first; a replacement still stands for the workout it replaced
-      const from = pl.key.slice(-10);
-      const a = docs[own].adds;
-      a[from] = (a[from] || []).filter((x) => x !== pl.tpl);
-      delete docs[own].moves[pl.key];
+      const from = pl.key.slice(-10), o = ed.wk(own);
+      o.adds[from] = (o.adds[from] || []).filter((x) => x !== pl.tpl);
+      delete o.moves[pl.key];
       if (pl.old) old = pl.old;
       else mv['repl:' + pl.tpl + '@' + d] = d;
     } else {
+      const o = ed.wk(own).moves;
       mv['repl:' + pl.key] = d;
-      if (pl.key !== pl.tpl + '@' + d || !sc.rotation.includes(tplId)) docs[own].moves[pl.key] = 'skip'; // moved here, or a workout from outside the order: its own date stays free
-      if (own !== ws) docs[own].moves['repl:' + pl.key] = d;
+      if (pl.key !== pl.tpl + '@' + d) o[pl.key] = 'skip'; // moved here: the date it came from stays free
+      o['repl:' + pl.key] = d;
     }
-    if (pl.old && tplId === old) Object.keys(mv).forEach((k) => { if (/^repl:/.test(k) && mv[k] === d) { delete mv[k]; delete mv[k.slice(5)]; } }); // back to what the plan had
-    else adds[d] = (adds[d] || []).concat(tplId);
-    Object.keys(docs).forEach((w) => saveWeek(w, { moves: docs[w].moves, adds: docs[w].adds }));
-    const undo = () => { Object.keys(was).forEach((w) => saveWeek(w, { moves: was[w].moves || {}, adds: was[w].adds || {} })); renderWeek(); };
+    const back = !!pl.old && tplId === old; // the workout the plan had here is chosen again
+    if (back) {
+      Object.keys(mv).forEach((k) => {
+        const m = REPL_KEY.exec(k);
+        if (!m || mv[k] !== d) return;
+        const o = ed.wk(mondayOf(m[2])).moves;
+        [mv, o].forEach((x) => { delete x[k]; delete x[m[1]]; });
+        if (m[2] !== d) o[m[1]] = d; // it had been moved here, so it is moved here again
+      });
+    } else ed.put(d, tplId, first);
+    const undo = ed.save();
+    if (back && !weekModel(ws).byDate[d].planned.some((p) => p.tpl === old)) { ed.put(d, old); ed.save(); } // it had been put here by hand
     const nx = near(old, addDays(d, 1), 20);
     return { msg: swap && nx && after ? replacedMsg(tplId, pl.tpl, d, nx.d) : replacedMsg(tplId, pl.tpl, d), undo };
   };
@@ -13674,19 +13700,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const replaceOn = (ws, d, pl, tplId) => {
     if (pl.rolling) return replaceRolling(d, pl, tplId);
-    const own = pl.src || ws; // the week whose document holds the replaced workout's move
-    const before = clone(S.weeks[ws] || {});
-    const beforeOwn = own === ws ? before : clone(S.weeks[own] || {});
-    const wk = clone(S.weeks[ws] || {});
-    const adds = wk.adds || {};
-    const ownWk = own === ws ? wk : clone(S.weeks[own] || {});
-    const moves = ownWk.moves || {};
-    adds[d] = (adds[d] || []).concat(tplId);
+    const ed = weekEdit();
+    ed.put(d, tplId);
+    const moves = ed.wk(pl.src || ws).moves; // the week whose document holds the replaced workout's move
     // the old workout is off this week. 'repl:<key>' says the removal is a replacement: the new day is trained in its place, so it is not a skipped workout (schedhist.js)
     moves[pl.key] = 'skip'; moves['repl:' + pl.key] = d;
-    if (own === ws) saveWeek(ws, { moves, adds });
-    else { saveWeek(ws, { moves: wk.moves, adds }); saveWeek(own, { moves }); }
-    return { msg: replacedMsg(tplId, pl.tpl, d), undo: () => { saveWeek(ws, { moves: before.moves || {}, adds: before.adds || {} }); if (own !== ws) saveWeek(own, { moves: beforeOwn.moves || {} }); renderWeek(); } };
+    return { msg: replacedMsg(tplId, pl.tpl, d), undo: ed.save() };
   };
   const replaceDay = (ws, d, pl, tplId) => { const r = replaceOn(ws, d, pl, tplId); renderWeek(); showToast(r.msg, r.undo); };
   const saveMove = (ws, key, to) => {
@@ -14604,7 +14623,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     }));
     return out;
   };
-  // Undo of a change to the exercises of a workout, also when it is not the one that is open any more
+  // A change to the exercises of a workout by its id: Undo, or a pick that was saved first. It works when that workout is not open any more.
   const putBack = (id, fn) => {
     if (!S.templates[id]) return;
     const cur = ED;
@@ -14689,11 +14708,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         const onSwap = async (pick) => {
           const old = it.ex;
           const oldTarget = it.target;
-          it.ex = await resolveExercise(pick);
-          const same = groupOf((S.exercises[it.ex] || {}).group) === oldGroup;
-          if (!same && oldTarget) { it.target = ''; showToast('Target cleared for ' + exName(it.ex) + '.', () => putBack(tplId, (items) => { if (items[i]) Object.assign(items[i], { ex: old, target: oldTarget }); })); }
-          saveTemplate(true);
-          redraw();
+          const now = await resolveExercise(pick);
+          const same = groupOf((S.exercises[now] || {}).group) === oldGroup;
+          putBack(tplId, (items) => { if (items[i] && items[i].ex === old) Object.assign(items[i], { ex: now }, same ? {} : { target: '' }); }); // by its id: the workout can be closed by now
+          if (!same && oldTarget) { showToast('Target cleared for ' + exName(now) + '.', () => putBack(tplId, (items) => { if (items[i]) Object.assign(items[i], { ex: old, target: oldTarget }); })); }
         };
         onSwap.extra = exerciseChoices();
         onSwap.verb = 'Use';
@@ -14816,11 +14834,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     addBtn.setAttribute('aria-expanded', 'false');
     const pk = h('div', 'pk');
     pk.hidden = true;
+    const tplId = ED.id;
     const onPick = async (r) => {
       const id = await resolveExercise(r);
-      d.items.push({ ex: id, order: d.items.length + 1, sets: r.sets || 3, reps: String(r.reps || '10'), target: '', note: null });
-      saveTemplate(true);
-      redraw();
+      putBack(tplId, (items) => items.push({ ex: id, sets: r.sets || 3, reps: String(r.reps || '10'), target: '', note: null })); // by its id: the workout can be closed by now
     };
     onPick.extra = exerciseChoices();
     addBtn.addEventListener('click', () => togglePicker(addBtn, pk, onPick));
@@ -15050,7 +15067,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const nextOn = (id, from) => { for (let i = 0; i < 21; i += 1) { const x = addDays(from, i); if (weekModel(mondayOf(x)).byDate[x].planned.some((p) => p.tpl === id)) return x; } return null; };
   const skipDay = (ws, d, pl) => changeWeek(d, () => {
     const name = S.templates[pl.tpl].name;
-    saveMove(pl.src || ws, pl.key, 'skip');
+    const ed = weekEdit();
+    ed.wk(pl.src || ws).moves[pl.key] = 'skip';
+    if (pl.old && ed.wk(mondayOf(d)).moves['repl:' + pl.old + '@' + d]) ed.wk(mondayOf(d)).moves[pl.old + '@' + d] = 'skip'; // Skip on a replaced day: nothing is left on it, and Consistency counts it as skipped
+    ed.save();
+    renderWeek();
     const nx = pl.rolling ? nextOn(pl.tpl, addDays(d, 1)) : null;
     return nx ? T('{0} is on {1} now.').replace('{0}', T(name)).replace('{1}', dayName(nx)) : T('No {0} this time.').replace('{0}', T(name));
   });
@@ -15075,10 +15096,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     pickWorkout(d === today() ? 'Train today' : d < today() ? T('What did you do on {0}?').replace('{0}', dayName(d)) : T('Train on {0}').replace('{0}', dayName(d)), allTpls(), (id) => {
       if (d < today()) { openSession(d, id); return; } // a day that is over: the workout is logged, not planned
       changeWeek(d, () => {
-        const wk = clone(S.weeks[ws] || {});
-        const adds = wk.adds || {};
-        adds[d] = (adds[d] || []).concat(id);
-        saveWeek(ws, { moves: wk.moves, adds });
+        const ed = weekEdit();
+        ed.put(d, id);
+        ed.save();
         return T('{0} is on {1}.').replace('{0}', T(S.templates[id].name)).replace('{1}', dayName(d));
       });
     });
@@ -15308,8 +15328,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const go = btn('skew pop', T('Add {0} to {1}').replace('{0}', T(fix.lib.name)).replace('{1}', T(S.templates[fix.day].name)));
       go.id = 'pc-add';
       go.addEventListener('click', async () => {
-        const ex = await ensureExercise(fix.lib);
+        if (go.disabled) return;
+        go.disabled = true;
+        const ex = await ensureExercise(fix.lib).catch(() => null);
+        if (!ex) { go.disabled = false; showToast('Not saved. Check your connection.', null); return; }
         const was = clone(S.templates[fix.day].items || []);
+        if (was.some((it) => it.ex === ex)) return;
         const put = (items) => { const doc = Object.assign({}, clone(S.templates[fix.day]), { items }); S.templates[fix.day] = doc; S.rootRef.collection('templates').doc(fix.day).set(doc).catch(() => showToast('Not saved. Check your connection.', null)); renderEditor(); };
         put(was.concat({ ex, order: was.length + 1, sets: fix.lib.sets || 3, reps: String(fix.lib.reps || '10 to 15'), target: '', note: null }));
         showToast(T('{0} is in {1}.').replace('{0}', exName(ex)).replace('{1}', T(S.templates[fix.day].name)), () => put(was));
@@ -15934,9 +15958,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     };
   };
   const stravaFail = (reason) => showToast(reason === 'reconnect' ? 'Strava needs to be connected again. Settings, Strava.' : reason === 'busy' ? 'Strava is busy. Try again in a few minutes.' : 'Could not post to Strava. Try again.', null);
-  const postToStrava = async (sid) => {
+  const stravaPosts = {}; // the workouts that are on their way to Strava: a second tap waits for the first post instead of sending another
+  const postToStrava = (sid) => stravaPosts[sid] || (stravaPosts[sid] = sendToStrava(sid).finally(() => { delete stravaPosts[sid]; }));
+  const sendToStrava = async (sid) => {
     const doc = S.sessions[sid];
-    if (!doc || (doc.strava && doc.strava.id)) return false;
+    if (!doc) return false;
+    if (doc.strava && doc.strava.id) return true;
     const p = stravaPayload(sid);
     if (!p) return false;
     const r = await window.YC_STRAVA.post(p);
@@ -15960,8 +15987,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         host.append(a);
       } else if (window.YC_STRAVA.cached() && stravaPayload(sid)) {
         const b = btn('skew small st-day', 'Post to Strava');
-        b.addEventListener('click', async () => { b.disabled = true; const ok = await postToStrava(sid); if (ok) { b.remove(); add(); } else b.disabled = false; });
+        const post = async () => { b.disabled = true; const ok = await postToStrava(sid).catch(() => false); if (ok) { b.remove(); add(); } else b.disabled = false; };
+        b.addEventListener('click', post);
         host.append(b);
+        if (stravaPosts[sid]) post(); // it is being posted by itself after Finish
       }
     };
     add();

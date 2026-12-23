@@ -16672,5 +16672,82 @@
   "de": "Der Plan-Check nennt, was du zuerst ändern solltest. Er kann die Übung für dich hinzufügen.",
   "fr": "Vérification du plan dit quoi changer en premier. Elle peut ajouter l'exercice pour toi.",
   "it": "Controllo del piano dice cosa cambiare per prima. Può aggiungere l'esercizio per te."
+ },
+ "Read your plan, log, notes, food and About you": {
+  "nl": "Je plan, logboek, notities, eten en Over jou lezen",
+  "es": "Leer tu plan, registro, notas, comida y Sobre ti",
+  "de": "Deinen Plan, dein Protokoll, deine Notizen, dein Essen und Über dich lesen",
+  "fr": "Lire ton plan, ton journal, tes notes, tes repas et À propos de toi",
+  "it": "Leggere piano, diario, note, cibo e Su di te"
+ },
+ "Change your plan, and add or remove sets and food": {
+  "nl": "Je plan veranderen, en sets en eten toevoegen of verwijderen",
+  "es": "Cambiar tu plan, y añadir o quitar series y comida",
+  "de": "Deinen Plan ändern sowie Sätze und Essen hinzufügen oder entfernen",
+  "fr": "Changer ton plan, et ajouter ou retirer des séries et des repas",
+  "it": "Cambiare il piano, e aggiungere o togliere serie e cibo"
+ },
+ "Never your password, and it cannot delete your plan or account": {
+  "nl": "Nooit je wachtwoord, en hij kan je plan of account niet verwijderen",
+  "es": "Nunca tu contraseña, y no puede borrar tu plan ni tu cuenta",
+  "de": "Nie dein Passwort, und sie kann deinen Plan oder dein Konto nicht löschen",
+  "fr": "Jamais ton mot de passe, et elle ne peut pas supprimer ton plan ni ton compte",
+  "it": "Mai la tua password, e non può eliminare il piano o l'account"
+ },
+ "Everything it can do": {
+  "nl": "Alles wat hij kan",
+  "es": "Todo lo que puede hacer",
+  "de": "Alles, was sie kann",
+  "fr": "Tout ce qu'elle peut faire",
+  "it": "Tutto quello che può fare"
+ },
+ "What it reads goes to that AI and is handled under its own privacy terms. Only allow this if you just started it yourself from your AI app.": {
+  "nl": "Wat het leest gaat naar die AI en valt onder de eigen privacyvoorwaarden daarvan. Sta dit alleen toe als je het zojuist zelf gestart hebt vanuit je AI-app.",
+  "es": "Lo que lee va a esa IA y se trata según sus propias condiciones de privacidad. Permítelo solo si acabas de iniciarlo tú desde tu app de IA.",
+  "de": "Was sie liest, geht an diese KI und fällt unter deren eigene Datenschutzbedingungen. Erlaube das nur, wenn du es gerade selbst in deiner KI-App gestartet hast.",
+  "fr": "Ce qu'elle lit va à cette IA et relève de ses propres conditions de confidentialité. N'autorise que si tu viens de lancer la connexion toi-même depuis ton appli d'IA.",
+  "it": "Quello che legge va a quell'IA ed è trattato secondo le sue condizioni sulla privacy. Consenti solo se l'hai appena avviato tu dalla tua app AI."
+ },
+ "Stop it any time under More, Connected AI apps.": {
+  "nl": "Je stopt het op elk moment bij Meer, Gekoppelde AI-apps.",
+  "es": "Puedes detenerlo cuando quieras en Más, Apps de IA conectadas.",
+  "de": "Du kannst es jederzeit unter Mehr, Verbundene KI-Apps beenden.",
+  "fr": "Tu peux l'arrêter à tout moment dans Plus, Applis d'IA connectées.",
+  "it": "Puoi interromperlo quando vuoi in Altro, App AI collegate."
+ },
+ "After you allow it, you go to {0}.": {
+  "nl": "Nadat je het toestaat, ga je naar {0}.",
+  "es": "Después de permitirlo, vas a {0}.",
+  "de": "Nach dem Erlauben gehst du zu {0}.",
+  "fr": "Après l'autorisation, tu vas sur {0}.",
+  "it": "Dopo il consenso vai su {0}."
+ },
+ "That is not Claude or ChatGPT. Only continue if you trust this app.": {
+  "nl": "Dat is niet Claude of ChatGPT. Ga alleen verder als je deze app vertrouwt.",
+  "es": "No es Claude ni ChatGPT. Continúa solo si confías en esta app.",
+  "de": "Das ist nicht Claude oder ChatGPT. Mach nur weiter, wenn du dieser App vertraust.",
+  "fr": "Ce n'est ni Claude ni ChatGPT. Continue seulement si tu fais confiance à cette appli.",
+  "it": "Non è Claude né ChatGPT. Continua solo se ti fidi di questa app."
+ },
+ "Let Claude into your log?": {
+  "nl": "Claude toelaten tot je logboek?",
+  "es": "¿Dejar que Claude entre en tu registro?",
+  "de": "Claude in dein Protokoll lassen?",
+  "fr": "Laisser Claude accéder à ton journal ?",
+  "it": "Dare a Claude accesso al tuo diario?"
+ },
+ "Let ChatGPT into your log?": {
+  "nl": "ChatGPT toelaten tot je logboek?",
+  "es": "¿Dejar que ChatGPT entre en tu registro?",
+  "de": "ChatGPT in dein Protokoll lassen?",
+  "fr": "Laisser ChatGPT accéder à ton journal ?",
+  "it": "Dare a ChatGPT accesso al tuo diario?"
+ },
+ "Let this app into your log?": {
+  "nl": "Deze app toelaten tot je logboek?",
+  "es": "¿Dejar que esta app entre en tu registro?",
+  "de": "Diese App in dein Protokoll lassen?",
+  "fr": "Laisser cette appli accéder à ton journal ?",
+  "it": "Dare a questa app accesso al tuo diario?"
  }
 }
