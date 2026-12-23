@@ -1642,6 +1642,7 @@ html.big-text.look2 .seg:not(.seg-scroll), html.big-text.look2 .seg:not(.seg-scr
 .look2 .lab { font-size: 0.9375rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
 .look2 .acts { display: flex; flex-wrap: wrap; gap: 0.625rem 0.75rem; margin: 0.875rem 6px 0; }
 .look2 .acts > * { flex: 1 1 auto; }
+.look2 .ords + .acts { margin-top: 1rem; } /* the button is not one more bar of the list */
 .look2 .skew.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .look2 .skew.lt { background: none; border-color: rgba(255, 255, 255, 0.7); color: #ffffff; }
 .look2 .tf { display: block; width: 100%; min-height: 54px; padding: 0 0.875rem; background: var(--tint); border: 0; border-bottom: 3px solid var(--ink); border-radius: 0; font: inherit; font-size: 1.125rem; font-weight: 500; color: var(--ink); }
@@ -1694,6 +1695,8 @@ button.slab:active { filter: brightness(0.9); }
 .lf-w { min-width: 3.75rem; text-align: right; color: var(--ink-soft); white-space: nowrap; }
 .look2 .catchup { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem 0 1rem; border-bottom: 1px solid var(--line); }
 .look2 .catchup .note { color: var(--ink); font-weight: 600; }
+.look2 .catchup .wk-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.875rem; }
+.look2 .catchup .wk-mv { display: flex; align-items: center; gap: 0.5rem; }
 .look2 .easy-card { margin-top: 1.5rem; padding: 0; background: none; border: 0; gap: 0.25rem; }
 .look2 .easy-card .lab { font-family: var(--f-head); font-weight: 700; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink); }
 .look2 .easy-row { padding: 0.375rem 6px 0; gap: 0.25rem 0.75rem; }
@@ -4659,7 +4662,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     box.append(line);
   };
   const renderToday = () => {
-    if (L2) { const box = $('#today-card'); box.replaceChildren(); paintToday(); paintEasyCard(mondayOf(today())); return; }
+    if (L2) { keepFocus(() => { const box = $('#today-card'); box.replaceChildren(); paintToday(); paintEasyCard(mondayOf(today())); }); return; }
     renderTodayCard();
     if (templatesSorted().length) { addSwap($('#today-card')); addCatchup($('#today-card')); }
   };
@@ -4999,7 +5002,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const undo = snapWeeks();
     const plan = S.view === 'plan';
     const look = () => (plan ? weekPicture() : $('#today-card').cloneNode(true));
-    const show = (was) => { if (plan) { renderWeek(); wipeWeek(was, d); } else { renderToday(); wipeToday(was); } };
+    // the choice was made in a sheet: its button is drawn anew, so the focus goes to the day itself
+    const at = () => { const b = L2 && document.activeElement === document.body && $(plan ? '#wk-rows [data-f="day' + d + '"]' : '#btn-swap'); if (b) b.focus({ preventScroll: true }); };
+    const show = (was) => { if (plan) { renderWeek(); at(); wipeWeek(was, d); } else { renderToday(); at(); wipeToday(was); } };
     closeDay();
     const was = look();
     const msg = fn();
@@ -5096,6 +5101,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         box.append(look);
       }
       td.done.slice(1).forEach((x) => TODAY_MORE.append(slab({ tpl: x.template, name: (S.templates[x.template] || {}).name || x.label || x.split, side: icon('ok'), onClick: () => openSession(x.date, x.template) })));
+      td.open.forEach((x) => TODAY_MORE.append(slab({ tpl: x.template, side: 'Continue', aria: 'Continue ' + S.templates[x.template].name, onClick: () => openSession(x.date, x.template) })));
       td.planned.forEach((p) => TODAY_MORE.append(slab({ tpl: p.tpl, side: 'Start', aria: 'Start ' + S.templates[p.tpl].name, onClick: () => openSession(today(), p.tpl) })));
       TODAY_MORE.append(doneLifts(s));
       const row = acts(swap('Train another workout', true));
@@ -13605,7 +13611,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const doc = clone(ed.doc);
       S.templates[id] = doc;
       ed.status.textContent = 'Saving…';
-      S.rootRef.collection('templates').doc(id).set(doc).then(() => { if (ED && ED.id === id) ED.status.textContent = 'Saved'; }).catch(() => { if (ED && ED.id === id) ED.status.textContent = 'Not saved. Check your connection. Your edits are still here.'; });
+      S.rootRef.collection('templates').doc(id).set(doc).then(() => { if (ED && ED.id === id) ED.status.textContent = 'Saved'; }).catch(() => { if (L2 && !(ED && ED.id === id && ED.status.isConnected)) showToast('Not saved. Check your connection.', null); else if (ED && ED.id === id) ED.status.textContent = 'Not saved. Check your connection. Your edits are still here.'; });
     };
     if (now) write(); else ED.timer = setTimeout(write, 600);
   };
@@ -14036,6 +14042,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         const other = m.week[w] && !here ? S.templates[m.week[w]] : null;
         if (other) taken.push(w + ' has ' + other.name);
         const c = btn('pk-chip' + (other ? ' taken' : ''), w); // named by its visible day; aria-pressed says if it is on
+        c.dataset.f = 'in' + w;
         c.setAttribute('aria-pressed', String(here));
         if (other) c.setAttribute('aria-description', 'Replaces ' + other.name);
         c.addEventListener('click', () => {
@@ -14057,6 +14064,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     } else {
       const inOrder = m.rotation.includes(id);
       const tog = btn('skew small' + (inOrder ? '' : ' pop'), inOrder ? 'Take out of your week' : 'Put in your week');
+      tog.dataset.f = 'inweek';
       tog.addEventListener('click', () => {
         const mm = schedModel();
         if (inOrder) mm.rotation = mm.rotation.filter((x) => x !== id);
@@ -14100,7 +14108,20 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     }));
     return out;
   };
+  // Undo of a change to the exercises of a workout, also when it is not the one that is open any more
+  const putBack = (id, fn) => {
+    if (!S.templates[id]) return;
+    const cur = ED;
+    if (!ED || ED.id !== id) ED = { id, doc: clone(S.templates[id]), timer: 0, status: h('div') };
+    ED.doc.items = ED.doc.items || [];
+    fn(ED.doc.items);
+    ED.doc.items.forEach((y, k) => { y.order = k + 1; });
+    saveTemplate(true);
+    ED = cur;
+    if (S.editing === 'list' && !L2) renderEditor(); else redraw();
+  };
   const itemRows = (list, d) => {
+    const tplId = ED.id;
     d.items = d.items || [];
     const commitOrder = () => { d.items.forEach((y, k) => { y.order = k + 1; }); saveTemplate(true); };
     d.items.forEach((it, i) => {
@@ -14174,7 +14195,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
           const oldTarget = it.target;
           it.ex = await resolveExercise(pick);
           const same = groupOf((S.exercises[it.ex] || {}).group) === oldGroup;
-          if (!same && oldTarget) { it.target = ''; showToast('Target cleared for ' + exName(it.ex) + '.', () => { it.ex = old; it.target = oldTarget; saveTemplate(true); redraw(); }); }
+          if (!same && oldTarget) { it.target = ''; showToast('Target cleared for ' + exName(it.ex) + '.', () => putBack(tplId, (items) => { if (items[i]) Object.assign(items[i], { ex: old, target: oldTarget }); })); }
           saveTemplate(true);
           redraw();
         };
@@ -14197,7 +14218,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
           ED.open = null;
           commitOrder();
           redraw();
-          showToast(e.name + ' is out of ' + d.name + '.', () => { d.items.splice(i, 0, gone); commitOrder(); redraw(); });
+          showToast(e.name + ' is out of ' + d.name + '.', () => putBack(tplId, (items) => items.splice(i, 0, gone)));
         });
         rm.id = 'ed-remove-' + i;
         menu.append(up, dn, rm);
@@ -14386,7 +14407,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   }
   // the exercises being changed: the ones of the day that is open in the week, or of the workout on its own page
   const flushEd = () => { if (ED && ED.timer) saveTemplate(true); };
-  const openEd = (id) => { if (ED && ED.id === id) { if (!ED.timer) ED.doc = clone(S.templates[id]); return; } flushEd(); ED = { id, doc: clone(S.templates[id]), timer: 0, status: h('div', 'ed-status', ''), armed: false, confirm: null, open: null }; };
+  // news from the database goes into the same objects: the buttons on screen, and a search for an exercise that is still running, hold on to them
+  const freshEd = () => {
+    const n = clone(S.templates[ED.id]), into = (o, x) => { Object.keys(o).forEach((k) => { if (!(k in x)) delete o[k]; }); return Object.assign(o, x); };
+    const was = ED.doc.items || [];
+    n.items = (n.items || []).map((x, i) => (was[i] && was[i].ex === x.ex ? into(was[i], x) : x));
+    into(ED.doc, n);
+  };
+  const openEd = (id) => { if (ED && ED.id === id) { if (!ED.timer) freshEd(); return; } flushEd(); ED = { id, doc: clone(S.templates[id]), timer: 0, status: h('div', 'ed-status', ''), armed: false, confirm: null, open: null }; };
   const closeDay = () => { flushEd(); if (S.editing === 'list') ED = null; S.wkSel = null; S.wkAt = 0; };
   const weekName = (ws) => { const n = Math.round(daysBetween(mondayOf(today()), ws) / 7); return n === 0 ? 'This week' : n === 1 ? 'Next week' : n === -1 ? 'Last week' : dm(ws) + ' – ' + dm(addDays(ws, 6)); };
   // a redraw keeps the button that was just pressed in focus (data-f says which one it is)
@@ -14533,7 +14561,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const moveSheet = (ws, d, pl) => openSheet('Move to', (body) => {
     const busy = pl.rolling ? busyDates() : () => false;
     const seen = {};
-    [...Array(14)].map((_, i) => addDays(today(), i)).filter((x) => x !== d && !busy(x)).forEach((x) => {
+    // the next two weeks, and what is left of the week on screen when that is further away
+    const days = [...Array(14)].map((_, i) => addDays(today(), i)).concat(WEEKDAYS.map((_, i) => addDays(ws, i)));
+    [...new Set(days)].filter((x) => x >= today() && x !== d && !busy(x)).forEach((x) => {
       const w = mondayOf(x);
       const has = dayEntries((seen[w] = seen[w] || weekModel(w)).byDate[x]).map((e) => (S.templates[e.tpl] || {}).name).filter(Boolean).join(', ');
       const b = goRow(dayName(x) + (x === today() ? ', ' + T('today') : ''), has || 'Rest day', () => {
@@ -14692,11 +14722,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const pick = () => pickWorkout(T('Every {0}').replace('{0}', T(w)), allTpls(id), (x) => put(x));
       if (id) {
         const nm = S.templates[id].name;
-        list.append(slab({ tpl: id, wd: w, side: minText(id), aria: T(w) + ', ' + T(nm), onClick: () => dayMenu(T(w) + ', ' + T(nm), [page(id), ['Another workout', pick, 'pw-other'], ['Rest on this day', () => { const undo = put(''); showToast(T('Rest on {0}.').replace('{0}', T(w)), undo); }, 'pw-out']]) }));
+        const s = slab({ tpl: id, wd: w, side: minText(id), aria: T(w) + ', ' + T(nm), onClick: () => dayMenu(T(w) + ', ' + T(nm), [page(id), ['Another workout', pick, 'pw-other'], ['Rest on this day', () => { const undo = put(''); showToast(T('Rest on {0}.').replace('{0}', T(w)), undo); }, 'pw-out']]) });
+        s.dataset.f = 'on' + w;
+        list.append(s);
         return;
       }
       const b = h('button', 'restday');
       b.type = 'button';
+      b.dataset.f = 'on' + w;
       b.setAttribute('aria-label', T(w) + ', ' + T('Rest day'));
       const n = h('span', 'sl-d');
       n.append(h('small', '', w));
@@ -14708,10 +14741,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const nm = S.templates[id].name;
       const move = (j) => { const mm = schedModel(); const x = mm.rotation.splice(i, 1)[0]; mm.rotation.splice(j, 0, x); saveSched(mm); };
       const row = h('div', 'ord');
-      row.append(slab({ tpl: id, side: minText(id), aria: String(i + 1) + ', ' + nm, onClick: () => dayMenu(nm, [page(id),
+      const s = slab({ tpl: id, side: minText(id), aria: String(i + 1) + ', ' + T(nm), onClick: () => dayMenu(nm, [page(id),
         ['Another workout here', () => pickWorkout(T('Instead of {0}').replace('{0}', T(nm)), allTpls(id), (x) => { const mm = schedModel(); mm.rotation[i] = x; saveSched(mm); }), 'pw-other'],
         i ? ['Move up', () => move(i - 1), 'pw-up'] : null, i < m.rotation.length - 1 ? ['Move down', () => move(i + 1), 'pw-down'] : null,
-        ['Take it out', () => { const rot = m.rotation.slice(); const mm = schedModel(); mm.rotation.splice(i, 1); saveSched(mm); showToast(T('{0} is out of your order. You still find it under Workouts.').replace('{0}', T(nm)), () => { const b = schedModel(); b.rotation = rot; saveSched(b); }); }, 'pw-out']]) }));
+        ['Take it out', () => { const rot = m.rotation.slice(); const mm = schedModel(); mm.rotation.splice(i, 1); saveSched(mm); showToast(T('{0} is out of your order. You still find it under Workouts.').replace('{0}', T(nm)), () => { const b = schedModel(); b.rotation = rot; saveSched(b); }); }, 'pw-out']]) });
+      s.dataset.f = 'ord' + i;
+      row.append(s);
       if (i) {
         const up = h('button', 'icon-b');
         up.type = 'button';

@@ -59,7 +59,7 @@ with browse() as pw:
         check('first day keeps today as its weekday', tpl(be, 'day-1')['weekday'] == 'Sat', tpl(be, 'day-1'))
         its = tpl(be, 'day-1')['items']
         check('a warm-up item from the AI is saved as a warm-up, the lift is not', its[0].get('kind') == 'warmup' and its[1].get('kind') is None, its)
-        page.click('#wk-next'); page.wait_for_timeout(300)
+        on_week(page); page.click('#wk-next'); page.wait_for_timeout(300)
         mon = page.get_attribute('#wk-rows .wk-blk[data-date="2026-11-09"]', 'aria-label') or ''
         wed = page.get_attribute('#wk-rows .wk-blk[data-date="2026-11-11"]', 'aria-label') or ''
         check('next week: Full B on Mon, Full C on Wed', 'Planned: Full B' in mon and 'Planned: Full C' in wed, mon + ' / ' + wed)
@@ -115,8 +115,9 @@ with browse() as pw:
     def again_run(page):
         page.wait_for_timeout(1500)
         check('migration: runs once, so a schedule without per_week means every day given', 'per_week' not in root_data(be)['schedule'], root_data(be)['schedule'])
-        page.click('#tab-plan'); page.wait_for_timeout(600)
-        check('Plan: no sessions-a-week chip picked from the profile', page.locator('.pw-days[aria-label="Sessions a week"] [aria-pressed=true]').count() == 0)
+        plan_page(page, 'days'); page.wait_for_selector('.pw-days[aria-label="Workouts a week"]', state='attached')
+        per = page.locator('.pw-days[aria-label="Workouts a week"] [aria-pressed=true]').all_text_contents()
+        check('Plan: no sessions-a-week chip picked from the profile', per == (['7'] if LOOK2 else []), per)  # the new look says the seven days it means; the profile says 2
     session(pw, be, ALICE, again_run, clock=SAT)
 
     be = Backend()
@@ -281,6 +282,9 @@ with browse() as pw:
         page.click('.wz-skip')
         check('own: Train with no days', until(lambda: page.is_visible('#btn-build')))
         check('own: Build my plan is the main button', 'pop' in page.get_attribute('#btn-build', 'class'))
+        if LOOK2:
+            page.click('#tab-plan')
+            check('own: Plan is empty too, with the same button', until(lambda: page.is_visible('#plan-build')) and page.is_hidden('#week') and page.is_hidden('#plan-view'))
         check('own: no empty month or calendar button', page.is_hidden('#month') and page.is_hidden('.cal-cta'))
         check('own: setup marked seen, calories still to ask', until(lambda: root_data(be).get('intro_seen') is True and root_data(be).get('ask_cal') is True))
         page.click('#tab-food')

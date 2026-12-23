@@ -24,9 +24,10 @@ def day(name, ex, target='60', kind='Other'):
 FULL = {'summary': 'Keeps the plan.', 'weekdays': ['Mon', 'Wed', 'Fri'], 'days': [day('Day A', ['l04', 'l14']), day('Day B', ['l42']), day('Day C', ['l30', 'l14'])]}
 
 CHECK = {'planCheckOnly': ['alice@example.com']}
+PC = '#pc-head' if LOOK2 else '#plan-check'
 
 def to_paste(page, note=''):
-    page.click('#tab-plan'); page.wait_for_selector('#plan-check', timeout=8000)
+    plan_page(page, 'check'); page.wait_for_selector(PC, timeout=8000)
     page.click('#pc-fix'); page.wait_for_selector('#wz-adjust', timeout=5000)
     if note: page.fill('#wz-adjust', note)
     page.click('#wz-go')
@@ -103,7 +104,7 @@ with browse() as pw:
         page.fill('#wz-answer', 'half an answer')
         page.reload()
         cfg2 = page.wait_for_selector('#today-card', timeout=8000)
-        page.click('#tab-plan'); page.wait_for_selector('#plan-check', timeout=8000)
+        plan_page(page, 'check'); page.wait_for_selector(PC, timeout=8000)
         page.click('#pc-fix'); page.wait_for_selector('#wz-adjust', timeout=5000)
         page.fill('#wz-adjust', 'my knees hurt'); page.click('#wz-go'); page.wait_for_selector('#wz-answer')
         check('the pasted answer is still there after a reload', page.input_value('#wz-answer') == 'half an answer', page.input_value('#wz-answer'))
@@ -113,7 +114,7 @@ with browse() as pw:
     be = Backend(); be.grants = GRANT; seed(be)
     def s2(page):
         on_train(page, '#today-card')
-        page.click('#tab-plan'); page.wait_for_selector('#plan-check', timeout=8000)
+        plan_page(page, 'check'); page.wait_for_selector(PC, timeout=8000)
         page.click('#pc-fix'); page.wait_for_selector('#wz-adjust', timeout=5000)
         check('connected: Ask Claude is the first button', until(lambda: page.is_visible('#wz-claude'), 5) and page.locator('#wiz .foot-row button').first.get_attribute('id') == 'wz-claude')
         check('and copy and paste is still there', 'copy and paste' in page.inner_text('#wz-go').lower())

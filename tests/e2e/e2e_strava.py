@@ -17,6 +17,8 @@ def seed(be, finished=True, settings=None):
 
 def strava(on=True, only='alice@example.com'): return {'strava': on, 'stravaOnly': [only]}  # config.js: switched on, and for whom
 
+DAY = '#today-more' if LOOK2 else '#today-card'  # where the buttons of today's finished workout are
+
 def open_row(page):
     open_more(page)
     open_fold(page, '#strava-row')
@@ -101,30 +103,35 @@ with browse() as pw:
     be = Backend(); seed(be, finished=True); be.strava_connected = True
     def s5(page):
         on_train(page, '#today-card .t-head')
-        check('the Today card offers Post to Strava', until(lambda: page.locator('#today-card .st-day').count() == 1 and 'Post to Strava' in page.text_content('#today-card .st-day')), page.inner_text('#today-card'))
+        check('the Today card offers Post to Strava', until(lambda: page.locator(DAY + ' .st-day').count() == 1 and 'Post to Strava' in page.text_content(DAY + ' .st-day')), page.inner_text(DAY))
         check('nothing was posted by itself', not be.strava_posts)
-        page.click('#today-card .st-day')
+        page.click(DAY + ' .st-day')
         check('the button posts it', until(lambda: len(be.strava_posts) == 1))
-        check('and becomes a link to the activity', until(lambda: page.locator('#today-card a.st-day').count() == 1) and page.get_attribute('#today-card a.st-day', 'href') == 'https://www.strava.com/activities/5001', page.inner_text('#today-card'))
-        check('no second button', page.locator('#today-card button.st-day').count() == 0)
-        page.click('#wk-rows .wk-blk.is-today')
-        check('today in the week does not repeat it', until(lambda: 'card at the top' in page.inner_text('#wk-sheet')) and page.locator('#wk-sheet .st-day').count() == 0, page.inner_text('#wk-sheet'))
+        check('and becomes a link to the activity', until(lambda: page.locator(DAY + ' a.st-day').count() == 1) and page.get_attribute(DAY + ' a.st-day', 'href') == 'https://www.strava.com/activities/5001', page.inner_text(DAY))
+        check('no second button', page.locator(DAY + ' button.st-day').count() == 0)
+        on_week(page)
+        if LOOK2:
+            day = day_open(page, TODAY)
+            check('today in the week has the same link, not a second button', until(lambda: day.locator('a.st-day').count() == 1) and day.locator('button.st-day').count() == 0 and day.locator('a.st-day').get_attribute('href') == 'https://www.strava.com/activities/5001', day.inner_text())
+        else:
+            page.click('#wk-rows .wk-blk.is-today')
+            check('today in the week does not repeat it', until(lambda: 'card at the top' in page.inner_text('#wk-sheet')) and page.locator('#wk-sheet .st-day').count() == 0, page.inner_text('#wk-sheet'))
     session_ok(pw, be, s5, 'manual', width=390, config=strava())
 
     # ---- 6. Strava needs connecting again / is busy
     be = Backend(); seed(be, finished=True); be.strava_connected = True; be.strava_post = 'reconnect'
     def s6(page):
         on_train(page, '#today-card .t-head')
-        until(lambda: page.locator('#today-card .st-day').count() == 1); page.click('#today-card .st-day')
+        until(lambda: page.locator(DAY + ' .st-day').count() == 1); page.click(DAY + ' .st-day')
         check('a refused link says to connect again', until(lambda: 'connected again' in page.text_content('body')), '')
-        check('and the button is back to be tried again', until(lambda: page.locator('#today-card button.st-day').count() == 1 and page.locator('#today-card button.st-day').is_enabled()))
+        check('and the button is back to be tried again', until(lambda: page.locator(DAY + ' button.st-day').count() == 1 and page.locator(DAY + ' button.st-day').is_enabled()))
         check('the session is not marked as posted', not (doc(be, 'yc/sessions/' + TODAY) or {}).get('strava'))
     session_ok(pw, be, s6, 'reconnect', width=390, config=strava())
 
     be = Backend(); seed(be, finished=True); be.strava_connected = True; be.strava_post = 'busy'
     def s7(page):
         on_train(page, '#today-card .t-head')
-        until(lambda: page.locator('#today-card .st-day').count() == 1); page.click('#today-card .st-day')
+        until(lambda: page.locator(DAY + ' .st-day').count() == 1); page.click(DAY + ' .st-day')
         check('busy says to try again later', until(lambda: 'busy' in page.text_content('body')), '')
     session_ok(pw, be, s7, 'busy', width=390, config=strava())
 

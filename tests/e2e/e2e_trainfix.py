@@ -112,23 +112,24 @@ with browse() as pw:
         seed_template(be, nm.split()[0].lower() + nm.split()[1].lower(), nm, [item('bench', 1, 3, '8', '2026-11-01')], order=i + 1, kind=kd, focus='', weekday=w)
     seed_session(be, '2026-11-28', {'bench_%d' % n: work_set('bench', n, order=1) for n in (1, 2)}, 'upperday')
     def s4(page):
-        page.wait_for_selector('#wk-rows .wk-blk', timeout=8000)
+        on_week(page)
         page.wait_for_timeout(400)
         warns = page.locator('#wk-warns .wk-warn')
         txt = ' | '.join(warns.all_inner_texts())
         check('only the pair still ahead is mentioned (Thu and Fri), not Mon and Tue', warns.count() == 1 and 'Thu' in txt and 'Fri' in txt and 'Mon' not in txt, txt)
-        check('it says where to change it', 'Plan' in txt and 'Move a day below' in txt, txt)
+        if LOOK2: check('it names the muscles and says what is better, under the week you can change', 'Chest and back' in txt and 'A rest day in between works better.' in txt and page.locator('#week #wk-warns').count() == 1, txt)
+        else: check('it says where to change it', 'Plan' in txt and 'Move a day below' in txt, txt)
         c = page.evaluate("(() => { const w = getComputedStyle(document.querySelector('#wk-warns .wk-warn')).color; const e = document.createElement('i'); e.style.color = getComputedStyle(document.documentElement).getPropertyValue('--warn'); document.body.append(e); const r = getComputedStyle(e).color; e.remove(); return [w, r]; })()")
         check('and it is not the error red', c[0] != c[1], c)
         # the swap list
-        page.click('#btn-swap'); page.wait_for_selector('.swaprow')
-        rows = {r.locator('.day-name').text_content(): r.text_content() for r in page.locator('.swaprow:has(.day-name)').all() if r.locator('.day-name').count()}
+        if LOOK2: page.click('#tab-train')
+        row, name = ('.sheet .slab', '.sl-n') if LOOK2 else ('.swaprow', '.day-name')
+        page.click('#btn-swap'); page.wait_for_selector(row)
+        rows = {r.locator(name).text_content(): r.text_content() for r in page.locator(row + ':has(' + name + ')').all()}
         up = rows.get('Upper day', '')
-        check('a day of kind "other" shows when it was last trained', '4d' in up and 'New' not in up and 'not trained yet' not in up, up)
+        check('a day of kind "other" shows when it was last trained', ('4 days ago' if LOOK2 else '4d') in up and 'New' not in up and 'not trained yet' not in up, up)
         check('one that was never trained still says New', 'New' in rows.get('Push A', ''), rows.get('Push A'))
-        # repeat a past workout from the day sheet
-        page.click('#btn-swap')
-        page.click('#wk-rows .wk-blk[data-date="2026-11-28"]') if page.locator('#wk-rows .wk-blk[data-date="2026-11-28"]').count() else None
+        if LOOK2: check('the workout of today is not offered instead of itself', 'Legs day' not in rows and len(rows) >= 5, list(rows))
     session_ok(pw, be, s4, 'week', width=390, clock=CLOCK)
 
     # ---- 5. rest day card says what is next
@@ -147,18 +148,24 @@ with browse() as pw:
     be.docs = [d for d in be.docs if d['path'] != 'yc/sessions/' + BACK]
     be.docs.append({'path': 'yc/sessions/2026-11-30', 'data': {'date': '2026-11-30', 'template': 'push', 'sets': {'bench_%d' % n: {'ex': 'bench', 'n': n, 'order': 1, 'kind': 'work', 'reps': 8, 'load': 60, 'done': True, 'at': n} for n in (1, 2, 3)}}})
     def s6(page):
-        page.wait_for_selector('#btn-start', timeout=8000)
-        page.click('#wk-rows .wk-blk[data-date="2026-11-30"]'); page.wait_for_selector('#wk-sheet .wk-repeat', timeout=8000)
-        page.click('#wk-sheet .wk-repeat')
+        page.wait_for_selector('#today-card .t-head', timeout=8000)
+        on_week(page); day_open(page, '2026-11-30').locator('.wk-repeat').click()
         page.wait_for_selector('#f-bench_1-load', state='visible', timeout=8000)
         check('a new workout starts today with the same exercises', page.locator('.ex:not(.off)').count() == 1 and 'bench press' in page.inner_text('#session').lower() and page.locator('.set:not(.set-head)').count() == 3, page.locator('.set:not(.set-head)').count())
         check('named like the day it repeats', 'push day' in page.inner_text('#sb-day').lower(), page.inner_text('#sb-day'))
     session_ok(pw, be, s6, 'repeat', width=390, clock=CLOCK)
 
     # ---- 7. French: the "last done" line is a sentence the dictionary knows; German rest bar keeps its label at 360 px
-    be = Backend(); seed(be)
+    be = Backend(); seed(be); seed_template(be, 'pushb', 'Push B', [item('bench')], order=2)
     def s7(page):
         on_train(page); page.wait_for_timeout(500)
+        if LOOK2:
+            text = page.inner_text('#pickday')
+            check('French: no English on Train', '1 exercice, ' in text and 'autre séance' in text.lower() and not re.search(r'\b(start|exercises?|another|change|sets?)\b', text, re.I) and page.get_attribute('#btn-start', 'aria-label') == 'Démarrer Push day', text + page.get_attribute('#btn-start', 'aria-label'))
+            page.click('#btn-swap'); page.wait_for_selector('.sheet .slab')
+            note = page.inner_text('.sheet')
+            check('French: no English "last" or "ago" where you choose another workout', not re.search(r'\b(last|ago|days?)\b', note, re.I) and 'il y a 7 jours' in note.lower(), note)
+            return
         note = page.inner_text('#today-card .note')
         check('French: no English "last" in the Today card', not re.search(r'\blast\b', note, re.I) and 'Dernière fois' in note, repr(note) + ' || ' + page.inner_text('#today-card')[:300])
     session_ok(pw, be, s7, 'fr', width=360, lang='fr')

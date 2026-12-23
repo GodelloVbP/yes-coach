@@ -25,8 +25,7 @@ with browse() as pw:
     be = Backend(); seed(be)
     def s1(page):
         on_train(page, 'text=Start Push day')
-        page.click('#tab-plan'); page.wait_for_selector('#v-plan', state='visible')
-        page.click('text=Edit day'); page.wait_for_selector('.pw-tap', timeout=6000)
+        plan_workout(page, 'Push day'); page.wait_for_selector('.pw-tap', timeout=6000)
         page.locator('.pw-tap').nth(0).click()
         open_more(page, 0)
         check('the first exercise offers a superset with the next', not page.locator('#ed-ss-0').is_disabled())
@@ -37,7 +36,8 @@ with browse() as pw:
         open_more(page, 0)
         page.locator('#ed-ss-0').check()
         check('ticking pairs the two and saves', until(lambda: plan(be)['items'][0].get('group') and plan(be)['items'][0].get('group') == plan(be)['items'][1].get('group') and not plan(be)['items'][2].get('group')), plan(be)['items'])
-        check('the list says superset', 'superset' in page.locator('.pw-idesc').nth(0).text_content() and 'superset' in page.locator('.pw-idesc').nth(1).text_content() and 'superset' not in page.locator('.pw-idesc').nth(2).text_content())
+        says = ['superset' in t for t in page.locator('.pw-tap').all_text_contents()]
+        check('the list says superset', says == [True, True, False], says)
         page.locator('.pw-tap').nth(1).click()
         open_more(page, 1)
         page.locator('#ed-ss-1').check()

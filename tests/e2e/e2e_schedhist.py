@@ -87,9 +87,8 @@ with browse() as pw:
     seed_template(be, 'push', 'Push day', [item('bench')], weekday=DOW[T])
     FAR = days_ago(-9)
     def s5(page):
-        page.wait_for_selector('#wk-rows .wk-blk', timeout=8000)
-        page.locator('.wk-blk[data-date="%s"]' % TODAY).click()
-        page.locator('#wk-sheet .wk-mv select').first.select_option(FAR)
+        on_week(page)
+        day_move(page, TODAY, FAR)
         wk = lambda: (doc(be, 'yc/weeks/' + monday_of(TODAY)) or {}).get('moves') or {}
         check('the move is stored in the week it was planned in, with a date of another week', until(lambda: wk().get('push') == FAR), wk())
         check('it leaves this week', until(lambda: 'Push day' not in (page.locator('.wk-blk[data-date="%s"]' % TODAY).get_attribute('aria-label') or '')))
@@ -98,10 +97,21 @@ with browse() as pw:
             page.click('#wk-next')
         lab = page.locator('.wk-blk[data-date="%s"]' % FAR).get_attribute('aria-label') or ''
         check('and shows in the week it was moved to', 'Push day' in lab, lab)
-        page.locator('.wk-blk[data-date="%s"]' % FAR).click()
-        page.click('#wk-sheet .wk-remove'); page.click('#wk-sheet .confirm button.danger')
+        day_remove(page, FAR)
         check('Remove there skips it in the week it was planned in, not in the week shown', until(lambda: wk().get('push') == 'skip' and not (doc(be, 'yc/weeks/' + monday_of(FAR)) or {}).get('moves')), wk())
     session_ok(pw, be, s5, 'across weeks', width=390)
+
+    # 5b. further ahead than the next two weeks: the other days of that week are offered too
+    be = Backend()
+    base(be)
+    seed_template(be, 'push', 'Push day', [item('bench')], weekday=DOW[T])
+    LATER, NEAR = days_ago(-21), days_ago(-22 if T < 6 else -20)
+    def s5b(page):
+        on_week(page)
+        for _ in range(3): page.click('#wk-next')
+        day_move(page, LATER, NEAR)
+        check('a workout three weeks ahead moves to another day of its own week', until(lambda: 'Push day' in day_bar(page, NEAR).get_attribute('aria-label') and 'Push day' not in day_bar(page, LATER).get_attribute('aria-label')), day_bar(page, NEAR).get_attribute('aria-label'))
+    session_ok(pw, be, s5b, 'weeks ahead', width=390)
 
     # 6. Consistency: four whole weeks of history, one missed and one partial workout
     CM = monday_of(TODAY)
@@ -189,19 +199,20 @@ with browse() as pw:
     seed_template(be, 'b', 'Lower A', [item('bench')], order=2, kind='Legs', focus='Legs')
     NEXT, FREE = days_ago(-7), days_ago(-9)                       # the same weekday next week (planned) and a day that holds nothing
     def s8(page):
-        page.wait_for_selector('#wk-rows .wk-blk', timeout=8000)
-        page.locator('.wk-blk[data-date="%s"]' % TODAY).click()
-        sel = page.locator('#wk-sheet .wk-mv select').first
-        check('a day with a planned workout is not offered', sel.locator('option[value="%s"]' % NEXT).count() == 0)
-        check('a free day is', sel.locator('option[value="%s"]' % FREE).count() == 1)
-        sel.select_option(FREE)
+        on_week(page)
+        sheet = day_open(page, TODAY)
+        if LOOK2: sheet.locator('.wk-move').click()
+        offered = lambda d: page.locator(('.sheet [data-date="%s"]' if LOOK2 else '#wk-sheet .wk-mv >> nth=0 >> option[value="%s"]') % d).count()
+        check('a day with a planned workout is not offered', offered(NEXT) == 0)
+        check('a free day is', offered(FREE) == 1)
+        if LOOK2: page.click('.sheet .icon-b')
+        day_move(page, TODAY, FREE)
         wk = lambda ws: (doc(be, 'yc/weeks/' + ws) or {}).get('moves') or {}
         check('the move is written in the week it was planned in', until(lambda: any(v == FREE for v in wk(monday_of(TODAY)).values())), wk(monday_of(TODAY)))
         for _ in range(3):
             if page.locator('.wk-blk[data-date="%s"]' % FREE).count(): break
             page.click('#wk-next')
-        page.locator('.wk-blk[data-date="%s"]' % FREE).click()
-        page.click('#wk-sheet .wk-remove'); page.click('#wk-sheet .confirm button.danger')
+        day_remove(page, FREE)
         check('Remove there writes the skip in the source week and nothing in the week shown',
               until(lambda: 'skip' in wk(monday_of(TODAY)).values() and (monday_of(FREE) == monday_of(TODAY) or not wk(monday_of(FREE)))), (wk(monday_of(TODAY)), wk(monday_of(FREE))))
         check('and the workout is gone from the week it was moved to', until(lambda: 'Upper A' not in (page.locator('.wk-blk[data-date="%s"]' % FREE).get_attribute('aria-label') or '') and 'Lower A' not in (page.locator('.wk-blk[data-date="%s"]' % FREE).get_attribute('aria-label') or '')))

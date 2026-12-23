@@ -476,7 +476,7 @@ def on_month(page):
 
 def day_bar(page, date):
     """The bar of a date in the week."""
-    return page.locator('#wk-rows .wk-blk[data-date="%s"]' % date).first
+    return page.locator('#wk-rows .wk-day > .wk-blk[data-date="%s"]' % date).first  # not the picture of the day before a change, which slides off it
 
 def day_open(page, date):
     """Open a day of the week that has a workout (nothing happens when it is open), and give back what is in it."""
@@ -509,9 +509,14 @@ def day_move(page, date, to):
     else: sheet.locator('.wk-mv select').first.select_option(to)
     page.wait_for_timeout(200)
 
+def day_remove(page, date):
+    """Take a planned workout off its day (the old look asks first; the new one does it at once and offers Undo)."""
+    day_open(page, date).locator('.wk-remove').click()
+    if not LOOK2: page.click('#wk-sheet .confirm button.danger')
+
 def week_names(page):
     """{date: the names planned on it} of the week on screen ('' on a rest day)."""
-    return page.evaluate("Object.fromEntries([...document.querySelectorAll('#wk-rows .wk-blk')].map((b) => [b.dataset.date, (b.getAttribute('aria-label') || '').split('Planned: ')[1] || '']))")
+    return page.evaluate("Object.fromEntries([...document.querySelectorAll('#wk-rows .wk-day > .wk-blk')].map((b) => [b.dataset.date, (b.getAttribute('aria-label') || '').split('Planned: ')[1] || '']))")
 
 def swap_today(page, name):
     """On Train: choose another workout for today."""
@@ -537,7 +542,7 @@ def plan_workout(page, name):
     """Open a workout to change its exercises."""
     plan_page(page, 'workouts')
     if LOOK2: page.locator('#editor .slab', has=page.get_by_text(name, exact=True)).first.click()
-    else: page.locator('.pw-card', has=page.get_by_text(name, exact=True)).first.locator('button', has_text='Edit').first.click()
+    else: page.locator('#editor button[aria-label="Edit day, %s"], #editor button[aria-label="Edit, %s"]' % (name, name)).first.click()
     page.wait_for_selector('#ed-name', timeout=5000)
 
 def on_train(page, sel='#btn-start'):
