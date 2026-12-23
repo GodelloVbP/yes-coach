@@ -11311,7 +11311,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (W.adjust) currentPlanForAI().days.forEach((d) => d.items.forEach((it) => keep.add(it.ex)));
     o.push(...tag('exercise_list', libListFor(p.where, keep), 'format="id | name | group"'));
     if (W.adjust) {
-      const own = Object.entries(S.exercises).filter(([id]) => !libOfEx(id));
+      const own = Object.entries(S.exercises).filter(([id]) => planIdOf(id).startsWith('ex:'));
       if (own.length) o.push(...tag('own_exercises', own.map(([id, e]) => 'ex:' + id + ' | ' + e.name + ' | ' + (e.group || '')).join('\n'), 'note="not in the list; write them as ex:<id>"'));
     }
     if (last) o.push(...tag(W.adjust && W.chat.length === 1 ? 'current_plan' : W.local && W.chat.length === 1 ? 'starting_plan' : 'previous_plan', JSON.stringify(last.plan)));
@@ -11331,6 +11331,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     rules.push('A warm-up exercise (a mobility drill, easy cardio) gets "warmup": true; it is not counted and gets no next weight. A drill they log with a weight and build up (shoulder rehab, for one) is work, not a warm-up. Do not write warm-up sets as working sets: the app adds ramp-up sets itself.');
     rules.push('Each exercise once per day: put all its sets in one item. A second item for the same exercise is not possible.');
     rules.push('Only use exercise ids from the list, and only equipment they have. Leave out exercises marked hard on shoulders if their notes mention a shoulder.');
+    if (W.adjust && currentPlanForAI().days.some((d) => d.items.some((it) => it.superset))) rules.push('Exercises of a day with the same "superset" are done together, as one round. Keep them next to each other; the app keeps the superset of exercises that stay.');
     if (W.adjust) rules.push('target: for an exercise that stays, copy its current target as it is; the app moves the weight on from their log. For an exercise new to the plan: about 90% of the recent best set of that lift or a similar one they have done, at the planned reps, or "" when there is none. A load is a weight that exists at their gym: round it to the weight step listed with that exercise in their progress, else to the usual jump (2.5 kg for barbells and cables, 2 kg for dumbbells). Use "" for bodyweight work and for machines with numbered pins.');
     else rules.push('target is the starting load in kg as a plain number in a string ("60"). With history: start each lift at about 90% of the load of its recent best set, at the planned reps, so the first weeks leave 2 to 3 reps in reserve; for a lift they have not done, scale from a similar lift they have done, or leave it "". Without history: never guess loads from age, sex or bodyweight; use "" and make that exercise\'s note a calibration cue such as "First session: find a weight you could lift about 12 times, then do 10". Use "" for bodyweight work and for machines with numbered pins. A load is a weight that exists at their gym: round it to their weight step when they gave one, else to the usual jump (2.5 kg for barbells and cables, 2 kg for dumbbells), and raise a weight by one step at a time.');
     rules.push('reps is text such as "8 to 12", "10 to 15 per arm", "max", "30 to 45 s". rest_s is rest in seconds. note is one short cue on how to do the exercise, or null: no weights, reps, dates or "hold until" in a note.');
@@ -11347,7 +11348,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return o.filter((x) => x !== '').join('\n');
   });
   // ---- adjusting the current plan: what the coach gets, and what changes
-  const planIdOf = (exId) => (libOfEx(exId) || {}).id || 'ex:' + exId;
+  // A library id only when saving it leads back to this same exercise (ensureExercise). A grip version, a second copy or an exercise of your own
+  // that only looks like a library one is "ex:<id>": it would come back as another exercise.
+  const planIdOf = (exId) => { const l = libOfEx(exId); return l && ownOf(l) === exId ? l.id : 'ex:' + exId; };
   const planExName = (id) => (String(id).startsWith('ex:') ? (S.exercises[id.slice(3)] || {}).name || id.slice(3) : (LIB_BY_ID.get(id) || {}).name || id);
   const planDayIds = () => { const m = schedModel(); return [...new Set(m.mode === 'fixed' ? WEEKDAYS.map((w) => m.week[w]).filter(Boolean) : m.rotation)]; };
   // how the days come round: the order of the rotation with its repeats (or the fixed week) as indexes into ids, and sessions a week.
@@ -11396,7 +11399,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const currentPlanForAI = () => {
     const m = schedModel();
-    return { weekdays: trainWeekdays(m), days: planDayIds().map((id) => { const t = S.templates[id]; return { name: t.name, kind: t.kind || 'Other', focus: t.focus || '', items: (t.items || []).map((it) => ({ ex: planIdOf(it.ex), sets: it.sets, reps: it.reps, target: it.target || '', rest_s: it.rest_s == null ? 90 : it.rest_s, note: it.note || null, ...(it.kind === 'warmup' ? { warmup: true } : {}) })) }; }) };
+    return { weekdays: trainWeekdays(m), days: planDayIds().map((id) => { const t = S.templates[id]; return { name: t.name, kind: t.kind || 'Other', focus: t.focus || '', items: oncePerDay(t.items || []).map((it) => ({ ex: planIdOf(it.ex), sets: it.sets, reps: it.reps, target: it.target || '', rest_s: it.rest_s == null ? 90 : it.rest_s, note: it.note || null, ...(it.kind === 'warmup' ? { warmup: true } : {}), ...(it.group ? { superset: it.group } : {}) })) }; }) };
   };
   // the weight step of a lifted exercise and where it comes from, so a new load can be rounded to a weight that exists
   const stepNote = (r) => {
@@ -11761,11 +11764,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       for (const [i, d] of plan.days.entries()) {
         // a target that did not change keeps its date, so the next-weight rule keeps working from the log
         const was = ids[i] && S.templates[ids[i]] ? S.templates[ids[i]].items || [] : [];
-        const items = d.items.map((it, k) => {
+        const items = keepSupersets(d.items.map((it, k) => {
           const old = was.find((o) => o.ex === libToMine[it.ex]);
           const at = old && old.target_at && String(old.target == null ? '' : old.target) === String(it.target == null ? '' : it.target) ? old.target_at : today();
-          return { ex: libToMine[it.ex], order: k + 1, sets: it.sets, reps: it.reps, target: it.target, target_at: at, rest_s: it.rest_s, note: it.note, ...(it.kind === 'warmup' ? { kind: 'warmup' } : {}) };
-        });
+          return { ex: libToMine[it.ex], order: k + 1, sets: it.sets, reps: it.reps, target: it.target, target_at: at, rest_s: it.rest_s, note: it.note, ...(it.kind === 'warmup' ? { kind: 'warmup' } : {}), ...(old && old.group ? { group: old.group } : {}) };
+        }));
         if (!ids[i]) ids[i] = newDay(d.name);
         const doc = Object.assign({}, S.templates[ids[i]], { name: d.name, kind: d.kind, focus: d.focus, items });
         S.templates[ids[i]] = doc;
@@ -12470,7 +12473,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const isNew = W.profile && W.profile.experience === 'new';
       d.items.forEach((x) => {
         const u = planUnitOf(x.ex);
-        const l = String(x.ex).startsWith('ex:') ? null : LIB_BY_ID.get(x.ex);
+        const l = String(x.ex).startsWith('ex:') ? libOfEx(String(x.ex).slice(3)) : LIB_BY_ID.get(x.ex);
         const r = String(x.reps == null ? '' : x.reps).trim();
         // plain English, translated on screen like every other text (each piece in its own element, so the patterns can find it)
         const dose = /^\d+( to \d+)?$/.test(r) ? (Number(x.sets) === 1 ? 'One set of ' + r + ' reps' : x.sets + ' sets, ' + r + ' reps each') : x.sets + ' × ' + repsText(x.reps);
@@ -13534,6 +13537,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       i = j;
     }
   };
+  // an AI's answer says nothing about supersets, and the heaviest lifts were put first: the exercises of one go back next to each other
+  const keepSupersets = (items) => {
+    const out = [...new Set(items.flatMap((it) => (it.group ? items.filter((x) => x.group === it.group) : [it])))];
+    normGroups(out);
+    out.forEach((it, i) => { it.order = i + 1; });
+    return out;
+  };
   // join item i with the next one, or split them
   const linkSuper = (items, i, on) => {
     const a = items[i];
@@ -14465,7 +14475,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (!m || !days.length) return null;
     const p = profile();
     const slots = ST.SLOTS[p.where] || ST.SLOTS.gym;
-    const has = new Set(days.flatMap((id) => S.templates[id].items.map((it) => planIdOf(it.ex))));
+    const has = new Set(days.flatMap((id) => S.templates[id].items.map((it) => (libOfEx(it.ex) || {}).id)));
     const pick = (MUSCLE_SLOTS[m] || []).flatMap((s) => { const x = slots[s] || {}; return ((p.experience === 'new' && x.new) || []).concat(x.any || []); }).find((id) => LIB_BY_ID.has(id) && !has.has(id) && !(shoulderNote() && LIB_BY_ID.get(id).shoulder === 'skip'));
     if (!pick) return null;
     const day = days.slice().sort((a, b) => (tplMinutes(a) || 0) - (tplMinutes(b) || 0))[0];
