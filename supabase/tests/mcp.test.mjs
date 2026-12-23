@@ -1692,6 +1692,71 @@ const snapshot = () => JSON.stringify(rows.filter((r) => r.user_id === A && r.pa
   ok(rowI('yc/sessions/2026-03-04').data.template === 'day-2' && rowI('yc/sessions/2026-03-04').data.label === 'Evening back', 'a name the session had stays');
 }
 
+// ---- pounds, a changed measure and an easier week: what the numbers mean
+{
+  const T = 'tok.jan.x', J = 'u-jan', LB = 0.45359237;
+  const rowJ = (path) => rows.find((x) => x.user_id === J && x.path === path);
+  const lbOf = (kg) => Math.round((kg / LB) * 10) / 10; // as the app shows it
+  const last = async (name, args = {}) => { const c = (await rpc(T, 'tools/call', { name, arguments: args })).body.result.content; return c[c.length - 1].text; };
+  const set = (exId, k, load, reps, more = {}) => ({ [exId + '_' + k]: { ex: exId, n: k, order: k, kind: 'work', reps, load, done: true, ...more } });
+  const did = (k, exId, load, reps, more = {}, times = 3) => { const d = daysAgo(k), p = 'yc/sessions/' + d; if (!rowJ(p)) seed(J, p, { date: d, template: 'day-1', finished_at: 1, sets: {} }); for (let i = 1; i <= times; i += 1) Object.assign(rowJ(p).data.sets, set(exId, i, load, reps, more)); };
+  seed(J, 'yc', { app: 'yes-coach', profile: {}, settings: { tz: 'Europe/Amsterdam', weight_unit: 'lb' }, intro_seen: true });
+  seed(J, 'yc/exercises/bench', ex('Bench press', 'Chest'));
+  seed(J, 'yc/exercises/bar', { ...ex('Barbell row', 'Back'), inc: 2.26796 }); // 5 lb
+  seed(J, 'yc/exercises/pin', ex('Leg curl', 'Legs', 'stack'));
+  seed(J, 'yc/exercises/lat', { ...ex('Lat pulldown', 'Back'), prev_unit: 'stack', unit_since: daysAgo(4) });
+  seed(J, 'yc/exercises/db', { ...ex('Dumbbell press', 'Chest'), load_basis: 'total', prev_unit: 'kg:per_side', unit_since: daysAgo(4) });
+  seed(J, 'yc/exercises/squat', ex('Squat', 'Legs'));
+  const it = (exId, i) => ({ ex: exId, order: i, sets: 3, reps: '8', target: '', rest_s: 90, note: null });
+  seed(J, 'yc/templates/day-1', { name: 'All', order: 1, kind: 'Other', focus: '', items: ['bench', 'bar', 'pin', 'lat', 'db', 'squat'].map((x, i) => it(x, i + 1)) });
+  for (const k of [10, 7]) { did(k, 'bench', 135 * LB, 9); did(k, 'bar', 95 * LB, 9); did(k, 'pin', 7, 9, { unit: 'stack' }); did(k, 'lat', 12, 9, { unit: 'stack' }); did(k, 'db', 22, 9, { unit: 'kg:per_side' }); did(k, 'squat', 100, 9); }
+
+  let o = (await call(T, 'get_overview')).json;
+  ok(o.weight_unit === 'lb' && (await call('tok.ivy.x', 'get_overview')).json.weight_unit === 'kg', 'get_overview says what the person counts in');
+  const init = (await rpc(T, 'initialize', {})).body.result.instructions;
+  for (const line of [await last('get_plan'), await last('get_sessions', { date: 'x', from: 'x' }), init]) ok(/counts in lb\. Loads here are kg.*135 lb is 61\.23/.test(line), 'every answer, a refusal and the instructions say that loads are kg for someone who counts in lb: ' + line.slice(-220));
+  ok(!/ lb/.test(await (async () => { const c = (await rpc('tok.ivy.x', 'tools/call', { name: 'get_plan', arguments: {} })).body.result.content; return c.map((x) => x.text).join(); })()), 'nothing about lb for a person who counts in kg');
+  let p = (await call(T, 'get_plan')).json.days[0].exercises;
+  const of = (id) => p.find((x) => x.exercise_id === id);
+  ok(of('bench').last_load === 61.23 && of('bench').last_load_lb === 135 && of('bench').weight_step_lb === 5 && of('bench').weight_step === 2.27, 'the plan has the last weight and the step in kg and in lb: ' + JSON.stringify(of('bench')));
+  ok(of('pin').last_load === 7 && of('pin').weight_step === 1 && of('pin').last_load_lb === undefined, 'a pin number stays a number: ' + JSON.stringify(of('pin')));
+  let s = (await call(T, 'get_sessions', { limit: 1 })).json[0].exercises;
+  const line = (id) => s.find((x) => x.exercise_id === id).sets;
+  ok(line('bench') === '9@61.23 (135 lb), 9@61.23 (135 lb), 9@61.23 (135 lb)' && line('pin') === '9@7, 9@7, 9@7', 'logged sets show both: ' + line('bench') + ' ' + line('pin'));
+  // heavier: a weight that exists in lb, as the app picks it
+  let r = await call(T, 'edit_training_day', { day_id: 'day-1', set: [{ exercise_id: 'bench', progress: 'up' }, { exercise_id: 'bar', progress: 'up' }, { exercise_id: 'pin', progress: 'up' }] });
+  const target = (id) => rowJ('yc/templates/day-1').data.items.find((x) => x.ex === id).target;
+  ok(!r.err && lbOf(target('bench')) === 140 && lbOf(target('bar')) === 100 && target('pin') === '8', 'up from 135 lb is 140 lb, from 95 lb 100 lb, from pin 7 pin 8: ' + ['bench', 'bar', 'pin'].map(target) + ' ' + r.text.slice(0, 200));
+  ok(r.json.weights.find((x) => x.exercise_id === 'bench').target_lb === '140', 'and the answer says it in lb: ' + JSON.stringify(r.json.weights));
+  r = await call(T, 'edit_training_day', { day_id: 'day-1', set: [{ exercise_id: 'bench', progress: 'down' }, { exercise_id: 'bar', target_kg: '43.09' }] });
+  ok(!r.err && lbOf(target('bench')) === 130 && target('bar') === '43.09' && !r.json.weights.some((x) => x.exercise_id === 'bar'), 'down is 130 lb, and 95 lb sent as kg is taken as it is: ' + JSON.stringify(r.json.weights));
+  r = await call(T, 'edit_training_day', { day_id: 'day-1', set: [{ exercise_id: 'bench', progress: 'hold' }, { exercise_id: 'bar', target_kg: '46.3' }] });
+  ok(!r.err && lbOf(target('bench')) === 135 && lbOf(target('bar')) === 100, 'hold is 135 lb, and 102 lb goes to the nearest one they can load: ' + JSON.stringify(r.json.weights));
+
+  // an exercise that counts in another measure now: the old numbers are not its weights
+  ok(of('lat').last_load === undefined && of('db').last_load === undefined, 'no last weight from before the measure changed (pin 12 is not 12 kg): ' + JSON.stringify([of('lat'), of('db')]));
+  r = await call(T, 'edit_training_day', { day_id: 'day-1', set: [{ exercise_id: 'lat', progress: 'up' }, { exercise_id: 'db', progress: 'hold' }] });
+  ok(!r.err && target('lat') === '' && target('db') === '' && /No working weight/.test(JSON.stringify(r.json.weights)), 'and no target made from them: ' + JSON.stringify(r.json.weights));
+  let h = (await call(T, 'get_exercise_history', { exercise_id: 'lat' })).json;
+  ok(h.sessions.length === 0 && /Left out: 2 sessions/.test(h.note), 'the history leaves them out and says so: ' + JSON.stringify(h));
+  ok(/^9@12 \(pin number\)/.test(line('lat')) && /^9@22 \(48\.5 lb, kg per side\)/.test(line('db')), 'a session shows the measure they were logged in: ' + line('lat') + ' ' + line('db'));
+  ok((await call(T, 'get_sessions', { limit: 1, detail: true })).json[0].exercises.find((x) => x.exercise_id === 'lat').sets[0].unit === 'pin number', 'with detail too');
+  did(2, 'lat', 40, 9, { unit: 'kg:total' });
+  p = (await call(T, 'get_plan')).json.days[0].exercises; h = (await call(T, 'get_exercise_history', { exercise_id: 'lat' })).json;
+  ok(of('lat').last_load === 40 && h.sessions.length === 1 && h.sessions[0].best.load === 40, 'the first session in the new measure counts');
+  rowJ('yc/exercises/bench').data.trend_since = daysAgo(8);
+  h = (await call(T, 'get_exercise_history', { exercise_id: 'bench' })).json;
+  ok(h.sessions.length === 1 && h.sessions[0].date === daysAgo(7) && /Left out: 1 session /.test(h.note), 'a fresh trend starts where the person set it: ' + JSON.stringify(h));
+
+  // an easier week is half the sets on purpose: it does not hold the next weight back
+  rowJ('yc').data.easy = { from: daysAgo(3), to: daysAgo(1) };
+  did(1, 'squat', 80, 9, {}, 1);
+  p = (await call(T, 'get_plan')).json.days[0].exercises;
+  ok(of('squat').last_load === 100, 'the last weight is the one before the easier week: ' + JSON.stringify(of('squat')));
+  r = await call(T, 'edit_training_day', { day_id: 'day-1', set: [{ exercise_id: 'squat', progress: 'up' }] });
+  ok(!r.err && Number(target('squat')) > 100 && !r.json.weights[0].held, 'and up goes up from there: ' + JSON.stringify(r.json.weights));
+}
+
 // ---- food: a word is taken when it is the food's own name or word, and two products with a long name are two foods
 {
   const T = 'tok.kim.x', K = 'u-kim';
