@@ -3342,13 +3342,19 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     delete S.exercises[from];
     return sc;
   };
-  // another exercise of yours that is probably the same one: the same library entry, or the same name without the brackets
+  // a version of an exercise is one of its own, with its own numbers: a grip version, or a name with more in brackets than what it is done with
+  // ("Barbell bench press (paused)"). An import has only the equipment there ("Leg Extension (Machine)"): that is the exercise itself.
+  const isVersion = (id) => {
+    const e = S.exercises[id];
+    return !!e && (!!variantBase(id) || (!e.library_id && !/^imp-/.test(id) && /\([^)]*\)\s*$/.test(e.name || '') && !libMatch(e.name, true)));
+  };
+  // another exercise of yours that is probably the same one: the same library entry, or the same name without the brackets; a version is not
   const twinOf = (id) => {
     const e = S.exercises[id];
     if (!e) return null;
     const canon = (x) => nameKey(String(x.name).replace(/\s*\([^)]*\)\s*$/, ''));
     const mine = libOfEx(id);
-    return Object.keys(S.exercises).find((o) => o !== id && ((mine && libOfEx(o) && libOfEx(o).id === mine.id) || canon(S.exercises[o]) === canon(e))) || null;
+    return Object.keys(S.exercises).find((o) => o !== id && (isVersion(id) || isVersion(o) ? nameKey(S.exercises[o].name) === nameKey(e.name) : (mine && libOfEx(o) && libOfEx(o).id === mine.id) || canon(S.exercises[o]) === canon(e))) || null;
   };
   const SHOULDER = { careful: 'Shoulder: go light', skip: 'Shoulder: skip for now' };
   const LIB_GROUP = { Biceps: 'Arms', Triceps: 'Arms', Forearms: 'Arms', Quads: 'Legs', 'Hamstrings and glutes': 'Legs', Calves: 'Legs', 'Full body': 'Other', Cardio: 'Other' };
@@ -9088,16 +9094,17 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     Object.values(S.sessions).forEach((s) => { const seen = new Set(); Object.values(s.sets || {}).forEach((st) => { if (st && st.ex && isDone(st) && !seen.has(st.ex)) { seen.add(st.ex); per[st.ex] = (per[st.ex] || 0) + 1; } }); });
     return per;
   };
-  // one row per exercise: library entries (with your sessions when you did them) and your own exercises that are not in the library
+  // one row per exercise: library entries (with your sessions when you did them) and your own exercises that are not in the library, or a version of one
   const xlRows = () => {
+    const libRow = (id) => (isVersion(id) ? null : libOfEx(id));
     const counts = sessionCounts();
     // library id -> your exercises for it. Two of them (an import under another name, a library copy) show as one row: the one linked to the library comes first
     const all = new Map();
-    Object.keys(S.exercises).forEach((id) => { const l = libOfEx(id); if (l) all.set(l.id, (all.get(l.id) || []).concat(id)); });
+    Object.keys(S.exercises).forEach((id) => { const l = libRow(id); if (l) all.set(l.id, (all.get(l.id) || []).concat(id)); });
     all.forEach((ids) => ids.sort((a, b) => (S.exercises[b].library_id ? 1 : 0) - (S.exercises[a].library_id ? 1 : 0) || (counts[b] || 0) - (counts[a] || 0)));
     const rows = LIB.map((l) => { const own = (all.get(l.id) || [])[0]; return { lib: l, id: own || null, name: l.name, group: l.group, tab: xlTabOf(l.group), equipment: l.equipment, primary: l.primary, secondary: l.secondary, desc: l.desc, shoulder: l.shoulder, n: own ? (all.get(l.id) || []).reduce((n, x) => n + (counts[x] || 0), 0) : 0 }; });
     Object.entries(S.exercises).forEach(([id, e]) => {
-      if (libOfEx(id)) return;
+      if (libRow(id)) return;
       rows.push({ lib: null, id, name: e.name, group: e.group || 'Other', tab: xlTabOf(e.group || 'Other'), equipment: UNIT_NAME[e.unit] || '', primary: e.group || '', secondary: '', desc: 'Your own exercise.', shoulder: e.shoulder, n: counts[id] || 0, custom: true });
     });
     return rows;
@@ -9421,7 +9428,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const msg = $('#xl-f-msg');
     if (!name) { msg.textContent = 'Give it a name.'; $('#xl-f-name').focus(); return; }
     if (!$('#xl-f-group').value) { msg.textContent = 'Choose a body part.'; $('#xl-f-group').focus(); return; }
-    const lid = libMatch(name);
+    const lid = libMatch(name, true);
     if (lid) { msg.textContent = LIB_BY_ID.get(lid).name + ' is already in the list.'; $('#xl-search').value = LIB_BY_ID.get(lid).name; XL.tab = 'All'; paintXlTabs(); filterXl(); return; }
     if (Object.values(S.exercises).some((e) => nameKey(e.name) === nameKey(name))) { msg.textContent = 'You already have ' + name + '.'; return; }
     const unit = $('#xl-f-unit').value;
@@ -11375,10 +11382,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // ---- the same exercise under another app's name: "Bench Press (Barbell)" is Barbell bench press
   const LIB_KEYS = new Map(LIB.map((l) => [nameKey(l.name), l.id]));
   const LIB_BY_ID = new Map(LIB.map((l) => [l.id, l]));
-  const libMatch = (name) => {
+  // own: a name the person gave. Then what is in brackets has to be what the exercise is done with, or it is a version of its own.
+  const libMatch = (name, own) => {
     const m = name.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
     const tries = m ? [name, m[2] + ' ' + m[1], m[1]] : [name];
-    for (const t of tries) { const id = LIB_KEYS.get(nameKey(t)); if (id) return id; }
+    for (const [i, t] of tries.entries()) {
+      const id = LIB_KEYS.get(nameKey(t));
+      if (id && (i < 2 || !own || nameKey(m[2]).split(' ').every((w) => nameKey(LIB_BY_ID.get(id).equipment).split(' ').includes(w)))) return id;
+    }
     return null;
   };
   const historySummary = (rows) => {
