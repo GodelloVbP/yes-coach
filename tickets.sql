@@ -162,17 +162,20 @@ revoke all on function public.ticket_messages_reopen() from public, anon, authen
 
 -- If an original is deleted (by the owner, or because its author deleted their account), its duplicates stop mirroring.
 -- Finished ones keep their result; the others go back to "open" so they show up in the owner's queue again.
+-- This runs after the delete. Before it, someone's own duplicate, which the same delete still has to remove, would be changed first, and Postgres then
+-- refuses to delete the account. The capital A puts it before the trigger of the foreign key (RI_...), which empties duplicate_of.
+drop trigger if exists tickets_orphan on public.tickets;
 create or replace function public.tickets_orphan() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   update public.tickets set duplicate_of = null, updated_at = now(),
          status = case when status in ('resolved', 'declined') then status else 'open' end
    where duplicate_of = old.id;
-  return old;
+  return null;
 end $$;
 revoke all on function public.tickets_orphan() from public, anon, authenticated;
-drop trigger if exists tickets_orphan on public.tickets;
-create trigger tickets_orphan before delete on public.tickets for each row execute function public.tickets_orphan();
+drop trigger if exists "A_tickets_orphan" on public.tickets;
+create trigger "A_tickets_orphan" after delete on public.tickets for each row execute function public.tickets_orphan();
 
 -- ---------------------------------------------------------------- owner functions
 -- Set status, outcome, note and duplicate link in one go. A duplicate always mirrors its original:

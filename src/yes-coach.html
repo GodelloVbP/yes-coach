@@ -5582,7 +5582,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const day = { name: (S.templates[a.tpl] || {}).name || 'Workout', date: a.date };
     flushNotes();
     closeSession();
-    if (stravaOn() && stravaAuto() && window.YC_STRAVA.cached()) postToStrava(finishedSid);
+    if (stravaOn() && stravaAuto()) {
+      // nothing asks whether Strava is connected before a workout, so mostly it still has to be asked here
+      if (window.YC_STRAVA.cached()) postToStrava(finishedSid);
+      else window.YC_STRAVA.status().then((on) => { if (on) postToStrava(finishedSid); }).catch(() => {});
+    }
     const after = () => connInfo().then((c) => { if (c.apps.length && askClaudeOn()) askClaudeReview(day); }).catch(() => {});
     if (sum) showFinish(Object.assign(sum, { sid: finishedSid, tpl: a.tpl }), after); else after();
   };
@@ -14924,12 +14928,16 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     });
     const ticks = done.map((st) => st.ticked_at || st.at).filter((t) => t > 1e12);
     const first = doc.started_at && doc.started_at > 1e12 ? Math.min(doc.started_at, ...(ticks.length ? ticks : [doc.started_at])) : ticks.length ? Math.min(...ticks) : null;
-    const spanMin = first && ticks.length ? (Math.max(...ticks) - first) / 60000 : null;
+    // Typed in later than the day itself, or added by a connected AI: the times say when it was logged, not when it was done. Then it goes to noon of its own day.
+    const day = dateOf(sid);
+    const live = !!first && localIso(first).slice(0, 10) === day;
+    const spanMin = live && ticks.length ? (Math.max(...ticks) - first) / 60000 : null;
     const minutes = spanMin != null && spanMin >= 5 && spanMin < 300 ? spanMin : Math.max(10, done.length * 2.5); // no ticks to go by: a guess from the number of sets
-    const startMs = first || (parse(doc.date).getTime() + 12 * 3600000);
     const t = S.templates[doc.template];
     return {
-      name: (t ? t.name : doc.label || 'Workout').slice(0, 100), start: localIso(startMs), seconds: Math.round(minutes * 60),
+      // the function knows a workout it posted before by this. With its first moment: a new workout on the day of a deleted one has the same sid
+      sid: sid + ' ' + (first || ''),
+      name: (t ? t.name : doc.label || 'Workout').slice(0, 100), start: live ? localIso(first) : day + 'T12:00:00', seconds: Math.round(minutes * 60),
       description: lines.join('\n') + (doc.note ? '\n\n' + String(doc.note).slice(0, 500) : '') + '\n\nLogged with Yes Coach!',
     };
   };
@@ -14978,8 +14986,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     row.hidden = false;
     $('#strava-sec').hidden = false;
     const on = await window.YC_STRAVA.status();
-    $('#strava-state').textContent = on ? 'Connected to Strava. Finished workouts can be posted with their sets in the description.' : 'Not connected. Connect it, and workouts you finish can be posted to Strava with their sets in the description.';
-    $('#strava-connect').hidden = on;
+    const unknown = !on && window.YC_STRAVA.cached() === null; // no answer: not the same as not connected
+    $('#strava-state').textContent = on ? 'Connected to Strava. Finished workouts can be posted with their sets in the description.' : unknown ? 'Could not check your Strava connection. Try again later.' : 'Not connected. Connect it, and workouts you finish can be posted to Strava with their sets in the description.';
+    $('#strava-connect').hidden = on || unknown;
     $('#strava-off').hidden = !on;
     $('#strava-auto-row').hidden = !on;
     $('#set-strava-auto').checked = stravaAuto();
@@ -14992,7 +15001,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     try { ok = await window.YC_STRAVA.connect(); } catch (e) { ok = false; }
     if (!ok) { b.disabled = false; st.textContent = 'Could not reach Strava. Try again.'; }
   });
-  $('#strava-off').addEventListener('click', async () => { $('#strava-off').disabled = true; try { await window.YC_STRAVA.disconnect(); } catch (e) { /* still connected: the status below says so */ } $('#strava-off').disabled = false; paintStrava(); });
+  $('#strava-off').addEventListener('click', async () => {
+    const b = $('#strava-off');
+    b.disabled = true;
+    const ok = await window.YC_STRAVA.disconnect().catch(() => false);
+    await paintStrava();
+    b.disabled = false;
+    if (!ok && window.YC_STRAVA.cached()) $('#strava-state').textContent = 'Not disconnected. Try again.';
+  });
   $('#set-strava-auto').addEventListener('change', () => {
     saveSetting('strava_auto', $('#set-strava-auto').checked);
   });

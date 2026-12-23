@@ -36,8 +36,10 @@ begin
   if tg_op = 'INSERT' then
     -- a save of a document that already exists (an upsert fires this trigger too) is never a new document; the update that follows is looked at below
     if exists (select 1 from public.docs where user_id = new.user_id and path = new.path) then return new; end if;
-  elsif pg_column_size(new.data) <= 8192 or octet_length(new.data::text) <= octet_length(old.data::text) then
-    return new; -- a small document, or one that gets no bigger: nothing to count
+  elsif pg_column_size(new.data) <= 1024 or pg_column_size(new.data) <= pg_column_size(old.data) then
+    -- a tiny document, or one that takes no more room than before: nothing to count. Room on the disk is compared, as in the sum below, not the length of
+    -- the text: a long text of one letter takes hardly any, and could otherwise be swapped for the same length of text that does.
+    return new;
   end if;
   select count(*), coalesce(sum(pg_column_size(data)), 0) into many, used from public.docs where user_id = new.user_id and path <> new.path;
   if tg_op = 'INSERT' and many >= 20000 then raise exception 'too many documents' using errcode = '54000'; end if;
@@ -93,6 +95,9 @@ grant execute on function public.yc_update(text, jsonb) to authenticated;
 do $$ begin
   alter publication supabase_realtime add table public.docs;
 exception when duplicate_object then null; end $$;
+-- Deletions are not sent. Row-level security does not apply to them: everyone who listens would get the account id and the name of the document
+-- (the date of a workout or a weigh-in, the name of a food). Another device sees a deletion when it next reads all rows (web.js, resync).
+alter publication supabase_realtime set (publish = 'insert, update');
 
 -- The number of accounts, for the Home page ("N people train with Yes Coach!"). Returns a count only, no emails.
 create or replace function public.user_count() returns integer

@@ -26,11 +26,18 @@
     return { status: r.status, json: await r.json().catch(() => null) };
   };
   const setKnown = (v) => { known = { v, at: Date.now() }; };
+  let asking = null; // one question at a time: who asks while it is on its way gets the same answer
   window.YC_STRAVA = {
     enabled,
-    // what was last heard: true, false, or null when not asked yet
+    // what was last heard: true, false, or null when nothing was heard yet
     cached: () => known.v,
-    status: async () => { if (known.v !== null && Date.now() - known.at < 60000) return known.v; try { const r = await call({ action: 'status' }); setKnown(!!(r.json && r.json.connected)); } catch (e) { /* keep what was known */ } return known.v === true; },
+    // an error of the server is not an answer: what was known stays, and the next one who asks asks again
+    status: async () => {
+      if (known.v !== null && Date.now() - known.at < 60000) return known.v;
+      asking = asking || call({ action: 'status' }).then((r) => { if (r.json && typeof r.json.connected === 'boolean') setKnown(r.json.connected); }).catch(() => {}).finally(() => { asking = null; });
+      await asking;
+      return known.v === true;
+    },
     connect: async () => { try { const r = await call({ action: 'start' }); if (r.json && r.json.url) { window.location.href = r.json.url; return true; } } catch (e) { /* below */ } return false; },
     // the last step after Strava sent the person back: hand in what it gave, as the person signed in here (waits for the sign-in when there is none yet)
     finish: async (code, state) => {
@@ -41,7 +48,12 @@
         return { ok: false, why: String((r.json && r.json.why) || '') };
       } catch (e) { return { ok: false, why: '' }; }
     },
-    disconnect: async () => { try { await call({ action: 'disconnect' }); setKnown(false); return true; } catch (e) { return false; } },
+    // true only when the server said so
+    disconnect: async () => {
+      try { const r = await call({ action: 'disconnect' }); if (r.json && r.json.connected === false) { setKnown(false); return true; } } catch (e) { /* below */ }
+      known.at = 0; // it may have gone through: the next status asks
+      return false;
+    },
     // {ok, id, url} or {ok: false, reason: 'reconnect' | 'busy' | 'error'}
     post: async (p) => {
       try {
