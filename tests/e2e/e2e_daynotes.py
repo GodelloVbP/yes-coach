@@ -93,4 +93,31 @@ with browse() as pw:
         tick(page, 'run_1'); page.fill('#f-run_1-km', 'five'); tick(page, 'run_1')
         check('no number: it says so and does not tick', 'not a number' in page.text_content('#toast') and page.evaluate("document.activeElement.id") == 'f-run_1-km', page.text_content('#toast'))
     session_ok(pw, be, s6, 'minutes', width=390, clock=at(TUE + 'T18:00:00'))
+
+    # ---- 7. the minutes of the plan are what is filled in, and one tick saves them
+    be = seed(); SET = dict(kind='work', done=True, at=1, n=1)
+    for k, nm in (('run', 'Treadmill run'), ('bike', 'Stationary bike'), ('walk', 'Walking'), ('ropes', 'Battle ropes'), ('row', 'Rowing machine'), ('tempo', 'Outdoor run')): seed_exercise(be, k, nm, 'Other', 'min', category='cardio')
+    seed_template(be, 'push', 'Cardio', [item('run', 1, 1, '20 min'), item('bike', 2, 1, '35 min'), item('walk', 3, 1, '20 to 30 min'), item('ropes', 4, 1, '10'), item('row', 5, 1, '15 min', target='25'), item('tempo', 6, 1, 'easy', target='5:30 min/km')], weekday='Tue')
+    seed_session(be, '2026-12-15', {'bike_1': dict(SET, ex='bike', minutes=20), 'walk_1': dict(SET, ex='walk', minutes=20, km=2), 'ropes_1': dict(SET, ex='ropes', minutes=3), 'run_1': dict(SET, ex='run', minutes=12, km=2.5)}, 'push')
+    def s7(page):
+        start_workout(page, 'Cardio', ready='#f-run_1-minutes'); show_all(page)
+        v = lambda key, f='minutes': page.input_value('#f-%s_1-%s' % (key, f))
+        check('20 min in the plan: 20 is filled in, not the 12 of last time', v('run') == '20', v('run'))
+        check('and not the distance of those 12 minutes', v('run', 'km') == '', v('run', 'km'))
+        check('raised to 35 min: 35', v('bike') == '35', v('bike'))
+        check('20 to 30 min: the 20 it starts with', v('walk') == '20', v('walk'))
+        check('no minutes in the plan: those of last time', v('ropes') == '3', v('ropes'))
+        check('minutes set under min go first', v('row') == '25', v('row'))
+        check('a pace is no number of minutes', v('tempo') == '8', v('tempo'))
+        page.locator('.set:has(#f-run_1-minutes) .set-tick').click()
+        check('one tick saves the 20 minutes', until(lambda: ((sess(be).get('sets') or {}).get('run_1') or {}).get('minutes') == 20), sess(be))
+    session_ok(pw, be, s7, 'minutes of the plan', width=390, clock=at(TUE + 'T18:00:00'))
+
+    # ---- 8. added to today, never done: what the list says it takes
+    be = seed()
+    def s8(page):
+        start_workout(page); page.click('text=+ Add exercise'); page.fill('.pk-search', 'treadmill run')
+        page.locator('.pk-item:has-text("Treadmill run") .pk-go').first.click(); page.wait_for_selector('#f-treadmill-run_1-minutes', state='visible')
+        check('a run of 20 min that is new: 20', page.input_value('#f-treadmill-run_1-minutes') == '20', page.input_value('#f-treadmill-run_1-minutes'))
+    session_ok(pw, be, s8, 'a new run', width=390, clock=at(TUE + 'T18:00:00'))
 done()

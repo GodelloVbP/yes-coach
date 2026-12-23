@@ -5970,6 +5970,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (lastCache) lastCache.set(ck, r);
     return r;
   };
+  // the minutes of a plan item: a plain number under min, else its reps ("20 min", "20 to 30 min" is 20); null when it names none ("5 min/km" is a pace)
+  const planMins = (item) => {
+    const m = String(item.target || '').match(/^\s*(\d+(?:[.,]\d+)?)(?:\s*(?:to|-|–)\s*\d+(?:[.,]\d+)?)?\s*(?:min)?\s*$/i)
+      || String(item.reps || '').match(/(\d+(?:[.,]\d+)?)(?:\s*(?:to|-|–)\s*\d+(?:[.,]\d+)?)?\s*min(?:s|utes?)?\b(?!\s*\/)/i);
+    return m ? parseNum(m[1]) || null : null;
+  };
   const prefill = (item, n) => {
     const ex = S.exercises[item.ex] || {};
     const last = lastSetsFor(item.ex, S.active.date);
@@ -5994,8 +6000,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         if (r != null) reps = r;
       }
     }
-    const minutes = ex.unit === 'min' ? (src && src.minutes != null ? src.minutes : firstNum(item.target) || 8) : null;
-    const run = ex.unit === 'min' && isRun(item.ex);
+    // like the reps: what the plan says, else last time. The distance of last time goes with the minutes of last time.
+    const ago = src && src.minutes != null ? src.minutes : null;
+    const planned = ex.unit === 'min' ? planMins(item) : null;
+    const minutes = ex.unit !== 'min' ? null : (item.planned && planned) || ago || planned || 8;
+    const run = ex.unit === 'min' && isRun(item.ex) && (ago == null || ago === minutes);
     return { reps, load, minutes, word, km: run && src && src.km != null ? src.km : null, elev: run && src && src.elev != null ? src.elev : null };
   };
 
