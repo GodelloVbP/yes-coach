@@ -3205,6 +3205,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const wS = (kg, u) => { const v = wN(kg, u); return v == null ? '' : String(v); };
   // a typed number back to kg: exact (135 lb is 61.23497 kg, which shows as 135 again); a number that shows the same as one of keep
   // (the kg stored or suggested before) keeps that kg, so looking at a weight in lb and leaving it never changes it
+  // what is typed in a field of a set; minutes also as the clock shows them (27:45, 1:02:30)
+  const fieldNum = (f, v) => {
+    const m = f === 'minutes' && String(v == null ? '' : v).trim().match(/^(\d+):([0-5]?\d)(?::([0-5]?\d))?$/);
+    return m ? Math.round((m[3] === undefined ? Number(m[1]) + m[2] / 60 : m[1] * 60 + Number(m[2]) + m[3] / 60) * 100) / 100 : parseNum(v);
+  };
   const wIn = (v, u, ...keep) => {
     if (v == null || !lbsOn() || !isMass(u)) return v;
     const k = keep.find((x) => x != null && x !== '' && wN(x, u) === Math.round(Number(v) * 10) / 10);
@@ -3385,7 +3390,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const q = queueFor(date);
     if (!q.tpl && S.active && SID() === date) q.tpl = S.active.tpl;
     // the working sets the day planned, kept with the workout: whether it was partial must not change when the plan does (see schedhist.js)
-    if (patch.sets && S.active && SID() === date && !(S.sessions[date] || {}).plan_sets && !q.patch.plan_sets && !(S.templates[S.active.tpl] || {}).adhoc) {
+    // (and not added to an old workout that is only corrected now)
+    if (patch.sets && S.active && SID() === date && !(S.sessions[date] || {}).plan_sets && !q.patch.plan_sets && !(S.templates[S.active.tpl] || {}).adhoc && (isRunning() || !hasDone(S.sessions[date]))) {
       const planned = sessionTally(date, S.active.tpl).total;
       if (planned > 0) patch = Object.assign({ plan_sets: planned }, patch);
     }
@@ -3600,11 +3606,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const parts = sets.map((s) => fmtSet(s, unit, uw));
     return parts.every((p) => p === parts[0]) ? sets.length + ' × ' + parts[0] : parts.join(' · ');
   };
-  // the next planned training day after today (within two weeks), for "Next: Legs day, Thu" on the rest-day and finished cards
-  const nextPlannedDay = () => {
+  // the next planned training day from tomorrow on (within two weeks), for "Next: Legs day, Thu" on the rest-day and finished cards
+  const nextPlannedDay = (from = addDays(today(), 1)) => {
     const models = {};
-    for (let i = 1; i <= 14; i += 1) {
-      const d = addDays(today(), i);
+    for (let i = 0; i < 14; i += 1) {
+      const d = addDays(from, i);
       const ws = mondayOf(d);
       const m = models[ws] || (models[ws] = weekModel(ws));
       const pl = m.byDate[d] && m.byDate[d].planned[0];
@@ -4147,6 +4153,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
 
   // ---- the finished day: the numbers, the records, and a picture to share
+  // when a workout began: when it was opened, unless that was long before the first set (looked at in the morning, trained at night)
+  const begunAt = (doc, ticks) => {
+    const open = doc.started_at > 1e12 ? doc.started_at : null;
+    const first = ticks.length ? Math.min(...ticks) : null;
+    return first == null ? open : open != null && open < first && first - open < 30 * 60000 ? open : first;
+  };
   const daySummary = () => {
     const a = S.active;
     const doc = a ? S.sessions[SID()] : null;
@@ -4175,14 +4187,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     });
     // the working window: from the first tick to the last one
     const ticks = done.map((st) => st.ticked_at || st.at).filter((t) => t > 1e12);
-    const start = doc.started_at && ticks.length ? Math.min(doc.started_at, ...ticks) : ticks.length ? Math.min(...ticks) : null;
+    const start = ticks.length ? begunAt(doc, ticks) : null;
     let minutes = start ? (Math.max(...ticks) - start) / 60000 : null;
     // few ticks close together: the time since the workout was opened says more than the gap between ticks
     if ((minutes == null || minutes < 5) && doc.started_at > 1e12) minutes = (Date.now() - doc.started_at) / 60000;
     return {
       name: (S.templates[a.tpl] || {}).name || 'Workout', date: a.date, sets: work.length, volume: hasVol ? volume : null,
       planned: sessionTally(SID(), a.tpl).total, exercises: lines.length,
-      minutes: minutes != null && minutes >= 1 && minutes < 300 ? minutes : null, lines, note: doc.note || '',
+      minutes: minutes != null && minutes >= 1 && minutes < 300 ? minutes : null, lines, note: (S.notes[SID() + '_general'] || {}).text || doc.note || '',
     };
   };
   const T = (x) => (window.YC_I18N && window.YC_I18N.t(x)) || x;
@@ -4206,12 +4218,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     };
   };
   // the note about the whole workout, on the page after it: the same note as at the foot of the workout
-  const finNote = (sum) => {
+  const finNote = (sum, onSaved) => {
     const box = h('div');
     const l = h('label', 'lab', 'Note');
     const ta = h('textarea', 'tf');
     const say = h('p', 'note');
-    const id = sum.date + '_general';
+    const id = sum.sid + '_general';
     let t = 0;
     ta.id = 'fin-note';
     l.htmlFor = ta.id;
@@ -4227,6 +4239,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const cur = S.notes[id];
       if (text === ((cur || {}).text || '')) return;
       const ref = S.rootRef.collection('notes').doc(id);
+      onSaved(text);
       (text ? ref.set(Object.assign({ text, about: 'general', about_label: 'General', date: sum.date, at: new Date().toISOString(), status: 'new' }, cur && cur.reply ? { reply: cur.reply } : {})) : ref.delete()).then(() => { say.textContent = text ? 'Saved.' : ''; }).catch(() => { say.textContent = 'Not saved. Check your connection.'; });
     };
     ta.addEventListener('input', () => { growBox(ta); clearTimeout(t); t = setTimeout(save, 800); });
@@ -4283,6 +4296,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const opts = { weights: local.get('yc-share-w') !== false, note: local.get('yc-share-n') === true };
     let blob = null;
     let seq = 0;
+    let noteNew = () => {}; // the note on this page was changed
     const cvWrap = h('div', 'fin-img');
     const status = h('p', 'note fin-status');
     status.setAttribute('role', 'status');
@@ -4297,9 +4311,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         const l = h('label'); const c = h('input'); c.type = 'checkbox'; c.id = id; c.checked = on;
         c.addEventListener('change', () => { opts[key] = c.checked; local.set(key === 'weights' ? 'yc-share-w' : 'yc-share-n', c.checked); draw(); });
         l.append(c, document.createTextNode(' ' + text)); toggles.append(l);
+        return l;
       };
       mk('fin-w', 'Show weights', opts.weights, 'weights');
-      if (sum.note) mk('fin-n', 'Show my note', opts.note, 'note');
+      const withNote = mk('fin-n', 'Show my note', opts.note, 'note');
+      withNote.hidden = !sum.note;
+      noteNew = (text) => { sum.note = text; withNote.hidden = !text; if (opts.note) draw(); };
       const draw = () => {
         const mine = ++seq;
         window.YC_SHARE.render(shareData(sum), opts).then((cv) => {
@@ -4342,9 +4359,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     }
     acts.append(done);
     acts.prepend(done);
-    const nx = nextPlannedDay();
+    const nx = nextPlannedDay(sum.date < today() ? today() : undefined); // a workout of yesterday, finished today: today's own comes next
     if (nx) { const next = slab({ tpl: nx.tpl, date: nx.date, side: minText(nx.tpl), aria: T('Next') + ': ' + T(S.templates[nx.tpl].name) + ', ' + dayName(nx.date), onClick: () => { close(); S.planView = 'week'; S.weekStart = mondayOf(nx.date); S.wkSel = nx.date; S.wkAt = 0; setView('plan'); } }); next.id = 'fin-next'; const b = h('div'); b.append(h('h3', 'fin-sub', 'Next'), next); if (cvWrap.isConnected || cvWrap.parentElement) cvWrap.before(b); else inn.append(b); }
-    if (sum.sid && S.rootRef) { const nb = finNote(sum); if (cvWrap.parentElement) cvWrap.before(nb); else inn.append(nb); }
+    if (sum.sid && S.rootRef) { const nb = finNote(sum, (text) => noteNew(text)); if (cvWrap.parentElement) cvWrap.before(nb); else inn.append(nb); }
     addStravaButton(acts, sum.sid, () => wrap.isConnected);
     inn.append(acts);
     // nothing logged to eat today yet: a quiet way to go and do it
@@ -5253,6 +5270,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // opened, but nothing ticked: the day can still be changed, and then it is no longer open
   const dropIdle = (d) => { if (S.active && S.active.date === d && !hasDone(S.sessions[SID()])) dropActive(); };
   const pickToday = (id, atOnce) => {
+    // done today already and wanted again: a second one, with the exercises of the plan (the first one is over, and has no empty sets)
+    if (atOnce && weekModel(mondayOf(today())).byDate[today()].done.some((x) => x.template === id)) { startCustom(S.templates[id].name, clone(S.templates[id].items || [])); return; }
     if (atOnce) { const r = swapToday(id); openSession(today(), id); if (r && r.msg) showToast(r.msg, null); return; }
     changeWeek(today(), () => { const r = swapToday(id); return (r && r.msg) || T('{0} is on today.').replace('{0}', T(S.templates[id].name)); });
   };
@@ -5260,7 +5279,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const td = weekModel(mondayOf(today())).byDate[today()];
     const now = td.planned.length ? td.planned[0].tpl : null;
     const ago = {};
-    const ids = restedList().map((x) => { ago[x.id] = x.ago; return x.id; }).filter((id) => id !== now);
+    const ids = restedList().map((x) => { ago[x.id] = x.ago; return x.id; }).filter((id) => id !== now && (atOnce || !td.done.some((x) => x.template === id)));
     pickWorkout(title, ids, (id) => pickToday(id, atOnce), (id) => agoText(ago[id]), (body) => { body.classList.add('swap'); body.append(customRow()); });
   };
   const paintToday = () => {
@@ -5517,6 +5536,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   setInterval(() => { if (document.visibilityState === 'visible') dayTurned(); }, 60000);
   // ---- delete a day: from the session menu or from the week. Asks first, and Undo brings it all back.
   const sidOf = (doc) => Object.keys(S.sessions).find((k) => S.sessions[k] === doc);
+  // Its notes go with it. (Notes of a second workout on one day were once kept under the date alone, so with another workout that day those stay.)
+  const notesOf = (sid) => (Object.entries(S.sessions).some(([k, x]) => k !== sid && dateOf(k) === sid && hasDone(x)) ? [] : Object.keys(S.notes).filter((id) => id.startsWith(sid + '_')));
+  const noteGoes = (box, sid) => { if (notesOf(sid).some((id) => (S.notes[id] || {}).text)) box.insertBefore(h('p', 'note', 'Its note goes too.'), box.lastChild); };
   const deleteSession = async (sid, tpl) => {
     const doc = S.sessions[sid] ? clone(S.sessions[sid]) : null;
     const t = S.templates[tpl];
@@ -5526,6 +5548,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const q = Q[sid];
     if (q) { q.patch = {}; q.keys = new Set(); q.error = null; q.cut = q.running; } // nothing still on its way may bring the day back (see run)
     const ds = S.drafts[sid] ? clone(S.drafts[sid]) : null;
+    if (S.active && SID() === sid) Object.keys(noteTimers).forEach((k) => { clearTimeout(noteTimers[k]); noteTimers[k] = null; });
+    const notes = notesOf(sid).map((id) => [id, clone(S.notes[id])]);
+    notes.forEach(([id]) => { delete S.notes[id]; });
+    const noteRef = (id) => S.rootRef.collection('notes').doc(id);
     delete S.drafts[sid];
     saveDrafts();
     persistQueue();
@@ -5543,11 +5569,13 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (tplDoc) { S.templates[tpl] = tplDoc; await S.rootRef.collection('templates').doc(tpl).set(tplDoc); }
       if (doc) { S.sessions[sid] = doc; await sessRef(sid).set(doc); S.onServer.add(sid); }
       if (ds) { S.drafts[sid] = ds; saveDrafts(); }
+      for (const [id, n] of notes) { S.notes[id] = n; await noteRef(id).set(n); }
       renderTrain();
     };
     try {
       await sessRef(sid).delete();
       if (dropTpl) await S.rootRef.collection('templates').doc(tpl).delete();
+      for (const [id] of notes) await noteRef(id).delete();
     } catch (e) {
       await restore().catch(() => {});
       showToast('The workout was not deleted. Check your connection.', null);
@@ -5561,12 +5589,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const name = (t && t.name) || (doc && doc.label) || 'this workout';
     const date = dateOf(sid);
     const n = doc ? setsDone(doc) : 0;
-    confirmDialog({
+    flushNotes();
+    const box = confirmDialog({
       label: 'Confirm deleting ' + name,
       text: 'Delete ' + name + ' from ' + isoDow(date) + ' ' + dm(date) + '? ' + (n ? (n === 1 ? '1 logged set goes' : n + ' logged sets go') + ' with it. ' : 'Nothing is logged in it. ') + 'You can undo it right after.',
       yes: 'Delete', keep: 'Keep', danger: true, yesId: 'delete-day-go',
       onYes: () => deleteSession(sid, tpl),
     });
+    noteGoes(box, sid);
   };
   // Finish asks first while sets are still open: one tap by mistake would end the workout and open the finish screen
   const askFinish = () => {
@@ -5574,6 +5604,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const left = R ? Math.max(0, R.total - R.done) : 0;
     // no set ticked: there is nothing to save, so finishing is not offered
     const nothing = !setsDone(S.sessions[SID()]);
+    if (nothing) flushNotes();
     // every working set is ticked: there is nothing to confirm, so the workout finishes at once
     if (!nothing && R && R.total > 0 && !left) { finishSession(); return; }
     const box = nothing ? confirmDialog({
@@ -5587,16 +5618,20 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       yes: 'Yes, finish', keep: 'Keep going', yesId: 'finish-go',
       onYes: finishSession,
     }, ' fin-ask');
+    if (nothing) noteGoes(box, SID());
     if (left && !nothing) box.insertBefore(h('p', 'note', left === 1 ? '1 set is not done yet.' : left + ' sets are not done yet.'), box.lastChild);
   };
   const finishSession = () => {
     const a = S.active;
     if (!a) return;
     const finishedSid = SID();
-    const sum = daySummary();
-    if (S.sessions[SID()]) queueWrite(SID(), Object.assign({ finished_at: Date.now() }, sum && sum.planned > 0 && !(S.templates[a.tpl] || {}).adhoc ? { plan_sets: sum.planned } : {}));
-    const day = { name: (S.templates[a.tpl] || {}).name || 'Workout', date: a.date };
     flushNotes();
+    const sum = daySummary();
+    const doc = S.sessions[finishedSid];
+    const now = a.date === today() || isRunning(); // an older one that is only corrected keeps the plan it was done with, and its own end
+    if (sum && !now && doc.plan_sets) sum.planned = doc.plan_sets;
+    if (doc && (now || !doc.finished_at)) queueWrite(finishedSid, Object.assign({ finished_at: Date.now() }, now && sum && sum.planned > 0 && !(S.templates[a.tpl] || {}).adhoc ? { plan_sets: sum.planned } : {}));
+    const day = { name: (S.templates[a.tpl] || {}).name || 'Workout', date: a.date };
     closeSession();
     if (stravaOn() && stravaAuto()) {
       // nothing asks whether Strava is connected before a workout, so mostly it still has to be asked here
@@ -7102,7 +7137,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const readValues = (refs) => {
     const v = {};
     // an emptied planned value (field focused, nothing typed) still counts as the plan
-    ['reps', 'load', 'minutes', 'rir', 'km', 'elev'].forEach((f) => { const i = refs.flds[f]; v[f] = i ? parseNum(i.value.trim() === '' && i.dataset.clr !== undefined ? i.dataset.clr : i.value) : null; });
+    ['reps', 'load', 'minutes', 'rir', 'km', 'elev'].forEach((f) => { const i = refs.flds[f]; v[f] = i ? fieldNum(f, i.value.trim() === '' && i.dataset.clr !== undefined ? i.dataset.clr : i.value) : null; });
     ['rir', 'km', 'elev'].forEach((f) => { if (!refs.flds[f]) delete v[f]; });
     if (refs.runX) v.where = whereNow(refs);
     // the load as typed in lb goes back to kg; one that still shows the stored or suggested weight keeps its exact kg
@@ -7182,6 +7217,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (REST.ends && REST.key === refs.key) stopRest();
     } else {
       const v = readValues(refs);
+      const odd = Object.entries(refs.flds).find(([f, i]) => i.value.trim() !== '' && fieldNum(f, i.value) == null); // typed, and no number: better said than thrown away
+      if (odd) { showToast('That is not a number.', null); odd[1].focus(); return; }
       if (refs.unit !== 'min' && v.reps == null) { refs.needReps = true; paintRow(refs); refs.flds.reps.focus(); return; }
       const body = setDoc(refs, v);
       queueWrite(date, { sets: { [refs.key]: body } }, [refs.key]);
@@ -7220,9 +7257,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const date = SID();
     const key = refs.key;
     const st = storedSet(key);
+    const typed = fieldNum(f, value);
+    if (typed == null && value.trim() !== '') return; // half typed (27: on the way to 27:45): what was saved stays until it is a number
     if (!CORR[date + '|' + key]) CORR[date + '|' + key] = { reps: st.reps == null ? null : st.reps, load: st.load == null ? null : st.load, minutes: st.minutes == null ? null : st.minutes, rir: st.rir == null ? null : st.rir, km: st.km == null ? null : st.km, elev: st.elev == null ? null : st.elev };
     hold(date, key, true);
-    const typed = parseNum(value);
     optimistic(date, key, { [f]: f === 'load' ? wIn(typed, refs.unit, CORR[date + '|' + key].load) : typed });
     clearTimeout(editTimers[key]);
     editTimers[key] = setTimeout(() => commitCorrection(date, key, false), 700);
@@ -7448,7 +7486,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (refs.runX) {
       const wh = whereNow(refs);
       refs.runX.btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.w === wh)));
-      const pace = fmtPace(parseNum(refs.flds.minutes.value), parseNum(refs.flds.km.value));
+      const pace = fmtPace(fieldNum('minutes', refs.flds.minutes.value), parseNum(refs.flds.km.value));
       const sp = runUnit() === 'speed';
       refs.runX.ubtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.u === (sp ? 'speed' : 'pace'))));
       refs.runX.pace.textContent = pace ? (sp ? 'Speed ' : 'Pace ') + pace : (sp ? 'Speed: add time and distance' : 'Pace: add time and distance');
@@ -7714,7 +7752,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const noteTimers = {};
   const noteBusy = {};
   const noteDirty = () => Object.keys(noteTimers).some((k) => noteTimers[k]) || Object.values(noteBusy).some(Boolean);
-  const noteId = (key) => S.active.date + '_' + key;
+  const noteId = (key) => SID() + '_' + key; // of this workout: a second one on the same day has notes of its own
   const buildNote = (key, label, open) => {
     const el = h('div', 'notebox ' + (key === 'general' ? 'nt-in-day' : 'nt-in-ex'));
     const ta = h('textarea', 'nt-text');
@@ -7730,9 +7768,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     reply.append(h('div', 'lab', aiApp().name), replyBody);
     const dayName = (S.templates[S.active.tpl] || {}).name || 'Workout';
     el.append(key === 'general' ? noteTag('Whole workout', dayName + ' · ' + dm(S.active.date), 'day') : noteTag('This workout', 'About ' + label + ', today only', 'today'), ta, meta, reply);
-    const box = { el, ta, meta, reply, replyBody, open: !!open, key, label, date: S.active.date };
+    const box = { el, ta, meta, reply, replyBody, open: !!open, key, label, date: S.active.date, sid: SID() };
     const old = noteBoxes[key];
-    if (old && old.date === box.date && old.ta.value && (noteTimers[key] || noteBusy[key] || document.activeElement === old.ta)) { ta.value = old.ta.value; box.open = true; }
+    if (old && old.sid === box.sid && old.ta.value && (noteTimers[key] || noteBusy[key] || document.activeElement === old.ta)) { ta.value = old.ta.value; box.open = true; }
     noteBoxes[key] = box;
     ta.addEventListener('input', () => {
       growBox(ta);
@@ -7748,7 +7786,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const flushNotes = () => Object.keys(noteTimers).forEach((k) => { if (!noteTimers[k]) return; clearTimeout(noteTimers[k]); noteTimers[k] = null; writeNote(noteBoxes[k]); });
   const writeNote = async (box) => {
     if (!S.rootRef) return;
-    const id = box.date + '_' + box.key;
+    const id = box.sid + '_' + box.key;
     const ref = S.rootRef.collection('notes').doc(id);
     const text = box.ta.value.trim();
     const cur = S.notes[id];
@@ -10959,7 +10997,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       const last = lastSetsForRaw(it.ex, date);
       if (last) out.push('Last time (' + isoDow(last.date) + ' ' + dm(last.date) + '): ' + fmtSets(last.sets, e.unit || 'kg', uw));
       if (it.note) out.push('Plan note: ' + it.note);
-      const n = S.notes[date + '_' + it.ex];
+      const n = S.notes[sid + '_' + it.ex];
       if (n && n.text) out.push('My note: ' + String(n.text).replace(/\s+/g, ' ').trim());
       out.push('');
     });
@@ -10977,7 +11015,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (removed.length) out.push('Removed from today on purpose (not skipped by accident): ' + removed.join(', ') + '.');
       out.push('');
     }
-    const g = S.notes[date + '_general'];
+    const g = S.notes[sid + '_general'];
     if (g && g.text) out.push('## Session note', String(g.text).trim(), '');
     if (doc.note) out.push('## Note', String(doc.note).trim(), '');
     out.push.apply(out, planData(tplId ? [tplId] : []));
@@ -14941,7 +14979,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       return (e.name || exName(ex)) + ': ' + parts.map((x) => (x.k > 1 ? x.k + ' × ' : '') + x.t).join(', ');
     });
     const ticks = done.map((st) => st.ticked_at || st.at).filter((t) => t > 1e12);
-    const first = doc.started_at && doc.started_at > 1e12 ? Math.min(doc.started_at, ...(ticks.length ? ticks : [doc.started_at])) : ticks.length ? Math.min(...ticks) : null;
+    const first = begunAt(doc, ticks);
     // Typed in later than the day itself, or added by a connected AI: the times say when it was logged, not when it was done. Then it goes to noon of its own day.
     const day = dateOf(sid);
     const live = !!first && localIso(first).slice(0, 10) === day;

@@ -15419,5 +15419,19 @@
   "de": "Nicht getrennt. Versuche es erneut.",
   "fr": "Non déconnecté. Réessaie.",
   "it": "Non scollegato. Riprova."
+ },
+ "That is not a number.": {
+  "nl": "Dat is geen getal.",
+  "es": "Eso no es un número.",
+  "de": "Das ist keine Zahl.",
+  "fr": "Ce n'est pas un nombre.",
+  "it": "Questo non è un numero."
+ },
+ "Its note goes too.": {
+  "nl": "De notitie gaat ook weg.",
+  "es": "Su nota también se elimina.",
+  "de": "Die Notiz wird auch gelöscht.",
+  "fr": "Sa note est supprimée aussi.",
+  "it": "Anche la sua nota viene eliminata."
  }
 }
