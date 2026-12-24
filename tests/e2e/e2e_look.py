@@ -28,7 +28,7 @@ LOW = r"""(root) => { const cv = document.createElement('canvas').getContext('2d
 def full():
     be = Backend(); seed_root(be, nutrition={'kcal': 2200, 'protein': 140}); seed_push_day(be)
     seed_template(be, 'pull', 'Pull day', [item('bench', 1, 3)], order=2)
-    for d in range(3, 60, 3): seed_session(be, days_ago(d), {'bench_%d' % n: work_set('bench', n, load=60 + (60 - d) // 6) for n in (1, 2, 3)})
+    for d in range(7, 60, 3): seed_session(be, days_ago(d), {'bench_%d' % n: work_set('bench', n, load=60 + (60 - d) // 6) for n in (1, 2, 3)})
     for d in range(0, 6): seed_food(be, days_ago(d), {'e%d' % i: {'name': 'Oats %d' % i, 'kcal': 300, 'p': 12, 'c': 50, 'f': 6, 'at': i} for i in range(3)})
     return be
 

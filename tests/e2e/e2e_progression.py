@@ -1,7 +1,7 @@
 """The suggested next weight: the prefilled value, the line that says why, the way back to last time, the switch, and what a ticked set remembers."""
 from harness import *
 
-BACK = days_ago(5)
+BACK = days_ago(7)
 OLD = days_ago(60)
 def seed(be, reps=(8, 8, 8), loads=(60, 60, 60), target='', target_at=TODAY, settings=None, inc=None, last=BACK, plan_reps='8'):
     seed_root(be, **({'settings': settings} if settings else {}))

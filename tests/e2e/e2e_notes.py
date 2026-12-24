@@ -1,7 +1,7 @@
 """The workout card: your own note stays open under the exercise, the columns are named once above the sets, last time sits in each row."""
 from harness import *
 
-PAST = days_ago(6)
+PAST = days_ago(7)
 
 def seed(be, note=None):
     seed_root(be, settings={})

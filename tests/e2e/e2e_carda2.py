@@ -7,7 +7,7 @@ from harness import *
 def seed(be):
     seed_root(be)
     seed_push_day(be)
-    seed_session(be, days_ago(4), {'bench_%d' % n: work_set('bench', n, 8, 60) for n in (1, 2, 3)})
+    seed_session(be, days_ago(7), {'bench_%d' % n: work_set('bench', n, 8, 60) for n in (1, 2, 3)})
 
 GEOM = """() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, shown: !!e.getClientRects().length }; };
   return { rest: r('#restbar'), focus: r('#focusbar'), next: r('#rest-next'), vh: innerHeight }; }"""

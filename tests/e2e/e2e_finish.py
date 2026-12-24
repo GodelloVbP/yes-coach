@@ -2,7 +2,7 @@
 import re
 from harness import *
 
-BACK = days_ago(5)
+BACK = days_ago(7)
 def seed(be, prev=60):
     seed_root(be)
     seed_exercise(be, 'bench', 'Bench press')

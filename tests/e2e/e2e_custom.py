@@ -67,7 +67,7 @@ with browse() as pw:
     # ---- 1b. last time's distance comes back, finish ends on Train
     be = Backend(); seed(be)
     seed_exercise(be, 'treadmill-run', 'Treadmill run', 'Other', 'min', category='cardio', library_id='l289')
-    seed_session(be, days_ago(3), {'treadmill-run_1': {'ex': 'treadmill-run', 'n': 1, 'kind': 'work', 'minutes': 30, 'km': 5, 'elev': 20, 'where': 'treadmill', 'done': True, 'at': 1}})
+    seed_session(be, days_ago(7), {'treadmill-run_1': {'ex': 'treadmill-run', 'n': 1, 'kind': 'work', 'minutes': 30, 'km': 5, 'elev': 20, 'where': 'treadmill', 'done': True, 'at': 1}})
     def s1b(page):
         on_train(page, 'text=Start Push day')
         page.click('#btn-swap'); page.click('#swap-custom'); page.click('#custom-go')

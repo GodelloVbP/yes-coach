@@ -5,7 +5,7 @@ def seed(be, show_cal=True, history=True):
     seed_root(be, settings={'show_calories': show_cal})
     seed_push_day(be)
     if history:
-        for k in (3, 10, 17):
+        for k in (7, 14, 21):
             seed_session(be, days_ago(k), {'bench_%d' % n: work_set('bench', n, 8, 60 + k) for n in (1, 2, 3)})
 
 def food_on(be, n, **e):

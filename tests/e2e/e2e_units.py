@@ -1,7 +1,7 @@
 """Units and labels built from pieces in code are translated: the unit words come from the dictionary, also next to numbers, and a pattern's tail is translated piece by piece."""
 from harness import *
 
-PAST = days_ago(4)
+PAST = days_ago(7)
 APPLE = {'name': 'Appel', 'p': 0.3, 'c': 14, 'f': 0.2, 'kcal': 62, 'at': 1}
 def seed(be):
     seed_root(be, nutrition={'kcal': 2000, 'protein': 120})

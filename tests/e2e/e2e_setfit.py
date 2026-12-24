@@ -10,7 +10,7 @@ with browse() as pw:
         be = Backend(); seed_root(be, settings={'show_rir': rir})
         for ex, unit, _ in LOADS: seed_exercise(be, ex, ex.title(), 'Shoulders', unit)
         seed_template(be, 'a', 'Upper A', [item(ex, i, 3, '15', target_at='2026-01-01', rest_s=60) for i, (ex, _, _) in enumerate(LOADS, 1)], kind='Other', focus='', weekday=WEEKDAY)
-        seed_session(be, days_ago(3), {'%s_%d' % (ex, n): work_set(ex, n, 15, load) for ex, _, load in LOADS for n in (1, 2, 3)}, 'a')
+        seed_session(be, days_ago(7), {'%s_%d' % (ex, n): work_set(ex, n, 15, load) for ex, _, load in LOADS for n in (1, 2, 3)}, 'a')
         def sc(page, rir=rir):
             start_workout(page, 'fp', 'text=Start Upper A')
             for i, (ex, unit, load) in enumerate(LOADS):

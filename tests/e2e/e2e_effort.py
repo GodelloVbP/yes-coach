@@ -22,7 +22,7 @@ ME = 'alice@example.com'
 def only(who): return {'easyWeekOnly': [who], 'effortOnly': [who]}  # who sees the two features (config.js)
 with browse() as pw:
     # ---- 1. every set at the top of the range: asked, Hard is stored on the last set, and tapping again clears it
-    be = Backend(); seed(be, history=[(days_ago(4), 60, 10)])
+    be = Backend(); seed(be, history=[(days_ago(7), 60, 10)])
     def s1(page):
         open_day(page)
         eff = page.locator('.ex-effort')
@@ -43,7 +43,7 @@ with browse() as pw:
 
     # ---- 2. not asked when a set fell short, when the RIR column is on, or for someone not on the list
     for label, kw, reps, who in (('a set short of the top', {}, 11, ME), ('RIR column on', {'settings': {'show_rir': True}}, 12, ME), ('not on the list', {}, 12, 'bob@example.com')):
-        be = Backend(); seed(be, root_extra=kw, history=[(days_ago(4), 60, 10)])
+        be = Backend(); seed(be, root_extra=kw, history=[(days_ago(7), 60, 10)])
         def s2(page, reps=reps, who=who, label=label):
             open_day(page)
             tick_all(page, 3, reps); page.wait_for_timeout(300)
@@ -97,7 +97,7 @@ with browse() as pw:
     session_ok(pw, be, s5, 'new', width=390, config=only(ME))
 
     # ---- 5. after the easier week, its sessions do not count: the next weight comes from the week before
-    be = Backend(); seed(be, root_extra={'easy': {'from': days_ago(7), 'to': days_ago(1)}}, history=[(days_ago(3), 50, 8), (days_ago(10), 60, 12)])
+    be = Backend(); seed(be, root_extra={'easy': {'from': days_ago(9), 'to': days_ago(7)}}, history=[(days_ago(8), 50, 8), (days_ago(12), 60, 12)])
     def s6(page):
         open_day(page)
         check('next weight from before the easier week: 60 + 2.5', page.input_value('#f-bench_1-load') == '62.5', page.input_value('#f-bench_1-load'))

@@ -6,7 +6,7 @@ import re
 from harness import *
 
 LB = 0.45359237
-BACK = days_ago(5)
+BACK = days_ago(7)
 OLD = days_ago(12)
 K135 = 135 * LB  # what an earlier session typed in lb left in the log
 

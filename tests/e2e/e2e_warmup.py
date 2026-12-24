@@ -1,7 +1,7 @@
 """Warm-up sets: the button, the ramp, the rows in front, the last-time column, and the automatic option."""
 from harness import *
 
-BACK = days_ago(5)
+BACK = days_ago(7)
 def seed(be, load=100, auto=False):
     seed_root(be)
     seed_exercise(be, 'bench', 'Bench press', plates=True, **({'warmup': True} if auto else {}))
