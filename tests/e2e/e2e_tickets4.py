@@ -57,7 +57,7 @@ with browse() as pw:
     session_ok(pw, be, s4, 'corrected', width=390)
 
     be = Backend(); seed(be)
-    seed_session(be, days_ago(4), {'bench_%d' % n: work_set('bench', n, 8, 60) for n in (1, 2, 3)})
+    seed_session(be, days_ago(7), {'bench_%d' % n: work_set('bench', n, 8, 60) for n in (1, 2, 3)})
     def s5(page):
         start_workout(page)
         for n in (1, 2, 3): log_set(page, 'bench_%d' % n, 62.5, 8); page.wait_for_timeout(250)

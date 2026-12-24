@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-nopick data-blocks><head><meta charset="utf-8"><!--sec--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7u+xQdmnuUcvF2QFUOrYwakvLXo89dq2hqAIEgEfWvM=' 'sha256-wIOtMU0BZJosjHnYbzYWBft2EK9cnS4dh4hqfq6HXZ8='; frame-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'"><style id="fb">html{display:none}</style><script>if(self===top){document.getElementById("fb").remove()}else{top.location=self.location}</script><!--/sec--><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!doctype html><html lang="en" data-nopick data-blocks><head><meta charset="utf-8"><!--sec--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-X5phWQp/GsZWC+5e5WRNvuxa+3GMExozI4h/EUyREW0=' 'sha256-wIOtMU0BZJosjHnYbzYWBft2EK9cnS4dh4hqfq6HXZ8='; frame-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'"><style id="fb">html{display:none}</style><script>if(self===top){document.getElementById("fb").remove()}else{top.location=self.location}</script><!--/sec--><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yes Coach! connector for Claude</title>
 <link rel="icon" type="image/png" href="icon-192.png">
 <script src="i18n.js"></script>
@@ -7,38 +7,36 @@
 <p id="langs" translate="no" hidden></p>
 <h1 data-t>Your AI as your coach</h1>
 <p data-t>Ask “what do I train today?” or say “make Thursday lighter”. It shows up in the app at once.</p>
-<ol class="nums">
-<li><span data-t>Copy this address</span></li>
-<li><span data-t>Open the settings of Claude or ChatGPT and add a connector</span></li>
-<li><span data-t>Paste it and sign in</span></li>
-</ol>
+<p class="on-phone" data-t>Open this page on a computer. Once is enough.</p>
 <div class="row"><button class="go" type="button" id="copy"><span data-t>Copy the address</span></button></div>
 <p class="soft" id="copied" role="status"></p>
 <p><code id="address" translate="no">https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code></p>
 
 <div class="folds">
-<details>
+<details id="claude">
 <summary><h2 data-t>Connect in Claude</h2></summary>
 <ol>
-<li data-t>In Claude, open <b>Customize</b>, then <b>Connectors</b>, then <b>Add custom connector</b>.</li>
-<li data-t>Name: <code>Yes Coach!</code>. Server URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. If asked how Claude identifies itself, choose <b>Register automatically</b>.</li>
-<li data-t>Click <b>Add</b>, then <b>Connect</b>. A Yes Coach! page opens. Sign in with your Yes Coach! email and password.</li>
-<li data-t>Read what the app may do, then click <b>Allow</b>.</li>
-<li data-t>Ask Claude: "What is in my Yes Coach! plan?"</li>
+<li><button type="button" class="tap" data-copy><span data-t>Copy the address</span></button></li>
+<li data-t><a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener noreferrer">Open Claude</a></li>
+<li data-t>Choose <b>Add custom connector</b></li>
+<li data-t>Paste the address and click <b>Add</b></li>
+<li data-t>Click <b>Connect</b> and sign in to Yes Coach!</li>
 </ol>
+<p data-t>If Claude asks how it identifies itself, choose <b>Register automatically</b>.</p>
 <p data-t>In Claude Code: <code>claude mcp add --transport http yes-coach https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code></p>
 </details>
 <details id="chatgpt">
 <summary><h2 data-t>Connect in ChatGPT</h2></summary>
 <ol>
-<li data-t>In ChatGPT, open <b>Plugins</b>, select <b>+</b>, then <b>Add custom MCP server</b>.</li>
-<li data-t>Name: <code>Yes Coach!</code>. Server URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Authentication: <b>OAuth</b>.</li>
-<li data-t>Read the warning, choose <b>I understand and want to continue</b>, then <b>Create as a plugin</b>.</li>
-<li data-t>When ChatGPT connects, a Yes Coach! page opens. Sign in, read what the app may do, then click <b>Allow</b>.</li>
-<li data-t>In a new chat, type <b>@</b>, choose <b>Yes Coach!</b> and ask: "What is in my Yes Coach! plan?"</li>
-<li data-t>In Yes Coach!, choose ChatGPT under More, Connected AI apps. Send to ChatGPT then opens ChatGPT with your workout.</li>
+<li><button type="button" class="tap" data-copy><span data-t>Copy the address</span></button></li>
+<li data-t><a href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer">Open ChatGPT</a></li>
+<li data-t>Choose <b>+</b> → <b>Add custom MCP server</b></li>
+<li data-t>Paste the address → <b>OAuth</b> → <b>Create as a plugin</b></li>
+<li data-t><b>Install</b> it and sign in to Yes Coach!</li>
 </ol>
-<p data-t>ChatGPT fills in the request but may wait for you to send it. The request is also copied, so you can paste it if the chat is empty.</p>
+<p data-t>No <b>Add custom MCP server</b>? Look for <b>Developer mode</b> under <b>Settings</b> → <b>Security and login</b>. Not there either? Then your plan may not include it. OpenAI names the plans Business, Enterprise and Edu.</p>
+<p data-t>Cannot click <b>Create as a plugin</b>? Fill in a name and accept the warning.</p>
+<p data-t>ChatGPT does not know your plan? Type <b>@</b> in a new chat and choose <b>Yes Coach!</b></p>
 </details>
 <details>
 <summary><h2 data-t>What you need</h2></summary>
@@ -86,7 +84,7 @@
 </div>
 
 <h2 data-t>Disconnect</h2>
-<p data-t>In Yes Coach!: More, Connected AI apps, Disconnect. The app loses access straight away. You can also remove the connector in Claude.</p>
+<p data-t>In Yes Coach!: <b>More</b> → <b>Connected AI apps</b> → <b>Disconnect</b>. The app loses access straight away. You can also remove the connector in Claude.</p>
 
 <h2 data-t>Privacy</h2>
 <p data-t>What Claude reads is sent to Claude and handled under Anthropic's terms. Yes Coach! stores nothing extra for the connector. See the <a href="privacy.html">privacy page</a>.</p>
@@ -105,6 +103,13 @@
     var a = document.getElementById('address'), T = function (x) { return (window.YC_I18N && window.YC_I18N.t(x)) || x; };
     var no = function () { getSelection().selectAllChildren(a); said.textContent = T('Could not copy. The address is marked below: copy it yourself.'); };
     if (navigator.clipboard) navigator.clipboard.writeText(a.textContent).then(function () { said.textContent = T('Copied.'); }, no); else no();
+  });
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.querySelector('span'), T = function (x) { return (window.YC_I18N && window.YC_I18N.t(x)) || x; };
+      var a = document.getElementById('address'), no = function () { a.scrollIntoView({ block: 'center' }); getSelection().selectAllChildren(a); };
+      if (navigator.clipboard) navigator.clipboard.writeText(a.textContent).then(function () { t.textContent = T('Copied.'); }, no); else no();
+    });
   });
   // a link to one of the folds opens it
   var at = location.hash && document.getElementById(location.hash.slice(1));

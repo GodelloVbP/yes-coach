@@ -10,6 +10,20 @@ SUPA = 'https://qazvzhhoalkyyasakphs.supabase.co'
 ALICE, OWNER = '11111111-1111-1111-1111-111111111111', '44444444-4444-4444-4444-444444444444'
 EMAILS = {ALICE: 'alice@example.com', OWNER: 'owner@example.com'}
 
+# YC_DAY=2 runs a file as if it were the day after tomorrow, for Python and for the page: a test has to pass on every weekday
+DAY = datetime.timedelta(days=int(os.environ.get('YC_DAY') or 0))
+if DAY:
+    class _Date(datetime.date):
+        @classmethod
+        def today(cls): d = _real_date.today() + DAY; return cls(d.year, d.month, d.day)
+    class _Datetime(datetime.datetime):
+        @classmethod
+        def now(cls, tz=None): return _real_datetime.now(tz) + DAY
+        @classmethod
+        def utcnow(cls): return _real_datetime.now(datetime.timezone.utc).replace(tzinfo=None) + DAY
+    _real_date, _real_datetime = datetime.date, datetime.datetime
+    datetime.date, datetime.datetime = _Date, _Datetime
+
 MOTION = False  # animations are off (the browser asks for less motion): they cost a fifth of a run and make tests wait. A file about motion sets
 # harness.MOTION = True, one session passes motion=True, and YC_MOTION=full turns them on for everything.
 
@@ -280,7 +294,7 @@ def session(pw, be, uid, scenario, width=1000, csp=False, home=False, ua=None, l
     ctx.route(SUPA + '/**', be.handle)
     if config: with_config(ctx, config)
     if init: ctx.add_init_script(init)
-    if clock: ctx.clock.install(time=clock)  # a fixed start time that then runs on, for tests about today
+    if clock or DAY: ctx.clock.install(time=clock or now())  # a fixed start time that then runs on, for tests about today
     page = ctx.new_page(); errors = []
     if not tour: skip_tour(page)
     _prof['launch'] += time.time() - _t; _prof['sessions'] += 1
@@ -342,6 +356,7 @@ def visitor(pw, scenario, label='', be=None, uid=ALICE, lang='en', width=390, he
     ctx = _browser(pw).new_context(viewport={'width': width, 'height': height}, is_mobile=mobile, has_touch=mobile, **({'reduced_motion': 'reduce'} if still else {}))
     if lang: ctx.add_init_script("if (!sessionStorage.getItem('li')) { localStorage.setItem('yc-lang', %s); sessionStorage.setItem('li', '1'); }" % json.dumps(lang))
     ctx.add_init_script("try { ServiceWorkerContainer.prototype.register = () => Promise.reject(new Error('no service worker in this test')); } catch (e) {}")
+    if DAY: ctx.clock.install(time=now())
     log = {'auth': [], 'supa': [], 'cf': [], 'other': [], 'errors': []}
     needs_token = not (config and config.get('turnstileKey') == '')
     def supa(route):
@@ -398,7 +413,8 @@ WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 WEEKDAY = WEEKDAYS[datetime.date.today().weekday()]
 
 def days_ago(n):
-    """The date n days before today as 'YYYY-MM-DD' (a negative n is in the future)."""
+    """The date n days before today as 'YYYY-MM-DD' (a negative n is in the future). For the last time a workout was done take 7 or more:
+    fewer is in this week from some weekday on, and a workout done this week is not offered again."""
     return (datetime.date.today() - datetime.timedelta(days=n)).isoformat()
 
 def weekday_in(n=0):

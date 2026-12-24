@@ -10,7 +10,7 @@ OUTSIDE = BASE.replace('index.html', 'privacy.html')  # a page that is not the a
 
 def full():
     be = Backend(); seed_root(be); seed_push_day(be)
-    for d in range(3, 60, 3): seed_session(be, days_ago(d), {'bench_%d' % n: work_set('bench', n, load=60 + (60 - d) // 6) for n in (1, 2, 3)})
+    for d in range(7, 60, 3): seed_session(be, days_ago(d), {'bench_%d' % n: work_set('bench', n, load=60 + (60 - d) // 6) for n in (1, 2, 3)})
     for d in range(0, 12): seed_food(be, days_ago(d), {'e%d' % i: {'name': 'Oats %d' % i, 'p': 12, 'c': 50, 'f': 6, 'at': i} for i in range(6)})
     return be
 

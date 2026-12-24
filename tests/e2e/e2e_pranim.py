@@ -5,7 +5,7 @@ from harness import *
 
 harness.MOTION = True  # this file is about what moves
 
-BACK = days_ago(5)
+BACK = days_ago(7)
 def seed(be):
     seed_root(be)
     for ex, nm, g in (('bench', 'Bench press', 'Chest'), ('row', 'Row', 'Back')):

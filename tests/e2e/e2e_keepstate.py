@@ -4,7 +4,7 @@ from harness import *
 
 def seed(be):
     seed_root(be)
-    seed_session(be, days_ago(4), {'bench_%d' % n: work_set('bench', n, 8, 80) for n in (1, 2, 3)}, 'a')
+    seed_session(be, days_ago(7), {'bench_%d' % n: work_set('bench', n, 8, 80) for n in (1, 2, 3)}, 'a')
     seed_exercise(be, 'bench', 'Barbell bench press', 'Chest', 'kg', library_id='l04')
     seed_exercise(be, 'row', 'Row', 'Back')
     seed_template(be, 'a', 'Upper A', [item(k, i, 3, '10', '2026-01-01', 60) for i, k in enumerate(('bench', 'row'))], kind='Other', focus='', weekday=WEEKDAY)

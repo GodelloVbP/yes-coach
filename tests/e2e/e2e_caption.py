@@ -2,7 +2,7 @@
 went, with its date; no stale target date and no separate Next number that differs from the rows."""
 from harness import *
 
-BACK = days_ago(5)
+BACK = days_ago(7)
 MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 BACK_TXT = '%d %s' % (int(BACK[8:10]), MON[int(BACK[5:7]) - 1])
 

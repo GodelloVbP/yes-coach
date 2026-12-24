@@ -1941,7 +1941,11 @@ body.signed-out .hm2 > .hm-bar { margin-inline: 0; padding-inline: 0; border-bot
 .nums li { display: flex; align-items: center; gap: 0.875rem; min-height: 56px; padding: 0.5rem 0; border-bottom: 1px solid var(--line); font-weight: 600; counter-increment: n; }
 .nums li::before { content: counter(n); flex: none; width: 1.625rem; font-family: var(--f-head); font-size: 2.125rem; font-weight: 800; line-height: 1; }
 :root #conn.on { display: flex; flex-direction: column; }
-:root #conn #conn-how { display: none; }
+.ai-steps .skew { flex: none; margin-left: auto; }
+.ai-how .conn-url { width: 100%; margin-top: 0.5rem; }
+.ai-how .note { margin: 0.75rem 0 0; }
+.hm-panel .ai-steps { padding-left: 0; gap: 0; }
+@media (hover: hover) and (pointer: fine) { .ai-how .on-phone { display: none; } }
 :root #conn:not(.has) .conn-group:has(#conn-list) { display: none; }
 :root #conn:not(.has) .conn-group:has(#conn-list > .foot-row) { display: block; }
 :root #conn.has .conn-say { display: none; }
@@ -2913,9 +2917,8 @@ html.big-text:root .more-list .p-caret { grid-area: 1 / 4; }
         </div>
         <div class="conn-group">
           <h3 class="lab conn-sub" id="h-conn-add">Connect an AI</h3>
-          <p class="note" id="conn-how">Add this address in Claude as a custom connector, then Allow.</p>
-          <div class="foot-row"><input type="text" id="conn-url" class="conn-url" readonly aria-label="Connector address"><button class="skew small" type="button" id="conn-copy"><span>Copy</span></button></div>
-          <a class="link conn-steps" id="conn-steps" href="connect.html">Step by step</a>
+          <div id="conn-add"></div>
+          <a class="link conn-steps" id="conn-steps" href="connect.html">Not working?</a>
         </div>
         <span id="conn-state" class="note" aria-live="polite"></span>
       </section>
@@ -3754,11 +3757,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     ['23 Dec 2026', "The whole app has a new design", ["Every workout has its own colour: on Train, in your week and in the month. You can change it.", "Train shows today's workout and one Start button.", "Plan shows your week. Tap a day to change it, or drag a workout to another day. Training days, Workouts and Plan check have their own pages.", "Change sets, reps and weight with − and +.", "Plan check names the first thing to change. It can add the exercise for you."]],
     ['23 Dec 2026', "Back works, and simpler menus", ["Your phone's Back button closes what you opened last, then goes to Train. Only from Train does it leave the app. An open workout stays open.", "Each tab remembers where you were. Tap the tab you are on to go to the top. A reload stays on the same page.", "Five tabs instead of six: Feedback is under More. More is a list now, and shows what is set.", "Show calories is on the Food page, under Daily targets.", "The … menu of an exercise is in three groups. Measure switches between kg, minutes and pin."]],
     ['23 Dec 2026', "Machines in kg, and a better rolling week", ["Machines and cables where you filled in a weight now say kg instead of pin. Your numbers and trends stay the same.", "In a rolling week, the same muscles no longer come two days in a row, unless your own order has them so.", "A workout you move to a later day no longer comes back the next day.", "A workout from yesterday that you did not finish closes by itself. Your sets are saved."]],
-    ['22 Dec 2026', "Tutorial", ["Five short steps show you where everything is. Open it under More, Tutorial.", "Tap ? at the top to see how a page works."]],
-    ['22 Dec 2026', "Replace a day in a rolling week", ["The day gets the workout you choose and your order goes on from there. The old workout no longer moves to the next day.", "Want the two to trade places? More, Logging, When you replace a workout."]],
+    ['22 Dec 2026', "Tutorial", ["Five short steps show you where everything is. Open it under More → Tutorial.", "Tap ? at the top to see how a page works."]],
+    ['22 Dec 2026', "Replace a day in a rolling week", ["The day gets the workout you choose and your order goes on from there. The old workout no longer moves to the next day.", "Want the two to trade places? More → Logging → When you replace a workout."]],
     ['22 Dec 2026', "Your new plan stays on screen", ["On a slow connection, the setup questions could come back for a moment after you saved your first plan. That is fixed."]],
-    ['22 Dec 2026', "No more zooming by accident", ["Two quick taps no longer zoom in. Two fingers still do.", "Want it back? More, Accessibility, Double-tap to zoom."]],
-    ['19 Dec 2026', "ChatGPT or Claude", ["Choose the AI you use under More, Connected AI apps: Claude or ChatGPT. The buttons and the connect steps name the AI you chose.", "On Home, Connect your AI asks which one, opens its connector page and copies the address.", "Connected AI apps is in four parts now: your AI, what is connected (the one in use is marked), after a workout, and how to connect another."]],
+    ['22 Dec 2026', "No more zooming by accident", ["Two quick taps no longer zoom in. Two fingers still do.", "Want it back? More → Accessibility → Double-tap to zoom."]],
+    ['19 Dec 2026', "ChatGPT or Claude", ["Choose the AI you use under More → Connected AI apps: Claude or ChatGPT. The buttons and the connect steps name the AI you chose.", "On Home, Connect your AI asks which one, opens its connector page and copies the address.", "Connected AI apps is in four parts now: your AI, what is connected (the one in use is marked), after a workout, and how to connect another."]],
     ['14 Dec 2026', "Finish without a question", ["When every set is done, Finish ends the workout straight away. If sets are still open, it asks first. Keep going takes you back."]],
     ['14 Dec 2026', "Missed workouts and long breaks", ["If a planned workout was missed, Train offers Move or Skip for it. After a long break, it offers Review schedule."]],
     ['14 Dec 2026', "Clearer start", ["The start page now lists what the three questions ask, and the sign-up button reads Create an account to start training."]],
@@ -3929,13 +3932,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // Which AI app the person uses with the connector: Claude (the default) or ChatGPT. Kept in the account (settings.ai), so every device
   // says the same. Only the web app has a connector; inside claude.ai the AI is always Claude.
   const AI_APPS = {
-    claude: { name: 'Claude', connectors: 'https://claude.ai/customize/connectors', chat: 'https://claude.ai/new?q=', steps: 'connect.html',
-      how: 'Add this address in Claude as a custom connector, then Allow.', open: 'Open Claude connectors',
-      list: ['In Claude: Customize, Connectors, Add custom connector.', 'Paste the address, then Connect and Allow.'] },
+    claude: { name: 'Claude', connectors: 'https://claude.ai/customize/connectors', chat: 'https://claude.ai/new?q=', steps: 'connect.html#claude',
+      open: 'Open Claude', list: ['Choose Add custom connector', 'Paste the address and click Add', 'Click Connect and sign in to Yes Coach!'] },
     // ChatGPT fills in the request from ?q= but may wait for the person to send it; the request is copied as well, as for Claude
     chatgpt: { name: 'ChatGPT', connectors: 'https://chatgpt.com/plugins', chat: 'https://chatgpt.com/?q=', steps: 'connect.html#chatgpt',
-      how: 'Add this address in ChatGPT as a custom MCP server, then Allow.', open: 'Open ChatGPT plugins',
-      list: ['In ChatGPT: Plugins, +, Add custom MCP server.', 'Paste the address and create it, then Connect and Allow.', 'In a chat, type @ and choose Yes Coach!.'] },
+      open: 'Open ChatGPT', list: ['Choose + → Add custom MCP server', 'Paste the address → OAuth → Create as a plugin', 'Install it and sign in to Yes Coach!'] },
   };
   const aiChosen = () => { const v = window.YC_WEB && S.root && S.root.settings && S.root.settings.ai; return v === 'claude' || v === 'chatgpt' ? v : ''; };
   const aiApp = () => AI_APPS[aiChosen() || 'claude'];
@@ -4048,12 +4049,41 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     paintHomeConn();
     if (onPicked) onPicked(first && copied);
   };
+  // How to connect the chosen app, on Home and under More: five short steps, the first two are buttons. On a phone a line above them says to do
+  // it on a computer. The address itself only shows when the browser does not let the page copy it.
+  const aiSteps = () => {
+    const app = aiApp();
+    const step = (text, tap) => { const li = h('li'); li.append(h('span', '', text)); if (tap) li.append(tap); return li; };
+    const inp = h('input', 'conn-url');
+    inp.type = 'text'; inp.readOnly = true; inp.hidden = true; inp.value = connectUrl();
+    inp.setAttribute('aria-label', 'Connector address');
+    const said = h('p', 'vh');
+    said.setAttribute('role', 'status');
+    const cp = btn('skew small', 'Copy');
+    cp.addEventListener('click', async () => {
+      const ok = await copyText(inp.value, inp);
+      box.dataset.used = '1';
+      cp.firstChild.textContent = ok ? 'Copied' : 'Copy';
+      said.className = ok ? 'vh' : 'note';
+      said.textContent = ok ? 'Copied' : 'Press and hold the address';
+    });
+    const open = h('a', 'skew small');
+    const nm = h('span', '', 'Open');
+    nm.append(h('span', 'vh', ' ' + app.name));
+    open.append(nm);
+    open.href = app.connectors; open.target = '_blank'; open.rel = 'noopener noreferrer';
+    const ol = h('ol', 'nums ai-steps');
+    ol.append(step('Copy the address', cp), step(app.open, open), ...app.list.map((t) => step(t)));
+    const box = h('div', 'ai-how');
+    box.append(h('p', 'note on-phone', 'Open this page on a computer. Once is enough.'), ol, said, inp);
+    return box;
+  };
+  const paintAiSteps = () => { $('#conn-add').dataset.ai = aiKey(); $('#conn-add').replaceChildren(aiSteps()); };
   // the Settings texts that name the app
   const paintAiTexts = () => {
     const app = aiApp();
     if ($('#ai-app')) paintAiPicker($('#ai-app'));
-    $('#conn-how').textContent = app.how;
-    if ($('#conn-ol')) $('#conn-ol').replaceChildren(...['Copy the address below.'].concat(app.list).map((x) => h('li', '', x)));
+    if ($('#conn-add').dataset.ai !== aiKey()) paintAiSteps();
     $('#conn-steps').href = app.steps;
     $('#conn-ask-text').textContent = aiSay('Ask to send it to Claude');
     // the chosen app is not among the connected ones while the other one is: say so under the choice (an empty list says it already)
@@ -4066,32 +4096,19 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const fillClaudePanel = (copied) => {
     const p = $('#hm-claude-panel');
-    const url = connectUrl();
-    const inp = h('input', 'conn-url');
-    inp.type = 'text'; inp.readOnly = true; inp.value = url;
-    inp.setAttribute('aria-label', 'Connector address');
-    const cp = btn('skew small', 'Copy address');
-    cp.addEventListener('click', async () => { cp.firstChild.textContent = (await copyText(url, inp)) ? 'Copied' : 'Press and hold the address'; });
-    const row = h('div', 'foot-row');
-    row.append(inp, cp);
-    const app = aiApp();
-    const open = h('a', 'link', app.open);
-    open.href = app.connectors; open.target = '_blank'; open.rel = 'noopener noreferrer';
-    const steps = h('a', 'link', 'Step by step');
-    steps.href = app.steps;
+    const steps = h('a', 'link', 'Not working?');
+    steps.href = aiApp().steps;
     const pick = aiPicker((c) => fillClaudePanel(c), true);
     paintAiPicker(pick);
     const kids = [h('p', 'lab', 'Your AI app'), pick];
     if (CONN.apps.length) {
       kids.push(h('p', '', 'Connected: ' + CONN.apps.map((g) => (g.client && g.client.name) || 'An app').join(', ') + '. ' + aiSay('Your Claude can read your log and change your plan. Disconnect any time under More.')));
-      kids.push(row, open);
+      if (!CONN.apps.map(aiKind).includes(aiKey())) kids.push(aiSteps(), steps);
     } else if (!aiChosen()) {
-      kids.push(h('p', '', 'Choose the AI you use. Its connector page opens and the address is copied.'), steps);
+      kids.push(h('p', '', 'Choose the AI you use. Its connector page opens and the address is copied.'));
     } else {
       kids.push(h('p', '', aiSay(copied ? 'Address copied, and Claude is opening in a new tab.' : 'Add Yes Coach! to your own Claude:')));
-      const ol = h('ol');
-      app.list.forEach((t) => ol.append(h('li', '', t)));
-      kids.push(ol, row, open, ' · ', steps);
+      kids.push(aiSteps(), steps);
     }
     p.replaceChildren(...kids);
   };
@@ -11423,9 +11440,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // header too, so a format that changed a little still works; the preset saves it the guessing.
   const IMPORTS = {
     none: { name: 'Nothing, I am starting fresh', how: 'No file needed. Fill in About you above, then copy the text below into a chat with an AI.' },
-    strong: { name: 'Strong', how: 'In Strong: Settings, Export Strong Data, CSV. Then choose the file here.', test: (h) => h.includes('exercise name') && h.includes('set order'),
+    strong: { name: 'Strong', how: 'In Strong: Settings → Export Strong Data → CSV. Then choose the file here.', test: (h) => h.includes('exercise name') && h.includes('set order'),
       format: 'Strong CSV, one row per set. Columns usually include Date, Workout Name, Duration, Exercise Name, Set Order, Weight, Reps, Distance, Seconds, Notes, Workout Notes and RPE; some versions add Weight Unit and Distance Unit, and some separate columns with semicolons. Set Order "W" marks a warm-up and "D" a drop set. Weight is in the unit set in Strong: use the unit column if there is one, otherwise ask me.' },
-    hevy: { name: 'Hevy', how: 'In Hevy: Profile, Settings (gear icon), Export & Import, Export CSV. Then choose the file here.', test: (h) => h.includes('exercise_title'),
+    hevy: { name: 'Hevy', how: 'In Hevy: Profile → Settings (gear icon) → Export & Import → Export CSV. Then choose the file here.', test: (h) => h.includes('exercise_title'),
       format: 'Hevy CSV, one row per set: title (the workout name), start_time, end_time, description, exercise_title, superset_id, exercise_notes, set_index (0 is the first set), set_type (normal, warmup, dropset or failure), weight_kg or weight_lbs, reps, distance_km or distance_miles, duration_seconds and rpe.' },
     fitnotes: { name: 'FitNotes', how: 'In FitNotes: look under Settings for the spreadsheet (CSV) export, then choose the file here.', test: (h) => h.startsWith('date,exercise,category'),
       format: 'FitNotes CSV, one row per set: Date, Exercise, Category (the body part), a weight column with its unit in the header (for example "Weight (kgs)" or "Weight (lbs)"), Reps, Distance, Distance Unit, Time and Comment. Sets of one exercise on one date are listed in order.' },
@@ -12532,7 +12549,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const backupHow = () => 'The .json file you saved under Export and backup. ' + (templatesSorted().length ? 'You see what it adds before anything changes.' : 'Your log, plan, days and notes come back as they were.');
   const NOT_BACKUP = 'That file is not a Yes Coach! backup. Use the file from Full backup.';
-  const NEEDS_AI = 'This file needs an AI to read it. Build a plan with your AI, or copy and paste under More, Import.';
+  const NEEDS_AI = 'This file needs an AI to read it. Build a plan with your AI, or copy and paste under More → Import.';
   const restoreFromWizard = async () => {
     const bk = readBackup(W.file.text);
     if (!bk) { wizStep('error', NOT_BACKUP); return; }
@@ -15340,7 +15357,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       description: lines.join('\n') + (doc.note ? '\n\n' + String(doc.note).slice(0, 500) : '') + '\n\nLogged with Yes Coach!',
     };
   };
-  const stravaFail = (reason) => showToast(reason === 'reconnect' ? 'Strava needs to be connected again. More, Connected apps.' : reason === 'busy' ? 'Strava is busy. Try again in a few minutes.' : 'Could not post to Strava. Try again.', null);
+  const stravaFail = (reason) => showToast(reason === 'reconnect' ? 'Strava needs to be connected again: More → Connected apps.' : reason === 'busy' ? 'Strava is busy. Try again in a few minutes.' : 'Could not post to Strava. Try again.', null);
   const stravaPosts = {}; // the workouts that are on their way to Strava: a second tap waits for the first post instead of sending another
   const postToStrava = (sid) => stravaPosts[sid] || (stravaPosts[sid] = sendToStrava(sid).finally(() => { delete stravaPosts[sid]; }));
   const sendToStrava = async (sid) => {
@@ -15900,10 +15917,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     $('#conn').hidden = false;
     if (!$('#ai-app').children.length) $('#ai-app').replaceWith(Object.assign(aiPicker(() => paintConn()), { id: 'ai-app' }));
     $('#ai-app').setAttribute('aria-labelledby', 'h-ai-app'); $('#ai-app').removeAttribute('aria-label');
+    if ($('#conn-add [data-used]')) paintAiSteps(); // opened again: something else may be copied by now
     paintAiTexts();
-    const url = connectUrl();
-    $('#conn-url').value = url;
-    $('#conn-copy').onclick = async () => { $('#conn-state').textContent = (await copyText(url, $('#conn-url'))) ? 'Copied.' : 'Press and hold the address to copy it.'; };
     const sb = window.YC_API.sb;
     const box = $('#conn-list');
     if (!c.avail) {
@@ -16081,7 +16096,6 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const say = h('div', 'conn-say');
     say.append(h('h2', 'say', 'Your AI as your coach'), h('p', '', 'Ask it "What do I train today?" or say "Make Thursday lighter". Your plan changes here at once.'));
     $('#conn-ai').before(say);
-    $('#conn-how').after(Object.assign(h('ol', 'nums'), { id: 'conn-ol' }));
   }
   // ---- dropdowns: Yes Coach! styled list instead of the browser's own; the native select stays underneath (value, change events, forms)
   const enhanceSelect = (sel) => {

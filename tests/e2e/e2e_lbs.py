@@ -6,7 +6,7 @@ import re
 from harness import *
 
 LB = 0.45359237
-BACK = days_ago(5)
+BACK = days_ago(7)
 OLD = days_ago(12)
 K135 = 135 * LB  # what an earlier session typed in lb left in the log
 
@@ -198,7 +198,7 @@ with browse() as pw:
         page.goto(BASE); open_day(page)
         check('an own step of 2.5 kg is 5 lb: 135 + 5 = 140', page.input_value('#f-row_1-load') == '140' and '+5 lb:' in sug_text(page), (page.input_value('#f-row_1-load'), sug_text(page)))
         check('and the menu and its box say 5 lb', step_text('5 lb') in page.text_content('.ex:not(.off) .ex-sug-step') and page.input_value('#step-row') == '5', (page.text_content('.ex:not(.off) .ex-sug-step'), page.input_value('#step-row')))
-    session_ok(pw, own('kg', K135, 5, inc=2.5), s7, 'own step from kg', width=390)
+    session_ok(pw, own('kg', K135, 7, inc=2.5), s7, 'own step from kg', width=390)
     for lang, say in (('en', 'More help, 40 lb assist: 40 days since your last session'), ('de', 'Mehr Hilfe, 40 lb Unterstützung: 40 Tage seit deinem letzten Training')):
         def s8(page):
             page.goto(BASE); open_day(page)

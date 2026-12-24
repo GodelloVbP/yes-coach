@@ -107,7 +107,7 @@ with browse() as pw:
         check('%s: afterwards the page is as it was, with the focus on the ?' % name, page.evaluate("document.activeElement.matches('[data-help]') && !document.querySelector('[inert]')") and abs(page.evaluate('scrollY') - y) <= 1)
     def full():
         b = account(); seed_exercise(b, 'row', 'Seated row', 'Back')
-        for k in (3, 6, 9): seed_session(b, days_ago(k), {'bench_%d' % n: work_set('bench', n, 8, 50 - k) for n in (1, 2, 3)}, 'push')
+        for k in (7, 10, 13): seed_session(b, days_ago(k), {'bench_%d' % n: work_set('bench', n, 8, 50 - k) for n in (1, 2, 3)}, 'push')
         return b
     def every_page(page, size, w):
         """The five tabs, and every page below them that has something to explain."""

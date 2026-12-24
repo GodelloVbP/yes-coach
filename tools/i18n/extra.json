@@ -3128,13 +3128,6 @@
   "fr": "Ajoute des répétitions, ou décoche la série.",
   "it": "Aggiungi ripetizioni, o deseleziona la serie."
  },
- "Add this address in Claude as a custom connector, then Allow.": {
-  "nl": "Voeg dit adres in Claude toe als custom connector en kies Allow.",
-  "es": "Añade esta dirección en Claude como conector personalizado y luego pulsa Permitir.",
-  "de": "Füge diese Adresse in Claude als benutzerdefinierten Konnektor hinzu und tippe dann auf Erlauben.",
-  "fr": "Ajoute cette adresse dans Claude comme connecteur personnalisé, puis Allow.",
-  "it": "Aggiungi questo indirizzo in Claude come connettore personalizzato, poi premi Consenti."
- },
  "After training, a button takes you to Food if you have not logged today.": {
   "nl": "Na het trainen brengt een knop je naar Eten als je vandaag nog niets hebt gelogd.",
   "es": "Después de entrenar, un botón te lleva a Comida si hoy no has registrado nada.",
@@ -8385,33 +8378,12 @@
   "fr": "Connecter",
   "it": "Collegare"
  },
- "In Claude, open <b>Customize</b>, then <b>Connectors</b>, then <b>Add custom connector</b>.": {
-  "nl": "Open in Claude <b>Customize</b>, dan <b>Connectors</b>, dan <b>Add custom connector</b>.",
-  "es": "En Claude, abre <b>Customize</b>, luego <b>Connectors</b> y después <b>Add custom connector</b>.",
-  "de": "Öffne in Claude <b>Customize</b>, dann <b>Connectors</b>, dann <b>Add custom connector</b>.",
-  "fr": "Dans Claude, ouvre <b>Customize</b>, puis <b>Connectors</b>, puis <b>Add custom connector</b>.",
-  "it": "In Claude apri <b>Customize</b>, poi <b>Connectors</b>, poi <b>Add custom connector</b>."
- },
- "Name: <code>Yes Coach!</code>. Server URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. If asked how Claude identifies itself, choose <b>Register automatically</b>.": {
-  "nl": "Naam: <code>Yes Coach!</code>. Server-URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Als wordt gevraagd hoe Claude zich bekendmaakt, kies <b>Register automatically</b>.",
-  "es": "Nombre: <code>Yes Coach!</code>. URL del servidor: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Si te pregunta cómo se identifica Claude, elige <b>Register automatically</b>.",
-  "de": "Name: <code>Yes Coach!</code>. Server-URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Wenn gefragt wird, wie sich Claude ausweist, wähle <b>Register automatically</b>.",
-  "fr": "Nom : <code>Yes Coach!</code>. URL du serveur : <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Si on te demande comment Claude s’identifie, choisis <b>Register automatically</b>.",
-  "it": "Nome: <code>Yes Coach!</code>. URL del server: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Se ti chiede come si identifica Claude, scegli <b>Register automatically</b>."
- },
  "Click <b>Add</b>, then <b>Connect</b>. A Yes Coach! page opens. Sign in with your Yes Coach! email and password.": {
   "nl": "Klik op <b>Add</b> en dan op <b>Connect</b>. Er opent een Yes Coach!-pagina. Log in met je Yes Coach!-e-mailadres en wachtwoord.",
   "es": "Pulsa <b>Add</b> y luego <b>Connect</b>. Se abre una página de Yes Coach!. Inicia sesión con tu correo y contraseña de Yes Coach!.",
   "de": "Klicke auf <b>Add</b>, dann auf <b>Connect</b>. Eine Yes-Coach!-Seite öffnet sich. Melde dich mit deiner Yes-Coach!-E-Mail-Adresse und deinem Passwort an.",
   "fr": "Clique sur <b>Add</b>, puis sur <b>Connect</b>. Une page Yes Coach! s’ouvre. Connecte-toi avec ton e-mail et ton mot de passe Yes Coach!.",
   "it": "Clicca su <b>Add</b>, poi su <b>Connect</b>. Si apre una pagina di Yes Coach!. Accedi con la tua e-mail e password di Yes Coach!."
- },
- "Read what the app may do, then click <b>Allow</b>.": {
-  "nl": "Lees wat de app mag doen en klik dan op <b>Allow</b>.",
-  "es": "Lee lo que puede hacer la app y pulsa <b>Allow</b>.",
-  "de": "Lies, was die App darf, und klicke dann auf <b>Allow</b>.",
-  "fr": "Lis ce que l’appli peut faire, puis clique sur <b>Allow</b>.",
-  "it": "Leggi cosa può fare l’app, poi clicca su <b>Allow</b>."
  },
  "Ask Claude: \"What is in my Yes Coach! plan?\"": {
   "nl": "Vraag Claude: \"Wat staat er in mijn Yes Coach!-plan?\"",
@@ -9553,13 +9525,6 @@
   "fr": "Un seul bouton + Note par exercice, pour cette séance ou chaque séance. Les répétitions, le jour suivant et les suggestions de plan sont traduits en phrases entières, et la barre d’état de l’iPhone suit ton thème.",
   "es": "Un solo botón + Nota por ejercicio, para este entrenamiento o para todos. Las repeticiones, el día siguiente y las sugerencias del plan se traducen como frases enteras, y la barra de estado del iPhone sigue tu tema.",
   "it": "Un solo pulsante + Nota per esercizio, per questo allenamento o per tutti. Ripetizioni, giorno successivo e suggerimenti del piano sono tradotti come frasi intere, e la barra di stato dell’iPhone segue il tuo tema."
- },
- "In Yes Coach!: More, Connected AI apps, Disconnect. The app loses access straight away. You can also remove the connector in Claude.": {
-  "nl": "In Yes Coach!: Meer, Gekoppelde AI-apps, Loskoppelen. De app verliest meteen toegang. Je kunt de koppeling ook in Claude verwijderen.",
-  "es": "En Yes Coach!: Más, Apps de IA conectadas, Desconectar. La app pierde el acceso al instante. También puedes quitar el conector en Claude.",
-  "de": "In Yes Coach!: Mehr, Verbundene KI-Apps, Trennen. Die App verliert sofort den Zugriff. Du kannst die Anbindung auch in Claude entfernen.",
-  "fr": "Dans Yes Coach! : Plus, Applis d’IA connectées, Déconnecter. L’appli perd l’accès immédiatement. Tu peux aussi retirer le connecteur dans Claude.",
-  "it": "In Yes Coach!: Altro, App AI collegate, Scollega. L’app perde subito l’accesso. Puoi anche rimuovere il connettore in Claude."
  },
  "Logging a set in the middle of a workout, with last time's weight and the suggested next weight": {
   "nl": "Een set loggen midden in een training, met het gewicht van vorige keer en het voorgestelde volgende gewicht",
@@ -12270,41 +12235,6 @@
   "fr": "Choisis l’IA que tu utilises. Sa page de connexion s’ouvre et l’adresse est copiée.",
   "it": "Scegli l’IA che usi. Si apre la sua pagina dei connettori e l’indirizzo viene copiato."
  },
- "Add this address in ChatGPT as a custom MCP server, then Allow.": {
-  "nl": "Voeg dit adres in ChatGPT toe als custom MCP server en kies Allow.",
-  "es": "Añade esta dirección en ChatGPT como servidor MCP personalizado y luego pulsa Allow.",
-  "de": "Füge diese Adresse in ChatGPT als eigenen MCP-Server hinzu, dann Allow.",
-  "fr": "Ajoute cette adresse dans ChatGPT comme serveur MCP personnalisé, puis Allow.",
-  "it": "Aggiungi questo indirizzo in ChatGPT come server MCP personalizzato, poi Allow."
- },
- "Open ChatGPT plugins": {
-  "nl": "Open ChatGPT-plugins",
-  "es": "Abrir plugins de ChatGPT",
-  "de": "ChatGPT-Plugins öffnen",
-  "fr": "Ouvrir les plugins ChatGPT",
-  "it": "Apri i plugin di ChatGPT"
- },
- "In ChatGPT: Plugins, +, Add custom MCP server.": {
-  "nl": "In ChatGPT: Plugins, +, Add custom MCP server.",
-  "es": "En ChatGPT: Plugins, +, Add custom MCP server.",
-  "de": "In ChatGPT: Plugins, +, Add custom MCP server.",
-  "fr": "Dans ChatGPT : Plugins, +, Add custom MCP server.",
-  "it": "In ChatGPT: Plugins, +, Add custom MCP server."
- },
- "Paste the address and create it, then Connect and Allow.": {
-  "nl": "Plak het adres, maak het aan en kies Connect en Allow.",
-  "es": "Pega la dirección, créalo y luego Connect y Allow.",
-  "de": "Füge die Adresse ein, leg ihn an, dann Connect und Allow.",
-  "fr": "Colle l’adresse, crée-le, puis Connect et Allow.",
-  "it": "Incolla l’indirizzo, crealo, poi Connect e Allow."
- },
- "In a chat, type @ and choose Yes Coach!.": {
-  "nl": "Typ in een chat @ en kies Yes Coach!.",
-  "es": "En un chat, escribe @ y elige Yes Coach!.",
-  "de": "Tippe in einem Chat @ und wähle Yes Coach!.",
-  "fr": "Dans un chat, tape @ et choisis Yes Coach!.",
-  "it": "In una chat, scrivi @ e scegli Yes Coach!."
- },
  "Using Claude or ChatGPT? Connect it once to change your plan and log food without copying.": {
   "nl": "Gebruik je Claude of ChatGPT? Koppel het één keer om je plan aan te passen en eten te loggen zonder kopiëren.",
   "es": "¿Usas Claude o ChatGPT? Conéctalo una vez para cambiar tu plan y registrar comida sin copiar.",
@@ -12318,13 +12248,6 @@
   "de": "ChatGPT oder Claude",
   "fr": "ChatGPT ou Claude",
   "it": "ChatGPT o Claude"
- },
- "Choose the AI you use under More, Connected AI apps: Claude or ChatGPT. The buttons and the connect steps name the AI you chose.": {
-  "nl": "Kies onder Meer, Gekoppelde AI-apps de AI die je gebruikt: Claude of ChatGPT. De knoppen en de stappen om te koppelen noemen de AI die je koos.",
-  "es": "Elige la IA que usas en Más, Apps de IA conectadas: Claude o ChatGPT. Los botones y los pasos para conectar nombran la IA que elegiste.",
-  "de": "Wähle unter Mehr, Verbundene KI-Apps die KI, die du nutzt: Claude oder ChatGPT. Die Buttons und die Schritte zum Verbinden nennen die KI, die du gewählt hast.",
-  "fr": "Choisis l’IA que tu utilises dans Plus, Applis d’IA connectées : Claude ou ChatGPT. Les boutons et les étapes de connexion nomment l’IA que tu as choisie.",
-  "it": "Scegli l’IA che usi in Altro, App AI collegate: Claude o ChatGPT. I pulsanti e i passaggi per collegarla indicano l’IA che hai scelto."
  },
  "On Home, Connect your AI asks which one, opens its connector page and copies the address.": {
   "nl": "Op Start vraagt Koppel je AI welke, opent de pagina om te koppelen en kopieert het adres.",
@@ -12360,55 +12283,6 @@
   "de": "In ChatGPT verbinden",
   "fr": "Connecter dans ChatGPT",
   "it": "Collegare in ChatGPT"
- },
- "In ChatGPT, open <b>Plugins</b>, select <b>+</b>, then <b>Add custom MCP server</b>.": {
-  "nl": "Open in ChatGPT <b>Plugins</b>, kies <b>+</b> en dan <b>Add custom MCP server</b>.",
-  "es": "En ChatGPT, abre <b>Plugins</b>, elige <b>+</b> y luego <b>Add custom MCP server</b>.",
-  "de": "Öffne in ChatGPT <b>Plugins</b>, wähle <b>+</b>, dann <b>Add custom MCP server</b>.",
-  "fr": "Dans ChatGPT, ouvre <b>Plugins</b>, choisis <b>+</b>, puis <b>Add custom MCP server</b>.",
-  "it": "In ChatGPT apri <b>Plugins</b>, scegli <b>+</b>, poi <b>Add custom MCP server</b>."
- },
- "Name: <code>Yes Coach!</code>. Server URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Authentication: <b>OAuth</b>.": {
-  "nl": "Naam: <code>Yes Coach!</code>. Server-URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Authenticatie: <b>OAuth</b>.",
-  "es": "Nombre: <code>Yes Coach!</code>. URL del servidor: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Autenticación: <b>OAuth</b>.",
-  "de": "Name: <code>Yes Coach!</code>. Server-URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Authentifizierung: <b>OAuth</b>.",
-  "fr": "Nom : <code>Yes Coach!</code>. URL du serveur : <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Authentification : <b>OAuth</b>.",
-  "it": "Nome: <code>Yes Coach!</code>. URL del server: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code>. Autenticazione: <b>OAuth</b>."
- },
- "Read the warning, choose <b>I understand and want to continue</b>, then <b>Create as a plugin</b>.": {
-  "nl": "Lees de waarschuwing, kies <b>I understand and want to continue</b> en dan <b>Create as a plugin</b>.",
-  "es": "Lee el aviso, elige <b>I understand and want to continue</b> y luego <b>Create as a plugin</b>.",
-  "de": "Lies den Hinweis, wähle <b>I understand and want to continue</b>, dann <b>Create as a plugin</b>.",
-  "fr": "Lis l’avertissement, choisis <b>I understand and want to continue</b>, puis <b>Create as a plugin</b>.",
-  "it": "Leggi l’avviso, scegli <b>I understand and want to continue</b>, poi <b>Create as a plugin</b>."
- },
- "When ChatGPT connects, a Yes Coach! page opens. Sign in, read what the app may do, then click <b>Allow</b>.": {
-  "nl": "Als ChatGPT koppelt, opent er een Yes Coach!-pagina. Log in, lees wat de app mag doen en klik dan op <b>Allow</b>.",
-  "es": "Cuando ChatGPT se conecta, se abre una página de Yes Coach!. Inicia sesión, lee lo que puede hacer la app y pulsa <b>Allow</b>.",
-  "de": "Wenn ChatGPT sich verbindet, öffnet sich eine Yes-Coach!-Seite. Melde dich an, lies, was die App darf, und klicke dann auf <b>Allow</b>.",
-  "fr": "Quand ChatGPT se connecte, une page Yes Coach! s’ouvre. Connecte-toi, lis ce que l’appli peut faire, puis clique sur <b>Allow</b>.",
-  "it": "Quando ChatGPT si collega, si apre una pagina di Yes Coach!. Accedi, leggi cosa può fare l’app, poi clicca su <b>Allow</b>."
- },
- "In a new chat, type <b>@</b>, choose <b>Yes Coach!</b> and ask: \"What is in my Yes Coach! plan?\"": {
-  "nl": "Typ in een nieuwe chat <b>@</b>, kies <b>Yes Coach!</b> en vraag: \"Wat staat er in mijn Yes Coach!-plan?\"",
-  "es": "En un chat nuevo, escribe <b>@</b>, elige <b>Yes Coach!</b> y pregunta: \"¿Qué hay en mi plan de Yes Coach!?\"",
-  "de": "Tippe in einem neuen Chat <b>@</b>, wähle <b>Yes Coach!</b> und frage: \"Was steht in meinem Yes-Coach!-Plan?\"",
-  "fr": "Dans un nouveau chat, tape <b>@</b>, choisis <b>Yes Coach!</b> et demande : \"Que contient mon plan Yes Coach! ?\"",
-  "it": "In una nuova chat scrivi <b>@</b>, scegli <b>Yes Coach!</b> e chiedi: \"Cosa c’è nel mio piano di Yes Coach!?\""
- },
- "In Yes Coach!, choose ChatGPT under More, Connected AI apps. Send to ChatGPT then opens ChatGPT with your workout.": {
-  "nl": "Kies in Yes Coach! ChatGPT onder Meer, Gekoppelde AI-apps. Naar ChatGPT versturen opent dan ChatGPT met je training.",
-  "es": "En Yes Coach!, elige ChatGPT en Más, Apps de IA conectadas. Enviar a ChatGPT abre entonces ChatGPT con tu entrenamiento.",
-  "de": "Wähle in Yes Coach! ChatGPT unter Mehr, Verbundene KI-Apps. An ChatGPT senden öffnet dann ChatGPT mit deinem Training.",
-  "fr": "Dans Yes Coach!, choisis ChatGPT dans Plus, Applis d’IA connectées. Envoyer à ChatGPT ouvre alors ChatGPT avec ta séance.",
-  "it": "In Yes Coach! scegli ChatGPT in Altro, App AI collegate. Invia a ChatGPT apre poi ChatGPT con il tuo allenamento."
- },
- "ChatGPT fills in the request but may wait for you to send it. The request is also copied, so you can paste it if the chat is empty.": {
-  "nl": "ChatGPT vult het verzoek in, maar wacht soms tot je het verstuurt. Het verzoek is ook gekopieerd, dus je kunt het plakken als de chat leeg is.",
-  "es": "ChatGPT rellena la petición, pero puede esperar a que la envíes. La petición también se copia, así que puedes pegarla si el chat está vacío.",
-  "de": "ChatGPT trägt die Anfrage ein, wartet aber eventuell, bis du sie sendest. Die Anfrage wird auch kopiert, du kannst sie also einfügen, falls der Chat leer ist.",
-  "fr": "ChatGPT remplit la demande mais peut attendre que tu l’envoies. La demande est aussi copiée, tu peux donc la coller si le chat est vide.",
-  "it": "ChatGPT compila la richiesta ma può aspettare che tu la invii. La richiesta viene anche copiata, così puoi incollarla se la chat è vuota."
  },
  "With ChatGPT, what it reads is sent to ChatGPT and handled under OpenAI's terms.": {
   "nl": "Bij ChatGPT wordt wat het leest naar ChatGPT gestuurd en valt het onder de voorwaarden van OpenAI.",
@@ -12697,13 +12571,6 @@
   "fr": "Note ce que tu manges. L’appli compte tes protéines, glucides et lipides.",
   "it": "Scrivi cosa mangi. L'app conta proteine, carboidrati e grassi."
  },
- "Five short steps show you where everything is. Open it under More, Tutorial.": {
-  "nl": "Vijf korte stappen laten zien waar alles staat. Open de uitleg onder Meer, Uitleg.",
-  "es": "Cinco pasos cortos te enseñan dónde está todo. Ábrelo en Más, Tutorial.",
-  "de": "Fünf kurze Schritte zeigen dir, wo alles ist. Öffne sie unter Mehr, Einführung.",
-  "fr": "Cinq étapes courtes te montrent où tout se trouve. Ouvre-le sous Plus, Tutoriel.",
-  "it": "Cinque brevi passaggi ti mostrano dove si trova tutto. Aprilo in Altro, Tutorial."
- },
  "Your new plan stays on screen": {
   "nl": "Je nieuwe plan blijft in beeld",
   "es": "Tu nuevo plan se queda en pantalla",
@@ -12731,13 +12598,6 @@
   "de": "Zweimal schnell tippen zoomt nicht mehr. Mit zwei Fingern geht es weiterhin.",
   "fr": "Deux appuis rapides ne zooment plus. Avec deux doigts, si.",
   "it": "Due tocchi rapidi non ingrandiscono più. Con due dita sì."
- },
- "Want it back? More, Accessibility, Double-tap to zoom.": {
-  "nl": "Wil je het terug? Meer, Toegankelijkheid, Dubbeltikken om te zoomen.",
-  "es": "¿Lo quieres de vuelta? Más, Accesibilidad, Tocar dos veces para ampliar.",
-  "de": "Willst du es zurück? Mehr, Bedienungshilfen, Doppeltippen zum Zoomen.",
-  "fr": "Tu veux le retrouver ? Plus, Accessibilité, Toucher deux fois pour zoomer.",
-  "it": "Lo rivuoi? Altro, Accessibilità, Tocca due volte per ingrandire."
  },
  "How this page works": {
   "nl": "Hoe deze pagina werkt",
@@ -12955,13 +12815,6 @@
   "de": "Der Tag bekommt das Training, das du wählst, und deine Reihenfolge geht von dort weiter. Das alte Training rutscht nicht mehr auf den nächsten Tag.",
   "fr": "Le jour prend la séance que tu choisis et ton ordre continue à partir de là. L’ancienne ne passe plus au jour suivant.",
   "it": "Il giorno prende l'allenamento che scegli e il tuo ordine continua da lì. Quello vecchio non passa più al giorno dopo."
- },
- "Want the two to trade places? More, Logging, When you replace a workout.": {
-  "nl": "Wil je dat de twee ruilen? Meer, Loggen, Als je een training vervangt.",
-  "es": "¿Quieres que cambien de sitio? Más, Registro, Cuando cambias un entrenamiento por otro.",
-  "de": "Sollen die zwei tauschen? Mehr, Eintragen, Wenn du ein Training ersetzt.",
-  "fr": "Tu veux qu’elles s’échangent ? Plus, Enregistrement, Quand tu remplaces une séance.",
-  "it": "Vuoi che si scambino? Altro, Registrazione, Quando sostituisci un allenamento."
  },
  "Yesterday": {
   "nl": "Gisteren",
@@ -13964,13 +13817,6 @@
   "fr": "Ajouter un aliment",
   "it": "Aggiungi cibo"
  },
- "Copy the address below.": {
-  "nl": "Kopieer het adres hieronder.",
-  "es": "Copia la dirección de abajo.",
-  "de": "Kopiere die Adresse unten.",
-  "fr": "Copie l'adresse ci-dessous.",
-  "it": "Copia l'indirizzo qui sotto."
- },
  "Plates you have, in lb": {
   "nl": "Schijven die je hebt, in lb",
   "es": "Discos que tienes, en lb",
@@ -14755,33 +14601,12 @@
   "fr": "Demande « je travaille quoi aujourd'hui ? » ou dis « allège jeudi ». Ça s'affiche aussitôt dans l'appli.",
   "it": "Chiedi «cosa alleno oggi?» o di' «alleggerisci giovedì». Compare subito nell'app."
  },
- "Copy this address": {
-  "nl": "Kopieer dit adres",
-  "es": "Copia esta dirección",
-  "de": "Kopiere diese Adresse",
-  "fr": "Copie cette adresse",
-  "it": "Copia questo indirizzo"
- },
- "Open the settings of Claude or ChatGPT and add a connector": {
-  "nl": "Open de instellingen van Claude of ChatGPT en voeg een connector toe",
-  "es": "Abre los ajustes de Claude o ChatGPT y añade un conector",
-  "de": "Öffne die Einstellungen von Claude oder ChatGPT und füge einen Connector hinzu",
-  "fr": "Ouvre les réglages de Claude ou ChatGPT et ajoute un connecteur",
-  "it": "Apri le impostazioni di Claude o ChatGPT e aggiungi un connettore"
- },
- "Paste it and sign in": {
-  "nl": "Plak het en log in",
-  "es": "Pégala e inicia sesión",
-  "de": "Füge sie ein und melde dich an",
-  "fr": "Colle-la et connecte-toi",
-  "it": "Incollalo e accedi"
- },
  "Copy the address": {
-  "nl": "Adres kopiëren",
-  "es": "Copiar la dirección",
-  "de": "Adresse kopieren",
-  "fr": "Copier l'adresse",
-  "it": "Copia l'indirizzo"
+  "nl": "Kopieer het adres",
+  "es": "Copia la dirección",
+  "de": "Kopiere die Adresse",
+  "fr": "Copie l’adresse",
+  "it": "Copia l’indirizzo"
  },
  "Could not copy. The address is marked below: copy it yourself.": {
   "nl": "Kopiëren lukte niet. Het adres is hieronder geselecteerd: kopieer het zelf.",
@@ -14874,13 +14699,6 @@
   "fr": "Ce qu'elle lit va à cette IA et relève de ses propres conditions de confidentialité. N'autorise que si tu viens de lancer la connexion toi-même depuis ton appli d'IA.",
   "it": "Quello che legge va a quell'IA ed è trattato secondo le sue condizioni sulla privacy. Consenti solo se l'hai appena avviato tu dalla tua app AI."
  },
- "Stop it any time under More, Connected AI apps.": {
-  "nl": "Je stopt het op elk moment bij Meer, Gekoppelde AI-apps.",
-  "es": "Puedes detenerlo cuando quieras en Más, Apps de IA conectadas.",
-  "de": "Du kannst es jederzeit unter Mehr, Verbundene KI-Apps beenden.",
-  "fr": "Tu peux l'arrêter à tout moment dans Plus, Applis d'IA connectées.",
-  "it": "Puoi interromperlo quando vuoi in Altro, App AI collegate."
- },
  "After you allow it, you go to {0}.": {
   "nl": "Nadat je het toestaat, ga je naar {0}.",
   "es": "Después de permitirlo, vas a {0}.",
@@ -14965,26 +14783,12 @@
   "fr": "Pas d’objectif choisi, donc ceci porte sur ce que tu brûles. Choisis-en un dans À propos de toi.",
   "it": "Nessun obiettivo scelto, quindi è circa ciò che bruci. Sceglilo in Su di te."
  },
- "This file needs an AI to read it. Build a plan with your AI, or copy and paste under More, Import.": {
-  "nl": "Dit bestand heeft een AI nodig om het te lezen. Maak een plan met je AI, of kopieer en plak bij Meer, Importeren.",
-  "es": "Este archivo necesita una IA para leerlo. Crea un plan con tu IA o copia y pega en Más, Importar.",
-  "de": "Diese Datei braucht eine KI, um sie zu lesen. Erstelle einen Plan mit deiner KI oder nutze Kopieren und Einfügen unter Mehr, Importieren.",
-  "fr": "Ce fichier a besoin d’une IA pour être lu. Crée un programme avec ton IA, ou passe par le copier-coller dans Plus, Importer.",
-  "it": "Questo file ha bisogno di un’AI per essere letto. Crea un piano con la tua AI o copia e incolla in Altro, Importa."
- },
  "to get a suggested target.": {
   "nl": "om een voorgesteld doel te krijgen.",
   "es": "para obtener un objetivo sugerido.",
   "de": ", um ein vorgeschlagenes Ziel zu erhalten.",
   "fr": "pour obtenir un objectif suggéré.",
   "it": "per ottenere un obiettivo suggerito."
- },
- "Strava needs to be connected again. More, Connected apps.": {
-  "nl": "Strava moet opnieuw gekoppeld worden. Meer, Gekoppelde apps.",
-  "es": "Hay que volver a conectar Strava. Más, Apps conectadas.",
-  "de": "Strava muss neu verbunden werden. Mehr, Verbundene Apps.",
-  "fr": "Strava doit être reconnecté. Plus, Applis connectées.",
-  "it": "Strava va ricollegato. Altro, App collegate."
  },
  "Connected: {0}. Your ChatGPT can read your log and change your plan. Disconnect any time under More.": {
   "nl": "Gekoppeld: {0}. Je ChatGPT kan je logboek lezen en je plan aanpassen. Koppel altijd los bij Meer.",
@@ -15916,5 +15720,236 @@
   "de": "Zurück bringt dich dorthin, wo du herkamst.",
   "fr": "Retour te ramène là d’où tu viens.",
   "it": "Indietro ti riporta da dove venivi."
+ },
+ "In Strong: Settings → Export Strong Data → CSV. Then choose the file here.": {
+  "nl": "In Strong: Settings → Export Strong Data → CSV. Kies het bestand dan hier.",
+  "es": "En Strong: Ajustes → Exportar datos de Strong → CSV. Luego elige aquí el archivo.",
+  "de": "In Strong: Einstellungen → Strong-Daten exportieren → CSV. Wähle die Datei dann hier aus.",
+  "fr": "Dans Strong : Settings → Export Strong Data → CSV. Puis choisis le fichier ici.",
+  "it": "In Strong: Impostazioni → Esporta dati Strong → CSV. Poi scegli qui il file."
+ },
+ "In Hevy: Profile → Settings (gear icon) → Export & Import → Export CSV. Then choose the file here.": {
+  "nl": "In Hevy: Profile → Settings (tandwielicoon) → Export & Import → Export CSV. Kies het bestand dan hier.",
+  "es": "En Hevy: Perfil → Ajustes (icono de engranaje) → Exportar e importar → Exportar CSV. Luego elige aquí el archivo.",
+  "de": "In Hevy: Profil → Einstellungen (Zahnrad-Symbol) → Export & Import → CSV exportieren. Wähle die Datei dann hier aus.",
+  "fr": "Dans Hevy : Profile → Settings (icône engrenage) → Export & Import → Export CSV. Puis choisis le fichier ici.",
+  "it": "In Hevy: Profilo → Impostazioni (icona a forma di ingranaggio) → Esporta e importa → Esporta CSV. Poi scegli qui il file."
+ },
+ "Five short steps show you where everything is. Open it under More → Tutorial.": {
+  "nl": "Vijf korte stappen laten zien waar alles staat. Open de uitleg onder Meer → Uitleg.",
+  "es": "Cinco pasos cortos te enseñan dónde está todo. Ábrelo en Más → Tutorial.",
+  "de": "Fünf kurze Schritte zeigen dir, wo alles ist. Öffne sie unter Mehr → Einführung.",
+  "fr": "Cinq étapes courtes te montrent où tout se trouve. Ouvre-le sous Plus → Tutoriel.",
+  "it": "Cinque brevi passaggi ti mostrano dove si trova tutto. Aprilo in Altro → Tutorial."
+ },
+ "Want the two to trade places? More → Logging → When you replace a workout.": {
+  "nl": "Wil je dat de twee ruilen? Meer → Loggen → Als je een training vervangt.",
+  "es": "¿Quieres que cambien de sitio? Más → Registro → Cuando cambias un entrenamiento por otro.",
+  "de": "Sollen die zwei tauschen? Mehr → Eintragen → Wenn du ein Training ersetzt.",
+  "fr": "Tu veux qu’elles s’échangent ? Plus → Enregistrement → Quand tu remplaces une séance.",
+  "it": "Vuoi che si scambino? Altro → Registrazione → Quando sostituisci un allenamento."
+ },
+ "Want it back? More → Accessibility → Double-tap to zoom.": {
+  "nl": "Wil je het terug? Meer → Toegankelijkheid → Dubbeltikken om te zoomen.",
+  "es": "¿Lo quieres de vuelta? Más → Accesibilidad → Tocar dos veces para ampliar.",
+  "de": "Willst du es zurück? Mehr → Bedienungshilfen → Doppeltippen zum Zoomen.",
+  "fr": "Tu veux le retrouver ? Plus → Accessibilité → Toucher deux fois pour zoomer.",
+  "it": "Lo rivuoi? Altro → Accessibilità → Tocca due volte per ingrandire."
+ },
+ "Stop it any time under More → Connected AI apps.": {
+  "nl": "Je stopt het op elk moment bij Meer → Gekoppelde AI-apps.",
+  "es": "Puedes detenerlo cuando quieras en Más → Apps de IA conectadas.",
+  "de": "Du kannst es jederzeit unter Mehr → Verbundene KI-Apps beenden.",
+  "fr": "Tu peux l'arrêter à tout moment dans Plus → Applis d'IA connectées.",
+  "it": "Puoi interromperlo quando vuoi in Altro → App AI collegate."
+ },
+ "This file needs an AI to read it. Build a plan with your AI, or copy and paste under More → Import.": {
+  "nl": "Dit bestand heeft een AI nodig om het te lezen. Maak een plan met je AI, of kopieer en plak bij Meer → Importeren.",
+  "es": "Este archivo necesita una IA para leerlo. Crea un plan con tu IA o copia y pega en Más → Importar.",
+  "de": "Diese Datei braucht eine KI, um sie zu lesen. Erstelle einen Plan mit deiner KI oder nutze Kopieren und Einfügen unter Mehr → Importieren.",
+  "fr": "Ce fichier a besoin d’une IA pour être lu. Crée un programme avec ton IA, ou passe par le copier-coller dans Plus → Importer.",
+  "it": "Questo file ha bisogno di un’AI per essere letto. Crea un piano con la tua AI o copia e incolla in Altro → Importa."
+ },
+ "Choose the AI you use under More → Connected AI apps: Claude or ChatGPT. The buttons and the connect steps name the AI you chose.": {
+  "nl": "Kies onder Meer → Gekoppelde AI-apps de AI die je gebruikt: Claude of ChatGPT. De knoppen en de stappen om te koppelen noemen de AI die je koos.",
+  "es": "Elige la IA que usas en Más → Apps de IA conectadas: Claude o ChatGPT. Los botones y los pasos para conectar nombran la IA que elegiste.",
+  "de": "Wähle unter Mehr → Verbundene KI-Apps die KI, die du nutzt: Claude oder ChatGPT. Die Buttons und die Schritte zum Verbinden nennen die KI, die du gewählt hast.",
+  "fr": "Choisis l’IA que tu utilises dans Plus → Applis d’IA connectées : Claude ou ChatGPT. Les boutons et les étapes de connexion nomment l’IA que tu as choisie.",
+  "it": "Scegli l’IA che usi in Altro → App AI collegate: Claude o ChatGPT. I pulsanti e i passaggi per collegarla indicano l’IA che hai scelto."
+ },
+ "Strava needs to be connected again: More → Connected apps.": {
+  "nl": "Strava moet opnieuw gekoppeld worden: Meer → Gekoppelde apps.",
+  "es": "Hay que volver a conectar Strava: Más → Apps conectadas.",
+  "de": "Strava muss neu verbunden werden: Mehr → Verbundene Apps.",
+  "fr": "Strava doit être reconnecté : Plus → Applis connectées.",
+  "it": "Strava va ricollegato: Altro → App collegate."
+ },
+ "In Yes Coach!: <b>More</b> → <b>Connected AI apps</b> → <b>Disconnect</b>. The app loses access straight away. You can also remove the connector in Claude.": {
+  "nl": "In Yes Coach!: <b>Meer</b> → <b>Gekoppelde AI-apps</b> → <b>Loskoppelen</b>. De app verliest meteen toegang. Je kunt de koppeling ook in Claude verwijderen.",
+  "es": "En Yes Coach!: <b>Más</b> → <b>Apps de IA conectadas</b> → <b>Desconectar</b>. La app pierde el acceso al instante. También puedes quitar el conector en Claude.",
+  "de": "In Yes Coach!: <b>Mehr</b> → <b>Verbundene KI-Apps</b> → <b>Trennen</b>. Die App verliert sofort den Zugriff. Du kannst die Anbindung auch in Claude entfernen.",
+  "fr": "Dans Yes Coach! : <b>Plus</b> → <b>Applis d’IA connectées</b> → <b>Déconnecter</b>. L’appli perd l’accès immédiatement. Tu peux aussi retirer le connecteur dans Claude.",
+  "it": "In Yes Coach!: <b>Altro</b> → <b>App AI collegate</b> → <b>Scollegare</b>. L’app perde subito l’accesso. Puoi anche rimuovere il connettore in Claude."
+ },
+ "Open": {
+  "nl": "Openen",
+  "es": "Abrir",
+  "de": "Öffnen",
+  "fr": "Ouvrir",
+  "it": "Apri"
+ },
+ "Open Claude": {
+  "nl": "Open Claude",
+  "es": "Abre Claude",
+  "de": "Öffne Claude",
+  "fr": "Ouvre Claude",
+  "it": "Apri Claude"
+ },
+ "Open ChatGPT": {
+  "nl": "Open ChatGPT",
+  "es": "Abre ChatGPT",
+  "de": "Öffne ChatGPT",
+  "fr": "Ouvre ChatGPT",
+  "it": "Apri ChatGPT"
+ },
+ "Choose Add custom connector": {
+  "nl": "Kies Add custom connector",
+  "es": "Elige Añadir conector personalizado",
+  "de": "Wähle Benutzerdefinierten Konnektor hinzufügen",
+  "fr": "Choisis Add custom connector",
+  "it": "Scegli Aggiungi connettore personalizzato"
+ },
+ "Paste the address and click Add": {
+  "nl": "Plak het adres en klik op Add",
+  "es": "Pega la dirección y pulsa Añadir",
+  "de": "Füge die Adresse ein und klicke auf Hinzufügen",
+  "fr": "Colle l’adresse et clique sur Add",
+  "it": "Incolla l’indirizzo e premi Aggiungi"
+ },
+ "Choose + → Add custom MCP server": {
+  "nl": "Kies + → Add custom MCP server",
+  "es": "Elige + → Add custom MCP server",
+  "de": "Wähle + → Add custom MCP server",
+  "fr": "Choisis + → Add custom MCP server",
+  "it": "Scegli + → Add custom MCP server"
+ },
+ "Not working?": {
+  "nl": "Lukt het niet?",
+  "es": "¿No funciona?",
+  "de": "Klappt es nicht?",
+  "fr": "Ça ne marche pas ?",
+  "it": "Non funziona?"
+ },
+ "<a href=\"https://claude.ai/customize/connectors\" target=\"_blank\" rel=\"noopener noreferrer\">Open Claude</a>": {
+  "nl": "<a href=\"https://claude.ai/customize/connectors\" target=\"_blank\" rel=\"noopener noreferrer\">Open Claude</a>",
+  "es": "<a href=\"https://claude.ai/customize/connectors\" target=\"_blank\" rel=\"noopener noreferrer\">Abre Claude</a>",
+  "de": "<a href=\"https://claude.ai/customize/connectors\" target=\"_blank\" rel=\"noopener noreferrer\">Öffne Claude</a>",
+  "fr": "<a href=\"https://claude.ai/customize/connectors\" target=\"_blank\" rel=\"noopener noreferrer\">Ouvre Claude</a>",
+  "it": "<a href=\"https://claude.ai/customize/connectors\" target=\"_blank\" rel=\"noopener noreferrer\">Apri Claude</a>"
+ },
+ "<a href=\"https://chatgpt.com/plugins\" target=\"_blank\" rel=\"noopener noreferrer\">Open ChatGPT</a>": {
+  "nl": "<a href=\"https://chatgpt.com/plugins\" target=\"_blank\" rel=\"noopener noreferrer\">Open ChatGPT</a>",
+  "es": "<a href=\"https://chatgpt.com/plugins\" target=\"_blank\" rel=\"noopener noreferrer\">Abre ChatGPT</a>",
+  "de": "<a href=\"https://chatgpt.com/plugins\" target=\"_blank\" rel=\"noopener noreferrer\">Öffne ChatGPT</a>",
+  "fr": "<a href=\"https://chatgpt.com/plugins\" target=\"_blank\" rel=\"noopener noreferrer\">Ouvre ChatGPT</a>",
+  "it": "<a href=\"https://chatgpt.com/plugins\" target=\"_blank\" rel=\"noopener noreferrer\">Apri ChatGPT</a>"
+ },
+ "Choose <b>Add custom connector</b>": {
+  "nl": "Kies <b>Add custom connector</b>",
+  "es": "Elige <b>Añadir conector personalizado</b>",
+  "de": "Wähle <b>Benutzerdefinierten Konnektor hinzufügen</b>",
+  "fr": "Choisis <b>Add custom connector</b>",
+  "it": "Scegli <b>Aggiungi connettore personalizzato</b>"
+ },
+ "Paste the address and click <b>Add</b>": {
+  "nl": "Plak het adres en klik op <b>Add</b>",
+  "es": "Pega la dirección y pulsa <b>Añadir</b>",
+  "de": "Füge die Adresse ein und klicke auf <b>Hinzufügen</b>",
+  "fr": "Colle l’adresse et clique sur <b>Add</b>",
+  "it": "Incolla l’indirizzo e premi <b>Aggiungi</b>"
+ },
+ "If Claude asks how it identifies itself, choose <b>Register automatically</b>.": {
+  "nl": "Vraagt Claude hoe het zich moet bekendmaken, kies dan <b>Register automatically</b>.",
+  "es": "Si Claude pregunta cómo debe identificarse, elige el registro automático (<b>Register automatically</b>).",
+  "de": "Wenn Claude fragt, wie es sich ausweisen soll, wähle die automatische Registrierung (<b>Register automatically</b>).",
+  "fr": "Si Claude demande comment il doit s’identifier, choisis <b>Register automatically</b>.",
+  "it": "Se Claude chiede come deve identificarsi, scegli la registrazione automatica (<b>Register automatically</b>)."
+ },
+ "Choose <b>+</b> → <b>Add custom MCP server</b>": {
+  "nl": "Kies <b>+</b> → <b>Add custom MCP server</b>",
+  "es": "Elige <b>+</b> → <b>Add custom MCP server</b>",
+  "de": "Wähle <b>+</b> → <b>Add custom MCP server</b>",
+  "fr": "Choisis <b>+</b> → <b>Add custom MCP server</b>",
+  "it": "Scegli <b>+</b> → <b>Add custom MCP server</b>"
+ },
+ "Open this page on a computer. Once is enough.": {
+  "nl": "Open deze pagina op een computer. Eén keer is genoeg.",
+  "es": "Abre esta página en un ordenador. Con una vez basta.",
+  "de": "Öffne diese Seite an einem Computer. Einmal genügt.",
+  "fr": "Ouvre cette page sur un ordinateur. Une fois suffit.",
+  "it": "Apri questa pagina da un computer. Basta una volta."
+ },
+ "Click Connect and sign in to Yes Coach!": {
+  "nl": "Klik op Connect en log in bij Yes Coach!",
+  "es": "Pulsa Conectar e inicia sesión en Yes Coach!",
+  "de": "Klicke auf Verbinden und melde dich bei Yes Coach! an",
+  "fr": "Clique sur Connect et connecte-toi à Yes Coach!",
+  "it": "Premi Collega e accedi a Yes Coach!"
+ },
+ "Paste the address → OAuth → Create as a plugin": {
+  "nl": "Plak het adres → OAuth → Create as a plugin",
+  "es": "Pega la dirección → OAuth → Create as a plugin",
+  "de": "Füge die Adresse ein → OAuth → Create as a plugin",
+  "fr": "Colle l’adresse → OAuth → Create as a plugin",
+  "it": "Incolla l’indirizzo → OAuth → Create as a plugin"
+ },
+ "Install it and sign in to Yes Coach!": {
+  "nl": "Installeer het en log in bij Yes Coach!",
+  "es": "Instálalo e inicia sesión en Yes Coach!",
+  "de": "Installiere es und melde dich bei Yes Coach! an",
+  "fr": "Installe-le et connecte-toi à Yes Coach!",
+  "it": "Installalo e accedi a Yes Coach!"
+ },
+ "Click <b>Connect</b> and sign in to Yes Coach!": {
+  "nl": "Klik op <b>Connect</b> en log in bij Yes Coach!",
+  "es": "Pulsa <b>Conectar</b> e inicia sesión en Yes Coach!",
+  "de": "Klicke auf <b>Verbinden</b> und melde dich bei Yes Coach! an",
+  "fr": "Clique sur <b>Connect</b> et connecte-toi à Yes Coach!",
+  "it": "Premi <b>Collega</b> e accedi a Yes Coach!"
+ },
+ "Paste the address → <b>OAuth</b> → <b>Create as a plugin</b>": {
+  "nl": "Plak het adres → <b>OAuth</b> → <b>Create as a plugin</b>",
+  "es": "Pega la dirección → <b>OAuth</b> → <b>Create as a plugin</b>",
+  "de": "Füge die Adresse ein → <b>OAuth</b> → <b>Create as a plugin</b>",
+  "fr": "Colle l’adresse → <b>OAuth</b> → <b>Create as a plugin</b>",
+  "it": "Incolla l’indirizzo → <b>OAuth</b> → <b>Create as a plugin</b>"
+ },
+ "<b>Install</b> it and sign in to Yes Coach!": {
+  "nl": "Klik op <b>Install</b> en log in bij Yes Coach!",
+  "es": "Pulsa <b>Install</b> e inicia sesión en Yes Coach!",
+  "de": "Klicke auf <b>Install</b> und melde dich bei Yes Coach! an",
+  "fr": "Clique sur <b>Install</b> et connecte-toi à Yes Coach!",
+  "it": "Premi <b>Install</b> e accedi a Yes Coach!"
+ },
+ "No <b>Add custom MCP server</b>? Look for <b>Developer mode</b> under <b>Settings</b> → <b>Security and login</b>. Not there either? Then your plan may not include it. OpenAI names the plans Business, Enterprise and Edu.": {
+  "nl": "Geen <b>Add custom MCP server</b>? Zoek <b>Developer mode</b> onder <b>Settings</b> → <b>Security and login</b>. Ook niet te vinden? Dan zit het misschien niet in je abonnement. OpenAI noemt de abonnementen Business, Enterprise en Edu.",
+  "es": "¿No ves <b>Add custom MCP server</b>? Busca <b>Developer mode</b> en <b>Settings</b> → <b>Security and login</b>. ¿Tampoco está? Puede que tu plan no lo incluya. OpenAI menciona los planes Business, Enterprise y Edu.",
+  "de": "Kein <b>Add custom MCP server</b>? Suche <b>Developer mode</b> unter <b>Settings</b> → <b>Security and login</b>. Auch nicht da? Dann ist es in deinem Tarif vielleicht nicht enthalten. OpenAI nennt die Tarife Business, Enterprise und Edu.",
+  "fr": "Pas de <b>Add custom MCP server</b> ? Cherche <b>Developer mode</b> dans <b>Settings</b> → <b>Security and login</b>. Pas là non plus ? Ton abonnement ne l’inclut peut-être pas. OpenAI cite les abonnements Business, Enterprise et Edu.",
+  "it": "Non vedi <b>Add custom MCP server</b>? Cerca <b>Developer mode</b> in <b>Settings</b> → <b>Security and login</b>. Non c’è nemmeno lì? Forse il tuo piano non lo include. OpenAI indica i piani Business, Enterprise ed Edu."
+ },
+ "Cannot click <b>Create as a plugin</b>? Fill in a name and accept the warning.": {
+  "nl": "Kun je niet op <b>Create as a plugin</b> klikken? Vul een naam in en ga akkoord met de waarschuwing.",
+  "es": "¿No puedes pulsar <b>Create as a plugin</b>? Escribe un nombre y acepta el aviso.",
+  "de": "Du kannst nicht auf <b>Create as a plugin</b> klicken? Gib einen Namen ein und bestätige den Hinweis.",
+  "fr": "Impossible de cliquer sur <b>Create as a plugin</b> ? Saisis un nom et accepte l’avertissement.",
+  "it": "Non riesci a premere <b>Create as a plugin</b>? Inserisci un nome e accetta l’avviso."
+ },
+ "ChatGPT does not know your plan? Type <b>@</b> in a new chat and choose <b>Yes Coach!</b>": {
+  "nl": "Kent ChatGPT je plan niet? Typ <b>@</b> in een nieuwe chat en kies <b>Yes Coach!</b>",
+  "es": "¿ChatGPT no conoce tu plan? Escribe <b>@</b> en un chat nuevo y elige <b>Yes Coach!</b>",
+  "de": "ChatGPT kennt deinen Plan nicht? Tippe <b>@</b> in einem neuen Chat und wähle <b>Yes Coach!</b>",
+  "fr": "ChatGPT ne connaît pas ton plan ? Tape <b>@</b> dans un nouveau chat et choisis <b>Yes Coach!</b>",
+  "it": "ChatGPT non conosce il tuo piano? Scrivi <b>@</b> in una nuova chat e scegli <b>Yes Coach!</b>"
  }
 }

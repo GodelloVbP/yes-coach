@@ -1,7 +1,7 @@
 """Logging on a phone shows one exercise at a time: chips with set counts, Next / Finish bar, All exercises, Last time column."""
 from harness import *
 
-BACK3 = days_ago(3)
+BACK3 = days_ago(7)
 def seed(be, history=True):
     seed_root(be)
     seed_push_day(be)
