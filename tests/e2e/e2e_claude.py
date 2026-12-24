@@ -128,6 +128,7 @@ with browse() as pw:
         check('Settings: ChatGPT is the chosen app', page.get_attribute('#ai-app .seg-b[data-ai="chatgpt"]', 'aria-checked') == 'true' and page.get_attribute('#ai-app .seg-b[data-ai="claude"]', 'aria-checked') == 'false')
         txt = page.text_content('#conn')
         check('Settings texts name ChatGPT, not Claude', 'custom MCP server' in txt and 'What ChatGPT does with your plan' in txt and 'Ask to send it to ChatGPT' in txt and 'What Claude does' not in txt, txt)
+        check('the address to copy comes first, then the steps for ChatGPT, one per line', page.evaluate("document.querySelector('#conn-url').compareDocumentPosition(document.querySelector('#conn-ol')) & 4") == 4 and page.locator('#conn-ol li').count() == 7 and 'install Yes Coach!' in page.text_content('#conn-ol'), page.text_content('#conn-ol'))
         check('Step by step goes to the ChatGPT part', page.get_attribute('#conn-steps', 'href') == 'connect.html#chatgpt')
         page.evaluate("window.__win = []; window.open = (u) => { window.__win.push(u); return null; }; 0")
         page.click('#ai-app .seg-b[data-ai="claude"]')

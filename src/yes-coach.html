@@ -3754,11 +3754,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     ['23 Dec 2026', "The whole app has a new design", ["Every workout has its own colour: on Train, in your week and in the month. You can change it.", "Train shows today's workout and one Start button.", "Plan shows your week. Tap a day to change it, or drag a workout to another day. Training days, Workouts and Plan check have their own pages.", "Change sets, reps and weight with − and +.", "Plan check names the first thing to change. It can add the exercise for you."]],
     ['23 Dec 2026', "Back works, and simpler menus", ["Your phone's Back button closes what you opened last, then goes to Train. Only from Train does it leave the app. An open workout stays open.", "Each tab remembers where you were. Tap the tab you are on to go to the top. A reload stays on the same page.", "Five tabs instead of six: Feedback is under More. More is a list now, and shows what is set.", "Show calories is on the Food page, under Daily targets.", "The … menu of an exercise is in three groups. Measure switches between kg, minutes and pin."]],
     ['23 Dec 2026', "Machines in kg, and a better rolling week", ["Machines and cables where you filled in a weight now say kg instead of pin. Your numbers and trends stay the same.", "In a rolling week, the same muscles no longer come two days in a row, unless your own order has them so.", "A workout you move to a later day no longer comes back the next day.", "A workout from yesterday that you did not finish closes by itself. Your sets are saved."]],
-    ['22 Dec 2026', "Tutorial", ["Five short steps show you where everything is. Open it under More, Tutorial.", "Tap ? at the top to see how a page works."]],
-    ['22 Dec 2026', "Replace a day in a rolling week", ["The day gets the workout you choose and your order goes on from there. The old workout no longer moves to the next day.", "Want the two to trade places? More, Logging, When you replace a workout."]],
+    ['22 Dec 2026', "Tutorial", ["Five short steps show you where everything is. Open it under More → Tutorial.", "Tap ? at the top to see how a page works."]],
+    ['22 Dec 2026', "Replace a day in a rolling week", ["The day gets the workout you choose and your order goes on from there. The old workout no longer moves to the next day.", "Want the two to trade places? More → Logging → When you replace a workout."]],
     ['22 Dec 2026', "Your new plan stays on screen", ["On a slow connection, the setup questions could come back for a moment after you saved your first plan. That is fixed."]],
-    ['22 Dec 2026', "No more zooming by accident", ["Two quick taps no longer zoom in. Two fingers still do.", "Want it back? More, Accessibility, Double-tap to zoom."]],
-    ['19 Dec 2026', "ChatGPT or Claude", ["Choose the AI you use under More, Connected AI apps: Claude or ChatGPT. The buttons and the connect steps name the AI you chose.", "On Home, Connect your AI asks which one, opens its connector page and copies the address.", "Connected AI apps is in four parts now: your AI, what is connected (the one in use is marked), after a workout, and how to connect another."]],
+    ['22 Dec 2026', "No more zooming by accident", ["Two quick taps no longer zoom in. Two fingers still do.", "Want it back? More → Accessibility → Double-tap to zoom."]],
+    ['19 Dec 2026', "ChatGPT or Claude", ["Choose the AI you use under More → Connected AI apps: Claude or ChatGPT. The buttons and the connect steps name the AI you chose.", "On Home, Connect your AI asks which one, opens its connector page and copies the address.", "Connected AI apps is in four parts now: your AI, what is connected (the one in use is marked), after a workout, and how to connect another."]],
     ['14 Dec 2026', "Finish without a question", ["When every set is done, Finish ends the workout straight away. If sets are still open, it asks first. Keep going takes you back."]],
     ['14 Dec 2026', "Missed workouts and long breaks", ["If a planned workout was missed, Train offers Move or Skip for it. After a long break, it offers Review schedule."]],
     ['14 Dec 2026', "Clearer start", ["The start page now lists what the three questions ask, and the sign-up button reads Create an account to start training."]],
@@ -3931,11 +3931,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const AI_APPS = {
     claude: { name: 'Claude', connectors: 'https://claude.ai/customize/connectors', chat: 'https://claude.ai/new?q=', steps: 'connect.html',
       how: 'Add this address in Claude as a custom connector, then Allow.', open: 'Open Claude connectors',
-      list: ['In Claude: Customize, Connectors, Add custom connector.', 'Paste the address, then Connect and Allow.'] },
+      list: ['In Claude, go to Customize → Connectors → Add custom connector.', 'Paste the address and click Add.', 'Click Connect.', 'Sign in to Yes Coach! and click Allow.'] },
     // ChatGPT fills in the request from ?q= but may wait for the person to send it; the request is copied as well, as for Claude
     chatgpt: { name: 'ChatGPT', connectors: 'https://chatgpt.com/plugins', chat: 'https://chatgpt.com/?q=', steps: 'connect.html#chatgpt',
       how: 'Add this address in ChatGPT as a custom MCP server, then Allow.', open: 'Open ChatGPT plugins',
-      list: ['In ChatGPT: Plugins, +, Add custom MCP server.', 'Paste the address and create it, then Connect and Allow.', 'In a chat, type @ and choose Yes Coach!.'] },
+      list: ['In ChatGPT, open Plugins.', 'Click + and choose Add custom MCP server.', 'Paste the address and choose OAuth.', 'Accept the warning and click Create as a plugin.', 'Go to your own plugins and install Yes Coach!.', 'Sign in to Yes Coach! and click Allow.', 'In a new chat, type @ and choose Yes Coach!.'] },
   };
   const aiChosen = () => { const v = window.YC_WEB && S.root && S.root.settings && S.root.settings.ai; return v === 'claude' || v === 'chatgpt' ? v : ''; };
   const aiApp = () => AI_APPS[aiChosen() || 'claude'];
@@ -4053,7 +4053,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const app = aiApp();
     if ($('#ai-app')) paintAiPicker($('#ai-app'));
     $('#conn-how').textContent = app.how;
-    if ($('#conn-ol')) $('#conn-ol').replaceChildren(...['Copy the address below.'].concat(app.list).map((x) => h('li', '', x)));
+    if ($('#conn-ol')) $('#conn-ol').replaceChildren(...app.list.map((x) => h('li', '', x)));
     $('#conn-steps').href = app.steps;
     $('#conn-ask-text').textContent = aiSay('Ask to send it to Claude');
     // the chosen app is not among the connected ones while the other one is: say so under the choice (an empty list says it already)
@@ -11423,9 +11423,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // header too, so a format that changed a little still works; the preset saves it the guessing.
   const IMPORTS = {
     none: { name: 'Nothing, I am starting fresh', how: 'No file needed. Fill in About you above, then copy the text below into a chat with an AI.' },
-    strong: { name: 'Strong', how: 'In Strong: Settings, Export Strong Data, CSV. Then choose the file here.', test: (h) => h.includes('exercise name') && h.includes('set order'),
+    strong: { name: 'Strong', how: 'In Strong: Settings → Export Strong Data → CSV. Then choose the file here.', test: (h) => h.includes('exercise name') && h.includes('set order'),
       format: 'Strong CSV, one row per set. Columns usually include Date, Workout Name, Duration, Exercise Name, Set Order, Weight, Reps, Distance, Seconds, Notes, Workout Notes and RPE; some versions add Weight Unit and Distance Unit, and some separate columns with semicolons. Set Order "W" marks a warm-up and "D" a drop set. Weight is in the unit set in Strong: use the unit column if there is one, otherwise ask me.' },
-    hevy: { name: 'Hevy', how: 'In Hevy: Profile, Settings (gear icon), Export & Import, Export CSV. Then choose the file here.', test: (h) => h.includes('exercise_title'),
+    hevy: { name: 'Hevy', how: 'In Hevy: Profile → Settings (gear icon) → Export & Import → Export CSV. Then choose the file here.', test: (h) => h.includes('exercise_title'),
       format: 'Hevy CSV, one row per set: title (the workout name), start_time, end_time, description, exercise_title, superset_id, exercise_notes, set_index (0 is the first set), set_type (normal, warmup, dropset or failure), weight_kg or weight_lbs, reps, distance_km or distance_miles, duration_seconds and rpe.' },
     fitnotes: { name: 'FitNotes', how: 'In FitNotes: look under Settings for the spreadsheet (CSV) export, then choose the file here.', test: (h) => h.startsWith('date,exercise,category'),
       format: 'FitNotes CSV, one row per set: Date, Exercise, Category (the body part), a weight column with its unit in the header (for example "Weight (kgs)" or "Weight (lbs)"), Reps, Distance, Distance Unit, Time and Comment. Sets of one exercise on one date are listed in order.' },
@@ -12532,7 +12532,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const backupHow = () => 'The .json file you saved under Export and backup. ' + (templatesSorted().length ? 'You see what it adds before anything changes.' : 'Your log, plan, days and notes come back as they were.');
   const NOT_BACKUP = 'That file is not a Yes Coach! backup. Use the file from Full backup.';
-  const NEEDS_AI = 'This file needs an AI to read it. Build a plan with your AI, or copy and paste under More, Import.';
+  const NEEDS_AI = 'This file needs an AI to read it. Build a plan with your AI, or copy and paste under More → Import.';
   const restoreFromWizard = async () => {
     const bk = readBackup(W.file.text);
     if (!bk) { wizStep('error', NOT_BACKUP); return; }
@@ -15340,7 +15340,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       description: lines.join('\n') + (doc.note ? '\n\n' + String(doc.note).slice(0, 500) : '') + '\n\nLogged with Yes Coach!',
     };
   };
-  const stravaFail = (reason) => showToast(reason === 'reconnect' ? 'Strava needs to be connected again. More, Connected apps.' : reason === 'busy' ? 'Strava is busy. Try again in a few minutes.' : 'Could not post to Strava. Try again.', null);
+  const stravaFail = (reason) => showToast(reason === 'reconnect' ? 'Strava needs to be connected again: More → Connected apps.' : reason === 'busy' ? 'Strava is busy. Try again in a few minutes.' : 'Could not post to Strava. Try again.', null);
   const stravaPosts = {}; // the workouts that are on their way to Strava: a second tap waits for the first post instead of sending another
   const postToStrava = (sid) => stravaPosts[sid] || (stravaPosts[sid] = sendToStrava(sid).finally(() => { delete stravaPosts[sid]; }));
   const sendToStrava = async (sid) => {
@@ -16081,7 +16081,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const say = h('div', 'conn-say');
     say.append(h('h2', 'say', 'Your AI as your coach'), h('p', '', 'Ask it "What do I train today?" or say "Make Thursday lighter". Your plan changes here at once.'));
     $('#conn-ai').before(say);
-    $('#conn-how').after(Object.assign(h('ol', 'nums'), { id: 'conn-ol' }));
+    $('#conn-url').closest('.foot-row').after(Object.assign(h('ol', 'nums'), { id: 'conn-ol' })); // the address first: the steps start with it copied
   }
   // ---- dropdowns: Yes Coach! styled list instead of the browser's own; the native select stays underneath (value, change events, forms)
   const enhanceSelect = (sel) => {

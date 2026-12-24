@@ -13,8 +13,8 @@ with browse() as pw:
         p.goto('http://localhost:%d/%s' % (PORT, path)); p.wait_for_timeout(900)
         return ctx, p, errs
     cases = (('privacy.html', 'de', 'Keine Werbung. Kein Tracking.', 'gespeichert', 30), ('privacy.html', 'fr', 'Pas de pub. Pas de pistage.', 'stocké', 30),
-             ('connect.html', 'nl', 'Je AI als coach', 'Koppelen in ChatGPT', 64), ('connect.html', 'es', 'Tu IA como entrenadora', 'Conectar en ChatGPT', 64),
-             ('connect.html', 'it', 'La tua IA come coach', 'Collegare in ChatGPT', 64))
+             ('connect.html', 'nl', 'Je AI als coach', 'Koppelen in ChatGPT', 69), ('connect.html', 'es', 'Tu IA como entrenadora', 'Conectar en ChatGPT', 69),
+             ('connect.html', 'it', 'La tua IA come coach', 'Collegare in ChatGPT', 69))
     for page, lang, h1, frag, n in cases:
         tag = page + ' ' + lang
         ctx, p, errs = page_for(page, lang)
@@ -38,6 +38,13 @@ with browse() as pw:
     check('connect: the long parts are closed', p.locator('details').count() == 5 and p.locator('details[open]').count() == 0)
     p.goto('about:blank'); p.goto('http://localhost:%d/connect.html#chatgpt' % PORT)
     check('connect: a link to the ChatGPT steps opens them', p.locator('details[open]').count() == 1 and p.is_visible('#chatgpt ol'))
+    steps = p.locator('#chatgpt li').all_inner_texts()
+    check('connect: ChatGPT, one thing per step, and installing the plugin is one of them', len(steps) == 9 and 'install it' in steps[5] and 'click Allow' in steps[7], steps)
+    p.evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })"); txt = p.inner_text('main')
+    check('connect: a way through a menu has arrows, not commas', 'More → Connected AI apps → Disconnect' in txt and 'Customize → Connectors → Add custom connector' in txt and 'More, ' not in txt, txt)
+    # the button on our own page is named as that page shows it in this language
+    ctx.close(); ctx, p, errs = page_for('connect.html', 'nl')
+    check('connect: the steps name the button as it reads in Dutch', p.locator('#chatgpt li').nth(7).locator('b').text_content() == 'Toestaan')
     ctx.close()
     ctx, p, errs = page_for('privacy.html', 'en')
     check('privacy: in short first, in full one tap away', p.is_visible('text=Only you, and what you connect yourself') and p.locator('details').count() == 3 and p.locator('details[open]').count() == 0)
