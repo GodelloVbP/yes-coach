@@ -14602,11 +14602,11 @@
   "it": "Chiedi «cosa alleno oggi?» o di' «alleggerisci giovedì». Compare subito nell'app."
  },
  "Copy the address": {
-  "nl": "Adres kopiëren",
-  "es": "Copiar la dirección",
-  "de": "Adresse kopieren",
-  "fr": "Copier l'adresse",
-  "it": "Copia l'indirizzo"
+  "nl": "Kopieer het adres",
+  "es": "Copia la dirección",
+  "de": "Kopiere die Adresse",
+  "fr": "Copie l’adresse",
+  "it": "Copia l’indirizzo"
  },
  "Could not copy. The address is marked below: copy it yourself.": {
   "nl": "Kopiëren lukte niet. Het adres is hieronder geselecteerd: kopieer het zelf.",
@@ -15826,13 +15826,6 @@
   "fr": "Colle l’adresse et clique sur Add",
   "it": "Incolla l’indirizzo e premi Aggiungi"
  },
- "Click Connect and sign in": {
-  "nl": "Klik op Connect en log in",
-  "es": "Pulsa Conectar e inicia sesión",
-  "de": "Klicke auf Verbinden und melde dich an",
-  "fr": "Clique sur Connect et connecte-toi",
-  "it": "Premi Collega e accedi"
- },
  "Choose + → Add custom MCP server": {
   "nl": "Kies + → Add custom MCP server",
   "es": "Elige + → Add custom MCP server",
@@ -15840,33 +15833,12 @@
   "fr": "Choisis + → Add custom MCP server",
   "it": "Scegli + → Add custom MCP server"
  },
- "Paste the address and pick OAuth": {
-  "nl": "Plak het adres en kies OAuth",
-  "es": "Pega la dirección y elige OAuth",
-  "de": "Füge die Adresse ein und wähle OAuth",
-  "fr": "Colle l’adresse et choisis OAuth",
-  "it": "Incolla l’indirizzo e scegli OAuth"
- },
- "Click Create, then Install, and sign in": {
-  "nl": "Klik op Create, dan op Install, en log in",
-  "es": "Pulsa Create, luego Install, e inicia sesión",
-  "de": "Klicke auf Create, dann auf Install, und melde dich an",
-  "fr": "Clique sur Create, puis sur Install, et connecte-toi",
-  "it": "Premi Create, poi Install, e accedi"
- },
  "Not working?": {
   "nl": "Lukt het niet?",
   "es": "¿No funciona?",
   "de": "Klappt es nicht?",
-  "fr": "Ça ne marche pas ?",
+  "fr": "Ça ne marche pas ?",
   "it": "Non funziona?"
- },
- "Do this once, on a computer.": {
-  "nl": "Doe dit één keer, op een computer.",
-  "es": "Hazlo una vez, en un ordenador.",
-  "de": "Mach das einmal, am Computer.",
-  "fr": "Fais-le une seule fois, sur un ordinateur.",
-  "it": "Fallo una volta, su un computer."
  },
  "<a href=\"https://claude.ai/customize/connectors\" target=\"_blank\" rel=\"noopener noreferrer\">Open Claude</a>": {
   "nl": "<a href=\"https://claude.ai/customize/connectors\" target=\"_blank\" rel=\"noopener noreferrer\">Open Claude</a>",
@@ -15896,19 +15868,12 @@
   "fr": "Colle l’adresse et clique sur <b>Add</b>",
   "it": "Incolla l’indirizzo e premi <b>Aggiungi</b>"
  },
- "Click <b>Connect</b> and sign in": {
-  "nl": "Klik op <b>Connect</b> en log in",
-  "es": "Pulsa <b>Conectar</b> e inicia sesión",
-  "de": "Klicke auf <b>Verbinden</b> und melde dich an",
-  "fr": "Clique sur <b>Connect</b> et connecte-toi",
-  "it": "Premi <b>Collega</b> e accedi"
- },
  "If Claude asks how it identifies itself, choose <b>Register automatically</b>.": {
-  "nl": "Vraagt Claude hoe het zich bekendmaakt, kies dan <b>Register automatically</b>.",
-  "es": "Si Claude pregunta cómo se identifica, elige <b>Register automatically</b>.",
-  "de": "Wenn Claude fragt, wie es sich ausweist, wähle <b>Register automatically</b>.",
-  "fr": "Si Claude demande comment il s’identifie, choisis <b>Register automatically</b>.",
-  "it": "Se Claude chiede come si identifica, scegli <b>Register automatically</b>."
+  "nl": "Vraagt Claude hoe het zich moet bekendmaken, kies dan <b>Register automatically</b>.",
+  "es": "Si Claude pregunta cómo debe identificarse, elige el registro automático (<b>Register automatically</b>).",
+  "de": "Wenn Claude fragt, wie es sich ausweisen soll, wähle die automatische Registrierung (<b>Register automatically</b>).",
+  "fr": "Si Claude demande comment il doit s’identifier, choisis <b>Register automatically</b>.",
+  "it": "Se Claude chiede come deve identificarsi, scegli la registrazione automatica (<b>Register automatically</b>)."
  },
  "Choose <b>+</b> → <b>Add custom MCP server</b>": {
   "nl": "Kies <b>+</b> → <b>Add custom MCP server</b>",
@@ -15917,25 +15882,74 @@
   "fr": "Choisis <b>+</b> → <b>Add custom MCP server</b>",
   "it": "Scegli <b>+</b> → <b>Add custom MCP server</b>"
  },
- "Paste the address and pick <b>OAuth</b>": {
-  "nl": "Plak het adres en kies <b>OAuth</b>",
-  "es": "Pega la dirección y elige <b>OAuth</b>",
-  "de": "Füge die Adresse ein und wähle <b>OAuth</b>",
-  "fr": "Colle l’adresse et choisis <b>OAuth</b>",
-  "it": "Incolla l’indirizzo e scegli <b>OAuth</b>"
+ "Open this page on a computer. Once is enough.": {
+  "nl": "Open deze pagina op een computer. Eén keer is genoeg.",
+  "es": "Abre esta página en un ordenador. Con una vez basta.",
+  "de": "Öffne diese Seite an einem Computer. Einmal genügt.",
+  "fr": "Ouvre cette page sur un ordinateur. Une fois suffit.",
+  "it": "Apri questa pagina da un computer. Basta una volta."
  },
- "Click <b>Create as a plugin</b>, then <b>Install</b>, and sign in": {
-  "nl": "Klik op <b>Create as a plugin</b>, dan op <b>Install</b>, en log in",
-  "es": "Pulsa <b>Create as a plugin</b>, luego <b>Install</b>, e inicia sesión",
-  "de": "Klicke auf <b>Create as a plugin</b>, dann auf <b>Install</b>, und melde dich an",
-  "fr": "Clique sur <b>Create as a plugin</b>, puis sur <b>Install</b>, et connecte-toi",
-  "it": "Premi <b>Create as a plugin</b>, poi <b>Install</b>, e accedi"
+ "Click Connect and sign in to Yes Coach!": {
+  "nl": "Klik op Connect en log in bij Yes Coach!",
+  "es": "Pulsa Conectar e inicia sesión en Yes Coach!",
+  "de": "Klicke auf Verbinden und melde dich bei Yes Coach! an",
+  "fr": "Clique sur Connect et connecte-toi à Yes Coach!",
+  "it": "Premi Collega e accedi a Yes Coach!"
  },
- "No <b>Add custom MCP server</b>? Then your ChatGPT plan may not have it. OpenAI names Business, Enterprise and Edu.": {
-  "nl": "Geen <b>Add custom MCP server</b>? Dan heeft je ChatGPT-abonnement het misschien niet. OpenAI noemt Business, Enterprise en Edu.",
-  "es": "¿No ves <b>Add custom MCP server</b>? Puede que tu plan de ChatGPT no lo tenga. OpenAI nombra Business, Enterprise y Edu.",
-  "de": "Kein <b>Add custom MCP server</b>? Dann hat dein ChatGPT-Tarif es vielleicht nicht. OpenAI nennt Business, Enterprise und Edu.",
-  "fr": "Pas de <b>Add custom MCP server</b> ? Ton abonnement ChatGPT ne l’a peut-être pas. OpenAI cite Business, Enterprise et Edu.",
-  "it": "Non vedi <b>Add custom MCP server</b>? Forse il tuo piano ChatGPT non ce l’ha. OpenAI indica Business, Enterprise ed Edu."
+ "Paste the address → OAuth → Create as a plugin": {
+  "nl": "Plak het adres → OAuth → Create as a plugin",
+  "es": "Pega la dirección → OAuth → Create as a plugin",
+  "de": "Füge die Adresse ein → OAuth → Create as a plugin",
+  "fr": "Colle l’adresse → OAuth → Create as a plugin",
+  "it": "Incolla l’indirizzo → OAuth → Create as a plugin"
+ },
+ "Install it and sign in to Yes Coach!": {
+  "nl": "Installeer het en log in bij Yes Coach!",
+  "es": "Instálalo e inicia sesión en Yes Coach!",
+  "de": "Installiere es und melde dich bei Yes Coach! an",
+  "fr": "Installe-le et connecte-toi à Yes Coach!",
+  "it": "Installalo e accedi a Yes Coach!"
+ },
+ "Click <b>Connect</b> and sign in to Yes Coach!": {
+  "nl": "Klik op <b>Connect</b> en log in bij Yes Coach!",
+  "es": "Pulsa <b>Conectar</b> e inicia sesión en Yes Coach!",
+  "de": "Klicke auf <b>Verbinden</b> und melde dich bei Yes Coach! an",
+  "fr": "Clique sur <b>Connect</b> et connecte-toi à Yes Coach!",
+  "it": "Premi <b>Collega</b> e accedi a Yes Coach!"
+ },
+ "Paste the address → <b>OAuth</b> → <b>Create as a plugin</b>": {
+  "nl": "Plak het adres → <b>OAuth</b> → <b>Create as a plugin</b>",
+  "es": "Pega la dirección → <b>OAuth</b> → <b>Create as a plugin</b>",
+  "de": "Füge die Adresse ein → <b>OAuth</b> → <b>Create as a plugin</b>",
+  "fr": "Colle l’adresse → <b>OAuth</b> → <b>Create as a plugin</b>",
+  "it": "Incolla l’indirizzo → <b>OAuth</b> → <b>Create as a plugin</b>"
+ },
+ "<b>Install</b> it and sign in to Yes Coach!": {
+  "nl": "Klik op <b>Install</b> en log in bij Yes Coach!",
+  "es": "Pulsa <b>Install</b> e inicia sesión en Yes Coach!",
+  "de": "Klicke auf <b>Install</b> und melde dich bei Yes Coach! an",
+  "fr": "Clique sur <b>Install</b> et connecte-toi à Yes Coach!",
+  "it": "Premi <b>Install</b> e accedi a Yes Coach!"
+ },
+ "No <b>Add custom MCP server</b>? Look for <b>Developer mode</b> under <b>Settings</b> → <b>Security and login</b>. Not there either? Then your plan may not include it. OpenAI names the plans Business, Enterprise and Edu.": {
+  "nl": "Geen <b>Add custom MCP server</b>? Zoek <b>Developer mode</b> onder <b>Settings</b> → <b>Security and login</b>. Ook niet te vinden? Dan zit het misschien niet in je abonnement. OpenAI noemt de abonnementen Business, Enterprise en Edu.",
+  "es": "¿No ves <b>Add custom MCP server</b>? Busca <b>Developer mode</b> en <b>Settings</b> → <b>Security and login</b>. ¿Tampoco está? Puede que tu plan no lo incluya. OpenAI menciona los planes Business, Enterprise y Edu.",
+  "de": "Kein <b>Add custom MCP server</b>? Suche <b>Developer mode</b> unter <b>Settings</b> → <b>Security and login</b>. Auch nicht da? Dann ist es in deinem Tarif vielleicht nicht enthalten. OpenAI nennt die Tarife Business, Enterprise und Edu.",
+  "fr": "Pas de <b>Add custom MCP server</b> ? Cherche <b>Developer mode</b> dans <b>Settings</b> → <b>Security and login</b>. Pas là non plus ? Ton abonnement ne l’inclut peut-être pas. OpenAI cite les abonnements Business, Enterprise et Edu.",
+  "it": "Non vedi <b>Add custom MCP server</b>? Cerca <b>Developer mode</b> in <b>Settings</b> → <b>Security and login</b>. Non c’è nemmeno lì? Forse il tuo piano non lo include. OpenAI indica i piani Business, Enterprise ed Edu."
+ },
+ "Cannot click <b>Create as a plugin</b>? Fill in a name and accept the warning.": {
+  "nl": "Kun je niet op <b>Create as a plugin</b> klikken? Vul een naam in en ga akkoord met de waarschuwing.",
+  "es": "¿No puedes pulsar <b>Create as a plugin</b>? Escribe un nombre y acepta el aviso.",
+  "de": "Du kannst nicht auf <b>Create as a plugin</b> klicken? Gib einen Namen ein und bestätige den Hinweis.",
+  "fr": "Impossible de cliquer sur <b>Create as a plugin</b> ? Saisis un nom et accepte l’avertissement.",
+  "it": "Non riesci a premere <b>Create as a plugin</b>? Inserisci un nome e accetta l’avviso."
+ },
+ "ChatGPT does not know your plan? Type <b>@</b> in a new chat and choose <b>Yes Coach!</b>": {
+  "nl": "Kent ChatGPT je plan niet? Typ <b>@</b> in een nieuwe chat en kies <b>Yes Coach!</b>",
+  "es": "¿ChatGPT no conoce tu plan? Escribe <b>@</b> en un chat nuevo y elige <b>Yes Coach!</b>",
+  "de": "ChatGPT kennt deinen Plan nicht? Tippe <b>@</b> in einem neuen Chat und wähle <b>Yes Coach!</b>",
+  "fr": "ChatGPT ne connaît pas ton plan ? Tape <b>@</b> dans un nouveau chat et choisis <b>Yes Coach!</b>",
+  "it": "ChatGPT non conosce il tuo piano? Scrivi <b>@</b> in una nuova chat e scegli <b>Yes Coach!</b>"
  }
 }

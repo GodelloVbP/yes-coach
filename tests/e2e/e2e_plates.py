@@ -54,7 +54,7 @@ with browse() as pw:
     # a weight the app makes up can be loaded, and the reason, the field and the plates name the same one
     LB = 0.45359237
     for unit, load, back, want, why in (('kg', 60, 40, '55', 'Down to 55 kg: 40 days since your last session'), ('lb', 155 * LB, 40, '140', 'Down to 140 lb: 40 days since your last session'),
-                                        ('lb', 60, 5, '140', '+7.7 lb: all 2 sets reached 8 last time'), ('kg', 135 * LB, 5, '65', '+3.77 kg: all 2 sets reached 8 last time')):
+                                        ('lb', 60, 7, '140', '+7.7 lb: all 2 sets reached 8 last time'), ('kg', 135 * LB, 7, '65', '+3.77 kg: all 2 sets reached 8 last time')):
         be = Backend(); seed(be); root_data(be).setdefault('settings', {})['weight_unit'] = unit
         seed_session(be, days_ago(back), {'row_%d' % n: work_set('row', n, 8, load, unit='kg:total') for n in (1, 2)}, 'pull')
         doc(be, 'yc/templates/pull')['items'][0]['target_at'] = days_ago(60)

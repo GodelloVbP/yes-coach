@@ -108,8 +108,10 @@ with browse() as pw:
         check('the button now says Connect to ChatGPT', until(lambda: page.inner_text('#hm-claude').lower() == 'connect to chatgpt'), page.inner_text('#hm-claude'))
         page.click('#hm-claude-panel .seg-b[data-ai="claude"]')
         check('switching to Claude opens the Claude connectors page', until(lambda: page.evaluate('window.__opened.slice(-1)[0]') == 'https://claude.ai/customize/connectors'), page.evaluate('window.__opened'))
-        check('panel explains the Claude steps', until(lambda: 'Add custom connector' in page.inner_text('#hm-claude-panel') and 'Click Connect and sign in' in page.inner_text('#hm-claude-panel')), page.inner_text('#hm-claude-panel'))
+        check('panel explains the Claude steps', until(lambda: 'Add custom connector' in page.inner_text('#hm-claude-panel') and 'Click Connect and sign in to Yes Coach!' in page.inner_text('#hm-claude-panel')), page.inner_text('#hm-claude-panel'))
         check('the button says Connect to Claude', until(lambda: page.inner_text('#hm-claude').lower() == 'connect to claude'))
+        page.set_viewport_size({'width': 360, 'height': 800}); page.evaluate("navigator.clipboard.writeText = () => Promise.reject(new Error('no')); document.execCommand = () => false; 0"); page.click('#hm-claude-panel .ai-steps button')
+        check('no copying allowed: the address shows, and nothing runs off a small phone', until(lambda: page.is_visible('#hm-claude-panel .conn-url')) and page.evaluate("[...document.querySelectorAll('#hm-claude-panel .ai-how *')].every((e) => e.getBoundingClientRect().right <= innerWidth)"))
         page.click('#hm-claude'); check('tap again closes the panel', page.is_hidden('#hm-claude-panel'))
         # home screen
         check('home screen button shown in a browser', page.is_visible('#hm-install'))

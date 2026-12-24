@@ -1942,7 +1942,10 @@ body.signed-out .hm2 > .hm-bar { margin-inline: 0; padding-inline: 0; border-bot
 .nums li::before { content: counter(n); flex: none; width: 1.625rem; font-family: var(--f-head); font-size: 2.125rem; font-weight: 800; line-height: 1; }
 :root #conn.on { display: flex; flex-direction: column; }
 .ai-steps .skew { flex: none; margin-left: auto; }
-.ai-steps + .conn-url { width: 100%; margin-top: 0.75rem; }
+.ai-how .conn-url { width: 100%; margin-top: 0.5rem; }
+.ai-how .note { margin: 0.75rem 0 0; }
+.hm-panel .ai-steps { padding-left: 0; gap: 0; }
+@media (hover: hover) and (pointer: fine) { .ai-how .on-phone { display: none; } }
 :root #conn:not(.has) .conn-group:has(#conn-list) { display: none; }
 :root #conn:not(.has) .conn-group:has(#conn-list > .foot-row) { display: block; }
 :root #conn.has .conn-say { display: none; }
@@ -2914,9 +2917,7 @@ html.big-text:root .more-list .p-caret { grid-area: 1 / 4; }
         </div>
         <div class="conn-group">
           <h3 class="lab conn-sub" id="h-conn-add">Connect an AI</h3>
-          <p class="note conn-once">Do this once, on a computer.</p>
-          <ol class="nums ai-steps" id="conn-ol"><li><button class="skew small" type="button" id="conn-copy" aria-live="polite"><span>Copy</span></button></li></ol>
-          <input type="text" id="conn-url" class="conn-url" readonly hidden aria-label="Connector address">
+          <div id="conn-add"></div>
           <a class="link conn-steps" id="conn-steps" href="connect.html">Not working?</a>
         </div>
         <span id="conn-state" class="note" aria-live="polite"></span>
@@ -3932,10 +3933,10 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // says the same. Only the web app has a connector; inside claude.ai the AI is always Claude.
   const AI_APPS = {
     claude: { name: 'Claude', connectors: 'https://claude.ai/customize/connectors', chat: 'https://claude.ai/new?q=', steps: 'connect.html#claude',
-      open: 'Open Claude', list: ['Choose Add custom connector', 'Paste the address and click Add', 'Click Connect and sign in'] },
+      open: 'Open Claude', list: ['Choose Add custom connector', 'Paste the address and click Add', 'Click Connect and sign in to Yes Coach!'] },
     // ChatGPT fills in the request from ?q= but may wait for the person to send it; the request is copied as well, as for Claude
     chatgpt: { name: 'ChatGPT', connectors: 'https://chatgpt.com/plugins', chat: 'https://chatgpt.com/?q=', steps: 'connect.html#chatgpt',
-      open: 'Open ChatGPT', list: ['Choose + → Add custom MCP server', 'Paste the address and pick OAuth', 'Click Create, then Install, and sign in'] },
+      open: 'Open ChatGPT', list: ['Choose + → Add custom MCP server', 'Paste the address → OAuth → Create as a plugin', 'Install it and sign in to Yes Coach!'] },
   };
   const aiChosen = () => { const v = window.YC_WEB && S.root && S.root.settings && S.root.settings.ai; return v === 'claude' || v === 'chatgpt' ? v : ''; };
   const aiApp = () => AI_APPS[aiChosen() || 'claude'];
@@ -4048,27 +4049,41 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     paintHomeConn();
     if (onPicked) onPicked(first && copied);
   };
-  // How to connect the chosen app, on Home and under More: five short steps, the first two are buttons. The address itself only shows when
-  // the browser does not let the page copy it (copyText shows the field then).
-  const aiSteps = (cp) => {
+  // How to connect the chosen app, on Home and under More: five short steps, the first two are buttons. On a phone a line above them says to do
+  // it on a computer. The address itself only shows when the browser does not let the page copy it.
+  const aiSteps = () => {
     const app = aiApp();
     const step = (text, tap) => { const li = h('li'); li.append(h('span', '', text)); if (tap) li.append(tap); return li; };
+    const inp = h('input', 'conn-url');
+    inp.type = 'text'; inp.readOnly = true; inp.hidden = true; inp.value = connectUrl();
+    inp.setAttribute('aria-label', 'Connector address');
+    const said = h('p', 'vh');
+    said.setAttribute('role', 'status');
+    const cp = btn('skew small', 'Copy');
+    cp.addEventListener('click', async () => {
+      const ok = await copyText(inp.value, inp);
+      box.dataset.used = '1';
+      cp.firstChild.textContent = ok ? 'Copied' : 'Copy';
+      said.className = ok ? 'vh' : 'note';
+      said.textContent = ok ? 'Copied' : 'Press and hold the address';
+    });
     const open = h('a', 'skew small');
-    open.append(h('span', '', 'Open'));
+    const nm = h('span', '', 'Open');
+    nm.append(h('span', 'vh', ' ' + app.name));
+    open.append(nm);
     open.href = app.connectors; open.target = '_blank'; open.rel = 'noopener noreferrer';
-    open.setAttribute('aria-label', app.open);
     const ol = h('ol', 'nums ai-steps');
     ol.append(step('Copy the address', cp), step(app.open, open), ...app.list.map((t) => step(t)));
-    return ol;
+    const box = h('div', 'ai-how');
+    box.append(h('p', 'note on-phone', 'Open this page on a computer. Once is enough.'), ol, said, inp);
+    return box;
   };
-  const copyTap = (cp, url, inp) => async () => { cp.firstChild.textContent = (await copyText(url, inp)) ? 'Copied' : 'Press and hold the address'; };
+  const paintAiSteps = () => { $('#conn-add').dataset.ai = aiKey(); $('#conn-add').replaceChildren(aiSteps()); };
   // the Settings texts that name the app
   const paintAiTexts = () => {
     const app = aiApp();
     if ($('#ai-app')) paintAiPicker($('#ai-app'));
-    const ol = aiSteps($('#conn-copy'));
-    ol.id = 'conn-ol';
-    $('#conn-ol').replaceWith(ol);
+    if ($('#conn-add').dataset.ai !== aiKey()) paintAiSteps();
     $('#conn-steps').href = app.steps;
     $('#conn-ask-text').textContent = aiSay('Ask to send it to Claude');
     // the chosen app is not among the connected ones while the other one is: say so under the choice (an empty list says it already)
@@ -4081,13 +4096,6 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   };
   const fillClaudePanel = (copied) => {
     const p = $('#hm-claude-panel');
-    const url = connectUrl();
-    const inp = h('input', 'conn-url');
-    inp.type = 'text'; inp.readOnly = true; inp.value = url;
-    inp.setAttribute('aria-label', 'Connector address');
-    const cp = btn('skew small', 'Copy');
-    cp.addEventListener('click', copyTap(cp, url, inp));
-    inp.hidden = true;
     const steps = h('a', 'link', 'Not working?');
     steps.href = aiApp().steps;
     const pick = aiPicker((c) => fillClaudePanel(c), true);
@@ -4095,12 +4103,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const kids = [h('p', 'lab', 'Your AI app'), pick];
     if (CONN.apps.length) {
       kids.push(h('p', '', 'Connected: ' + CONN.apps.map((g) => (g.client && g.client.name) || 'An app').join(', ') + '. ' + aiSay('Your Claude can read your log and change your plan. Disconnect any time under More.')));
-      kids.push(aiSteps(cp), inp);
+      if (!CONN.apps.map(aiKind).includes(aiKey())) kids.push(aiSteps(), steps);
     } else if (!aiChosen()) {
       kids.push(h('p', '', 'Choose the AI you use. Its connector page opens and the address is copied.'));
     } else {
       kids.push(h('p', '', aiSay(copied ? 'Address copied, and Claude is opening in a new tab.' : 'Add Yes Coach! to your own Claude:')));
-      kids.push(aiSteps(cp), inp, steps);
+      kids.push(aiSteps(), steps);
     }
     p.replaceChildren(...kids);
   };
@@ -15909,10 +15917,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     $('#conn').hidden = false;
     if (!$('#ai-app').children.length) $('#ai-app').replaceWith(Object.assign(aiPicker(() => paintConn()), { id: 'ai-app' }));
     $('#ai-app').setAttribute('aria-labelledby', 'h-ai-app'); $('#ai-app').removeAttribute('aria-label');
+    if ($('#conn-add [data-used]')) paintAiSteps(); // opened again: something else may be copied by now
     paintAiTexts();
-    const url = connectUrl();
-    $('#conn-url').value = url;
-    $('#conn-copy').onclick = copyTap($('#conn-copy'), url, $('#conn-url'));
     const sb = window.YC_API.sb;
     const box = $('#conn-list');
     if (!c.avail) {

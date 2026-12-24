@@ -19,6 +19,8 @@ if DAY:
     class _Datetime(datetime.datetime):
         @classmethod
         def now(cls, tz=None): return _real_datetime.now(tz) + DAY
+        @classmethod
+        def utcnow(cls): return _real_datetime.now(datetime.timezone.utc).replace(tzinfo=None) + DAY
     _real_date, _real_datetime = datetime.date, datetime.datetime
     datetime.date, datetime.datetime = _Date, _Datetime
 
