@@ -7,14 +7,11 @@
 <p id="langs" translate="no" hidden></p>
 <h1 data-t>Your AI as your coach</h1>
 <p data-t>Ask “what do I train today?” or say “make Thursday lighter”. It shows up in the app at once.</p>
-<p class="on-phone" data-t>Open this page on a computer. Once is enough.</p>
-<div class="row"><button class="go" type="button" id="copy"><span data-t>Copy the address</span></button></div>
-<p class="soft" id="copied" role="status"></p>
-<p><code id="address" translate="no">https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code></p>
 
 <div class="folds">
 <details id="claude">
 <summary><h2 data-t>Connect in Claude</h2></summary>
+<p class="on-phone" data-t>Open this page on a computer. Once is enough.</p>
 <ol>
 <li><button type="button" class="tap" data-copy><span data-t>Copy the address</span></button></li>
 <li data-t><a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener noreferrer">Open Claude</a></li>
@@ -28,6 +25,16 @@
 <details id="chatgpt">
 <summary><h2 data-t>Connect in ChatGPT</h2></summary>
 <ol>
+<li data-t><a href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer">Open ChatGPT</a></li>
+<li data-t>Search for <b>Yes Coach!</b></li>
+<li data-t>Add it and sign in to Yes Coach!</li>
+</ol>
+<p data-t>ChatGPT does not know your plan? Type <b>@</b> in a new chat and choose <b>Yes Coach!</b></p>
+</details>
+<details id="chatgpt-self">
+<summary><h2 data-t>Yes Coach! not in the plugins? Add it yourself</h2></summary>
+<p class="on-phone" data-t>Open this page on a computer. Once is enough.</p>
+<ol>
 <li><button type="button" class="tap" data-copy><span data-t>Copy the address</span></button></li>
 <li data-t><a href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer">Open ChatGPT</a></li>
 <li data-t>Choose <b>+</b> → <b>Add custom MCP server</b></li>
@@ -36,13 +43,12 @@
 </ol>
 <p data-t>No <b>Add custom MCP server</b>? Look for <b>Developer mode</b> under <b>Settings</b> → <b>Security and login</b>. Not there either? Then your plan may not include it. OpenAI names the plans Business, Enterprise and Edu.</p>
 <p data-t>Cannot click <b>Create as a plugin</b>? Fill in a name and accept the warning.</p>
-<p data-t>ChatGPT does not know your plan? Type <b>@</b> in a new chat and choose <b>Yes Coach!</b></p>
 </details>
 <details>
 <summary><h2 data-t>What you need</h2></summary>
 <ul><li data-t>A Yes Coach! account (<a href="./">create one</a>, free).</li>
 <li data-t>A Claude account. Free, Pro and Max add the connector themselves (Free allows one custom connector). On Team and Enterprise, an Owner adds it once for the organization and each member then connects with their own Yes Coach! login.</li>
-<li data-t>Or a ChatGPT account that may add a custom MCP server. Whether it may depends on your ChatGPT plan and, in a work account, on your workspace settings.</li></ul>
+<li data-t>Or a ChatGPT account that may add plugins. Whether it may depends on your ChatGPT plan and, in a work account, on your workspace settings.</li></ul>
 </details>
 <details>
 <summary><h2 data-t>What Claude can do</h2></summary>
@@ -82,6 +88,11 @@
 <li data-t>Be set to read only. It can do everything listed on the sign-in page, including replacing the exercises in a training day.</li></ul>
 </details>
 </div>
+
+<h2 data-t>Connector address</h2>
+<div class="row"><button class="go" type="button" id="copy"><span data-t>Copy the address</span></button></div>
+<p class="soft" id="copied" role="status"></p>
+<p><code id="address" translate="no">https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code></p>
 
 <h2 data-t>Disconnect</h2>
 <p data-t>In Yes Coach!: <b>More</b> → <b>Connected AI apps</b> → <b>Disconnect</b>. The app loses access straight away. You can also remove the connector in Claude.</p>

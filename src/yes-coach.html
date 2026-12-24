@@ -3932,11 +3932,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // Which AI app the person uses with the connector: Claude (the default) or ChatGPT. Kept in the account (settings.ai), so every device
   // says the same. Only the web app has a connector; inside claude.ai the AI is always Claude.
   const AI_APPS = {
-    claude: { name: 'Claude', connectors: 'https://claude.ai/customize/connectors', chat: 'https://claude.ai/new?q=', steps: 'connect.html#claude',
+    claude: { name: 'Claude', connectors: 'https://claude.ai/customize/connectors', chat: 'https://claude.ai/new?q=', steps: 'connect.html#claude', copy: true,
       open: 'Open Claude', list: ['Choose Add custom connector', 'Paste the address and click Add', 'Click Connect and sign in to Yes Coach!'] },
     // ChatGPT fills in the request from ?q= but may wait for the person to send it; the request is copied as well, as for Claude
     chatgpt: { name: 'ChatGPT', connectors: 'https://chatgpt.com/plugins', chat: 'https://chatgpt.com/?q=', steps: 'connect.html#chatgpt',
-      open: 'Open ChatGPT', list: ['Choose + → Add custom MCP server', 'Paste the address → OAuth → Create as a plugin', 'Install it and sign in to Yes Coach!'] },
+      open: 'Open ChatGPT', list: ['Search for Yes Coach!', 'Add it and sign in to Yes Coach!'] },
   };
   const aiChosen = () => { const v = window.YC_WEB && S.root && S.root.settings && S.root.settings.ai; return v === 'claude' || v === 'chatgpt' ? v : ''; };
   const aiApp = () => AI_APPS[aiChosen() || 'claude'];
@@ -4043,14 +4043,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     let copied = false;
     if (first) {
       try { window.open(aiApp().connectors, '_blank', 'noopener,noreferrer'); } catch (e) { /* the link in the panel does the same */ }
-      copied = await copyText(connectUrl());
+      copied = aiApp().copy ? await copyText(connectUrl()) : true;
     }
     paintAiTexts();
     paintHomeConn();
     if (onPicked) onPicked(first && copied);
   };
-  // How to connect the chosen app, on Home and under More: five short steps, the first two are buttons. On a phone a line above them says to do
-  // it on a computer. The address itself only shows when the browser does not let the page copy it.
+  // How to connect the chosen app, on Home and under More. ChatGPT has Yes Coach! among its plugins: open, search, add. Claude needs the address
+  // (copy), so on a phone a line above the steps says to do it on a computer. The address only shows when the browser does not let the page copy it.
   const aiSteps = () => {
     const app = aiApp();
     const step = (text, tap) => { const li = h('li'); li.append(h('span', '', text)); if (tap) li.append(tap); return li; };
@@ -4073,9 +4073,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     open.append(nm);
     open.href = app.connectors; open.target = '_blank'; open.rel = 'noopener noreferrer';
     const ol = h('ol', 'nums ai-steps');
-    ol.append(step('Copy the address', cp), step(app.open, open), ...app.list.map((t) => step(t)));
+    if (app.copy) ol.append(step('Copy the address', cp));
+    ol.append(step(app.open, open), ...app.list.map((t) => step(t)));
     const box = h('div', 'ai-how');
-    box.append(h('p', 'note on-phone', 'Open this page on a computer. Once is enough.'), ol, said, inp);
+    if (app.copy) box.append(h('p', 'note on-phone', 'Open this page on a computer. Once is enough.'), ol, said, inp);
+    else box.append(ol);
     return box;
   };
   const paintAiSteps = () => { $('#conn-add').dataset.ai = aiKey(); $('#conn-add').replaceChildren(aiSteps()); };
@@ -4105,9 +4107,9 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       kids.push(h('p', '', 'Connected: ' + CONN.apps.map((g) => (g.client && g.client.name) || 'An app').join(', ') + '. ' + aiSay('Your Claude can read your log and change your plan. Disconnect any time under More.')));
       if (!CONN.apps.map(aiKind).includes(aiKey())) kids.push(aiSteps(), steps);
     } else if (!aiChosen()) {
-      kids.push(h('p', '', 'Choose the AI you use. Its connector page opens and the address is copied.'));
+      kids.push(h('p', '', 'Choose the AI you use. Its page opens in a new tab.'));
     } else {
-      kids.push(h('p', '', aiSay(copied ? 'Address copied, and Claude is opening in a new tab.' : 'Add Yes Coach! to your own Claude:')));
+      kids.push(h('p', '', aiSay(copied ? (aiApp().copy ? 'Address copied, and Claude is opening in a new tab.' : 'Claude is opening in a new tab.') : 'Add Yes Coach! to your own Claude:')));
       kids.push(aiSteps(), steps);
     }
     p.replaceChildren(...kids);
@@ -4125,7 +4127,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     let copied = false;
     if (!c.apps.length && aiChosen()) {
       try { window.open(aiApp().connectors, '_blank', 'noopener,noreferrer'); } catch (e) { /* the link in the panel does the same */ }
-      copied = await copyText(connectUrl());
+      copied = aiApp().copy ? await copyText(connectUrl()) : true;
     }
     fillClaudePanel(copied);
     p.hidden = false;

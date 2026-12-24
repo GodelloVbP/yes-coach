@@ -12067,13 +12067,6 @@
   "fr": "Connecté : {0}. Ton ChatGPT peut lire ton journal et modifier ton programme. Déconnecte-le quand tu veux dans Réglages.",
   "it": "Collegato: {0}. Il tuo ChatGPT può leggere il tuo registro e modificare il tuo piano. Scollega quando vuoi in Impostazioni."
  },
- "Address copied, and ChatGPT is opening in a new tab.": {
-  "nl": "Adres gekopieerd, en ChatGPT opent in een nieuw tabblad.",
-  "es": "Dirección copiada; ChatGPT se está abriendo en una pestaña nueva.",
-  "de": "Adresse kopiert, ChatGPT öffnet sich in einem neuen Tab.",
-  "fr": "Adresse copiée, et ChatGPT s’ouvre dans un nouvel onglet.",
-  "it": "Indirizzo copiato, e ChatGPT si sta aprendo in una nuova scheda."
- },
  "Add Yes Coach! to your own ChatGPT:": {
   "nl": "Voeg Yes Coach! toe aan je eigen ChatGPT:",
   "es": "Añade Yes Coach! a tu propio ChatGPT:",
@@ -12228,13 +12221,6 @@
   "fr": "Connecter ton IA",
   "it": "Collega la tua IA"
  },
- "Choose the AI you use. Its connector page opens and the address is copied.": {
-  "nl": "Kies de AI die je gebruikt. De pagina om te koppelen opent en het adres wordt gekopieerd.",
-  "es": "Elige la IA que usas. Se abre su página de conectores y se copia la dirección.",
-  "de": "Wähle die KI, die du nutzt. Ihre Seite zum Verbinden öffnet sich und die Adresse wird kopiert.",
-  "fr": "Choisis l’IA que tu utilises. Sa page de connexion s’ouvre et l’adresse est copiée.",
-  "it": "Scegli l’IA che usi. Si apre la sua pagina dei connettori e l’indirizzo viene copiato."
- },
  "Using Claude or ChatGPT? Connect it once to change your plan and log food without copying.": {
   "nl": "Gebruik je Claude of ChatGPT? Koppel het één keer om je plan aan te passen en eten te loggen zonder kopiëren.",
   "es": "¿Usas Claude o ChatGPT? Conéctalo una vez para cambiar tu plan y registrar comida sin copiar.",
@@ -12262,13 +12248,6 @@
   "de": "Yes-Coach!-Anbindung für Claude und ChatGPT",
   "fr": "Connecteur Yes Coach! pour Claude et ChatGPT",
   "it": "Connettore Yes Coach! per Claude e ChatGPT"
- },
- "Or a ChatGPT account that may add a custom MCP server. Whether it may depends on your ChatGPT plan and, in a work account, on your workspace settings.": {
-  "nl": "Of een ChatGPT-account dat een custom MCP server mag toevoegen. Of dat mag, hangt af van je ChatGPT-abonnement en, bij een werkaccount, van de instellingen van je werkruimte.",
-  "es": "O una cuenta de ChatGPT que pueda añadir un servidor MCP personalizado. Si puede depende de tu plan de ChatGPT y, en una cuenta de trabajo, de los ajustes de tu espacio de trabajo.",
-  "de": "Oder ein ChatGPT-Konto, das einen eigenen MCP-Server hinzufügen darf. Ob es das darf, hängt von deinem ChatGPT-Tarif ab und bei einem Arbeitskonto von den Einstellungen deines Workspace.",
-  "fr": "Ou un compte ChatGPT qui peut ajouter un serveur MCP personnalisé. Cela dépend de ton abonnement ChatGPT et, pour un compte professionnel, des réglages de ton espace de travail.",
-  "it": "Oppure un account ChatGPT che possa aggiungere un server MCP personalizzato. Dipende dal tuo piano ChatGPT e, in un account di lavoro, dalle impostazioni del tuo workspace."
  },
  "Connect in Claude": {
   "nl": "Koppelen in Claude",
@@ -15826,13 +15805,6 @@
   "fr": "Colle l’adresse et clique sur Add",
   "it": "Incolla l’indirizzo e premi Aggiungi"
  },
- "Choose + → Add custom MCP server": {
-  "nl": "Kies + → Add custom MCP server",
-  "es": "Elige + → Add custom MCP server",
-  "de": "Wähle + → Add custom MCP server",
-  "fr": "Choisis + → Add custom MCP server",
-  "it": "Scegli + → Add custom MCP server"
- },
  "Not working?": {
   "nl": "Lukt het niet?",
   "es": "¿No funciona?",
@@ -15896,20 +15868,6 @@
   "fr": "Clique sur Connect et connecte-toi à Yes Coach!",
   "it": "Premi Collega e accedi a Yes Coach!"
  },
- "Paste the address → OAuth → Create as a plugin": {
-  "nl": "Plak het adres → OAuth → Create as a plugin",
-  "es": "Pega la dirección → OAuth → Create as a plugin",
-  "de": "Füge die Adresse ein → OAuth → Create as a plugin",
-  "fr": "Colle l’adresse → OAuth → Create as a plugin",
-  "it": "Incolla l’indirizzo → OAuth → Create as a plugin"
- },
- "Install it and sign in to Yes Coach!": {
-  "nl": "Installeer het en log in bij Yes Coach!",
-  "es": "Instálalo e inicia sesión en Yes Coach!",
-  "de": "Installiere es und melde dich bei Yes Coach! an",
-  "fr": "Installe-le et connecte-toi à Yes Coach!",
-  "it": "Installalo e accedi a Yes Coach!"
- },
  "Click <b>Connect</b> and sign in to Yes Coach!": {
   "nl": "Klik op <b>Connect</b> en log in bij Yes Coach!",
   "es": "Pulsa <b>Conectar</b> e inicia sesión en Yes Coach!",
@@ -15951,5 +15909,54 @@
   "de": "ChatGPT kennt deinen Plan nicht? Tippe <b>@</b> in einem neuen Chat und wähle <b>Yes Coach!</b>",
   "fr": "ChatGPT ne connaît pas ton plan ? Tape <b>@</b> dans un nouveau chat et choisis <b>Yes Coach!</b>",
   "it": "ChatGPT non conosce il tuo piano? Scrivi <b>@</b> in una nuova chat e scegli <b>Yes Coach!</b>"
+ },
+ "Search for Yes Coach!": {
+  "nl": "Zoek Yes Coach!",
+  "es": "Busca Yes Coach!",
+  "de": "Suche Yes Coach!",
+  "fr": "Cherche Yes Coach!",
+  "it": "Cerca Yes Coach!"
+ },
+ "Search for <b>Yes Coach!</b>": {
+  "nl": "Zoek <b>Yes Coach!</b>",
+  "es": "Busca <b>Yes Coach!</b>",
+  "de": "Suche <b>Yes Coach!</b>",
+  "fr": "Cherche <b>Yes Coach!</b>",
+  "it": "Cerca <b>Yes Coach!</b>"
+ },
+ "Add it and sign in to Yes Coach!": {
+  "nl": "Voeg het toe en log in bij Yes Coach!",
+  "es": "Añádelo e inicia sesión en Yes Coach!",
+  "de": "Füge es hinzu und melde dich bei Yes Coach! an",
+  "fr": "Ajoute-le et connecte-toi à Yes Coach!",
+  "it": "Aggiungilo e accedi a Yes Coach!"
+ },
+ "Yes Coach! not in the plugins? Add it yourself": {
+  "nl": "Staat Yes Coach! niet tussen de plugins? Voeg het zelf toe",
+  "es": "¿Yes Coach! no está en los plugins? Añádelo tú",
+  "de": "Yes Coach! fehlt bei den Plugins? Füge es selbst hinzu",
+  "fr": "Yes Coach! n’est pas dans les plugins ? Ajoute-le toi-même",
+  "it": "Yes Coach! non è tra i plugin? Aggiungilo tu"
+ },
+ "Choose the AI you use. Its page opens in a new tab.": {
+  "nl": "Kies de AI die je gebruikt. De pagina ervan opent in een nieuw tabblad.",
+  "es": "Elige la IA que usas. Su página se abre en una pestaña nueva.",
+  "de": "Wähle die KI, die du nutzt. Ihre Seite öffnet sich in einem neuen Tab.",
+  "fr": "Choisis l’IA que tu utilises. Sa page s’ouvre dans un nouvel onglet.",
+  "it": "Scegli l’IA che usi. La sua pagina si apre in una nuova scheda."
+ },
+ "ChatGPT is opening in a new tab.": {
+  "nl": "ChatGPT opent in een nieuw tabblad.",
+  "es": "ChatGPT se abre en una pestaña nueva.",
+  "de": "ChatGPT öffnet sich in einem neuen Tab.",
+  "fr": "ChatGPT s’ouvre dans un nouvel onglet.",
+  "it": "ChatGPT si apre in una nuova scheda."
+ },
+ "Or a ChatGPT account that may add plugins. Whether it may depends on your ChatGPT plan and, in a work account, on your workspace settings.": {
+  "nl": "Of een ChatGPT-account dat plugins mag toevoegen. Of dat mag, hangt af van je ChatGPT-abonnement en, bij een werkaccount, van de instellingen van je werkruimte.",
+  "es": "O una cuenta de ChatGPT que pueda añadir plugins. Si puede depende de tu plan de ChatGPT y, en una cuenta de trabajo, de los ajustes de tu espacio de trabajo.",
+  "de": "Oder ein ChatGPT-Konto, das Plugins hinzufügen darf. Ob es das darf, hängt von deinem ChatGPT-Tarif ab und bei einem Arbeitskonto von den Einstellungen deines Workspace.",
+  "fr": "Ou un compte ChatGPT qui peut ajouter des plugins. Cela dépend de ton abonnement ChatGPT et, pour un compte professionnel, des réglages de ton espace de travail.",
+  "it": "Oppure un account ChatGPT che possa aggiungere plugin. Dipende dal tuo piano ChatGPT e, in un account di lavoro, dalle impostazioni del tuo workspace."
  }
 }

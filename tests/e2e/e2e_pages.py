@@ -13,8 +13,8 @@ with browse() as pw:
         p.goto('http://localhost:%d/%s' % (PORT, path)); p.wait_for_timeout(900)
         return ctx, p, errs
     cases = (('privacy.html', 'de', 'Keine Werbung. Kein Tracking.', 'gespeichert', 30), ('privacy.html', 'fr', 'Pas de pub. Pas de pistage.', 'stocké', 30),
-             ('connect.html', 'nl', 'Je AI als coach', 'Koppelen in ChatGPT', 64), ('connect.html', 'es', 'Tu IA como entrenadora', 'Conectar en ChatGPT', 64),
-             ('connect.html', 'it', 'La tua IA come coach', 'Collegare in ChatGPT', 64))
+             ('connect.html', 'nl', 'Je AI als coach', 'Koppelen in ChatGPT', 70), ('connect.html', 'es', 'Tu IA como entrenadora', 'Conectar en ChatGPT', 70),
+             ('connect.html', 'it', 'La tua IA come coach', 'Collegare in ChatGPT', 70))
     for page, lang, h1, frag, n in cases:
         tag = page + ' ' + lang
         ctx, p, errs = page_for(page, lang)
@@ -35,13 +35,15 @@ with browse() as pw:
     check('connect: one button, the address to copy', p.locator('main button:visible').count() == 1 and p.locator('main ol:visible').count() == 0)
     p.click('#copy'); p.wait_for_selector('#copied:not(:empty)')
     check('connect: Copy the address copies the address shown', p.evaluate('navigator.clipboard.readText()') == p.inner_text('#address') and p.inner_text('#address').endswith('/mcp') and 'Copied' in p.inner_text('#copied'))
-    check('connect: the long parts are closed', p.locator('details').count() == 5 and p.locator('details[open]').count() == 0)
+    check('connect: the long parts are closed', p.locator('details').count() == 6 and p.locator('details[open]').count() == 0)
     p.goto('about:blank'); p.goto('http://localhost:%d/connect.html#chatgpt' % PORT)
     check('connect: a link to the ChatGPT steps opens them', p.locator('details[open]').count() == 1 and p.is_visible('#chatgpt ol'))
     steps = p.locator('#chatgpt li').all_inner_texts()
-    check('connect: ChatGPT in five short steps, installing the plugin is in there', len(steps) == 5 and all(len(x.split()) <= 11 for x in steps) and 'Install' in steps[4], steps)
-    p.evaluate("navigator.clipboard.writeText('x')"); p.click('#chatgpt [data-copy]')
-    check('connect: its first step copies the address', until(lambda: p.evaluate('navigator.clipboard.readText()').endswith('/functions/v1/mcp') and 'Copied' in p.inner_text('#chatgpt [data-copy]')), p.inner_text('#chatgpt [data-copy]'))
+    check('connect: ChatGPT in three short steps: open, search, add', len(steps) == 3 and 'Search for Yes Coach!' in steps[1] and all(len(x.split()) <= 8 for x in steps) and 'MCP' not in p.inner_text('#chatgpt'), steps)
+    p.click('#chatgpt-self summary'); steps = p.locator('#chatgpt-self li').all_inner_texts()
+    check('connect: not in the plugins: the five steps to add it by hand', len(steps) == 5 and 'Add custom MCP server' in steps[2] and 'Install' in steps[4], steps)
+    p.evaluate("navigator.clipboard.writeText('x')"); p.click('#chatgpt-self [data-copy]')
+    check('connect: its first step copies the address', until(lambda: p.evaluate('navigator.clipboard.readText()').endswith('/functions/v1/mcp') and 'Copied' in p.inner_text('#chatgpt-self [data-copy]')), p.inner_text('#chatgpt-self [data-copy]'))
     p.evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })"); txt = p.inner_text('main')
     check('connect: a way through a menu has arrows, not commas', 'More → Connected AI apps → Disconnect' in txt and '+ → Add custom MCP server' in txt and 'More, ' not in txt, txt)
     ctx.close()
