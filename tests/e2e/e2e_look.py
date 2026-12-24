@@ -116,6 +116,11 @@ if __name__ == '__main__':
         for tab in ('train', 'settings'):
             page.click('#tab-' + tab); page.wait_for_timeout(300); small = [x for x in page.evaluate(SMALL) if 'wk-blk' not in str(x[0]) and 'mo-blk' not in str(x[0])]  # seven days on one row: as wide as the phone allows
             check(tab + ': everything is 44 px or more', not small, small)
+        # under the top bar: Train is its picture at once, the other four start at one height, that of the letters of Today on Food
+        first = {'train': '#today-card', 'plan': '#plan-top .seg', 'progress': '#p-tabs .seg', 'settings': '#more-me', 'food': '#fd-date'}
+        def under(tab): page.click('#tab-' + tab); page.wait_for_timeout(300); return page.evaluate("(q) => Math.round(document.querySelector(q).getBoundingClientRect().top - document.querySelector('#appbar').getBoundingClientRect().bottom)", first[tab])
+        tops = {t: under(t) for t in first}; check('Train starts right under the bar, Plan, Progress and More at one height, level with Food', tops['train'] == 0 and tops['plan'] == tops['progress'] == tops['settings'] and 3 <= tops['plan'] - tops['food'] <= 7, tops)
+        page.click('#tab-settings')
         page.click('#more-logging'); page.wait_for_selector('#set-rir', state='visible'); check('a switch is a switch you can tap', page.evaluate("document.querySelector('#set-rir').closest('label').offsetHeight") >= 44)
         on = page.is_checked('#set-rir'); page.click('#set-rir'); check('and it switches', page.is_checked('#set-rir') != on)
         page.click('#tab-settings'); icons = page.evaluate("[...document.querySelectorAll('#more-list .more-row')].filter((r) => { const s = r.querySelector('svg.more-ico'); return !s || !s.childElementCount || s.getAttribute('aria-hidden') !== 'true'; }).map((r) => r.id)"); check('every row of More has an icon', not icons, icons)

@@ -1521,7 +1521,8 @@ button.slab:active { filter: brightness(0.9); }
 /* today: the workout is the poster of the page */
 :root #pickday { padding: 0 0 1.5rem; gap: 0; }
 :root #pickday > :not(#today-card) { margin-inline: 16px; }
-:root .unfin { margin-top: 1rem; }
+:root .unfin, :root #hs-ask { margin-top: 1rem; }
+:root #hs-ask { padding-left: 1rem; }
 :root #pickday > .toast { margin-top: 0.875rem; }
 :root #today-card, :root .hero { position: relative; isolation: isolate; display: block; margin: 0; padding: 1.25rem 1rem 1.875rem; border: 0; background: var(--c, var(--hero)); color: #ffffff; overflow: hidden; }
 :root #today-card::before, :root #today-card::after, :root .hero::before, :root .hero::after { content: ''; position: absolute; z-index: -1; top: -20px; bottom: -20px; width: 64px; right: 52px; background: rgba(255, 255, 255, 0.09); transform: skewX(-14deg); pointer-events: none; }
@@ -1551,8 +1552,12 @@ button.slab:active { filter: brightness(0.9); }
 @media (min-width: 40rem) { :root #today-card, :root .hero { padding: 1.75rem 1.75rem 2.25rem; } :root #today-card > .skew, :root .hero > .skew { max-width: 26rem; display: flex; } }
 
 /* Plan: seven bars. The one that is open shows its exercises inside its own colour */
-:root .plan-top { padding-top: 0.25rem; }
-@media (min-width: 64rem) { :root .plan-top { padding-top: 1rem; } :root .appbar.wide .in { max-width: 72rem; } }
+/* Plan, Progress, Food and More start at the same height under the top bar: that of the letters of Today on Food. Train is its poster, right against the bar */
+:root { --page-top: 1.8125rem; }
+:root .plan-top, :root #plan-top[hidden] + #editor:not(:has(#ed-name)) { padding-top: var(--page-top); }
+:root #p-tabs { margin-top: calc(var(--page-top) - 1rem); }
+:root .more-list { margin-top: calc(var(--page-top) - 1.25rem); }
+@media (min-width: 64rem) { :root .appbar.wide .in { max-width: 72rem; } }
 :root #week, :root #ahead { margin: 0; gap: 0; }
 :root #week .bar, :root #ahead .bar { flex-wrap: nowrap; margin: 0.375rem 0 0.625rem; }
 :root #h-week, :root #h-month { font-size: 1.875rem; letter-spacing: 0.02em; line-height: 1.02; }
@@ -2641,8 +2646,8 @@ html.big-text:root .more-list .p-caret { grid-area: 1 / 4; }
           </g>
         </svg>
       </div>
-      <div class="hs-ask blk" id="hs-ask" role="region" aria-label="Put on home screen" hidden></div>
       <div class="today blk" id="today-card" aria-live="polite"></div>
+      <div class="hs-ask blk" id="hs-ask" role="region" aria-label="Put on home screen" hidden></div>
       <div class="unfinished" id="unfinished"></div>
       <div class="week" id="week">
         <div class="bar"><h2 id="h-week"></h2><div class="wk-nav"><button type="button" class="arrow" id="wk-prev" aria-label="Previous week">&#8249;</button><button type="button" class="arrow" id="wk-next" aria-label="Next week">&#8250;</button></div></div>
@@ -5282,7 +5287,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   // ---- Train: today and nothing else. The workout is the poster of the page; under it what is in it.
   const TODAY_MORE = h('div', 'today-more');
   TODAY_MORE.id = 'today-more';
-  $('#today-card').after(TODAY_MORE);
+  $('#hs-ask').after(TODAY_MORE);
   const liftRow = (name, count, load, tag = 'li') => { const li = h(tag, 'lift'); li.append(h('span', 'lf-n', name), h('b', 'lf-c', count)); if (load !== undefined) li.append(h('span', 'lf-w', load)); return li; };
   // what is planned: every exercise with its sets, and the weight the app will fill in
   const planRows = (tplId, d = today()) => {
