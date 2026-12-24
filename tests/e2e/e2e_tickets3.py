@@ -104,11 +104,11 @@ with browse() as pw:
         page.click('#hm-claude-panel .seg-b[data-ai="chatgpt"]')
         check('ChatGPT: its plugins page opens', until(lambda: page.evaluate('window.__opened[0]') == 'https://chatgpt.com/plugins'), page.evaluate('window.__opened'))
         check('and the connector address is copied', page.evaluate('navigator.clipboard.readText()').endswith('/functions/v1/mcp'))
-        check('the panel gives the ChatGPT steps', 'Add custom MCP server' in page.inner_text('#hm-claude-panel') and 'type @' in page.inner_text('#hm-claude-panel'), page.inner_text('#hm-claude-panel'))
+        check('the panel gives the ChatGPT steps', page.locator('#hm-claude-panel ol li').count() == 5 and 'Add custom MCP server' in page.inner_text('#hm-claude-panel') and page.get_attribute('#hm-claude-panel ol a', 'href') == 'https://chatgpt.com/plugins', page.inner_text('#hm-claude-panel'))
         check('the button now says Connect to ChatGPT', until(lambda: page.inner_text('#hm-claude').lower() == 'connect to chatgpt'), page.inner_text('#hm-claude'))
         page.click('#hm-claude-panel .seg-b[data-ai="claude"]')
         check('switching to Claude opens the Claude connectors page', until(lambda: page.evaluate('window.__opened.slice(-1)[0]') == 'https://claude.ai/customize/connectors'), page.evaluate('window.__opened'))
-        check('panel explains the Claude steps', until(lambda: 'Add custom connector' in page.inner_text('#hm-claude-panel') and 'Allow' in page.inner_text('#hm-claude-panel')), page.inner_text('#hm-claude-panel'))
+        check('panel explains the Claude steps', until(lambda: 'Add custom connector' in page.inner_text('#hm-claude-panel') and 'Click Connect and sign in' in page.inner_text('#hm-claude-panel')), page.inner_text('#hm-claude-panel'))
         check('the button says Connect to Claude', until(lambda: page.inner_text('#hm-claude').lower() == 'connect to claude'))
         page.click('#hm-claude'); check('tap again closes the panel', page.is_hidden('#hm-claude-panel'))
         # home screen

@@ -13,8 +13,8 @@ with browse() as pw:
         p.goto('http://localhost:%d/%s' % (PORT, path)); p.wait_for_timeout(900)
         return ctx, p, errs
     cases = (('privacy.html', 'de', 'Keine Werbung. Kein Tracking.', 'gespeichert', 30), ('privacy.html', 'fr', 'Pas de pub. Pas de pistage.', 'stocké', 30),
-             ('connect.html', 'nl', 'Je AI als coach', 'Koppelen in ChatGPT', 69), ('connect.html', 'es', 'Tu IA como entrenadora', 'Conectar en ChatGPT', 69),
-             ('connect.html', 'it', 'La tua IA come coach', 'Collegare in ChatGPT', 69))
+             ('connect.html', 'nl', 'Je AI als coach', 'Koppelen in ChatGPT', 60), ('connect.html', 'es', 'Tu IA como entrenadora', 'Conectar en ChatGPT', 60),
+             ('connect.html', 'it', 'La tua IA come coach', 'Collegare in ChatGPT', 60))
     for page, lang, h1, frag, n in cases:
         tag = page + ' ' + lang
         ctx, p, errs = page_for(page, lang)
@@ -27,24 +27,21 @@ with browse() as pw:
         check(tag + ' language links', p.locator('#langs a').count() == 6 and p.locator('#langs a[aria-current]').get_attribute('lang') == lang)
         check(tag + ' all blocks translated', p.evaluate("document.querySelectorAll('[data-t]').length") == n, str(p.evaluate("document.querySelectorAll('[data-t]').length")))
         check(tag + ' no console errors', not errs, str(errs[:2]))
-        if page == 'connect.html': check(tag + ' code kept', p.locator('code').count() >= 3 and 'supabase.co/functions/v1/mcp' in p.inner_text('main'))
+        if page == 'connect.html': check(tag + ' code kept', p.locator('code').count() == 2 and 'claude mcp add' in p.locator('details code').first.text_content() and 'supabase.co/functions/v1/mcp' in p.inner_text('main'))
         ctx.close()
     # the address with one tap; what is long is folded away, and a link to a fold opens it
     ctx, p, errs = page_for('connect.html', 'en')
     ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
-    check('connect: three steps and one button', p.locator('.nums li').count() == 3 and p.locator('main button').count() == 1)
+    check('connect: one button, the address to copy', p.locator('main button').count() == 1 and p.locator('main ol:visible').count() == 0)
     p.click('#copy'); p.wait_for_selector('#copied:not(:empty)')
     check('connect: Copy the address copies the address shown', p.evaluate('navigator.clipboard.readText()') == p.inner_text('#address') and p.inner_text('#address').endswith('/mcp') and 'Copied' in p.inner_text('#copied'))
     check('connect: the long parts are closed', p.locator('details').count() == 5 and p.locator('details[open]').count() == 0)
     p.goto('about:blank'); p.goto('http://localhost:%d/connect.html#chatgpt' % PORT)
     check('connect: a link to the ChatGPT steps opens them', p.locator('details[open]').count() == 1 and p.is_visible('#chatgpt ol'))
     steps = p.locator('#chatgpt li').all_inner_texts()
-    check('connect: ChatGPT, one thing per step, and installing the plugin is one of them', len(steps) == 9 and 'install it' in steps[5] and 'click Allow' in steps[7], steps)
+    check('connect: ChatGPT in four short steps, installing the plugin is in there', len(steps) == 4 and all(len(x.split()) <= 11 for x in steps) and 'Install' in steps[3], steps)
     p.evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })"); txt = p.inner_text('main')
-    check('connect: a way through a menu has arrows, not commas', 'More → Connected AI apps → Disconnect' in txt and 'Customize → Connectors → Add custom connector' in txt and 'More, ' not in txt, txt)
-    # the button on our own page is named as that page shows it in this language
-    ctx.close(); ctx, p, errs = page_for('connect.html', 'nl')
-    check('connect: the steps name the button as it reads in Dutch', p.locator('#chatgpt li').nth(7).locator('b').text_content() == 'Toestaan')
+    check('connect: a way through a menu has arrows, not commas', 'More → Connected AI apps → Disconnect' in txt and '+ → Add custom MCP server' in txt and 'More, ' not in txt, txt)
     ctx.close()
     ctx, p, errs = page_for('privacy.html', 'en')
     check('privacy: in short first, in full one tap away', p.is_visible('text=Only you, and what you connect yourself') and p.locator('details').count() == 3 and p.locator('details[open]').count() == 0)

@@ -3128,13 +3128,6 @@
   "fr": "Ajoute des répétitions, ou décoche la série.",
   "it": "Aggiungi ripetizioni, o deseleziona la serie."
  },
- "Add this address in Claude as a custom connector, then Allow.": {
-  "nl": "Voeg dit adres in Claude toe als custom connector en klik op Toestaan.",
-  "es": "Añade esta dirección en Claude como conector personalizado y luego pulsa Permitir.",
-  "de": "Füge diese Adresse in Claude als benutzerdefinierten Konnektor hinzu und tippe dann auf Erlauben.",
-  "fr": "Ajoute cette adresse dans Claude comme connecteur personnalisé, puis clique sur Autoriser.",
-  "it": "Aggiungi questo indirizzo in Claude come connettore personalizzato, poi premi Consenti."
- },
  "After training, a button takes you to Food if you have not logged today.": {
   "nl": "Na het trainen brengt een knop je naar Eten als je vandaag nog niets hebt gelogd.",
   "es": "Después de entrenar, un botón te lleva a Comida si hoy no has registrado nada.",
@@ -8392,13 +8385,6 @@
   "fr": "Clique sur <b>Add</b>, puis sur <b>Connect</b>. Une page Yes Coach! s’ouvre. Connecte-toi avec ton e-mail et ton mot de passe Yes Coach!.",
   "it": "Clicca su <b>Add</b>, poi su <b>Connect</b>. Si apre una pagina di Yes Coach!. Accedi con la tua e-mail e password di Yes Coach!."
  },
- "Read what the app may do, then click <b>Allow</b>.": {
-  "nl": "Lees wat de app mag doen en klik dan op <b>Toestaan</b>.",
-  "es": "Lee lo que puede hacer la app y pulsa <b>Permitir</b>.",
-  "de": "Lies, was die App darf, und klicke dann auf <b>Erlauben</b>.",
-  "fr": "Lis ce que l’appli peut faire, puis clique sur <b>Autoriser</b>.",
-  "it": "Leggi cosa può fare l’app, poi clicca su <b>Consenti</b>."
- },
  "Ask Claude: \"What is in my Yes Coach! plan?\"": {
   "nl": "Vraag Claude: \"Wat staat er in mijn Yes Coach!-plan?\"",
   "es": "Pregunta a Claude: \"¿Qué hay en mi plan de Yes Coach!?\"",
@@ -12249,20 +12235,6 @@
   "fr": "Choisis l’IA que tu utilises. Sa page de connexion s’ouvre et l’adresse est copiée.",
   "it": "Scegli l’IA che usi. Si apre la sua pagina dei connettori e l’indirizzo viene copiato."
  },
- "Add this address in ChatGPT as a custom MCP server, then Allow.": {
-  "nl": "Voeg dit adres in ChatGPT toe als custom MCP server en klik op Toestaan.",
-  "es": "Añade esta dirección en ChatGPT como servidor MCP personalizado y luego pulsa Permitir.",
-  "de": "Füge diese Adresse in ChatGPT als eigenen MCP-Server hinzu und klicke dann auf Erlauben.",
-  "fr": "Ajoute cette adresse dans ChatGPT comme serveur MCP personnalisé, puis clique sur Autoriser.",
-  "it": "Aggiungi questo indirizzo in ChatGPT come server MCP personalizzato, poi premi Consenti."
- },
- "Open ChatGPT plugins": {
-  "nl": "Open ChatGPT-plugins",
-  "es": "Abrir plugins de ChatGPT",
-  "de": "ChatGPT-Plugins öffnen",
-  "fr": "Ouvrir les plugins ChatGPT",
-  "it": "Apri i plugin di ChatGPT"
- },
  "Using Claude or ChatGPT? Connect it once to change your plan and log food without copying.": {
   "nl": "Gebruik je Claude of ChatGPT? Koppel het één keer om je plan aan te passen en eten te loggen zonder kopiëren.",
   "es": "¿Usas Claude o ChatGPT? Conéctalo una vez para cambiar tu plan y registrar comida sin copiar.",
@@ -12311,20 +12283,6 @@
   "de": "In ChatGPT verbinden",
   "fr": "Connecter dans ChatGPT",
   "it": "Collegare in ChatGPT"
- },
- "In a new chat, type <b>@</b>, choose <b>Yes Coach!</b> and ask: \"What is in my Yes Coach! plan?\"": {
-  "nl": "Typ in een nieuwe chat <b>@</b>, kies <b>Yes Coach!</b> en vraag: \"Wat staat er in mijn Yes Coach!-plan?\"",
-  "es": "En un chat nuevo, escribe <b>@</b>, elige <b>Yes Coach!</b> y pregunta: \"¿Qué hay en mi plan de Yes Coach!?\"",
-  "de": "Tippe in einem neuen Chat <b>@</b>, wähle <b>Yes Coach!</b> und frage: \"Was steht in meinem Yes-Coach!-Plan?\"",
-  "fr": "Dans un nouveau chat, tape <b>@</b>, choisis <b>Yes Coach!</b> et demande : \"Que contient mon plan Yes Coach! ?\"",
-  "it": "In una nuova chat scrivi <b>@</b>, scegli <b>Yes Coach!</b> e chiedi: \"Cosa c’è nel mio piano di Yes Coach!?\""
- },
- "ChatGPT fills in the request but may wait for you to send it. The request is also copied, so you can paste it if the chat is empty.": {
-  "nl": "ChatGPT vult het verzoek in, maar wacht soms tot je het verstuurt. Het verzoek is ook gekopieerd, dus je kunt het plakken als de chat leeg is.",
-  "es": "ChatGPT rellena la petición, pero puede esperar a que la envíes. La petición también se copia, así que puedes pegarla si el chat está vacío.",
-  "de": "ChatGPT trägt die Anfrage ein, wartet aber eventuell, bis du sie sendest. Die Anfrage wird auch kopiert, du kannst sie also einfügen, falls der Chat leer ist.",
-  "fr": "ChatGPT remplit la demande mais peut attendre que tu l’envoies. La demande est aussi copiée, tu peux donc la coller si le chat est vide.",
-  "it": "ChatGPT compila la richiesta ma può aspettare che tu la invii. La richiesta viene anche copiata, così puoi incollarla se la chat è vuota."
  },
  "With ChatGPT, what it reads is sent to ChatGPT and handled under OpenAI's terms.": {
   "nl": "Bij ChatGPT wordt wat het leest naar ChatGPT gestuurd en valt het onder de voorwaarden van OpenAI.",
@@ -14643,20 +14601,6 @@
   "fr": "Demande « je travaille quoi aujourd'hui ? » ou dis « allège jeudi ». Ça s'affiche aussitôt dans l'appli.",
   "it": "Chiedi «cosa alleno oggi?» o di' «alleggerisci giovedì». Compare subito nell'app."
  },
- "Copy this address": {
-  "nl": "Kopieer dit adres",
-  "es": "Copia esta dirección",
-  "de": "Kopiere diese Adresse",
-  "fr": "Copie cette adresse",
-  "it": "Copia questo indirizzo"
- },
- "Paste it and sign in": {
-  "nl": "Plak het en log in",
-  "es": "Pégala e inicia sesión",
-  "de": "Füge sie ein und melde dich an",
-  "fr": "Colle-la et connecte-toi",
-  "it": "Incollalo e accedi"
- },
  "Copy the address": {
   "nl": "Adres kopiëren",
   "es": "Copiar la dirección",
@@ -15833,152 +15777,12 @@
   "fr": "Choisis l’IA que tu utilises dans Plus → Applis d’IA connectées : Claude ou ChatGPT. Les boutons et les étapes de connexion nomment l’IA que tu as choisie.",
   "it": "Scegli l’IA che usi in Altro → App AI collegate: Claude o ChatGPT. I pulsanti e i passaggi per collegarla indicano l’IA che hai scelto."
  },
- "In Claude, go to Customize → Connectors → Add custom connector.": {
-  "nl": "Ga in Claude naar Customize → Connectors → Add custom connector.",
-  "es": "En Claude, ve a Personalizar → Conectores → Añadir conector personalizado.",
-  "de": "Gehe in Claude zu Anpassen → Konnektoren → Benutzerdefinierten Konnektor hinzufügen.",
-  "fr": "Dans Claude, va dans Customize → Connectors → Add custom connector.",
-  "it": "In Claude vai su Personalizza → Connettori → Aggiungi connettore personalizzato."
- },
- "Paste the address and click Add.": {
-  "nl": "Plak het adres en klik op Add.",
-  "es": "Pega la dirección y pulsa Añadir.",
-  "de": "Füge die Adresse ein und klicke auf Hinzufügen.",
-  "fr": "Colle l’adresse et clique sur Add.",
-  "it": "Incolla l’indirizzo e premi Aggiungi."
- },
- "Click Connect.": {
-  "nl": "Klik op Connect.",
-  "es": "Pulsa Conectar.",
-  "de": "Klicke auf Verbinden.",
-  "fr": "Clique sur Connect.",
-  "it": "Premi Collega."
- },
- "Sign in to Yes Coach! and click Allow.": {
-  "nl": "Log in bij Yes Coach! en klik op Toestaan.",
-  "es": "Inicia sesión en Yes Coach! y pulsa Permitir.",
-  "de": "Melde dich bei Yes Coach! an und klicke auf Erlauben.",
-  "fr": "Connecte-toi à Yes Coach! et clique sur Autoriser.",
-  "it": "Accedi a Yes Coach! e premi Consenti."
- },
- "In ChatGPT, open Plugins.": {
-  "nl": "Open Plugins in ChatGPT.",
-  "es": "En ChatGPT, abre Plugins.",
-  "de": "Öffne in ChatGPT Plugins.",
-  "fr": "Dans ChatGPT, ouvre Plugins.",
-  "it": "In ChatGPT apri Plugins."
- },
- "Click + and choose Add custom MCP server.": {
-  "nl": "Klik op + en kies Add custom MCP server.",
-  "es": "Pulsa + y elige Add custom MCP server.",
-  "de": "Klicke auf + und wähle Add custom MCP server.",
-  "fr": "Clique sur + et choisis Add custom MCP server.",
-  "it": "Premi + e scegli Add custom MCP server."
- },
- "Paste the address and choose OAuth.": {
-  "nl": "Plak het adres en kies OAuth.",
-  "es": "Pega la dirección y elige OAuth.",
-  "de": "Füge die Adresse ein und wähle OAuth.",
-  "fr": "Colle l’adresse et choisis OAuth.",
-  "it": "Incolla l’indirizzo e scegli OAuth."
- },
- "Accept the warning and click Create as a plugin.": {
-  "nl": "Ga akkoord met de waarschuwing en klik op Create as a plugin.",
-  "es": "Acepta el aviso y pulsa Create as a plugin.",
-  "de": "Bestätige den Hinweis und klicke auf Create as a plugin.",
-  "fr": "Accepte l’avertissement et clique sur Create as a plugin.",
-  "it": "Accetta l’avviso e premi Create as a plugin."
- },
- "Go to your own plugins and install Yes Coach!.": {
-  "nl": "Ga naar je eigen plugins en installeer Yes Coach!.",
-  "es": "Ve a tus propios plugins e instala Yes Coach!.",
-  "de": "Gehe zu deinen eigenen Plugins und installiere Yes Coach!.",
-  "fr": "Va dans tes propres plugins et installe Yes Coach!.",
-  "it": "Vai ai tuoi plugin e installa Yes Coach!."
- },
- "In a new chat, type @ and choose Yes Coach!.": {
-  "nl": "Typ in een nieuwe chat @ en kies Yes Coach!.",
-  "es": "En un chat nuevo, escribe @ y elige Yes Coach!.",
-  "de": "Tippe in einem neuen Chat @ und wähle Yes Coach!.",
-  "fr": "Dans un nouveau chat, tape @ et choisis Yes Coach!.",
-  "it": "In una nuova chat scrivi @ e scegli Yes Coach!."
- },
  "Strava needs to be connected again: More → Connected apps.": {
   "nl": "Strava moet opnieuw gekoppeld worden: Meer → Gekoppelde apps.",
   "es": "Hay que volver a conectar Strava: Más → Apps conectadas.",
   "de": "Strava muss neu verbunden werden: Mehr → Verbundene Apps.",
   "fr": "Strava doit être reconnecté : Plus → Applis connectées.",
   "it": "Strava va ricollegato: Altro → App collegate."
- },
- "Open the steps for Claude or ChatGPT below": {
-  "nl": "Open hieronder de stappen voor Claude of ChatGPT",
-  "es": "Abre abajo los pasos para Claude o ChatGPT",
-  "de": "Öffne unten die Schritte für Claude oder ChatGPT",
-  "fr": "Ouvre ci-dessous les étapes pour Claude ou ChatGPT",
-  "it": "Apri qui sotto i passaggi per Claude o ChatGPT"
- },
- "In Claude, go to <b>Customize</b> → <b>Connectors</b> → <b>Add custom connector</b>.": {
-  "nl": "Ga in Claude naar <b>Customize</b> → <b>Connectors</b> → <b>Add custom connector</b>.",
-  "es": "En Claude, ve a <b>Customize</b> → <b>Connectors</b> → <b>Add custom connector</b>.",
-  "de": "Gehe in Claude zu <b>Customize</b> → <b>Connectors</b> → <b>Add custom connector</b>.",
-  "fr": "Dans Claude, va dans <b>Customize</b> → <b>Connectors</b> → <b>Add custom connector</b>.",
-  "it": "In Claude vai su <b>Customize</b> → <b>Connectors</b> → <b>Add custom connector</b>."
- },
- "On a computer, open ChatGPT in your browser and go to <b>Plugins</b>.": {
-  "nl": "Open ChatGPT op een computer in je browser en ga naar <b>Plugins</b>.",
-  "es": "En un ordenador, abre ChatGPT en el navegador y ve a <b>Plugins</b>.",
-  "de": "Öffne ChatGPT am Computer im Browser und gehe zu <b>Plugins</b>.",
-  "fr": "Sur un ordinateur, ouvre ChatGPT dans ton navigateur et va dans <b>Plugins</b>.",
-  "it": "Su un computer apri ChatGPT nel browser e vai su <b>Plugins</b>."
- },
- "Click <b>+</b> and choose <b>Add custom MCP server</b>.": {
-  "nl": "Klik op <b>+</b> en kies <b>Add custom MCP server</b>.",
-  "es": "Pulsa <b>+</b> y elige <b>Add custom MCP server</b>.",
-  "de": "Klicke auf <b>+</b> und wähle <b>Add custom MCP server</b>.",
-  "fr": "Clique sur <b>+</b> et choisis <b>Add custom MCP server</b>.",
-  "it": "Clicca su <b>+</b> e scegli <b>Add custom MCP server</b>."
- },
- "Read the warning and choose <b>I understand and want to continue</b>.": {
-  "nl": "Lees de waarschuwing en kies <b>I understand and want to continue</b>.",
-  "es": "Lee el aviso y elige <b>I understand and want to continue</b>.",
-  "de": "Lies den Hinweis und wähle <b>I understand and want to continue</b>.",
-  "fr": "Lis l’avertissement et choisis <b>I understand and want to continue</b>.",
-  "it": "Leggi l’avviso e scegli <b>I understand and want to continue</b>."
- },
- "Click <b>Create as a plugin</b>.": {
-  "nl": "Klik op <b>Create as a plugin</b>.",
-  "es": "Pulsa <b>Create as a plugin</b>.",
-  "de": "Klicke auf <b>Create as a plugin</b>.",
-  "fr": "Clique sur <b>Create as a plugin</b>.",
-  "it": "Clicca su <b>Create as a plugin</b>."
- },
- "Go to your own plugins, open <b>Yes Coach!</b> and install it.": {
-  "nl": "Ga naar je eigen plugins, open <b>Yes Coach!</b> en installeer die.",
-  "es": "Ve a tus propios plugins, abre <b>Yes Coach!</b> e instálalo.",
-  "de": "Gehe zu deinen eigenen Plugins, öffne <b>Yes Coach!</b> und installiere es.",
-  "fr": "Va dans tes propres plugins, ouvre <b>Yes Coach!</b> et installe-le.",
-  "it": "Vai ai tuoi plugin, apri <b>Yes Coach!</b> e installalo."
- },
- "A Yes Coach! page opens. If it does not, click <b>Connect</b>. Sign in with your Yes Coach! email and password.": {
-  "nl": "Er opent een Yes Coach!-pagina. Gebeurt dat niet, klik dan op <b>Connect</b>. Log in met je Yes Coach!-e-mailadres en wachtwoord.",
-  "es": "Se abre una página de Yes Coach!. Si no se abre, pulsa <b>Connect</b>. Inicia sesión con tu correo y contraseña de Yes Coach!.",
-  "de": "Eine Yes-Coach!-Seite öffnet sich. Wenn nicht, klicke auf <b>Connect</b>. Melde dich mit deiner Yes-Coach!-E-Mail-Adresse und deinem Passwort an.",
-  "fr": "Une page Yes Coach! s’ouvre. Sinon, clique sur <b>Connect</b>. Connecte-toi avec ton e-mail et ton mot de passe Yes Coach!.",
-  "it": "Si apre una pagina di Yes Coach!. Se non si apre, clicca su <b>Connect</b>. Accedi con la tua e-mail e password di Yes Coach!."
- },
- "In Yes Coach!, choose ChatGPT under <b>More</b> → <b>Connected AI apps</b>. Send to ChatGPT then opens ChatGPT with your workout.": {
-  "nl": "Kies in Yes Coach! ChatGPT onder <b>Meer</b> → <b>Gekoppelde AI-apps</b>. Naar ChatGPT versturen opent dan ChatGPT met je training.",
-  "es": "En Yes Coach!, elige ChatGPT en <b>Más</b> → <b>Apps de IA conectadas</b>. Enviar a ChatGPT abre entonces ChatGPT con tu entrenamiento.",
-  "de": "Wähle in Yes Coach! ChatGPT unter <b>Mehr</b> → <b>Verbundene KI-Apps</b>. An ChatGPT senden öffnet dann ChatGPT mit deinem Training.",
-  "fr": "Dans Yes Coach!, choisis ChatGPT dans <b>Plus</b> → <b>Applis d’IA connectées</b>. Envoyer à ChatGPT ouvre alors ChatGPT avec ta séance.",
-  "it": "In Yes Coach! scegli ChatGPT in <b>Altro</b> → <b>App AI collegate</b>. Invia a ChatGPT apre poi ChatGPT con il tuo allenamento."
- },
- "No <b>Add custom MCP server</b>? Then your ChatGPT account may not have it. OpenAI names Business, Enterprise and Edu accounts. On some other accounts it shows after you turn on <b>Developer mode</b> under <b>Settings</b> → <b>Security and login</b>. On a work account, ask the admin.": {
-  "nl": "Geen <b>Add custom MCP server</b>? Dan heeft je ChatGPT-account het misschien niet. OpenAI noemt Business-, Enterprise- en Edu-accounts. Bij sommige andere accounts verschijnt het nadat je <b>Developer mode</b> aanzet onder <b>Settings</b> → <b>Security and login</b>. Vraag het bij een werkaccount aan de beheerder.",
-  "es": "¿No ves <b>Add custom MCP server</b>? Puede que tu cuenta de ChatGPT no lo tenga. OpenAI nombra las cuentas Business, Enterprise y Edu. En algunas otras cuentas aparece al activar <b>Developer mode</b> en <b>Settings</b> → <b>Security and login</b>. En una cuenta de trabajo, pregunta al administrador.",
-  "de": "Kein <b>Add custom MCP server</b>? Dann hat dein ChatGPT-Konto es vielleicht nicht. OpenAI nennt Business-, Enterprise- und Edu-Konten. Bei manchen anderen Konten erscheint es, wenn du <b>Developer mode</b> unter <b>Settings</b> → <b>Security and login</b> einschaltest. Frag bei einem Arbeitskonto den Admin.",
-  "fr": "Pas de <b>Add custom MCP server</b> ? Ton compte ChatGPT ne l’a peut-être pas. OpenAI cite les comptes Business, Enterprise et Edu. Sur certains autres comptes, il apparaît après avoir activé <b>Developer mode</b> dans <b>Settings</b> → <b>Security and login</b>. Avec un compte professionnel, demande à l’administrateur.",
-  "it": "Non vedi <b>Add custom MCP server</b>? Forse il tuo account ChatGPT non ce l’ha. OpenAI indica gli account Business, Enterprise ed Edu. Su alcuni altri account compare dopo aver attivato <b>Developer mode</b> in <b>Settings</b> → <b>Security and login</b>. Con un account di lavoro, chiedi all’amministratore."
  },
  "In Yes Coach!: <b>More</b> → <b>Connected AI apps</b> → <b>Disconnect</b>. The app loses access straight away. You can also remove the connector in Claude.": {
   "nl": "In Yes Coach!: <b>Meer</b> → <b>Gekoppelde AI-apps</b> → <b>Loskoppelen</b>. De app verliest meteen toegang. Je kunt de koppeling ook in Claude verwijderen.",
@@ -15987,18 +15791,151 @@
   "fr": "Dans Yes Coach! : <b>Plus</b> → <b>Applis d’IA connectées</b> → <b>Déconnecter</b>. L’appli perd l’accès immédiatement. Tu peux aussi retirer le connecteur dans Claude.",
   "it": "In Yes Coach!: <b>Altro</b> → <b>App AI collegate</b> → <b>Scollegare</b>. L’app perde subito l’accesso. Puoi anche rimuovere il connettore in Claude."
  },
- "Name: <code>Yes Coach!</code><br>Server URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code><br>If asked how Claude identifies itself, choose <b>Register automatically</b>.": {
-  "nl": "Naam: <code>Yes Coach!</code><br>Server-URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code><br>Als wordt gevraagd hoe Claude zich bekendmaakt, kies <b>Register automatically</b>.",
-  "es": "Nombre: <code>Yes Coach!</code><br>URL del servidor: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code><br>Si te pregunta cómo se identifica Claude, elige <b>Register automatically</b>.",
-  "de": "Name: <code>Yes Coach!</code><br>Server-URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code><br>Wenn gefragt wird, wie sich Claude ausweist, wähle <b>Register automatically</b>.",
-  "fr": "Nom : <code>Yes Coach!</code><br>URL du serveur : <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code><br>Si on te demande comment Claude s’identifie, choisis <b>Register automatically</b>.",
-  "it": "Nome: <code>Yes Coach!</code><br>URL del server: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code><br>Se ti chiede come si identifica Claude, scegli <b>Register automatically</b>."
+ "Open": {
+  "nl": "Openen",
+  "es": "Abrir",
+  "de": "Öffnen",
+  "fr": "Ouvrir",
+  "it": "Apri"
  },
- "Name: <code>Yes Coach!</code><br>Server URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code><br>Authentication: <b>OAuth</b>": {
-  "nl": "Naam: <code>Yes Coach!</code><br>Server-URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code><br>Authenticatie: <b>OAuth</b>",
-  "es": "Nombre: <code>Yes Coach!</code><br>URL del servidor: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code><br>Autenticación: <b>OAuth</b>",
-  "de": "Name: <code>Yes Coach!</code><br>Server-URL: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code><br>Authentifizierung: <b>OAuth</b>",
-  "fr": "Nom : <code>Yes Coach!</code><br>URL du serveur : <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code><br>Authentification : <b>OAuth</b>",
-  "it": "Nome: <code>Yes Coach!</code><br>URL del server: <code>https://qazvzhhoalkyyasakphs.supabase.co/functions/v1/mcp</code><br>Autenticazione: <b>OAuth</b>"
+ "Open Claude": {
+  "nl": "Open Claude",
+  "es": "Abre Claude",
+  "de": "Öffne Claude",
+  "fr": "Ouvre Claude",
+  "it": "Apri Claude"
+ },
+ "Open ChatGPT": {
+  "nl": "Open ChatGPT",
+  "es": "Abre ChatGPT",
+  "de": "Öffne ChatGPT",
+  "fr": "Ouvre ChatGPT",
+  "it": "Apri ChatGPT"
+ },
+ "Choose Add custom connector": {
+  "nl": "Kies Add custom connector",
+  "es": "Elige Añadir conector personalizado",
+  "de": "Wähle Benutzerdefinierten Konnektor hinzufügen",
+  "fr": "Choisis Add custom connector",
+  "it": "Scegli Aggiungi connettore personalizzato"
+ },
+ "Paste the address and click Add": {
+  "nl": "Plak het adres en klik op Add",
+  "es": "Pega la dirección y pulsa Añadir",
+  "de": "Füge die Adresse ein und klicke auf Hinzufügen",
+  "fr": "Colle l’adresse et clique sur Add",
+  "it": "Incolla l’indirizzo e premi Aggiungi"
+ },
+ "Click Connect and sign in": {
+  "nl": "Klik op Connect en log in",
+  "es": "Pulsa Conectar e inicia sesión",
+  "de": "Klicke auf Verbinden und melde dich an",
+  "fr": "Clique sur Connect et connecte-toi",
+  "it": "Premi Collega e accedi"
+ },
+ "Choose + → Add custom MCP server": {
+  "nl": "Kies + → Add custom MCP server",
+  "es": "Elige + → Add custom MCP server",
+  "de": "Wähle + → Add custom MCP server",
+  "fr": "Choisis + → Add custom MCP server",
+  "it": "Scegli + → Add custom MCP server"
+ },
+ "Paste the address and pick OAuth": {
+  "nl": "Plak het adres en kies OAuth",
+  "es": "Pega la dirección y elige OAuth",
+  "de": "Füge die Adresse ein und wähle OAuth",
+  "fr": "Colle l’adresse et choisis OAuth",
+  "it": "Incolla l’indirizzo e scegli OAuth"
+ },
+ "Click Create, then Install, and sign in": {
+  "nl": "Klik op Create, dan op Install, en log in",
+  "es": "Pulsa Create, luego Install, e inicia sesión",
+  "de": "Klicke auf Create, dann auf Install, und melde dich an",
+  "fr": "Clique sur Create, puis sur Install, et connecte-toi",
+  "it": "Premi Create, poi Install, e accedi"
+ },
+ "Not working?": {
+  "nl": "Lukt het niet?",
+  "es": "¿No funciona?",
+  "de": "Klappt es nicht?",
+  "fr": "Ça ne marche pas ?",
+  "it": "Non funziona?"
+ },
+ "Do this once, on a computer.": {
+  "nl": "Doe dit één keer, op een computer.",
+  "es": "Hazlo una vez, en un ordenador.",
+  "de": "Mach das einmal, am Computer.",
+  "fr": "Fais-le une seule fois, sur un ordinateur.",
+  "it": "Fallo una volta, su un computer."
+ },
+ "<a href=\"https://claude.ai/customize/connectors\" target=\"_blank\" rel=\"noopener noreferrer\">Open Claude</a>": {
+  "nl": "<a href=\"https://claude.ai/customize/connectors\" target=\"_blank\" rel=\"noopener noreferrer\">Open Claude</a>",
+  "es": "<a href=\"https://claude.ai/customize/connectors\" target=\"_blank\" rel=\"noopener noreferrer\">Abre Claude</a>",
+  "de": "<a href=\"https://claude.ai/customize/connectors\" target=\"_blank\" rel=\"noopener noreferrer\">Öffne Claude</a>",
+  "fr": "<a href=\"https://claude.ai/customize/connectors\" target=\"_blank\" rel=\"noopener noreferrer\">Ouvre Claude</a>",
+  "it": "<a href=\"https://claude.ai/customize/connectors\" target=\"_blank\" rel=\"noopener noreferrer\">Apri Claude</a>"
+ },
+ "<a href=\"https://chatgpt.com/plugins\" target=\"_blank\" rel=\"noopener noreferrer\">Open ChatGPT</a>": {
+  "nl": "<a href=\"https://chatgpt.com/plugins\" target=\"_blank\" rel=\"noopener noreferrer\">Open ChatGPT</a>",
+  "es": "<a href=\"https://chatgpt.com/plugins\" target=\"_blank\" rel=\"noopener noreferrer\">Abre ChatGPT</a>",
+  "de": "<a href=\"https://chatgpt.com/plugins\" target=\"_blank\" rel=\"noopener noreferrer\">Öffne ChatGPT</a>",
+  "fr": "<a href=\"https://chatgpt.com/plugins\" target=\"_blank\" rel=\"noopener noreferrer\">Ouvre ChatGPT</a>",
+  "it": "<a href=\"https://chatgpt.com/plugins\" target=\"_blank\" rel=\"noopener noreferrer\">Apri ChatGPT</a>"
+ },
+ "Choose <b>Add custom connector</b>": {
+  "nl": "Kies <b>Add custom connector</b>",
+  "es": "Elige <b>Añadir conector personalizado</b>",
+  "de": "Wähle <b>Benutzerdefinierten Konnektor hinzufügen</b>",
+  "fr": "Choisis <b>Add custom connector</b>",
+  "it": "Scegli <b>Aggiungi connettore personalizzato</b>"
+ },
+ "Paste the address and click <b>Add</b>": {
+  "nl": "Plak het adres en klik op <b>Add</b>",
+  "es": "Pega la dirección y pulsa <b>Añadir</b>",
+  "de": "Füge die Adresse ein und klicke auf <b>Hinzufügen</b>",
+  "fr": "Colle l’adresse et clique sur <b>Add</b>",
+  "it": "Incolla l’indirizzo e premi <b>Aggiungi</b>"
+ },
+ "Click <b>Connect</b> and sign in": {
+  "nl": "Klik op <b>Connect</b> en log in",
+  "es": "Pulsa <b>Conectar</b> e inicia sesión",
+  "de": "Klicke auf <b>Verbinden</b> und melde dich an",
+  "fr": "Clique sur <b>Connect</b> et connecte-toi",
+  "it": "Premi <b>Collega</b> e accedi"
+ },
+ "If Claude asks how it identifies itself, choose <b>Register automatically</b>.": {
+  "nl": "Vraagt Claude hoe het zich bekendmaakt, kies dan <b>Register automatically</b>.",
+  "es": "Si Claude pregunta cómo se identifica, elige <b>Register automatically</b>.",
+  "de": "Wenn Claude fragt, wie es sich ausweist, wähle <b>Register automatically</b>.",
+  "fr": "Si Claude demande comment il s’identifie, choisis <b>Register automatically</b>.",
+  "it": "Se Claude chiede come si identifica, scegli <b>Register automatically</b>."
+ },
+ "Choose <b>+</b> → <b>Add custom MCP server</b>": {
+  "nl": "Kies <b>+</b> → <b>Add custom MCP server</b>",
+  "es": "Elige <b>+</b> → <b>Add custom MCP server</b>",
+  "de": "Wähle <b>+</b> → <b>Add custom MCP server</b>",
+  "fr": "Choisis <b>+</b> → <b>Add custom MCP server</b>",
+  "it": "Scegli <b>+</b> → <b>Add custom MCP server</b>"
+ },
+ "Paste the address and pick <b>OAuth</b>": {
+  "nl": "Plak het adres en kies <b>OAuth</b>",
+  "es": "Pega la dirección y elige <b>OAuth</b>",
+  "de": "Füge die Adresse ein und wähle <b>OAuth</b>",
+  "fr": "Colle l’adresse et choisis <b>OAuth</b>",
+  "it": "Incolla l’indirizzo e scegli <b>OAuth</b>"
+ },
+ "Click <b>Create as a plugin</b>, then <b>Install</b>, and sign in": {
+  "nl": "Klik op <b>Create as a plugin</b>, dan op <b>Install</b>, en log in",
+  "es": "Pulsa <b>Create as a plugin</b>, luego <b>Install</b>, e inicia sesión",
+  "de": "Klicke auf <b>Create as a plugin</b>, dann auf <b>Install</b>, und melde dich an",
+  "fr": "Clique sur <b>Create as a plugin</b>, puis sur <b>Install</b>, et connecte-toi",
+  "it": "Premi <b>Create as a plugin</b>, poi <b>Install</b>, e accedi"
+ },
+ "No <b>Add custom MCP server</b>? Then your ChatGPT plan may not have it. OpenAI names Business, Enterprise and Edu.": {
+  "nl": "Geen <b>Add custom MCP server</b>? Dan heeft je ChatGPT-abonnement het misschien niet. OpenAI noemt Business, Enterprise en Edu.",
+  "es": "¿No ves <b>Add custom MCP server</b>? Puede que tu plan de ChatGPT no lo tenga. OpenAI nombra Business, Enterprise y Edu.",
+  "de": "Kein <b>Add custom MCP server</b>? Dann hat dein ChatGPT-Tarif es vielleicht nicht. OpenAI nennt Business, Enterprise und Edu.",
+  "fr": "Pas de <b>Add custom MCP server</b> ? Ton abonnement ChatGPT ne l’a peut-être pas. OpenAI cite Business, Enterprise et Edu.",
+  "it": "Non vedi <b>Add custom MCP server</b>? Forse il tuo piano ChatGPT non ce l’ha. OpenAI indica Business, Enterprise ed Edu."
  }
 }
