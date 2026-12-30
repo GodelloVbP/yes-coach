@@ -9,6 +9,7 @@ UA = {
     'chrome-ios': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.0.0 Mobile/15E148 Safari/604.1',
     'instagram': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0.0.0 (iPhone15,2; iOS 18_0; en_US)',
     'android': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36',
+    'firefox-android': 'Mozilla/5.0 (Android 14; Mobile; rv:146.0) Gecko/146.0 Firefox/146.0',
     'samsung': 'Mozilla/5.0 (Linux; Android 14; SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/25.0 Chrome/121.0.0.0 Mobile Safari/537.36',
     'android-wv': 'Mozilla/5.0 (Linux; Android 14; Pixel 8; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0.0.0 Mobile Safari/537.36',
 }
@@ -38,7 +39,8 @@ with browse() as pw:
         ('firefox', ['Safari puts Yes Coach! on your home screen', 'Open in Safari', 'Copy link'], ['Tap Share']),
         ('chrome-ios', ['Open in Safari'], []),
         ('instagram', ['Open in Safari', 'Open in browser'], []),
-        ('android', ['three dots', 'Install'], ['Safari']),
+        ('android', ['three dots', 'Install'], ['Safari', 'Add app to Home screen']),
+        ('firefox-android', ['next to the address, then More', 'Tap Add app to Home screen.', 'Remove it from your home screen'], ['Chrome', 'Install app']),
         ('samsung', ['three lines', 'Add page to'], ['three dots']),
         ('android-wv', ['cannot put Yes Coach! on your home screen', 'Open this page in Chrome', 'Copy link'], ['Open in Safari']),
     ]:
