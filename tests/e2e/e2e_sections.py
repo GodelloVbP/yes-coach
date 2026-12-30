@@ -140,10 +140,9 @@ with browse() as pw:
         check('all exercises: no bar, and the footer has Finish and its note', page.is_hidden('#focusbar') and page.locator('.sess-foot .fin-row').is_visible() and 'Ticked sets are already saved' in page.inner_text('.sess-foot .fin-row') and page.locator('.sess-foot .fin-row button').inner_text().strip().lower() == 'finish workout')
         show_all(page, False)
         check('back to one at a time: the footer Finish hides again', page.locator('.sess-foot .fin-row').is_hidden())
-        check('the workout note and Copy workout are named plainly', 'Workout note' in page.text_content('.sess-foot') and page.locator('.sess-foot button', has_text='Copy workout').count() == 1 and 'Copy day' not in page.text_content('.sess-foot') and 'Session note for Coach' not in page.text_content('.sess-foot'))
-        check('no sentence on who to paste it to', 'trainer' not in page.text_content('.sess-foot') and page.locator('.sess-foot .copy-msg, .sess-foot [aria-live="polite"]').count() >= 1)
-        page.locator('.sess-foot button', has_text='Copy workout').click()
-        check('copying still reports in the same live status', until(lambda: page.evaluate("[...document.querySelectorAll('.sess-foot [aria-live=polite]')].some(e => e.textContent.trim().length > 0)")), page.inner_text('.sess-foot'))
+        check('the workout note is named plainly', 'Workout note' in page.text_content('.sess-foot') and 'Session note for Coach' not in page.text_content('.sess-foot'))
+        page.click('#sb-more'); check('Copy workout is in the … menu, named plainly', page.locator('#m-copy').inner_text().strip() == 'Copy workout' and 'Copy day' not in page.text_content('#session')); page.click('#m-copy')
+        check('copying reports in a live status, or shows the text to copy', until(lambda: 'Copied' in page.text_content('#toast-text') or page.locator('.copy-out').is_visible()))
     session_ok(pw, be, w1, 'workout, phone', width=390)
     def w2(page):
         day(page)
