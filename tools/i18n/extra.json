@@ -3093,13 +3093,6 @@
   "fr": "Compte non supprimé : {0}",
   "it": "Account non eliminato: {0}"
  },
- "Add a reverse-grip card for {0}": {
-  "nl": "Voeg een kaart met omgekeerde greep toe voor {0}",
-  "es": "Añade una tarjeta de agarre invertido para {0}",
-  "de": "Untergriff-Karte für {0} hinzufügen",
-  "fr": "Ajouter une carte à prise inversée pour {0}",
-  "it": "Aggiungi una scheda a presa inversa per {0}"
- },
  "Add a short title.": {
   "nl": "Voeg een korte titel toe.",
   "es": "Añade un título corto.",
@@ -16000,5 +15993,82 @@
   "de": "Firefox auf Android kann kein Bild von einer Website kopieren oder teilen. Der Knopf heißt dort jetzt Bild speichern. Teilen kannst du es aus deinen Downloads.",
   "fr": "Firefox sur Android ne peut ni copier ni partager une image d’un site. Le bouton y indique maintenant Enregistrer l’image. Tu peux la partager depuis tes téléchargements.",
   "it": "Firefox su Android non può copiare o condividere un’immagine da un sito. Il pulsante ora dice Salva immagine. Puoi condividerla dai tuoi download."
+ },
+ "Other grip": {
+  "nl": "Andere greep",
+  "es": "Otro agarre",
+  "de": "Anderer Griff",
+  "fr": "Autre prise",
+  "it": "Altra presa"
+ },
+ "Wide grip": {
+  "nl": "Brede greep",
+  "es": "Agarre ancho",
+  "de": "Weiter Griff",
+  "fr": "Prise large",
+  "it": "Presa larga"
+ },
+ "Close grip": {
+  "nl": "Smalle greep",
+  "es": "Agarre estrecho",
+  "de": "Enger Griff",
+  "fr": "Prise serrée",
+  "it": "Presa stretta"
+ },
+ "{0} (wide grip)": {
+  "nl": "{0} (brede greep)",
+  "es": "{0} (agarre ancho)",
+  "de": "{0} (weiter Griff)",
+  "fr": "{0} (prise large)",
+  "it": "{0} (presa larga)"
+ },
+ "{0} (close grip)": {
+  "nl": "{0} (smalle greep)",
+  "es": "{0} (agarre estrecho)",
+  "de": "{0} (enger Griff)",
+  "fr": "{0} (prise serrée)",
+  "it": "{0} (presa stretta)"
+ },
+ "Each grip keeps its own numbers.": {
+  "nl": "Elke greep houdt zijn eigen cijfers.",
+  "es": "Cada agarre guarda sus propios números.",
+  "de": "Jeder Griff behält seine eigenen Zahlen.",
+  "fr": "Chaque prise garde ses propres chiffres.",
+  "it": "Ogni presa mantiene i suoi numeri."
+ },
+ "Wide and close grip, and a clearer workout": {
+  "nl": "Brede en smalle greep, en een duidelijkere training",
+  "es": "Agarre ancho y estrecho, y un entrenamiento más claro",
+  "de": "Weiter und enger Griff und ein klareres Training",
+  "fr": "Prise large et serrée, et une séance plus claire",
+  "it": "Presa larga e stretta, e un allenamento più chiaro"
+ },
+ "Pull-ups, pulldowns, rows, presses and more: choose a wide, close or reverse grip under Other grip in the … menu of the exercise. Each grip keeps its own numbers.": {
+  "nl": "Pull-ups, pulldowns, rows, bankdrukken en meer: kies een brede, smalle of omgekeerde greep onder Andere greep in het …-menu van de oefening. Elke greep houdt zijn eigen cijfers.",
+  "es": "Dominadas, jalones, remos, press y más: elige un agarre ancho, estrecho o invertido en Otro agarre, en el menú … del ejercicio. Cada agarre guarda sus propios números.",
+  "de": "Klimmzüge, Latziehen, Rudern, Bankdrücken und mehr: Wähl einen weiten Griff, engen Griff oder Untergriff unter Anderer Griff im …-Menü der Übung. Jeder Griff behält seine eigenen Zahlen.",
+  "fr": "Tractions, tirages, rowings, développés et plus : choisis une prise large, serrée ou inversée sous Autre prise dans le menu … de l’exercice. Chaque prise garde ses propres chiffres.",
+  "it": "Trazioni, lat machine, rematori, panca e altro: scegli una presa larga, stretta o inversa sotto Altra presa nel menu … dell’esercizio. Ogni presa mantiene i suoi numeri."
+ },
+ "The set you are doing now also stands in the list. The blocks where you fill it in have a border.": {
+  "nl": "De set die je nu doet staat ook in de lijst. De blokken waar je hem invult hebben een rand.",
+  "es": "La serie que haces ahora también está en la lista. Los bloques donde la rellenas tienen un borde.",
+  "de": "Der Satz, den du gerade machst, steht auch in der Liste. Die Felder, in die du ihn einträgst, haben einen Rand.",
+  "fr": "La série en cours figure aussi dans la liste. Les blocs où tu la remplis ont une bordure.",
+  "it": "La serie che stai facendo è anche nell’elenco. I blocchi dove la compili hanno un bordo."
+ },
+ "The arrows to move an exercise are next to its name again.": {
+  "nl": "De pijlen om een oefening te verplaatsen staan weer naast de naam.",
+  "es": "Las flechas para mover un ejercicio vuelven a estar junto a su nombre.",
+  "de": "Die Pfeile zum Verschieben einer Übung stehen wieder neben dem Namen.",
+  "fr": "Les flèches pour déplacer un exercice sont de nouveau à côté de son nom.",
+  "it": "Le frecce per spostare un esercizio sono di nuovo accanto al nome."
+ },
+ "Copy workout is in the … menu at the top right.": {
+  "nl": "Training kopiëren staat in het …-menu rechtsboven.",
+  "es": "Copiar entrenamiento está en el menú … de arriba a la derecha.",
+  "de": "Training kopieren steht im …-Menü oben rechts.",
+  "fr": "Copier la séance est dans le menu … en haut à droite.",
+  "it": "Copia allenamento è nel menu … in alto a destra."
  }
 }

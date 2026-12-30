@@ -2016,7 +2016,10 @@ body.signed-out .hm2 > .hm-bar { margin-inline: 0; padding-inline: 0; border-bot
 :root .sb-menu { top: 56px; }
 :root .sb-datebox { background: var(--bg); color: var(--ink); }
 :root #session .ex { gap: 0; padding: 0.375rem 0 1.25rem; border-left: 0; }
-:root #session .ex .ex-head { padding-right: 52px; min-height: 48px; }
+:root #session .ex .ex-head { padding-right: 42px; min-height: 48px; }
+:root #session .ex.has-mv .ex-head { padding-right: 130px; }
+:root #session .ex-mv { flex: none; width: 44px; height: 44px; }
+:root #session .ex-mv:disabled { opacity: 0.3; cursor: default; }
 :root #session .ex-ctl { top: 0.375rem; right: -10px; }
 :root #session .ex-menu-btn { width: 44px; height: 44px; border: 0; background: none; box-shadow: none; }
 :root #session .ex-menu-btn::before { content: none; }
@@ -2089,6 +2092,20 @@ body.signed-out .hm2 > .hm-bar { margin-inline: 0; padding-inline: 0; border-bot
 :root #session .set .pr { position: static; order: 1; margin-left: 0.5rem; }
 :root #session .set:not(.now) .set-tick { order: 2; }
 :root #session .kmenu { top: 48px; left: 0; }
+/* the same set in the list, while the big blocks are where you fill it in */
+.set-cur { display: none; }
+:root #session.focus .set-cur:not([hidden]) { display: flex; align-items: center; gap: 0.5rem; min-height: 52px; border-bottom: 1px solid var(--line); background: var(--tint); cursor: pointer; }
+.sc-n { flex: none; width: 44px; margin-left: -10px; display: inline-flex; flex-direction: column; align-items: center; font-family: var(--f-head); font-weight: 700; font-size: 1.5rem; line-height: 1; }
+.sc-n small { font-size: var(--t1); letter-spacing: 0.04em; margin-top: 2px; }
+.sc-v { display: inline-flex; align-items: baseline; }
+.sc-v b { box-sizing: border-box; min-width: 2.75rem; font-family: var(--f-head); font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sc-v small { font-size: 1.0625rem; font-weight: 500; color: var(--ink-soft); }
+.sc-load { min-width: 6rem; }
+.sc-load b { padding-right: 0.25rem; }
+.sc-v:not(.sc-load) b { text-align: center; }
+.sc-load + .sc-reps::before { content: '×'; margin-right: 0.25rem; color: var(--ink-soft); }
+.sc-now { margin-left: auto; padding-right: 0.5rem; font-weight: 700; }
+html.big-text:root #session .set-cur { flex-wrap: wrap; } html.big-text .sc-v, html.big-text .sc-v b { min-width: 0; }
 /* the set to do now */
 :root #session.focus .set.now { order: -1; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; gap: 0.625rem; align-items: stretch; margin: 0.875rem 0 0.75rem; border-bottom: 0; }
 :root #session.focus .set.now:not(.one) { grid-template-columns: 1fr 1fr; }
@@ -2105,7 +2122,7 @@ html.big-text:root #session .set:not(.now) .fld { flex: 1 1 0; min-width: 0; }
 :root #session.focus .set.now .run-extra .fld input { width: 4rem; height: 44px; font-size: 1.5rem; text-align: left; }
 :root #session.focus .set.now .run-extra .fld small { display: inline; }
 :root #session.focus .set.now .pf-km .fld input::placeholder { color: var(--ctl); }
-:root #session.focus .set.now .pf { display: block; min-width: 0; padding: 0.625rem 0.5rem 0.625rem; background: var(--tint); text-align: center; }
+:root #session.focus .set.now .pf { display: block; min-width: 0; padding: calc(0.625rem - 2px) calc(0.5rem - 2px); border: 2px solid var(--ink); background: var(--tint); text-align: center; }
 :root #session.focus .set.now .pf-l { display: block; min-height: 1.375rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.9375rem; line-height: 1.375rem; color: var(--ink-soft); }
 :root #session.focus .set.now .pf-l b { font-weight: 600; }
 .pf-kg { display: none; }
@@ -2424,6 +2441,7 @@ html.big-text:root .more-list .p-caret { grid-area: 1 / 4; }
     <div class="sb-menu" id="sb-menu" role="menu" aria-label="Workout" hidden>
       <button type="button" role="menuitem" id="m-date">Change date</button>
       <button type="button" role="menuitem" id="m-day">Change workout</button>
+      <button type="button" role="menuitem" id="m-copy">Copy workout</button>
       <button type="button" role="menuitem" id="m-finish">Finish workout</button>
       <button type="button" role="menuitem" id="m-delete">Delete workout</button>
     </div>
@@ -3753,6 +3771,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   [$('#mark'), $('#mark2')].forEach((m) => m.addEventListener('click', () => { setView('home'); window.scrollTo({ top: 0 }); }));
   // ---- Home: the logo, how many people use Yes Coach!, and what changed lately (newest first)
   const CHANGELOG = [
+    ['30 Dec 2026', "Wide and close grip, and a clearer workout", ["Pull-ups, pulldowns, rows, presses and more: choose a wide, close or reverse grip under Other grip in the … menu of the exercise. Each grip keeps its own numbers.", "The set you are doing now also stands in the list. The blocks where you fill it in have a border.", "The arrows to move an exercise are next to its name again.", "Copy workout is in the … menu at the top right."]],
     ['30 Dec 2026', "Firefox on Android: save your workout picture", ["Firefox on Android cannot copy or share a picture from a website. The button there now says Save picture. You can share it from your downloads."]],
     ['30 Dec 2026', "Firefox on Android: the right steps for the home screen", ["Put on home screen now shows the steps for Firefox. Add app to Home screen gives you the app, Add to Home screen only a bookmark.", "Does your icon open in the browser? Remove it from your home screen and add it again with these steps."]],
     ['23 Dec 2026', "Many mistakes fixed", ["What you log without signal stays safe and is sent later, also when you close the app.", "After midnight the app goes to the new day by itself.", "Workouts are spread over the week. With fewer workouts than training days there is rest between them.", "A suggested weight is always one you can load. A heavy and a light day each keep their own weight.", "Import asks if a file is in kg or lb, and keeps the distance of your runs.", "Numbers you correct on a food stay corrected.", "Strava gets each workout once, on the right day.", "Changing your plan with an AI does what the preview says.", "Back takes you to where you came from."]],
@@ -5812,33 +5831,56 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     return doc && doc.skipped ? items.filter((i) => !doc.skipped[i.ex]) : items;
   };
 
-  // ---- grip versions. Reverse grip is its own exercise (Pull-up (reverse grip)), so Last, PRs and Progress
-  // compare like with like, and Copy day names it. The base card offers it with one tap.
+  // ---- grip versions. Another grip is its own exercise (Pull-up (reverse grip)), so Last, PRs and Progress
+  // compare like with like, and Copy workout names it. The base card offers them under Grip in its … menu.
+  const GRIPS = [['wide', 'Wide grip'], ['close', 'Close grip'], ['reverse', 'Reverse grip']];
+  const WIDTH_RX = /pull-?up|pull-?down|bench press|push-?up|(^|\s)row(\s|$)|(barbell|ez-bar|preacher) curl/i;
+  const NO_WIDTH_RX = /grip|dumbbell|kettlebell|single|one-|straight-arm|scapular|handstand|pike|archer|diamond|rope|landmine|kroc|gorilla|renegade|meadows/i;
   const REVERSE_RX = /pull-?up|chin-?up|pull-?down|(^|\s)(vertical|t-bar|barbell|cable|seated|bent-over)\s+row/i;
   const variantBase = (id) => {
     const e = S.exercises[id];
     if (e && e.variant_of && S.exercises[e.variant_of]) return e.variant_of;
-    const m = String(id).match(/^(.+)-reverse-grip$/);
+    const m = String(id).match(/^(.+)-(?:wide|close|reverse)-grip$/);
     return m && S.exercises[m[1]] ? m[1] : null;
   };
-  // the reverse-grip exercise id for a base exercise, or null when the exercise has no such version
-  const reverseOf = (id) => {
+  // the library's own exercise for this width ("Wide-grip pull-up", "Close-grip bench press"), so its numbers are not split over two
+  const gripLib = (id, grip) => {
+    if (grip === 'reverse' || isVersion(id)) return null;
+    const lid = LIB_KEYS.get(nameKey(grip + ' grip ' + (libOfEx(id) || S.exercises[id]).name.replace(/^barbell /i, '')));
+    return lid ? LIB_BY_ID.get(lid) : null;
+  };
+  // the exercise of yours that is this grip of a base exercise; the id it would get when you do not have it yet
+  const gripId = (id, grip) => { const lib = gripLib(id, grip); return lib ? ownOf(lib) || libSlug(lib) : id + '-' + grip + '-grip'; };
+  // the grips an exercise can be done with, as [grip, label]
+  const gripsOf = (id) => {
     const e = S.exercises[id];
-    if (!e || variantBase(id) || e.unit === 'min') return null;
-    const rid = id + '-reverse-grip';
-    return S.exercises[rid] || REVERSE_RX.test(e.name) ? rid : null;
+    if (!e || variantBase(id) || e.unit === 'min') return [];
+    return GRIPS.filter(([g]) => S.exercises[gripId(id, g)] || (g === 'reverse' ? REVERSE_RX.test(e.name) : WIDTH_RX.test(e.name) && !NO_WIDTH_RX.test(e.name)));
   };
   const putExercise = (id, doc) => { S.exercises[id] = doc; return S.rootRef.collection('exercises').doc(id).set(doc).then(() => id); };
-  const ensureReverse = (baseId) => {
-    const id = baseId + '-reverse-grip';
+  // counted like the exercise it comes from
+  const ensureGrip = (baseId, grip) => {
+    const id = gripId(baseId, grip);
     if (S.exercises[id]) return Promise.resolve(id);
     const b = S.exercises[baseId];
+    const lib = gripLib(baseId, grip);
     const doc = {
-      name: b.name + ' (reverse grip)', group: b.group || 'Other', category: b.category || 'strength', unit: b.unit || 'kg', better: b.better || 'higher',
-      per_side: !!b.per_side, rest_s: b.rest_s != null ? b.rest_s : 90, shoulder: b.shoulder || null, library_id: null, variant_of: baseId,
+      name: lib ? lib.name : b.name + ' (' + grip + ' grip)', group: lib ? LIB_GROUP[lib.group] || lib.group : b.group || 'Other', category: b.category || 'strength', unit: b.unit || 'kg', better: b.better || 'higher',
+      per_side: !!b.per_side, rest_s: b.rest_s != null ? b.rest_s : 90, shoulder: (lib || b).shoulder || null, library_id: lib ? lib.id : null,
     };
+    if (!lib) doc.variant_of = baseId;
     if (b.load_basis) doc.load_basis = b.load_basis;
     return putExercise(id, doc);
+  };
+  const addAfter = (id, after) => {
+    const before = sessionItems().map((i) => i.ex);
+    addToSession(id, true);
+    if (!before.includes(after) || before.includes(id)) return;
+    const order = sessionItems().map((i) => i.ex).filter((x) => x !== id);
+    order.splice(order.indexOf(after) + 1, 0, id);
+    queueWrite(SID(), { order });
+    localDoc(SID()).order = order;
+    paintSession();
   };
   const addToSession = (id, on) => {
     const sid = SID();
@@ -6173,15 +6215,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     // a new exercise goes right after the one you are on, not to the end of the day
     const onPick = async (r) => {
       const id = await resolveExercise(r);
-      const before = sessionItems().map((i) => i.ex);
-      const after = R && R.cur && before.includes(R.cur) && !before.includes(id) ? R.cur : null;
-      addToSession(id, true);
-      if (!after) return;
-      const order = sessionItems().map((i) => i.ex).filter((x) => x !== id);
-      order.splice(order.indexOf(after) + 1, 0, id);
-      queueWrite(SID(), { order });
-      localDoc(SID()).order = order;
-      paintSession();
+      addAfter(id, R && R.cur);
     };
     onPick.extra = exerciseChoices();
     addBtn.addEventListener('click', () => togglePicker(addBtn, pk, onPick));
@@ -6190,26 +6224,25 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     gen.append(h('div', 'lab', 'Workout note'));
     const genBox = buildNote('general', 'General', true);
     gen.append(genBox.el);
-    const copyRow = h('div', 'foot-row');
-    const cp = btn('skew', 'Copy workout');
-    const cpMsg = h('span', 'note');
-    cpMsg.setAttribute('aria-live', 'polite');
+    // Copy workout is in the … menu at the top. Where the browser blocks copying, the text comes here, to copy by hand.
+    const copyOut = h('div', 'copy-out');
+    copyOut.hidden = true;
     const cpBox = h('textarea', 'nt-text ex-out');
     cpBox.readOnly = true;
-    cpBox.hidden = true;
     cpBox.setAttribute('aria-label', 'This workout as text');
-    cp.addEventListener('click', async () => {
+    copyOut.append(h('p', 'note', COPY_BLOCKED), cpBox);
+    R.copy = async () => {
+      copyOut.hidden = false; // a hidden field cannot be selected
       const ok = await copyText(dayText(SID(), S.active.tpl), cpBox);
-      if (ok) cpBox.hidden = true;
-      cpMsg.textContent = ok ? COPIED : COPY_BLOCKED;
-    });
-    copyRow.append(cp, cpMsg);
+      copyOut.hidden = ok;
+      if (ok) showToast(COPIED, null); else copyOut.scrollIntoView({ block: 'center' });
+    };
     const finRow = h('div', 'foot-row fin-row');
     const fin = btn('skew', 'Finish workout');
     fin.addEventListener('click', askFinish);
     finRow.append(fin, h('span', 'note', 'Ticked sets are already saved.'));
     R.addBtn = addBtn;
-    foot.append(addRow, pk, gen, copyRow, cpBox, finRow);
+    foot.append(addRow, pk, gen, copyOut, finRow);
     // a day opened on another date: a day ahead is a look at your set, a day behind is a look back.
     // Either way one button trains that same day today (a day done earlier this week is not planned again, so this is the way in).
     if (a.date !== today()) {
@@ -6456,7 +6489,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     paintSession();
     const el = R && R.items[item.ex] && R.items[item.ex].el;
     if (el) {
-      const mb = el.querySelector('.ex-menu-btn');
+      // the same arrow keeps the focus; at the end of the list it is off, so the other one gets it
+      const mb = el.querySelector((dir < 0 ? '.ex-up' : '.ex-down') + ':not(:disabled)') || el.querySelector('.ex-mv:not(:disabled)');
       if (mb) mb.focus({ preventScroll: true });
       el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
@@ -6733,6 +6767,18 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     how.append(sum, box);
     return how;
   };
+  // the name shares its line with the arrows: as big as it can be without breaking a word or losing its end.
+  // Watched, so it also fits when its card comes into view, on another width and in another language.
+  const fitName = (el) => {
+    if (!el.clientWidth) return;
+    el.style.overflowWrap = 'normal';
+    for (const size of ['', '2.125rem', '1.75rem', '1.5rem', '1.25rem']) {
+      el.style.fontSize = size;
+      if (el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight + 4) break;
+    }
+    el.style.overflowWrap = '';
+  };
+  const nameFit = new ResizeObserver((all) => all.forEach((x) => fitName(x.target)));
   const buildItem = (item, pos, count) => {
     const ex = S.exercises[item.ex] || { name: item.ex, unit: 'kg' };
     const unit = ex.unit || 'kg';
@@ -6742,6 +6788,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const head = h('div', 'ex-head');
     const nameEl = h('h3', 'ex-name', ex.name);
     nameEl.title = ex.name;
+    nameFit.observe(nameEl);
     head.append(nameEl);
     if (groupOf(ex.group) !== 'Other') head.append(h('span', 'chip grp', groupOf(ex.group)));
     if (shoulderTag(ex.shoulder)) head.append(h('span', 'chip flag ' + ex.shoulder, shoulderTag(ex.shoulder)));
@@ -6813,7 +6860,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     brief.append(whyRow);
     wrap.append(brief, stepBox);
     const go = btn('skew pop big ex-go', 'Next'); go.addEventListener('click', () => { const b = go.nextEx; if (b) goExercise(b); else askFinish(); }); wrap.append(go);
-    // rare actions sit behind one quiet "…" (as on the Plan screen): move up, move down, remove from today
+    // up and down stand next to the name; rare actions sit behind one quiet "…"
     const ctl = h('div', 'ex-ctl');
     const exMenu = h('div', 'pw-menu ex-menu');
     exMenu.hidden = true;
@@ -6832,14 +6879,16 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     };
     const exMenuBtn = plainBtn('icon boxed ex-menu-btn', '…', 'More for ' + ex.name, () => menuOpen(exMenu.hidden));
     exMenuBtn.setAttribute('aria-expanded', 'false');
-    [['ex-up', 'Move up', -1], ['ex-down', 'Move down', 1]].forEach(([cls, label, dir]) => {
-      const mb = plainBtn('pw-mi ' + cls, label, null, () => { menuOpen(false); moveItem(item, dir); });
+    const moves = count < 2 ? [] : [['up', -1], ['down', 1]].map(([way, dir]) => {
+      const mb = plainBtn('icon-b ex-mv ex-' + way, '', 'Move ' + ex.name + ' ' + way, () => moveItem(item, dir));
+      mb.append(icon(way));
       mb.disabled = dir < 0 ? pos === 0 : pos === count - 1;
-      exMenu.append(mb);
+      return mb;
     });
+    if (moves.length) wrap.classList.add('has-mv');
     const xb = plainBtn('pw-mi danger ex-x', 'Remove from today', null, () => menuOpen(false));
     exMenu.append(xb);
-    ctl.append(exMenuBtn, exMenu);
+    ctl.append(...moves, exMenuBtn, exMenu);
     xb.setAttribute('aria-expanded', 'false');
     const rmBox = h('div', 'confirm ex-rm');
     rmBox.hidden = true;
@@ -6900,6 +6949,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const hd = buildSetHead(item, unit, ex, last);
     if (hd) sets.append(hd);
     for (let i = 1; i <= n; i += 1) sets.append(buildSet(item, i, unit));
+    const cur = h('div', 'set-cur');
+    cur.hidden = true;
+    cur.setAttribute('aria-hidden', 'true'); // the big blocks are read out already
+    cur.addEventListener('click', () => { const k = nextRowKey(item.ex); const inp = k && Object.values(R.sets[k].flds)[0]; if (inp) inp.focus(); });
+    sets.append(cur);
     wrap.append(sets);
     const prb = h('div', 'ex-pr');
     prb.hidden = true;
@@ -6963,21 +7017,25 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       meBox.go.focus();
     });
     const menuTop = [fill, stepBtn, sugOff, meBtn].filter(Boolean);
-    // one tap to log the reverse-grip version of this exercise right below it
-    const rid = reverseOf(item.ex);
-    if (rid && !sessionItems().some((i) => i.ex === rid)) {
-      const rev = plainBtn('pw-mi rev-grip', 'Reverse grip');
-      rev.setAttribute('aria-label', 'Add a reverse-grip card for ' + ex.name);
-      rev.addEventListener('click', async () => {
-        menuOpen(false);
-        rev.disabled = true;
+    // log another grip of this exercise, on a card of its own right below it
+    const here = new Set(sessionItems().map((i) => i.ex));
+    const grips = gripsOf(item.ex).filter(([g]) => !here.has(gripId(item.ex, g)));
+    if (grips.length) {
+      const addGrip = async (g) => {
         let id = null;
-        try { id = await ensureReverse(item.ex); } catch (e) { rev.disabled = false; showToast('Not saved. Check your connection.', null); return; }
-        addToSession(id, true);
+        try { id = await ensureGrip(item.ex, g); } catch (e) { showToast('Not saved. Check your connection.', null); return; }
+        addAfter(id, item.ex);
         showToast(exName(id) + ' added below.', () => addToSession(id, false));
         requestAnimationFrame(() => { const it = R && R.items[id]; if (it && it.el) it.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
-      });
-      menuTop.push(rev);
+      };
+      menuTop.push(plainBtn('pw-mi ex-grip', 'Other grip', null, () => {
+        menuOpen(false);
+        exMenuBtn.focus({ preventScroll: true });
+        openSheet('Other grip', (body) => {
+          grips.forEach(([g, label]) => { const b = goRow(label, '', () => { closeSheet(); addGrip(g); }); b.dataset.grip = g; body.append(b); });
+          body.append(h('p', 'note', 'Each grip keeps its own numbers.'));
+        });
+      }));
     }
     let plBox = null;
     if (isBarbell(item.ex)) {
@@ -6988,12 +7046,12 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       pb.addEventListener('click', () => { const open = plBox.hidden; if (open) plBox.refresh(); setOpen(pb, plBox, open); });
       acts.append(pb);
     }
-    // rarely used, or they change data for every workout: all in the card's one "…" menu, above Move and Remove
+    // rarely used, or they change data for every workout: all in the card's one "…" menu, above Remove
     exMenu.prepend(...menuTop);
-    // three groups: fill in, how this exercise is counted, move or remove
+    // three groups: fill in, how this exercise is counted, remove
     const all = [...exMenu.children];
     const mid = [stepBtn, sugOff, meBtn];
-    const last3 = all.filter((b) => b.matches('.ex-up, .ex-down, .ex-x'));
+    const last3 = all.filter((b) => b.matches('.ex-x'));
     const groups = [all.filter((b) => !mid.includes(b) && !last3.includes(b)), mid, last3].filter((g) => g.length).map((g) => { const d = h('div', 'mi-grp'); d.setAttribute('role', 'group'); g.forEach((b) => b.setAttribute('role', 'menuitem')); d.append(...g); return d; });
     exMenu.replaceChildren(...groups);
     exMenu.setAttribute('role', 'menu');
@@ -7754,6 +7812,24 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (!m) { el.textContent = t; return; }
     el.append(h('b', '', m[1]), h('span', 'eb-colon', ':'), ' ', h('span', 'eb-rest', m[2]));
   };
+  // the set to do now stands in the big blocks; the list keeps its line, with the same numbers. One set only: no list, so no line.
+  const paintCur = (el, nk, count) => {
+    const cur = el.querySelector('.set-cur');
+    cur.hidden = !nk || count < 2;
+    if (cur.hidden) return;
+    const refs = R.sets[nk];
+    if (cur.previousElementSibling !== refs.row) refs.row.after(cur);
+    const n = h('span', 'sc-n ' + currentKind(refs));
+    n.append(...[...refs.num.childNodes].map((c) => c.cloneNode(true)));
+    const vals = Object.entries(refs.flds).filter(([f]) => f !== 'elev').map(([f, inp]) => {
+      const c = h('span', 'sc-v sc-' + f);
+      const word = f === 'load' ? unitWord(S.exercises[refs.item.ex] || {}) : { minutes: 'min', km: 'km', rir: 'RIR' }[f] || (refs.unit === 'bw' ? 'reps' : '');
+      c.append(h('b', '', inp.value.trim() || inp.placeholder || '–'));
+      if (word) c.append(h('small', '', word));
+      return c;
+    });
+    cur.replaceChildren(n, ...vals, h('span', 'sc-now', 'Now'));
+  };
   const paintItemState = () => {
     if (!R) return;
     Object.values(R.items).forEach((it) => {
@@ -7768,6 +7844,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       if (turned && it.el.dataset.turned && focusOn()) enter(turned.row, 0, 10);
       it.el.dataset.turned = '1';
       it.el.classList.toggle('all-done', keys.length > 0 && !nk);
+      paintCur(it.el, nk, keys.length);
       const ws = it.el.querySelector('.wstep');
       if (ws) {
         // all sets ticked: the buttons stay (switched off, under the last row) so the page does not shrink under your thumb
@@ -7872,6 +7949,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   $('#sb-date').addEventListener('click', openDateBox);
   $('#m-date').addEventListener('click', openDateBox);
   $('#m-day').addEventListener('click', () => { closeMenus(); closeSession(); });
+  $('#m-copy').addEventListener('click', () => { closeMenus(); if (R && R.copy) R.copy(); });
   $('#m-finish').addEventListener('click', () => { closeMenus(); askFinish(); });
   $('#m-delete').addEventListener('click', () => { closeMenus(); if (S.active) askDeleteSession(SID(), S.active.tpl); });
   $('#resume-fin').addEventListener('click', askFinish);
@@ -8056,10 +8134,11 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   const libUnit = (lib) => { const eq = lib.equipment.toLowerCase(); return lib.unit ? lib.unit : /assisted dip/.test(eq) ? 'assist' : /bodyweight|^bar$/.test(eq) ? 'bw' : 'kg'; };
   // the exercise of yours that stands for a library one; null when you do not have it yet
   const ownOf = (lib) => (Object.entries(S.exercises).find(([, e]) => e.library_id === lib.id || nameKey(e.name) === nameKey(lib.name)) || [null])[0];
+  const libSlug = (lib) => lib.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const ensureExercise = (lib) => {
     const found = ownOf(lib);
     if (found) return Promise.resolve(found);
-    const id = lib.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const id = libSlug(lib);
     const unit = libUnit(lib);
     const doc = {
       name: lib.name, group: LIB_GROUP[lib.group] || lib.group, category: lib.category || 'strength', unit, better: 'higher',
