@@ -16077,5 +16077,19 @@
   "de": "Annehmen",
   "fr": "Accepter",
   "it": "Accetta"
+ },
+ "A tidier workout page": {
+  "nl": "Een opgeruimdere trainingspagina",
+  "es": "Una página de entrenamiento más ordenada",
+  "de": "Eine aufgeräumtere Trainingsseite",
+  "fr": "Une page de séance plus claire",
+  "it": "Una pagina di allenamento più ordinata"
+ },
+ "How to do it, Add exercise and Workout note are three bars together. Tap one to open or close it. A closed note shows how it starts.": {
+  "nl": "Zo voer je het uit, Oefening toevoegen en Trainingsnotitie zijn drie balken bij elkaar. Tik op een balk om hem te openen of te sluiten. Een gesloten notitie laat het begin zien.",
+  "es": "Cómo se hace, Añadir ejercicio y Nota del entrenamiento son tres barras juntas. Toca una para abrirla o cerrarla. Una nota cerrada muestra cómo empieza.",
+  "de": "So geht es, Übung hinzufügen und Notiz zum Training sind drei Balken untereinander. Tippe auf einen, um ihn zu öffnen oder zu schließen. Eine geschlossene Notiz zeigt ihren Anfang.",
+  "fr": "Comment le faire, Ajouter un exercice et Note de séance sont trois barres réunies. Touche une barre pour l’ouvrir ou la fermer. Une note fermée montre son début.",
+  "it": "Come si fa, Aggiungi esercizio e Nota dell’allenamento sono tre barre insieme. Tocca una barra per aprirla o chiuderla. Una nota chiusa mostra come inizia."
  }
 }

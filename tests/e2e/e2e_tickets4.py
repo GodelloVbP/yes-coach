@@ -37,11 +37,12 @@ with browse() as pw:
         start_workout(page)
         names = lambda: [t.strip().split('\n')[0].lower() for t in page.locator('.fchip').all_inner_texts()]
         check('three exercises, Bench first', [n[:3] for n in names()] == ['ben', 'row', 'cur'], names())
+        page.click('.fold-note'); page.wait_for_timeout(400); page.evaluate('document.activeElement.blur()')  # open, so that the page is long enough to scroll
         page.mouse.wheel(0, 600); page.wait_for_timeout(600)
         g = page.evaluate("(() => { const c = document.querySelector('.chips-wrap').getBoundingClientRect(), s = document.querySelector('#stick').getBoundingClientRect(); return { chips: c.top, head: s.bottom, y: scrollY }; })()")
         check('scrolled down, the exercise list sticks under the header, not behind it', g['y'] > 100 and g['chips'] >= g['head'] - 1, g)
         page.evaluate('scrollTo(0, 0)'); page.wait_for_timeout(300)
-        page.get_by_role('button', name='+ Add exercise').first.click(); page.fill('.pk-search', 'cable fly')
+        page.get_by_role('button', name='Add exercise').first.click(); page.fill('.pk-search', 'cable fly')
         page.locator('.pk-item:has-text("Cable fly") .pk-go').first.click()
         check('an added exercise goes right after the one you are on', until(lambda: [n[:3] for n in names()] == ['ben', 'cab', 'row', 'cur']), names())
         check('and the order is stored for today', until(lambda: ((doc(be, 'yc/sessions/' + TODAY) or {}).get('order') or [])[:2] == ['bench', 'fly']), doc(be, 'yc/sessions/' + TODAY))

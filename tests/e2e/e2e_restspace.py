@@ -41,9 +41,9 @@ with browse() as pw:
             start_workout(page, settle=400)
             if order.startswith('the bar'):
                 tick(page, 'bench_1'); page.wait_for_selector('#restbar', state='visible'); page.wait_for_timeout(500)
-                page.get_by_role('button', name='+ Add exercise').first.click(); page.wait_for_timeout(600)
+                page.get_by_role('button', name='Add exercise').first.click(); page.wait_for_timeout(600)
             else:
-                page.get_by_role('button', name='+ Add exercise').first.click(); page.wait_for_timeout(600)
+                page.get_by_role('button', name='Add exercise').first.click(); page.wait_for_timeout(600)
                 page.evaluate("() => window.scrollTo(0, 0)")
                 tick(page, 'bench_1'); page.wait_for_selector('#restbar', state='visible'); page.wait_for_timeout(500)
                 page.evaluate("() => document.querySelector('.pk:not([hidden])').scrollIntoView({block: 'start'})"); page.wait_for_timeout(500)
@@ -58,7 +58,7 @@ with browse() as pw:
         page.set_viewport_size({'width': 390, 'height': 760})
         start_workout(page, settle=400)
         tick(page, 'bench_1'); page.wait_for_selector('#restbar', state='visible'); page.wait_for_timeout(500)
-        page.get_by_role('button', name='+ Add exercise').first.click(); page.wait_for_timeout(600)
+        page.get_by_role('button', name='Add exercise').first.click(); page.wait_for_timeout(600)
         page.evaluate("() => document.activeElement && document.activeElement.blur()"); page.wait_for_timeout(900)   # stop typing: the bars come back
         check('the bar is back after typing stops', page.locator('#restbar').is_visible())
         h1 = page.evaluate(PK)['h']

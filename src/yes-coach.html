@@ -2044,10 +2044,21 @@ body.signed-out .hm2 > .hm-bar { margin-inline: 0; padding-inline: 0; border-bot
 :root #session .ex-sug-why { font-weight: 500; }
 :root #session .ex-lastnote { margin-top: 0.875rem; font-size: 0.9375rem; }
 :root #session .ex-how { margin-top: 1rem; }
-:root .how2 summary { justify-content: space-between; gap: 0.75rem; min-height: 52px; padding: 0 0.875rem; background: var(--tint); list-style: none; font-family: var(--f-head); font-size: 1.25rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--ink); }
+:root .how2 summary, :root .fold-b { justify-content: space-between; gap: 0.75rem; min-height: 52px; padding: 0 0.875rem; background: var(--tint); list-style: none; font-family: var(--f-head); font-size: 1.25rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--ink); }
 :root .how2 summary::-webkit-details-marker { display: none; }
-:root .how2 summary .ico { width: 28px; height: 28px; stroke-width: 2.5; transition: transform 0.2s ease; }
-:root .how2[open] summary .ico { transform: rotate(180deg); }
+:root .how2 summary .ico, .fold-b .ico { flex: none; width: 28px; height: 28px; stroke-width: 2.5; transition: transform 0.2s ease; }
+:root .how2[open] summary .ico, .fold-b[aria-expanded="true"] .ico { transform: rotate(180deg); }
+/* Add exercise and Workout note: the same bars, in one block with How to do it when one exercise is on screen */
+.fold-b { display: flex; align-items: center; width: 100%; border: 0; text-align: left; cursor: pointer; }
+.fold-b.pop { background: var(--pop); color: var(--on-pop); }
+:root .how2 summary:active, :root .fold-b:active { background-color: var(--press); }
+.fold-peek { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: right; font-family: var(--f-body); font-size: 1rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-soft); }
+.fold-stack { display: flex; flex-direction: column; gap: 2px; }
+:root .fold-p .notebox { margin-top: 0; }
+:root #session.focus .ex { padding-bottom: 0; }
+:root #session.focus .sess-foot { padding-top: 1rem; }
+:root #session.focus .sess-body { padding-bottom: 0; }
+:root #session.focus:has(.ex:not(.off) > .ex-how) .sess-foot { padding-top: 2px; }
 .how-in { padding: 0.875rem 0.875rem 1rem; border: 1px solid var(--line); border-top: 0; }
 .how-in h4 { margin: 1rem 0 0.375rem; font-family: var(--f-head); font-size: 1.0625rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; }
 .how-in > h4:first-child, .how-in .ex-video:first-child + h4 { margin-top: 0; }
@@ -3771,6 +3782,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   [$('#mark'), $('#mark2')].forEach((m) => m.addEventListener('click', () => { setView('home'); window.scrollTo({ top: 0 }); }));
   // ---- Home: the logo, how many people use Yes Coach!, and what changed lately (newest first)
   const CHANGELOG = [
+    ['31 Dec 2026', "A tidier workout page", ["How to do it, Add exercise and Workout note are three bars together. Tap one to open or close it. A closed note shows how it starts."]],
     ['30 Dec 2026', "Wide and close grip, and a clearer workout", ["Pull-ups, pulldowns, rows, presses and more: choose a wide, close or reverse grip under Other grip in the … menu of the exercise. Each grip keeps its own numbers.", "The set you are doing now also stands in the list. The blocks where you fill it in have a border.", "The arrows to move an exercise are next to its name again.", "Copy workout is in the … menu at the top right."]],
     ['30 Dec 2026', "Firefox on Android: save your workout picture", ["Firefox on Android cannot copy or share a picture from a website. The button there now says Save picture. You can share it from your downloads."]],
     ['30 Dec 2026', "Firefox on Android: the right steps for the home screen", ["Put on home screen now shows the steps for Firefox. Add app to Home screen gives you the app, Add to Home screen only a bookmark.", "Does your icon open in the browser? Remove it from your home screen and add it again with these steps."]],
@@ -6207,9 +6219,14 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const body = h('div', 'sess-body in');
     R.body = body;
     const foot = h('div', 'sess-foot in');
-    const addRow = h('div', 'foot-row');
-    const addBtn = btn('skew', '+ Add exercise');
-    addBtn.setAttribute('aria-expanded', 'false');
+    // Add exercise and Workout note fold open like How to do it, right under it: one block of bars
+    const foldBtn = (label, cls) => {
+      const b = plainBtn('fold-b ' + cls, '');
+      b.append(h('span', '', label), icon('down'));
+      b.setAttribute('aria-expanded', 'false');
+      return b;
+    };
+    const addBtn = foldBtn('Add exercise', 'fold-add');
     const pk = h('div', 'pk');
     pk.hidden = true;
     // a new exercise goes right after the one you are on, not to the end of the day
@@ -6219,11 +6236,36 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     };
     onPick.extra = exerciseChoices();
     addBtn.addEventListener('click', () => togglePicker(addBtn, pk, onPick));
-    addRow.append(addBtn);
-    const gen = h('div');
-    gen.append(h('div', 'lab', 'Workout note'));
+    const noteFold = foldBtn('Workout note', 'fold-note');
+    // closed, the bar shows how the note starts, so a note is never out of sight
+    const peek = h('span', 'fold-peek');
+    peek.setAttribute('translate', 'no');
+    noteFold.lastChild.before(peek);
+    const gen = h('div', 'fold-p');
+    gen.hidden = true;
+    gen.id = 'fold-note';
+    noteFold.setAttribute('aria-controls', gen.id);
+    const was = noteBoxes.general;
+    const wasOpen = !!was && was.sid === SID() && !!was.isOpen && was.isOpen(); // the page is built again while the note is open: it stays open
     const genBox = buildNote('general', 'General', true);
     gen.append(genBox.el);
+    noteFold.addEventListener('click', () => {
+      const on = gen.hidden;
+      peek.textContent = on ? '' : genBox.ta.value.trim().slice(0, 80);
+      setOpen(noteFold, gen, on);
+      if (on) growBox(genBox.ta);
+    });
+    genBox.isOpen = () => !gen.hidden;
+    let told = false; // an answer opens the note once; after that it is yours to close
+    genBox.fold = () => {
+      const answer = !genBox.reply.hidden && !told;
+      if (answer) told = true;
+      if (gen.hidden && (answer || document.activeElement === genBox.ta)) { gen.hidden = false; noteFold.setAttribute('aria-expanded', 'true'); }
+      peek.textContent = gen.hidden ? genBox.ta.value.trim().slice(0, 80) : '';
+    };
+    if (wasOpen) { gen.hidden = false; noteFold.setAttribute('aria-expanded', 'true'); }
+    const stack = h('div', 'fold-stack');
+    stack.append(addBtn, pk, noteFold, gen);
     // Copy workout is in the … menu at the top. Where the browser blocks copying, the text comes here, to copy by hand.
     const copyOut = h('div', 'copy-out');
     copyOut.hidden = true;
@@ -6242,7 +6284,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     fin.addEventListener('click', askFinish);
     finRow.append(fin, h('span', 'note', 'Ticked sets are already saved.'));
     R.addBtn = addBtn;
-    foot.append(addRow, pk, gen, copyOut, finRow);
+    foot.append(stack, copyOut, finRow);
     // a day opened on another date: a day ahead is a look at your set, a day behind is a look back.
     // Either way one button trains that same day today (a day done earlier this week is not planned again, so this is the way in).
     if (a.date !== today()) {
@@ -6343,7 +6385,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       body.append(b);
     });
     const add = btn('skew small', 'Add exercise');
-    add.addEventListener('click', () => { closeSheet(); const b = $('.sess-foot .foot-row .skew'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); });
+    add.addEventListener('click', () => { closeSheet(); const b = R && R.addBtn; if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); });
     const one = btn('skew small', 'All on one page');
     one.addEventListener('click', () => { closeSheet(); $('#focus-toggle').click(); });
     body.append(acts(add, phoneMQ.matches ? one : null));
@@ -8111,6 +8153,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     const n = S.active ? S.notes[noteId(key)] : null;
     const show = box.open || !!n || !!box.ta.value.trim();
     box.el.hidden = !show;
+    if (box.fold) box.fold();
   };
   const paintNotes = () => {
     if (!S.active) return;

@@ -27,6 +27,7 @@ with browse() as pw:
         ex.get_by_role('button', name='Note about Bench press', exact=True).click(); ex.get_by_role('button', name='Note about Bench press, this workout only').click(); page.wait_for_timeout(300)
         today = ex.locator('.notebox.nt-in-ex .nt-tag')
         check('the note about the exercise in this workout says so', today.is_visible() and 'this workout' in today.inner_text().lower() and 'About Bench press, today only' in today.inner_text(), today.inner_text())
+        page.click('.fold-note'); page.wait_for_timeout(400)
         day = page.locator('.sess-foot .notebox.nt-in-day .nt-tag')
         check('the note at the foot is called Workout note, with one label', 'workout note' in page.inner_text('.sess-foot').lower() and page.is_visible('#note-general') and day.is_hidden())
         chip = lambda sel: page.evaluate("(s) => { const c = getComputedStyle(document.querySelector(s)); return c.backgroundColor; }", sel)

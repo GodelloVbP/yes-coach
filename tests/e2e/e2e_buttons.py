@@ -56,7 +56,7 @@ with browse() as pw:
         check('rest bar: the label is under the time', g['under'], g)
         check('rest bar: and the buttons', abs(g['btn'] - g['mid']) <= 3, g)
         # picker
-        page.get_by_role('button', name='+ Add exercise').first.click(); page.wait_for_timeout(500)
+        page.get_by_role('button', name='Add exercise').first.click(); page.wait_for_timeout(500)
         check('picker: Add is orange, the rest white', not page.evaluate(AUDIT), page.evaluate(AUDIT))
         page.keyboard.press('Escape')
         # finish question
