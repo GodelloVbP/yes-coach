@@ -3753,6 +3753,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
   [$('#mark'), $('#mark2')].forEach((m) => m.addEventListener('click', () => { setView('home'); window.scrollTo({ top: 0 }); }));
   // ---- Home: the logo, how many people use Yes Coach!, and what changed lately (newest first)
   const CHANGELOG = [
+    ['30 Dec 2026', "Firefox on Android: save your workout picture", ["Firefox on Android cannot copy or share a picture from a website. The button there now says Save picture. You can share it from your downloads."]],
     ['30 Dec 2026', "Firefox on Android: the right steps for the home screen", ["Put on home screen now shows the steps for Firefox. Add app to Home screen gives you the app, Add to Home screen only a bookmark.", "Does your icon open in the browser? Remove it from your home screen and add it again with these steps."]],
     ['23 Dec 2026', "Many mistakes fixed", ["What you log without signal stays safe and is sent later, also when you close the app.", "After midnight the app goes to the new day by itself.", "Workouts are spread over the week. With fewer workouts than training days there is rest between them.", "A suggested weight is always one you can load. A heavy and a light day each keep their own weight.", "Import asks if a file is in kg or lb, and keeps the distance of your runs.", "Numbers you correct on a food stay corrected.", "Strava gets each workout once, on the right day.", "Changing your plan with an AI does what the preview says.", "Back takes you to where you came from."]],
     ['23 Dec 2026', "The whole app has a new design", ["Every workout has its own colour: on Train, in your week and in the month. You can change it.", "Train shows today's workout and one Start button.", "Plan shows your week. Tap a day to change it, or drag a workout to another day. Training days, Workouts and Plan check have their own pages.", "Change sets, reps and weight with − and +.", "Plan check names the first thing to change. It can add the exercise for you."]],
@@ -4419,7 +4420,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
       };
       const file = () => new File([blob], 'yes-coach-' + sum.date + '.png', { type: 'image/png' });
       const canShare = () => { try { return !!(blob && navigator.canShare && navigator.canShare({ files: [file()] })); } catch (e) { return false; } };
-      const canShareNow = !!(navigator.canShare && navigator.share);
+      // asked with a file: Firefox has canShare too, but takes no files
+      const canShareNow = (() => { try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.png', { type: 'image/png' })] })); } catch (e) { return false; } })();
       const go = btn('skew', canShareNow ? 'Share picture' : 'Save picture');
       go.id = 'fin-share';
       go.addEventListener('click', async () => {
@@ -4434,7 +4436,8 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
         status.textContent = 'Saved to your downloads.';
       });
       acts.append(go);
-      if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      // Firefox on Android says it can copy a PNG (ClipboardItem.supports), but its clipboard only takes text, so writing one always fails
+      if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write && !firefoxAndroid()) {
         const cp = btn('skew', 'Copy picture');
         cp.id = 'fin-copy';
         cp.addEventListener('click', async () => {
@@ -4481,6 +4484,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (/Android/.test(ua)) return /; wv\)|FBAN|FBAV|Instagram|Line\/|Snapchat/.test(ua) ? 'android-app' : 'android';
     return 'desktop';
   };
+  const firefoxAndroid = () => platform() === 'android' && /Firefox\//.test(navigator.userAgent || '');
   const phoneOS = () => { const p = platform(); return p.startsWith('ios') ? 'ios' : p.startsWith('android') ? 'android' : null; };
   const ICONS = {
     share: '<path d="M12 3v11M8 7l4-4 4 4"/><path d="M8.5 10H6v10.5h12V10h-2.5"/>',
@@ -4568,7 +4572,7 @@ const LIB_VIDEO = {"l01":["VHIlmOPMWWs","DB"],"l02":["8fXfwG4ftaQ","DB"],"l03":[
     if (p === 'android-app') return [h('p', '', 'The browser inside this app cannot put Yes Coach! on your home screen. Open this page in Chrome:'), openElsewhere(false),
       h('p', 'note', 'Or open the menu of this app and choose Open in Chrome or Open in browser.')];
     // Firefox has two menu items: "Add app to Home screen" installs the app, "Add to Home screen" (all it offers until it has read the manifest) only makes a bookmark
-    const ffAndroid = p === 'android' && /Firefox\//.test(ua);
+    const ffAndroid = firefoxAndroid();
     const steps = p === 'ios' ? [[null, 'Tap the menu button next to the address, then Share. On an older iPhone, tap Share in the bottom bar.', iosMock(1)], [null, 'Tap Show more, then Add to Home Screen. On an older iPhone, scroll down to Add to Home Screen.', iosMock(2)], [null, 'If you see Open as Web App, leave it on. Tap Add.', iosMock(3)]]
       : p === 'android' && /SamsungBrowser/.test(ua) ? [['lines', 'Tap the menu (three lines) at the bottom right.'], ['add', 'Tap Add page to, then Home screen.'], [null, 'Tap Add.']]
       : ffAndroid ? [['menu', 'Tap the menu (three dots) next to the address, then More.'], ['add', 'Tap Add app to Home screen. If you only see Add to Home screen, reload the page and look again: that one opens in the browser.'], [null, 'Tap Add.']]

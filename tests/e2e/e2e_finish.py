@@ -41,12 +41,15 @@ with browse() as pw:
         check('the switch is remembered', page.evaluate("JSON.parse(localStorage.getItem('yc-share-w'))") is False)
         page.check('#fin-w')
         check('with no share support the button saves', 'Save picture' in page.text_content('#fin-share'), page.text_content('#fin-share'))
+        check('the picture is ready to copy', until(lambda: page.evaluate("!!document.querySelector('#fin-canvas')"))); page.wait_for_timeout(500)
+        page.click('#fin-copy')
+        check('Copy picture puts a PNG on the clipboard', until(lambda: 'Picture copied.' in page.inner_text('.fin-status')) and page.evaluate("navigator.clipboard.read().then((c) => c[0].types.includes('image/png'))"), page.inner_text('.fin-status'))
         with page.expect_download(timeout=5000) as dl:
             page.click('#fin-share')
         check('a PNG named for the day is downloaded', dl.value.suggested_filename == 'yes-coach-%s.png' % TODAY, dl.value.suggested_filename)
         page.click('#fin-done')
         check('Done closes the screen', until(lambda: page.locator('.fin').count() == 0))
-    session_ok(pw, be, s1, 'finish', width=390)
+    session_ok(pw, be, s1, 'finish', width=390, init='delete Navigator.prototype.share; delete Navigator.prototype.canShare;')  # desktop Chrome and Edge can share, the headless shell cannot
 
     # ---- 2. with sharing support and a note
     be = Backend(); seed(be)
@@ -65,6 +68,24 @@ with browse() as pw:
         page.click('#fin-share')
         check('the picture goes to the share sheet as a PNG file', until(lambda: page.evaluate("!!window.__shared")) and page.evaluate("window.__shared.type") == 'image/png' and page.evaluate("window.__shared.size") > 5000, page.evaluate("window.__shared"))
     session_ok(pw, be, s2, 'share', width=390)
+
+    # ---- 2b. Firefox on Android: it has canShare and ClipboardItem, but takes no files and copies only text
+    be = Backend(); seed(be)
+    def s2b(page):
+        open_day(page)
+        log_set(page, 'bench_1', 70, 8)
+        page.wait_for_timeout(400)
+        finish(page)
+        page.wait_for_selector('.fin', timeout=5000)
+        check('Firefox on Android: no Copy picture, which cannot work there', page.locator('#fin-copy').count() == 0)
+        check('Firefox on Android: the button says what it does, save', 'Save picture' in page.text_content('#fin-share'), page.text_content('#fin-share'))
+        check('the picture is there', until(lambda: page.evaluate("!!document.querySelector('#fin-canvas')")))
+        page.wait_for_timeout(500)
+        with page.expect_download(timeout=5000) as dl:
+            page.click('#fin-share')
+        check('and it saves the PNG', dl.value.suggested_filename == 'yes-coach-%s.png' % TODAY, dl.value.suggested_filename)
+    session_ok(pw, be, s2b, 'firefox android', width=390, ua='Mozilla/5.0 (Android 14; Mobile; rv:146.0) Gecko/146.0 Firefox/146.0',
+               init="navigator.canShare = (d) => !(d && d.files && d.files.length); navigator.share = async () => { throw new TypeError('no files'); };")
 
     # ---- 3. no sets: no finish screen
     be = Backend(); seed(be)
