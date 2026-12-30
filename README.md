@@ -57,7 +57,7 @@ Set in the Supabase dashboard (code cannot do these):
 - Authentication, Attack Protection: turn on CAPTCHA with provider Cloudflare Turnstile and the secret key. The app already sends the token (`captcha.js`). Sign-up is open, so without it bots can create accounts.
 - Authentication, Providers, Email: Confirm email on, minimum password length 8 or more.
 - Authentication, URL Configuration: only your app address under Redirect URLs, no wildcards.
-- Advisors, Security Advisor: run it after each SQL change and fix anything it flags. What stays flagged on purpose: `is_admin`, `admin_set_ticket`, `admin_reply`, `admin_delete_ticket`, `delete_me` and `user_count` are callable because the app calls them that way (`user_count` also by people who are not signed in: the sign-in screen shows the number) (the admin ones check `is_admin()` inside, `delete_me` only touches the caller's own rows). "Leaked password protection" needs the Pro plan.
+- Advisors, Security Advisor: run it after each SQL change and fix anything it flags. What stays flagged on purpose: `is_admin`, `admin_set_ticket`, `admin_reply`, `admin_delete_ticket`, `ticket_answer` (needs its key), `delete_me` and `user_count` are callable because the app calls them that way (`user_count` also by people who are not signed in: the sign-in screen shows the number) (the admin ones check `is_admin()` inside, `delete_me` only touches the caller's own rows). "Leaked password protection" needs the Pro plan.
 - Keep the secret (`service_role`) key out of this repo, the app and the function. Only the public key is used.
 
 ## Shipping an update
@@ -122,6 +122,16 @@ Food search loads `foods-nevo.json` and `foods-usda.json` the first time someone
 
 Rebuild after a new release: `python3 tools/build_foods.py <NEVO20xx.csv> <USDA sr_legacy csv folder>` (keep the raw NEVO files out of this repo).
 - Portie-online versie 2026/2.0, RIVM, Bilthoven: household measures per NEVO code in `portions-nevo.json` (used unchanged, packaging sizes left out). Full table: `Portie-online 2026-2.0.xlsx` in the Yes Coach folder.
+
+## Ticket replies
+
+Someone whose ticket was built hears it by itself, when the change is live.
+
+1. In the app, Accept the tickets that will be built (that makes them Planned). Show the planned ones and copy them: each has its ID.
+2. The pull request that handles a ticket adds its answer to `ticket-replies.json`: `{ "ticket": "<ID>", "answer": "built", "text": "..." }`. `answer` is `built`, `fixed`, `thanks` or `question`.
+3. After the merge, `.github/workflows/ticket-replies.yml` waits until the site has the change and sends the new answers. The user gets the "done" pop-up; a question keeps the ticket open. If one is not sent, the job fails and GitHub mails you. Running it again sends nothing twice.
+
+Set up once: run `tickets.sql` in the Supabase SQL editor, then `select public.ticket_bot_new_key();`. Save what it gives as the repository secret `YC_TICKET_KEY` (GitHub, Settings, Secrets and variables, Actions). The key can only answer planned tickets. Run the same line for a new key; `delete from public.ticket_bot;` switches it off.
 
 ## Tests
 

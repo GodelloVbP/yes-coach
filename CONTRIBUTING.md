@@ -88,4 +88,5 @@ supabase functions deploy mcp --project-ref qazvzhhoalkyyasakphs --no-verify-jwt
 
 - Branch from `main`, one topic per pull request, squash-merge into `main`. Pages deploys from `main`.
 - Add a line to the `CHANGELOG` in `src/yes-coach.html` (and its translations) for anything a user can see.
+- Handles a ticket? Add its answer to `ticket-replies.json` (README, Ticket replies): it goes to the user by itself after the merge. In the language of the ticket, a few plain sentences, with where to find it. Use `question` when you had to guess what was meant. The file is public: no names.
 - Put anything only the owner can do (a deploy, SQL, a Supabase setting) at the top of the description.

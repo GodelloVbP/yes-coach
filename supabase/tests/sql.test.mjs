@@ -63,7 +63,7 @@ try {
   ok(denied(req(ANNA, `update docs set user_id = '${BEN}', path = 'yc/y'`)), 'nor hand him one of hers');
   ok(req(ANNA, `select yc_update('yc', '{"c":{"d":3}}')`).out === '{"a": 1, "c": {"d": 3}}', 'a merge into her own row');
   // ---- not signed in: nothing
-  for (const t of ['docs', 'tickets', 'ticket_messages', 'admins', 'calendar_feeds', 'push_subs', 'rest_alerts', 'strava_links']) ok(denied(req(null, 'select * from ' + t)), 'not signed in: no access to ' + t);
+  for (const t of ['docs', 'tickets', 'ticket_messages', 'admins', 'ticket_bot', 'calendar_feeds', 'push_subs', 'rest_alerts', 'strava_links']) ok(denied(req(null, 'select * from ' + t)), 'not signed in: no access to ' + t);
   for (const f of ['delete_me()', 'is_admin()', `admin_reply('${ANNA}', 'x')`, `admin_delete_ticket('${ANNA}')`, `admin_set_ticket('${ANNA}', 'open')`]) ok(denied(req(null, 'select ' + f)), 'not signed in: no ' + f);
   ok(req(null, 'select user_count()').out === '3', 'the number of people is public on purpose');
   // ---- closed to everyone who comes in through the API
@@ -146,6 +146,30 @@ try {
   ok(live() === '1 1 0', 'her other devices hear of what she adds and changes');
   req(ANNA, "delete from docs where path = 'yc/body/2026-12-20'");
   ok(live() === '0 0 0', 'nobody hears of what she deletes');
+
+  // ---- answers after a merge: the key opens one door only
+  {
+    const key = sql('select public.ticket_bot_new_key()');
+    const send = (title) => req(BEN, `insert into tickets (type, title, body) values ('feature', '${title}', 'Please') returning id`).out;
+    const answer = (id, kind, text, k = key, who = null) => req(who, `select ticket_answer('${k}', '${id}', '${kind}', '${text}')`);
+    const state = (id) => sql(`select concat_ws('|', status, outcome, resolution_note) from public.tickets where id = '${id}'`);
+    const a = send('Dark mode'), d = send('Night mode');
+    ok(/^[0-9a-f]{64}$/.test(key) && sql('select key_hash from public.ticket_bot') !== key, 'a long key, and only its hash is kept');
+    for (const who of [null, BEN, OWNER]) ok(denied(req(who, 'select ticket_bot_new_key()')) && denied(req(who, `select tickets_set('${a}', 'resolved', 'built', 'x', null)`)), 'nobody makes a key or sets a ticket over the API');
+    ok(denied(answer(a, 'built', 'Done', 'wrong')) && denied(req(null, `select ticket_answer(null, '${a}', 'built', 'Done')`)) && denied(answer(a, 'built', 'Done', key, BEN)), 'no key, a wrong key, or a signed-in user: refused');
+    ok(answer(a, 'built', 'Done').out === 'not accepted' && state(a) === 'open', 'a ticket that the owner did not accept stays as it is');
+    req(OWNER, `select admin_set_ticket('${d}', 'open', null, null, '${a}')`); req(OWNER, `select admin_set_ticket('${a}', 'planned')`);
+    ok(!!answer(a, 'declined', 'No').error && !!answer(a, 'built', ' ').error && state(a) === 'planned', 'it declines nothing and sends nothing empty');
+    ok(answer(d, 'built', 'Done').out === 'not accepted', 'a duplicate follows its original only');
+    ok(answer(a, 'question', 'Which one?').out === 'sent' && state(a) === 'needs_info' && answer(a, 'question', 'Which one?').out === 'already', 'a question, once');
+    ok(answer(a, 'built', 'Done').out === 'not accepted', 'not finished while the question is open');
+    ok(!req(BEN, `insert into ticket_messages (ticket_id, author, body) values ('${a}', 'user', 'This one')`).error && state(a) === 'open', 'the reply brings it back to the owner');
+    req(OWNER, `select admin_set_ticket('${a}', 'planned')`);
+    ok(answer(a, 'built', 'Done').out === 'sent' && state(a) === 'resolved|built|Done' && state(d) === 'resolved|built|Done', 'accepted again: finished, with its duplicate');
+    ok(answer(a, 'built', 'Done').out === 'already' && answer(a, 'built', 'Other').out === 'not accepted' && state(a) === 'resolved|built|Done', 'a finished ticket keeps its answer');
+    const next = sql('select public.ticket_bot_new_key()'); ok(denied(answer(a, 'built', 'Done')) && answer(a, 'built', 'Done', next).out === 'already', 'a new key replaces the old one');
+    sql(`delete from public.tickets where id in ('${a}', '${d}')`);
+  }
 
   // ---- two tickets of one person, one linked to the other as a duplicate: the account can still be deleted. In what order Postgres takes the rows depends
   // on the statistics of the table, so this is a table like a live one, with both directions of the link

@@ -245,6 +245,15 @@ with browse() as pw:
     check('duplicate save sent the link', saves and saves[0][1]['p_duplicate_of'] == a['id'] and saves[0][1]['p_id'] == b['id'], saves)
     check('resolve save sent status, outcome and note', len(saves) > 1 and saves[1][1]['p_status'] == 'resolved' and saves[1][1]['p_outcome'] == 'built' and saves[1][1]['p_note'] == 'It is in Settings now.' and saves[1][1]['p_duplicate_of'] is None, saves)
 
+    # one tap accepts a ticket: it is Planned, and Accept is gone
+    be = Backend(admins=[OWNER]); a = be.ticket(ALICE, title='Wide grip', type='feature')
+    def s8a(page):
+        open_feedback(page); page.wait_for_selector('.tk-bar'); page.click('.tk-bar > summary')
+        card = page.locator('#tk-admin-list .tk-card'); card.locator('summary').click(); card.locator('button', has_text='Accept').click()
+        check('Accept makes it Planned', until(lambda: any(c[0] == 'admin_set_ticket' and c[1]['p_status'] == 'planned' and c[1]['p_outcome'] is None and c[1]['p_id'] == a['id'] for c in be.calls)), be.calls)
+        check('and it leaves the list of tickets that wait', until(lambda: page.locator('#tk-admin-list .tk-card').count() == 0))
+    session_ok(pw, be, s8a, 'accept', uid=OWNER)
+
     be = Backend(admins=[OWNER]); a = be.ticket(ALICE, title='Fix it', type='bug')
     def s9(page):
         open_feedback(page); page.wait_for_selector('.tk-bar'); page.click('.tk-bar > summary')
