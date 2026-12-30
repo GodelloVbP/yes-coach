@@ -16070,5 +16070,12 @@
   "de": "Training kopieren steht im …-Menü oben rechts.",
   "fr": "Copier la séance est dans le menu … en haut à droite.",
   "it": "Copia allenamento è nel menu … in alto a destra."
+ },
+ "Accept": {
+  "nl": "Accepteren",
+  "es": "Aceptar",
+  "de": "Annehmen",
+  "fr": "Accepter",
+  "it": "Accetta"
  }
 }

@@ -1,0 +1,33 @@
+# After a merge: answers the accepted tickets that the change handles (tools/ticket-replies.mjs).
+# On a pull request that touches this: checks the file, the script and the database files. A pull request never sees the key.
+name: Ticket replies
+on:
+  push:
+    branches: [main]
+    paths: [ticket-replies.json]
+  pull_request:
+    paths: [ticket-replies.json, tools/ticket-replies.mjs, tests/ticketreplies.test.mjs, '*.sql', supabase/tests/sql.test.mjs, .github/workflows/ticket-replies.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: node tools/ticket-replies.mjs --check
+      - run: node tests/ticketreplies.test.mjs
+      - run: node supabase/tests/sql.test.mjs
+  send:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - run: node tools/ticket-replies.mjs "$BEFORE"
+        env:
+          BEFORE: ${{ github.event.before }}
+          YC_TICKET_KEY: ${{ secrets.YC_TICKET_KEY }}

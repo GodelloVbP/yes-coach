@@ -30,7 +30,7 @@ with browse() as pw:
         open_feedback(page); page.wait_for_selector('.tk-bar'); page.click('.tk-bar > summary'); page.wait_for_selector('#tk-admin-list .tk-card')
         page.click('.tk-bar >> text=Copy these tickets'); page.wait_for_function("document.querySelector('.tk-bar-body').innerText.includes('Copied')")
         t = page.evaluate('navigator.clipboard.readText()')
-        check('copy has the shown ticket, name, text, thread, device', all(x in t for x in ('Finish button', 'Sanne', 'Please add a finish workout button.', 'I wrote: Do you mean on the Train screen?', 'Sanne wrote:\n> Yes, at the bottom.', 'installed app')), t)
+        check('copy has the shown ticket, name, text, thread, device', all(x in t for x in ('Finish button', 'Sanne', 'Please add a finish workout button.', 'ID: ' + a['id'], 'I wrote: Do you mean on the Train screen?', 'Sanne wrote:\n> Yes, at the bottom.', 'installed app')), t)
         check('copy leaves out email and closed tickets', 'example.com' not in t and 'Closed one' not in t, t)
     session_ok(pw, be, s8b, 'copy', uid=OWNER)
     # the copy goes to an AI: a user can not make their words look like the owner's, or like another ticket

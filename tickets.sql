@@ -181,13 +181,13 @@ create trigger "A_tickets_orphan" after delete on public.tickets for each row ex
 -- Set status, outcome, note and duplicate link in one go. A duplicate always mirrors its original:
 -- link it and it takes the original's status and note; change the original and every duplicate follows.
 -- The "your request was built" pop-up is armed (user_seen_at cleared) only when a ticket newly reaches resolved or declined.
-create or replace function public.admin_set_ticket(
-  p_id uuid, p_status text, p_outcome text default null, p_note text default null, p_duplicate_of uuid default null
+-- tickets_set does the work and is never called over the API; admin_set_ticket and ticket_answer check who is asking.
+create or replace function public.tickets_set(
+  p_id uuid, p_status text, p_outcome text, p_note text, p_duplicate_of uuid
 ) returns public.tickets
 language plpgsql security definer set search_path = public as $$
 declare t public.tickets; o public.tickets;
 begin
-  if not public.is_admin() then raise exception 'not allowed' using errcode = '42501'; end if;
   if p_duplicate_of is not null then
     if p_duplicate_of = p_id then raise exception 'a ticket cannot be a duplicate of itself'; end if;
     select * into o from public.tickets where id = p_duplicate_of;
@@ -218,6 +218,16 @@ begin
    where duplicate_of = t.id;
   return t;
 end $$;
+revoke all on function public.tickets_set(uuid, text, text, text, uuid) from public, anon, authenticated;
+
+create or replace function public.admin_set_ticket(
+  p_id uuid, p_status text, p_outcome text default null, p_note text default null, p_duplicate_of uuid default null
+) returns public.tickets
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not allowed' using errcode = '42501'; end if;
+  return public.tickets_set(p_id, p_status, p_outcome, p_note, p_duplicate_of);
+end $$;
 
 -- Write to the user in the ticket thread; ask = true also sets the ticket to "needs_info".
 create or replace function public.admin_reply(p_ticket uuid, p_body text, p_ask boolean default false) returns void
@@ -244,3 +254,53 @@ revoke all on function public.admin_delete_ticket(uuid) from public, anon;
 grant execute on function public.admin_set_ticket(uuid, text, text, text, uuid) to authenticated;
 grant execute on function public.admin_reply(uuid, text, boolean) to authenticated;
 grant execute on function public.admin_delete_ticket(uuid) to authenticated;
+
+-- ---------------------------------------------------------------- answers after a merge
+-- GitHub answers an accepted (planned) ticket when the change for it is live (tools/ticket-replies.mjs). It has a key of its own, and all that the key
+-- can do is ticket_answer: finish a planned ticket or ask its author a question. It reads no tickets, and declines and deletes none.
+-- Make the key, or a new one in place of the old: run  select public.ticket_bot_new_key();  here and save the answer as the secret YC_TICKET_KEY
+-- in GitHub. Only its hash is kept. To switch this off: delete from public.ticket_bot;
+create table if not exists public.ticket_bot (
+  one boolean primary key default true check (one),
+  key_hash text not null
+);
+alter table public.ticket_bot enable row level security; -- no policy on purpose
+revoke all on public.ticket_bot from anon, authenticated;
+
+create or replace function public.ticket_bot_new_key() returns text
+language plpgsql security definer set search_path = public as $$
+declare k text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
+begin
+  insert into public.ticket_bot (key_hash) values (encode(sha256(convert_to(k, 'UTF8')), 'hex')) on conflict (one) do update set key_hash = excluded.key_hash;
+  return k;
+end $$;
+revoke all on function public.ticket_bot_new_key() from public, anon, authenticated;
+
+-- 'sent'; 'already' when this same answer is there (the job ran twice); 'not accepted' when the ticket is not planned, is a duplicate or is gone
+create or replace function public.ticket_answer(p_key text, p_ticket uuid, p_answer text, p_text text) returns text
+language plpgsql security definer set search_path = public as $$
+declare t public.tickets; msg text := trim(coalesce(p_text, ''));
+begin
+  if not exists (select 1 from public.ticket_bot where key_hash = encode(sha256(convert_to(p_key, 'UTF8')), 'hex')) then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+  if coalesce(p_answer, '') not in ('built', 'fixed', 'thanks', 'question') or char_length(msg) not between 1 and 2000 then
+    raise exception 'not a valid answer' using errcode = '22023';
+  end if;
+  select * into t from public.tickets where id = p_ticket for update;
+  if not found or t.duplicate_of is not null then return 'not accepted'; end if;
+  if (t.status = 'resolved' and t.outcome = p_answer and t.resolution_note = msg)
+     or (t.status = 'needs_info' and p_answer = 'question' and msg = (select body from public.ticket_messages where ticket_id = t.id and author = 'admin' order by created_at desc limit 1)) then
+    return 'already';
+  end if;
+  if t.status <> 'planned' then return 'not accepted'; end if;
+  if p_answer = 'question' then
+    insert into public.ticket_messages (ticket_id, author, body) values (t.id, 'admin', msg);
+    update public.tickets set status = 'needs_info', updated_at = now() where id = t.id;
+  else
+    perform public.tickets_set(t.id, 'resolved', p_answer, msg, null);
+  end if;
+  return 'sent';
+end $$;
+revoke all on function public.ticket_answer(text, uuid, text, text) from public, authenticated;
+grant execute on function public.ticket_answer(text, uuid, text, text) to anon;

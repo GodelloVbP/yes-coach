@@ -377,13 +377,16 @@
     dup.addEventListener('change', mirror);
     mirror();
     const msg = liveNote();
-    const save = skew('pop small', 'Save', async () => {
+    const store = async () => {
       try {
         await run(db().rpc('admin_set_ticket', { p_id: t.id, p_status: status.value, p_outcome: status.value === 'resolved' ? outcome.value : null, p_note: note.value, p_duplicate_of: dup.value || null }));
         note.value = note.defaultValue; // saved: what comes back from the server is shown
         await loadAdmin();
       } catch (e) { msg.textContent = e.message; }
-    });
+    };
+    const save = skew('pop small', 'Save', store);
+    // accepted is Planned: it will be built, and is answered by itself when it is live (tools/ticket-replies.mjs)
+    const accept = t.status === 'open' && !t.duplicate_of ? [skew('small', 'Accept', () => { status.value = 'planned'; mirror(); return store(); })] : [];
     let armed = 0;
     const del = skew('danger small', 'Delete', async () => {
       if (!armed) { armed = setTimeout(() => { armed = 0; del.firstChild.textContent = 'Delete'; }, 5000); del.firstChild.textContent = 'Tap again to delete'; return; }
@@ -391,7 +394,7 @@
       try { await run(db().rpc('admin_delete_ticket', { p_id: t.id })); await loadAdmin(); } catch (e) { msg.textContent = e.message; }
     });
     const row = h('div', 'foot-row');
-    row.append(save, del);
+    row.append(...accept, save, del);
     box.append(field('Status', status), outcomeF, field('Closing note, also shown on duplicates', note), field('Duplicate of', dup), row, msg);
     return box;
   };
@@ -420,6 +423,7 @@
     rows.forEach((t, n) => {
       const c = t.context || {};
       lines.push('#' + (n + 1) + ' ' + TYPES[t.type] + ' | ' + statusLabel(t) + ' | sent ' + when(t.created_at) + ' | from ' + (one(t.first_name) || 'no name') + (t.duplicate_of ? ' | duplicate of another ticket' : ''));
+      lines.push('ID: ' + t.id);
       lines.push('Title:', quote(t.title), 'Text:', quote(t.body));
       const dev = [c.installed ? 'installed app' : 'browser', c.screen, c.ua].filter(Boolean).join(', ');
       if (dev) lines.push('Device:', quote(one(dev)));
