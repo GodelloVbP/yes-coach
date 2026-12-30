@@ -15986,5 +15986,19 @@
   "de": "Zum Home-Bildschirm zeigt jetzt die Schritte für Firefox. App zum Startbildschirm hinzufügen gibt dir die App, Zum Startbildschirm hinzufügen nur ein Lesezeichen.",
   "fr": "Mettre sur l’écran d’accueil montre maintenant les étapes pour Firefox. Ajouter l’application à l’écran d’accueil te donne l’app, Ajouter à l’écran d’accueil seulement un marque-page.",
   "it": "Aggiungi alla schermata Home ora mostra i passaggi per Firefox. Aggiungi app alla schermata principale ti dà l’app, Agg. a schermata principale solo un segnalibro."
+ },
+ "Firefox on Android: save your workout picture": {
+  "nl": "Firefox op Android: sla de afbeelding van je training op",
+  "es": "Firefox en Android: guarda la imagen de tu entreno",
+  "de": "Firefox auf Android: das Bild deines Trainings speichern",
+  "fr": "Firefox sur Android : enregistre l’image de ta séance",
+  "it": "Firefox su Android: salva l’immagine del tuo allenamento"
+ },
+ "Firefox on Android cannot copy or share a picture from a website. The button there now says Save picture. You can share it from your downloads.": {
+  "nl": "Firefox op Android kan geen afbeelding van een website kopiëren of delen. De knop heet daar nu Afbeelding opslaan. Je kunt de afbeelding delen vanuit je downloads.",
+  "es": "Firefox en Android no puede copiar ni compartir una imagen de una web. El botón ahora dice Guardar imagen. Puedes compartirla desde tus descargas.",
+  "de": "Firefox auf Android kann kein Bild von einer Website kopieren oder teilen. Der Knopf heißt dort jetzt Bild speichern. Teilen kannst du es aus deinen Downloads.",
+  "fr": "Firefox sur Android ne peut ni copier ni partager une image d’un site. Le bouton y indique maintenant Enregistrer l’image. Tu peux la partager depuis tes téléchargements.",
+  "it": "Firefox su Android non può copiare o condividere un’immagine da un sito. Il pulsante ora dice Salva immagine. Puoi condividerla dai tuoi download."
  }
 }
