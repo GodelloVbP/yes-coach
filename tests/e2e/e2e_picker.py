@@ -16,7 +16,7 @@ with browse() as pw:
         def sc(page, w=w, h=h):
             page.set_viewport_size({'width': w, 'height': h})
             start_workout(page, 'a', 'text=Start Upper A', 500)
-            page.get_by_role('button', name='+ Add exercise').first.click(); page.wait_for_timeout(500)
+            page.get_by_role('button', name='Add exercise').first.click(); page.wait_for_timeout(500)
             g = page.evaluate(GEOM)
             check('%dx%d: the list ends above the bar' % (w, h), g['bottom'] <= g['bar'] + 1, g)
             check('%dx%d: the list has room (at least 200px)' % (w, h), g['h'] >= 200, g)

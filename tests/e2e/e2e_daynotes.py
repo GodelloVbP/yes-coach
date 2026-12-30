@@ -18,7 +18,9 @@ def finish(page):
     page.click('#sb-more'); page.click('#m-finish'); page.wait_for_timeout(300)
     if page.is_visible('#finish-go'): page.click('#finish-go')
     page.wait_for_selector('.fin')
-def write_note(page, text): page.fill('#note-general', text); page.wait_for_timeout(1000)
+def write_note(page, text):
+    if page.is_hidden('#note-general'): page.click('.fold-note')
+    page.fill('#note-general', text); page.wait_for_timeout(1000)
 
 with browse() as pw:
     # ---- 1. two workouts on one day: each its own note; the picture has the note; deleting takes only its own
@@ -119,7 +121,7 @@ with browse() as pw:
     # ---- 8. added to today, never done: what the list says it takes
     be = seed()
     def s8(page):
-        start_workout(page); page.click('text=+ Add exercise'); page.fill('.pk-search', 'treadmill run')
+        start_workout(page); page.click('text=Add exercise'); page.fill('.pk-search', 'treadmill run')
         page.locator('.pk-item:has-text("Treadmill run") .pk-go').first.click(); page.wait_for_selector('#f-treadmill-run_1-minutes', state='visible')
         check('a run of 20 min that is new: 20', page.input_value('#f-treadmill-run_1-minutes') == '20', page.input_value('#f-treadmill-run_1-minutes'))
     session_ok(pw, be, s8, 'a new run', width=390, clock=at(TUE + 'T18:00:00'))

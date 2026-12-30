@@ -1,4 +1,4 @@
-"""Pressing a button gives feedback at once: a tint and a small press on the skewed buttons (Add exercise, + Set, Next exercise, Add in the
+"""Pressing a button gives feedback at once: a tint and a small press on the skewed buttons (+ Set, Next exercise, Add in the
 picker); the tint goes again after the press."""
 import harness
 from harness import *
@@ -47,12 +47,15 @@ with browse() as pw:
     def sc(page):
         start_workout(page, 'a', settle=400)
         pressed(page, page.locator('.ex:visible .ex-actions .skew', has_text='+ Set'), '+ Set')
-        pressed(page, page.get_by_role('button', name='+ Add exercise'), 'Add exercise')
+        bar = page.locator('.fold-add'); bar.scroll_into_view_if_needed(); b = bar.bounding_box(); bg = lambda: bar.evaluate('(el) => getComputedStyle(el).backgroundColor'); rest = bg()
+        page.mouse.move(b['x'] + 40, b['y'] + b['height'] / 2); page.mouse.down(); page.wait_for_timeout(60)
+        check('Add exercise: another colour while pressed', bg() != rest, rest)
+        page.mouse.move(2, 2); page.mouse.up(); page.wait_for_timeout(500); check('Add exercise: back to normal after', bg() == rest, bg())
         quick_tap(page, page.locator('.ex:visible .ex-actions .skew', has_text='+ Set'), '+ Set')
         quick_tap(page, page.get_by_role('button', name='Note about Bench press'), '✎ note icon')
         quick_tap(page, page.locator('#sb-more'), '⋯ menu'); page.keyboard.press('Escape')
         pressed(page, page.locator('#focus-finish'), 'Finish')
-        page.get_by_role('button', name='+ Add exercise').first.click(); page.wait_for_timeout(400)
+        page.get_by_role('button', name='Add exercise').first.click(); page.wait_for_timeout(400)
         pressed(page, page.locator('.pk-go').first, 'Add (picker)', pop=True)
     session_ok(pw, be, sc, width=390)
 done()
